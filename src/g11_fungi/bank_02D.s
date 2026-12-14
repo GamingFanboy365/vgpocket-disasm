@@ -48,7 +48,7 @@ CopyLevelCells:
     TAX                         ; A05A
     LDA LC11A,X                 ; A05B
     STA $06                     ; A05E
-    LDA LC11B,X                 ; A060
+    LDA LC11A+1,X               ; A060
     STA $07                     ; A063
     LDY #$00                    ; A065
     LDX #$00                    ; A067
@@ -283,6 +283,7 @@ QueueCellBlock:
     .byte $A9,$06,$85,$06,$A9,$04,$85,$07,$20,$8D,$E9,$A9,$D8,$85,$04,$A9
     .byte $00,$85,$05,$A9,$9A,$85,$02,$A9,$00,$85,$03,$A9,$06,$85,$06,$A9
     .byte $04,$85,$07,$20,$20,$EA,$20,$BA,$E5,$60
+B02D_A241:
 ; data region $05A241-$05A270 (code): code that decoded code at $CC0D (bank 02D) branches, falls or calls into; not decoded by disasm.py; bank 02D is the only bank of the module placed at $A000-$BFFF
     .byte $A9,$12,$8D,$CD,$05,$20,$BA,$E5,$20,$15,$A5,$A9,$30,$8D,$C6,$06
     .byte $20,$BA,$E5,$20,$B4,$E5,$AD,$C6,$06,$C9,$00,$F0,$12,$20,$E4,$A3
@@ -308,6 +309,7 @@ B02D_A27B:
     JMP B02D_A27B               ; A297
 B02D_A29A:
     RTS                         ; A29A
+B02D_A29B:
     .byte $A9
 ; data region $05A29C-$05A2C1 (code): code that decoded code at $CC16 (bank 02D) branches, falls or calls into; not decoded by disasm.py; bank 02D is the only bank of the module placed at $A000-$BFFF
     .byte $15,$8D,$CD,$05,$20,$BA,$E5,$20,$15,$A5,$20,$B7,$E5,$20,$BA,$E5
@@ -470,6 +472,7 @@ B02D_A456:
     JMP B02D_A456               ; A499
 B02D_A49C:
     RTS                         ; A49C
+B02D_A49D:
     LDA $06DE                   ; A49D
     CMP #$03                    ; A4A0
     BCC B02D_A4BA               ; A4A2

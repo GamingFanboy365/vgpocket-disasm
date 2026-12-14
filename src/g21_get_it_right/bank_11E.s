@@ -4,38 +4,49 @@
 
     .byte $0E
 LC001:
-    .byte $07
-LC002:
-    .byte $C0,$93,$C0,$1F,$C1,$03,$12,$20,$1E,$00,$02,$00,$00,$00,$00,$13
-    .byte $C0,$2D,$00,$00,$00,$0E,$00,$1D,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0A,$00,$1A,$00,$2A,$00,$20,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$27,$00,$07,$00,$16,$00,$11,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$01,$00,$21,$00,$17,$00,$14,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$03,$12,$20,$1E,$00,$02,$08,$00,$04,$00,$9F,$C0,$2D,$00,$00
-    .byte $00,$0E,$00,$1D,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0A,$00,$1A
-    .byte $00,$2A,$00,$20,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$27,$00,$07
-    .byte $00,$16,$00,$11,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$01,$00
+    .addr LC007                 ; C001
+    .addr LC093                 ; C003
+    .addr LC11F                 ; C005
+LC007:
+    .byte $03,$12,$20,$1E,$00,$02,$00,$00,$00,$00
+    .addr LC013                 ; C011
+LC013:
+    .byte $2D,$00,$00,$00,$0E,$00,$1D,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0A,$00,$1A,$00,$2A,$00,$20,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $27,$00,$07,$00,$16,$00,$11,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $01,$00,$21,$00,$17,$00,$14,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+LC093:
+    .byte $03,$12,$20,$1E,$00,$02,$08,$00,$04,$00
+    .addr LC09F                 ; C09D
+LC09F:
+    .byte $2D,$00,$00,$00,$0E,$00,$1D,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0A,$00,$1A,$00,$2A,$00,$20,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $27,$00,$07,$00,$16,$00,$11,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $01,$00
 LC101:
     .byte $21
 LC102:
     .byte $00,$17,$00,$14,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$00,$12,$10
-    .byte $0F,$04,$FF,$00,$00,$08,$00,$2B,$C1,$0E,$00,$2C,$00,$20,$00,$29
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$1A,$00,$37,$00,$2A,$00,$15
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$16,$00,$38,$00,$11,$00,$21
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$28,$00,$35,$00,$14,$00,$24
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+LC11F:
+    .byte $00,$12,$10,$0F,$04,$FF,$00,$00,$08,$00
+    .addr LC12B                 ; C129
+LC12B:
+    .byte $0E,$00,$2C,$00,$20,$00,$29,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $1A,$00,$37,$00,$2A,$00,$15,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $16,$00,$38,$00,$11,$00,$21,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $28,$00,$35,$00,$14,$00,$24,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
 LC1AB:
     .byte $1D,$14,$15,$16,$17,$18,$19,$1A,$1B,$1C
 LC1B5:
@@ -82,6 +93,7 @@ LC263:
     .byte $01,$FF,$FF,$FF,$01,$04,$03,$00,$02,$FF,$FF,$FF,$04,$02,$03,$01
     .byte $00,$FF,$FF,$FF,$03,$04,$00,$02,$01,$FF,$FF,$FF,$04,$02,$01,$00
     .byte $03,$FF,$FF,$FF,$03,$00,$04,$02,$01,$FF,$FF,$FF
+LC2FF:
 ; data region $23C2FF-$23C30D (table): move path X table $C2FF of socket 0 (GetMovePath $CC4F), row for target socket 0: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 ; data region $23C30F-$23C31D (table): move path X table $C2FF of socket 0 (GetMovePath $CC4F), row for target socket 1: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
@@ -94,6 +106,7 @@ LC263:
     .byte $5F,$63,$67,$6C,$71,$76,$7B,$80,$85,$8A,$8E,$92,$97,$9C,$A1,$A5
 ; data region $23C34F-$23C35D (table): move path X table $C2FF of socket 0 (GetMovePath $CC4F), row for target socket 5: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
     .byte $5A,$5C,$5E,$60,$62,$64,$66,$68,$6C,$6F,$71,$74,$77,$7A,$7D,$80
+LC35F:
 ; data region $23C35F-$23C36D (table): move path X table $C35F of socket 1 (GetMovePath $CC4F), row for target socket 0: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
     .byte $59,$58,$57,$56,$56,$55,$55,$55,$55,$55,$56,$57,$58,$59,$5A,$5F
 ; data region $23C36F-$23C37D (table): move path X table $C35F of socket 1 (GetMovePath $CC4F), row for target socket 1: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
@@ -106,6 +119,7 @@ LC263:
     .byte $5F,$64,$69,$6E,$73,$77,$7B,$80,$85,$8A,$8F,$94,$98,$9D,$A1,$A5
 ; data region $23C3AF-$23C3BD (table): move path X table $C35F of socket 1 (GetMovePath $CC4F), row for target socket 5: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
     .byte $5E,$62,$65,$67,$6A,$6D,$6F,$72,$74,$76,$79,$7A,$7C,$7D,$7E,$80
+LC3BF:
 ; data region $23C3BF-$23C3CD (table): move path X table $C3BF of socket 2 (GetMovePath $CC4F), row for target socket 0: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
     .byte $7E,$7D,$7C,$7A,$78,$76,$74,$72,$6F,$6D,$6A,$67,$64,$61,$5E,$5F
 ; data region $23C3CF-$23C3DD (table): move path X table $C3BF of socket 2 (GetMovePath $CC4F), row for target socket 1: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
@@ -118,6 +132,7 @@ LC263:
     .byte $81,$82,$84,$86,$87,$8A,$8C,$8D,$90,$92,$95,$98,$9B,$9E,$A2,$A5
 ; data region $23C40F-$23C41D (table): move path X table $C3BF of socket 2 (GetMovePath $CC4F), row for target socket 5: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
     .byte $80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80
+LC41F:
 ; data region $23C41F-$23C42D (table): move path X table $C41F of socket 3 (GetMovePath $CC4F), row for target socket 0: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
     .byte $A2,$9D,$99,$94,$8E,$8A,$85,$80,$7B,$76,$71,$6C,$67,$63,$5E,$5F
 ; data region $23C42F-$23C43D (table): move path X table $C41F of socket 3 (GetMovePath $CC4F), row for target socket 1: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
@@ -130,6 +145,7 @@ LC263:
     .byte $A7,$A8,$A9,$AA,$AA,$AB,$AB,$AB,$AB,$AB,$AA,$AA,$A9,$A8,$A7,$A5
 ; data region $23C46F-$23C47D (table): move path X table $C41F of socket 3 (GetMovePath $CC4F), row for target socket 5: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
     .byte $A2,$9E,$9B,$98,$96,$93,$90,$8D,$8B,$89,$87,$85,$83,$82,$81,$80
+LC47F:
 ; data region $23C47F-$23C48D (table): move path X table $C47F of socket 4 (GetMovePath $CC4F), row for target socket 0: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
     .byte $A5,$A1,$9C,$97,$92,$8E,$8A,$85,$80,$7B,$76,$71,$6C,$67,$63,$5F
 ; data region $23C48F-$23C49D (table): move path X table $C47F of socket 4 (GetMovePath $CC4F), row for target socket 1: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
@@ -141,6 +157,7 @@ LC263:
 ; data region $23C4BF-$23C4CD (table): move path X table $C47F of socket 4 (GetMovePath $CC4F), row for target socket 4: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $A4,$A3,$A2,$A0,$9E,$9C,$9A,$97,$95,$92,$8F,$8C,$89,$86,$83,$80
+LC4DF:
 ; data region $23C4DF-$23C4ED (table): move path X table $C4DF of socket 5 (GetMovePath $CC4F), row for target socket 0: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
     .byte $7D,$7A,$77,$74,$71,$6F,$6C,$68,$66,$64,$62,$60,$5E,$5C,$5A,$5F
 ; data region $23C4EF-$23C4FD (table): move path X table $C4DF of socket 5 (GetMovePath $CC4F), row for target socket 1: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
@@ -153,6 +170,7 @@ LC263:
     .byte $83,$86,$89,$8C,$8F,$92,$95,$97,$9A,$9C,$9E,$A0,$A2,$A3,$A4,$A5
 ; data region $23C52F-$23C53D (table): move path X table $C4DF of socket 5 (GetMovePath $CC4F), row for target socket 5: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+LC53F:
 ; data region $23C53F-$23C54D (table): move path Y table $C53F of socket 0 (GetMovePath $CC4F), row for target socket 0: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 ; data region $23C54F-$23C55D (table): move path Y table $C53F of socket 0 (GetMovePath $CC4F), row for target socket 1: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
@@ -165,6 +183,7 @@ LC263:
     .byte $97,$95,$94,$93,$92,$91,$90,$90,$90,$91,$92,$93,$94,$95,$97,$99
 ; data region $23C58F-$23C59D (table): move path Y table $C53F of socket 0 (GetMovePath $CC4F), row for target socket 5: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
     .byte $9A,$9C,$9F,$A1,$A3,$A5,$A7,$A9,$AA,$AC,$AD,$AD,$AE,$AF,$AF,$AF
+LC59F:
 ; data region $23C59F-$23C5AD (table): move path Y table $C59F of socket 1 (GetMovePath $CC4F), row for target socket 0: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
     .byte $72,$75,$77,$7A,$7D,$80,$83,$85,$87,$8A,$8D,$8F,$92,$94,$96,$97
 ; data region $23C5AF-$23C5BD (table): move path Y table $C59F of socket 1 (GetMovePath $CC4F), row for target socket 1: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
@@ -177,6 +196,7 @@ LC263:
     .byte $74,$77,$79,$7C,$7F,$81,$83,$85,$88,$8B,$8D,$90,$92,$95,$97,$99
 ; data region $23C5EF-$23C5FD (table): move path Y table $C59F of socket 1 (GetMovePath $CC4F), row for target socket 5: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
     .byte $73,$77,$7A,$7D,$81,$84,$89,$8C,$91,$95,$99,$9D,$A2,$A6,$AB,$AF
+LC5FF:
 ; data region $23C5FF-$23C60D (table): move path Y table $C5FF of socket 2 (GetMovePath $CC4F), row for target socket 0: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
     .byte $5E,$63,$67,$6C,$70,$74,$79,$7D,$80,$84,$88,$8C,$90,$93,$96,$97
     .byte $59,$59,$5A,$5B,$5B,$5C,$5D,$5F,$60,$62,$64,$66,$69,$6B,$6D,$6F
@@ -188,6 +208,7 @@ LC263:
     .byte $60,$65,$69,$6E,$72,$77,$7B,$7E,$82,$86,$89,$8D,$91,$94,$97,$99
 ; data region $23C64F-$23C65D (table): move path Y table $C5FF of socket 2 (GetMovePath $CC4F), row for target socket 5: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
     .byte $60,$66,$6B,$70,$76,$7B,$80,$85,$8B,$90,$95,$98,$A0,$A5,$AB,$AF
+LC65F:
 ; data region $23C65F-$23C66D (table): move path Y table $C65F of socket 3 (GetMovePath $CC4F), row for target socket 0: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
     .byte $72,$75,$77,$7A,$7D,$7F,$81,$84,$87,$89,$8C,$8E,$91,$93,$96,$97
 ; data region $23C66F-$23C67D (table): move path Y table $C65F of socket 3 (GetMovePath $CC4F), row for target socket 1: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
@@ -200,6 +221,7 @@ LC263:
     .byte $71,$73,$75,$78,$7B,$7E,$81,$83,$85,$88,$8B,$8D,$90,$92,$95,$99
 ; data region $23C6AF-$23C6BD (table): move path Y table $C65F of socket 3 (GetMovePath $CC4F), row for target socket 5: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
     .byte $73,$76,$79,$7D,$80,$84,$88,$8C,$90,$94,$98,$9D,$A4,$A6,$AB,$AF
+LC6BF:
 ; data region $23C6BF-$23C6CD (table): move path Y table $C6BF of socket 4 (GetMovePath $CC4F), row for target socket 0: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
     .byte $99,$97,$95,$94,$93,$92,$91,$90,$90,$90,$91,$92,$93,$94,$95,$97
 ; data region $23C6CF-$23C6DD (table): move path Y table $C6BF of socket 4 (GetMovePath $CC4F), row for target socket 1: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
@@ -211,6 +233,7 @@ LC263:
 ; data region $23C6FF-$23C70D (table): move path Y table $C6BF of socket 4 (GetMovePath $CC4F), row for target socket 4: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $9C,$9E,$A0,$A2,$A4,$A6,$A7,$AA,$AB,$AC,$AD,$AE,$AF,$B0,$B0,$AF
+LC71F:
 ; data region $23C71F-$23C72D (table): move path Y table $C71F of socket 5 (GetMovePath $CC4F), row for target socket 0: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
     .byte $AF,$AF,$AE,$AD,$AD,$AC,$AA,$A9,$A7,$A5,$A3,$A1,$9F,$9C,$9A,$97
 ; data region $23C72F-$23C73D (table): move path Y table $C71F of socket 5 (GetMovePath $CC4F), row for target socket 1: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
@@ -778,79 +801,79 @@ GetMovePath:
     .word SetMovePathDefault    ; CC65
 SetMovePathSocket0:
 ; GetMovePath for socket 0: X path table $C2FF in $00/$01, Y path table $C53F in $04/$05
-    LDA #$FF                    ; CC67
+    LDA #<LC2FF                 ; CC67
     STA $00                     ; CC69
-    LDA #$C2                    ; CC6B
+    LDA #>LC2FF                 ; CC6B
     STA $01                     ; CC6D
-    LDA #$3F                    ; CC6F
+    LDA #<LC53F                 ; CC6F
     STA $04                     ; CC71
-    LDA #$C5                    ; CC73
+    LDA #>LC53F                 ; CC73
     STA $05                     ; CC75
     RTS                         ; CC77
 SetMovePathSocket1:
 ; socket 1: tables $C35F / $C59F
-    LDA #$5F                    ; CC78
+    LDA #<LC35F                 ; CC78
     STA $00                     ; CC7A
-    LDA #$C3                    ; CC7C
+    LDA #>LC35F                 ; CC7C
     STA $01                     ; CC7E
-    LDA #$9F                    ; CC80
+    LDA #<LC59F                 ; CC80
     STA $04                     ; CC82
-    LDA #$C5                    ; CC84
+    LDA #>LC59F                 ; CC84
     STA $05                     ; CC86
     RTS                         ; CC88
 SetMovePathSocket2:
 ; socket 2: tables $C3BF / $C5FF
-    LDA #$BF                    ; CC89
+    LDA #<LC3BF                 ; CC89
     STA $00                     ; CC8B
-    LDA #$C3                    ; CC8D
+    LDA #>LC3BF                 ; CC8D
     STA $01                     ; CC8F
-    LDA #$FF                    ; CC91
+    LDA #<LC5FF                 ; CC91
     STA $04                     ; CC93
-    LDA #$C5                    ; CC95
+    LDA #>LC5FF                 ; CC95
     STA $05                     ; CC97
     RTS                         ; CC99
 SetMovePathSocket3:
 ; socket 3: tables $C41F / $C65F
-    LDA #$1F                    ; CC9A
+    LDA #<LC41F                 ; CC9A
     STA $00                     ; CC9C
-    LDA #$C4                    ; CC9E
+    LDA #>LC41F                 ; CC9E
     STA $01                     ; CCA0
-    LDA #$5F                    ; CCA2
+    LDA #<LC65F                 ; CCA2
     STA $04                     ; CCA4
-    LDA #$C6                    ; CCA6
+    LDA #>LC65F                 ; CCA6
     STA $05                     ; CCA8
     RTS                         ; CCAA
 SetMovePathSocket4:
 ; socket 4: tables $C47F / $C6BF
-    LDA #$7F                    ; CCAB
+    LDA #<LC47F                 ; CCAB
     STA $00                     ; CCAD
-    LDA #$C4                    ; CCAF
+    LDA #>LC47F                 ; CCAF
     STA $01                     ; CCB1
-    LDA #$BF                    ; CCB3
+    LDA #<LC6BF                 ; CCB3
     STA $04                     ; CCB5
-    LDA #$C6                    ; CCB7
+    LDA #>LC6BF                 ; CCB7
     STA $05                     ; CCB9
     RTS                         ; CCBB
 SetMovePathSocket5:
 ; socket 5: tables $C4DF / $C71F
-    LDA #$DF                    ; CCBC
+    LDA #<LC4DF                 ; CCBC
     STA $00                     ; CCBE
-    LDA #$C4                    ; CCC0
+    LDA #>LC4DF                 ; CCC0
     STA $01                     ; CCC2
-    LDA #$1F                    ; CCC4
+    LDA #<LC71F                 ; CCC4
     STA $04                     ; CCC6
-    LDA #$C7                    ; CCC8
+    LDA #>LC71F                 ; CCC8
     STA $05                     ; CCCA
     RTS                         ; CCCC
 SetMovePathDefault:
 ; sockets 6 and 7: the socket 0 tables $C2FF / $C53F
-    LDA #$FF                    ; CCCD
+    LDA #<LC2FF                 ; CCCD
     STA $00                     ; CCCF
-    LDA #$C2                    ; CCD1
+    LDA #>LC2FF                 ; CCD1
     STA $01                     ; CCD3
-    LDA #$3F                    ; CCD5
+    LDA #<LC53F                 ; CCD5
     STA $04                     ; CCD7
-    LDA #$C5                    ; CCD9
+    LDA #>LC53F                 ; CCD9
     STA $05                     ; CCDB
     RTS                         ; CCDD
 UpdateClock:

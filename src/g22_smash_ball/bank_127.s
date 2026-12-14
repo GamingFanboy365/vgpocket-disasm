@@ -594,7 +594,7 @@ LoadStage:
     TAY                         ; EA7B
     LDA LC001,Y                 ; EA7C
     STA $04                     ; EA7F
-    LDA LC002,Y                 ; EA81
+    LDA LC001+1,Y               ; EA81
     STA $05                     ; EA84
     BCC LEA92                   ; EA86
     LDA LC101,Y                 ; EA88
@@ -2273,9 +2273,9 @@ LFE1F:
     STA LaunchSubGame           ; FE43
     LDA #$00                    ; FE45
     STA SND_CHN                 ; FE47
-    LDA #$BB                    ; FE4A
+    LDA #<NMIAPPFun             ; FE4A
     STA NMIFunPtr               ; FE4C
-    LDA #$FE                    ; FE4E
+    LDA #>NMIAPPFun             ; FE4E
     STA $42                     ; FE50
     LDA #$48                    ; FE52
     STA IRQFunPtr               ; FE54
@@ -2322,7 +2322,7 @@ NMI:
     LDA #$04                    ; FEA0
     STA Addr8000Bank            ; FEA2
     JSR MapRom8000              ; FEA4
-    JSR $8CB6                   ; FEA7
+    JSR UpdateSound             ; FEA7
     PLA                         ; FEAA
     STA Addr8000Bank            ; FEAB
     JSR MapRom8000              ; FEAD
@@ -2421,4 +2421,7 @@ JmpIRQFunPtr:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$94,$FE,$C2,$FD,$34,$FF
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00
+    .addr NMI                   ; FFFA
+    .addr ProMain               ; FFFC
+    .addr IRQ                   ; FFFE

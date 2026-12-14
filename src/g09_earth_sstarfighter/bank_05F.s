@@ -350,27 +350,30 @@ DrawRoundIntroMessage:
     TAY                         ; E2AE
     LDA LE2BD,Y                 ; E2AF
     STA $06                     ; E2B2
-    LDA LE2BE,Y                 ; E2B4
+    LDA LE2BD+1,Y               ; E2B4
     STA $07                     ; E2B7
     JSR JumpIndirect06          ; E2B9
     RTS                         ; E2BC
 LE2BD:
-    .byte $C1
-LE2BE:
-    .byte $E2,$8D,$E3
+    .addr LE2C1                 ; E2BD
+    .addr LE38D                 ; E2BF
+LE2C1:
     LDA $0601                   ; E2C1
     ASL A                       ; E2C4
     TAY                         ; E2C5
     LDA LE2D4,Y                 ; E2C6
     STA $06                     ; E2C9
-    LDA LE2D5,Y                 ; E2CB
+    LDA LE2D4+1,Y               ; E2CB
     STA $07                     ; E2CE
     JSR JumpIndirect06          ; E2D0
     RTS                         ; E2D3
 LE2D4:
-    .byte $DE
-LE2D5:
-    .byte $E2,$01,$E3,$24,$E3,$47,$E3,$6A,$E3
+    .addr LE2DE                 ; E2D4
+    .addr LE301                 ; E2D6
+    .addr LE324                 ; E2D8
+    .addr LE347                 ; E2DA
+    .addr LE36A                 ; E2DC
+LE2DE:
     JSR ResetBank8000           ; E2DE
     LDA #$70                    ; E2E1
     STA $46                     ; E2E3
@@ -387,6 +390,7 @@ LE2D5:
     JSR DrawMetasprite          ; E2FA
     JSR MapRoundBank            ; E2FD
     RTS                         ; E300
+LE301:
     JSR ResetBank8000           ; E301
     LDA #$70                    ; E304
     STA $46                     ; E306
@@ -403,6 +407,7 @@ LE2D5:
     JSR DrawMetasprite          ; E31D
     JSR MapRoundBank            ; E320
     RTS                         ; E323
+LE324:
     JSR ResetBank8000           ; E324
     LDA #$70                    ; E327
     STA $46                     ; E329
@@ -419,6 +424,7 @@ LE2D5:
     JSR DrawMetasprite          ; E340
     JSR MapRoundBank            ; E343
     RTS                         ; E346
+LE347:
     JSR ResetBank8000           ; E347
     LDA #$70                    ; E34A
     STA $46                     ; E34C
@@ -435,22 +441,27 @@ LE2D5:
     JSR DrawMetasprite          ; E363
     JSR MapRoundBank            ; E366
     RTS                         ; E369
+LE36A:
     .byte $20,$83,$C0,$A9,$70,$85,$46,$85,$48,$A9,$37,$85,$40,$20,$EE,$FA
     .byte $A9,$70,$85,$46,$A9,$60,$85,$48,$A9,$4E,$85,$40,$20,$EE,$FA,$20
     .byte $AB,$ED,$60
+LE38D:
     LDA $0601                   ; E38D
     ASL A                       ; E390
     TAY                         ; E391
     LDA LE3A0,Y                 ; E392
     STA $06                     ; E395
-    LDA LE3A1,Y                 ; E397
+    LDA LE3A0+1,Y               ; E397
     STA $07                     ; E39A
     JSR JumpIndirect06          ; E39C
     RTS                         ; E39F
 LE3A0:
-    .byte $AA
-LE3A1:
-    .byte $E3,$CD,$E3,$F0,$E3,$13,$E4,$36,$E4
+    .addr LE3AA                 ; E3A0
+    .addr LE3CD                 ; E3A2
+    .addr LE3F0                 ; E3A4
+    .addr LE413                 ; E3A6
+    .addr LE436                 ; E3A8
+LE3AA:
     JSR ResetBank8000           ; E3AA
     LDA #$70                    ; E3AD
     STA $46                     ; E3AF
@@ -467,15 +478,22 @@ LE3A1:
     JSR DrawMetasprite          ; E3C6
     JSR MapRoundBank            ; E3C9
     RTS                         ; E3CC
+LE3CD:
     .byte $20,$83,$C0,$A9,$70,$85,$46,$85,$48,$A9,$38,$85,$40,$20,$EE,$FA
     .byte $A9,$70,$85,$46,$A9,$60,$85,$48,$A9,$4B,$85,$40,$20,$EE,$FA,$20
-    .byte $AB,$ED,$60,$20,$83,$C0,$A9,$70,$85,$46,$85,$48,$A9,$38,$85,$40
-    .byte $20,$EE,$FA,$A9,$70,$85,$46,$A9,$60,$85,$48,$A9,$4C,$85,$40,$20
-    .byte $EE,$FA,$20,$AB,$ED,$60,$20,$83,$C0,$A9,$70,$85,$46,$85,$48,$A9
-    .byte $38,$85,$40,$20,$EE,$FA,$A9,$70,$85,$46,$A9,$60,$85,$48,$A9,$4D
-    .byte $85,$40,$20,$EE,$FA,$20,$AB,$ED,$60,$20,$83,$C0,$A9,$70,$85,$46
-    .byte $85,$48,$A9,$38,$85,$40,$20,$EE,$FA,$A9,$70,$85,$46,$A9,$60,$85
-    .byte $48,$A9,$4E,$85,$40,$20,$EE,$FA,$20,$AB,$ED,$60
+    .byte $AB,$ED,$60
+LE3F0:
+    .byte $20,$83,$C0,$A9,$70,$85,$46,$85,$48,$A9,$38,$85,$40,$20,$EE,$FA
+    .byte $A9,$70,$85,$46,$A9,$60,$85,$48,$A9,$4C,$85,$40,$20,$EE,$FA,$20
+    .byte $AB,$ED,$60
+LE413:
+    .byte $20,$83,$C0,$A9,$70,$85,$46,$85,$48,$A9,$38,$85,$40,$20,$EE,$FA
+    .byte $A9,$70,$85,$46,$A9,$60,$85,$48,$A9,$4D,$85,$40,$20,$EE,$FA,$20
+    .byte $AB,$ED,$60
+LE436:
+    .byte $20,$83,$C0,$A9,$70,$85,$46,$85,$48,$A9,$38,$85,$40,$20,$EE,$FA
+    .byte $A9,$70,$85,$46,$A9,$60,$85,$48,$A9,$4E,$85,$40,$20,$EE,$FA,$20
+    .byte $AB,$ED,$60
 LE459:
     LDA #$01                    ; E459
     STA $0631                   ; E45B
@@ -2754,29 +2772,38 @@ DrawPlayer1RankMark:
     TAY                         ; F8EC
     LDA LF8FB,Y                 ; F8ED
     STA $06                     ; F8F0
-    LDA LF8FC,Y                 ; F8F2
+    LDA LF8FB+1,Y               ; F8F2
     STA $07                     ; F8F5
     JSR JumpIndirect06b         ; F8F7
     RTS                         ; F8FA
 LF8FB:
-    .byte $07
-LF8FC:
-    .byte $F9,$08,$F9,$12,$F9,$1C,$F9,$26,$F9,$30,$F9
+    .addr LF907                 ; F8FB
+    .addr LF908                 ; F8FD
+    .addr LF912                 ; F8FF
+    .addr LF91C                 ; F901
+    .addr LF926                 ; F903
+    .addr LF930                 ; F905
+LF907:
     RTS                         ; F907
+LF908:
     JSR ResetBank8000           ; F908
     LDA #$54                    ; F90B
     STA $48                     ; F90D
     JMP LF93B                   ; F90F
+LF912:
     JSR ResetBank8000           ; F912
     LDA #$6C                    ; F915
     STA $48                     ; F917
     JMP LF93B                   ; F919
+LF91C:
     JSR ResetBank8000           ; F91C
     LDA #$84                    ; F91F
     STA $48                     ; F921
     JMP LF93B                   ; F923
-    .byte $20,$83,$C0,$A9,$9C,$85,$48,$4C,$3B,$F9,$20,$83,$C0,$A9,$B4,$85
-    .byte $48,$4C,$3B,$F9,$60
+LF926:
+    .byte $20,$83,$C0,$A9,$9C,$85,$48,$4C,$3B,$F9
+LF930:
+    .byte $20,$83,$C0,$A9,$B4,$85,$48,$4C,$3B,$F9,$60
 LF93B:
     LDA #$28                    ; F93B
     STA $46                     ; F93D
@@ -2792,26 +2819,35 @@ DrawPlayer2RankMark:
     TAY                         ; F94E
     LDA LF95D,Y                 ; F94F
     STA $06                     ; F952
-    LDA LF95E,Y                 ; F954
+    LDA LF95D+1,Y               ; F954
     STA $07                     ; F957
     JSR JumpIndirect06b         ; F959
     RTS                         ; F95C
 LF95D:
-    .byte $69
-LF95E:
-    .byte $F9,$6A,$F9,$74,$F9,$7E,$F9,$88,$F9,$92,$F9
+    .addr LF969                 ; F95D
+    .addr LF96A                 ; F95F
+    .addr LF974                 ; F961
+    .addr LF97E                 ; F963
+    .addr LF988                 ; F965
+    .addr LF992                 ; F967
+LF969:
     RTS                         ; F969
+LF96A:
     JSR ResetBank8000           ; F96A
     LDA #$54                    ; F96D
     STA $48                     ; F96F
     JMP LF99C                   ; F971
+LF974:
     .byte $20,$83,$C0,$A9,$6C,$85,$48,$4C,$9C,$F9
+LF97E:
     JSR ResetBank8000           ; F97E
     LDA #$84                    ; F981
     STA $48                     ; F983
     JMP LF99C                   ; F985
-    .byte $20,$83,$C0,$A9,$9C,$85,$48,$4C,$9C,$F9,$20,$83,$C0,$A9,$B4,$85
-    .byte $48,$4C,$9C,$F9
+LF988:
+    .byte $20,$83,$C0,$A9,$9C,$85,$48,$4C,$9C,$F9
+LF992:
+    .byte $20,$83,$C0,$A9,$B4,$85,$48,$4C,$9C,$F9
 LF99C:
     LDA #$28                    ; F99C
     STA $46                     ; F99E
@@ -3433,4 +3469,7 @@ LFF68:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$DB,$EE,$04,$EE,$2B,$EF
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00
+    .addr NMI                   ; FFFA
+    .addr RESET                 ; FFFC
+    .addr IRQ                   ; FFFE

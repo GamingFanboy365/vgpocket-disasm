@@ -161,16 +161,23 @@ RunPlayerState:
     TAY                         ; C129
     LDA LC138,Y                 ; C12A
     STA $06                     ; C12D
-    LDA LC139,Y                 ; C12F
+    LDA LC138+1,Y               ; C12F
     STA $07                     ; C132
     JSR JumpIndirect06          ; C134
     RTS                         ; C137
 LC138:
-    .byte $4A
-LC139:
-    .byte $C1,$4B,$C1,$66,$C1,$88,$C1,$AA,$C1,$CC,$C1,$E7,$C1,$35,$C2,$4C
-    .byte $C2
+    .addr LC14A                 ; C138
+    .addr LC14B                 ; C13A
+    .addr LC166                 ; C13C
+    .addr LC188                 ; C13E
+    .addr LC1AA                 ; C140
+    .addr LC1CC                 ; C142
+    .addr LC1E7                 ; C144
+    .addr StartPlayerBlink      ; C146
+    .addr LC24C                 ; C148
+LC14A:
     RTS                         ; C14A
+LC14B:
     LDA #$11                    ; C14B
     STA $0ECD                   ; C14D
     LDA LC163                   ; C150
@@ -186,6 +193,7 @@ LC164:
     .byte $08
 LC165:
     .byte $02
+LC166:
     LDA $065F                   ; C166
     SEC                         ; C169
     SBC #$01                    ; C16A
@@ -206,6 +214,7 @@ LC186:
     .byte $08
 LC187:
     .byte $03
+LC188:
     LDA $065F                   ; C188
     SEC                         ; C18B
     SBC #$01                    ; C18C
@@ -226,6 +235,7 @@ LC1A8:
     .byte $08
 LC1A9:
     .byte $04
+LC1AA:
     LDA $065F                   ; C1AA
     SEC                         ; C1AD
     SBC #$01                    ; C1AE
@@ -246,6 +256,7 @@ LC1CA:
     .byte $08
 LC1CB:
     .byte $05
+LC1CC:
     LDA $065F                   ; C1CC
     SEC                         ; C1CF
     SBC #$01                    ; C1D0
@@ -262,6 +273,7 @@ LC1E5:
     .byte $08
 LC1E6:
     .byte $06
+LC1E7:
     LDA $065F                   ; C1E7
     SEC                         ; C1EA
     SBC #$01                    ; C1EB
@@ -319,6 +331,7 @@ LC24A:
     .byte $40
 LC24B:
     .byte $08
+LC24C:
     LDA $065F                   ; C24C
     SEC                         ; C24F
     SBC #$01                    ; C250
@@ -416,7 +429,7 @@ LC2DC:
     TAY                         ; C2F2
     LDA LC318,Y                 ; C2F3
     STA $08                     ; C2F6
-    LDA LC319,Y                 ; C2F8
+    LDA LC318+1,Y               ; C2F8
     STA $09                     ; C2FB
     LDY $0608                   ; C2FD
     LDA $0918,Y                 ; C300
@@ -434,46 +447,335 @@ LC311:
     ADC #$01                    ; C313
     JMP LC2DC                   ; C315
 LC318:
-    .byte $54
-LC319:
-    .byte $C3,$54,$C3,$70,$C3,$8C,$C3,$A8,$C3,$C4,$C3,$E0,$C3,$FC,$C3,$26
-    .byte $C4,$42,$C4,$5E,$C4,$7A,$C4,$96,$C4,$B2,$C4,$CE,$C4,$E0,$C4,$F2
-    .byte $C4,$04,$C5,$16,$C5,$28,$C5,$30,$C5,$38,$C5,$40,$C5,$44,$C5,$48
-    .byte $C5,$4C,$C5,$50,$C5,$54,$C5,$58,$C5,$5C,$C5,$70,$C5,$8B,$C5,$C6
-    .byte $C5,$EC,$C5,$ED,$C5,$0D,$C6,$2B,$C6,$45,$C6,$5F,$C6,$79,$C6,$97
-    .byte $C6,$BC,$C6,$E1,$C6,$06,$C7,$20,$C7,$23,$C7,$36,$C7,$36,$C7,$37
-    .byte $C7,$3A,$C7,$3D,$C7,$40,$C7,$43,$C7,$46,$C7,$49,$C7,$4C,$C7,$4F
-    .byte $C7,$52,$C7,$55,$C7,$78,$C7,$B3,$C7,$EE,$C7,$04,$C8,$07,$C8,$0A
-    .byte $C8,$0D,$C8,$10,$C8,$13,$C8,$16,$C8,$19,$C8,$1C,$C8,$1F,$C8,$22
-    .byte $C8,$45,$C8,$7F,$C8,$DE,$C8,$2C,$C9,$2F,$C9,$32,$C9,$35,$C9,$38
-    .byte $C9,$3B,$C9,$3E,$C9,$41,$C9,$44,$C9,$47,$C9,$4A,$C9,$4D,$C9,$50
-    .byte $C9,$53,$C9,$56,$C9,$59,$C9,$5C,$C9,$5F,$C9,$62,$C9,$65,$C9,$68
-    .byte $C9,$6B,$C9,$6E,$C9,$71,$C9,$74,$C9,$77,$C9,$8A,$C9,$8A,$C9,$8B
-    .byte $C9,$8E,$C9,$91,$C9,$94,$C9,$94,$C9,$95,$C9,$98,$C9,$9B,$C9,$9E
-    .byte $C9,$A1,$C9,$A4,$C9,$A7,$C9,$E9,$C9,$EC,$C9,$EF,$C9,$F2,$C9,$F5
-    .byte $C9,$F8,$C9,$FB,$C9,$FE,$C9,$19,$CA,$5B,$CA,$7B,$CA,$99,$CA,$B9
-    .byte $CA,$D9,$CA,$F9,$CA,$17,$CB,$3C,$CB,$61,$CB,$86,$CB,$A0,$CB,$A3
-    .byte $CB,$B6,$CB,$B6,$CB,$B7,$CB,$BA,$CB,$BD,$CB,$C0,$CB,$C0,$CB,$C1
-    .byte $CB,$C4,$CB,$C7,$CB,$CA,$CB,$CD,$CB,$D0,$CB,$D3,$CB,$D6,$CB,$D9
-    .byte $CB,$DC,$CB,$DF,$CB,$E2,$CB,$E5,$CB,$E8,$CB,$EB,$CB,$EE,$CB,$F1
-    .byte $CB,$F4,$CB,$F7,$CB,$FA,$CB,$FD,$CB,$00,$CC,$03,$CC,$06,$CC,$09
-    .byte $CC,$0C,$CC,$0F,$CC,$12,$CC,$15,$CC,$18,$CC,$1B,$CC,$1E,$CC,$21
-    .byte $CC,$24,$CC,$27,$CC,$2A,$CC,$2D,$CC,$30,$CC,$33,$CC,$36,$CC,$39
-    .byte $CC,$3C,$CC,$3F,$CC,$42,$CC,$45,$CC,$48,$CC,$4B,$CC,$4E,$CC,$51
-    .byte $CC,$54,$CC,$57,$CC,$5A,$CC,$5D,$CC,$60,$CC,$63,$CC,$66,$CC,$69
-    .byte $CC,$6C,$CC,$6F,$CC,$72,$CC,$75,$CC,$78,$CC,$7B,$CC,$7E,$CC,$81
-    .byte $CC,$84,$CC,$87,$CC,$8A,$CC,$8D,$CC,$90,$CC,$93,$CC,$96,$CC,$99
-    .byte $CC,$9C,$CC,$9F,$CC,$A2,$CC,$A5,$CC,$A8,$CC,$AB,$CC,$AE,$CC,$CC
-    .byte $CC,$F1,$CC,$16,$CD,$3B,$CD,$55,$CD,$58,$CD,$5B,$CD,$5E,$CD,$61
-    .byte $CD,$64,$CD,$67,$CD,$6A,$CD,$6D,$CD,$70,$CD,$73,$CD,$76,$CD,$79
-    .byte $CD,$7C,$CD,$7F,$CD,$82,$CD,$85,$CD,$88,$CD,$8B,$CD,$8E,$CD,$91
-    .byte $CD,$94,$CD,$97,$CD,$9A,$CD,$9D,$CD,$A0,$CD,$A3,$CD,$A6,$CD,$A9
-    .byte $CD,$AC,$CD,$AF,$CD,$B2,$CD,$B5,$CD,$B8,$CD,$BB,$CD,$BE,$CD,$C1
-    .byte $CD,$C4,$CD,$C7,$CD,$CA,$CD,$CD,$CD,$D0,$CD,$D3,$CD,$D6,$CD,$D9
-    .byte $CD,$DC,$CD,$DF,$CD,$E2,$CD,$E5,$CD,$E8,$CD,$11,$CE,$14,$CE,$4F
-    .byte $CE,$52,$CE,$55,$CE,$58,$CE,$5B,$CE,$5E,$CE,$61,$CE,$64,$CE,$67
-    .byte $CE,$6A,$CE,$6D,$CE,$70,$CE,$AE,$CE,$EC,$CE,$0D,$CF,$32,$CF,$57
-    .byte $CF,$7C,$CF,$A1,$CF,$C6,$CF
+    .addr LC354                 ; C318
+    .addr LC354                 ; C31A
+    .addr LC370                 ; C31C
+    .addr LC38C                 ; C31E
+    .addr LC3A8                 ; C320
+    .addr LC3C4                 ; C322
+    .addr LC3E0                 ; C324
+    .addr LC3FC                 ; C326
+    .addr LC426                 ; C328
+    .addr LC442                 ; C32A
+    .addr LC45E                 ; C32C
+    .addr LC47A                 ; C32E
+    .addr LC496                 ; C330
+    .addr LC4B2                 ; C332
+    .addr LC4CE                 ; C334
+    .addr LC4E0                 ; C336
+    .addr LC4F2                 ; C338
+    .addr LC504                 ; C33A
+    .addr LC516                 ; C33C
+    .addr LC528                 ; C33E
+    .addr LC530                 ; C340
+    .addr LC538                 ; C342
+    .addr LC540                 ; C344
+    .addr LC544                 ; C346
+    .addr LC548                 ; C348
+    .addr LC54C                 ; C34A
+    .addr LC550                 ; C34C
+    .addr LC554                 ; C34E
+    .addr LC558                 ; C350
+    .addr LC55C                 ; C352
+LC354:
+    .addr StartObjectMoveTimer  ; C354
+    .addr MoveObjectThenTurn    ; C356
+    .addr MoveObjectThenState3  ; C358
+    .addr LC5EC                 ; C35A
+    .addr StartHitFlicker       ; C35C
+    .addr EndHitFlicker         ; C35E
+    .addr WaitThenState5For10   ; C360
+    .addr WaitThenState5For16   ; C362
+    .addr WaitThenState5For22   ; C364
+    .addr StartObjectExplosion  ; C366
+    .addr ExplosionStep1        ; C368
+    .addr ExplosionStep2        ; C36A
+    .addr ExplosionStep3        ; C36C
+    .addr EndObjectExplosion    ; C36E
+LC370:
+    .addr LC720                 ; C370
+    .addr LC723                 ; C372
+    .addr LC736                 ; C374
+    .addr LC736                 ; C376
+    .addr LC737                 ; C378
+    .addr LC73A                 ; C37A
+    .addr LC73D                 ; C37C
+    .addr LC740                 ; C37E
+    .addr LC743                 ; C380
+    .addr LC746                 ; C382
+    .addr LC749                 ; C384
+    .addr LC74C                 ; C386
+    .addr LC74F                 ; C388
+    .addr LC752                 ; C38A
+LC38C:
+    .addr StartObjectMoveTimer20; C38C
+    .addr MoveThenSetDirection00; C38E
+    .addr MoveThenSetDirectionA0; C390
+    .addr MoveObjectAlongDirection; C392
+    .addr LC804                 ; C394
+    .addr LC807                 ; C396
+    .addr LC80A                 ; C398
+    .addr LC80D                 ; C39A
+    .addr LC810                 ; C39C
+    .addr JmpStartObjectExplosion; C39E
+    .addr JmpExplosionStep1     ; C3A0
+    .addr JmpExplosionStep2     ; C3A2
+    .addr JmpExplosionStep3     ; C3A4
+    .addr JmpEndObjectExplosion ; C3A6
+LC3A8:
+    .addr InitTurningObject     ; C3A8
+    .addr MoveThenStartTurn     ; C3AA
+    .addr TurnObjectDirectionPlus; C3AC
+    .addr TurnObjectDirectionMinus; C3AE
+    .addr JmpStartHitFlicker    ; C3B0
+    .addr JmpEndHitFlicker      ; C3B2
+    .addr JmpWaitThenState5For10; C3B4
+    .addr JmpWaitThenState5For16; C3B6
+    .addr JmpWaitThenState5For22; C3B8
+    .addr JmpStartObjectExplosionB; C3BA
+    .addr JmpExplosionStep1B    ; C3BC
+    .addr JmpExplosionStep2B    ; C3BE
+    .addr JmpExplosionStep3B    ; C3C0
+    .addr JmpEndObjectExplosionB; C3C2
+LC3C4:
+    .addr LC94A                 ; C3C4
+    .addr LC94D                 ; C3C6
+    .addr LC950                 ; C3C8
+    .addr LC953                 ; C3CA
+    .addr LC956                 ; C3CC
+    .addr LC959                 ; C3CE
+    .addr LC95C                 ; C3D0
+    .addr LC95F                 ; C3D2
+    .addr LC962                 ; C3D4
+    .addr LC965                 ; C3D6
+    .addr LC968                 ; C3D8
+    .addr LC96B                 ; C3DA
+    .addr LC96E                 ; C3DC
+    .addr LC971                 ; C3DE
+LC3E0:
+    .addr LC974                 ; C3E0
+    .addr LC977                 ; C3E2
+    .addr LC98A                 ; C3E4
+    .addr LC98A                 ; C3E6
+    .addr LC98B                 ; C3E8
+    .addr LC98E                 ; C3EA
+    .addr LC991                 ; C3EC
+    .addr LC994                 ; C3EE
+    .addr LC994                 ; C3F0
+    .addr LC995                 ; C3F2
+    .addr LC998                 ; C3F4
+    .addr LC99B                 ; C3F6
+    .addr LC99E                 ; C3F8
+    .addr LC9A1                 ; C3FA
+LC3FC:
+    .addr LC9A4                 ; C3FC
+    .addr LC9A7                 ; C3FE
+    .addr LC9E9                 ; C400
+    .addr LC9EC                 ; C402
+    .addr LC9EF                 ; C404
+    .addr LC9F2                 ; C406
+    .addr LC9F5                 ; C408
+    .addr LC9F8                 ; C40A
+    .addr LC9FB                 ; C40C
+    .addr LC9FE                 ; C40E
+    .addr LCA19                 ; C410
+    .addr LCA5B                 ; C412
+    .addr LCA7B                 ; C414
+    .addr LCA99                 ; C416
+    .addr LCAB9                 ; C418
+    .addr LCAD9                 ; C41A
+    .addr LCAF9                 ; C41C
+    .addr LCB17                 ; C41E
+    .addr LCB3C                 ; C420
+    .addr LCB61                 ; C422
+    .addr LCB86                 ; C424
+LC426:
+    .addr LCBA0                 ; C426
+    .addr LCBA3                 ; C428
+    .addr LCBB6                 ; C42A
+    .addr LCBB6                 ; C42C
+    .addr LCBB7                 ; C42E
+    .addr LCBBA                 ; C430
+    .addr LCBBD                 ; C432
+    .addr LCBC0                 ; C434
+    .addr LCBC0                 ; C436
+    .addr LCBC1                 ; C438
+    .addr LCBC4                 ; C43A
+    .addr LCBC7                 ; C43C
+    .addr LCBCA                 ; C43E
+    .addr LCBCD                 ; C440
+LC442:
+    .addr LCBD0                 ; C442
+    .addr LCBD3                 ; C444
+    .addr LCBD6                 ; C446
+    .addr LCBD9                 ; C448
+    .addr LCBDC                 ; C44A
+    .addr LCBDF                 ; C44C
+    .addr LCBE2                 ; C44E
+    .addr LCBE5                 ; C450
+    .addr LCBE8                 ; C452
+    .addr LCBEB                 ; C454
+    .addr LCBEE                 ; C456
+    .addr LCBF1                 ; C458
+    .addr LCBF4                 ; C45A
+    .addr LCBF7                 ; C45C
+LC45E:
+    .addr LCBFA                 ; C45E
+    .addr LCBFD                 ; C460
+    .addr LCC00                 ; C462
+    .addr LCC03                 ; C464
+    .addr LCC06                 ; C466
+    .addr LCC09                 ; C468
+    .addr LCC0C                 ; C46A
+    .addr LCC0F                 ; C46C
+    .addr LCC12                 ; C46E
+    .addr LCC15                 ; C470
+    .addr LCC18                 ; C472
+    .addr LCC1B                 ; C474
+    .addr LCC1E                 ; C476
+    .addr LCC21                 ; C478
+LC47A:
+    .addr LCC24                 ; C47A
+    .addr LCC27                 ; C47C
+    .addr LCC2A                 ; C47E
+    .addr LCC2D                 ; C480
+    .addr LCC30                 ; C482
+    .addr LCC33                 ; C484
+    .addr LCC36                 ; C486
+    .addr LCC39                 ; C488
+    .addr LCC3C                 ; C48A
+    .addr LCC3F                 ; C48C
+    .addr LCC42                 ; C48E
+    .addr LCC45                 ; C490
+    .addr LCC48                 ; C492
+    .addr LCC4B                 ; C494
+LC496:
+    .addr LCC4E                 ; C496
+    .addr LCC51                 ; C498
+    .addr LCC54                 ; C49A
+    .addr LCC57                 ; C49C
+    .addr LCC5A                 ; C49E
+    .addr LCC5D                 ; C4A0
+    .addr LCC60                 ; C4A2
+    .addr LCC63                 ; C4A4
+    .addr LCC66                 ; C4A6
+    .addr LCC69                 ; C4A8
+    .addr LCC6C                 ; C4AA
+    .addr LCC6F                 ; C4AC
+    .addr LCC72                 ; C4AE
+    .addr LCC75                 ; C4B0
+LC4B2:
+    .addr LCC78                 ; C4B2
+    .addr LCC7B                 ; C4B4
+    .addr LCC7E                 ; C4B6
+    .addr LCC81                 ; C4B8
+    .addr LCC84                 ; C4BA
+    .addr LCC87                 ; C4BC
+    .addr LCC8A                 ; C4BE
+    .addr LCC8D                 ; C4C0
+    .addr LCC90                 ; C4C2
+    .addr LCC93                 ; C4C4
+    .addr LCC96                 ; C4C6
+    .addr LCC99                 ; C4C8
+    .addr LCC9C                 ; C4CA
+    .addr LCC9F                 ; C4CC
+LC4CE:
+    .addr LCCA2                 ; C4CE
+    .addr LCCA5                 ; C4D0
+    .addr LCCA8                 ; C4D2
+    .addr LCCAB                 ; C4D4
+    .addr LCCAE                 ; C4D6
+    .addr LCCCC                 ; C4D8
+    .addr LCCF1                 ; C4DA
+    .addr LCD16                 ; C4DC
+    .addr LCD3B                 ; C4DE
+LC4E0:
+    .addr LCD55                 ; C4E0
+    .addr LCD58                 ; C4E2
+    .addr LCD5B                 ; C4E4
+    .addr LCD5E                 ; C4E6
+    .addr LCD61                 ; C4E8
+    .addr LCD64                 ; C4EA
+    .addr LCD67                 ; C4EC
+    .addr LCD6A                 ; C4EE
+    .addr LCD6D                 ; C4F0
+LC4F2:
+    .addr LCD70                 ; C4F2
+    .addr LCD73                 ; C4F4
+    .addr LCD76                 ; C4F6
+    .addr LCD79                 ; C4F8
+    .addr LCD7C                 ; C4FA
+    .addr LCD7F                 ; C4FC
+    .addr LCD82                 ; C4FE
+    .addr LCD85                 ; C500
+    .addr LCD88                 ; C502
+LC504:
+    .addr LCD8B                 ; C504
+    .addr LCD8E                 ; C506
+    .addr LCD91                 ; C508
+    .addr LCD94                 ; C50A
+    .addr LCD97                 ; C50C
+    .addr LCD9A                 ; C50E
+    .addr LCD9D                 ; C510
+    .addr LCDA0                 ; C512
+    .addr LCDA3                 ; C514
+LC516:
+    .addr LCDA6                 ; C516
+    .addr LCDA9                 ; C518
+    .addr LCDAC                 ; C51A
+    .addr LCDAF                 ; C51C
+    .addr LCDB2                 ; C51E
+    .addr LCDB5                 ; C520
+    .addr LCDB8                 ; C522
+    .addr LCDBB                 ; C524
+    .addr LCDBE                 ; C526
+LC528:
+    .addr LCDC1                 ; C528
+    .addr LCDC4                 ; C52A
+    .addr LCDC7                 ; C52C
+    .addr LCDCA                 ; C52E
+LC530:
+    .addr LCDCD                 ; C530
+    .addr LCDD0                 ; C532
+    .addr LCDD3                 ; C534
+    .addr LCDD6                 ; C536
+LC538:
+    .addr LCDD9                 ; C538
+    .addr LCDDC                 ; C53A
+    .addr LCDDF                 ; C53C
+    .addr LCDE2                 ; C53E
+LC540:
+    .addr LCDE5                 ; C540
+    .addr LCDE8                 ; C542
+LC544:
+    .addr LCE11                 ; C544
+    .addr LCE14                 ; C546
+LC548:
+    .addr LCE4F                 ; C548
+    .addr LCE52                 ; C54A
+LC54C:
+    .addr LCE55                 ; C54C
+    .addr LCE58                 ; C54E
+LC550:
+    .addr LCE5B                 ; C550
+    .addr LCE5E                 ; C552
+LC554:
+    .addr LCE61                 ; C554
+    .addr LCE64                 ; C556
+LC558:
+    .addr LCE67                 ; C558
+    .addr LCE6A                 ; C55A
+LC55C:
+    .addr LCE6D                 ; C55C
+    .addr LCE70                 ; C55E
+    .addr LCEAE                 ; C560
+    .addr LCEEC                 ; C562
+    .addr LCF0D                 ; C564
+    .addr LCF32                 ; C566
+    .addr LCF57                 ; C568
+    .addr LCF7C                 ; C56A
+    .addr LCFA1                 ; C56C
+    .addr LCFC6                 ; C56E
 StartObjectMoveTimer:
 ; object state handler: timer $0990 = $09E0 of the object, state $0918 = 1, frame delay $0A30/$0611 = 8
     LDY $0608                   ; C570
@@ -538,7 +840,9 @@ LC5DB:
     JSR MoveObject              ; C5E7
     RTS                         ; C5EA
 LC5EB:
-    .byte $03,$60
+    .byte $03
+LC5EC:
+    .byte $60
 StartHitFlicker:
 ; object state handler: hides the object ($0800 = 3) for 4 frames, then state 5
     LDY $0608                   ; C5ED
@@ -728,7 +1032,9 @@ LC715:
     RTS                         ; C71E
 LC71F:
     .byte $00
+LC720:
     JMP StartObjectMoveTimer    ; C720
+LC723:
     LDY $0608                   ; C723
     JSR DecrementObjectTimer    ; C726
     LDA $08F0,Y                 ; C729
@@ -736,15 +1042,27 @@ LC71F:
     JSR SetVelocityFromDirection; C72F
     JSR MoveObject              ; C732
     RTS                         ; C735
+LC736:
     .byte $60
+LC737:
     JMP StartHitFlicker         ; C737
+LC73A:
     JMP EndHitFlicker           ; C73A
+LC73D:
     JMP WaitThenState5For10     ; C73D
-    .byte $4C,$45,$C6,$4C,$5F,$C6
+LC740:
+    .byte $4C,$45,$C6
+LC743:
+    .byte $4C,$5F,$C6
+LC746:
     JMP StartObjectExplosion    ; C746
+LC749:
     JMP ExplosionStep1          ; C749
+LC74C:
     JMP ExplosionStep2          ; C74C
+LC74F:
     JMP ExplosionStep3          ; C74F
+LC752:
     JMP EndObjectExplosion      ; C752
 StartObjectMoveTimer20:
 ; object state handler: timer $0020, state 1, frame delay $0A30/$0611 = 8
@@ -839,10 +1157,15 @@ MoveObjectAlongDirection:
     JSR SetVelocityFromDirection; C7FD
     JSR MoveObject              ; C800
     RTS                         ; C803
+LC804:
     JMP StartHitFlicker         ; C804
+LC807:
     JMP EndHitFlicker           ; C807
+LC80A:
     JMP WaitThenState5For10     ; C80A
+LC80D:
     JMP WaitThenState5For16     ; C80D
+LC810:
     JMP WaitThenState5For22     ; C810
 JmpStartObjectExplosion:
 ; JMP StartObjectExplosion (state handler slot in the type tables at $C318)
@@ -1020,17 +1343,37 @@ JmpExplosionStep3B:
 JmpEndObjectExplosionB:
 ; JMP EndObjectExplosion, a second copy of the slot (state handler slot in the type tables at $C318)
     JMP EndObjectExplosion      ; C947
+LC94A:
     JMP InitTurningObject       ; C94A
+LC94D:
     JMP MoveThenStartTurn       ; C94D
+LC950:
     JMP TurnObjectDirectionPlus ; C950
+LC953:
     JMP TurnObjectDirectionMinus; C953
-    .byte $4C,$2C,$C9,$4C,$2F,$C9,$4C,$32,$C9,$4C,$35,$C9,$4C,$38,$C9
+LC956:
+    .byte $4C,$2C,$C9
+LC959:
+    .byte $4C,$2F,$C9
+LC95C:
+    .byte $4C,$32,$C9
+LC95F:
+    .byte $4C,$35,$C9
+LC962:
+    .byte $4C,$38,$C9
+LC965:
     JMP JmpStartObjectExplosionB; C965
+LC968:
     JMP JmpExplosionStep1B      ; C968
+LC96B:
     JMP JmpExplosionStep2B      ; C96B
+LC96E:
     JMP JmpExplosionStep3B      ; C96E
+LC971:
     JMP JmpEndObjectExplosionB  ; C971
+LC974:
     JMP StartObjectMoveTimer    ; C974
+LC977:
     LDY $0608                   ; C977
     JSR DecrementObjectTimer    ; C97A
     LDA $08F0,Y                 ; C97D
@@ -1038,17 +1381,29 @@ JmpEndObjectExplosionB:
     JSR SetVelocityFromDirection; C983
     JSR MoveObject              ; C986
     RTS                         ; C989
+LC98A:
     .byte $60
+LC98B:
     JMP StartHitFlicker         ; C98B
+LC98E:
     JMP EndHitFlicker           ; C98E
+LC991:
     JMP WaitThenState5For10     ; C991
+LC994:
     .byte $60
+LC995:
     JMP StartObjectExplosion    ; C995
+LC998:
     JMP ExplosionStep1          ; C998
+LC99B:
     JMP ExplosionStep2          ; C99B
+LC99E:
     JMP ExplosionStep3          ; C99E
+LC9A1:
     JMP EndObjectExplosion      ; C9A1
+LC9A4:
     JMP StartObjectMoveTimer    ; C9A4
+LC9A7:
     JSR AnimateObjectFrame      ; C9A7
     LDY $0608                   ; C9AA
     LDA $0990,Y                 ; C9AD
@@ -1082,13 +1437,21 @@ LC9E7:
     .byte $02
 LC9E8:
     .byte $15
+LC9E9:
     JMP MoveObjectThenState3    ; C9E9
+LC9EC:
     .byte $4C,$EC,$C5
+LC9EF:
     JMP StartHitFlicker         ; C9EF
+LC9F2:
     JMP EndHitFlicker           ; C9F2
+LC9F5:
     JMP WaitThenState5For10     ; C9F5
+LC9F8:
     JMP WaitThenState5For16     ; C9F8
+LC9FB:
     .byte $4C,$5F,$C6
+LC9FE:
     LDY $0608                   ; C9FE
     LDA $09E0,Y                 ; CA01
     STA $0990,Y                 ; CA04
@@ -1102,6 +1465,7 @@ LCA17:
     .byte $0A
 LCA18:
     .byte $08
+LCA19:
     JSR AnimateObjectFrame      ; CA19
     LDY $0608                   ; CA1C
     LDA $0990,Y                 ; CA1F
@@ -1134,9 +1498,11 @@ LCA58:
 LCA59:
     .byte $02
 LCA5A:
-    .byte $16,$AC,$08,$06,$AD,$77,$CA,$99,$90,$09,$AD,$78,$CA,$99,$B8,$09
-    .byte $AD,$79,$CA,$99,$18,$09,$AD,$7A,$CA,$99,$00,$08,$60,$04,$00,$0C
-    .byte $03
+    .byte $16
+LCA5B:
+    .byte $AC,$08,$06,$AD,$77,$CA,$99,$90,$09,$AD,$78,$CA,$99,$B8,$09,$AD
+    .byte $79,$CA,$99,$18,$09,$AD,$7A,$CA,$99,$00,$08,$60,$04,$00,$0C,$03
+LCA7B:
     LDY $0608                   ; CA7B
     LDA $0990,Y                 ; CA7E
     ORA $09B8,Y                 ; CA81
@@ -1152,13 +1518,17 @@ LCA93:
 LCA97:
     .byte $09
 LCA98:
-    .byte $01,$AC,$08,$06,$AD,$B5,$CA,$99,$90,$09,$AD,$B6,$CA,$99,$B8,$09
-    .byte $AD,$B7,$CA,$99,$18,$09,$AD,$B8,$CA,$99,$00,$08,$60,$0A,$00,$0C
-    .byte $03,$AC,$08,$06,$AD,$D5,$CA,$99,$90,$09,$AD,$D6,$CA,$99,$B8,$09
-    .byte $AD,$D7,$CA,$99,$18,$09,$AD,$D8,$CA,$99,$00,$08,$60,$10,$00,$0C
-    .byte $03,$AC,$08,$06,$AD,$F5,$CA,$99,$90,$09,$AD,$F6,$CA,$99,$B8,$09
-    .byte $AD,$F7,$CA,$99,$18,$09,$AD,$F8,$CA,$99,$00,$08,$60,$16,$00,$0C
-    .byte $03
+    .byte $01
+LCA99:
+    .byte $AC,$08,$06,$AD,$B5,$CA,$99,$90,$09,$AD,$B6,$CA,$99,$B8,$09,$AD
+    .byte $B7,$CA,$99,$18,$09,$AD,$B8,$CA,$99,$00,$08,$60,$0A,$00,$0C,$03
+LCAB9:
+    .byte $AC,$08,$06,$AD,$D5,$CA,$99,$90,$09,$AD,$D6,$CA,$99,$B8,$09,$AD
+    .byte $D7,$CA,$99,$18,$09,$AD,$D8,$CA,$99,$00,$08,$60,$10,$00,$0C,$03
+LCAD9:
+    .byte $AC,$08,$06,$AD,$F5,$CA,$99,$90,$09,$AD,$F6,$CA,$99,$B8,$09,$AD
+    .byte $F7,$CA,$99,$18,$09,$AD,$F8,$CA,$99,$00,$08,$60,$16,$00,$0C,$03
+LCAF9:
     LDA #$11                    ; CAF9
     STA $0ECD                   ; CAFB
     LDY $0608                   ; CAFE
@@ -1175,6 +1545,7 @@ LCB15:
     .byte $08
 LCB16:
     .byte $11
+LCB17:
     LDY $0608                   ; CB17
     LDA $0990,Y                 ; CB1A
     SEC                         ; CB1D
@@ -1196,6 +1567,7 @@ LCB3A:
     .byte $08
 LCB3B:
     .byte $12
+LCB3C:
     LDY $0608                   ; CB3C
     LDA $0990,Y                 ; CB3F
     SEC                         ; CB42
@@ -1217,6 +1589,7 @@ LCB5F:
     .byte $08
 LCB60:
     .byte $13
+LCB61:
     LDY $0608                   ; CB61
     LDA $0990,Y                 ; CB64
     SEC                         ; CB67
@@ -1238,6 +1611,7 @@ LCB84:
     .byte $08
 LCB85:
     .byte $14
+LCB86:
     LDY $0608                   ; CB86
     LDA $0990,Y                 ; CB89
     SEC                         ; CB8C
@@ -1252,7 +1626,9 @@ LCB95:
     RTS                         ; CB9E
 LCB9F:
     .byte $00
+LCBA0:
     JMP StartObjectMoveTimer    ; CBA0
+LCBA3:
     LDY $0608                   ; CBA3
     JSR DecrementObjectTimer    ; CBA6
     LDA $08F0,Y                 ; CBA9
@@ -1260,72 +1636,174 @@ LCB9F:
     JSR SetVelocityFromDirection; CBAF
     JSR MoveObject              ; CBB2
     RTS                         ; CBB5
-    .byte $60,$4C,$ED,$C5,$4C,$0D,$C6,$4C,$2B,$C6,$60
+LCBB6:
+    .byte $60
+LCBB7:
+    .byte $4C,$ED,$C5
+LCBBA:
+    .byte $4C,$0D,$C6
+LCBBD:
+    .byte $4C,$2B,$C6
+LCBC0:
+    .byte $60
+LCBC1:
     JMP StartObjectExplosion    ; CBC1
+LCBC4:
     JMP ExplosionStep1          ; CBC4
+LCBC7:
     JMP ExplosionStep2          ; CBC7
+LCBCA:
     JMP ExplosionStep3          ; CBCA
+LCBCD:
     JMP EndObjectExplosion      ; CBCD
+LCBD0:
     JMP StartObjectMoveTimer    ; CBD0
+LCBD3:
     JMP MoveObjectThenTurn      ; CBD3
-    .byte $4C,$C6,$C5,$4C,$EC,$C5
-    JMP StartHitFlicker         ; CBDC
-    JMP EndHitFlicker           ; CBDF
-    .byte $4C,$2B,$C6,$4C,$45,$C6,$4C,$5F,$C6
-    JMP StartObjectExplosion    ; CBEB
-    JMP ExplosionStep1          ; CBEE
-    JMP ExplosionStep2          ; CBF1
-    JMP ExplosionStep3          ; CBF4
-    JMP EndObjectExplosion      ; CBF7
-    JMP StartObjectMoveTimer    ; CBFA
-    JMP MoveObjectThenTurn      ; CBFD
-    JMP MoveObjectThenState3    ; CC00
+LCBD6:
+    .byte $4C,$C6,$C5
+LCBD9:
     .byte $4C,$EC,$C5
+LCBDC:
+    JMP StartHitFlicker         ; CBDC
+LCBDF:
+    JMP EndHitFlicker           ; CBDF
+LCBE2:
+    .byte $4C,$2B,$C6
+LCBE5:
+    .byte $4C,$45,$C6
+LCBE8:
+    .byte $4C,$5F,$C6
+LCBEB:
+    JMP StartObjectExplosion    ; CBEB
+LCBEE:
+    JMP ExplosionStep1          ; CBEE
+LCBF1:
+    JMP ExplosionStep2          ; CBF1
+LCBF4:
+    JMP ExplosionStep3          ; CBF4
+LCBF7:
+    JMP EndObjectExplosion      ; CBF7
+LCBFA:
+    JMP StartObjectMoveTimer    ; CBFA
+LCBFD:
+    JMP MoveObjectThenTurn      ; CBFD
+LCC00:
+    JMP MoveObjectThenState3    ; CC00
+LCC03:
+    .byte $4C,$EC,$C5
+LCC06:
     JMP StartHitFlicker         ; CC06
+LCC09:
     JMP EndHitFlicker           ; CC09
-    .byte $4C,$2B,$C6,$4C,$45,$C6,$4C,$5F,$C6
+LCC0C:
+    .byte $4C,$2B,$C6
+LCC0F:
+    .byte $4C,$45,$C6
+LCC12:
+    .byte $4C,$5F,$C6
+LCC15:
     JMP StartObjectExplosion    ; CC15
+LCC18:
     JMP ExplosionStep1          ; CC18
+LCC1B:
     JMP ExplosionStep2          ; CC1B
+LCC1E:
     JMP ExplosionStep3          ; CC1E
+LCC21:
     JMP EndObjectExplosion      ; CC21
+LCC24:
     JMP StartObjectMoveTimer20  ; CC24
+LCC27:
     JMP MoveThenSetDirection00  ; CC27
+LCC2A:
     JMP MoveThenSetDirectionA0  ; CC2A
+LCC2D:
     JMP MoveObjectAlongDirection; CC2D
-    .byte $4C,$04,$C8,$4C,$07,$C8,$4C,$0A,$C8,$4C,$0D,$C8,$4C,$10,$C8
+LCC30:
+    .byte $4C,$04,$C8
+LCC33:
+    .byte $4C,$07,$C8
+LCC36:
+    .byte $4C,$0A,$C8
+LCC39:
+    .byte $4C,$0D,$C8
+LCC3C:
+    .byte $4C,$10,$C8
+LCC3F:
     JMP JmpStartObjectExplosion ; CC3F
+LCC42:
     JMP JmpExplosionStep1       ; CC42
+LCC45:
     JMP JmpExplosionStep2       ; CC45
+LCC48:
     JMP JmpExplosionStep3       ; CC48
+LCC4B:
     JMP JmpEndObjectExplosion   ; CC4B
+LCC4E:
     JMP InitTurningObject       ; CC4E
+LCC51:
     JMP MoveThenStartTurn       ; CC51
+LCC54:
     JMP TurnObjectDirectionPlus ; CC54
+LCC57:
     JMP TurnObjectDirectionMinus; CC57
+LCC5A:
     JMP JmpStartHitFlicker      ; CC5A
+LCC5D:
     JMP JmpEndHitFlicker        ; CC5D
+LCC60:
     JMP JmpWaitThenState5For10  ; CC60
+LCC63:
     JMP JmpWaitThenState5For16  ; CC63
+LCC66:
     JMP JmpWaitThenState5For22  ; CC66
+LCC69:
     JMP JmpStartObjectExplosionB; CC69
+LCC6C:
     JMP JmpExplosionStep1B      ; CC6C
+LCC6F:
     JMP JmpExplosionStep2B      ; CC6F
+LCC72:
     JMP JmpExplosionStep3B      ; CC72
+LCC75:
     JMP JmpEndObjectExplosionB  ; CC75
+LCC78:
     JMP InitTurningObject       ; CC78
+LCC7B:
     JMP MoveThenStartTurn       ; CC7B
+LCC7E:
     JMP TurnObjectDirectionPlus ; CC7E
+LCC81:
     JMP TurnObjectDirectionMinus; CC81
-    .byte $4C,$2C,$C9,$4C,$2F,$C9,$4C,$32,$C9,$4C,$35,$C9,$4C,$38,$C9
+LCC84:
+    .byte $4C,$2C,$C9
+LCC87:
+    .byte $4C,$2F,$C9
+LCC8A:
+    .byte $4C,$32,$C9
+LCC8D:
+    .byte $4C,$35,$C9
+LCC90:
+    .byte $4C,$38,$C9
+LCC93:
     JMP JmpStartObjectExplosionB; CC93
+LCC96:
     JMP JmpExplosionStep1B      ; CC96
+LCC99:
     JMP JmpExplosionStep2B      ; CC99
+LCC9C:
     JMP JmpExplosionStep3B      ; CC9C
+LCC9F:
     JMP JmpEndObjectExplosionB  ; CC9F
+LCCA2:
     JMP StartObjectMoveTimer    ; CCA2
+LCCA5:
     JMP MoveObjectThenTurn      ; CCA5
-    .byte $4C,$C6,$C5,$4C,$EC,$C5
+LCCA8:
+    .byte $4C,$C6,$C5
+LCCAB:
+    .byte $4C,$EC,$C5
 LCCAE:
     LDA #$11                    ; CCAE
     STA $0ECD                   ; CCB0
@@ -1424,45 +1902,105 @@ LCD4A:
     RTS                         ; CD53
 LCD54:
     .byte $00
+LCD55:
     JMP StartObjectMoveTimer    ; CD55
+LCD58:
     JMP MoveObjectThenTurn      ; CD58
-    .byte $4C,$C6,$C5,$4C,$EC,$C5
+LCD5B:
+    .byte $4C,$C6,$C5
+LCD5E:
+    .byte $4C,$EC,$C5
+LCD61:
     JMP LCCAE                   ; CD61
+LCD64:
     JMP LCCCC                   ; CD64
+LCD67:
     JMP LCCF1                   ; CD67
+LCD6A:
     JMP LCD16                   ; CD6A
+LCD6D:
     JMP LCD3B                   ; CD6D
+LCD70:
     JMP StartObjectMoveTimer    ; CD70
+LCD73:
     JMP MoveObjectThenTurn      ; CD73
-    .byte $4C,$C6,$C5,$4C,$EC,$C5
+LCD76:
+    .byte $4C,$C6,$C5
+LCD79:
+    .byte $4C,$EC,$C5
+LCD7C:
     JMP LCCAE                   ; CD7C
+LCD7F:
     JMP LCCCC                   ; CD7F
+LCD82:
     JMP LCCF1                   ; CD82
+LCD85:
     JMP LCD16                   ; CD85
+LCD88:
     JMP LCD3B                   ; CD88
+LCD8B:
     JMP StartObjectMoveTimer    ; CD8B
+LCD8E:
     JMP MoveObjectThenTurn      ; CD8E
-    .byte $4C,$C6,$C5,$4C,$EC,$C5
+LCD91:
+    .byte $4C,$C6,$C5
+LCD94:
+    .byte $4C,$EC,$C5
+LCD97:
     JMP LCCAE                   ; CD97
+LCD9A:
     JMP LCCCC                   ; CD9A
+LCD9D:
     JMP LCCF1                   ; CD9D
+LCDA0:
     JMP LCD16                   ; CDA0
+LCDA3:
     JMP LCD3B                   ; CDA3
+LCDA6:
     JMP StartObjectMoveTimer    ; CDA6
+LCDA9:
     JMP MoveObjectThenTurn      ; CDA9
-    .byte $4C,$C6,$C5,$4C,$EC,$C5,$4C,$AE,$CC,$4C,$CC,$CC,$4C,$F1,$CC,$4C
-    .byte $16,$CD,$4C,$3B,$CD
+LCDAC:
+    .byte $4C,$C6,$C5
+LCDAF:
+    .byte $4C,$EC,$C5
+LCDB2:
+    .byte $4C,$AE,$CC
+LCDB5:
+    .byte $4C,$CC,$CC
+LCDB8:
+    .byte $4C,$F1,$CC
+LCDBB:
+    .byte $4C,$16,$CD
+LCDBE:
+    .byte $4C,$3B,$CD
+LCDC1:
     JMP StartObjectMoveTimer    ; CDC1
+LCDC4:
     JMP MoveObjectThenTurn      ; CDC4
-    .byte $4C,$C6,$C5,$4C,$EC,$C5
+LCDC7:
+    .byte $4C,$C6,$C5
+LCDCA:
+    .byte $4C,$EC,$C5
+LCDCD:
     JMP StartObjectMoveTimer    ; CDCD
+LCDD0:
     JMP MoveObjectThenTurn      ; CDD0
-    .byte $4C,$C6,$C5,$4C,$EC,$C5
+LCDD3:
+    .byte $4C,$C6,$C5
+LCDD6:
+    .byte $4C,$EC,$C5
+LCDD9:
     JMP StartObjectMoveTimer    ; CDD9
+LCDDC:
     JMP MoveObjectThenTurn      ; CDDC
-    .byte $4C,$C6,$C5,$4C,$EC,$C5
+LCDDF:
+    .byte $4C,$C6,$C5
+LCDE2:
+    .byte $4C,$EC,$C5
 LCDE5:
     JMP StartObjectMoveTimer    ; CDE5
+LCDE8:
     LDY $0608                   ; CDE8
     LDA $0990,Y                 ; CDEB
     CMP #$00                    ; CDEE
@@ -1481,7 +2019,9 @@ LCDFB:
     JSR SetVelocityFromDirection; CE0A
     JSR MoveObject              ; CE0D
     RTS                         ; CE10
+LCE11:
     JMP LCDE5                   ; CE11
+LCE14:
     LDY $0608                   ; CE14
     LDA $0990,Y                 ; CE17
     CMP #$00                    ; CE1A
@@ -1509,17 +2049,29 @@ LCE39:
     JSR SetVelocityFromDirection; CE48
     JSR MoveObject              ; CE4B
     RTS                         ; CE4E
+LCE4F:
     JMP StartObjectMoveTimer    ; CE4F
+LCE52:
     JMP MoveObjectThenTurn      ; CE52
+LCE55:
     JMP StartObjectMoveTimer    ; CE55
+LCE58:
     JMP MoveObjectThenTurn      ; CE58
+LCE5B:
     JMP StartObjectMoveTimer    ; CE5B
+LCE5E:
     JMP MoveObjectThenTurn      ; CE5E
+LCE61:
     JMP StartObjectMoveTimer    ; CE61
+LCE64:
     JMP MoveObjectThenTurn      ; CE64
+LCE67:
     JMP StartObjectMoveTimer    ; CE67
+LCE6A:
     JMP MoveObjectThenTurn      ; CE6A
+LCE6D:
     JMP StartObjectMoveTimer    ; CE6D
+LCE70:
     JSR AnimateObjectFrame      ; CE70
     LDY $0608                   ; CE73
     LDA $0990,Y                 ; CE76
@@ -1550,6 +2102,7 @@ LCEAC:
     .byte $80
 LCEAD:
     .byte $02
+LCEAE:
     JSR AnimateObjectFrame      ; CEAE
     LDY $0608                   ; CEB1
     LDA $0990,Y                 ; CEB4
@@ -1580,6 +2133,7 @@ LCEEA:
     .byte $00
 LCEEB:
     .byte $01
+LCEEC:
     LDA #$12                    ; CEEC
     STA $0ECD                   ; CEEE
     LDY $0608                   ; CEF1
@@ -1597,6 +2151,7 @@ LCF0B:
     .byte $08
 LCF0C:
     .byte $04
+LCF0D:
     LDY $0608                   ; CF0D
     LDA $0990,Y                 ; CF10
     SEC                         ; CF13
@@ -1618,6 +2173,7 @@ LCF30:
     .byte $08
 LCF31:
     .byte $05
+LCF32:
     LDY $0608                   ; CF32
     LDA $0990,Y                 ; CF35
     SEC                         ; CF38
@@ -1639,6 +2195,7 @@ LCF55:
     .byte $08
 LCF56:
     .byte $06
+LCF57:
     LDY $0608                   ; CF57
     LDA $0990,Y                 ; CF5A
     SEC                         ; CF5D
@@ -1660,6 +2217,7 @@ LCF7A:
     .byte $08
 LCF7B:
     .byte $07
+LCF7C:
     LDY $0608                   ; CF7C
     LDA $0990,Y                 ; CF7F
     SEC                         ; CF82
@@ -1681,6 +2239,7 @@ LCF9F:
     .byte $08
 LCFA0:
     .byte $08
+LCFA1:
     LDY $0608                   ; CFA1
     LDA $0990,Y                 ; CFA4
     SEC                         ; CFA7
@@ -1702,6 +2261,7 @@ LCFC4:
     .byte $08
 LCFC5:
     .byte $09
+LCFC6:
     LDY $0608                   ; CFC6
     LDA $0990,Y                 ; CFC9
     SEC                         ; CFCC
@@ -2059,7 +2619,7 @@ LD259:
     TAY                         ; D25D
     LDA LD3B2,Y                 ; D25E
     STA $0A                     ; D261
-    LDA LD3B3,Y                 ; D263
+    LDA LD3B2+1,Y               ; D263
     STA $0B                     ; D266
     LDY $0601                   ; D268
     LDA LD3BA,Y                 ; D26B
@@ -2223,9 +2783,10 @@ LD319:
     STA $0C88,Y                 ; D3AE
     RTS                         ; D3B1
 LD3B2:
-    .byte $00
-LD3B3:
-    .byte $80,$01,$8D,$00,$80,$93,$8C
+    .addr $8000                 ; D3B2
+    .addr $8D01                 ; D3B4
+    .addr $8000                 ; D3B6
+    .addr $8C93                 ; D3B8
 LD3BA:
     .byte $03,$03,$0A,$0A
 LD3BE:

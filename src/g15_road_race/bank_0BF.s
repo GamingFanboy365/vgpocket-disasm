@@ -856,7 +856,7 @@ LoadStage:
     TAY                         ; E684
     LDA LC001,Y                 ; E685
     STA $04                     ; E688
-    LDA LC002,Y                 ; E68A
+    LDA LC001+1,Y               ; E68A
     STA $05                     ; E68D
     BCC LE69B                   ; E68F
     LDA LC101,Y                 ; E691
@@ -1553,12 +1553,12 @@ LoadMap:
     TAY                         ; EB54
     LDA LC11D,Y                 ; EB55
     STA $04                     ; EB58
-    LDA LC11E,Y                 ; EB5A
+    LDA LC11D+1,Y               ; EB5A
     STA $05                     ; EB5D
     BCC LEB6B                   ; EB5F
-    LDA $C21D,Y                 ; EB61
+    LDA LC21C+1,Y               ; EB61
     STA $04                     ; EB64
-    LDA $C21E,Y                 ; EB66
+    LDA LC21C+2,Y               ; EB66
     STA $05                     ; EB69
 LEB6B:
     LDY #$00                    ; EB6B
@@ -3737,13 +3737,13 @@ LFB8E:
     STA LaunchSubGame           ; FBB2
     LDA #$00                    ; FBB4
     STA SND_CHN                 ; FBB6
-    LDA #$29                    ; FBB9
+    LDA #<NMIAPPFun             ; FBB9
     STA NMIFunPtr               ; FBBB
-    LDA #$FC                    ; FBBD
+    LDA #>NMIAPPFun             ; FBBD
     STA $3D                     ; FBBF
-    LDA #$B6                    ; FBC1
+    LDA #<LFCB6                 ; FBC1
     STA IRQFunPtr               ; FBC3
-    LDA #$FC                    ; FBC5
+    LDA #>LFCB6                 ; FBC5
     STA $3B                     ; FBC7
     LDA #$00                    ; FBC9
     STA IRQEnable               ; FBCB
@@ -3784,7 +3784,7 @@ NMI:
     LDA #$0C                    ; FC0E
     STA Addr8000Bank            ; FC10
     JSR MapRom8000              ; FC12
-    JSR $9486                   ; FC15
+    JSR RunSoundDriver          ; FC15
     PLA                         ; FC18
     STA Addr8000Bank            ; FC19
     JSR MapRom8000              ; FC1B
@@ -3870,6 +3870,7 @@ IRQ:
 JmpIRQFunPtr:
     JMP (IRQFunPtr)             ; FCB2
     .byte $60
+LFCB6:
     LDY #$0A                    ; FCB6
 LFCB8:
     DEY                         ; FCB8
@@ -4001,4 +4002,7 @@ LFD53:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$02,$FC,$31,$FB,$A2,$FC
+    .byte $00,$00,$00,$00,$00,$00,$00
+    .addr NMI                   ; FFFA
+    .addr ProMain               ; FFFC
+    .addr IRQ                   ; FFFE

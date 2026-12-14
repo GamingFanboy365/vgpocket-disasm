@@ -5,42 +5,142 @@
 LC000:
     .byte $0E
 LC001:
-    .byte $0F
-LC002:
-    .byte $C0,$2B,$C0,$47,$C0,$63,$C0,$7F,$C0,$9B,$C0,$B7,$C0,$00,$00,$10
-    .byte $0F,$00,$00,$DE,$00,$00,$00,$1B,$C0,$0E,$04,$03,$13,$0E,$20,$00
-    .byte $28,$0E,$16,$28,$00,$0E,$20,$00,$04,$00,$00,$10,$0F,$00,$01,$FE
-    .byte $00,$01,$00,$37,$C0,$0E,$03,$17,$28,$0E,$20,$16,$22,$0E,$20,$16
-    .byte $03,$0E,$20,$22,$03,$00,$00,$10,$0F,$00,$02,$F7,$00,$02,$00,$53
-    .byte $C0,$0E,$09,$19,$20,$0E,$09,$00,$20,$0E,$07,$16,$38,$0E,$08,$18
-    .byte $38,$01,$00,$20,$0F,$00,$03,$00,$01,$03,$00,$6F,$C0,$20,$12,$21
-    .byte $31,$20,$1B,$2A,$0E,$20,$10,$16,$1B,$20,$10,$20,$1B,$00,$00,$10
-    .byte $0F,$80,$04,$6F,$00,$05,$00,$8B,$C0,$27,$0E,$19,$2A,$27,$0E,$08
-    .byte $18,$27,$01,$11,$21,$27,$0E,$38,$17,$00,$00,$10,$0F,$00,$05,$B3
-    .byte $00,$06,$00,$A7,$C0,$31,$20,$3C,$2C,$31,$23,$14,$0E,$31,$1A,$09
-    .byte $0E,$31,$1A,$14,$0E,$00,$00,$10,$0F,$00,$06,$11,$00,$07,$00,$C3
-    .byte $C0,$0E,$17,$27,$0E,$0E,$17,$27,$0E,$0E,$17,$27,$0E,$0E,$17,$27
-    .byte $0E
+    .addr LC00F                 ; C001
+    .addr LC02B                 ; C003
+    .addr LC047                 ; C005
+    .addr LC063                 ; C007
+    .addr LC07F                 ; C009
+    .addr LC09B                 ; C00B
+    .addr LC0B7                 ; C00D
+LC00F:
+    .byte $00,$00,$10,$0F,$00,$00,$DE,$00,$00,$00
+    .addr LC01B                 ; C019
+LC01B:
+    .byte $0E,$04,$03,$13,$0E,$20,$00,$28,$0E,$16,$28,$00,$0E,$20,$00,$04
+LC02B:
+    .byte $00,$00,$10,$0F,$00,$01,$FE,$00,$01,$00
+    .addr LC037                 ; C035
+LC037:
+    .byte $0E,$03,$17,$28,$0E,$20,$16,$22,$0E,$20,$16,$03,$0E,$20,$22,$03
+LC047:
+    .byte $00,$00,$10,$0F,$00,$02,$F7,$00,$02,$00
+    .addr LC053                 ; C051
+LC053:
+    .byte $0E,$09,$19,$20,$0E,$09,$00,$20,$0E,$07,$16,$38,$0E,$08,$18,$38
+LC063:
+    .byte $01,$00,$20,$0F,$00,$03,$00,$01,$03,$00
+    .addr LC06F                 ; C06D
+LC06F:
+    .byte $20,$12,$21,$31,$20,$1B,$2A,$0E,$20,$10,$16,$1B,$20,$10,$20,$1B
+LC07F:
+    .byte $00,$00,$10,$0F,$80,$04,$6F,$00,$05,$00
+    .addr LC08B                 ; C089
+LC08B:
+    .byte $27,$0E,$19,$2A,$27,$0E,$08,$18,$27,$01,$11,$21,$27,$0E,$38,$17
+LC09B:
+    .byte $00,$00,$10,$0F,$00,$05,$B3,$00,$06,$00
+    .addr LC0A7                 ; C0A5
+LC0A7:
+    .byte $31,$20,$3C,$2C,$31,$23,$14,$0E,$31,$1A,$09,$0E,$31,$1A,$14,$0E
+LC0B7:
+    .byte $00,$00,$10,$0F,$00,$06,$11,$00,$07,$00
+    .addr LC0C3                 ; C0C1
+LC0C3:
+    .byte $0E,$17,$27,$0E,$0E,$17,$27,$0E,$0E,$17,$27,$0E,$0E,$17,$27,$0E
 LC0D3:
-    .byte $F7
-LC0D4:
-    .byte $C0,$FF,$C0,$07,$C1,$0F,$C1,$17,$C1,$1F,$C1,$27,$C1,$2F,$C1,$37
-    .byte $C1,$3F,$C1,$47,$C1,$4F,$C1,$57,$C1,$5F,$C1,$67,$C1,$6F,$C1,$77
-    .byte $C1,$7F,$C1,$02,$00,$47,$84,$03,$93,$24,$96
+    .addr LC0F7                 ; C0D3
+    .addr LC0FF                 ; C0D5
+    .addr LC107                 ; C0D7
+    .addr LC10F                 ; C0D9
+    .addr LC117                 ; C0DB
+    .addr LC11F                 ; C0DD
+    .addr LC127                 ; C0DF
+    .addr LC12F                 ; C0E1
+    .addr LC137                 ; C0E3
+    .addr LC13F                 ; C0E5
+    .addr LC147                 ; C0E7
+    .addr LC14F                 ; C0E9
+    .addr LC157                 ; C0EB
+    .addr LC15F                 ; C0ED
+    .addr LC167                 ; C0EF
+    .addr LC16F                 ; C0F1
+    .addr LC177                 ; C0F3
+    .addr LC17F                 ; C0F5
+LC0F7:
+    .byte $02,$00
+    .addr $8447                 ; C0F9
+    .byte $03,$93,$24,$96
+LC0FF:
 ; data region $03C0FF-$03C116 (table): bank 01E $C0FF-$C116: map records 1-3 (bank, $7E, header pointer) read by LoadMap ($C623) from the word table $C0D3 for map $58 = 1-3 (Bandit Racer stages 1-3)
     .byte $02,$00
 LC101:
-    .byte $25
-LC102:
-    .byte $96,$B3,$96,$34,$99,$02,$00,$35,$99,$C3,$99,$94,$9C,$02,$00,$95
-    .byte $9C,$23,$9D,$94,$9F,$04,$00,$7D,$AD,$B1,$BB,$B2,$BB,$04,$00,$B3
-    .byte $AE,$B1,$BB,$B2,$BB,$04,$00,$89,$AF,$B1,$BB,$B2,$BB,$04,$00,$5F
-    .byte $B0,$B1,$BB,$B2,$BB,$00,$00,$71,$93,$EC,$9F,$ED,$9F,$07,$00,$25
-    .byte $8F,$04,$9A,$05,$9A,$09,$00,$DF,$A9,$C6,$BC,$C7,$BC,$09,$00,$F5
-    .byte $A9,$C8,$BC,$C9,$BC,$09,$00,$0B,$AA,$CA,$BC,$CB,$BC,$09,$00,$21
-    .byte $AA,$CC,$BC,$CD,$BC,$0B,$00,$33,$B3,$D3,$BC,$D4,$BC,$0B,$00,$55
-    .byte $B3,$D3,$BC,$D4,$BC,$0B,$00,$6F,$B3,$D3,$BC,$D4,$BC,$0B,$00,$89
-    .byte $B3,$D3,$BC,$D4,$BC
+    .addr $9625                 ; C101
+    .addr $96B3                 ; C103
+    .addr $9934                 ; C105
+LC107:
+    .byte $02,$00
+    .addr $9935                 ; C109
+    .byte $C3,$99,$94,$9C
+LC10F:
+    .byte $02,$00
+    .addr $9C95                 ; C111
+    .byte $23,$9D,$94,$9F
+LC117:
+    .byte $04,$00
+    .addr $AD7D                 ; C119
+    .byte $B1,$BB,$B2,$BB
+LC11F:
+    .byte $04,$00
+    .addr $AEB3                 ; C121
+    .byte $B1,$BB,$B2,$BB
+LC127:
+    .byte $04,$00
+    .addr $AF89                 ; C129
+    .byte $B1,$BB,$B2,$BB
+LC12F:
+    .byte $04,$00
+    .addr $B05F                 ; C131
+    .byte $B1,$BB,$B2,$BB
+LC137:
+    .byte $00,$00
+    .addr $9371                 ; C139
+    .byte $EC,$9F,$ED,$9F
+LC13F:
+    .byte $07,$00
+    .addr $8F25                 ; C141
+    .byte $04,$9A,$05,$9A
+LC147:
+    .byte $09,$00
+    .addr $A9DF                 ; C149
+    .byte $C6,$BC,$C7,$BC
+LC14F:
+    .byte $09,$00
+    .addr $A9F5                 ; C151
+    .byte $C8,$BC,$C9,$BC
+LC157:
+    .byte $09,$00
+    .addr $AA0B                 ; C159
+    .byte $CA,$BC,$CB,$BC
+LC15F:
+    .byte $09,$00
+    .addr $AA21                 ; C161
+    .byte $CC,$BC,$CD,$BC
+LC167:
+    .byte $0B,$00
+    .addr $B333                 ; C169
+    .byte $D3,$BC,$D4,$BC
+LC16F:
+    .byte $0B,$00
+    .addr $B355                 ; C171
+    .byte $D3,$BC,$D4,$BC
+LC177:
+    .byte $0B,$00
+    .addr $B36F                 ; C179
+    .byte $D3,$BC,$D4,$BC
+LC17F:
+    .byte $0B,$00
+    .addr $B389                 ; C181
+    .byte $D3,$BC,$D4,$BC
 SetScrollSpeedFromPad:
 ; $7A/$7B = 0, $83 = $80, then Right/Left set $7B = +2/-2 and Down/Up set $7A = +2/-2 (held pad $34)
     LDA #$00                    ; C187
@@ -88,6 +188,7 @@ LC1C5:
     JSR JumpTableA              ; C1CB
     .word StateMajor0           ; C1CE
     .word StateMajor1           ; C1D0
+LC1D2:
     .word StateMajor2           ; C1D2
 LC1D4:
     .word StateMajor3           ; C1D4
@@ -141,7 +242,7 @@ StateMajor3:
     TAY                         ; C233
     LDA SubGameIRQHooks,Y       ; C234
     STA $38                     ; C237
-    LDA LC25F,Y                 ; C239
+    LDA SubGameIRQHooks+1,Y     ; C239
     STA $39                     ; C23C
     LDA $90                     ; C23E
     AND #$0F                    ; C240
@@ -149,22 +250,34 @@ StateMajor3:
     TAY                         ; C243
     LDA SubGameNMIHooks,Y       ; C244
     STA $3A                     ; C247
-    LDA LC273,Y                 ; C249
+    LDA SubGameNMIHooks+1,Y     ; C249
     STA $3B                     ; C24C
     LDA $18                     ; C24E
     STA PPUCTRL                 ; C250
     RTS                         ; C253
     .byte $00,$01,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
 SubGameIRQHooks:
-    .byte $38
-LC25F:
-    .byte $F7,$62,$F7,$38,$F7,$1C,$F8,$4E,$F8,$38,$F7,$38,$F7,$38,$F7,$38
-    .byte $F7,$38,$F7
+    .addr DefaultIRQHook        ; C25E
+    .addr IRQHookMotorRally     ; C260
+    .addr DefaultIRQHook        ; C262
+    .addr IRQHookAirWar         ; C264
+    .addr IRQHookAeroEngine     ; C266
+    .addr DefaultIRQHook        ; C268
+    .addr DefaultIRQHook        ; C26A
+    .addr DefaultIRQHook        ; C26C
+    .addr DefaultIRQHook        ; C26E
+    .addr DefaultIRQHook        ; C270
 SubGameNMIHooks:
-    .byte $C2
-LC273:
-    .byte $F6,$C2,$F6,$C2,$F6,$AD,$F8,$30,$F9,$C2,$F6,$C2,$F6,$C2,$F6,$C2
-    .byte $F6,$C2,$F6
+    .addr DefaultNMIHook        ; C272
+    .addr DefaultNMIHook        ; C274
+    .addr DefaultNMIHook        ; C276
+    .addr NMIHookAirWar         ; C278
+    .addr NMIHookAeroEngine     ; C27A
+    .addr DefaultNMIHook        ; C27C
+    .addr DefaultNMIHook        ; C27E
+    .addr DefaultNMIHook        ; C280
+    .addr DefaultNMIHook        ; C282
+    .addr DefaultNMIHook        ; C284
 StateMajor4:
     JSR StartSubGame            ; C286
     LDA $90                     ; C289
@@ -185,13 +298,13 @@ StateMajor4:
     LDA $90                     ; C2A9
     AND #$1F                    ; C2AB
     STA $90                     ; C2AD
-    LDA #$C2                    ; C2AF
+    LDA #<DefaultNMIHook        ; C2AF
     STA $3A                     ; C2B1
-    LDA #$F6                    ; C2B3
+    LDA #>DefaultNMIHook        ; C2B3
     STA $3B                     ; C2B5
-    LDA #$38                    ; C2B7
+    LDA #<DefaultIRQHook        ; C2B7
     STA $38                     ; C2B9
-    LDA #$F7                    ; C2BB
+    LDA #>DefaultIRQHook        ; C2BB
     STA $39                     ; C2BD
     JSR ClearAllObjects         ; C2BF
     JSR ClrACTFun               ; C2C2
@@ -209,8 +322,16 @@ StartSubGame:
     LDA $90                     ; C2D8
     AND #$0F                    ; C2DA
     JSR JumpTableA              ; C2DC
-    .byte $8C,$AC,$C8,$A8,$5D,$A6,$01,$A0,$00,$A3,$01,$A0,$66,$A5,$15,$B5
-    .byte $08,$BA,$12,$A9
+    .addr BanditRacerMain       ; C2DF
+    .addr MotorRallyMain        ; C2E1
+    .addr RiverRacingMain       ; C2E3
+    .addr AirWarMain            ; C2E5
+    .addr AeroEngineMain        ; C2E7
+    .addr ButterflyCatchMain    ; C2E9
+    .addr PipelinesMain         ; C2EB
+    .addr BirdDroppingsMain     ; C2ED
+    .addr GoBallMain            ; C2EF
+    .addr SpinBallMain          ; C2F1
 SubGameBank:
     .byte $01,$03,$04,$05,$06,$08,$09,$01,$08,$0B
 StateMajor5:
@@ -287,12 +408,12 @@ LoadStage:
     TAY                         ; C385
     LDA LC001,Y                 ; C386
     STA $04                     ; C389
-    LDA LC002,Y                 ; C38B
+    LDA LC001+1,Y               ; C38B
     STA $05                     ; C38E
     BCC LC39C                   ; C390
     LDA LC101,Y                 ; C392
     STA $04                     ; C395
-    LDA LC102,Y                 ; C397
+    LDA LC101+1,Y               ; C397
     STA $05                     ; C39A
 LC39C:
     LDY #$00                    ; C39C
@@ -659,10 +780,10 @@ LoadMap:
     TAY                         ; C642
     LDA LC0D3,Y                 ; C643
     STA $04                     ; C646
-    LDA LC0D4,Y                 ; C648
+    LDA LC0D3+1,Y               ; C648
     STA $05                     ; C64B
     BCC LC659                   ; C64D
-    LDA $C1D3,Y                 ; C64F
+    LDA LC1D2+1,Y               ; C64F
     STA $04                     ; C652
     LDA LC1D4,Y                 ; C654
     STA $05                     ; C657
@@ -2047,10 +2168,10 @@ LD0D5:
     TAY                         ; D0D8
     LDA LC0D3,Y                 ; D0D9
     STA $02                     ; D0DC
-    LDA LC0D4,Y                 ; D0DE
+    LDA LC0D3+1,Y               ; D0DE
     STA $03                     ; D0E1
     BCC LD0EF                   ; D0E3
-    LDA $C1D3,Y                 ; D0E5
+    LDA LC1D2+1,Y               ; D0E5
     STA $02                     ; D0E8
     LDA LC1D4,Y                 ; D0EA
     STA $03                     ; D0ED

@@ -2,18 +2,48 @@
 ; code 5147 bytes, CPU data 700, graphics 0, untouched 3610
 .segment "BANK_097"
 
-    .byte $0E,$0F,$A0,$B2,$AE,$E1,$B4,$16,$B5,$28,$B5,$38,$B5,$4A,$B5,$11
-    .byte $A0,$13,$A0,$33,$A0,$57,$A0,$7B,$A0,$87,$A0,$93,$A0,$C5,$A0,$F7
-    .byte $A0,$03,$A1,$0F,$A1,$96,$A1,$05,$A4,$11,$A4,$1D,$A4,$BB,$A4,$59
-    .byte $A5,$65,$A5
+    .byte $0E
+B097_A001:
+    .addr B097_A00F             ; A001
+    .addr B097_AEB2             ; A003
+    .addr B097_B4E1             ; A005
+    .addr B097_B516             ; A007
+    .addr B097_B528             ; A009
+    .addr B097_B538             ; A00B
+    .addr B097_B54A             ; A00D
+B097_A00F:
+    .addr B097_A011             ; A00F
+B097_A011:
+    .addr B097_A013             ; A011
+B097_A013:
+    .addr B097_A033             ; A013
+    .addr B097_A057             ; A015
+    .addr B097_A07B             ; A017
+    .addr B097_A087             ; A019
+    .addr B097_A093             ; A01B
+    .addr B097_A0C5             ; A01D
+    .addr B097_A0F7             ; A01F
+    .addr B097_A103             ; A021
+    .addr B097_A10F             ; A023
+    .addr B097_A196             ; A025
+    .addr B097_A405             ; A027
+    .addr B097_A411             ; A029
+    .addr B097_A41D             ; A02B
+    .addr B097_A4BB             ; A02D
+    .addr B097_A559             ; A02F
+    .addr B097_A565             ; A031
 B097_A033:
-    .byte $41
-B097_A034:
-    .byte $A0,$10,$02,$00,$00,$00,$00,$0D,$0D
+    .addr B097_A041             ; A033
+    .byte $10,$02,$00,$00,$00,$00
+B097_A03B:
+    .byte $0D,$0D
 B097_A03D:
     .byte $04
 B097_A03E:
-    .byte $02,$0D,$1D
+    .byte $02
+B097_A03F:
+    .byte $0D,$1D
+B097_A041:
     JSR CheckPlayerAtScreenTop  ; A041
     BCC B097_A047               ; A044
     RTS                         ; A046
@@ -27,13 +57,17 @@ B097_A04D:
     JSR CheckFallStandLeft      ; A053
     RTS                         ; A056
 B097_A057:
-    .byte $65
-B097_A058:
-    .byte $A0,$10,$02,$00,$00,$00,$00,$0C,$0C
+    .addr B097_A065             ; A057
+    .byte $10,$02,$00,$00,$00,$00
+B097_A05F:
+    .byte $0C,$0C
 B097_A061:
     .byte $04
 B097_A062:
-    .byte $02,$0C,$1C
+    .byte $02
+B097_A063:
+    .byte $0C,$1C
+B097_A065:
     JSR CheckPlayerAtScreenTop  ; A065
     BCC B097_A06B               ; A068
     RTS                         ; A06A
@@ -46,16 +80,28 @@ B097_A071:
     JSR ReadPadStandRight       ; A074
     JSR CheckFallStandRight     ; A077
     RTS                         ; A07A
-    .byte $86,$A0,$10,$03,$00,$00,$00,$00,$03,$04,$05,$60,$92,$A0,$10,$03
-    .byte $00,$00,$00,$00,$03,$04,$05,$60
+B097_A07B:
+    .addr B097_A086             ; A07B
+    .byte $10,$03,$00,$00,$00,$00,$03,$04,$05
+B097_A086:
+    .byte $60
+B097_A087:
+    .addr B097_A092             ; A087
+    .byte $10,$03,$00,$00,$00,$00,$03,$04,$05
+B097_A092:
+    .byte $60
 B097_A093:
-    .byte $A5
-B097_A094:
-    .byte $A0,$08,$04,$00,$00,$00,$FF,$04,$05,$06,$07
+    .addr B097_A0A5             ; A093
+    .byte $08,$04,$00,$00,$00,$FF
+B097_A09B:
+    .byte $04,$05,$06,$07
 B097_A09F:
     .byte $08
 B097_A0A0:
-    .byte $04,$04,$15,$06,$17
+    .byte $04
+B097_A0A1:
+    .byte $04,$15,$06,$17
+B097_A0A5:
     JSR CheckPlayerAtScreenTop  ; A0A5
     BCC B097_A0AB               ; A0A8
     RTS                         ; A0AA
@@ -75,13 +121,17 @@ B097_A0C0:
     RTS                         ; A0C3
     .byte $60
 B097_A0C5:
-    .byte $D7
-B097_A0C6:
-    .byte $A0,$08,$04,$00,$00,$00,$01,$00,$01,$02,$03
+    .addr B097_A0D7             ; A0C5
+    .byte $08,$04,$00,$00,$00,$01
+B097_A0CD:
+    .byte $00,$01,$02,$03
 B097_A0D1:
     .byte $08
 B097_A0D2:
-    .byte $04,$00,$11,$02,$13
+    .byte $04
+B097_A0D3:
+    .byte $00,$11,$02,$13
+B097_A0D7:
     JSR CheckPlayerAtScreenTop  ; A0D7
     BCC B097_A0DD               ; A0DA
     RTS                         ; A0DC
@@ -99,12 +149,23 @@ B097_A0E3:
 B097_A0F2:
     JSR StopObjectX             ; A0F2
     RTS                         ; A0F5
-    .byte $60,$02,$A1,$08,$03,$00,$00,$00,$01,$03,$04,$05,$60,$0E,$A1,$08
-    .byte $03,$00,$00,$00,$01,$03,$04,$05,$60
+    .byte $60
+B097_A0F7:
+    .addr B097_A102             ; A0F7
+    .byte $08,$03,$00,$00,$00,$01,$03,$04
+B097_A101:
+    .byte $05
+B097_A102:
+    .byte $60
+B097_A103:
+    .addr B097_A10E             ; A103
+    .byte $08,$03,$00,$00,$00,$01,$03,$04,$05
+B097_A10E:
+    .byte $60
 B097_A10F:
-    .byte $17
-B097_A110:
-    .byte $A1,$10,$02,$00,$FE,$00,$00
+    .addr B097_A117             ; A10F
+    .byte $10,$02,$00,$FE,$00,$00
+B097_A117:
     JSR CheckPlayerAtScreenTop  ; A117
     BCC B097_A11D               ; A11A
     RTS                         ; A11C
@@ -160,15 +221,19 @@ B097_A173:
 B097_A191:
     JSR CheckPlayerAtScreenBottom; A191
     RTS                         ; A194
-    .byte $60,$9E,$A1,$10,$02,$00,$FE,$00,$00,$20,$29,$B4,$90,$01,$60,$20
-    .byte $0F,$A8,$90,$01,$60,$20,$3F,$DF,$20,$73,$EC,$A9,$00,$8D,$6F,$05
-    .byte $20,$B7,$A5,$20,$DA,$A5,$20,$4B,$B2,$20,$91,$F2,$20,$F5,$A3,$BD
-    .byte $F0,$0A,$C9,$80,$B0,$4D,$20,$A9,$B5,$20,$57,$F1,$90,$45,$BD,$C0
-    .byte $08,$29,$40,$C9,$40,$F0,$1E,$A9,$01,$9D,$10,$08,$BD,$70,$09,$29
-    .byte $8F,$09,$80,$9D,$70,$09,$BD,$C0,$08,$29,$BF,$9D,$C0,$08,$20,$10
-    .byte $B4,$20,$69,$A7,$60,$A9,$00,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09
-    .byte $80,$9D,$70,$09,$BD,$C0,$08,$29,$BF,$9D,$C0,$08,$20,$10,$B4,$20
-    .byte $05,$A7,$60,$20,$B9,$B4,$60,$60
+    .byte $60
+B097_A196:
+    .addr B097_A19E             ; A196
+    .byte $10,$02,$00,$FE,$00,$00
+B097_A19E:
+    .byte $20,$29,$B4,$90,$01,$60,$20,$0F,$A8,$90,$01,$60,$20,$3F,$DF,$20
+    .byte $73,$EC,$A9,$00,$8D,$6F,$05,$20,$B7,$A5,$20,$DA,$A5,$20,$4B,$B2
+    .byte $20,$91,$F2,$20,$F5,$A3,$BD,$F0,$0A,$C9,$80,$B0,$4D,$20,$A9,$B5
+    .byte $20,$57,$F1,$90,$45,$BD,$C0,$08,$29,$40,$C9,$40,$F0,$1E,$A9,$01
+    .byte $9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$BD,$C0,$08
+    .byte $29,$BF,$9D,$C0,$08,$20,$10,$B4,$20,$69,$A7,$60,$A9,$00,$9D,$10
+    .byte $08,$BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$BD,$C0,$08,$29,$BF
+    .byte $9D,$C0,$08,$20,$10,$B4,$20,$05,$A7,$60,$20,$B9,$B4,$60,$60
 ReadPadStandRight:
 ; frog action 1: A + Down over a floor without bit 6 drops 8 pixels (action $0D); A jumps (action 9); Right walks right (5), Left walks left (4)
     LDA PadHeld                 ; A21D
@@ -428,18 +493,58 @@ SetObjectGravityCopy:
     LDA #$00                    ; A3FF
     STA $0B60,X                 ; A401
     RTS                         ; A404
-    .byte $10,$A4,$10,$03,$00,$FB,$00,$00,$00,$01,$02,$60,$1C,$A4,$10,$03
-    .byte $00,$FB,$00,$00,$00,$01,$02,$60
+B097_A405:
+    .addr B097_A410             ; A405
+    .byte $10,$03,$00,$FB,$00,$00,$00,$01,$02
+B097_A410:
+    .byte $60
+B097_A411:
+    .addr B097_A41C             ; A411
+    .byte $10,$03,$00,$FB,$00,$00,$00,$01,$02
+B097_A41C:
+    .byte $60
 B097_A41D:
-    .byte $4F
-B097_A41E:
-    .byte $A4,$08,$02,$20,$00,$00,$00,$29,$A4,$31,$A4,$2D,$A4,$2F,$A4,$0E
-    .byte $0F,$08,$09,$35,$A4,$37,$A4,$0B,$0B,$0A,$0A
+    .addr B097_A44F             ; A41D
+    .byte $08,$02,$20,$00,$00,$00
+B097_A425:
+    .addr B097_A429             ; A425
+    .addr B097_A431             ; A427
+B097_A429:
+    .addr B097_A42D             ; A429
+    .addr B097_A42F             ; A42B
+B097_A42D:
+    .byte $0E,$0F
+B097_A42F:
+    .byte $08,$09
+B097_A431:
+    .addr B097_A435             ; A431
+    .addr B097_A437             ; A433
+B097_A435:
+    .byte $0B,$0B
+B097_A437:
+    .byte $0A,$0A
 B097_A439:
     .byte $08
 B097_A43A:
-    .byte $02,$3F,$A4,$47,$A4,$43,$A4,$45,$A4,$0E,$1F,$08,$19,$4B,$A4,$4D
-    .byte $A4,$0B,$1B,$0A,$1A
+    .byte $02
+B097_A43B:
+    .addr B097_A43F             ; A43B
+    .addr B097_A447             ; A43D
+B097_A43F:
+    .addr B097_A443             ; A43F
+    .addr B097_A445             ; A441
+B097_A443:
+    .byte $0E,$1F
+B097_A445:
+    .byte $08,$19
+B097_A447:
+    .addr B097_A44B             ; A447
+    .addr B097_A44D             ; A449
+B097_A44B:
+    .byte $0B,$1B
+B097_A44D:
+    .byte $0A,$1A
+B097_A44F:
     JSR CheckPlayerAtScreenTop  ; A44F
     BCC B097_A455               ; A452
     RTS                         ; A454
@@ -489,15 +594,47 @@ B097_A4B4:
     JSR CheckPlayerAtScreenBottom; A4B7
     RTS                         ; A4BA
 B097_A4BB:
-    .byte $ED
-B097_A4BC:
-    .byte $A4,$08,$02,$20,$00,$00,$00,$C7,$A4,$CF,$A4,$CB,$A4,$CD,$A4,$08
-    .byte $09,$0E,$0F,$D3,$A4,$D5,$A4,$0A,$0A,$0B,$0B
+    .addr B097_A4ED             ; A4BB
+    .byte $08,$02,$20,$00,$00,$00
+B097_A4C3:
+    .addr B097_A4C7             ; A4C3
+    .addr B097_A4CF             ; A4C5
+B097_A4C7:
+    .addr B097_A4CB             ; A4C7
+    .addr B097_A4CD             ; A4C9
+B097_A4CB:
+    .byte $08,$09
+B097_A4CD:
+    .byte $0E,$0F
+B097_A4CF:
+    .addr B097_A4D3             ; A4CF
+    .addr B097_A4D5             ; A4D1
+B097_A4D3:
+    .byte $0A,$0A
+B097_A4D5:
+    .byte $0B,$0B
 B097_A4D7:
     .byte $08
 B097_A4D8:
-    .byte $02,$DD,$A4,$E5,$A4,$E1,$A4,$E3,$A4,$08,$19,$0E,$1F,$E9,$A4,$EB
-    .byte $A4,$0A,$1A,$0B,$1B
+    .byte $02
+B097_A4D9:
+    .addr B097_A4DD             ; A4D9
+    .addr B097_A4E5             ; A4DB
+B097_A4DD:
+    .addr B097_A4E1             ; A4DD
+    .addr B097_A4E3             ; A4DF
+B097_A4E1:
+    .byte $08,$19
+B097_A4E3:
+    .byte $0E,$1F
+B097_A4E5:
+    .addr B097_A4E9             ; A4E5
+    .addr B097_A4EB             ; A4E7
+B097_A4E9:
+    .byte $0A,$1A
+B097_A4EB:
+    .byte $0B,$1B
+B097_A4ED:
     JSR CheckPlayerAtScreenTop  ; A4ED
     BCC B097_A4F3               ; A4F0
     RTS                         ; A4F2
@@ -546,8 +683,16 @@ B097_A552:
     JSR CapFallSpeed            ; A552
     JSR CheckPlayerAtScreenBottom; A555
     RTS                         ; A558
-    .byte $64,$A5,$10,$03,$40,$00,$00,$00,$03,$04,$05,$60,$70,$A5,$10,$03
-    .byte $40,$00,$00,$00,$03,$04,$05,$60
+B097_A559:
+    .addr B097_A564             ; A559
+    .byte $10,$03,$40,$00,$00,$00,$03,$04,$05
+B097_A564:
+    .byte $60
+B097_A565:
+    .addr B097_A570             ; A565
+    .byte $10,$03,$40,$00,$00,$00,$03,$04,$05
+B097_A570:
+    .byte $60
 SteerRightInJump:
 ; Right held: X speed $0940/$0950/$0960 = +1, facing bit 6 of $08C0 set, air pose $056F = 1
     LDA PadHeld                 ; A571
@@ -1618,7 +1763,17 @@ B097_AE32:
     .byte $18,$69,$01,$8D,$99,$05,$20,$E4,$B7,$A5,$3E,$29,$7F,$85,$3E,$20
     .byte $94,$E0,$AD,$99,$05,$C9,$03,$F0,$01,$60,$A9,$11,$8D,$DF,$0C,$A9
     .byte $00,$8D,$99,$05,$AD,$92,$05,$18,$69,$01,$8D,$92,$05,$20,$E4,$B7
-    .byte $60,$B4,$AE,$B6,$AE,$B8,$AE,$C1,$AE,$80,$01,$00,$00,$00,$00,$FF
+    .byte $60
+B097_AEB2:
+    .addr B097_AEB4             ; AEB2
+B097_AEB4:
+    .addr B097_AEB6             ; AEB4
+B097_AEB6:
+    .addr B097_AEB8             ; AEB6
+B097_AEB8:
+    .addr B097_AEC1             ; AEB8
+    .byte $80,$01,$00,$00,$00,$00,$FF
+B097_AEC1:
     LDA $3F                     ; AEC1
     BNE B097_AEC9               ; AEC3
     JSR ClearObject             ; AEC5
@@ -1654,9 +1809,9 @@ B097_AEFD:
     STA $08E0,X                 ; AF02
     LDA B097_A03E,Y             ; AF05
     STA $0900,X                 ; AF08
-    LDA #$3F                    ; AF0B
+    LDA #<B097_A03F             ; AF0B
     STA $14                     ; AF0D
-    LDA #$A0                    ; AF0F
+    LDA #>B097_A03F             ; AF0F
     STA $15                     ; AF11
     LDA $14                     ; AF13
     STA $0A00,X                 ; AF15
@@ -1667,11 +1822,11 @@ B097_AF1E:
     LDY #$02                    ; AF1E
     LDA B097_A033,Y             ; AF20
     STA $08E0,X                 ; AF23
-    LDA B097_A034,Y             ; AF26
+    LDA B097_A033+1,Y           ; AF26
     STA $0900,X                 ; AF29
-    LDA #$3B                    ; AF2C
+    LDA #<B097_A03B             ; AF2C
     STA $14                     ; AF2E
-    LDA #$A0                    ; AF30
+    LDA #>B097_A03B             ; AF30
     STA $15                     ; AF32
     LDA $14                     ; AF34
     STA $0A00,X                 ; AF36
@@ -1749,9 +1904,9 @@ B097_AFB6:
     STA $08E0,X                 ; AFBB
     LDA B097_A0D2,Y             ; AFBE
     STA $0900,X                 ; AFC1
-    LDA #$D3                    ; AFC4
+    LDA #<B097_A0D3             ; AFC4
     STA $14                     ; AFC6
-    LDA #$A0                    ; AFC8
+    LDA #>B097_A0D3             ; AFC8
     STA $15                     ; AFCA
     LDA $14                     ; AFCC
     STA $0A00,X                 ; AFCE
@@ -1762,11 +1917,11 @@ B097_AFD7:
     LDY #$02                    ; AFD7
     LDA B097_A0C5,Y             ; AFD9
     STA $08E0,X                 ; AFDC
-    LDA B097_A0C6,Y             ; AFDF
+    LDA B097_A0C5+1,Y           ; AFDF
     STA $0900,X                 ; AFE2
-    LDA #$CD                    ; AFE5
+    LDA #<B097_A0CD             ; AFE5
     STA $14                     ; AFE7
-    LDA #$A0                    ; AFE9
+    LDA #>B097_A0CD             ; AFE9
     STA $15                     ; AFEB
     LDA $14                     ; AFED
     STA $0A00,X                 ; AFEF
@@ -1794,9 +1949,9 @@ B097_B018:
     STA $08E0,X                 ; B01D
     LDA B097_A062,Y             ; B020
     STA $0900,X                 ; B023
-    LDA #$63                    ; B026
+    LDA #<B097_A063             ; B026
     STA $14                     ; B028
-    LDA #$A0                    ; B02A
+    LDA #>B097_A063             ; B02A
     STA $15                     ; B02C
     LDA $14                     ; B02E
     STA $0A00,X                 ; B030
@@ -1807,11 +1962,11 @@ B097_B039:
     LDY #$02                    ; B039
     LDA B097_A057,Y             ; B03B
     STA $08E0,X                 ; B03E
-    LDA B097_A058,Y             ; B041
+    LDA B097_A057+1,Y           ; B041
     STA $0900,X                 ; B044
-    LDA #$5F                    ; B047
+    LDA #<B097_A05F             ; B047
     STA $14                     ; B049
-    LDA #$A0                    ; B04B
+    LDA #>B097_A05F             ; B04B
     STA $15                     ; B04D
     LDA $14                     ; B04F
     STA $0A00,X                 ; B051
@@ -1939,9 +2094,9 @@ B097_B128:
     STA $08E0,X                 ; B12D
     LDA B097_A0A0,Y             ; B130
     STA $0900,X                 ; B133
-    LDA #$A1                    ; B136
+    LDA #<B097_A0A1             ; B136
     STA $14                     ; B138
-    LDA #$A0                    ; B13A
+    LDA #>B097_A0A1             ; B13A
     STA $15                     ; B13C
     LDA $14                     ; B13E
     STA $0A00,X                 ; B140
@@ -1952,11 +2107,11 @@ B097_B149:
     LDY #$02                    ; B149
     LDA B097_A093,Y             ; B14B
     STA $08E0,X                 ; B14E
-    LDA B097_A094,Y             ; B151
+    LDA B097_A093+1,Y           ; B151
     STA $0900,X                 ; B154
-    LDA #$9B                    ; B157
+    LDA #<B097_A09B             ; B157
     STA $14                     ; B159
-    LDA #$A0                    ; B15B
+    LDA #>B097_A09B             ; B15B
     STA $15                     ; B15D
     LDA $14                     ; B15F
     STA $0A00,X                 ; B161
@@ -2034,9 +2189,9 @@ B097_B1E1:
     STA $08E0,X                 ; B1E6
     LDA B097_A43A,Y             ; B1E9
     STA $0900,X                 ; B1EC
-    LDA #$3B                    ; B1EF
+    LDA #<B097_A43B             ; B1EF
     STA $14                     ; B1F1
-    LDA #$A4                    ; B1F3
+    LDA #>B097_A43B             ; B1F3
     STA $15                     ; B1F5
     LDA $056F                   ; B1F7
     JSR LoadWordFromTable       ; B1FA
@@ -2058,11 +2213,11 @@ B097_B216:
     LDY #$02                    ; B216
     LDA B097_A10F,Y             ; B218
     STA $08E0,X                 ; B21B
-    LDA B097_A110,Y             ; B21E
+    LDA B097_A10F+1,Y           ; B21E
     STA $0900,X                 ; B221
-    LDA #$25                    ; B224
+    LDA #<B097_A425             ; B224
     STA $14                     ; B226
-    LDA #$A4                    ; B228
+    LDA #>B097_A425             ; B228
     STA $15                     ; B22A
     LDA $056F                   ; B22C
     JSR LoadWordFromTable       ; B22F
@@ -2110,9 +2265,9 @@ B097_B2F5:
     STA $08E0,X                 ; B2FA
     LDA B097_A43A,Y             ; B2FD
     STA $0900,X                 ; B300
-    LDA #$3B                    ; B303
+    LDA #<B097_A43B             ; B303
     STA $14                     ; B305
-    LDA #$A4                    ; B307
+    LDA #>B097_A43B             ; B307
     STA $15                     ; B309
     LDA $056F                   ; B30B
     JSR LoadWordFromTable       ; B30E
@@ -2134,11 +2289,11 @@ B097_B32A:
     LDY #$02                    ; B32A
     LDA B097_A41D,Y             ; B32C
     STA $08E0,X                 ; B32F
-    LDA B097_A41E,Y             ; B332
+    LDA B097_A41D+1,Y           ; B332
     STA $0900,X                 ; B335
-    LDA #$25                    ; B338
+    LDA #<B097_A425             ; B338
     STA $14                     ; B33A
-    LDA #$A4                    ; B33C
+    LDA #>B097_A425             ; B33C
     STA $15                     ; B33E
     LDA $056F                   ; B340
     JSR LoadWordFromTable       ; B343
@@ -2177,9 +2332,9 @@ B097_B37F:
     STA $08E0,X                 ; B384
     LDA B097_A4D8,Y             ; B387
     STA $0900,X                 ; B38A
-    LDA #$D9                    ; B38D
+    LDA #<B097_A4D9             ; B38D
     STA $14                     ; B38F
-    LDA #$A4                    ; B391
+    LDA #>B097_A4D9             ; B391
     STA $15                     ; B393
     LDA $056F                   ; B395
     JSR LoadWordFromTable       ; B398
@@ -2201,11 +2356,11 @@ B097_B3B4:
     LDY #$02                    ; B3B4
     LDA B097_A4BB,Y             ; B3B6
     STA $08E0,X                 ; B3B9
-    LDA B097_A4BC,Y             ; B3BC
+    LDA B097_A4BB+1,Y           ; B3BC
     STA $0900,X                 ; B3BF
-    LDA #$C3                    ; B3C2
+    LDA #<B097_A4C3             ; B3C2
     STA $14                     ; B3C4
-    LDA #$A4                    ; B3C6
+    LDA #>B097_A4C3             ; B3C6
     STA $15                     ; B3C8
     LDA $056F                   ; B3CA
     JSR LoadWordFromTable       ; B3CD
@@ -2352,10 +2507,22 @@ B097_B4C4:
     JSR SetStateMajor           ; B4DA
     JSR StartGameOverWait       ; B4DD
     RTS                         ; B4E0
-    .byte $E3,$B4,$E5,$B4,$E9,$B4,$F3,$B4,$F2,$B4,$10,$01,$00,$00,$00,$00
-    .byte $21
+B097_B4E1:
+    .addr B097_B4E3             ; B4E1
+B097_B4E3:
+    .addr B097_B4E5             ; B4E3
+B097_B4E5:
+    .addr B097_B4E9             ; B4E5
+    .addr B097_B4F3             ; B4E7
+B097_B4E9:
+    .addr B097_B4F2             ; B4E9
+    .byte $10,$01,$00,$00,$00,$00,$21
+B097_B4F2:
     RTS                         ; B4F2
-    .byte $01,$B5,$08,$06,$00,$00,$00,$00,$21,$20,$22,$21,$20,$21
+B097_B4F3:
+    .addr B097_B501             ; B4F3
+    .byte $08,$06,$00,$00,$00,$00,$21,$20,$22,$21,$20,$21
+B097_B501:
     JSR CheckAnimationEnd       ; B501
     BNE B097_B515               ; B504
     LDA #$00                    ; B506
@@ -2366,21 +2533,56 @@ B097_B4C4:
     STA EVTConvert,X            ; B512
 B097_B515:
     RTS                         ; B515
+B097_B516:
     .byte $18,$B5,$1A,$B5,$1C,$B5,$27,$B5,$04,$03,$00,$00,$00,$00,$23,$24
-    .byte $25,$60,$2A,$B5,$2C,$B5,$2E,$B5,$37,$B5,$10,$01,$00,$00,$00,$00
-    .byte $26
+    .byte $25,$60
+B097_B528:
+    .addr B097_B52A             ; B528
+B097_B52A:
+    .addr B097_B52C             ; B52A
+B097_B52C:
+    .addr B097_B52E             ; B52C
+B097_B52E:
+    .addr B097_B537             ; B52E
+    .byte $10,$01,$00,$00,$00,$00,$26
+B097_B537:
     RTS                         ; B537
-    .byte $3A,$B5,$3C,$B5,$3E,$B5,$49,$B5,$04,$03,$00,$00,$00,$00,$25,$24
-    .byte $23
+B097_B538:
+    .addr B097_B53A             ; B538
+B097_B53A:
+    .addr B097_B53C             ; B53A
+B097_B53C:
+    .addr B097_B53E             ; B53C
+B097_B53E:
+    .addr B097_B549             ; B53E
+    .byte $04,$03,$00,$00,$00,$00,$25,$24,$23
+B097_B549:
     RTS                         ; B549
-    .byte $4C,$B5,$4E,$B5,$54,$B5,$5E,$B5,$81,$B5,$5D,$B5,$10,$01,$00,$00
-    .byte $00,$00,$27
+B097_B54A:
+    .addr B097_B54C             ; B54A
+B097_B54C:
+    .addr B097_B54E             ; B54C
+B097_B54E:
+    .addr B097_B554             ; B54E
+    .addr B097_B55E             ; B550
+    .addr B097_B581             ; B552
+B097_B554:
+    .addr B097_B55D             ; B554
+    .byte $10,$01,$00,$00,$00,$00,$27
+B097_B55D:
     RTS                         ; B55D
-    .byte $67,$B5,$10,$01,$00,$00,$00,$00,$27,$20,$EF,$ED,$D0,$14,$A9,$00
-    .byte $9D,$D0,$09,$A9,$02,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D
-    .byte $70,$09,$60,$8F,$B5,$0A,$06,$00,$00,$00,$00,$28,$29,$2A,$2B,$2C
-    .byte $27,$20,$EF,$ED,$D0,$14,$A9,$07,$9D,$D0,$09,$A9,$00,$9D,$10,$08
-    .byte $BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60
+B097_B55E:
+    .addr B097_B567             ; B55E
+    .byte $10,$01,$00,$00,$00,$00,$27
+B097_B567:
+    .byte $20,$EF,$ED,$D0,$14,$A9,$00,$9D,$D0,$09,$A9,$02,$9D,$10,$08,$BD
+    .byte $70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60
+B097_B581:
+    .addr B097_B58F             ; B581
+    .byte $0A,$06,$00,$00,$00,$00,$28,$29,$2A,$2B,$2C,$27
+B097_B58F:
+    .byte $20,$EF,$ED,$D0,$14,$A9,$07,$9D,$D0,$09,$A9,$00,$9D,$10,$08,$BD
+    .byte $70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60
 CapFallSpeed:
 ; once the Y speed $0920,X reaches 7, ClearObjectAccelY
     LDA $0920,X                 ; B5A9
@@ -2639,6 +2841,7 @@ ClearAirPose:
     .byte $E8,$A9,$01,$A8,$B9,$C6,$B8,$9D,$00,$03,$A9,$01,$A8,$E8,$B9,$C6
     .byte $B8,$9D,$00,$03,$A9,$01,$A8,$E8,$B9,$C6,$B8,$9D,$00,$03,$E8,$86
     .byte $2D,$60,$00,$13
+B097_B8C8:
     LDY #$00                    ; B8C8
     LDA #$01                    ; B8CA
     STA $0C02                   ; B8CC
@@ -2806,9 +3009,9 @@ DrawStatusBar:
     RTS                         ; BBD5
 DrawStatusBarTiles:
 ; QueueVramRows: 3 rows of $1F tiles from $BC12 at PPU $2C00
-    LDA #$12                    ; BBD6
+    LDA #<B097_BC12             ; BBD6
     STA $04                     ; BBD8
-    LDA #$BC                    ; BBDA
+    LDA #>B097_BC12             ; BBDA
     STA $05                     ; BBDC
     LDA #$00                    ; BBDE
     STA $02                     ; BBE0
@@ -2823,9 +3026,9 @@ DrawStatusBarTiles:
     RTS                         ; BBF3
 DrawStatusBarAttributes:
 ; QueueVramRows: 8 attribute bytes from $BC72 at PPU $2FC0
-    LDA #$72                    ; BBF4
+    LDA #<B097_BC72             ; BBF4
     STA $04                     ; BBF6
-    LDA #$BC                    ; BBF8
+    LDA #>B097_BC72             ; BBF8
     STA $05                     ; BBFA
     LDA #$C0                    ; BBFC
     STA $02                     ; BBFE
@@ -2838,12 +3041,14 @@ DrawStatusBarAttributes:
     STA $11                     ; BC0C
     JSR QueueVramRows           ; BC0E
     RTS                         ; BC11
+B097_BC12:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$01,$02,$03,$04,$04,$04,$04,$04,$04,$04,$04,$00,$05,$06,$07
     .byte $08,$09,$0A,$0A,$0A,$00,$0B,$0C,$0D,$0E,$0F,$10,$0A,$0A,$0A,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+B097_BC72:
     .byte $00,$00,$00,$00,$00,$00,$00,$00
 B097_BC7A:
     .byte $11,$12,$13,$14,$15,$16,$17,$18,$19,$1A
@@ -3000,9 +3205,9 @@ DrawLifeHearts:
     LDA #$47                    ; BD9C
     STA VramQueue,X             ; BD9E
     INX                         ; BDA1
-    LDA #$ED                    ; BDA2
+    LDA #<B097_BDED             ; BDA2
     STA $14                     ; BDA4
-    LDA #$BD                    ; BDA6
+    LDA #>B097_BDED             ; BDA6
     STA $15                     ; BDA8
     LDA $0592                   ; BDAA
     JSR LoadWordFromTable       ; BDAD
@@ -3041,12 +3246,34 @@ DrawLifeHearts:
     INX                         ; BDE9
     STX VramQueueWrite          ; BDEA
     RTS                         ; BDEC
-    .byte $FF,$BD,$07,$BE,$0F,$BE,$17,$BE,$1F,$BE,$27,$BE,$2F,$BE,$37,$BE
-    .byte $3F,$BE,$04,$00,$00,$00,$00,$00,$00,$00,$04,$04,$00,$00,$00,$00
-    .byte $00,$00,$04,$04,$04,$00,$00,$00,$00,$00,$04,$04,$04,$04,$00,$00
-    .byte $00,$00,$04,$04,$04,$04,$04,$00,$00,$00,$04,$04,$04,$04,$04,$04
-    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$00,$04,$04,$04,$04,$04,$04
-    .byte $04,$04,$00,$00,$00,$00,$00,$00,$00,$00
+B097_BDED:
+    .addr B097_BDFF             ; BDED
+    .addr B097_BE07             ; BDEF
+    .addr B097_BE0F             ; BDF1
+    .addr B097_BE17             ; BDF3
+    .addr B097_BE1F             ; BDF5
+    .addr B097_BE27             ; BDF7
+    .addr B097_BE2F             ; BDF9
+    .addr B097_BE37             ; BDFB
+    .addr B097_BE3F             ; BDFD
+B097_BDFF:
+    .byte $04,$00,$00,$00,$00,$00,$00,$00
+B097_BE07:
+    .byte $04,$04,$00,$00,$00,$00,$00,$00
+B097_BE0F:
+    .byte $04,$04,$04,$00,$00,$00,$00,$00
+B097_BE17:
+    .byte $04,$04,$04,$04,$00,$00,$00,$00
+B097_BE1F:
+    .byte $04,$04,$04,$04,$04,$00,$00,$00
+B097_BE27:
+    .byte $04,$04,$04,$04,$04,$04,$00,$00
+B097_BE2F:
+    .byte $04,$04,$04,$04,$04,$04,$04,$00
+B097_BE37:
+    .byte $04,$04,$04,$04,$04,$04,$04,$04
+B097_BE3F:
+    .byte $00,$00,$00,$00,$00,$00,$00,$00
 DisableStatusBarSplit:
 ; IRQEnable = 0
     LDA #$00                    ; BE47

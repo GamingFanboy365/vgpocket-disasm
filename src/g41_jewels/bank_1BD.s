@@ -2,9 +2,28 @@
 ; code 4975 bytes, CPU data 480, graphics 0, untouched 2749
 .segment "BANK_1BD"
 
-    .byte $0A,$15,$A0,$33,$A0,$6A,$A0,$9C,$A0,$CE,$A0,$00,$A1,$32,$A1,$5F
-    .byte $A1,$7C,$A1,$99,$A1,$17,$A0,$19,$A0,$1B,$A0,$24,$A0,$20,$01,$00
-    .byte $00,$00,$00,$18
+    .byte $0A
+B1BD_A001:
+    .addr B1BD_A015             ; A001
+    .addr B1BD_A033             ; A003
+    .addr B1BD_A06A             ; A005
+    .addr B1BD_A09C             ; A007
+    .addr B1BD_A0CE             ; A009
+    .addr B1BD_A100             ; A00B
+    .addr B1BD_A132             ; A00D
+    .addr B1BD_A15F             ; A00F
+    .addr B1BD_A17C             ; A011
+    .addr B1BD_A199             ; A013
+B1BD_A015:
+    .addr B1BD_A017             ; A015
+B1BD_A017:
+    .addr B1BD_A019             ; A017
+B1BD_A019:
+    .addr B1BD_A01B             ; A019
+B1BD_A01B:
+    .addr B1BD_A024             ; A01B
+    .byte $20,$01,$00,$00,$00,$00,$18
+B1BD_A024:
     LDA PadPressed              ; A024
     AND #$10                    ; A026
     BEQ B1BD_A032               ; A028
@@ -13,8 +32,16 @@
     JSR SetStateMajor           ; A02F
 B1BD_A032:
     RTS                         ; A032
-    .byte $35,$A0,$37,$A0,$39,$A0,$4B,$A0,$20,$0A,$00,$00,$00,$04,$0B,$0C
-    .byte $0D,$0E,$0F,$10,$11,$12,$13,$14
+B1BD_A033:
+    .addr B1BD_A035             ; A033
+B1BD_A035:
+    .addr B1BD_A037             ; A035
+B1BD_A037:
+    .addr B1BD_A039             ; A037
+B1BD_A039:
+    .addr B1BD_A04B             ; A039
+    .byte $20,$0A,$00,$00,$00,$04,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14
+B1BD_A04B:
     LDA $0A28,X                 ; A04B
     ORA #$10                    ; A04E
     STA $0A28,X                 ; A050
@@ -29,8 +56,16 @@ B1BD_A061:
     LDA #$00                    ; A064
     STA $0590                   ; A066
     RTS                         ; A069
-    .byte $6C,$A0,$6E,$A0,$70,$A0,$82,$A0,$20,$0A,$00,$00,$00,$04,$0B,$0C
-    .byte $0D,$0E,$0F,$10,$11,$12,$13,$14
+B1BD_A06A:
+    .addr B1BD_A06C             ; A06A
+B1BD_A06C:
+    .addr B1BD_A06E             ; A06C
+B1BD_A06E:
+    .addr B1BD_A070             ; A06E
+B1BD_A070:
+    .addr B1BD_A082             ; A070
+    .byte $20,$0A,$00,$00,$00,$04,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14
+B1BD_A082:
     LDA $0A28,X                 ; A082
     ORA #$10                    ; A085
     STA $0A28,X                 ; A087
@@ -43,8 +78,16 @@ B1BD_A061:
 B1BD_A098:
     JSR ClearObject             ; A098
     RTS                         ; A09B
-    .byte $9E,$A0,$A0,$A0,$A2,$A0,$B4,$A0,$20,$0A,$00,$00,$00,$04,$0B,$0C
-    .byte $0D,$0E,$0F,$10,$11,$12,$13,$14
+B1BD_A09C:
+    .addr B1BD_A09E             ; A09C
+B1BD_A09E:
+    .addr B1BD_A0A0             ; A09E
+B1BD_A0A0:
+    .addr B1BD_A0A2             ; A0A0
+B1BD_A0A2:
+    .addr B1BD_A0B4             ; A0A2
+    .byte $20,$0A,$00,$00,$00,$04,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14
+B1BD_A0B4:
     LDA $0A28,X                 ; A0B4
     ORA #$10                    ; A0B7
     STA $0A28,X                 ; A0B9
@@ -57,8 +100,16 @@ B1BD_A098:
 B1BD_A0CA:
     JSR ClearObject             ; A0CA
     RTS                         ; A0CD
-    .byte $D0,$A0,$D2,$A0,$D4,$A0,$E6,$A0,$20,$0A,$00,$00,$00,$04,$0B,$0C
-    .byte $0D,$0E,$0F,$10,$11,$12,$13,$14
+B1BD_A0CE:
+    .addr B1BD_A0D0             ; A0CE
+B1BD_A0D0:
+    .addr B1BD_A0D2             ; A0D0
+B1BD_A0D2:
+    .addr B1BD_A0D4             ; A0D2
+B1BD_A0D4:
+    .addr B1BD_A0E6             ; A0D4
+    .byte $20,$0A,$00,$00,$00,$04,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14
+B1BD_A0E6:
     LDA $0A28,X                 ; A0E6
     ORA #$10                    ; A0E9
     STA $0A28,X                 ; A0EB
@@ -71,8 +122,16 @@ B1BD_A0CA:
 B1BD_A0FC:
     JSR ClearObject             ; A0FC
     RTS                         ; A0FF
-    .byte $02,$A1,$04,$A1,$06,$A1,$18,$A1,$20,$0A,$00,$00,$00,$04,$0B,$0C
-    .byte $0D,$0E,$0F,$10,$11,$12,$13,$14
+B1BD_A100:
+    .addr B1BD_A102             ; A100
+B1BD_A102:
+    .addr B1BD_A104             ; A102
+B1BD_A104:
+    .addr B1BD_A106             ; A104
+B1BD_A106:
+    .addr B1BD_A118             ; A106
+    .byte $20,$0A,$00,$00,$00,$04,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14
+B1BD_A118:
     LDA $0A28,X                 ; A118
     ORA #$10                    ; A11B
     STA $0A28,X                 ; A11D
@@ -85,8 +144,16 @@ B1BD_A0FC:
 B1BD_A12E:
     JSR ClearObject             ; A12E
     RTS                         ; A131
-    .byte $34,$A1,$36,$A1,$38,$A1,$44,$A1,$20,$04,$00,$00,$00,$00,$FF,$FF
-    .byte $FF,$FF
+B1BD_A132:
+    .addr B1BD_A134             ; A132
+B1BD_A134:
+    .addr B1BD_A136             ; A134
+B1BD_A136:
+    .addr B1BD_A138             ; A136
+B1BD_A138:
+    .addr B1BD_A144             ; A138
+    .byte $20,$04,$00,$00,$00,$00,$FF,$FF,$FF,$FF
+B1BD_A144:
     LDA PadPressed              ; A144
     AND #$80                    ; A146
     BEQ B1BD_A15E               ; A148
@@ -101,27 +168,55 @@ B1BD_A12E:
     RTS                         ; A15D
 B1BD_A15E:
     RTS                         ; A15E
-    .byte $61,$A1,$63,$A1,$65,$A1,$6E,$A1,$20,$01,$00,$00,$40,$00,$15
+B1BD_A15F:
+    .addr B1BD_A161             ; A15F
+B1BD_A161:
+    .addr B1BD_A163             ; A161
+B1BD_A163:
+    .addr B1BD_A165             ; A163
+B1BD_A165:
+    .addr B1BD_A16E             ; A165
+    .byte $20,$01,$00,$00,$40,$00,$15
+B1BD_A16E:
     LDA #$00                    ; A16E
     STA $08C0,X                 ; A170
     LDA $0920,X                 ; A173
     ORA #$20                    ; A176
     STA $0920,X                 ; A178
     RTS                         ; A17B
-    .byte $7E,$A1,$80,$A1,$82,$A1,$8B,$A1,$20,$01,$00,$00,$30,$00,$16
+B1BD_A17C:
+    .addr B1BD_A17E             ; A17C
+B1BD_A17E:
+    .addr B1BD_A180             ; A17E
+B1BD_A180:
+    .addr B1BD_A182             ; A180
+B1BD_A182:
+    .addr B1BD_A18B             ; A182
+    .byte $20,$01,$00,$00,$30,$00,$16
+B1BD_A18B:
     LDA #$00                    ; A18B
     STA $08C0,X                 ; A18D
     LDA $0920,X                 ; A190
     ORA #$20                    ; A193
     STA $0920,X                 ; A195
     RTS                         ; A198
-    .byte $9B,$A1,$9D,$A1,$9F,$A1,$A8,$A1,$20,$01,$00,$00,$C0,$FF,$17
+B1BD_A199:
+    .addr B1BD_A19B             ; A199
+B1BD_A19B:
+    .addr B1BD_A19D             ; A19B
+B1BD_A19D:
+    .addr B1BD_A19F             ; A19D
+B1BD_A19F:
+    .addr B1BD_A1A8             ; A19F
+    .byte $20,$01,$00,$00,$C0,$FF,$17
+B1BD_A1A8:
     LDA #$00                    ; A1A8
     STA $08C0,X                 ; A1AA
     LDA $0920,X                 ; A1AD
     ORA #$20                    ; A1B0
     STA $0920,X                 ; A1B2
     RTS                         ; A1B5
+B1BD_A1B6:
     LDA StateMajor              ; A1B6
     AND #$0F                    ; A1B8
     JSR JumpTableA              ; A1BA
@@ -317,9 +412,9 @@ DrawHiScore:
     LDA #$89                    ; A33E
     STA $0E10                   ; A340
     JSR SetSpriteChrBanks       ; A343
-    LDA #$06                    ; A346
+    LDA #<LD306                 ; A346
     STA $04                     ; A348
-    LDA #$D3                    ; A34A
+    LDA #>LD306                 ; A34A
     STA $05                     ; A34C
     LDA #$00                    ; A34E
     CLC                         ; A350
@@ -426,9 +521,9 @@ DrawScorePanel:
     LDA #$89                    ; A44A
     STA $0E10                   ; A44C
     JSR SetSpriteChrBanks       ; A44F
-    LDA #$06                    ; A452
+    LDA #<LD306                 ; A452
     STA $04                     ; A454
-    LDA #$D3                    ; A456
+    LDA #>LD306                 ; A456
     STA $05                     ; A458
     LDA #$00                    ; A45A
     CLC                         ; A45C

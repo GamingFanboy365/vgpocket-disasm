@@ -2,12 +2,22 @@
 ; code 3022 bytes, CPU data 3065, graphics 416, untouched 2579
 .segment "BANK_014"
 
-    .byte $04,$13,$A0,$9F,$A0,$E3,$A0,$1D,$A1,$57,$A1,$82,$A1,$1D,$A1,$AD
-    .byte $A1,$3D,$A2,$15,$A0,$17,$A0,$1D,$A0,$4E,$A0,$7B,$A0,$27,$A0,$10
-    .byte $02,$00,$00,$00,$00,$3F,$FF,$CE,$01,$06,$F0,$0D,$AD,$01,$06,$C9
-    .byte $70,$B0,$1A,$A5,$34,$29,$80,$F0,$14,$A9,$01,$8D,$02,$06,$A9,$01
-    .byte $9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04,$60,$57,$A0
-    .byte $10,$01,$00,$00,$00,$00,$3F
+    .byte $04
+    .addr B014_A013             ; A001
+    .addr B014_A09F             ; A003
+    .addr B014_A0E3             ; A005
+    .addr B014_A11D             ; A007
+    .addr B014_A157             ; A009
+    .addr B014_A182             ; A00B
+    .addr B014_A11D             ; A00D
+    .addr B014_A1AD             ; A00F
+    .addr B014_A23D             ; A011
+B014_A013:
+    .byte $15,$A0,$17,$A0,$1D,$A0,$4E,$A0,$7B,$A0,$27,$A0,$10,$02,$00,$00
+    .byte $00,$00,$3F,$FF,$CE,$01,$06,$F0,$0D,$AD,$01,$06,$C9,$70,$B0,$1A
+    .byte $A5,$34,$29,$80,$F0,$14,$A9,$01,$8D,$02,$06,$A9,$01,$9D,$08,$04
+    .byte $BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04,$60,$57,$A0,$10,$01,$00
+    .byte $00,$00,$00,$3F
     LDA #$01                    ; A057
     STA $0602                   ; A059
     JSR RiverRacingCheckLevelEnd; A05C
@@ -33,6 +43,7 @@
     JSR RiverRacingLoseTry      ; A09B
 B014_A09E:
     RTS                         ; A09E
+B014_A09F:
     .byte $A1,$A0,$A3,$A0,$A7,$A0,$C6,$A0,$B0,$A0,$10,$01,$00,$00,$80,$03
     .byte $40
     JSR RiverRacingSaveObjectPos; A0B0
@@ -44,8 +55,9 @@ B014_A09E:
     JSR RiverRacingCheckOvertaken; A0C2
     RTS                         ; A0C5
     .byte $D1,$A0,$10,$03,$00,$00,$00,$00,$45,$46,$47,$20,$58,$EB,$D0,$0C
-    .byte $BD,$68,$05,$A8,$A9,$00,$99,$31,$06,$20,$A8,$E7,$60,$E5,$A0,$E7
-    .byte $A0,$E9,$A0,$F2,$A0,$10,$01,$00,$00,$00,$00,$42
+    .byte $BD,$68,$05,$A8,$A9,$00,$99,$31,$06,$20,$A8,$E7,$60
+B014_A0E3:
+    .byte $E5,$A0,$E7,$A0,$E9,$A0,$F2,$A0,$10,$01,$00,$00,$00,$00,$42
     JSR RiverRacingDespawnTokenA; A0F2
     LDA $04F0,X                 ; A0F5
     AND #$40                    ; A0F8
@@ -65,6 +77,7 @@ B014_A09E:
     JSR RiverRacingAddTry       ; A119
 B014_A11C:
     RTS                         ; A11C
+B014_A11D:
     .byte $1F,$A1,$21,$A1,$23,$A1,$2C,$A1,$10,$01,$00,$00,$00,$00,$41
     JSR RiverRacingDespawnTokenB; A12C
     LDA $04F0,X                 ; A12F
@@ -85,6 +98,7 @@ B014_A11C:
     JSR RiverRacingAddTime      ; A153
 B014_A156:
     RTS                         ; A156
+B014_A157:
     .byte $59,$A1,$5B,$A1,$5D,$A1,$66,$A1,$10,$01,$00,$00,$00,$00,$43
     LDA $04C8,X                 ; A166
     ORA #$80                    ; A169
@@ -99,6 +113,7 @@ B014_A156:
     JSR ClearObject             ; A17E
 B014_A181:
     RTS                         ; A181
+B014_A182:
     .byte $84,$A1,$86,$A1,$88,$A1,$91,$A1,$10,$01,$00,$00,$00,$00,$44
     LDA $04C8,X                 ; A191
     ORA #$80                    ; A194
@@ -113,6 +128,7 @@ B014_A181:
     JSR ClearObject             ; A1A9
 B014_A1AC:
     RTS                         ; A1AC
+B014_A1AD:
     .byte $AF,$A1,$B1,$A1,$BB,$A1,$22,$A2,$2B,$A2,$34,$A2,$06,$A2,$C9,$A1
     .byte $1E,$06,$00,$00,$00,$00,$48,$FF,$48,$FF,$48,$FF
     LDA $04C8,X                 ; A1C9
@@ -153,8 +169,9 @@ B014_A205:
     STA $0450,X                 ; A21E
     RTS                         ; A221
     .byte $0F,$A2,$10,$01,$00,$00,$00,$00,$4A,$0F,$A2,$10,$01,$00,$00,$00
-    .byte $00,$49,$0F,$A2,$10,$01,$00,$00,$00,$00,$4B,$3F,$A2,$41,$A2,$43
-    .byte $A2,$4C,$A2,$80,$01,$00,$00,$00,$00,$4C
+    .byte $00,$49,$0F,$A2,$10,$01,$00,$00,$00,$00,$4B
+B014_A23D:
+    .byte $3F,$A2,$41,$A2,$43,$A2,$4C,$A2,$80,$01,$00,$00,$00,$00,$4C
     LDA $3D                     ; A24C
     BNE B014_A254               ; A24E
     JSR ClearObject             ; A250
@@ -719,9 +736,9 @@ RiverRacingState0:
     STA $1E                     ; A672
     LDA #$00                    ; A674
     STA $060E                   ; A676
-    LDA #$4C                    ; A679
+    LDA #<B014_AD4C             ; A679
     STA $04                     ; A67B
-    LDA #$AD                    ; A67D
+    LDA #>B014_AD4C             ; A67D
     STA $05                     ; A67F
     LDA #$81                    ; A681
     STA $02                     ; A683
@@ -1023,9 +1040,9 @@ RiverRacingSpawnPlayer:
     RTS                         ; A8F7
 RiverRacingSpawnScoreSprites:
 ; CopyMemory $2C bytes $ACD8 -> $0691 (score digit tiles $06AB-$06BB), object type 4
-    LDA #$D8                    ; A8F8
+    LDA #<B014_ACD8             ; A8F8
     STA $04                     ; A8FA
-    LDA #$AC                    ; A8FC
+    LDA #>B014_ACD8             ; A8FC
     STA $05                     ; A8FE
     LDA #$91                    ; A900
     STA $02                     ; A902
@@ -1068,9 +1085,9 @@ RiverRacingSpawnScoreSprites:
     RTS                         ; A94E
 RiverRacingSpawnTimeSprites:
 ; CopyMemory $2C bytes $AD04 -> $06C1 (tries tiles $06E7/$06EB), object type 5
-    LDA #$04                    ; A94F
+    LDA #<B014_AD04             ; A94F
     STA $04                     ; A951
-    LDA #$AD                    ; A953
+    LDA #>B014_AD04             ; A953
     STA $05                     ; A955
     LDA #$C1                    ; A957
     STA $02                     ; A959
@@ -1540,12 +1557,14 @@ B014_ACD0:
     ADC #$10                    ; ACD2
     TAX                         ; ACD4
     JMP B014_AC8F               ; ACD5
+B014_ACD8:
     .byte $40,$04,$C1,$90,$00,$00,$00,$00,$00,$00,$08,$14,$08,$14,$08,$14
     .byte $08,$14,$46,$06,$F8,$EC,$19,$00,$00,$EC,$0E,$00,$00,$F4,$0E,$00
-    .byte $00,$FC,$0E,$00,$00,$04,$0E,$00,$00,$0C,$0E,$00,$40,$04,$C1,$90
-    .byte $00,$00,$C9,$90,$CD,$90,$08,$14,$08,$14,$08,$14,$08,$14,$45,$06
-    .byte $F8,$EC,$18,$02,$F8,$04,$1A,$00,$00,$EC,$0E,$00,$00,$F4,$0E,$00
-    .byte $00,$04,$0E,$00,$00,$0C,$0E,$00
+    .byte $00,$FC,$0E,$00,$00,$04,$0E,$00,$00,$0C,$0E,$00
+B014_AD04:
+    .byte $40,$04,$C1,$90,$00,$00,$C9,$90,$CD,$90,$08,$14,$08,$14,$08,$14
+    .byte $08,$14,$45,$06,$F8,$EC,$18,$02,$F8,$04,$1A,$00,$00,$EC,$0E,$00
+    .byte $00,$F4,$0E,$00,$00,$04,$0E,$00,$00,$0C,$0E,$00
 B014_AD30:
     .byte $FF,$06,$01,$00
 B014_AD34:
@@ -1559,8 +1578,9 @@ B014_AD3D:
 B014_AD44:
     .byte $00
 B014_AD45:
-    .byte $08,$00,$09,$00,$0A,$00,$0B,$00,$05,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00
+    .byte $08,$00,$09,$00,$0A,$00,$0B
+B014_AD4C:
+    .byte $00,$05,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 RiverRacingGetSpeed:
 ; player X speed / 8 into $B1, previous value in $B0
     LDA $B1                     ; AD5C

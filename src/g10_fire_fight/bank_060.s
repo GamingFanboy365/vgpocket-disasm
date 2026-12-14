@@ -3,6 +3,7 @@
 .segment "BANK_060"
 
     .byte $00
+B060_A001:
     LDA StateMajor              ; A001
     AND #$0F                    ; A003
     JSR JumpTableA              ; A005
@@ -390,7 +391,7 @@ LoadWindowList:
     TAX                         ; A34D
     LDA B060_A6FC,X             ; A34E
     STA $00                     ; A351
-    LDA B060_A6FD,X             ; A353
+    LDA B060_A6FC+1,X           ; A353
     STA $01                     ; A356
     LDX #$00                    ; A358
     LDY #$00                    ; A35A
@@ -847,9 +848,41 @@ B060_A6F2:
     .byte $05,$04,$03,$04,$05,$06,$06,$04,$07,$07
 B060_A6FC:
 ; data region $0C06FC-$0C070F (table): bank 060 $A6FC: 10 word pointers to the stages' window lists, read by LoadWindowList ($A34E) indexed by stage $05AF (0-9)
-    .byte $10
-B060_A6FD:
-    .byte $A7,$25,$A7,$34,$A7,$43,$A7,$56,$A7,$6B,$A7,$88,$A7,$A5,$A7,$BC
-    .byte $A7,$D9,$A7
+    .addr B060_A710             ; A6FC
+    .addr B060_A725             ; A6FE
+    .addr B060_A734             ; A700
+    .addr B060_A743             ; A702
+    .addr B060_A756             ; A704
+    .addr B060_A76B             ; A706
+    .addr B060_A788             ; A708
+    .addr B060_A7A5             ; A70A
+    .addr B060_A7BC             ; A70C
+    .addr B060_A7D9             ; A70E
+B060_A710:
 ; data region $0C0710-$0C07F7 (table): bank 060 $A710-$A7F7: the window lists of stages 0-9 (X/Y byte pairs, each ended by $FF), read by LoadWindowList ($A35C) through the pointers at $A6FC
-    .incbin "baserom.bin", $0C0710, $18F0   ; 0% drawn as graphics, 3% read by CPU
+    .byte $48,$38,$78,$38,$88,$38,$B8,$38,$48,$58,$58,$58,$78,$58,$A8,$58
+    .byte $58,$78,$88,$78,$FF
+B060_A725:
+    .byte $38,$28,$38,$48,$38,$68,$C8,$28,$C8,$48,$C8,$68,$C8,$88,$FF
+B060_A734:
+    .byte $28,$68,$48,$68,$68,$68,$98,$78,$A8,$68,$B8,$58,$C8,$48,$FF
+B060_A743:
+    .byte $68,$38,$78,$38,$88,$38,$98,$38,$58,$68,$98,$68,$A8,$68,$78,$88
+    .byte $88,$88,$FF
+B060_A756:
+    .byte $28,$38,$58,$38,$A8,$38,$D8,$38,$28,$68,$58,$68,$D8,$68,$28,$88
+    .byte $A8,$88,$D8,$88,$FF
+B060_A76B:
+    .byte $28,$28,$48,$28,$68,$28,$A8,$38,$B8,$38,$C8,$38,$38,$48,$48,$48
+    .byte $68,$48,$A8,$58,$48,$68,$68,$68,$98,$78,$58,$88,$FF
+B060_A788:
+    .byte $98,$38,$38,$48,$58,$48,$D8,$48,$38,$58,$58,$58,$78,$58,$98,$58
+    .byte $38,$68,$78,$68,$98,$68,$B8,$68,$78,$78,$B8,$88,$FF
+B060_A7A5:
+    .byte $28,$38,$58,$38,$A8,$38,$28,$68,$58,$68,$A8,$68,$D8,$68,$28,$88
+    .byte $58,$88,$A8,$88,$D8,$88,$FF
+B060_A7BC:
+    .byte $38,$28,$A8,$28,$C8,$28,$88,$38,$38,$48,$58,$48,$A8,$48,$C8,$48
+    .byte $78,$58,$88,$58,$38,$68,$58,$68,$C8,$68,$78,$78,$FF
+B060_A7D9:
+    .incbin "baserom.bin", $0C07D9, $1827   ; 0% drawn as graphics, 0% read by CPU

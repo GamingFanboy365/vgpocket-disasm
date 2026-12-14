@@ -4,17 +4,19 @@
 
     .incbin "baserom.bin", $30C000, $0800   ; 100% read by CPU
 LC800:
-    .byte $02
-LC801:
-    .byte $C8,$01,$12,$1A,$0F,$00,$FF,$08,$00,$00,$00,$0E,$C8,$09,$00,$19
-    .byte $00,$29,$00,$39,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$2D
-    .byte $00,$00,$00,$10,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$01
-    .byte $00,$11,$00,$21,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$31,$00,$17
-    .byte $00,$27,$00,$3C,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .addr LC802                 ; C800
+LC802:
+    .byte $01,$12,$1A,$0F,$00,$FF,$08,$00,$00,$00
+    .addr LC80E                 ; C80C
+LC80E:
+    .byte $09,$00,$19,$00,$29,$00,$39,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$2D,$00,$00,$00,$10,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $20,$00,$01,$00,$11,$00,$21,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $31,$00,$17,$00,$27,$00,$3C,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
 LC88E:
     LDA #$00                    ; C88E
     STA $7E                     ; C890
@@ -97,7 +99,7 @@ StateMajor4:
     LDA #$0A                    ; C913
     STA AddrA000Bank            ; C915
     JSR MapRomA000              ; C917
-    JSR $B560                   ; C91A
+    JSR DispatchGameState       ; C91A
     RTS                         ; C91D
 StateMajor5:
     RTS                         ; C91E
@@ -123,12 +125,12 @@ LoadStage:
     TAY                         ; C945
     LDA LC800,Y                 ; C946
     STA $04                     ; C949
-    LDA LC801,Y                 ; C94B
+    LDA LC800+1,Y               ; C94B
     STA $05                     ; C94E
     BCC LC95C                   ; C950
     LDA StateMajor1,Y           ; C952
     STA $04                     ; C955
-    LDA $C901,Y                 ; C957
+    LDA StateMajor1+1,Y         ; C957
     STA $05                     ; C95A
 LC95C:
     LDY #$00                    ; C95C
@@ -160,6 +162,7 @@ LC95C:
     STA $4E                     ; C988
     INY                         ; C98A
     LDA ($04),Y                 ; C98B
+LC98D:
     STA $4F                     ; C98D
 LC98F:
     INY                         ; C98F
@@ -858,10 +861,10 @@ LoadMap:
     TAY                         ; CE4D
     LDA LC88E,Y                 ; CE4E
     STA $04                     ; CE51
-    LDA $C88F,Y                 ; CE53
+    LDA LC88E+1,Y               ; CE53
     STA $05                     ; CE56
     BCC LCE64                   ; CE58
-    LDA $C98E,Y                 ; CE5A
+    LDA LC98D+1,Y               ; CE5A
     STA $04                     ; CE5D
     LDA LC98F,Y                 ; CE5F
     STA $05                     ; CE62
@@ -2254,10 +2257,10 @@ LD8E2:
     TAY                         ; D8E5
     LDA LC88E,Y                 ; D8E6
     STA $02                     ; D8E9
-    LDA $C88F,Y                 ; D8EB
+    LDA LC88E+1,Y               ; D8EB
     STA $03                     ; D8EE
     BCC LD8FC                   ; D8F0
-    LDA $C98E,Y                 ; D8F2
+    LDA LC98D+1,Y               ; D8F2
     STA $02                     ; D8F5
     LDA LC98F,Y                 ; D8F7
     STA $03                     ; D8FA

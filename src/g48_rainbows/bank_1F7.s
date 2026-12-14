@@ -795,12 +795,12 @@ LoadStage:
     TAY                         ; E684
     LDA LC001,Y                 ; E685
     STA $04                     ; E688
-    LDA LC002,Y                 ; E68A
+    LDA LC001+1,Y               ; E68A
     STA $05                     ; E68D
     BCC LE69B                   ; E68F
-    LDA $C101,Y                 ; E691
+    LDA LC100+1,Y               ; E691
     STA $04                     ; E694
-    LDA $C102,Y                 ; E696
+    LDA LC100+2,Y               ; E696
     STA $05                     ; E699
 LE69B:
     LDY #$00                    ; E69B
@@ -1495,10 +1495,10 @@ LoadMap:
     TAY                         ; EB5D
     LDA LC08F,Y                 ; EB5E
     STA $04                     ; EB61
-    LDA LC090,Y                 ; EB63
+    LDA LC08F+1,Y               ; EB63
     STA $05                     ; EB66
     BCC LEB74                   ; EB68
-    LDA $C18F,Y                 ; EB6A
+    LDA LC18D+2,Y               ; EB6A
     STA $04                     ; EB6D
     LDA LC190,Y                 ; EB6F
     STA $05                     ; EB72
@@ -3670,13 +3670,13 @@ LFB97:
     STA LaunchSubGame           ; FBBB
     LDA #$00                    ; FBBD
     STA SND_CHN                 ; FBBF
-    LDA #$2F                    ; FBC2
+    LDA #<NMIAPPFun             ; FBC2
     STA NMIFunPtr               ; FBC4
-    LDA #$FC                    ; FBC6
+    LDA #>NMIAPPFun             ; FBC6
     STA $3D                     ; FBC8
-    LDA #$BC                    ; FBCA
+    LDA #<LFCBC                 ; FBCA
     STA IRQFunPtr               ; FBCC
-    LDA #$FC                    ; FBCE
+    LDA #>LFCBC                 ; FBCE
     STA $3B                     ; FBD0
     LDA #$00                    ; FBD2
     STA IRQEnable               ; FBD4
@@ -3716,7 +3716,7 @@ NMI:
     LDA #$05                    ; FC14
     STA Addr8000Bank            ; FC16
     JSR MapRom8000              ; FC18
-    JSR $96CA                   ; FC1B
+    JSR UpdateSound             ; FC1B
     PLA                         ; FC1E
     STA Addr8000Bank            ; FC1F
     JSR MapRom8000              ; FC21
@@ -3802,6 +3802,7 @@ IRQ:
 JmpIRQFunPtr:
     JMP (IRQFunPtr)             ; FCB8
     .byte $60
+LFCBC:
     LDY #$0A                    ; FCBC
 LFCBE:
     DEY                         ; FCBE
@@ -3933,4 +3934,7 @@ LFD59:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$08,$FC,$3A,$FB,$A8,$FC
+    .byte $00
+    .addr NMI                   ; FFFA
+    .addr ProMain               ; FFFC
+    .addr IRQ                   ; FFFE

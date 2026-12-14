@@ -615,14 +615,14 @@ EVTCVTFun:
     LDA EVTType,X               ; E942
     ASL A                       ; E945
     TAY                         ; E946
-    LDA $A001,Y                 ; E947
+    LDA B1FD_A001,Y             ; E947
     STA $02                     ; E94A
-    LDA $A002,Y                 ; E94C
+    LDA B1FD_A001+1,Y           ; E94C
     STA $03                     ; E94F
     BCC LE95D                   ; E951
-    LDA $A101,Y                 ; E953
+    LDA B1FD_A0FF+2,Y           ; E953
     STA $02                     ; E956
-    LDA $A102,Y                 ; E958
+    LDA B1FD_A102,Y             ; E958
     STA $03                     ; E95B
 LE95D:
     LDA $0820,X                 ; E95D
@@ -2347,13 +2347,13 @@ LF8BF:
     STA LaunchSubGame           ; F8E3
     LDA #$00                    ; F8E5
     STA SND_CHN                 ; F8E7
-    LDA #$07                    ; F8EA
+    LDA #<NMIAPPFun             ; F8EA
     STA NMIFunPtr               ; F8EC
-    LDA #$FA                    ; F8EE
+    LDA #>NMIAPPFun             ; F8EE
     STA $3D                     ; F8F0
-    LDA #$94                    ; F8F2
+    LDA #<LFA94                 ; F8F2
     STA IRQFunPtr               ; F8F4
-    LDA #$FA                    ; F8F6
+    LDA #>LFA94                 ; F8F6
     STA $3B                     ; F8F8
     LDA #$00                    ; F8FA
     STA IRQEnable               ; F8FC
@@ -2490,7 +2490,7 @@ NMI:
     LDA #$06                    ; F9EC
     STA Addr8000Bank            ; F9EE
     JSR MapRom8000              ; F9F0
-    JSR $94B5                   ; F9F3
+    JSR UpdateSound             ; F9F3
     PLA                         ; F9F6
     STA Addr8000Bank            ; F9F7
     JSR MapRom8000              ; F9F9
@@ -2576,6 +2576,7 @@ IRQ:
 JmpIRQFunPtr:
     JMP (IRQFunPtr)             ; FA90
     .byte $60
+LFA94:
     LDY #$09                    ; FA94
 LFA96:
     DEY                         ; FA96
@@ -2665,4 +2666,7 @@ LFB1F:
     BNE LFB1F                   ; FB2C
     JMP $0100                   ; FB2E
 LFB31:
-    .incbin "baserom.bin", $3FFB31, $04CF   ; 0% read by CPU
+    .incbin "baserom.bin", $3FFB31, $04C9   ; never accessed in recorded play
+    .addr NMI                   ; FFFA
+    .addr ProMain               ; FFFC
+    .addr IRQ                   ; FFFE

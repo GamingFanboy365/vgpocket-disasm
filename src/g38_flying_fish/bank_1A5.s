@@ -2,10 +2,34 @@
 ; code 3969 bytes, CPU data 525, graphics 0, untouched 3937
 .segment "BANK_1A5"
 
-    .byte $0A,$23,$A0,$1F,$A1,$46,$A1,$87,$A1,$1F,$A2,$A8,$A2,$40,$A3,$E3
-    .byte $A3,$38,$A4,$8D,$A4,$43,$A5,$AA,$A5,$1A,$A6,$6D,$A6,$C0,$A6,$13
-    .byte $A7,$66,$A7,$25,$A0,$27,$A0,$29,$A0,$41,$A0,$10,$01,$00,$00,$00
-    .byte $00,$00,$01,$FF
+    .byte $0A
+B1A5_A001:
+    .addr B1A5_A023             ; A001
+    .addr B1A5_A11F             ; A003
+    .addr B1A5_A146             ; A005
+    .addr B1A5_A187             ; A007
+    .addr B1A5_A21F             ; A009
+    .addr B1A5_A2A8             ; A00B
+    .addr B1A5_A340             ; A00D
+    .addr B1A5_A3E3             ; A00F
+    .addr B1A5_A438             ; A011
+    .addr B1A5_A48D             ; A013
+    .addr B1A5_A543             ; A015
+    .addr B1A5_A5AA             ; A017
+    .addr B1A5_A61A             ; A019
+    .addr B1A5_A66D             ; A01B
+    .addr B1A5_A6C0             ; A01D
+    .addr B1A5_A713             ; A01F
+    .addr B1A5_A766             ; A021
+B1A5_A023:
+    .addr B1A5_A025             ; A023
+B1A5_A025:
+    .addr B1A5_A027             ; A025
+B1A5_A027:
+    .addr B1A5_A029             ; A027
+B1A5_A029:
+    .addr B1A5_A041             ; A029
+    .byte $10,$01,$00,$00,$00,$00,$00,$01,$FF
 B1A5_A034:
     LDA $0588                   ; A034
     BNE B1A5_A03C               ; A037
@@ -15,6 +39,7 @@ B1A5_A03C:
     RTS                         ; A03F
 B1A5_A040:
     RTS                         ; A040
+B1A5_A041:
     LDA $0575                   ; A041
     BEQ B1A5_A040               ; A044
     JSR RandomNext              ; A046
@@ -106,7 +131,9 @@ ApplyPlayerPos:
 ; evidence: sets $0A0D,X bit 7, copies $0570 to Y ($08BD/$0854) and $056F to X ($08D2/$0893)
     LDA $0A0D,X                 ; A0FA
     ORA #$80                    ; A0FD
+B1A5_A0FF:
     STA $0A0D,X                 ; A0FF
+B1A5_A102:
     LDA $0570                   ; A102
     STA $08BD,X                 ; A105
     STA $0854,X                 ; A108
@@ -118,7 +145,16 @@ ApplyPlayerPos:
     LDA #$00                    ; A119
     STA $08A8,X                 ; A11B
     RTS                         ; A11E
-    .byte $21,$A1,$23,$A1,$25,$A1,$2E,$A1,$10,$01,$00,$00,$00,$00,$02
+B1A5_A11F:
+    .addr B1A5_A121             ; A11F
+B1A5_A121:
+    .addr B1A5_A123             ; A121
+B1A5_A123:
+    .addr B1A5_A125             ; A123
+B1A5_A125:
+    .addr B1A5_A12E             ; A125
+    .byte $10,$01,$00,$00,$00,$00,$02
+B1A5_A12E:
     LDA $0A0D,X                 ; A12E
     ORA #$80                    ; A131
     STA $0A0D,X                 ; A133
@@ -129,7 +165,16 @@ ApplyPlayerPos:
     LDA $056F                   ; A13F
     STA $08D2,X                 ; A142
     RTS                         ; A145
-    .byte $48,$A1,$4A,$A1,$4C,$A1,$55,$A1,$10,$01,$00,$00,$00,$00,$03
+B1A5_A146:
+    .addr B1A5_A148             ; A146
+B1A5_A148:
+    .addr B1A5_A14A             ; A148
+B1A5_A14A:
+    .addr B1A5_A14C             ; A14A
+B1A5_A14C:
+    .addr B1A5_A155             ; A14C
+    .byte $10,$01,$00,$00,$00,$00,$03
+B1A5_A155:
     LDA $0570                   ; A155
     CMP #$60                    ; A158
     BCS B1A5_A174               ; A15A
@@ -152,8 +197,16 @@ B1A5_A174:
     LDA #$B8                    ; A181
     STA $08BD,X                 ; A183
     RTS                         ; A186
-    .byte $89,$A1,$8B,$A1,$8D,$A1,$98,$A1,$10,$01,$00,$00,$00,$00,$08,$09
-    .byte $FF
+B1A5_A187:
+    .addr B1A5_A189             ; A187
+B1A5_A189:
+    .addr B1A5_A18B             ; A189
+B1A5_A18B:
+    .addr B1A5_A18D             ; A18B
+B1A5_A18D:
+    .addr B1A5_A198             ; A18D
+    .byte $10,$01,$00,$00,$00,$00,$08,$09,$FF
+B1A5_A198:
     LDA $0BB1,X                 ; A198
     BEQ B1A5_A1A7               ; A19B
     JMP B1A5_A20C               ; A19D
@@ -209,8 +262,16 @@ B1A5_A20C:
     STA $0BB1,X                 ; A218
     JSR ResetObjectMotion       ; A21B
     RTS                         ; A21E
-    .byte $21,$A2,$23,$A2,$25,$A2,$30,$A2,$10,$01,$00,$00,$00,$00,$0A,$0B
-    .byte $FF
+B1A5_A21F:
+    .addr B1A5_A221             ; A21F
+B1A5_A221:
+    .addr B1A5_A223             ; A221
+B1A5_A223:
+    .addr B1A5_A225             ; A223
+B1A5_A225:
+    .addr B1A5_A230             ; A225
+    .byte $10,$01,$00,$00,$00,$00,$0A,$0B,$FF
+B1A5_A230:
     LDA $0BB1,X                 ; A230
     BEQ B1A5_A23F               ; A233
     JMP B1A5_A295               ; A235
@@ -260,8 +321,16 @@ B1A5_A295:
     STA $0BB1,X                 ; A2A1
     JSR ResetObjectMotion       ; A2A4
     RTS                         ; A2A7
-    .byte $AA,$A2,$AC,$A2,$AE,$A2,$B9,$A2,$10,$01,$00,$00,$00,$00,$08,$09
-    .byte $FF
+B1A5_A2A8:
+    .addr B1A5_A2AA             ; A2A8
+B1A5_A2AA:
+    .addr B1A5_A2AC             ; A2AA
+B1A5_A2AC:
+    .addr B1A5_A2AE             ; A2AC
+B1A5_A2AE:
+    .addr B1A5_A2B9             ; A2AE
+    .byte $10,$01,$00,$00,$00,$00,$08,$09,$FF
+B1A5_A2B9:
     LDA $0BB1,X                 ; A2B9
     BEQ B1A5_A2C8               ; A2BC
     JMP B1A5_A32D               ; A2BE
@@ -317,8 +386,16 @@ B1A5_A32D:
     STA $0BB1,X                 ; A339
     JSR ResetObjectMotion       ; A33C
     RTS                         ; A33F
-    .byte $42,$A3,$44,$A3,$46,$A3,$51,$A3,$10,$02,$00,$00,$00,$00,$0C,$0D
-    .byte $FF
+B1A5_A340:
+    .addr B1A5_A342             ; A340
+B1A5_A342:
+    .addr B1A5_A344             ; A342
+B1A5_A344:
+    .addr B1A5_A346             ; A344
+B1A5_A346:
+    .addr B1A5_A351             ; A346
+    .byte $10,$02,$00,$00,$00,$00,$0C,$0D,$FF
+B1A5_A351:
     LDA $0BB1,X                 ; A351
     BEQ B1A5_A360               ; A354
     JMP B1A5_A3D0               ; A356
@@ -379,8 +456,17 @@ B1A5_A3D0:
     STA $0BB1,X                 ; A3DC
     JSR ResetObjectMotion       ; A3DF
     RTS                         ; A3E2
-    .byte $E5,$A3,$E7,$A3,$EB,$A3,$0B,$A4,$F4,$A3,$10,$01,$00,$00,$00,$00
-    .byte $FF
+B1A5_A3E3:
+    .addr B1A5_A3E5             ; A3E3
+B1A5_A3E5:
+    .addr B1A5_A3E7             ; A3E5
+B1A5_A3E7:
+    .addr B1A5_A3EB             ; A3E7
+    .addr B1A5_A40B             ; A3E9
+B1A5_A3EB:
+    .addr B1A5_A3F4             ; A3EB
+    .byte $10,$01,$00,$00,$00,$00,$FF
+B1A5_A3F4:
     LDA $0574                   ; A3F4
     CMP #$02                    ; A3F7
     BNE B1A5_A40A               ; A3F9
@@ -392,7 +478,10 @@ B1A5_A3D0:
     STA $09E3,X                 ; A407
 B1A5_A40A:
     RTS                         ; A40A
-    .byte $17,$A4,$10,$04,$00,$00,$00,$00,$10,$11,$12,$13
+B1A5_A40B:
+    .addr B1A5_A417             ; A40B
+    .byte $10,$04,$00,$00,$00,$00,$10,$11,$12,$13
+B1A5_A417:
     LDA $0574                   ; A417
     BEQ B1A5_A434               ; A41A
     LDA $0A0D,X                 ; A41C
@@ -408,8 +497,17 @@ B1A5_A40A:
 B1A5_A434:
     JSR ClearObject             ; A434
     RTS                         ; A437
-    .byte $3A,$A4,$3C,$A4,$40,$A4,$60,$A4,$49,$A4,$10,$01,$00,$00,$00,$00
-    .byte $FF
+B1A5_A438:
+    .addr B1A5_A43A             ; A438
+B1A5_A43A:
+    .addr B1A5_A43C             ; A43A
+B1A5_A43C:
+    .addr B1A5_A440             ; A43C
+    .addr B1A5_A460             ; A43E
+B1A5_A440:
+    .addr B1A5_A449             ; A440
+    .byte $10,$01,$00,$00,$00,$00,$FF
+B1A5_A449:
     LDA $0574                   ; A449
     CMP #$02                    ; A44C
     BNE B1A5_A45F               ; A44E
@@ -421,7 +519,10 @@ B1A5_A434:
     STA $09E3,X                 ; A45C
 B1A5_A45F:
     RTS                         ; A45F
-    .byte $6C,$A4,$10,$04,$00,$00,$00,$00,$14,$15,$16,$17
+B1A5_A460:
+    .addr B1A5_A46C             ; A460
+    .byte $10,$04,$00,$00,$00,$00,$14,$15,$16,$17
+B1A5_A46C:
     LDA $0574                   ; A46C
     BEQ B1A5_A489               ; A46F
     LDA $0A0D,X                 ; A471
@@ -437,8 +538,19 @@ B1A5_A45F:
 B1A5_A489:
     JSR ClearObject             ; A489
     RTS                         ; A48C
-    .byte $8F,$A4,$91,$A4,$99,$A4,$C2,$A4,$F3,$A4,$1A,$A5,$A3,$A4,$20,$02
-    .byte $00,$00,$00,$00,$05,$FF
+B1A5_A48D:
+    .addr B1A5_A48F             ; A48D
+B1A5_A48F:
+    .addr B1A5_A491             ; A48F
+B1A5_A491:
+    .addr B1A5_A499             ; A491
+    .addr B1A5_A4C2             ; A493
+    .addr B1A5_A4F3             ; A495
+    .addr B1A5_A51A             ; A497
+B1A5_A499:
+    .addr B1A5_A4A3             ; A499
+    .byte $20,$02,$00,$00,$00,$00,$05,$FF
+B1A5_A4A3:
     INC $0576                   ; A4A3
     LDA $0576                   ; A4A6
     CMP #$A0                    ; A4A9
@@ -453,7 +565,10 @@ B1A5_A489:
     STA $0576                   ; A4BE
 B1A5_A4C1:
     RTS                         ; A4C1
-    .byte $CC,$A4,$20,$02,$00,$00,$00,$00,$06,$FF
+B1A5_A4C2:
+    .addr B1A5_A4CC             ; A4C2
+    .byte $20,$02,$00,$00,$00,$00,$06,$FF
+B1A5_A4CC:
     INC $0576                   ; A4CC
     LDA $0576                   ; A4CF
     CMP #$60                    ; A4D2
@@ -471,7 +586,10 @@ B1A5_A4C1:
     STA $0576                   ; A4EF
 B1A5_A4F2:
     RTS                         ; A4F2
-    .byte $FC,$A4,$10,$01,$00,$00,$00,$00,$FF
+B1A5_A4F3:
+    .addr B1A5_A4FC             ; A4F3
+    .byte $10,$01,$00,$00,$00,$00,$FF
+B1A5_A4FC:
     LDA $057E                   ; A4FC
     CMP #$04                    ; A4FF
     BCC B1A5_A519               ; A501
@@ -486,7 +604,10 @@ B1A5_A4F2:
     STA $09E3,X                 ; A516
 B1A5_A519:
     RTS                         ; A519
-    .byte $24,$A5,$10,$01,$00,$00,$00,$00,$07,$FF
+B1A5_A51A:
+    .addr B1A5_A524             ; A51A
+    .byte $10,$01,$00,$00,$00,$00,$07,$FF
+B1A5_A524:
     LDA #$68                    ; A524
     STA $0893,X                 ; A526
     LDA #$58                    ; A529
@@ -501,8 +622,17 @@ B1A5_A519:
     STA $0589                   ; A53F
 B1A5_A542:
     RTS                         ; A542
-    .byte $45,$A5,$47,$A5,$4B,$A5,$69,$A5,$54,$A5,$10,$01,$00,$00,$00,$00
-    .byte $FF
+B1A5_A543:
+    .addr B1A5_A545             ; A543
+B1A5_A545:
+    .addr B1A5_A547             ; A545
+B1A5_A547:
+    .addr B1A5_A54B             ; A547
+    .addr B1A5_A569             ; A549
+B1A5_A54B:
+    .addr B1A5_A554             ; A54B
+    .byte $10,$01,$00,$00,$00,$00,$FF
+B1A5_A554:
     LDA $0578                   ; A554
     BEQ B1A5_A568               ; A557
     LDA #$01                    ; A559
@@ -513,7 +643,10 @@ B1A5_A542:
     STA $09E3,X                 ; A565
 B1A5_A568:
     RTS                         ; A568
-    .byte $73,$A5,$20,$02,$00,$00,$00,$00,$18,$19
+B1A5_A569:
+    .addr B1A5_A573             ; A569
+    .byte $20,$02,$00,$00,$00,$00,$18,$19
+B1A5_A573:
     LDA $0893,X                 ; A573
     CMP #$70                    ; A576
     BCC B1A5_A58A               ; A578
@@ -539,8 +672,18 @@ B1A5_A58A:
     STA $0576                   ; A5A6
 B1A5_A5A9:
     RTS                         ; A5A9
-    .byte $AC,$A5,$AE,$A5,$B4,$A5,$D2,$A5,$06,$A6,$BD,$A5,$10,$01,$00,$00
-    .byte $00,$00,$FF
+B1A5_A5AA:
+    .addr B1A5_A5AC             ; A5AA
+B1A5_A5AC:
+    .addr B1A5_A5AE             ; A5AC
+B1A5_A5AE:
+    .addr B1A5_A5B4             ; A5AE
+    .addr B1A5_A5D2             ; A5B0
+    .addr B1A5_A606             ; A5B2
+B1A5_A5B4:
+    .addr B1A5_A5BD             ; A5B4
+    .byte $10,$01,$00,$00,$00,$00,$FF
+B1A5_A5BD:
     LDA $0578                   ; A5BD
     BEQ B1A5_A5D1               ; A5C0
     LDA #$01                    ; A5C2
@@ -551,7 +694,10 @@ B1A5_A5A9:
     STA $09E3,X                 ; A5CE
 B1A5_A5D1:
     RTS                         ; A5D1
-    .byte $DC,$A5,$20,$01,$00,$00,$00,$00,$1A,$1B
+B1A5_A5D2:
+    .addr B1A5_A5DC             ; A5D2
+    .byte $20,$01,$00,$00,$00,$00,$1A,$1B
+B1A5_A5DC:
     LDA $0893,X                 ; A5DC
     CMP #$74                    ; A5DF
     BCS B1A5_A5F3               ; A5E1
@@ -571,15 +717,27 @@ B1A5_A5F3:
     ORA #$80                    ; A600
     STA $09E3,X                 ; A602
     RTS                         ; A605
-    .byte $0F,$A6,$20,$01,$00,$00,$00,$00,$1B
+B1A5_A606:
+    .addr B1A5_A60F             ; A606
+    .byte $20,$01,$00,$00,$00,$00,$1B
+B1A5_A60F:
     LDA $0578                   ; A60F
     CMP #$03                    ; A612
     BNE B1A5_A619               ; A614
     JSR ClearObject             ; A616
 B1A5_A619:
     RTS                         ; A619
-    .byte $1C,$A6,$1E,$A6,$22,$A6,$42,$A6,$2B,$A6,$10,$01,$00,$00,$00,$00
-    .byte $FF
+B1A5_A61A:
+    .addr B1A5_A61C             ; A61A
+B1A5_A61C:
+    .addr B1A5_A61E             ; A61C
+B1A5_A61E:
+    .addr B1A5_A622             ; A61E
+    .addr B1A5_A642             ; A620
+B1A5_A622:
+    .addr B1A5_A62B             ; A622
+    .byte $10,$01,$00,$00,$00,$00,$FF
+B1A5_A62B:
     LDA $0578                   ; A62B
     CMP #$02                    ; A62E
     BNE B1A5_A641               ; A630
@@ -591,8 +749,10 @@ B1A5_A619:
     STA $09E3,X                 ; A63E
 B1A5_A641:
     RTS                         ; A641
-    .byte $54,$A6,$10,$01,$00,$00,$00,$00,$1C,$1D,$1E,$1F,$20,$21,$22,$23
-    .byte $24,$25
+B1A5_A642:
+    .addr B1A5_A654             ; A642
+    .byte $10,$01,$00,$00,$00,$00,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
+B1A5_A654:
     LDA $09E3,X                 ; A654
     ORA #$10                    ; A657
     STA $09E3,X                 ; A659
@@ -604,8 +764,17 @@ B1A5_A641:
     JSR ClearObject             ; A669
 B1A5_A66C:
     RTS                         ; A66C
-    .byte $6F,$A6,$71,$A6,$75,$A6,$95,$A6,$7E,$A6,$10,$01,$00,$00,$00,$00
-    .byte $FF
+B1A5_A66D:
+    .addr B1A5_A66F             ; A66D
+B1A5_A66F:
+    .addr B1A5_A671             ; A66F
+B1A5_A671:
+    .addr B1A5_A675             ; A671
+    .addr B1A5_A695             ; A673
+B1A5_A675:
+    .addr B1A5_A67E             ; A675
+    .byte $10,$01,$00,$00,$00,$00,$FF
+B1A5_A67E:
     LDA $0578                   ; A67E
     CMP #$02                    ; A681
     BNE B1A5_A694               ; A683
@@ -617,8 +786,10 @@ B1A5_A66C:
     STA $09E3,X                 ; A691
 B1A5_A694:
     RTS                         ; A694
-    .byte $A7,$A6,$10,$01,$00,$00,$00,$00,$1C,$1D,$1E,$1F,$20,$21,$22,$23
-    .byte $24,$25
+B1A5_A695:
+    .addr B1A5_A6A7             ; A695
+    .byte $10,$01,$00,$00,$00,$00,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
+B1A5_A6A7:
     LDA $09E3,X                 ; A6A7
     ORA #$10                    ; A6AA
     STA $09E3,X                 ; A6AC
@@ -630,8 +801,17 @@ B1A5_A694:
     JSR ClearObject             ; A6BC
 B1A5_A6BF:
     RTS                         ; A6BF
-    .byte $C2,$A6,$C4,$A6,$C8,$A6,$E8,$A6,$D1,$A6,$10,$01,$00,$00,$00,$00
-    .byte $FF
+B1A5_A6C0:
+    .addr B1A5_A6C2             ; A6C0
+B1A5_A6C2:
+    .addr B1A5_A6C4             ; A6C2
+B1A5_A6C4:
+    .addr B1A5_A6C8             ; A6C4
+    .addr B1A5_A6E8             ; A6C6
+B1A5_A6C8:
+    .addr B1A5_A6D1             ; A6C8
+    .byte $10,$01,$00,$00,$00,$00,$FF
+B1A5_A6D1:
     LDA $0578                   ; A6D1
     CMP #$02                    ; A6D4
     BNE B1A5_A6E7               ; A6D6
@@ -643,8 +823,10 @@ B1A5_A6BF:
     STA $09E3,X                 ; A6E4
 B1A5_A6E7:
     RTS                         ; A6E7
-    .byte $FA,$A6,$10,$01,$00,$00,$00,$00,$1C,$1D,$1E,$1F,$20,$21,$22,$23
-    .byte $24,$25
+B1A5_A6E8:
+    .addr B1A5_A6FA             ; A6E8
+    .byte $10,$01,$00,$00,$00,$00,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
+B1A5_A6FA:
     LDA $09E3,X                 ; A6FA
     ORA #$10                    ; A6FD
     STA $09E3,X                 ; A6FF
@@ -656,8 +838,17 @@ B1A5_A6E7:
     JSR ClearObject             ; A70F
 B1A5_A712:
     RTS                         ; A712
-    .byte $15,$A7,$17,$A7,$1B,$A7,$3B,$A7,$24,$A7,$10,$01,$00,$00,$00,$00
-    .byte $FF
+B1A5_A713:
+    .addr B1A5_A715             ; A713
+B1A5_A715:
+    .addr B1A5_A717             ; A715
+B1A5_A717:
+    .addr B1A5_A71B             ; A717
+    .addr B1A5_A73B             ; A719
+B1A5_A71B:
+    .addr B1A5_A724             ; A71B
+    .byte $10,$01,$00,$00,$00,$00,$FF
+B1A5_A724:
     LDA $0578                   ; A724
     CMP #$02                    ; A727
     BNE B1A5_A73A               ; A729
@@ -669,8 +860,10 @@ B1A5_A712:
     STA $09E3,X                 ; A737
 B1A5_A73A:
     RTS                         ; A73A
-    .byte $4D,$A7,$10,$01,$00,$00,$00,$00,$1C,$1D,$1E,$1F,$20,$21,$22,$23
-    .byte $24,$25
+B1A5_A73B:
+    .addr B1A5_A74D             ; A73B
+    .byte $10,$01,$00,$00,$00,$00,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
+B1A5_A74D:
     LDA $09E3,X                 ; A74D
     ORA #$10                    ; A750
     STA $09E3,X                 ; A752
@@ -682,7 +875,16 @@ B1A5_A73A:
     JSR ClearObject             ; A762
 B1A5_A765:
     RTS                         ; A765
-    .byte $68,$A7,$6A,$A7,$6C,$A7,$75,$A7,$80,$01,$00,$00,$00,$00,$04
+B1A5_A766:
+    .addr B1A5_A768             ; A766
+B1A5_A768:
+    .addr B1A5_A76A             ; A768
+B1A5_A76A:
+    .addr B1A5_A76C             ; A76A
+B1A5_A76C:
+    .addr B1A5_A775             ; A76C
+    .byte $80,$01,$00,$00,$00,$00,$04
+B1A5_A775:
     LDA $3F                     ; A775
     BNE B1A5_A77D               ; A777
     JSR ClearObject             ; A779
@@ -909,6 +1111,7 @@ QueueReadyEndBlock:
     STA NMIFlag                 ; A94E
     JSR WaitNMI                 ; A950
     RTS                         ; A953
+B1A5_A954:
     LDA StateMajor              ; A954
     AND #$0F                    ; A956
     JSR JumpTableA              ; A958

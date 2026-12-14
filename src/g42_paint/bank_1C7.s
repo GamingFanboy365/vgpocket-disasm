@@ -740,7 +740,7 @@ LE733:
     LDA PadPressed              ; E733
     AND #$10                    ; E735
     BEQ LE763                   ; E737
-    JSR $BD8D                   ; E739
+    JSR B1C1_BD8D               ; E739
     LDA #$FF                    ; E73C
     STA $3F                     ; E73E
     RTS                         ; E740
@@ -798,14 +798,14 @@ EVTCVTFun:
     LDA EVTType,X               ; E878
     ASL A                       ; E87B
     TAY                         ; E87C
-    LDA $A001,Y                 ; E87D
+    LDA B1C1_A001,Y             ; E87D
     STA $02                     ; E880
-    LDA $A002,Y                 ; E882
+    LDA B1C1_A001+1,Y           ; E882
     STA $03                     ; E885
     BCC LE893                   ; E887
-    LDA $A101,Y                 ; E889
+    LDA B1C1_A100+1,Y           ; E889
     STA $02                     ; E88C
-    LDA $A102,Y                 ; E88E
+    LDA B1C1_A100+2,Y           ; E88E
     STA $03                     ; E891
 LE893:
     LDA $0820,X                 ; E893
@@ -2402,13 +2402,13 @@ LF7F9:
     STA LaunchSubGame           ; F81D
     LDA #$00                    ; F81F
     STA SND_CHN                 ; F821
-    LDA #$49                    ; F824
+    LDA #<NMIAPPFun             ; F824
     STA NMIFunPtr               ; F826
-    LDA #$F9                    ; F828
+    LDA #>NMIAPPFun             ; F828
     STA $3D                     ; F82A
-    LDA #$D6                    ; F82C
+    LDA #<LF9D6                 ; F82C
     STA IRQFunPtr               ; F82E
-    LDA #$F9                    ; F830
+    LDA #>LF9D6                 ; F830
     STA $3B                     ; F832
     LDA #$00                    ; F834
     STA IRQEnable               ; F836
@@ -2548,7 +2548,7 @@ NMI:
     LDA #$06                    ; F92E
     STA Addr8000Bank            ; F930
     JSR MapRom8000              ; F932
-    JSR $8CB6                   ; F935
+    JSR RunSoundDriver          ; F935
     PLA                         ; F938
     STA Addr8000Bank            ; F939
     JSR MapRom8000              ; F93B
@@ -2634,6 +2634,7 @@ IRQ:
 JmpIRQFunPtr:
     JMP (IRQFunPtr)             ; F9D2
     .byte $60
+LF9D6:
     LDY #$0A                    ; F9D6
 LF9D8:
     DEY                         ; F9D8
@@ -2653,4 +2654,7 @@ LF9D8:
     LDA $21                     ; F9F9
     STA PPUMASK                 ; F9FB
     RTS                         ; F9FE
-    .incbin "baserom.bin", $38F9FF, $0601   ; 0% read by CPU
+    .incbin "baserom.bin", $38F9FF, $05FB   ; never accessed in recorded play
+    .addr NMI                   ; FFFA
+    .addr ProMain               ; FFFC
+    .addr IRQ                   ; FFFE

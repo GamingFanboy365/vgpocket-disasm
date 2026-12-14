@@ -248,37 +248,71 @@ B018_A201:
     .byte $A9,$42,$20,$B5,$E1
 B018_A206:
     RTS                         ; A206
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $11,$12,$12,$13,$13,$13,$14,$14,$14,$14,$13,$13,$12,$12,$11,$01
-    .byte $02,$02,$03,$03,$03,$04,$04,$04,$04,$03,$03,$02,$02,$01,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$01,$02,$02,$03
-    .byte $03,$03,$04,$04,$04,$04,$03,$03,$02,$02,$01,$11,$12,$12,$13,$13
-    .byte $13,$14,$14,$14,$14,$13,$13,$12,$12,$11,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$01,$01,$02,$02,$02,$03
-    .byte $03,$03,$03,$02,$02,$01,$01,$01,$11,$12,$12,$13,$13,$13,$14,$14
-    .byte $14,$14,$13,$13,$12,$12,$12,$01,$02,$02,$03,$03,$03,$04,$04,$04
-    .byte $04,$03,$03,$02,$02,$01,$01,$02,$02,$03,$03,$03,$04,$04,$04,$04
-    .byte $03,$03,$02,$02,$01,$11,$12,$12,$13,$13,$13,$14,$14,$14,$14,$13
-    .byte $13,$12,$12,$11,$01,$02,$02,$03,$03,$03,$04,$04,$04,$04,$03,$03
-    .byte $02,$02,$01,$10,$11,$11,$12,$12,$12,$13,$13,$13,$13,$12,$12,$11
-    .byte $11,$11,$11,$12,$12,$13,$13,$13,$14,$14,$14,$14,$13,$13,$12,$12
-    .byte $12,$01,$02,$03,$04,$03,$02,$01,$01,$11,$12,$13,$12,$11,$10,$10
-    .byte $00,$01,$02,$03,$04,$05,$05,$04,$03,$02,$01,$00,$00,$00,$00,$11
-    .byte $12,$13,$14,$13,$12,$11,$11,$01,$02,$03,$02,$01,$00,$00,$00,$01
-    .byte $02,$03,$04,$05,$05,$04,$03,$02,$01,$00,$00,$00,$00,$01,$02,$03
-    .byte $04,$03,$02,$01,$01,$11,$12,$13,$12,$11,$10,$10,$10,$11,$12,$13
-    .byte $14,$15,$15,$14,$13,$12,$11,$10,$10,$10,$10,$11,$12,$13,$14,$13
-    .byte $12,$11,$11,$01,$02,$03,$02,$01,$00,$00,$00,$01,$02,$03,$04,$05
-    .byte $05,$04,$03,$02,$01,$00,$00,$00,$00,$00,$01,$02,$03,$04,$05,$05
-    .byte $04,$03,$02,$01,$00,$00,$00,$00,$01,$02,$03,$04,$03,$02,$01,$01
-    .byte $11,$12,$13,$12,$11,$10,$10,$10,$11,$12,$13,$14,$15,$15,$14,$13
-    .byte $12,$11,$10,$10,$10,$10,$01,$02,$03,$04,$03,$02,$01,$01,$11,$12
-    .byte $13,$12,$11,$10,$10,$00,$01,$02,$03,$04,$05,$05,$04,$03,$02,$01
-    .byte $00,$00,$00,$00,$11,$12,$13,$14,$13,$12,$11,$11,$01,$02,$03,$02
-    .byte $01,$00,$00,$10,$11,$12,$13,$14,$15,$15,$14,$13,$12,$11,$10,$10
-    .byte $10,$10,$11,$12,$13,$14,$13,$12,$11,$11,$01,$02,$03,$02,$01,$00
     .byte $00
+B018_A208:
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+B018_A217:
+    .byte $11,$12,$12,$13,$13,$13,$14,$14,$14,$14,$13,$13,$12,$12,$11
+B018_A226:
+    .byte $01,$02,$02,$03,$03,$03,$04,$04,$04,$04,$03,$03,$02,$02,$01
+B018_A235:
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+B018_A244:
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+B018_A253:
+    .byte $01,$02,$02,$03,$03,$03,$04,$04,$04,$04,$03,$03,$02,$02,$01
+B018_A262:
+    .byte $11,$12,$12,$13,$13,$13,$14,$14,$14,$14,$13,$13,$12,$12,$11
+B018_A271:
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+B018_A280:
+    .byte $00,$01,$01,$02,$02,$02,$03,$03,$03,$03,$02,$02,$01,$01,$01
+B018_A28F:
+    .byte $11,$12,$12,$13,$13,$13,$14,$14,$14,$14,$13,$13,$12,$12,$12
+B018_A29E:
+    .byte $01,$02,$02,$03,$03,$03,$04,$04,$04,$04,$03,$03,$02,$02,$01
+B018_A2AD:
+    .byte $01,$02,$02,$03,$03,$03,$04,$04,$04,$04,$03,$03,$02,$02,$01
+B018_A2BC:
+    .byte $11,$12,$12,$13,$13,$13,$14,$14,$14,$14,$13,$13,$12,$12,$11
+B018_A2CB:
+    .byte $01,$02,$02,$03,$03,$03,$04,$04,$04,$04,$03,$03,$02,$02,$01
+B018_A2DA:
+    .byte $10,$11,$11,$12,$12,$12,$13,$13,$13,$13,$12,$12,$11,$11,$11
+B018_A2E9:
+    .byte $11,$12,$12,$13,$13,$13,$14,$14,$14,$14,$13,$13,$12,$12,$12
+B018_A2F8:
+    .byte $01,$02,$03,$04,$03,$02,$01,$01,$11,$12,$13,$12,$11,$10,$10
+B018_A307:
+    .byte $00,$01,$02,$03,$04,$05,$05,$04,$03,$02,$01,$00,$00,$00,$00
+B018_A316:
+    .byte $11,$12,$13,$14,$13,$12,$11,$11,$01,$02,$03,$02,$01,$00,$00
+B018_A325:
+    .byte $00,$01,$02,$03,$04,$05,$05,$04,$03,$02,$01,$00,$00,$00,$00
+B018_A334:
+    .byte $01,$02,$03,$04,$03,$02,$01,$01,$11,$12,$13,$12,$11,$10,$10
+B018_A343:
+    .byte $10,$11,$12,$13,$14,$15,$15,$14,$13,$12,$11,$10,$10,$10,$10
+B018_A352:
+    .byte $11,$12,$13,$14,$13,$12,$11,$11,$01,$02,$03,$02,$01,$00,$00
+B018_A361:
+    .byte $00,$01,$02,$03,$04,$05,$05,$04,$03,$02,$01,$00,$00,$00,$00
+B018_A370:
+    .byte $00,$01,$02,$03,$04,$05,$05,$04,$03,$02,$01,$00,$00,$00,$00
+B018_A37F:
+    .byte $01,$02,$03,$04,$03,$02,$01,$01,$11,$12,$13,$12,$11,$10,$10
+B018_A38E:
+    .byte $10,$11,$12,$13,$14,$15,$15,$14,$13,$12,$11,$10,$10,$10,$10
+B018_A39D:
+    .byte $01,$02,$03,$04,$03,$02,$01,$01,$11,$12,$13,$12,$11,$10,$10
+B018_A3AC:
+    .byte $00,$01,$02,$03,$04,$05,$05,$04,$03,$02,$01,$00,$00,$00,$00
+B018_A3BB:
+    .byte $11,$12,$13,$14,$13,$12,$11,$11,$01,$02,$03,$02,$01,$00,$00
+B018_A3CA:
+    .byte $10,$11,$12,$13,$14,$15,$15,$14,$13,$12,$11,$10,$10,$10,$10
+B018_A3D9:
+    .byte $11,$12,$13,$14,$13,$12,$11,$11,$01,$02,$03,$02,$01,$00,$00
 ButterflyCatchSelectPath:
 ; by $B4 & $0F jumps to one of 16 entries that set the flight path step tables $B0/$B1 (X) and $B2/$B3 (Y)
     LDA $B4                     ; A3E8
@@ -378,178 +412,178 @@ B018_A493:
     JMP ButterflyCatchSetPath15 ; A493
 ButterflyCatchSetPath0:
 ; ButterflyCatchSelectPath entry 0: sets the path table pointers $B0-$B3
-    LDA #$08                    ; A496
+    LDA #<B018_A208             ; A496
     STA $B0                     ; A498
-    LDA #$A2                    ; A49A
+    LDA #>B018_A208             ; A49A
     STA $B1                     ; A49C
-    LDA #$17                    ; A49E
+    LDA #<B018_A217             ; A49E
     STA $B2                     ; A4A0
-    LDA #$A2                    ; A4A2
+    LDA #>B018_A217             ; A4A2
     STA $B3                     ; A4A4
     JMP B018_A5C3               ; A4A6
 ButterflyCatchSetPath1:
 ; ButterflyCatchSelectPath entry 1: sets the path table pointers $B0-$B3
-    LDA #$26                    ; A4A9
+    LDA #<B018_A226             ; A4A9
     STA $B0                     ; A4AB
-    LDA #$A2                    ; A4AD
+    LDA #>B018_A226             ; A4AD
     STA $B1                     ; A4AF
-    LDA #$35                    ; A4B1
+    LDA #<B018_A235             ; A4B1
     STA $B2                     ; A4B3
-    LDA #$A2                    ; A4B5
+    LDA #>B018_A235             ; A4B5
     STA $B3                     ; A4B7
     JMP B018_A5C3               ; A4B9
 ButterflyCatchSetPath2:
 ; ButterflyCatchSelectPath entry 2: sets the path table pointers $B0-$B3
-    LDA #$44                    ; A4BC
+    LDA #<B018_A244             ; A4BC
     STA $B0                     ; A4BE
-    LDA #$A2                    ; A4C0
+    LDA #>B018_A244             ; A4C0
     STA $B1                     ; A4C2
-    LDA #$53                    ; A4C4
+    LDA #<B018_A253             ; A4C4
     STA $B2                     ; A4C6
-    LDA #$A2                    ; A4C8
+    LDA #>B018_A253             ; A4C8
     STA $B3                     ; A4CA
     JMP B018_A5C3               ; A4CC
 ButterflyCatchSetPath3:
 ; ButterflyCatchSelectPath entry 3: sets the path table pointers $B0-$B3
-    LDA #$62                    ; A4CF
+    LDA #<B018_A262             ; A4CF
     STA $B0                     ; A4D1
-    LDA #$A2                    ; A4D3
+    LDA #>B018_A262             ; A4D3
     STA $B1                     ; A4D5
-    LDA #$71                    ; A4D7
+    LDA #<B018_A271             ; A4D7
     STA $B2                     ; A4D9
-    LDA #$A2                    ; A4DB
+    LDA #>B018_A271             ; A4DB
     STA $B3                     ; A4DD
     JMP B018_A5C3               ; A4DF
 ButterflyCatchSetPath4:
 ; ButterflyCatchSelectPath entry 4: sets the path table pointers $B0-$B3
-    LDA #$80                    ; A4E2
+    LDA #<B018_A280             ; A4E2
     STA $B0                     ; A4E4
-    LDA #$A2                    ; A4E6
+    LDA #>B018_A280             ; A4E6
     STA $B1                     ; A4E8
-    LDA #$8F                    ; A4EA
+    LDA #<B018_A28F             ; A4EA
     STA $B2                     ; A4EC
-    LDA #$A2                    ; A4EE
+    LDA #>B018_A28F             ; A4EE
     STA $B3                     ; A4F0
     JMP B018_A5C3               ; A4F2
 ButterflyCatchSetPath5:
 ; ButterflyCatchSelectPath entry 5: sets the path table pointers $B0-$B3
-    LDA #$9E                    ; A4F5
+    LDA #<B018_A29E             ; A4F5
     STA $B0                     ; A4F7
-    LDA #$A2                    ; A4F9
+    LDA #>B018_A29E             ; A4F9
     STA $B1                     ; A4FB
-    LDA #$AD                    ; A4FD
+    LDA #<B018_A2AD             ; A4FD
     STA $B2                     ; A4FF
-    LDA #$A2                    ; A501
+    LDA #>B018_A2AD             ; A501
     STA $B3                     ; A503
     JMP B018_A5C3               ; A505
 ButterflyCatchSetPath6:
 ; ButterflyCatchSelectPath entry 6: sets the path table pointers $B0-$B3
-    LDA #$BC                    ; A508
+    LDA #<B018_A2BC             ; A508
     STA $B0                     ; A50A
-    LDA #$A2                    ; A50C
+    LDA #>B018_A2BC             ; A50C
     STA $B1                     ; A50E
-    LDA #$CB                    ; A510
+    LDA #<B018_A2CB             ; A510
     STA $B2                     ; A512
-    LDA #$A2                    ; A514
+    LDA #>B018_A2CB             ; A514
     STA $B3                     ; A516
     JMP B018_A5C3               ; A518
 ButterflyCatchSetPath7:
 ; ButterflyCatchSelectPath entry 7: sets the path table pointers $B0-$B3
-    LDA #$DA                    ; A51B
+    LDA #<B018_A2DA             ; A51B
     STA $B0                     ; A51D
-    LDA #$A2                    ; A51F
+    LDA #>B018_A2DA             ; A51F
     STA $B1                     ; A521
-    LDA #$E9                    ; A523
+    LDA #<B018_A2E9             ; A523
     STA $B2                     ; A525
-    LDA #$A2                    ; A527
+    LDA #>B018_A2E9             ; A527
     STA $B3                     ; A529
     JMP B018_A5C3               ; A52B
 ButterflyCatchSetPath8:
 ; ButterflyCatchSelectPath entry 8: sets the path table pointers $B0-$B3
-    LDA #$F8                    ; A52E
+    LDA #<B018_A2F8             ; A52E
     STA $B0                     ; A530
-    LDA #$A2                    ; A532
+    LDA #>B018_A2F8             ; A532
     STA $B1                     ; A534
-    LDA #$07                    ; A536
+    LDA #<B018_A307             ; A536
     STA $B2                     ; A538
-    LDA #$A3                    ; A53A
+    LDA #>B018_A307             ; A53A
     STA $B3                     ; A53C
     JMP B018_A5C3               ; A53E
 ButterflyCatchSetPath9:
 ; ButterflyCatchSelectPath entry 9: sets the path table pointers $B0-$B3
-    LDA #$16                    ; A541
+    LDA #<B018_A316             ; A541
     STA $B0                     ; A543
-    LDA #$A3                    ; A545
+    LDA #>B018_A316             ; A545
     STA $B1                     ; A547
-    LDA #$25                    ; A549
+    LDA #<B018_A325             ; A549
     STA $B2                     ; A54B
-    LDA #$A3                    ; A54D
+    LDA #>B018_A325             ; A54D
     STA $B3                     ; A54F
     JMP B018_A5C3               ; A551
 ButterflyCatchSetPath10:
 ; ButterflyCatchSelectPath entry 10: sets the path table pointers $B0-$B3
-    LDA #$34                    ; A554
+    LDA #<B018_A334             ; A554
     STA $B0                     ; A556
-    LDA #$A3                    ; A558
+    LDA #>B018_A334             ; A558
     STA $B1                     ; A55A
-    LDA #$43                    ; A55C
+    LDA #<B018_A343             ; A55C
     STA $B2                     ; A55E
-    LDA #$A3                    ; A560
+    LDA #>B018_A343             ; A560
     STA $B3                     ; A562
     JMP B018_A5C3               ; A564
 ButterflyCatchSetPath11:
 ; ButterflyCatchSelectPath entry 11: sets the path table pointers $B0-$B3
-    LDA #$52                    ; A567
+    LDA #<B018_A352             ; A567
     STA $B0                     ; A569
-    LDA #$A3                    ; A56B
+    LDA #>B018_A352             ; A56B
     STA $B1                     ; A56D
-    LDA #$61                    ; A56F
+    LDA #<B018_A361             ; A56F
     STA $B2                     ; A571
-    LDA #$A3                    ; A573
+    LDA #>B018_A361             ; A573
     STA $B3                     ; A575
     JMP B018_A5C3               ; A577
 ButterflyCatchSetPath12:
 ; ButterflyCatchSelectPath entry 12: sets the path table pointers $B0-$B3
-    LDA #$70                    ; A57A
+    LDA #<B018_A370             ; A57A
     STA $B0                     ; A57C
-    LDA #$A3                    ; A57E
+    LDA #>B018_A370             ; A57E
     STA $B1                     ; A580
-    LDA #$7F                    ; A582
+    LDA #<B018_A37F             ; A582
     STA $B2                     ; A584
-    LDA #$A3                    ; A586
+    LDA #>B018_A37F             ; A586
     STA $B3                     ; A588
     JMP B018_A5C3               ; A58A
 ButterflyCatchSetPath13:
 ; ButterflyCatchSelectPath entry 13: sets the path table pointers $B0-$B3
-    LDA #$8E                    ; A58D
+    LDA #<B018_A38E             ; A58D
     STA $B0                     ; A58F
-    LDA #$A3                    ; A591
+    LDA #>B018_A38E             ; A591
     STA $B1                     ; A593
-    LDA #$9D                    ; A595
+    LDA #<B018_A39D             ; A595
     STA $B2                     ; A597
-    LDA #$A3                    ; A599
+    LDA #>B018_A39D             ; A599
     STA $B3                     ; A59B
     JMP B018_A5C3               ; A59D
 ButterflyCatchSetPath14:
 ; ButterflyCatchSelectPath entry 14: sets the path table pointers $B0-$B3
-    LDA #$AC                    ; A5A0
+    LDA #<B018_A3AC             ; A5A0
     STA $B0                     ; A5A2
-    LDA #$A3                    ; A5A4
+    LDA #>B018_A3AC             ; A5A4
     STA $B1                     ; A5A6
-    LDA #$BB                    ; A5A8
+    LDA #<B018_A3BB             ; A5A8
     STA $B2                     ; A5AA
-    LDA #$A3                    ; A5AC
+    LDA #>B018_A3BB             ; A5AC
     STA $B3                     ; A5AE
     JMP B018_A5C3               ; A5B0
 ButterflyCatchSetPath15:
 ; ButterflyCatchSelectPath entry 15: sets the path table pointers $B0-$B3
-    LDA #$CA                    ; A5B3
+    LDA #<B018_A3CA             ; A5B3
     STA $B0                     ; A5B5
-    LDA #$A3                    ; A5B7
+    LDA #>B018_A3CA             ; A5B7
     STA $B1                     ; A5B9
-    LDA #$D9                    ; A5BB
+    LDA #<B018_A3D9             ; A5BB
     STA $B2                     ; A5BD
-    LDA #$A3                    ; A5BF
+    LDA #>B018_A3D9             ; A5BF
     STA $B3                     ; A5C1
 B018_A5C3:
     RTS                         ; A5C3
@@ -3359,9 +3393,9 @@ GoBallSpawnType3:
     RTS                         ; BC06
 GoBallSpawnStatusDisplay:
 ; CopyMemory $2C bytes $BCF3 -> $0650, object type 4 in slots 6-7
-    LDA #$F3                    ; BC07
+    LDA #<B018_BCF3             ; BC07
     STA $04                     ; BC09
-    LDA #$BC                    ; BC0B
+    LDA #>B018_BCF3             ; BC0B
     STA $05                     ; BC0D
     LDA #$50                    ; BC0F
     STA $02                     ; BC11
@@ -3476,6 +3510,7 @@ B018_BCEF:
     STA $060B                   ; BCEF
 B018_BCF2:
     RTS                         ; BCF2
+B018_BCF3:
     .byte $80,$06,$15,$8F,$00,$00,$1D,$8F,$21,$8F,$10,$14,$10,$14,$10,$14
     .byte $10,$14,$13,$06,$F0,$EC,$23,$03,$00,$EC,$0F,$02,$00,$F4,$0F,$02
     .byte $00,$FC,$25,$02,$00,$04,$0F,$02,$00,$0C,$0F,$02

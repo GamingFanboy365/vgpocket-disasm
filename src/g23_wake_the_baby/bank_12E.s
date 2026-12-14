@@ -4,24 +4,31 @@
 
     .byte $06
 LC001:
-    .byte $05
-LC002:
-    .byte $C0,$91,$C0,$01,$02,$20,$0F,$00,$02,$00,$00,$00,$00,$11,$C0,$33
-    .byte $00,$20,$00,$02,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$22
-    .byte $00,$3C,$00,$38,$00,$27,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$23
-    .byte $00,$36,$00,$35,$00,$17,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$13
-    .byte $00,$25,$00,$37,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$01
-    .byte $02,$20,$0F,$04,$06,$00,$00,$02,$00,$9D,$C0,$2B,$00,$02,$00,$36
-    .byte $00,$25,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$3C,$00,$38
-    .byte $00,$22,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$27,$00,$35,$00,$20
-    .byte $00,$33,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$23,$00,$37,$00
+    .addr LC005                 ; C001
+    .addr LC091                 ; C003
+LC005:
+    .byte $01,$02,$20,$0F,$00,$02,$00,$00,$00,$00
+    .addr LC011                 ; C00F
+LC011:
+    .byte $33,$00,$20,$00,$02,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $22,$00,$3C,$00,$38,$00,$27,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $23,$00,$36,$00,$35,$00,$17,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $13,$00,$25,$00,$37,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+LC091:
+    .byte $01,$02,$20,$0F,$04,$06,$00,$00,$02,$00
+    .addr LC09D                 ; C09B
+LC09D:
+    .byte $2B,$00,$02,$00,$36,$00,$25,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$3C,$00,$38,$00,$22,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $27,$00,$35,$00,$20,$00,$33,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $23,$00,$37,$00
 LC101:
     .byte $19
 LC102:
@@ -86,7 +93,7 @@ LC194:
     LDA $0822                   ; C194
     CMP #$02                    ; C197
     BCS LC1A4                   ; C199
-    JSR $AF6B                   ; C19B
+    JSR WipeScreenStep          ; C19B
     JSR EndFrame                ; C19E
     JMP LC194                   ; C1A1
 LC1A4:
@@ -114,9 +121,9 @@ LC1A4:
     JSR ReleasePaletteHold      ; C1D4
 LC1D7:
     JSR JmpClrACTFun            ; C1D7
-    JSR $AFCA                   ; C1DA
+    JSR RevealScreenStep        ; C1DA
     JSR JmpBiosKeyFun           ; C1DD
-    JSR $AECE                   ; C1E0
+    JSR SelectBabyFromPad       ; C1E0
     JSR EndFrame                ; C1E3
     LDA PadPressed              ; C1E6
     AND #$80                    ; C1E8
@@ -262,7 +269,7 @@ ShowTimeUp:
     LDY #$80                    ; C2F2
     JSR DrawSpriteAt            ; C2F4
     LDY $0803                   ; C2F7
-    LDA $AD2D,Y                 ; C2FA
+    LDA B12D_AD2D,Y             ; C2FA
     STA $04                     ; C2FD
 ; data region $25C2FF-$25C31F (code): code that decoded code at $C2FD (bank 12E) branches, falls or calls into; not decoded by disasm.py
     .byte $A9,$05,$85,$05,$A9,$21,$85,$02,$A9,$01,$85,$03,$A9,$04,$85,$06
@@ -273,14 +280,14 @@ LoadLevel:
     LDA $0802                   ; C320
     ASL A                       ; C323
     TAY                         ; C324
-    LDA $A56B,Y                 ; C325
+    LDA B12D_A56B,Y             ; C325
     STA $BB                     ; C328
-    LDA $A001,Y                 ; C32A
+    LDA B12D_A001,Y             ; C32A
     STA $BF                     ; C32D
     INY                         ; C32F
-    LDA $A56B,Y                 ; C330
+    LDA B12D_A56B,Y             ; C330
     STA $BC                     ; C333
-    LDA $A001,Y                 ; C335
+    LDA B12D_A001,Y             ; C335
     STA $C0                     ; C338
     LDY #$00                    ; C33A
     JMP LC340                   ; C33C
@@ -328,35 +335,35 @@ DrawNextPiece:
     LDA EVTDispX,Y              ; C39E
     CMP #$01                    ; C3A1
     BEQ LC3CB                   ; C3A3
-    LDA $AACD,Y                 ; C3A5
+    LDA B12D_AACD,Y             ; C3A5
     STA $02                     ; C3A8
-    LDA $AB05,Y                 ; C3AA
+    LDA B12D_AB05,Y             ; C3AA
     STA $03                     ; C3AD
     LDA EVTDispX,Y              ; C3AF
     TAX                         ; C3B2
-    LDA $AB46,X                 ; C3B3
+    LDA B12D_AB46,X             ; C3B3
     STA $04                     ; C3B6
-    LDA $AB4C,X                 ; C3B8
+    LDA B12D_AB4C,X             ; C3B8
     STA $05                     ; C3BB
-    LDA $AB52,X                 ; C3BD
+    LDA B12D_AB52,X             ; C3BD
     STA $06                     ; C3C0
-    LDA $AB58,X                 ; C3C2
+    LDA B12D_AB58,X             ; C3C2
     STA $07                     ; C3C5
     JSR QueueScreenBlock        ; C3C7
     RTS                         ; C3CA
 LC3CB:
-    LDA $AACD,Y                 ; C3CB
+    LDA B12D_AACD,Y             ; C3CB
     STA $02                     ; C3CE
-    LDA $AB05,Y                 ; C3D0
+    LDA B12D_AB05,Y             ; C3D0
     STA $03                     ; C3D3
     LDA #$06                    ; C3D5
     STA $06                     ; C3D7
     LDA #$03                    ; C3D9
     STA $07                     ; C3DB
     LDX $0803                   ; C3DD
-    LDA $AB3D,X                 ; C3E0
+    LDA B12D_AB3D,X             ; C3E0
     STA $04                     ; C3E3
-    LDA $AB40,X                 ; C3E5
+    LDA B12D_AB40,X             ; C3E5
     STA $05                     ; C3E8
     JSR QueueScreenBlock        ; C3EA
 LC3ED:
@@ -498,24 +505,24 @@ LC4F6:
     LDA #$00                    ; C501
     STA EVTAction               ; C503
     LDY $0811                   ; C506
-    LDA $AACD,Y                 ; C509
+    LDA B12D_AACD,Y             ; C509
     STA $02                     ; C50C
-    LDA $AB05,Y                 ; C50E
+    LDA B12D_AB05,Y             ; C50E
     STA $03                     ; C511
     LDA #$06                    ; C513
     STA $06                     ; C515
     LDA #$03                    ; C517
     STA $07                     ; C519
     LDX $0803                   ; C51B
-    LDA $AB3D,X                 ; C51E
+    LDA B12D_AB3D,X             ; C51E
     STA $04                     ; C521
-    LDA $AB40,X                 ; C523
+    LDA B12D_AB40,X             ; C523
     STA $05                     ; C526
     JSR QueueScreenBlock        ; C528
     LDY $0811                   ; C52B
 LC52E:
     LDX $0803                   ; C52E
-    LDA $AB43,X                 ; C531
+    LDA B12D_AB43,X             ; C531
     LDX $0807                   ; C534
     LDY $0808                   ; C537
     JSR DrawSpriteAt            ; C53A
@@ -536,7 +543,7 @@ LC555:
     INC $0805                   ; C55E
 LC561:
     LDX $0803                   ; C561
-    LDA $AB43,X                 ; C564
+    LDA B12D_AB43,X             ; C564
     LDX $0807                   ; C567
     LDY $0808                   ; C56A
     JSR DrawSpriteAt            ; C56D
@@ -1058,9 +1065,9 @@ LC9AE:
     STA $0811                   ; C9B4
 LC9B7:
     JSR DrawPieceSelected       ; C9B7
-    LDA $AB5E,Y                 ; C9BA
+    LDA B12D_AB5E,Y             ; C9BA
     STA $0807                   ; C9BD
-    LDA $AB96,Y                 ; C9C0
+    LDA B12D_AB96,Y             ; C9C0
     STA $0808                   ; C9C3
     RTS                         ; C9C6
 FindAnchorType2:
@@ -1078,9 +1085,9 @@ LC9D8:
     STA $0811                   ; C9DE
 LC9E1:
     JSR DrawPieceSelected       ; C9E1
-    LDA $AB5E,Y                 ; C9E4
+    LDA B12D_AB5E,Y             ; C9E4
     STA $0807                   ; C9E7
-    LDA $AB96,Y                 ; C9EA
+    LDA B12D_AB96,Y             ; C9EA
     STA $0808                   ; C9ED
     RTS                         ; C9F0
 FindAnchorType3:
@@ -1108,9 +1115,9 @@ LCA1C:
     STA $0811                   ; CA22
 LCA25:
     JSR DrawLongPieceSelected   ; CA25
-    LDA $ABCE,Y                 ; CA28
+    LDA B12D_ABCE,Y             ; CA28
     STA $0807                   ; CA2B
-    LDA $AB96,Y                 ; CA2E
+    LDA B12D_AB96,Y             ; CA2E
     STA $0808                   ; CA31
     RTS                         ; CA34
 FindAnchorType4:
@@ -1128,9 +1135,9 @@ LCA46:
     STA $0811                   ; CA4C
 LCA4F:
     JSR DrawPieceSelected       ; CA4F
-    LDA $AC06,Y                 ; CA52
+    LDA B12D_AC06,Y             ; CA52
     STA $0807                   ; CA55
-    LDA $AC3E,Y                 ; CA58
+    LDA B12D_AC3E,Y             ; CA58
     STA $0808                   ; CA5B
     RTS                         ; CA5E
 FindAnchorType5:
@@ -1161,36 +1168,36 @@ LCA8A:
     STA $0811                   ; CA96
 LCA99:
     JSR DrawPieceSelected       ; CA99
-    LDA $AC06,Y                 ; CA9C
+    LDA B12D_AC06,Y             ; CA9C
     STA $0807                   ; CA9F
-    LDA $AC76,Y                 ; CAA2
+    LDA B12D_AC76,Y             ; CAA2
     STA $0808                   ; CAA5
     RTS                         ; CAA8
 DrawPieceAtAnchor:
 ; queues the normal tiles of the piece at cell $0811 (type tables at $AB46-$AB58, PPU addresses at $AACD/$AB05)
     LDY $0811                   ; CAA9
-    LDA $AACD,Y                 ; CAAC
+    LDA B12D_AACD,Y             ; CAAC
     STA $02                     ; CAAF
-    LDA $AB05,Y                 ; CAB1
+    LDA B12D_AB05,Y             ; CAB1
     STA $03                     ; CAB4
     LDA EVTDispX,Y              ; CAB6
     TAX                         ; CAB9
-    LDA $AB46,X                 ; CABA
+    LDA B12D_AB46,X             ; CABA
     STA $04                     ; CABD
-    LDA $AB4C,X                 ; CABF
+    LDA B12D_AB4C,X             ; CABF
     STA $05                     ; CAC2
-    LDA $AB52,X                 ; CAC4
+    LDA B12D_AB52,X             ; CAC4
     STA $06                     ; CAC7
-    LDA $AB58,X                 ; CAC9
+    LDA B12D_AB58,X             ; CAC9
     STA $07                     ; CACC
     JSR QueueScreenBlock        ; CACE
     RTS                         ; CAD1
 DrawPieceSelected:
 ; queues the picked-up tiles (screen offset $0660) of the piece at cell $0811
     LDY $0811                   ; CAD2
-    LDA $AACD,Y                 ; CAD5
+    LDA B12D_AACD,Y             ; CAD5
     STA $02                     ; CAD8
-    LDA $AB05,Y                 ; CADA
+    LDA B12D_AB05,Y             ; CADA
     STA $03                     ; CADD
     LDA EVTDispX,Y              ; CADF
     TAX                         ; CAE2
@@ -1198,9 +1205,9 @@ DrawPieceSelected:
     STA $04                     ; CAE5
     LDA #$06                    ; CAE7
     STA $05                     ; CAE9
-    LDA $AB52,X                 ; CAEB
+    LDA B12D_AB52,X             ; CAEB
     STA $06                     ; CAEE
-    LDA $AB58,X                 ; CAF0
+    LDA B12D_AB58,X             ; CAF0
     STA $07                     ; CAF3
     JSR QueueScreenBlock        ; CAF5
     RTS                         ; CAF8
@@ -1235,7 +1242,7 @@ AddMove:
     STA $080A                   ; CB2B
     INC $080B                   ; CB2E
     LDY $080B                   ; CB31
-    LDA $ACAE,Y                 ; CB34
+    LDA B12D_ACAE,Y             ; CB34
     STA $04                     ; CB37
     LDA #$05                    ; CB39
     STA $05                     ; CB3B
@@ -1250,7 +1257,7 @@ AddMove:
     JSR QueueScreenBlock        ; CB4D
 LCB50:
     LDY $080A                   ; CB50
-    LDA $ACAE,Y                 ; CB53
+    LDA B12D_ACAE,Y             ; CB53
     STA $04                     ; CB56
     LDA #$05                    ; CB58
     STA $05                     ; CB5A
@@ -1265,7 +1272,7 @@ LCB50:
     JSR QueueScreenBlock        ; CB6C
 LCB6F:
     LDY $0809                   ; CB6F
-    LDA $ACAE,Y                 ; CB72
+    LDA B12D_ACAE,Y             ; CB72
     STA $04                     ; CB75
     LDA #$05                    ; CB77
     STA $05                     ; CB79
@@ -1293,7 +1300,7 @@ DrawLevelNumber:
     JMP LCBF7                   ; CBA3
 LCBA6:
     LDY #$02                    ; CBA6
-    LDA $ACAE,Y                 ; CBA8
+    LDA B12D_ACAE,Y             ; CBA8
     STA $04                     ; CBAB
     LDA #$05                    ; CBAD
     STA $05                     ; CBAF
@@ -1313,7 +1320,7 @@ LCBA6:
     JMP LCBF7                   ; CBCD
 LCBD0:
     LDY #$01                    ; CBD0
-    LDA $ACAE,Y                 ; CBD2
+    LDA B12D_ACAE,Y             ; CBD2
     STA $04                     ; CBD5
     LDA #$05                    ; CBD7
     STA $05                     ; CBD9
@@ -1332,7 +1339,7 @@ LCBD0:
     STA $08E0                   ; CBF4
 LCBF7:
     LDY $08E0                   ; CBF7
-    LDA $ACAE,Y                 ; CBFA
+    LDA B12D_ACAE,Y             ; CBFA
     STA $04                     ; CBFD
     LDA #$05                    ; CBFF
     STA $05                     ; CC01
@@ -1354,7 +1361,7 @@ ShowLevelBanner:
     LDY #$70                    ; CC1E
     JSR DrawSpriteAt            ; CC20
     LDY $0802                   ; CC23
-    LDA $ACB8,Y                 ; CC26
+    LDA B12D_ACB8,Y             ; CC26
     LDX #$95                    ; CC29
     LDY #$70                    ; CC2B
     JSR DrawSpriteAt            ; CC2D
@@ -1400,13 +1407,13 @@ UpdateCryTimer:
     JSR QueueScreenBlock        ; CC82
 LCC85:
     LDY $081A                   ; CC85
-    LDA $ACCD,Y                 ; CC88
+    LDA B12D_ACCD,Y             ; CC88
     STA $04                     ; CC8B
     LDA #$04                    ; CC8D
     STA $05                     ; CC8F
-    LDA $ACE1,Y                 ; CC91
+    LDA B12D_ACE1,Y             ; CC91
     STA $02                     ; CC94
-    LDA $ACF5,Y                 ; CC96
+    LDA B12D_ACF5,Y             ; CC96
     STA $03                     ; CC99
     LDA #$01                    ; CC9B
     STA $06                     ; CC9D
@@ -1440,7 +1447,7 @@ UpdateBabyPortrait:
     LDA $081A                   ; CCD0
     STA $0820                   ; CCD3
     LDY $0803                   ; CCD6
-    LDA $AD27,Y                 ; CCD9
+    LDA B12D_AD27,Y             ; CCD9
     STA $04                     ; CCDC
     LDA #$04                    ; CCDE
     STA $05                     ; CCE0
@@ -1463,7 +1470,7 @@ LCCF4:
     LDA $081A                   ; CD03
     STA $0820                   ; CD06
     LDY $0803                   ; CD09
-    LDA $AD2A,Y                 ; CD0C
+    LDA B12D_AD2A,Y             ; CD0C
     STA $04                     ; CD0F
     LDA #$04                    ; CD11
     STA $05                     ; CD13
@@ -1485,13 +1492,13 @@ UpdateItemColumn:
     LDY $0830                   ; CD2E
     LDA $0832,Y                 ; CD31
     BEQ LCD52                   ; CD34
-    LDA $AD30,Y                 ; CD36
+    LDA B12D_AD30,Y             ; CD36
     STA $04                     ; CD39
     LDA #$04                    ; CD3B
     STA $05                     ; CD3D
-    LDA $AD35,Y                 ; CD3F
+    LDA B12D_AD35,Y             ; CD3F
     STA $02                     ; CD42
-    LDA $AD3A,Y                 ; CD44
+    LDA B12D_AD3A,Y             ; CD44
     STA $03                     ; CD47
     LDA #$02                    ; CD49
     STA $06                     ; CD4B
@@ -1601,12 +1608,12 @@ HandleItemSlot0:
     LDA $081A                   ; CE19
     STA $08E3                   ; CE1C
     LDY $0803                   ; CE1F
-    LDA $AD44,Y                 ; CE22
+    LDA B12D_AD44,Y             ; CE22
     CLC                         ; CE25
     ADC $081A                   ; CE26
     STA $081A                   ; CE29
     LDY #$00                    ; CE2C
-    JSR $AD53                   ; CE2E
+    JSR RemoveItem              ; CE2E
 LCE31:
     RTS                         ; CE31
 HandleItemSlot1:
@@ -1624,12 +1631,12 @@ HandleItemSlot1:
     LDA $081A                   ; CE48
     STA $08E3                   ; CE4B
     LDY $0803                   ; CE4E
-    LDA $AD47,Y                 ; CE51
+    LDA B12D_AD47,Y             ; CE51
     CLC                         ; CE54
     ADC $081A                   ; CE55
     STA $081A                   ; CE58
     LDY #$01                    ; CE5B
-    JSR $AD53                   ; CE5D
+    JSR RemoveItem              ; CE5D
 LCE60:
     RTS                         ; CE60
 HandleItemSlot2:
@@ -1647,12 +1654,12 @@ HandleItemSlot2:
     LDA $081A                   ; CE77
     STA $08E3                   ; CE7A
     LDY $0803                   ; CE7D
-    LDA $AD4A,Y                 ; CE80
+    LDA B12D_AD4A,Y             ; CE80
     CLC                         ; CE83
     ADC $081A                   ; CE84
     STA $081A                   ; CE87
     LDY #$02                    ; CE8A
-    JSR $AD53                   ; CE8C
+    JSR RemoveItem              ; CE8C
 LCE8F:
     RTS                         ; CE8F
 HandleItemSlot3:
@@ -1670,12 +1677,12 @@ HandleItemSlot3:
     LDA $081A                   ; CEA6
     STA $08E3                   ; CEA9
     LDY $0803                   ; CEAC
-    LDA $AD4D,Y                 ; CEAF
+    LDA B12D_AD4D,Y             ; CEAF
     CLC                         ; CEB2
     ADC $081A                   ; CEB3
     STA $081A                   ; CEB6
     LDY #$03                    ; CEB9
-    JSR $AD53                   ; CEBB
+    JSR RemoveItem              ; CEBB
 LCEBE:
     RTS                         ; CEBE
 HandleItemSlot4:
@@ -1693,25 +1700,25 @@ HandleItemSlot4:
     LDA $081A                   ; CED5
     STA $08E3                   ; CED8
     LDY $0803                   ; CEDB
-    LDA $AD50,Y                 ; CEDE
+    LDA B12D_AD50,Y             ; CEDE
     CLC                         ; CEE1
     ADC $081A                   ; CEE2
     STA $081A                   ; CEE5
     LDY #$04                    ; CEE8
-    JSR $AD53                   ; CEEA
+    JSR RemoveItem              ; CEEA
 LCEED:
     RTS                         ; CEED
 HandleItemSlot5Entry:
 ; HandleItemSlot5 in bank $12D
-    JSR $AE16                   ; CEEE
+    JSR HandleItemSlot5         ; CEEE
     RTS                         ; CEF1
     .byte $60
 DrawLongPieceSelected:
 ; queues the picked-up tiles (screen offset $0609, 9x3) of the piece at cell $0811
     LDY $0811                   ; CEF3
-    LDA $AACD,Y                 ; CEF6
+    LDA B12D_AACD,Y             ; CEF6
     STA $02                     ; CEF9
-    LDA $AB05,Y                 ; CEFB
+    LDA B12D_AB05,Y             ; CEFB
     STA $03                     ; CEFE
     LDA #$09                    ; CF00
     STA $04                     ; CF02

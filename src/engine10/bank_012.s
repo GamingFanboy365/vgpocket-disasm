@@ -7,10 +7,37 @@
     .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F
     .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F
 ; data region $02447B-$0244B6 (map): bank 012 $847B-$84B6: map 0 collision-screen pointer table ($74 of header $8447), 30 words, read by GetMapCollision ($EE3D) for each screen of the 1 x 30 map
-    .byte $B7,$84,$B7,$84,$B7,$84,$B7,$84,$B7,$84,$B7,$84,$B7,$84,$B7,$84
-    .byte $B7,$84,$B7,$84,$B7,$84,$B7,$84,$B7,$84,$B7,$84,$B7,$84,$B7,$84
-    .byte $B7,$84,$B7,$84,$B7,$84,$B7,$84,$B7,$84,$B7,$84,$B7,$84,$B7,$84
-    .byte $B7,$84,$B7,$84,$B7,$84,$B7,$84,$B7,$84,$B7,$84
+    .addr B012_84B7             ; 847B
+    .addr B012_84B7             ; 847D
+    .addr B012_84B7             ; 847F
+    .addr B012_84B7             ; 8481
+    .addr B012_84B7             ; 8483
+    .addr B012_84B7             ; 8485
+    .addr B012_84B7             ; 8487
+    .addr B012_84B7             ; 8489
+    .addr B012_84B7             ; 848B
+    .addr B012_84B7             ; 848D
+    .addr B012_84B7             ; 848F
+    .addr B012_84B7             ; 8491
+    .addr B012_84B7             ; 8493
+    .addr B012_84B7             ; 8495
+    .addr B012_84B7             ; 8497
+    .addr B012_84B7             ; 8499
+    .addr B012_84B7             ; 849B
+    .addr B012_84B7             ; 849D
+    .addr B012_84B7             ; 849F
+    .addr B012_84B7             ; 84A1
+    .addr B012_84B7             ; 84A3
+    .addr B012_84B7             ; 84A5
+    .addr B012_84B7             ; 84A7
+    .addr B012_84B7             ; 84A9
+    .addr B012_84B7             ; 84AB
+    .addr B012_84B7             ; 84AD
+    .addr B012_84B7             ; 84AF
+    .addr B012_84B7             ; 84B1
+    .addr B012_84B7             ; 84B3
+    .addr B012_84B7             ; 84B5
+B012_84B7:
 ; data region $0244B7-$024AB6 (map): bank 012 $84B7-$8AB6: six 256-byte collision screens (16 x 16 cells) named by the $74 tables of maps 0-3; GetMapCollision ($EE3D) reads the cell under a test point
     .incbin "baserom.bin", $0244B7, $0600   ; 8% read by CPU
 ; data region $024AB7-$024AFE (map): bank 012 $8AB7-$8AFE: collision quadrant table ($78 of maps 0-3), 4 bytes per cell value 0-17 (the values found in the six collision screens), read by GetMapCollision

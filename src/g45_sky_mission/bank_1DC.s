@@ -2,270 +2,530 @@
 ; code 3124 bytes, CPU data 2374, graphics 0, untouched 3814
 .segment "BANK_1DC"
 
-    .byte $04,$8D,$80,$A9,$80,$C5,$80,$E1,$80,$FD,$80,$19,$81,$35,$81,$51
-    .byte $81,$6D,$81,$85,$81,$9D,$81,$B5,$81
+    .byte $04
+    .addr B1DC_808D             ; 8001
+    .addr B1DC_80A9             ; 8003
+    .addr B1DC_80C5             ; 8005
+    .addr B1DC_80E1             ; 8007
+    .addr B1DC_80FD             ; 8009
+    .addr B1DC_8119             ; 800B
+    .addr B1DC_8135             ; 800D
+    .addr B1DC_8151             ; 800F
+    .addr B1DC_816D             ; 8011
+    .addr B1DC_8185             ; 8013
+    .addr B1DC_819D             ; 8015
+    .addr B1DC_81B5             ; 8017
 ; data region $3B8019-$3B8026 (table): bank 1DC: sprite record pointer table read by DrawSpriteByIndex/DrawObject ($8001 + sprite number * 2) with this bank at $8000, 70 words up to the first record at $808D (other entries read in recorded play)
-    .byte $CD,$81,$E5,$81,$FD,$81,$15,$82,$2D,$82,$45,$82,$5D,$82,$75,$82
-    .byte $8D,$82,$A9,$82,$C5,$82,$E1,$82,$FD,$82,$19,$83,$35,$83,$51,$83
-    .byte $6D,$83,$89,$83,$A5,$83,$C1,$83,$DD,$83,$F9,$83,$15,$84,$31,$84
-    .byte $4D,$84,$79,$84,$9D,$84,$C1,$84,$DD,$84,$F9,$84,$21,$85,$49,$85
-    .byte $71,$85,$99,$85,$C5,$85,$ED,$85,$19,$86,$35,$86,$51,$86,$6D,$86
-    .byte $89,$86,$A5,$86,$C1,$86,$DD,$86,$F9,$86,$15,$87,$31,$87,$4D,$87
-    .byte $69,$87,$85,$87,$A1,$87,$BD,$87,$D9,$87,$01,$88,$2D,$88,$55,$88
+    .addr B1DC_81CD             ; 8019
+    .addr B1DC_81E5             ; 801B
+    .addr B1DC_81FD             ; 801D
+    .addr B1DC_8215             ; 801F
+    .addr B1DC_822D             ; 8021
+    .addr B1DC_8245             ; 8023
+    .addr B1DC_825D             ; 8025
+    .addr B1DC_8275             ; 8027
+    .addr B1DC_828D             ; 8029
+    .addr B1DC_82A9             ; 802B
+    .addr B1DC_82C5             ; 802D
+    .addr B1DC_82E1             ; 802F
+    .addr B1DC_82FD             ; 8031
+    .addr B1DC_8319             ; 8033
+    .addr B1DC_8335             ; 8035
+    .addr B1DC_8351             ; 8037
+    .addr B1DC_836D             ; 8039
+    .addr B1DC_8389             ; 803B
+    .addr B1DC_83A5             ; 803D
+    .addr B1DC_83C1             ; 803F
+    .addr B1DC_83DD             ; 8041
+    .addr B1DC_83F9             ; 8043
+    .addr B1DC_8415             ; 8045
+    .addr B1DC_8431             ; 8047
+    .addr B1DC_844D             ; 8049
+    .addr B1DC_8479             ; 804B
+    .addr B1DC_849D             ; 804D
+    .addr B1DC_84C1             ; 804F
+    .addr B1DC_84DD             ; 8051
+    .addr B1DC_84F9             ; 8053
+    .addr B1DC_8521             ; 8055
+    .addr B1DC_8549             ; 8057
+    .addr B1DC_8571             ; 8059
+    .addr B1DC_8599             ; 805B
+    .addr B1DC_85C5             ; 805D
+    .addr B1DC_85ED             ; 805F
+    .addr B1DC_8619             ; 8061
+    .addr B1DC_8635             ; 8063
+    .addr B1DC_8651             ; 8065
+    .addr B1DC_866D             ; 8067
+    .addr B1DC_8689             ; 8069
+    .addr B1DC_86A5             ; 806B
+    .addr B1DC_86C1             ; 806D
+    .addr B1DC_86DD             ; 806F
+    .addr B1DC_86F9             ; 8071
+    .addr B1DC_8715             ; 8073
+    .addr B1DC_8731             ; 8075
+    .addr B1DC_874D             ; 8077
+    .addr B1DC_8769             ; 8079
+    .addr B1DC_8785             ; 807B
+    .addr B1DC_87A1             ; 807D
+    .addr B1DC_87BD             ; 807F
+    .addr B1DC_87D9             ; 8081
+    .addr B1DC_8801             ; 8083
+    .addr B1DC_882D             ; 8085
+    .addr B1DC_8855             ; 8087
 ; data region $3B8089-$3B808C (table): bank 1DC: sprite record pointer table read by DrawSpriteByIndex/DrawObject ($8001 + sprite number * 2) with this bank at $8000, 70 words up to the first record at $808D (other entries read in recorded play)
-    .byte $81,$88,$9D,$88
+    .addr B1DC_8881             ; 8089
+    .addr B1DC_889D             ; 808B
+B1DC_808D:
 ; data region $3B808D-$3B809E (table): bank 1DC: sprite record at $808D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07
-    .byte $01,$09,$78,$02,$F1,$F9,$01,$00,$F1,$01,$03,$00
+    .byte $00,$00
+    .addr B1DC_88CD             ; 808F
+    .byte $00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07,$01,$09,$78,$02
+    .byte $F1,$F9,$01,$00,$F1,$01,$03,$00
+B1DC_80A9:
 ; data region $3B80A9-$3B80BA (table): bank 1DC: sprite record at $80A9 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07
-    .byte $01,$09,$78,$02,$F1,$F9,$05,$00,$F1,$01,$07,$00
+    .byte $00,$00
+    .addr B1DC_88CD             ; 80AB
+    .byte $00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07,$01,$09,$78,$02
+    .byte $F1,$F9,$05,$00,$F1,$01,$07,$00
+B1DC_80C5:
 ; data region $3B80C5-$3B80D6 (table): bank 1DC: sprite record at $80C5 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$0C,$07,$04,$09,$0C,$07
-    .byte $04,$09,$78,$02,$F4,$F9,$09,$00,$F4,$01,$0B,$00
+    .byte $00,$00
+    .addr B1DC_88CD             ; 80C7
+    .byte $00,$00,$00,$00,$00,$00,$0C,$07,$04,$09,$0C,$07,$04,$09,$78,$02
+    .byte $F4,$F9,$09,$00,$F4,$01,$0B,$00
+B1DC_80E1:
 ; data region $3B80E1-$3B80F2 (table): bank 1DC: sprite record at $80E1 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$0C,$07,$04,$09,$0C,$07
-    .byte $04,$09,$78,$02,$F4,$F9,$0D,$00,$F4,$01,$0F,$00
+    .byte $00,$00
+    .addr B1DC_88CD             ; 80E3
+    .byte $00,$00,$00,$00,$00,$00,$0C,$07,$04,$09,$0C,$07,$04,$09,$78,$02
+    .byte $F4,$F9,$0D,$00,$F4,$01,$0F,$00
+B1DC_80FD:
 ; data region $3B80FD-$3B810E (table): bank 1DC: sprite record at $80FD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07
-    .byte $01,$09,$78,$02,$F1,$F9,$03,$40,$F1,$01,$01,$40
+    .byte $00,$00
+    .addr B1DC_88CD             ; 80FF
+    .byte $00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07,$01,$09,$78,$02
+    .byte $F1,$F9,$03,$40,$F1,$01,$01,$40
+B1DC_8119:
 ; data region $3B8119-$3B812A (table): bank 1DC: sprite record at $8119 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07
-    .byte $01,$09,$78,$02,$F1,$F9,$07,$40,$F1,$01,$11,$00
+    .byte $00,$00
+    .addr B1DC_88CD             ; 811B
+    .byte $00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07,$01,$09,$78,$02
+    .byte $F1,$F9,$07,$40,$F1,$01,$11,$00
+B1DC_8135:
 ; data region $3B8135-$3B8146 (table): bank 1DC: sprite record at $8135 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07
-    .byte $01,$09,$78,$02,$F1,$F9,$0B,$C0,$F1,$01,$09,$C0
+    .byte $00,$00
+    .addr B1DC_88CD             ; 8137
+    .byte $00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07,$01,$09,$78,$02
+    .byte $F1,$F9,$0B,$C0,$F1,$01,$09,$C0
+B1DC_8151:
 ; data region $3B8151-$3B8162 (table): bank 1DC: sprite record at $8151 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07
-    .byte $01,$09,$78,$02,$F1,$F9,$0F,$C0,$F1,$01,$0D,$C0
+    .byte $00,$00
+    .addr B1DC_88CD             ; 8153
+    .byte $00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07,$01,$09,$78,$02
+    .byte $F1,$F9,$0F,$C0,$F1,$01,$0D,$C0
+B1DC_816D:
 ; data region $3B816D-$3B817E (table): bank 1DC: sprite record at $816D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$04,$03,$0C,$0D,$04,$03
-    .byte $0C,$0D,$78,$01,$FC,$FD,$13,$00
+    .byte $00,$00
+    .addr B1DC_88CD             ; 816F
+    .byte $00,$00,$00,$00,$00,$00,$04,$03,$0C,$0D,$04,$03,$0C,$0D,$78,$01
+    .byte $FC,$FD,$13,$00
+B1DC_8185:
 ; data region $3B8185-$3B8196 (table): bank 1DC: sprite record at $8185 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
-    .byte $08,$04,$78
+    .byte $00,$00
+    .addr B1DC_88CD             ; 8187
+    .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$78
 ; data region $3B8198-$3B819C (sprite): bank 1DC: sprite record at $8185 (pointer table at $8001): count byte at +$13 and 1 4-byte sprite entries, read by DrawSpriteRecord
     .byte $01,$F8,$FC,$15,$00
+B1DC_819D:
 ; data region $3B819D-$3B81AE (table): bank 1DC: sprite record at $819D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
-    .byte $08,$04,$78
+    .byte $00,$00
+    .addr B1DC_88CD             ; 819F
+    .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$78
 ; data region $3B81B0-$3B81B4 (sprite): bank 1DC: sprite record at $819D (pointer table at $8001): count byte at +$13 and 1 4-byte sprite entries, read by DrawSpriteRecord
     .byte $01,$F8,$FC,$17,$00
+B1DC_81B5:
 ; data region $3B81B5-$3B81C6 (table): bank 1DC: sprite record at $81B5 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
-    .byte $08,$04,$78
+    .byte $00,$00
+    .addr B1DC_88CD             ; 81B7
+    .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$78
 ; data region $3B81C8-$3B81CC (sprite): bank 1DC: sprite record at $81B5 (pointer table at $8001): count byte at +$13 and 1 4-byte sprite entries, read by DrawSpriteRecord
     .byte $01,$F8,$FC,$19,$00
+B1DC_81CD:
 ; data region $3B81CD-$3B81DE (table): bank 1DC: sprite record at $81CD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
-    .byte $08,$04,$78
+    .byte $00,$00
+    .addr B1DC_88CD             ; 81CF
+    .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$78
 ; data region $3B81E0-$3B81E4 (sprite): bank 1DC: sprite record at $81CD (pointer table at $8001): count byte at +$13 and 1 4-byte sprite entries, read by DrawSpriteRecord
     .byte $01,$F8,$FC,$1B,$00
+B1DC_81E5:
 ; data region $3B81E5-$3B81F6 (table): bank 1DC: sprite record at $81E5 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
-    .byte $08,$04,$78
+    .byte $00,$00
+    .addr B1DC_88CD             ; 81E7
+    .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$78
 ; data region $3B81F8-$3B81FC (sprite): bank 1DC: sprite record at $81E5 (pointer table at $8001): count byte at +$13 and 1 4-byte sprite entries, read by DrawSpriteRecord
     .byte $01,$F8,$FC,$1D,$00
+B1DC_81FD:
 ; data region $3B81FD-$3B820E (table): bank 1DC: sprite record at $81FD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
-    .byte $08,$04,$78,$01,$F8,$FC,$1F,$00,$00,$00,$CD,$88
+    .byte $00,$00
+    .addr B1DC_88CD             ; 81FF
+    .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$78,$01
+    .byte $F8,$FC,$1F,$00
+B1DC_8215:
+    .byte $00,$00
+    .addr B1DC_88CD             ; 8217
 ; data region $3B8219-$3B8226 (table): bank 1DC: sprite record at $8215 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$78
 ; data region $3B8228-$3B822C (sprite): bank 1DC: sprite record at $8215 (pointer table at $8001): count byte at +$13 and 1 4-byte sprite entries, read by DrawSpriteRecord
     .byte $01,$F8,$FC,$21,$00
+B1DC_822D:
 ; data region $3B822D-$3B823E (table): bank 1DC: sprite record at $822D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
-    .byte $08,$04,$78
+    .byte $00,$00
+    .addr B1DC_88CD             ; 822F
+    .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$78
 ; data region $3B8240-$3B8244 (sprite): bank 1DC: sprite record at $822D (pointer table at $8001): count byte at +$13 and 1 4-byte sprite entries, read by DrawSpriteRecord
     .byte $01,$F8,$FC,$23,$00
+B1DC_8245:
 ; data region $3B8245-$3B8256 (table): bank 1DC: sprite record at $8245 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
-    .byte $08,$04,$78
+    .byte $00,$00
+    .addr B1DC_88CD             ; 8247
+    .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$78
 ; data region $3B8258-$3B825C (sprite): bank 1DC: sprite record at $8245 (pointer table at $8001): count byte at +$13 and 1 4-byte sprite entries, read by DrawSpriteRecord
     .byte $01,$F8,$FC,$25,$00
+B1DC_825D:
 ; data region $3B825D-$3B826E (table): bank 1DC: sprite record at $825D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
-    .byte $08,$04,$78
+    .byte $00,$00
+    .addr B1DC_88CD             ; 825F
+    .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$78
 ; data region $3B8270-$3B8274 (sprite): bank 1DC: sprite record at $825D (pointer table at $8001): count byte at +$13 and 1 4-byte sprite entries, read by DrawSpriteRecord
     .byte $01,$F8,$FC,$27,$00
+B1DC_8275:
 ; data region $3B8275-$3B8286 (table): bank 1DC: sprite record at $8275 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
-    .byte $08,$04,$78,$01,$F8,$FC,$29,$00
+    .byte $00,$00
+    .addr B1DC_88CD             ; 8277
+    .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$78,$01
+    .byte $F8,$FC,$29,$00
+B1DC_828D:
 ; data region $3B828D-$3B829E (table): bank 1DC: sprite record at $828D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
-    .byte $08,$08,$78,$02,$F8,$F8,$2B,$00,$F8,$00,$2D,$00
+    .byte $00,$00
+    .addr B1DC_88CD             ; 828F
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$78,$02
+    .byte $F8,$F8,$2B,$00,$F8,$00,$2D,$00
+B1DC_82A9:
 ; data region $3B82A9-$3B82BA (table): bank 1DC: sprite record at $82A9 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
-    .byte $08,$08,$78,$02,$F8,$F8,$2F,$00,$F8,$00,$31,$00
+    .byte $00,$00
+    .addr B1DC_88CD             ; 82AB
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$78,$02
+    .byte $F8,$F8,$2F,$00,$F8,$00,$31,$00
+B1DC_82C5:
 ; data region $3B82C5-$3B82D6 (table): bank 1DC: sprite record at $82C5 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
-    .byte $08,$08,$78,$02,$F8,$F8,$2D,$C0,$F8,$00,$2B,$C0
+    .byte $00,$00
+    .addr B1DC_88CD             ; 82C7
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$78,$02
+    .byte $F8,$F8,$2D,$C0,$F8,$00,$2B,$C0
+B1DC_82E1:
 ; data region $3B82E1-$3B82F2 (table): bank 1DC: sprite record at $82E1 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
-    .byte $08,$08,$78,$02,$F8,$F8,$31,$C0,$F8,$00,$2F,$C0
+    .byte $00,$00
+    .addr B1DC_88CD             ; 82E3
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$78,$02
+    .byte $F8,$F8,$31,$C0,$F8,$00,$2F,$C0
+B1DC_82FD:
 ; data region $3B82FD-$3B830B (table): bank 1DC: sprite record at $82FD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
-    .byte $08,$08,$78,$02,$F8,$F8,$33,$00,$F8,$00,$35,$00
+    .byte $00,$00
+    .addr B1DC_88CD             ; 82FF
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$78,$02
+    .byte $F8,$F8,$33,$00,$F8,$00,$35,$00
+B1DC_8319:
 ; data region $3B8319-$3B832A (table): bank 1DC: sprite record at $8319 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
-    .byte $08,$08,$78,$02,$F8,$F8,$37,$00,$F8,$00,$39,$00
+    .byte $00,$00
+    .addr B1DC_88CD             ; 831B
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$78,$02
+    .byte $F8,$F8,$37,$00,$F8,$00,$39,$00
+B1DC_8335:
 ; data region $3B8335-$3B8346 (table): bank 1DC: sprite record at $8335 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
-    .byte $08,$08,$78,$02,$F8,$F8,$3B,$00,$F8,$00,$3D,$00
+    .byte $00,$00
+    .addr B1DC_88CD             ; 8337
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$78,$02
+    .byte $F8,$F8,$3B,$00,$F8,$00,$3D,$00
+B1DC_8351:
 ; data region $3B8351-$3B8362 (table): bank 1DC: sprite record at $8351 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
-    .byte $08,$08,$78,$02,$F8,$F8,$3B,$00,$F8,$00,$3D,$00
+    .byte $00,$00
+    .addr B1DC_88CD             ; 8353
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$78,$02
+    .byte $F8,$F8,$3B,$00,$F8,$00,$3D,$00
+B1DC_836D:
 ; data region $3B836D-$3B837E (table): bank 1DC: sprite record at $836D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
-    .byte $08,$08,$78,$02,$F8,$F8,$3F,$00,$F8,$00,$01,$04
+    .byte $00,$00
+    .addr B1DC_88CD             ; 836F
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$78,$02
+    .byte $F8,$F8,$3F,$00,$F8,$00,$01,$04
+B1DC_8389:
 ; data region $3B8389-$3B839A (table): bank 1DC: sprite record at $8389 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$07,$08,$09,$08,$07,$08
-    .byte $09,$08,$78,$02,$F9,$F8,$03,$04,$F9,$00,$03,$44
+    .byte $00,$00
+    .addr B1DC_88CD             ; 838B
+    .byte $00,$00,$00,$00,$00,$00,$07,$08,$09,$08,$07,$08,$09,$08,$78,$02
+    .byte $F9,$F8,$03,$04,$F9,$00,$03,$44
+B1DC_83A5:
 ; data region $3B83A5-$3B83B6 (table): bank 1DC: sprite record at $83A5 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
-    .byte $08,$08,$78,$02,$F8,$F8,$05,$04,$F8,$00,$07,$04
+    .byte $00,$00
+    .addr B1DC_88CD             ; 83A7
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$78,$02
+    .byte $F8,$F8,$05,$04,$F8,$00,$07,$04
+B1DC_83C1:
 ; data region $3B83C1-$3B83D2 (table): bank 1DC: sprite record at $83C1 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
-    .byte $08,$08,$78,$02,$F8,$F8,$09,$04,$F8,$00,$0B,$04
+    .byte $00,$00
+    .addr B1DC_88CD             ; 83C3
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$78,$02
+    .byte $F8,$F8,$09,$04,$F8,$00,$0B,$04
+B1DC_83DD:
 ; data region $3B83DD-$3B83EE (table): bank 1DC: sprite record at $83DD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
-    .byte $08,$08,$78,$02,$F8,$F8,$0D,$04,$F8,$00,$0F,$04
+    .byte $00,$00
+    .addr B1DC_88CD             ; 83DF
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$78,$02
+    .byte $F8,$F8,$0D,$04,$F8,$00,$0F,$04
+B1DC_83F9:
 ; data region $3B83F9-$3B840A (table): bank 1DC: sprite record at $83F9 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
-    .byte $08,$08,$78,$02,$F8,$F8,$11,$04,$F8,$00,$13,$04,$00,$00,$CD,$88
+    .byte $00,$00
+    .addr B1DC_88CD             ; 83FB
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$78,$02
+    .byte $F8,$F8,$11,$04,$F8,$00,$13,$04
+B1DC_8415:
+    .byte $00,$00
+    .addr B1DC_88CD             ; 8417
     .byte $00,$00,$00,$00,$00,$00,$08,$08
 ; data region $3B8421-$3B8426 (table): bank 1DC: sprite record at $8415 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
     .byte $08,$08,$08,$08,$08,$08,$78,$02,$F8,$F8,$15,$04,$F8,$00,$17,$04
+B1DC_8431:
 ; data region $3B8431-$3B8442 (table): bank 1DC: sprite record at $8431 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
-    .byte $08,$08,$78,$02,$F8,$F8,$19,$04,$F8,$00,$1B,$04
+    .byte $00,$00
+    .addr B1DC_88CD             ; 8433
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$78,$02
+    .byte $F8,$F8,$19,$04,$F8,$00,$1B,$04
+B1DC_844D:
 ; data region $3B844D-$3B845E (table): bank 1DC: sprite record at $844D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$0B,$07,$25,$09,$0B,$07
-    .byte $25,$09,$78,$06,$F5,$F9,$1D,$04,$F5,$01,$1F,$04,$05,$F9,$21,$04
-    .byte $05,$01,$23,$04,$15,$F9,$25,$04,$15,$01,$27,$04
+    .byte $00,$00
+    .addr B1DC_88CD             ; 844F
+    .byte $00,$00,$00,$00,$00,$00,$0B,$07,$25,$09,$0B,$07,$25,$09,$78,$06
+    .byte $F5,$F9,$1D,$04,$F5,$01,$1F,$04,$05,$F9,$21,$04,$05,$01,$23,$04
+    .byte $15,$F9,$25,$04,$15,$01,$27,$04
+B1DC_8479:
 ; data region $3B8479-$3B848A (table): bank 1DC: sprite record at $8479 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$0B,$07,$15,$09,$0B,$07
-    .byte $15,$09,$78,$04,$F5,$F9,$1D,$04,$F5,$01,$1F,$04,$05,$F9,$29,$04
-    .byte $05,$01,$2B,$04
+    .byte $00,$00
+    .addr B1DC_88CD             ; 847B
+    .byte $00,$00,$00,$00,$00,$00,$0B,$07,$15,$09,$0B,$07,$15,$09,$78,$04
+    .byte $F5,$F9,$1D,$04,$F5,$01,$1F,$04,$05,$F9,$29,$04,$05,$01,$2B,$04
+B1DC_849D:
 ; data region $3B849D-$3B84AE (table): bank 1DC: sprite record at $849D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$0B,$07,$15,$09,$0B,$07
-    .byte $15,$09,$78,$04,$F5,$F9,$1D,$04,$F5,$01,$1F,$04,$05,$F9,$2D,$04
-    .byte $05,$01,$2F,$04
+    .byte $00,$00
+    .addr B1DC_88CD             ; 849F
+    .byte $00,$00,$00,$00,$00,$00,$0B,$07,$15,$09,$0B,$07,$15,$09,$78,$04
+    .byte $F5,$F9,$1D,$04,$F5,$01,$1F,$04,$05,$F9,$2D,$04,$05,$01,$2F,$04
+B1DC_84C1:
 ; data region $3B84C1-$3B84D2 (table): bank 1DC: sprite record at $84C1 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
-    .byte $08,$08,$78,$02,$F8,$F8,$31,$04,$F8,$00,$33,$04
+    .byte $00,$00
+    .addr B1DC_88CD             ; 84C3
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$78,$02
+    .byte $F8,$F8,$31,$04,$F8,$00,$33,$04
+B1DC_84DD:
 ; data region $3B84DD-$3B84EE (table): bank 1DC: sprite record at $84DD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$0C,$08,$0C,$08,$0C
-    .byte $08,$0C,$78,$02,$F8,$F4,$35,$04,$F8,$04,$35,$44
+    .byte $00,$00
+    .addr B1DC_88CD             ; 84DF
+    .byte $00,$00,$00,$00,$00,$00,$08,$0C,$08,$0C,$08,$0C,$08,$0C,$78,$02
+    .byte $F8,$F4,$35,$04,$F8,$04,$35,$44
+B1DC_84F9:
 ; data region $3B84F9-$3B84FF (table): bank 1DC: sprite record at $84F9 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$14,$08,$14,$08,$14
-    .byte $08,$14,$78,$05,$F8,$EC,$37,$04,$F8,$F4,$39,$04,$F8,$FC,$3B,$04
-    .byte $F8,$04,$3D,$04,$F8,$0C,$3F,$04
+    .byte $00,$00
+    .addr B1DC_88CD             ; 84FB
+    .byte $00,$00,$00,$00,$00,$00,$08,$14,$08,$14,$08,$14,$08,$14,$78,$05
+    .byte $F8,$EC,$37,$04,$F8,$F4,$39,$04,$F8,$FC,$3B,$04,$F8,$04,$3D,$04
+    .byte $F8,$0C,$3F,$04
+B1DC_8521:
 ; data region $3B8521-$3B8532 (table): bank 1DC: sprite record at $8521 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$14,$08,$14,$08,$14
-    .byte $08,$14,$78,$05,$F8,$EC,$01,$08,$F8,$F4,$03,$08,$F8,$FC,$05,$08
-    .byte $F8,$04,$07,$08,$F8,$0C,$09,$08
+    .byte $00,$00
+    .addr B1DC_88CD             ; 8523
+    .byte $00,$00,$00,$00,$00,$00,$08,$14,$08,$14,$08,$14,$08,$14,$78,$05
+    .byte $F8,$EC,$01,$08,$F8,$F4,$03,$08,$F8,$FC,$05,$08,$F8,$04,$07,$08
+    .byte $F8,$0C,$09,$08
+B1DC_8549:
 ; data region $3B8549-$3B855A (table): bank 1DC: sprite record at $8549 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$14,$08,$14,$08,$14
-    .byte $08,$14,$78,$05,$F8,$EC,$0B,$08,$F8,$F4,$0D,$08,$F8,$FC,$0F,$08
-    .byte $F8,$04,$11,$08,$F8,$0C,$3F,$04
+    .byte $00,$00
+    .addr B1DC_88CD             ; 854B
+    .byte $00,$00,$00,$00,$00,$00,$08,$14,$08,$14,$08,$14,$08,$14,$78,$05
+    .byte $F8,$EC,$0B,$08,$F8,$F4,$0D,$08,$F8,$FC,$0F,$08,$F8,$04,$11,$08
+    .byte $F8,$0C,$3F,$04
+B1DC_8571:
 ; data region $3B8571-$3B8582 (table): bank 1DC: sprite record at $8571 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$10,$0C,$10,$0C,$10,$0C
-    .byte $10,$0C,$78,$05,$F0,$FC,$13,$08,$F0,$04,$15,$08,$00,$F4,$17,$08
-    .byte $00,$FC,$19,$08,$00,$04,$1B,$08
+    .byte $00,$00
+    .addr B1DC_88CD             ; 8573
+    .byte $00,$00,$00,$00,$00,$00,$10,$0C,$10,$0C,$10,$0C,$10,$0C,$78,$05
+    .byte $F0,$FC,$13,$08,$F0,$04,$15,$08,$00,$F4,$17,$08,$00,$FC,$19,$08
+    .byte $00,$04,$1B,$08
+B1DC_8599:
 ; data region $3B8599-$3B85AA (table): bank 1DC: sprite record at $8599 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$10,$0C,$10,$0C,$10,$0C
-    .byte $10,$0C,$78,$06,$F0,$F4,$1D,$08,$F0,$FC,$1F,$08,$F0,$04,$21,$08
-    .byte $00,$F4,$23,$08,$00,$FC,$25,$08,$00,$04,$27,$08
+    .byte $00,$00
+    .addr B1DC_88CD             ; 859B
+    .byte $00,$00,$00,$00,$00,$00,$10,$0C,$10,$0C,$10,$0C,$10,$0C,$78,$06
+    .byte $F0,$F4,$1D,$08,$F0,$FC,$1F,$08,$F0,$04,$21,$08,$00,$F4,$23,$08
+    .byte $00,$FC,$25,$08,$00,$04,$27,$08
+B1DC_85C5:
 ; data region $3B85C5-$3B85D6 (table): bank 1DC: sprite record at $85C5 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$10,$0C,$10,$0C,$10,$0C
-    .byte $10,$0C,$78,$05,$F0,$FC,$29,$08,$F0,$04,$2B,$08,$00,$F4,$2D,$08
-    .byte $00,$FC,$2F,$08,$00,$04,$31,$08
+    .byte $00,$00
+    .addr B1DC_88CD             ; 85C7
+    .byte $00,$00,$00,$00,$00,$00,$10,$0C,$10,$0C,$10,$0C,$10,$0C,$78,$05
+    .byte $F0,$FC,$29,$08,$F0,$04,$2B,$08,$00,$F4,$2D,$08,$00,$FC,$2F,$08
+    .byte $00,$04,$31,$08
+B1DC_85ED:
 ; data region $3B85ED-$3B85FE (table): bank 1DC: sprite record at $85ED header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$10,$0C,$10,$0C,$10,$0C
-    .byte $10,$0C,$78,$06,$F0,$F4,$33,$08,$F0,$FC,$35,$08,$F0,$04,$37,$08
-    .byte $00,$F4,$39,$08,$00,$FC,$3B,$08,$00,$04,$3D,$08
+    .byte $00,$00
+    .addr B1DC_88CD             ; 85EF
+    .byte $00,$00,$00,$00,$00,$00,$10,$0C,$10,$0C,$10,$0C,$10,$0C,$78,$06
+    .byte $F0,$F4,$33,$08,$F0,$FC,$35,$08,$F0,$04,$37,$08,$00,$F4,$39,$08
+    .byte $00,$FC,$3B,$08,$00,$04,$3D,$08
+B1DC_8619:
 ; data region $3B8619-$3B862A (table): bank 1DC: sprite record at $8619 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07
-    .byte $01,$09,$78,$02,$F1,$F9,$3F,$08,$F1,$01,$01,$0C
+    .byte $00,$00
+    .addr B1DC_88CD             ; 861B
+    .byte $00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07,$01,$09,$78,$02
+    .byte $F1,$F9,$3F,$08,$F1,$01,$01,$0C
+B1DC_8635:
 ; data region $3B8635-$3B8646 (table): bank 1DC: sprite record at $8635 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07
-    .byte $01,$09,$78,$02,$F1,$F9,$05,$00,$F1,$01,$07,$00
+    .byte $00,$00
+    .addr B1DC_88CD             ; 8637
+    .byte $00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07,$01,$09,$78,$02
+    .byte $F1,$F9,$05,$00,$F1,$01,$07,$00
+B1DC_8651:
 ; data region $3B8651-$3B8662 (table): bank 1DC: sprite record at $8651 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$0C,$07,$04,$09,$0C,$07
-    .byte $04,$09,$78,$02,$F4,$F9,$0D,$00,$F4,$01,$0F,$00
+    .byte $00,$00
+    .addr B1DC_88CD             ; 8653
+    .byte $00,$00,$00,$00,$00,$00,$0C,$07,$04,$09,$0C,$07,$04,$09,$78,$02
+    .byte $F4,$F9,$0D,$00,$F4,$01,$0F,$00
+B1DC_866D:
 ; data region $3B866D-$3B867E (table): bank 1DC: sprite record at $866D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$0C,$07,$04,$09,$0C,$07
-    .byte $04,$09,$78,$02,$F4,$F9,$03,$0C,$F4,$01,$05,$0C
+    .byte $00,$00
+    .addr B1DC_88CD             ; 866F
+    .byte $00,$00,$00,$00,$00,$00,$0C,$07,$04,$09,$0C,$07,$04,$09,$78,$02
+    .byte $F4,$F9,$03,$0C,$F4,$01,$05,$0C
+B1DC_8689:
 ; data region $3B8689-$3B869A (table): bank 1DC: sprite record at $8689 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07
-    .byte $01,$09,$78,$02,$F1,$F9,$01,$4C,$F1,$01,$3F,$48
+    .byte $00,$00
+    .addr B1DC_88CD             ; 868B
+    .byte $00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07,$01,$09,$78,$02
+    .byte $F1,$F9,$01,$4C,$F1,$01,$3F,$48
+B1DC_86A5:
 ; data region $3B86A5-$3B86B6 (table): bank 1DC: sprite record at $86A5 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07
-    .byte $01,$09,$78,$02,$F1,$F9,$07,$40,$F1,$01,$11,$00
+    .byte $00,$00
+    .addr B1DC_88CD             ; 86A7
+    .byte $00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07,$01,$09,$78,$02
+    .byte $F1,$F9,$07,$40,$F1,$01,$11,$00
+B1DC_86C1:
 ; data region $3B86C1-$3B86D2 (table): bank 1DC: sprite record at $86C1 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07
-    .byte $01,$09,$78,$02,$F1,$F9,$07,$0C,$F1,$01,$09,$0C
+    .byte $00,$00
+    .addr B1DC_88CD             ; 86C3
+    .byte $00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07,$01,$09,$78,$02
+    .byte $F1,$F9,$07,$0C,$F1,$01,$09,$0C
+B1DC_86DD:
 ; data region $3B86DD-$3B86EE (table): bank 1DC: sprite record at $86DD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07
-    .byte $01,$09,$78,$02,$F1,$F9,$0F,$C0,$F1,$01,$0D,$C0
+    .byte $00,$00
+    .addr B1DC_88CD             ; 86DF
+    .byte $00,$00,$00,$00,$00,$00,$0F,$07,$01,$09,$0F,$07,$01,$09,$78,$02
+    .byte $F1,$F9,$0F,$C0,$F1,$01,$0D,$C0
+B1DC_86F9:
 ; data region $3B86F9-$3B86FF (table): bank 1DC: sprite record at $86F9 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00
+    .byte $00,$00
+    .addr B1DC_88CD             ; 86FB
+    .byte $00,$00,$00,$00
 ; data region $3B8701-$3B870A (table): bank 1DC: sprite record at $86F9 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
     .byte $00,$00,$03,$07,$0D,$09,$03,$07,$0D,$09,$78,$02,$FD,$F9,$0B,$0C
     .byte $FD,$01,$0D,$0C
+B1DC_8715:
 ; data region $3B8715-$3B8726 (table): bank 1DC: sprite record at $8715 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
-    .byte $08,$08,$78,$02,$F8,$F8,$0F,$0C,$F8,$00,$11,$0C
+    .byte $00,$00
+    .addr B1DC_88CD             ; 8717
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$78,$02
+    .byte $F8,$F8,$0F,$0C,$F8,$00,$11,$0C
+B1DC_8731:
 ; data region $3B8731-$3B8742 (table): bank 1DC: sprite record at $8731 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
-    .byte $08,$08,$78,$02,$F8,$F8,$01,$C4,$F8,$00,$3F,$C0
+    .byte $00,$00
+    .addr B1DC_88CD             ; 8733
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$78,$02
+    .byte $F8,$F8,$01,$C4,$F8,$00,$3F,$C0
+B1DC_874D:
 ; data region $3B874D-$3B875E (table): bank 1DC: sprite record at $874D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
-    .byte $08,$08,$78,$02,$F8,$F8,$11,$CC,$F8,$00,$0F,$CC
+    .byte $00,$00
+    .addr B1DC_88CD             ; 874F
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$78,$02
+    .byte $F8,$F8,$11,$CC,$F8,$00,$0F,$CC
+B1DC_8769:
 ; data region $3B8769-$3B877A (table): bank 1DC: sprite record at $8769 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
-    .byte $08,$08,$78,$02,$F8,$F8,$35,$40,$F8,$00,$33,$40
+    .byte $00,$00
+    .addr B1DC_88CD             ; 876B
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$78,$02
+    .byte $F8,$F8,$35,$40,$F8,$00,$33,$40
+B1DC_8785:
 ; data region $3B8785-$3B8796 (table): bank 1DC: sprite record at $8785 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
-    .byte $08,$08,$78,$02,$F8,$F8,$39,$40,$F8,$00,$37,$40
+    .byte $00,$00
+    .addr B1DC_88CD             ; 8787
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$78,$02
+    .byte $F8,$F8,$39,$40,$F8,$00,$37,$40
+B1DC_87A1:
 ; data region $3B87A1-$3B87B2 (table): bank 1DC: sprite record at $87A1 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
-    .byte $08,$08,$78,$02,$F8,$F8,$3D,$40,$F8,$00,$3B,$40
+    .byte $00,$00
+    .addr B1DC_88CD             ; 87A3
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$78,$02
+    .byte $F8,$F8,$3D,$40,$F8,$00,$3B,$40
+B1DC_87BD:
 ; data region $3B87BD-$3B87CE (table): bank 1DC: sprite record at $87BD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
-    .byte $08,$08,$78,$02,$F8,$F8,$3D,$40,$F8,$00,$3B,$40
+    .byte $00,$00
+    .addr B1DC_88CD             ; 87BF
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$78,$02
+    .byte $F8,$F8,$3D,$40,$F8,$00,$3B,$40
+B1DC_87D9:
 ; data region $3B87D9-$3B87EA (table): bank 1DC: sprite record at $87D9 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$10,$0C,$10,$0C,$10,$0C
-    .byte $10,$0C,$78,$05,$F0,$F4,$15,$48,$F0,$FC,$13,$48,$00,$F4,$1B,$48
-    .byte $00,$FC,$19,$48,$00,$04,$17,$48,$00,$00,$CD,$88,$00,$00,$00,$00
-    .byte $00,$00,$10,$0C
+    .byte $00,$00
+    .addr B1DC_88CD             ; 87DB
+    .byte $00,$00,$00,$00,$00,$00,$10,$0C,$10,$0C,$10,$0C,$10,$0C,$78,$05
+    .byte $F0,$F4,$15,$48,$F0,$FC,$13,$48,$00,$F4,$1B,$48,$00,$FC,$19,$48
+    .byte $00,$04,$17,$48
+B1DC_8801:
+    .byte $00,$00
+    .addr B1DC_88CD             ; 8803
+    .byte $00,$00,$00,$00,$00,$00,$10,$0C
 ; data region $3B880D-$3B8812 (table): bank 1DC: sprite record at $8801 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
     .byte $10,$0C,$10,$0C,$10,$0C,$78,$06,$F0,$F4,$13,$0C,$F0,$FC,$15,$0C
     .byte $F0,$04,$17,$0C,$00,$F4,$19,$0C,$00,$FC,$1B,$0C,$00,$04,$1D,$0C
+B1DC_882D:
 ; data region $3B882D-$3B883E (table): bank 1DC: sprite record at $882D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$10,$0C,$10,$0C,$10,$0C
-    .byte $10,$0C,$78,$05,$F0,$F4,$2B,$48,$F0,$FC,$29,$48,$00,$F4,$31,$48
-    .byte $00,$FC,$2F,$48,$00,$04,$2D,$48
+    .byte $00,$00
+    .addr B1DC_88CD             ; 882F
+    .byte $00,$00,$00,$00,$00,$00,$10,$0C,$10,$0C,$10,$0C,$10,$0C,$78,$05
+    .byte $F0,$F4,$2B,$48,$F0,$FC,$29,$48,$00,$F4,$31,$48,$00,$FC,$2F,$48
+    .byte $00,$04,$2D,$48
+B1DC_8855:
 ; data region $3B8855-$3B8866 (table): bank 1DC: sprite record at $8855 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$10,$0C,$10,$0C,$10,$0C
-    .byte $10,$0C,$78,$06,$F0,$F4,$37,$48,$F0,$FC,$35,$48,$F0,$04,$33,$48
-    .byte $00,$F4,$3D,$48,$00,$FC,$3B,$48,$00,$04,$39,$48
+    .byte $00,$00
+    .addr B1DC_88CD             ; 8857
+    .byte $00,$00,$00,$00,$00,$00,$10,$0C,$10,$0C,$10,$0C,$10,$0C,$78,$06
+    .byte $F0,$F4,$37,$48,$F0,$FC,$35,$48,$F0,$04,$33,$48,$00,$F4,$3D,$48
+    .byte $00,$FC,$3B,$48,$00,$04,$39,$48
+B1DC_8881:
 ; data region $3B8881-$3B8892 (table): bank 1DC: sprite record at $8881 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
-    .byte $08,$08,$78
+    .byte $00,$00
+    .addr B1DC_88CD             ; 8883
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$78
 ; data region $3B8894-$3B889C (sprite): bank 1DC: sprite record at $8881 (pointer table at $8001): count byte at +$13 and 2 4-byte sprite entries, read by DrawSpriteRecord
     .byte $02,$F8,$F8,$1F,$0C,$F8,$00,$21,$0C
+B1DC_889D:
 ; data region $3B889D-$3B88AE (table): bank 1DC: sprite record at $889D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00,$CD,$88,$00,$00,$00,$00,$00,$00,$08,$1C,$08,$1C,$08,$1C
-    .byte $08,$1C,$78
+    .byte $00,$00
+    .addr B1DC_88CD             ; 889F
+    .byte $00,$00,$00,$00,$00,$00,$08,$1C,$08,$1C,$08,$1C,$08,$1C,$78
 ; data region $3B88B0-$3B88CC (sprite): bank 1DC: sprite record at $889D (pointer table at $8001): count byte at +$13 and 7 4-byte sprite entries, read by DrawSpriteRecord
     .byte $07,$F8,$E4,$23,$0C,$F8,$EC,$25,$0C,$F8,$F4,$27,$0C,$F8,$FC,$29
-    .byte $0C,$F8,$04,$2B,$0C,$F8,$0C,$2D,$0C,$F8,$14,$2F,$0C,$03,$17,$18
-    .byte $20,$37,$09,$16,$2D,$25,$27,$11,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
-    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$20,$20,$20
+    .byte $0C,$F8,$04,$2B,$0C,$F8,$0C,$2D,$0C,$F8,$14,$2F,$0C
+B1DC_88CD:
+    .byte $03,$17,$18,$20,$37,$09,$16,$2D,$25,$27,$11,$0E,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
     .byte $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
-    .byte $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
+    .byte $20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20,$20
 StopAllChannels:
 ; clears the six channels' sound numbers $0507-$050C and $056A (X kept in $F2), then falls into SilenceApu
     LDA #$00                    ; 890D
@@ -612,9 +872,11 @@ B1DC_8BF8:
     LDA $059F,X                 ; 8BF8
     STA $059B,X                 ; 8BFB
     JMP B1DC_8B65               ; 8BFE
+B1DC_8C01:
 ; data region $3B8C01-$3B8C14 (code): sound driver code, reached from the jump tables at $96D9, $96E1, $96ED, $92FF or from decoded driver code by branches and calls
     .byte $DE,$9B,$05,$30,$49,$DE,$5B,$05,$30,$06,$BD,$5B,$05,$4C,$8F,$8B
     .byte $FE,$5B,$05,$60
+B1DC_8C15:
     LDA $0513,X                 ; 8C15
     AND #$02                    ; 8C18
     BNE B1DC_8C66               ; 8C1A
@@ -1473,6 +1735,7 @@ B1DC_9238:
     BEQ B1DC_9231               ; 923B
     SEC                         ; 923D
     BNE B1DC_9232               ; 923E
+B1DC_9240:
     JSR SetNoteLength           ; 9240
     LDA #$00                    ; 9243
     CPX #$02                    ; 9245
@@ -1491,6 +1754,7 @@ B1DC_925C:
     ORA #$40                    ; 9262
     STA $0513,X                 ; 9264
     JMP SaveChannelReadPointer  ; 9267
+B1DC_926A:
     STA $050D,X                 ; 926A
     INY                         ; 926D
     LDA ($F0),Y                 ; 926E
@@ -1544,6 +1808,7 @@ B1DC_92C9:
     STA $0563                   ; 92C9
     INY                         ; 92CC
     JMP ParseCommandsFormat0    ; 92CD
+B1DC_92D0:
     STA $F2                     ; 92D0
     LDA $0572,X                 ; 92D2
     AND #$7F                    ; 92D5
@@ -1569,12 +1834,26 @@ B1DC_92E7:
     JMP ($00F2)                 ; 92FC
 B1DC_92FF:
 ; data region $3B92FF-$3B9312 (table): jump table of commands $E6-$EF, 10 words, read at $92EE with (low nibble - 6) * 2
-    .byte $13,$93,$2A,$93,$3C,$93,$40,$93,$72,$93,$85,$93,$D5,$93,$05,$94
-    .byte $12,$94,$05,$94
+    .addr B1DC_9313             ; 92FF
+    .addr B1DC_932A             ; 9301
+    .addr B1DC_933C             ; 9303
+    .addr B1DC_9340             ; 9305
+    .addr B1DC_9372             ; 9307
+    .addr B1DC_9385             ; 9309
+    .addr B1DC_93D5             ; 930B
+    .addr B1DC_9405             ; 930D
+    .addr B1DC_9412             ; 930F
+    .addr B1DC_9405             ; 9311
+B1DC_9313:
 ; data region $3B9313-$3B933F (code): sound driver code, reached from the jump tables at $96D9, $96E1, $96ED, $92FF or from decoded driver code by branches and calls
     .byte $C8,$B1,$F0,$9D,$0D,$05,$BD,$72,$05,$10,$08,$BD,$0D,$05,$29,$0F
-    .byte $9D,$0D,$05,$C8,$4C,$B8,$8D,$C8,$B1,$F0,$9D,$97,$05,$BD,$72,$05
-    .byte $29,$7F,$9D,$72,$05,$C8,$4C,$B8,$8D,$C8,$4C,$A8,$92
+    .byte $9D,$0D,$05,$C8,$4C,$B8,$8D
+B1DC_932A:
+    .byte $C8,$B1,$F0,$9D,$97,$05,$BD,$72,$05,$29,$7F,$9D,$72,$05,$C8,$4C
+    .byte $B8,$8D
+B1DC_933C:
+    .byte $C8,$4C,$A8,$92
+B1DC_9340:
     INY                         ; 9340
     LDA ($F0),Y                 ; 9341
     BEQ B1DC_935A               ; 9343
@@ -1599,6 +1878,7 @@ B1DC_936A:
     LDA ($F0),Y                 ; 936A
     STA $0567,X                 ; 936C
     JMP B1DC_9356               ; 936F
+B1DC_9372:
     INY                         ; 9372
     LDA ($F0),Y                 ; 9373
     BMI B1DC_937F               ; 9375
@@ -1611,17 +1891,21 @@ B1DC_937F:
     ASL A                       ; 937F
     ORA #$80                    ; 9380
     JMP B1DC_9378               ; 9382
+B1DC_9385:
 ; data region $3B9385-$3B9420 (code): sound driver code, reached from the jump tables at $96D9, $96E1, $96ED, $92FF or from decoded driver code by branches and calls
     .byte $C8,$B1,$F0,$F0,$3F,$38,$E9,$50,$9D,$B1,$05,$BD,$72,$05,$09,$10
     .byte $9D,$72,$05,$C8,$B1,$F0,$29,$F0,$4A,$4A,$4A,$4A,$C9,$00,$F0,$16
     .byte $85,$F2,$C6,$F2,$F0,$0D,$BD,$0D,$05,$18,$7D,$0D,$05,$C6,$F2,$D0
     .byte $F9,$F0,$03,$BD,$0D,$05,$9D,$AB,$05,$B1,$F0,$29,$0F,$9D,$AF,$05
     .byte $C8,$4C,$B8,$8D,$BD,$72,$05,$29,$EF,$9D,$72,$05,$C8,$4C,$B8,$8D
+B1DC_93D5:
     .byte $C8,$BD,$72,$05,$10,$08,$B1,$F0,$29,$0F,$F0,$1D,$D0,$04,$B1,$F0
     .byte $F0,$17,$C9,$04,$90,$05,$38,$E9,$03,$09,$10,$09,$40,$9D,$BB,$05
     .byte $A9,$00,$9D,$BD,$05,$C8,$4C,$B8,$8D,$A9,$80,$9D,$BB,$05,$D0,$F5
-    .byte $C8,$B1,$F0,$9D,$86,$05,$BD,$13,$05,$C8,$4C,$B8,$8D,$C8,$B1,$F0
-    .byte $8D,$6A,$05,$A9,$00,$8D,$70,$05,$C8,$4C,$B8,$8D
+B1DC_9405:
+    .byte $C8,$B1,$F0,$9D,$86,$05,$BD,$13,$05,$C8,$4C,$B8,$8D
+B1DC_9412:
+    .byte $C8,$B1,$F0,$8D,$6A,$05,$A9,$00,$8D,$70,$05,$C8,$4C,$B8,$8D
 B1DC_9421:
     LDA $0531,X                 ; 9421
     STA $0525,X                 ; 9424
@@ -1770,6 +2054,7 @@ EndChannelSound:
     STA $F3                     ; 953B
     LDX $0558                   ; 953D
     JMP ($00F2)                 ; 9540
+B1DC_9543:
     LDA #$30                    ; 9543
     JSR GetChannelApuOffset     ; 9545
     BCS B1DC_9550               ; 9548
@@ -1787,6 +2072,7 @@ SilenceTriangle:
     LDA #$0F                    ; 955E
     STA SND_CHN                 ; 9560
     RTS                         ; 9563
+B1DC_9564:
     LDX $055D                   ; 9564
     LDA #$30                    ; 9567
     STA SQ1_VOL,X               ; 9569
@@ -1805,6 +2091,7 @@ SilenceTriangle:
 B1DC_958D:
     LDX $0558                   ; 958D
     RTS                         ; 9590
+B1DC_9591:
     .byte $A9
 ; data region $3B9592-$3B9599 (code): sound driver code, reached from the jump tables at $96D9, $96E1, $96ED, $92FF or from decoded driver code by branches and calls
     .byte $30,$8D,$0C,$40,$20,$B7,$95,$60
@@ -1975,16 +2262,25 @@ B1DC_96C7:
 B1DC_96D3:
     .byte $00,$04,$08,$0C,$00,$0C
 B1DC_96D9:
-    .byte $55,$8B
+    .addr StartVolumeEnvelope   ; 96D9
 ; data region $3B96DB-$3B96DC (table): jump table, 4 words, read at $8B0A with $0C65-flags & 6
-    .byte $01,$8C,$15,$8C,$66,$8C
+    .addr B1DC_8C01             ; 96DB
+    .addr B1DC_8C15             ; 96DD
+    .addr B1DC_8C66             ; 96DF
 B1DC_96E1:
 ; data region $3B96E1-$3B96E8 (table): per-channel end-of-sound jump table, 6 words, read at $9532 with channel*2
-    .byte $43,$95,$43,$95,$54,$95,$91,$95,$64,$95,$43,$95
+    .addr B1DC_9543             ; 96E1
+    .addr B1DC_9543             ; 96E3
+    .addr SilenceTriangle       ; 96E5
+    .addr B1DC_9591             ; 96E7
+    .addr B1DC_9564             ; 96E9
+    .addr B1DC_9543             ; 96EB
 B1DC_96ED:
-    .byte $40,$92,$6A,$92,$D0,$92
+    .addr B1DC_9240             ; 96ED
+    .addr B1DC_926A             ; 96EF
+    .addr B1DC_92D0             ; 96F1
 ; data region $3B96F3-$3B96F4 (table): command jump table ($C0/$D0/$E0/$F0 commands), 4 words, read at $8DD0 with (byte & $30) >> 3
-    .byte $A0,$94
+    .addr RunFlowCommand        ; 96F3
 B1DC_96F5:
 ; data region $3B96F5-$3B970C (table): note period table: $902A reads it at $96F5 (note*2 - transpose + 24) and $908F at $970D (note*2 + transpose 0-24)
     .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
@@ -1995,42 +2291,172 @@ B1DC_970D:
 ; data region $3B972B-$3B973C (table): note period table: $902A reads it at $96F5 (note*2 - transpose + 24) and $908F at $970D (note*2 + transpose 0-24)
     .byte $CF,$02,$A7,$02,$81,$02,$5D,$02,$3B,$02,$1B,$02,$FD,$01,$E0,$01
     .byte $C5,$01
+B1DC_973D:
 ; data region $3B973D-$3B9750 (sound): bank 1DC: sound data of the drum sounds 1-5 (the drum table at $96C8 maps noise-channel notes to them), read by the sound driver; found by running the driver's own code (StartSound, then UpdateSoundChannels once per frame) on each
-    .byte $00,$05,$8B,$99,$00,$05,$8B,$99,$00,$05,$91,$99,$00,$05,$9E,$99
-    .byte $00,$05,$9E,$99
+    .byte $00,$05
+    .addr B1DC_998B             ; 973F
+B1DC_9741:
+    .byte $00,$05
+    .addr B1DC_998B             ; 9743
+B1DC_9745:
+    .byte $00,$05
+    .addr B1DC_9991             ; 9747
+B1DC_9749:
+    .byte $00,$05
+    .addr B1DC_999E             ; 974B
+B1DC_974D:
+    .byte $00,$05
+    .addr B1DC_999E             ; 974F
 B1DC_9751:
 ; data region $3B9751-$3B97B2 (table): volume envelope pointer table, 49 words up to the first envelope, read at $8B5A with the envelope number from a $Dx command
-    .byte $B3,$97,$B9,$97,$BF,$97,$C5,$97,$CB,$97,$D2,$97,$D8,$97,$DE,$97
-    .byte $E4,$97,$EB,$97,$EF,$97,$F5,$97,$FB,$97,$05,$98,$0B,$98,$11,$98
-    .byte $16,$98,$1D,$98,$24,$98,$2A,$98,$2F,$98,$35,$98,$3C,$98,$42,$98
-    .byte $49,$98,$4F,$98,$58,$98,$5D,$98,$64,$98,$6A,$98,$71,$98,$77,$98
-    .byte $7D,$98,$86,$98,$8E,$98,$94,$98,$99,$98,$9F,$98,$A6,$98,$AD,$98
-    .byte $B3,$98,$BA,$98,$C9,$98,$D8,$98,$E7,$98,$F6,$98,$FB,$98,$FC,$98
-    .byte $0C,$99
+    .addr B1DC_97B3             ; 9751
+    .addr B1DC_97B9             ; 9753
+    .addr B1DC_97BF             ; 9755
+    .addr B1DC_97C5             ; 9757
+    .addr B1DC_97CB             ; 9759
+    .addr B1DC_97D2             ; 975B
+    .addr B1DC_97D8             ; 975D
+    .addr B1DC_97DE             ; 975F
+    .addr B1DC_97E4             ; 9761
+    .addr B1DC_97EB             ; 9763
+    .addr B1DC_97EF             ; 9765
+    .addr B1DC_97F5             ; 9767
+    .addr B1DC_97FB             ; 9769
+    .addr B1DC_9805             ; 976B
+    .addr B1DC_980B             ; 976D
+    .addr B1DC_9811             ; 976F
+    .addr B1DC_9816             ; 9771
+    .addr B1DC_981D             ; 9773
+    .addr B1DC_9824             ; 9775
+    .addr B1DC_982A             ; 9777
+    .addr B1DC_982F             ; 9779
+    .addr B1DC_9835             ; 977B
+    .addr B1DC_983C             ; 977D
+    .addr B1DC_9842             ; 977F
+    .addr B1DC_9849             ; 9781
+    .addr B1DC_984F             ; 9783
+    .addr B1DC_9858             ; 9785
+    .addr B1DC_985D             ; 9787
+    .addr B1DC_9864             ; 9789
+    .addr B1DC_986A             ; 978B
+    .addr B1DC_9871             ; 978D
+    .addr B1DC_9877             ; 978F
+    .addr B1DC_987D             ; 9791
+    .addr B1DC_9886             ; 9793
+    .addr B1DC_988E             ; 9795
+    .addr B1DC_9894             ; 9797
+    .addr B1DC_9899             ; 9799
+    .addr B1DC_989F             ; 979B
+    .addr B1DC_98A6             ; 979D
+    .addr B1DC_98AD             ; 979F
+    .addr B1DC_98B3             ; 97A1
+    .addr B1DC_98BA             ; 97A3
+    .addr B1DC_98C9             ; 97A5
+    .addr B1DC_98D8             ; 97A7
+    .addr B1DC_98E7             ; 97A9
+    .addr B1DC_98F6             ; 97AB
+    .addr B1DC_98FB             ; 97AD
+    .addr B1DC_98FC             ; 97AF
+    .addr B1DC_990C             ; 97B1
+B1DC_97B3:
 ; data region $3B97B3-$3B98AB (table): volume envelopes (each runs to $FF, or to $FE and its repeat count) pointed to by the 49 entries of the table at $9751, read by StepVolumeEnvelope $8B55
-    .byte $14,$25,$34,$30,$11,$FF,$16,$25,$34,$30,$11,$FF,$15,$16,$15,$14
-    .byte $13,$FF,$14,$25,$34,$43,$52,$FF,$18,$17,$16,$15,$14,$13,$FF,$14
-    .byte $25,$36,$35,$34,$FF,$17,$28,$37,$30,$12,$FF,$17,$16,$15,$14,$13
-    .byte $FF,$14,$15,$16,$15,$14,$13,$FF,$16,$25,$34,$FF,$16,$15,$34,$43
-    .byte $52,$FF,$14,$14,$34,$43,$52,$FF,$17,$16,$25,$44,$63,$FB,$53,$52
-    .byte $FE,$FF,$16,$15,$34,$43,$52,$FF,$1A,$24,$23,$12,$11,$FF,$19,$25
-    .byte $34,$43,$FF,$1A,$16,$15,$44,$30,$11,$FF,$1F,$17,$26,$35,$44,$53
-    .byte $FF,$16,$15,$24,$33,$43,$FF,$17,$15,$14,$43,$FF,$1B,$16,$25,$34
-    .byte $43,$FF,$1F,$18,$27,$36,$45,$54,$FF,$19,$16,$25,$34,$43,$FF,$1B
-    .byte $17,$26,$35,$44,$53,$FF,$16,$16,$15,$14,$13,$FF,$1F,$19,$28,$37
-    .byte $46,$55,$64,$73,$FF,$18,$35,$24,$13,$FF,$17,$16,$35,$34,$33,$12
-    .byte $FF,$15,$16,$15,$14,$13,$FF,$1B,$17,$26,$35,$44,$53,$FF,$1A,$18
-    .byte $17,$16,$15,$FF,$18,$16,$25,$34,$43,$FF,$1F,$17,$26,$35,$44,$33
-    .byte $20,$12,$FF,$1B,$18,$26,$35,$44,$53,$62,$FF,$16,$15,$24,$33,$42
-    .byte $FF,$14,$25,$34,$43,$FF,$15,$27,$16,$15,$14,$FF,$1D,$29,$28,$37
-    .byte $46,$55,$FF,$1C,$18,$17,$16,$15,$14,$FF,$14,$16,$15,$14,$13,$FF
-    .byte $14,$14,$35,$44,$53,$42,$FF,$FB,$11,$12,$13,$12,$11,$10,$1F,$1E
-    .byte $1D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$23,$12,$11,$20,$1F,$1E,$2D
-    .byte $1E,$1F,$10,$FE,$FF,$FB,$11,$12,$13,$12,$11,$10,$1F,$1E,$2D,$1E
-    .byte $1F,$10,$FE,$FF,$FB,$11,$12,$13,$12,$11,$20,$1F,$1E,$1D,$1E,$1F
-    .byte $20,$FE,$FF,$FB,$10,$17,$FE,$FF,$FF,$50,$FB,$11,$12,$13,$12,$11
-    .byte $10,$1F,$1E,$1D,$1E,$1F,$10,$FE,$FF,$FB,$11,$12,$14,$12,$11,$10
-    .byte $1F,$1E,$2D,$1E,$1F,$10,$FE,$FF
+    .byte $14,$25,$34,$30,$11,$FF
+B1DC_97B9:
+    .byte $16,$25,$34,$30,$11,$FF
+B1DC_97BF:
+    .byte $15,$16,$15,$14,$13,$FF
+B1DC_97C5:
+    .byte $14,$25,$34,$43,$52,$FF
+B1DC_97CB:
+    .byte $18,$17,$16,$15,$14,$13,$FF
+B1DC_97D2:
+    .byte $14,$25,$36,$35,$34,$FF
+B1DC_97D8:
+    .byte $17,$28,$37,$30,$12,$FF
+B1DC_97DE:
+    .byte $17,$16,$15,$14,$13,$FF
+B1DC_97E4:
+    .byte $14,$15,$16,$15,$14,$13,$FF
+B1DC_97EB:
+    .byte $16,$25,$34,$FF
+B1DC_97EF:
+    .byte $16,$15,$34,$43,$52,$FF
+B1DC_97F5:
+    .byte $14,$14,$34,$43,$52,$FF
+B1DC_97FB:
+    .byte $17,$16,$25,$44,$63,$FB,$53,$52,$FE,$FF
+B1DC_9805:
+    .byte $16,$15,$34,$43,$52,$FF
+B1DC_980B:
+    .byte $1A,$24,$23,$12,$11,$FF
+B1DC_9811:
+    .byte $19,$25,$34,$43,$FF
+B1DC_9816:
+    .byte $1A,$16,$15,$44,$30,$11,$FF
+B1DC_981D:
+    .byte $1F,$17,$26,$35,$44,$53,$FF
+B1DC_9824:
+    .byte $16,$15,$24,$33,$43,$FF
+B1DC_982A:
+    .byte $17,$15,$14,$43,$FF
+B1DC_982F:
+    .byte $1B,$16,$25,$34,$43,$FF
+B1DC_9835:
+    .byte $1F,$18,$27,$36,$45,$54,$FF
+B1DC_983C:
+    .byte $19,$16,$25,$34,$43,$FF
+B1DC_9842:
+    .byte $1B,$17,$26,$35,$44,$53,$FF
+B1DC_9849:
+    .byte $16,$16,$15,$14,$13,$FF
+B1DC_984F:
+    .byte $1F,$19,$28,$37,$46,$55,$64,$73,$FF
+B1DC_9858:
+    .byte $18,$35,$24,$13,$FF
+B1DC_985D:
+    .byte $17,$16,$35,$34,$33,$12,$FF
+B1DC_9864:
+    .byte $15,$16,$15,$14,$13,$FF
+B1DC_986A:
+    .byte $1B,$17,$26,$35,$44,$53,$FF
+B1DC_9871:
+    .byte $1A,$18,$17,$16,$15,$FF
+B1DC_9877:
+    .byte $18,$16,$25,$34,$43,$FF
+B1DC_987D:
+    .byte $1F,$17,$26,$35,$44,$33,$20,$12,$FF
+B1DC_9886:
+    .byte $1B,$18,$26,$35,$44,$53,$62,$FF
+B1DC_988E:
+    .byte $16,$15,$24,$33,$42,$FF
+B1DC_9894:
+    .byte $14,$25,$34,$43,$FF
+B1DC_9899:
+    .byte $15,$27,$16,$15,$14,$FF
+B1DC_989F:
+    .byte $1D,$29,$28,$37,$46,$55,$FF
+B1DC_98A6:
+    .byte $1C,$18,$17,$16,$15,$14,$FF
+B1DC_98AD:
+    .byte $14,$16,$15,$14,$13,$FF
+B1DC_98B3:
+    .byte $14,$14,$35,$44,$53,$42,$FF
+B1DC_98BA:
+    .byte $FB,$11,$12,$13,$12,$11,$10,$1F,$1E,$1D,$1E,$1F,$10,$FE,$FF
+B1DC_98C9:
+    .byte $FB,$11,$12,$23,$12,$11,$20,$1F,$1E,$2D,$1E,$1F,$10,$FE,$FF
+B1DC_98D8:
+    .byte $FB,$11,$12,$13,$12,$11,$10,$1F,$1E,$2D,$1E,$1F,$10,$FE,$FF
+B1DC_98E7:
+    .byte $FB,$11,$12,$13,$12,$11,$20,$1F,$1E,$1D,$1E,$1F,$20,$FE,$FF
+B1DC_98F6:
+    .byte $FB,$10,$17,$FE,$FF
+B1DC_98FB:
+    .byte $FF
+B1DC_98FC:
+    .byte $50,$FB,$11,$12,$13,$12,$11,$10,$1F,$1E,$1D,$1E,$1F,$10,$FE,$FF
+B1DC_990C:
+    .byte $FB,$11,$12,$14,$12,$11,$10,$1F,$1E,$2D,$1E,$1F,$10,$FE,$FF
 B1DC_991B:
     .byte $0F
 B1DC_991C:
@@ -2046,9 +2472,13 @@ B1DC_991E:
     .byte $2C,$0D,$00,$0E,$2C,$0D,$00,$19,$2C,$0D,$00,$24,$2C,$0D,$00,$2F
     .byte $2C,$0D,$00,$3A,$2C,$0D,$00,$3A,$2C,$0D,$00,$45,$2C,$0D,$00,$50
     .byte $2C,$0D,$00,$5B,$2C,$0D,$00,$66,$2C,$0D,$00,$71,$2C
+B1DC_998B:
 ; data region $3B998B-$3B99A7 (sound): bank 1DC: sound data of the drum sounds 1-5 (the drum table at $96C8 maps noise-channel notes to them), read by the sound driver; found by running the driver's own code (StartSound, then UpdateSoundChannels once per frame) on each
-    .byte $01,$45,$24,$21,$11,$FF,$01,$A2,$A1,$71,$61,$51,$50,$51,$50,$51
-    .byte $50,$41,$FF,$01,$EE,$86,$34,$33,$24,$13,$12,$12,$FF
+    .byte $01,$45,$24,$21,$11,$FF
+B1DC_9991:
+    .byte $01,$A2,$A1,$71,$61,$51,$50,$51,$50,$51,$50,$41,$FF
+B1DC_999E:
+    .byte $01,$EE,$86,$34,$33,$24,$13,$12,$12,$FF
 B1DC_99A8:
     .byte $28,$29,$2A
 ; data region $3B99AB-$3B99D7 (table): sound request table, 48 bytes up to the pointer table, read at $95FF with the request number ($05CD)
@@ -2057,4 +2487,197 @@ B1DC_99A8:
     .byte $19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B1DC_99D8:
 ; data region $3B99D8-$3B9A27 (table): sound pointer table, $37 words (CMP #$37 at $8954), read at $896E
-    .incbin "baserom.bin", $3B99D8, $0628   ; 83% read by CPU
+    .byte $00,$00
+    .addr B1DC_973D             ; 99DA
+    .addr B1DC_9741             ; 99DC
+    .addr B1DC_9745             ; 99DE
+    .addr B1DC_9749             ; 99E0
+    .addr B1DC_974D             ; 99E2
+    .addr B1DC_9EA6             ; 99E4
+    .addr B1DC_9EBB             ; 99E6
+    .addr B1DC_9EE0             ; 99E8
+    .addr B1DC_9EE8             ; 99EA
+    .addr B1DC_9F00             ; 99EC
+    .addr B1DC_9F17             ; 99EE
+    .addr B1DC_9F27             ; 99F0
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00
+    .addr B1DC_9B96             ; 9A28
+    .addr B1DC_9A2E             ; 9A2A
+    .addr B1DC_9CB9             ; 9A2C
+B1DC_9A2E:
+    .byte $02,$00
+    .addr B1DC_9A38             ; 9A30
+    .byte $01
+    .addr B1DC_9AAC             ; 9A33
+    .byte $02
+    .addr B1DC_9B20             ; 9A36
+B1DC_9A38:
+    .byte $E9,$30,$EA,$03,$D5,$B1,$17,$72,$E3,$01,$01,$01,$01,$01,$01,$01
+    .byte $01,$21,$21,$21,$21,$21,$21,$21,$21,$41,$41,$41,$41,$41,$41,$41
+    .byte $41,$51,$51,$71,$51,$41,$41,$51,$41,$21,$21,$91,$21,$21,$21,$91
+    .byte $21,$41,$41,$B1,$41,$41,$41,$B1,$41,$E2,$01,$E3,$B1,$A1,$91,$81
+    .byte $71,$61,$51,$E2,$21,$11,$01,$E3,$B1,$A1,$91,$81,$71,$21,$E2,$21
+    .byte $21,$01,$E3,$21,$21,$B1,$91,$41,$41,$E2,$01,$E3,$41,$41,$41,$B1
+    .byte $41,$21,$51,$91,$C1,$01,$51,$91,$C1,$E4,$B1,$E3,$21,$73,$07,$FE
+    .byte $FF
+    .addr B1DC_9A38             ; 9AA9
+    .byte $FD
+B1DC_9AAC:
+    .byte $EA,$03,$D5,$B1,$17,$72,$E3,$01,$C1,$41,$C1,$51,$C1,$91,$C1,$21
+    .byte $C1,$21,$C1,$E4,$B1,$C1,$E3,$71,$C1,$41,$01,$41,$01,$E4,$71,$E3
+    .byte $01,$41,$01,$21,$21,$41,$21,$01,$01,$21,$01,$21,$91,$51,$91,$21
+    .byte $91,$51,$91,$E4,$B1,$E3,$71,$41,$71,$E4,$B1,$E3,$71,$41,$71,$01
+    .byte $C1,$01,$C1,$01,$C1,$01,$C1,$71,$C1,$71,$C1,$71,$C1,$71,$C1,$21
+    .byte $C1,$21,$21,$21,$C1,$C1,$41,$01,$C1,$41,$C1,$41,$C1,$71,$C1,$21
+    .byte $C1,$C1,$51,$01,$C1,$C1,$51,$21,$C1,$71,$71,$01,$C1,$41,$71,$FE
+    .byte $FF
+    .addr B1DC_9AAC             ; 9B1D
+    .byte $FD
+B1DC_9B20:
+    .byte $EA,$03,$D5,$02,$E3,$01,$C1,$41,$C1,$51,$C1,$91,$C1,$21,$C1,$21
+    .byte $C1,$E4,$B1,$C1,$E3,$71,$C1,$01,$C1,$C1,$41,$01,$C1,$C1,$01,$21
+    .byte $21,$C1,$21,$01,$01,$C1,$01,$21,$C1,$51,$91,$21,$C1,$51,$91,$E4
+    .byte $B1,$C1,$E3,$41,$C1,$E4,$B1,$C1,$E3,$41,$C1,$01,$C1,$01,$C1,$01
+    .byte $C1,$C1,$01,$E4,$71,$C1,$71,$C1,$71,$C1,$71,$C1,$71,$E3,$21,$E4
+    .byte $B1,$E3,$71,$51,$21,$71,$41,$01,$71,$41,$71,$E4,$B1,$E3,$71,$41
+    .byte $71,$21,$91,$51,$91,$01,$91,$51,$91,$21,$21,$71,$71,$01,$71,$41
+    .byte $71,$FE,$FF
+    .addr B1DC_9B20             ; 9B93
+    .byte $FD
+B1DC_9B96:
+    .byte $02,$00
+    .addr B1DC_9BA0             ; 9B98
+    .byte $01
+    .addr B1DC_9C06             ; 9B9B
+    .byte $02
+    .addr B1DC_9C6F             ; 9B9E
+B1DC_9BA0:
+    .byte $E9,$30,$EA,$02,$D6,$B1,$17,$72,$E3,$70,$50,$40,$20,$01,$01,$E4
+    .byte $B1,$B1,$A1,$C1,$E3,$70,$50,$40,$20,$01,$01,$E4,$B1,$B1,$A1,$C1
+    .byte $E3,$90,$70,$50,$40,$21,$21,$90,$70,$50,$40,$21,$C1,$70,$50,$40
+    .byte $20,$0B,$E4,$90,$B0,$E3,$00,$20,$40,$20,$00,$E4,$B0,$90,$B0,$E3
+    .byte $00,$20,$40,$20,$00,$E4,$B0,$E3,$20,$40,$50,$70,$90,$70,$50,$40
+    .byte $20,$40,$50,$70,$90,$70,$50,$40,$21,$01,$E4,$B1,$91,$73,$E3,$23
+    .byte $0F,$FE,$FF
+    .addr B1DC_9BA0             ; 9C03
+    .byte $FD
+B1DC_9C06:
+    .byte $EA,$02,$D6,$B1,$17,$72,$E4,$71,$71,$E3,$00,$20,$41,$E4,$71,$71
+    .byte $50,$40,$21,$71,$71,$E3,$00,$20,$41,$E4,$71,$71,$E3,$50,$40,$21
+    .byte $21,$51,$20,$50,$90,$50,$51,$21,$E4,$71,$E3,$21,$21,$71,$01,$41
+    .byte $71,$E2,$01,$E3,$71,$41,$E4,$91,$E3,$41,$91,$41,$E4,$91,$E3,$41
+    .byte $91,$41,$E4,$91,$E3,$21,$51,$21,$E4,$91,$E3,$21,$51,$21,$E4,$71
+    .byte $E3,$01,$41,$01,$E4,$71,$B1,$E3,$21,$E4,$B1,$E3,$01,$71,$41,$71
+    .byte $01,$71,$41,$71,$FE,$FF
+    .addr B1DC_9C06             ; 9C6C
+    .byte $FD
+B1DC_9C6F:
+    .byte $EA,$02,$D6,$02,$E3,$01,$C1,$C1,$01,$01,$C1,$C1,$21,$01,$C1,$01
+    .byte $C1,$01,$C1,$21,$C1,$21,$C1,$51,$C1,$21,$C1,$C1,$21,$21,$C1,$01
+    .byte $C1,$41,$C1,$01,$C1,$41,$C1,$C1,$41,$41,$C1,$C1,$91,$21,$C1,$C1
+    .byte $21,$21,$C1,$51,$C1,$01,$C1,$41,$C1,$21,$C1,$C1,$71,$01,$C1,$71
+    .byte $C1,$01,$C1,$71,$71,$FE,$FF
+    .addr B1DC_9C6F             ; 9CB6
+    .byte $FD
+B1DC_9CB9:
+    .byte $02,$00
+    .addr B1DC_9CC3             ; 9CBB
+    .byte $01
+    .addr B1DC_9D75             ; 9CBE
+    .byte $02
+    .addr B1DC_9E14             ; 9CC1
+B1DC_9CC3:
+    .byte $E9,$30,$EA,$03,$D5,$70,$02,$12,$E3,$02,$00,$01,$41,$73,$E4,$70
+    .byte $90,$B1,$E3,$02,$00,$01,$41,$77,$52,$50,$51,$91,$E2,$03,$E3,$00
+    .byte $50,$91,$52,$50,$51,$91,$E2,$07,$22,$20,$22,$E3,$B0,$B1,$71,$51
+    .byte $21,$E4,$72,$70,$E3,$71,$51,$71,$51,$21,$E4,$B1,$70,$90,$B0,$E3
+    .byte $00,$E4,$90,$B0,$E3,$00,$20,$E4,$70,$90,$B0,$E3,$00,$E4,$90,$B0
+    .byte $E3,$00,$20,$E4,$72,$70,$E3,$70,$50,$40,$20,$07,$42,$40,$41,$01
+    .byte $E4,$B3,$93,$E3,$52,$50,$51,$21,$E4,$B7,$E3,$92,$90,$91,$71,$51
+    .byte $41,$21,$01,$E4,$70,$90,$B0,$E3,$00,$E4,$B0,$E3,$00,$20,$70,$07
+    .byte $42,$40,$41,$01,$E4,$B3,$93,$E3,$52,$50,$51,$21,$E4,$B7,$E3,$92
+    .byte $90,$91,$71,$51,$41,$21,$01,$E4,$70,$90,$B0,$E3,$00,$E4,$B0,$E3
+    .byte $00,$20,$40,$20,$40,$50,$70,$50,$70,$90,$B0,$E2,$0F,$FE,$FF
+    .addr B1DC_9CC3             ; 9D72
+    .byte $FD
+B1DC_9D75:
+    .byte $EA,$03,$D5,$B1,$17,$72,$E4,$01,$71,$41,$71,$01,$71,$41,$71,$01
+    .byte $71,$41,$71,$01,$71,$41,$71,$01,$91,$51,$91,$01,$91,$51,$91,$01
+    .byte $91,$51,$91,$01,$91,$51,$91,$21,$71,$B1,$71,$21,$71,$B1,$71,$21
+    .byte $71,$B1,$71,$21,$71,$B1,$71,$21,$21,$41,$41,$71,$71,$E3,$41,$41
+    .byte $E4,$71,$71,$E3,$71,$21,$01,$71,$41,$71,$E4,$01,$91,$41,$91,$01
+    .byte $91,$41,$91,$51,$51,$21,$21,$71,$71,$21,$21,$01,$91,$51,$41,$91
+    .byte $71,$51,$41,$71,$71,$71,$71,$01,$71,$41,$71,$01,$41,$91,$41,$01
+    .byte $41,$91,$41,$E3,$52,$50,$51,$21,$E4,$21,$71,$B1,$71,$E3,$92,$90
+    .byte $91,$71,$51,$41,$21,$01,$E4,$21,$71,$21,$71,$71,$21,$21,$71,$01
+    .byte $41,$71,$E3,$01,$E4,$01,$41,$71,$E3,$01,$FE,$FF
+    .addr B1DC_9D75             ; 9E11
+    .byte $FD
+B1DC_9E14:
+    .byte $EA,$03,$D5,$02,$E3,$01,$C1,$01,$C1,$41,$C1,$01,$C1,$01,$01,$41
+    .byte $C1,$71,$C1,$41,$C1,$51,$51,$51,$C1,$01,$C1,$91,$C1,$01,$C1,$91
+    .byte $C1,$51,$C1,$91,$C1,$21,$C1,$71,$C1,$21,$C1,$71,$C1,$21,$21,$71
+    .byte $C1,$71,$C1,$71,$C1,$21,$C1,$41,$C1,$21,$C1,$41,$C1,$21,$21,$21
+    .byte $71,$01,$C1,$71,$C1,$41,$C1,$41,$C1,$41,$C1,$C1,$41,$21,$C1,$21
+    .byte $C1,$21,$C1,$C1,$21,$41,$41,$41,$C1,$21,$C1,$21,$C1,$21,$C1,$71
+    .byte $C1,$01,$01,$01,$C1,$01,$01,$01,$C1,$41,$C1,$41,$41,$51,$51,$21
+    .byte $C1,$21,$C1,$21,$21,$51,$C1,$51,$41,$51,$C1,$21,$C1,$21,$C1,$41
+    .byte $C1,$21,$C1,$71,$C1,$01,$C1,$01,$C1,$01,$01,$01,$01,$FE,$FF
+    .addr B1DC_9E14             ; 9EA3
+    .byte $FD
+B1DC_9EA6:
+    .byte $00,$04
+    .addr B1DC_9EAA             ; 9EA8
+B1DC_9EAA:
+    .byte $03,$33,$83,$64,$33,$B1,$7D,$70,$7F,$50,$5F,$40,$5F,$30,$5F,$00
+    .byte $FF
+B1DC_9EBB:
+    .byte $00,$05
+    .addr B1DC_9EBF             ; 9EBD
+B1DC_9EBF:
+    .byte $01,$FB,$EE,$EF,$FE,$02,$01,$EF,$F8,$EF,$F8,$EF,$EC,$EB,$EB,$EB
+    .byte $EB,$02,$DB,$CD,$BC,$AB,$9B,$BB,$7B,$6B,$03,$5B,$4B,$3C,$2C,$1B
+    .byte $FF
+B1DC_9EE0:
+    .byte $00,$05
+    .addr B1DC_9EE4             ; 9EE2
+B1DC_9EE4:
+    .byte $02,$8E,$7E,$FF
+B1DC_9EE8:
+    .byte $00,$04
+    .addr B1DC_9EEC             ; 9EEA
+B1DC_9EEC:
+    .byte $03,$B0,$8B,$A3,$FA,$B1,$7D,$70,$7F,$50,$5F,$40,$5F,$30,$5F,$20
+    .byte $5F,$10,$5F,$FF
+B1DC_9F00:
+    .byte $00,$04
+    .addr B1DC_9F04             ; 9F02
+B1DC_9F04:
+    .byte $08,$B0,$83,$00,$00,$B1,$7D,$70,$7F,$50,$5F,$40,$5F,$30,$5F,$20
+    .byte $5F,$10,$FF
+B1DC_9F17:
+    .byte $00,$05
+    .addr B1DC_9F1B             ; 9F19
+B1DC_9F1B:
+    .byte $01,$ED,$EE,$EF,$EF,$03,$FB,$EF,$EC,$FE,$04,$FF
+B1DC_9F27:
+    .byte $00,$05
+    .addr B1DC_9F2B             ; 9F29
+B1DC_9F2B:
+    .byte $01,$4E,$6E,$9E,$CE,$EE,$EE,$DE,$CE,$BE,$AE,$9E,$8E,$7E,$7E,$6E
+    .byte $5E,$4E,$3E,$2E,$2E,$2E,$06,$FF,$FD,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00

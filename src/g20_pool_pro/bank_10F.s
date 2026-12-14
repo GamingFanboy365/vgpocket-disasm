@@ -767,7 +767,7 @@ LoadStage:
     TAY                         ; EA50
     LDA LC001,Y                 ; EA51
     STA $04                     ; EA54
-    LDA LC002,Y                 ; EA56
+    LDA LC001+1,Y               ; EA56
     STA $05                     ; EA59
     BCC LEA67                   ; EA5B
     LDA LC101,Y                 ; EA5D
@@ -1503,10 +1503,10 @@ LoadMap:
     TAY                         ; EF57
     LDA StartGameBank,Y         ; EF58
     STA $04                     ; EF5B
-    LDA $C356,Y                 ; EF5D
+    LDA StartGameBank+1,Y       ; EF5D
     STA $05                     ; EF60
     BCC LEF6E                   ; EF62
-    LDA $C455,Y                 ; EF64
+    LDA LC453+2,Y               ; EF64
     STA $04                     ; EF67
     LDA LC456,Y                 ; EF69
     STA $05                     ; EF6C
@@ -3440,13 +3440,13 @@ LFDF1:
     STA LaunchSubGame           ; FE15
     LDA #$00                    ; FE17
     STA SND_CHN                 ; FE19
-    LDA #$90                    ; FE1C
+    LDA #<NMIAPPFun             ; FE1C
     STA NMIFunPtr               ; FE1E
-    LDA #$FE                    ; FE20
+    LDA #>NMIAPPFun             ; FE20
     STA $3D                     ; FE22
-    LDA #$1D                    ; FE24
+    LDA #<LFF1D                 ; FE24
     STA IRQFunPtr               ; FE26
-    LDA #$FF                    ; FE28
+    LDA #>LFF1D                 ; FE28
     STA $3B                     ; FE2A
     LDA #$00                    ; FE2C
     STA IRQEnable               ; FE2E
@@ -3489,7 +3489,7 @@ NMI:
     LDA #$0C                    ; FE75
     STA Addr8000Bank            ; FE77
     JSR MapRom8000              ; FE79
-    JSR $8CB6                   ; FE7C
+    JSR UpdateSound             ; FE7C
     PLA                         ; FE7F
     STA Addr8000Bank            ; FE80
     JSR MapRom8000              ; FE82
@@ -3575,6 +3575,7 @@ IRQ:
 JmpIRQFunPtr:
     JMP (IRQFunPtr)             ; FF19
     .byte $60
+LFF1D:
     LDY #$0A                    ; FF1D
 LFF1F:
     DEY                         ; FF1F
@@ -3605,4 +3606,7 @@ LFF1F:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$69,$FE,$94,$FD,$09,$FF
+    .byte $00,$00,$00,$00
+    .addr NMI                   ; FFFA
+    .addr ProMain               ; FFFC
+    .addr IRQ                   ; FFFE

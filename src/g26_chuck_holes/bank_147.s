@@ -2030,13 +2030,13 @@ LF9CA:
     STA LaunchSubGame           ; F9EE
     LDA #$00                    ; F9F0
     STA SND_CHN                 ; F9F2
-    LDA #$1D                    ; F9F5
+    LDA #<NMIAPPFun             ; F9F5
     STA NMIFunPtr               ; F9F7
-    LDA #$FB                    ; F9F9
+    LDA #>NMIAPPFun             ; F9F9
     STA $3D                     ; F9FB
-    LDA #$AA                    ; F9FD
+    LDA #<LFBAA                 ; F9FD
     STA IRQFunPtr               ; F9FF
-    LDA #$FB                    ; FA01
+    LDA #>LFBAA                 ; FA01
     STA $3B                     ; FA03
     LDA #$00                    ; FA05
     STA IRQEnable               ; FA07
@@ -2164,7 +2164,7 @@ NMI:
     LDA #$00                    ; FB02
     STA Addr8000Bank            ; FB04
     JSR MapRom8000              ; FB06
-    JSR $920A                   ; FB09
+    JSR UpdateSound             ; FB09
     PLA                         ; FB0C
     STA Addr8000Bank            ; FB0D
     JSR MapRom8000              ; FB0F
@@ -2250,6 +2250,7 @@ IRQ:
 JmpIRQFunPtr:
     JMP (IRQFunPtr)             ; FBA6
     .byte $60
+LFBAA:
     LDY #$0A                    ; FBAA
 LFBAC:
     DEY                         ; FBAC
@@ -2398,4 +2399,7 @@ LFC47:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$F6,$FA,$6D,$F9,$96,$FB
+    .byte $00,$00,$00
+    .addr NMI                   ; FFFA
+    .addr ProMain               ; FFFC
+    .addr IRQ                   ; FFFE

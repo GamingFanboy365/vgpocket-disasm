@@ -600,14 +600,14 @@ EVTCVTFun:
     LDA EVTType,X               ; E918
     ASL A                       ; E91B
     TAY                         ; E91C
-    LDA $A001,Y                 ; E91D
+    LDA B1BD_A001,Y             ; E91D
     STA $02                     ; E920
-    LDA $A002,Y                 ; E922
+    LDA B1BD_A001+1,Y           ; E922
     STA $03                     ; E925
     BCC LE933                   ; E927
-    LDA $A101,Y                 ; E929
+    LDA B1BD_A100+1,Y           ; E929
     STA $02                     ; E92C
-    LDA $A102,Y                 ; E92E
+    LDA B1BD_A102,Y             ; E92E
     STA $03                     ; E931
 LE933:
     LDA $0830,X                 ; E933
@@ -1516,7 +1516,7 @@ DrawObjectFrame:
     TAY                         ; F4E2
     LDA LD000,Y                 ; F4E3
     STA $04                     ; F4E6
-    LDA LD001,Y                 ; F4E8
+    LDA LD000+1,Y               ; F4E8
     STA $05                     ; F4EB
     BCC LF4F9                   ; F4ED
     LDA LD100,Y                 ; F4EF
@@ -1866,7 +1866,7 @@ DrawSpriteByIndex:
     TAY                         ; F78A
     LDA LD000,Y                 ; F78B
     STA $04                     ; F78E
-    LDA LD001,Y                 ; F790
+    LDA LD000+1,Y               ; F790
     STA $05                     ; F793
     BCC LF7A1                   ; F795
     LDA LD100,Y                 ; F797
@@ -1996,13 +1996,13 @@ LF895:
     STA LaunchSubGame           ; F8B9
     LDA #$00                    ; F8BB
     STA SND_CHN                 ; F8BD
-    LDA #$E8                    ; F8C0
+    LDA #<NMIAPPFun             ; F8C0
     STA NMIFunPtr               ; F8C2
-    LDA #$F9                    ; F8C4
+    LDA #>NMIAPPFun             ; F8C4
     STA $3D                     ; F8C6
-    LDA #$75                    ; F8C8
+    LDA #<LFA75                 ; F8C8
     STA IRQFunPtr               ; F8CA
-    LDA #$FA                    ; F8CC
+    LDA #>LFA75                 ; F8CC
     STA $3B                     ; F8CE
     LDA #$00                    ; F8D0
     STA IRQEnable               ; F8D2
@@ -2146,7 +2146,7 @@ NMI:
     LDA #$08                    ; F9CD
     STA Addr8000Bank            ; F9CF
     JSR MapRom8000              ; F9D1
-    JSR $96B5                   ; F9D4
+    JSR UpdateSound             ; F9D4
     PLA                         ; F9D7
     STA Addr8000Bank            ; F9D8
     JSR MapRom8000              ; F9DA
@@ -2232,6 +2232,7 @@ IRQ:
 JmpIRQFunPtr:
     JMP (IRQFunPtr)             ; FA71
     .byte $60
+LFA75:
     LDY #$0A                    ; FA75
 LFA77:
     DEY                         ; FA77
@@ -2250,9 +2251,9 @@ LFA91:
     STA PPUSCROLL               ; FA94
     LDA #$00                    ; FA97
     STA PPUSCROLL               ; FA99
-    LDA #$B4                    ; FA9C
+    LDA #<LFAB4                 ; FA9C
     STA IRQFunPtr               ; FA9E
-    LDA #$FA                    ; FAA0
+    LDA #>LFAB4                 ; FAA0
     STA $3B                     ; FAA2
     LDA #$1D                    ; FAA4
     STA PortC000Val             ; FAA6
@@ -2262,6 +2263,7 @@ LFA91:
     ORA #$00                    ; FAAF
     STA $20                     ; FAB1
     RTS                         ; FAB3
+LFAB4:
     LDY #$08                    ; FAB4
 LFAB6:
     DEY                         ; FAB6
@@ -2274,11 +2276,14 @@ LFAB6:
     STA PPUSCROLL               ; FAC5
     LDA #$00                    ; FAC8
     STA PPUSCROLL               ; FACA
-    LDA #$75                    ; FACD
+    LDA #<LFA75                 ; FACD
     STA IRQFunPtr               ; FACF
-    LDA #$FA                    ; FAD1
+    LDA #>LFA75                 ; FAD1
     STA $3B                     ; FAD3
     LDA #$50                    ; FAD5
     STA PortC000Val             ; FAD7
     RTS                         ; FAD9
-    .incbin "baserom.bin", $37FADA, $0526   ; 0% read by CPU
+    .incbin "baserom.bin", $37FADA, $0520   ; 0% read by CPU
+    .addr NMI                   ; FFFA
+    .addr ProMain               ; FFFC
+    .addr IRQ                   ; FFFE

@@ -7,8 +7,22 @@
     .byte $0F,$01,$F0,$00,$10,$00,$00,$FF,$00,$00,$17,$80,$35,$85,$E0,$89
     .byte $3E,$93,$4D,$93,$4F,$94
 ; data region $156017-$156034 (map): Sky Fighter map 0 (map table LC08F; StartStage loads it for stage $0D01 = 2 and 3) screen pointer table $8017, 15 words (rows*cols), read by GetMapMetatile
-    .byte $35,$80,$35,$81,$35,$82,$35,$83,$35,$84,$35,$80,$35,$81,$35,$82
-    .byte $35,$83,$35,$84,$35,$80,$35,$81,$35,$82,$35,$83,$35,$84
+    .addr B0AB_8035             ; 8017
+    .addr B0AB_8135             ; 8019
+    .addr B0AB_8235             ; 801B
+    .addr B0AB_8335             ; 801D
+    .addr B0AB_8435             ; 801F
+    .addr B0AB_8035             ; 8021
+    .addr B0AB_8135             ; 8023
+    .addr B0AB_8235             ; 8025
+    .addr B0AB_8335             ; 8027
+    .addr B0AB_8435             ; 8029
+    .addr B0AB_8035             ; 802B
+    .addr B0AB_8135             ; 802D
+    .addr B0AB_8235             ; 802F
+    .addr B0AB_8335             ; 8031
+    .addr B0AB_8435             ; 8033
+B0AB_8035:
 ; data region $156035-$156134 (map): Sky Fighter map 0 (map table LC08F; StartStage loads it for stage $0D01 = 2 and 3) screen (map screens 0,5,10) at $8035: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
     .byte $01,$02,$02,$02,$02,$01,$01,$01,$01,$01,$01,$01,$02,$03,$04,$05
     .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$03,$0E,$0F,$10,$11,$12,$13,$13
@@ -26,6 +40,7 @@
     .byte $18,$18,$18,$2B,$10,$3E,$16,$16,$16,$16,$16,$16,$16,$16,$16,$16
     .byte $16,$16,$16,$45,$02,$2B,$46,$01,$46,$01,$16,$1F,$16,$16,$16,$16
     .byte $16,$16,$16,$16,$16,$16,$45,$0E,$0E,$47,$02,$18,$18,$18,$02,$2B
+B0AB_8135:
 ; data region $156135-$156234 (map): Sky Fighter map 0 (map table LC08F; StartStage loads it for stage $0D01 = 2 and 3) screen (map screens 1,6,11) at $8135: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
     .byte $2F,$41,$1F,$16,$16,$16,$16,$16,$16,$16,$16,$16,$16,$16,$01,$01
     .byte $2E,$2E,$28,$1F,$16,$16,$16,$16,$16,$16,$16,$16,$46,$48,$48,$18
@@ -43,6 +58,7 @@
     .byte $24,$24,$18,$81,$7E,$01,$82,$4A,$4A,$83,$1F,$84,$85,$3D,$16,$16
     .byte $18,$0D,$18,$40,$0E,$40,$0E,$42,$16,$16,$86,$85,$70,$3D,$85,$3D
     .byte $18,$18,$0E,$1B,$16,$16,$16,$16,$16,$16,$16,$16,$16,$1F,$16,$16
+B0AB_8235:
 ; data region $156235-$156334 (map): Sky Fighter map 0 (map table LC08F; StartStage loads it for stage $0D01 = 2 and 3) screen (map screens 2,7,12) at $8235: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
     .byte $16,$16,$16,$16,$16,$16,$16,$16,$4A,$10,$16,$16,$16,$16,$16,$16
     .byte $49,$10,$16,$16,$16,$87,$87,$88,$17,$02,$89,$48,$8A,$8B,$8C,$8C
@@ -60,6 +76,7 @@
     .byte $49,$C3,$C4,$C5,$C5,$01,$82,$16,$16,$16,$1F,$16,$16,$16,$16,$16
     .byte $44,$16,$C6,$A7,$C7,$C8,$0D,$02,$24,$C9,$01,$82,$CA,$CB,$4A,$4D
     .byte $CC,$CD,$43,$1F,$16,$75,$CE,$0E,$CF,$CF,$D0,$CF,$40,$40,$1B,$16
+B0AB_8335:
 ; data region $156335-$156434 (map): Sky Fighter map 0 (map table LC08F; StartStage loads it for stage $0D01 = 2 and 3) screen (map screens 3,8,13) at $8335: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
     .byte $41,$16,$28,$16,$D1,$D2,$16,$16,$16,$16,$B5,$B6,$16,$B0,$41,$04
     .byte $28,$D3,$2F,$D4,$16,$45,$D5,$10,$16,$16,$16,$1F,$D6,$70,$84,$CC
@@ -77,6 +94,7 @@
     .byte $EE,$D6,$1F,$16,$16,$D6,$1F,$B7,$2F,$28,$16,$16,$42,$7A,$C4,$DF
     .byte $CC,$04,$CC,$16,$16,$16,$1F,$16,$C2,$2F,$1F,$16,$16,$16,$16,$16
     .byte $04,$CC,$38,$16,$16,$16,$16,$16,$16,$1F,$41,$16,$16,$16,$16,$16
+B0AB_8435:
 ; data region $156435-$156534 (map): Sky Fighter map 0 (map table LC08F; StartStage loads it for stage $0D01 = 2 and 3) screen (map screens 4,9,14) at $8435: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
     .byte $16,$16,$16,$16,$16,$16,$16,$16,$16,$16,$16,$16,$16,$16,$16,$16
     .byte $16,$16,$16,$16,$16,$16,$16,$16,$16,$16,$16,$16,$16,$16,$16,$16
@@ -101,8 +119,22 @@
     .byte $0F,$01,$F0,$00,$10,$00,$00,$FF,$08,$00,$76,$8A,$94,$8F,$BE,$92
     .byte $53,$94,$62,$94,$64,$95
 ; data region $156A76-$156A93 (map): Sky Fighter map 1 (map table LC08F; StartStage loads it for stage $0D01 = 1) screen pointer table $8A76, 15 words (rows*cols), read by GetMapMetatile
-    .byte $94,$8A,$94,$8B,$94,$8C,$94,$8D,$94,$8E,$94,$8A,$94,$8B,$94,$8C
-    .byte $94,$8D,$94,$8E,$94,$8A,$94,$8B,$94,$8C,$94,$8D,$94,$8E
+    .addr B0AB_8A94             ; 8A76
+    .addr B0AB_8B94             ; 8A78
+    .addr B0AB_8C94             ; 8A7A
+    .addr B0AB_8D94             ; 8A7C
+    .addr B0AB_8E94             ; 8A7E
+    .addr B0AB_8A94             ; 8A80
+    .addr B0AB_8B94             ; 8A82
+    .addr B0AB_8C94             ; 8A84
+    .addr B0AB_8D94             ; 8A86
+    .addr B0AB_8E94             ; 8A88
+    .addr B0AB_8A94             ; 8A8A
+    .addr B0AB_8B94             ; 8A8C
+    .addr B0AB_8C94             ; 8A8E
+    .addr B0AB_8D94             ; 8A90
+    .addr B0AB_8E94             ; 8A92
+B0AB_8A94:
 ; data region $156A94-$156B93 (map): Sky Fighter map 1 (map table LC08F; StartStage loads it for stage $0D01 = 1) screen (map screens 0,5,10) at $8A94: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$02,$03,$04,$05,$06,$07
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$08,$09,$09,$0A,$09,$09
@@ -120,6 +152,7 @@
     .byte $01,$01,$3B,$3C,$3D,$3E,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
     .byte $01,$01,$3F,$40,$1C,$41,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
+B0AB_8B94:
 ; data region $156B94-$156C93 (map): Sky Fighter map 1 (map table LC08F; StartStage loads it for stage $0D01 = 1) screen (map screens 1,6,11) at $8B94: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$0C,$0D,$0E,$0F,$42
@@ -137,6 +170,7 @@
     .byte $01,$01,$01,$32,$01,$01,$01,$2A,$44,$44,$44,$60,$61,$62,$61,$62
     .byte $01,$01,$01,$63,$01,$01,$01,$01,$01,$01,$01,$01,$64,$65,$65,$65
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
+B0AB_8C94:
 ; data region $156C94-$156D93 (map): Sky Fighter map 1 (map table LC08F; StartStage loads it for stage $0D01 = 1) screen (map screens 2,7,12) at $8C94: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
     .byte $01,$01,$01,$01,$01,$01,$66,$01,$01,$01,$01,$01,$01,$01,$01,$01
     .byte $01,$01,$01,$01,$01,$01,$01,$19,$01,$01,$01,$01,$01,$01,$01,$01
@@ -154,6 +188,7 @@
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$8D,$8E,$8F,$90,$91,$01
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$92,$93,$65,$7D,$7E,$01
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
+B0AB_8D94:
 ; data region $156D94-$156E93 (map): Sky Fighter map 1 (map table LC08F; StartStage loads it for stage $0D01 = 1) screen (map screens 3,8,13) at $8D94: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
@@ -171,6 +206,7 @@
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$3F,$40,$84,$3D,$84,$85
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$19,$88,$89,$7F,$85,$81
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$8D,$8B,$8B,$90
+B0AB_8E94:
 ; data region $156E94-$156F93 (map): Sky Fighter map 1 (map table LC08F; StartStage loads it for stage $0D01 = 1) screen (map screens 4,9,14) at $8E94: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$92,$93,$65,$7D
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01

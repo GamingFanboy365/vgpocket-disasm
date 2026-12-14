@@ -590,7 +590,7 @@ LE8F0:
     LDA PadPressed              ; E8F0
     AND #$10                    ; E8F2
     BEQ LE934                   ; E8F4
-    JSR $B8CD                   ; E8F6
+    JSR B0FC_B8CD               ; E8F6
     LDA #$FF                    ; E8F9
     STA $3F                     ; E8FB
     RTS                         ; E8FD
@@ -614,8 +614,8 @@ LE8FE:
     LDA PadPressed              ; E923
     AND #$80                    ; E925
     BEQ LE934                   ; E927
-    JSR $B98C                   ; E929
-    JSR $B3D6                   ; E92C
+    JSR EnterScoreInRecordTable ; E929
+    JSR ResetGameState          ; E92C
     LDA #$41                    ; E92F
     JSR SetStateMajor           ; E931
 LE934:
@@ -639,14 +639,14 @@ EVTCVTFun:
     LDA EVTType,X               ; E956
     ASL A                       ; E959
     TAY                         ; E95A
-    LDA $A001,Y                 ; E95B
+    LDA B0FC_A001,Y             ; E95B
     STA $02                     ; E95E
-    LDA $A002,Y                 ; E960
+    LDA B0FC_A001+1,Y           ; E960
     STA $03                     ; E963
     BCC LE971                   ; E965
-    LDA $A101,Y                 ; E967
+    LDA B0FC_A101,Y             ; E967
     STA $02                     ; E96A
-    LDA $A102,Y                 ; E96C
+    LDA B0FC_A102,Y             ; E96C
     STA $03                     ; E96F
 LE971:
     LDA $0820,X                 ; E971
@@ -2323,13 +2323,13 @@ LF8D3:
     STA LaunchSubGame           ; F8F7
     LDA #$00                    ; F8F9
     STA SND_CHN                 ; F8FB
-    LDA #$29                    ; F8FE
+    LDA #<NMIAPPFun             ; F8FE
     STA NMIFunPtr               ; F900
-    LDA #$FA                    ; F902
+    LDA #>NMIAPPFun             ; F902
     STA $3D                     ; F904
-    LDA #$B6                    ; F906
+    LDA #<LFAB6                 ; F906
     STA IRQFunPtr               ; F908
-    LDA #$FA                    ; F90A
+    LDA #>LFAB6                 ; F90A
     STA $3B                     ; F90C
     LDA #$00                    ; F90E
     STA IRQEnable               ; F910
@@ -2357,7 +2357,7 @@ PM_L0:
     JSR AllEVTRunFunFrom1       ; F945
     JSR AllEVTActFunBanked      ; F948
     JSR ClearHitFlags           ; F94B
-    LDA $A000                   ; F94E
+    LDA B0FC_A000               ; F94E
     JSR DrawObjects             ; F951
     LDA NMIFlag                 ; F954
     AND #$7F                    ; F956
@@ -2471,7 +2471,7 @@ NMI:
     LDA #$1A                    ; FA0E
     STA Addr8000Bank            ; FA10
     JSR MapRom8000              ; FA12
-    JSR $8CB6                   ; FA15
+    JSR RunSoundDriver          ; FA15
     PLA                         ; FA18
     STA Addr8000Bank            ; FA19
     JSR MapRom8000              ; FA1B
@@ -2557,6 +2557,7 @@ IRQ:
 JmpIRQFunPtr:
     JMP (IRQFunPtr)             ; FAB2
     .byte $60
+LFAB6:
     LDY #$0A                    ; FAB6
 LFAB8:
     DEY                         ; FAB8
@@ -2646,4 +2647,7 @@ LFB41:
     BNE LFB41                   ; FB4E
     JMP $0100                   ; FB50
 LFB53:
-    .incbin "baserom.bin", $1FFB53, $04AD   ; 4% read by CPU
+    .incbin "baserom.bin", $1FFB53, $04A7   ; 3% read by CPU
+    .addr NMI                   ; FFFA
+    .addr ProMain               ; FFFC
+    .addr IRQ                   ; FFFE

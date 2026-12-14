@@ -211,14 +211,16 @@ DrawSelectCursor:
     TAY                         ; 8EF1
     LDA B041_8F00,Y             ; 8EF2
     STA $06                     ; 8EF5
-    LDA B041_8F01,Y             ; 8EF7
+    LDA B041_8F00+1,Y           ; 8EF7
     STA $07                     ; 8EFA
     JSR JumpIndirect06          ; 8EFC
     RTS                         ; 8EFF
 B041_8F00:
-    .byte $08
-B041_8F01:
-    .byte $8F,$18,$8F,$28,$8F,$38,$8F
+    .addr B041_8F08             ; 8F00
+    .addr B041_8F18             ; 8F02
+    .addr B041_8F28             ; 8F04
+    .addr B041_8F38             ; 8F06
+B041_8F08:
     LDA #$52                    ; 8F08
     STA $46                     ; 8F0A
     LDA #$73                    ; 8F0C
@@ -227,6 +229,7 @@ B041_8F01:
     STA $40                     ; 8F12
     JSR DrawMetasprite          ; 8F14
     RTS                         ; 8F17
+B041_8F18:
     LDA #$52                    ; 8F18
     STA $46                     ; 8F1A
     LDA #$83                    ; 8F1C
@@ -235,6 +238,7 @@ B041_8F01:
     STA $40                     ; 8F22
     JSR DrawMetasprite          ; 8F24
     RTS                         ; 8F27
+B041_8F28:
     LDA #$52                    ; 8F28
     STA $46                     ; 8F2A
     LDA #$93                    ; 8F2C
@@ -243,6 +247,7 @@ B041_8F01:
     STA $40                     ; 8F32
     JSR DrawMetasprite          ; 8F34
     RTS                         ; 8F37
+B041_8F38:
     LDA #$52                    ; 8F38
     STA $46                     ; 8F3A
     LDA #$A3                    ; 8F3C
@@ -287,14 +292,15 @@ SelectChoose:
     TAY                         ; 8F7F
     LDA SelectActions,Y         ; 8F80
     STA $06                     ; 8F83
-    LDA B041_8F8F,Y             ; 8F85
+    LDA SelectActions+1,Y       ; 8F85
     STA $07                     ; 8F88
     JSR JumpIndirect06          ; 8F8A
     RTS                         ; 8F8D
 SelectActions:
-    .byte $96
-B041_8F8F:
-    .byte $8F,$A7,$8F,$B8,$8F,$CF,$8F
+    .addr SelectOnePlayer       ; 8F8E
+    .addr SelectTwoPlayers      ; 8F90
+    .addr SelectTopScore        ; 8F92
+    .addr SelectExit            ; 8F94
 SelectOnePlayer:
     LDA #$01                    ; 8F96
     STA $0400                   ; 8F98

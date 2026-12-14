@@ -2,9 +2,29 @@
 ; code 6204 bytes, CPU data 1233, graphics 0, untouched 1110
 .segment "BANK_1FD"
 
-    .byte $0A,$15,$A0,$D7,$A0,$0A,$A1,$3C,$A1,$6E,$A1,$FB,$A2,$BB,$A0,$A0
-    .byte $A1,$4D,$AD,$7E,$AD,$17,$A0,$19,$A0,$1D,$A0,$79,$A0,$27,$A0,$10
-    .byte $02,$00,$00,$00,$00,$19,$1A
+    .byte $0A
+B1FD_A001:
+    .addr B1FD_A015             ; A001
+    .addr B1FD_A0D7             ; A003
+    .addr B1FD_A10A             ; A005
+    .addr B1FD_A13C             ; A007
+    .addr B1FD_A16E             ; A009
+    .addr B1FD_A2FB             ; A00B
+    .addr B1FD_A0BB             ; A00D
+    .addr B1FD_A1A0             ; A00F
+    .addr B1FD_AD4D             ; A011
+    .addr B1FD_AD7E             ; A013
+B1FD_A015:
+    .addr B1FD_A017             ; A015
+B1FD_A017:
+    .addr B1FD_A019             ; A017
+B1FD_A019:
+    .addr B1FD_A01D             ; A019
+    .addr B1FD_A079             ; A01B
+B1FD_A01D:
+    .addr B1FD_A027             ; A01D
+    .byte $10,$02,$00,$00,$00,$00,$19,$1A
+B1FD_A027:
     JSR StopObjectX             ; A027
     JSR StopObjectY             ; A02A
     LDA $05B0                   ; A02D
@@ -38,9 +58,12 @@ B1FD_A05B:
     JSR CheckCursorPick         ; A072
     JSR CheckAllSubsPlaced      ; A075
     RTS                         ; A078
-    .byte $83,$A0,$10,$02,$00,$00,$00,$00,$19,$1A,$BD,$90,$09,$09,$80,$9D
-    .byte $90,$09,$A9,$6C,$9D,$90,$08,$A9,$C0,$9D,$A0,$08,$20,$E8,$ED,$D0
-    .byte $01,$60,$60
+B1FD_A079:
+    .addr B1FD_A083             ; A079
+    .byte $10,$02,$00,$00,$00,$00,$19,$1A
+B1FD_A083:
+    .byte $BD,$90,$09,$09,$80,$9D,$90,$09,$A9,$6C,$9D,$90,$08,$A9,$C0,$9D
+    .byte $A0,$08,$20,$E8,$ED,$D0,$01,$60,$60
 CheckCursorPick:
 ; on A: cursor position to $0583/$0584, FindSubUnderCursor, DrawSelectedListEntry
     LDA PadPressed              ; A09C
@@ -57,58 +80,131 @@ CheckCursorPick:
     RTS                         ; A0B9
 B1FD_A0BA:
     RTS                         ; A0BA
-    .byte $BD,$A0,$BF,$A0,$C1,$A0,$D6,$A0,$0A,$0C,$00,$00,$00,$00,$11,$11
-    .byte $11,$12,$12,$13,$13,$14,$14,$15,$15,$16,$16
+B1FD_A0BB:
+    .addr B1FD_A0BD             ; A0BB
+B1FD_A0BD:
+    .addr B1FD_A0BF             ; A0BD
+B1FD_A0BF:
+    .addr B1FD_A0C1             ; A0BF
+B1FD_A0C1:
+    .addr B1FD_A0D6             ; A0C1
+    .byte $0A,$0C,$00,$00,$00,$00,$11,$11,$11,$12,$12,$13,$13,$14,$14,$15
+    .byte $15,$16,$16
+B1FD_A0D6:
     RTS                         ; A0D6
-    .byte $D9,$A0,$DB,$A0,$DF,$A0,$F4,$A0,$E8,$A0,$10,$01,$00,$00,$00,$00
-    .byte $0B
+B1FD_A0D7:
+    .addr B1FD_A0D9             ; A0D7
+B1FD_A0D9:
+    .addr B1FD_A0DB             ; A0D9
+B1FD_A0DB:
+    .addr B1FD_A0DF             ; A0DB
+    .addr B1FD_A0F4             ; A0DD
+B1FD_A0DF:
+    .addr B1FD_A0E8             ; A0DF
+    .byte $10,$01,$00,$00,$00,$00,$0B
+B1FD_A0E8:
     LDA #$01                    ; A0E8
     STA $058C                   ; A0EA
     JSR SetMoveLimitsAcrossA    ; A0ED
     JSR RunPlacingSub           ; A0F0
     RTS                         ; A0F3
-    .byte $FD,$A0,$10,$01,$00,$00,$00,$00,$0E
+B1FD_A0F4:
+    .addr B1FD_A0FD             ; A0F4
+    .byte $10,$01,$00,$00,$00,$00,$0E
+B1FD_A0FD:
     LDA #$00                    ; A0FD
+B1FD_A0FF:
     STA $058C                   ; A0FF
+B1FD_A102:
     JSR SetMoveLimitsUprightA   ; A102
     JSR RunPlacingSub           ; A105
     RTS                         ; A108
-    .byte $60,$0C,$A1,$0E,$A1,$12,$A1,$27,$A1,$1B,$A1,$10,$01,$00,$00,$00
-    .byte $00,$0C
+    .byte $60
+B1FD_A10A:
+    .addr B1FD_A10C             ; A10A
+B1FD_A10C:
+    .addr B1FD_A10E             ; A10C
+B1FD_A10E:
+    .addr B1FD_A112             ; A10E
+    .addr B1FD_A127             ; A110
+B1FD_A112:
+    .addr B1FD_A11B             ; A112
+    .byte $10,$01,$00,$00,$00,$00,$0C
+B1FD_A11B:
     LDA #$01                    ; A11B
     STA $058C                   ; A11D
     JSR SetMoveLimitsAcrossB    ; A120
     JSR RunPlacingSub           ; A123
     RTS                         ; A126
-    .byte $30,$A1,$10,$01,$00,$00,$00,$00,$0F
+B1FD_A127:
+    .addr B1FD_A130             ; A127
+    .byte $10,$01,$00,$00,$00,$00,$0F
+B1FD_A130:
     LDA #$00                    ; A130
     STA $058C                   ; A132
     JSR SetMoveLimitsUprightB   ; A135
     JSR RunPlacingSub           ; A138
     RTS                         ; A13B
-    .byte $3E,$A1,$40,$A1,$44,$A1,$59,$A1,$4D,$A1,$10,$01,$00,$00,$00,$00
-    .byte $0C
+B1FD_A13C:
+    .addr B1FD_A13E             ; A13C
+B1FD_A13E:
+    .addr B1FD_A140             ; A13E
+B1FD_A140:
+    .addr B1FD_A144             ; A140
+    .addr B1FD_A159             ; A142
+B1FD_A144:
+    .addr B1FD_A14D             ; A144
+    .byte $10,$01,$00,$00,$00,$00,$0C
+B1FD_A14D:
     LDA #$01                    ; A14D
     STA $058C                   ; A14F
     JSR SetMoveLimitsAcrossB    ; A152
     JSR RunPlacingSub           ; A155
     RTS                         ; A158
-    .byte $62,$A1,$10,$01,$00,$00,$00,$00,$0F
+B1FD_A159:
+    .addr B1FD_A162             ; A159
+    .byte $10,$01,$00,$00,$00,$00,$0F
+B1FD_A162:
     LDA #$00                    ; A162
     STA $058C                   ; A164
     JSR SetMoveLimitsUprightB   ; A167
     JSR RunPlacingSub           ; A16A
     RTS                         ; A16D
-    .byte $70,$A1,$72,$A1,$76,$A1,$8B,$A1,$7F,$A1,$10,$01,$00,$00,$00,$00
-    .byte $0D
+B1FD_A16E:
+    .addr B1FD_A170             ; A16E
+B1FD_A170:
+    .addr B1FD_A172             ; A170
+B1FD_A172:
+    .addr B1FD_A176             ; A172
+    .addr B1FD_A18B             ; A174
+B1FD_A176:
+    .addr B1FD_A17F             ; A176
+    .byte $10,$01,$00,$00,$00,$00,$0D
+B1FD_A17F:
     LDA #$01                    ; A17F
     STA $058C                   ; A181
     JSR SetMoveLimitsAcrossC    ; A184
     JSR RunPlacingSub           ; A187
     RTS                         ; A18A
-    .byte $94,$A1,$10,$01,$00,$00,$00,$00,$10,$A9,$00,$8D,$8C,$05,$20,$8E
-    .byte $A4,$20,$A2,$A3,$60,$A2,$A1,$A4,$A1,$AE,$A1,$02,$A2,$61,$A2,$A9
-    .byte $A2,$C4,$A2,$B8,$A1,$10,$02,$00,$01,$00,$00,$17,$18
+B1FD_A18B:
+    .addr B1FD_A194             ; A18B
+    .byte $10,$01,$00,$00,$00,$00,$10
+B1FD_A194:
+    .byte $A9,$00,$8D,$8C,$05,$20,$8E,$A4,$20,$A2,$A3,$60
+B1FD_A1A0:
+    .addr B1FD_A1A2             ; A1A0
+B1FD_A1A2:
+    .addr B1FD_A1A4             ; A1A2
+B1FD_A1A4:
+    .addr B1FD_A1AE             ; A1A4
+    .addr B1FD_A202             ; A1A6
+    .addr B1FD_A261             ; A1A8
+    .addr B1FD_A2A9             ; A1AA
+    .addr B1FD_A2C4             ; A1AC
+B1FD_A1AE:
+    .addr B1FD_A1B8             ; A1AE
+    .byte $10,$02,$00,$01,$00,$00,$17,$18
+B1FD_A1B8:
     LDA EVTYPosiL,X             ; A1B8
     CMP $0581                   ; A1BB
     BCC B1FD_A201               ; A1BE
@@ -144,7 +240,10 @@ SetShotActionFromResult:
     RTS                         ; A200
 B1FD_A201:
     RTS                         ; A201
-    .byte $10,$A2,$08,$05,$00,$00,$00,$00,$05,$06,$07,$08,$09,$0A
+B1FD_A202:
+    .addr B1FD_A210             ; A202
+    .byte $08,$05,$00,$00,$00,$00,$05,$06,$07,$08,$09,$0A
+B1FD_A210:
     JSR CheckAnimLastTick       ; A210
     BNE B1FD_A260               ; A213
     JSR ClearObject             ; A215
@@ -185,7 +284,10 @@ B1FD_A201:
     RTS                         ; A25F
 B1FD_A260:
     RTS                         ; A260
-    .byte $6F,$A2,$08,$05,$00,$00,$00,$00,$00,$01,$01,$02,$03,$04
+B1FD_A261:
+    .addr B1FD_A26F             ; A261
+    .byte $08,$05,$00,$00,$00,$00,$00,$01,$01,$02,$03,$04
+B1FD_A26F:
     JSR CheckAnimLastTick       ; A26F
     BNE B1FD_A2A8               ; A272
     JSR ClearObject             ; A274
@@ -215,9 +317,15 @@ B1FD_A299:
     RTS                         ; A2A7
 B1FD_A2A8:
     RTS                         ; A2A8
-    .byte $B7,$A2,$08,$05,$00,$00,$00,$00,$05,$06,$07,$08,$09,$0A,$20,$E8
-    .byte $ED,$D0,$07,$20,$13,$EA,$20,$E7,$A9,$60,$60,$D2,$A2,$08,$05,$00
-    .byte $00,$00,$00,$05,$06,$07,$08,$09,$0A
+B1FD_A2A9:
+    .addr B1FD_A2B7             ; A2A9
+    .byte $08,$05,$00,$00,$00,$00,$05,$06,$07,$08,$09,$0A
+B1FD_A2B7:
+    .byte $20,$E8,$ED,$D0,$07,$20,$13,$EA,$20,$E7,$A9,$60,$60
+B1FD_A2C4:
+    .addr B1FD_A2D2             ; A2C4
+    .byte $08,$05,$00,$00,$00,$00,$05,$06,$07,$08,$09,$0A
+B1FD_A2D2:
     JSR CheckAnimLastTick       ; A2D2
     BNE B1FD_A2F1               ; A2D5
     JSR ClearObject             ; A2D7
@@ -238,10 +346,19 @@ B1FD_A2F2:
     STA $0CDF                   ; A2F4
     JSR SpawnType8Object        ; A2F7
     RTS                         ; A2FA
-    .byte $FD,$A2,$FF,$A2,$01,$A3,$0A,$A3,$80,$01,$00,$FF,$00,$00,$05,$BD
-    .byte $40,$08,$C9,$84,$F0,$08,$BD,$40,$08,$C9,$7E,$F0,$01,$60,$A5,$3F
-    .byte $D0,$04,$20,$13,$EA,$60,$BD,$B0,$08,$C9,$FF,$F0,$05,$A9,$80,$85
-    .byte $3F,$60,$60
+B1FD_A2FB:
+    .addr B1FD_A2FD             ; A2FB
+B1FD_A2FD:
+    .addr B1FD_A2FF             ; A2FD
+B1FD_A2FF:
+    .addr B1FD_A301             ; A2FF
+B1FD_A301:
+    .addr B1FD_A30A             ; A301
+    .byte $80,$01,$00,$FF,$00,$00,$05
+B1FD_A30A:
+    .byte $BD,$40,$08,$C9,$84,$F0,$08,$BD,$40,$08,$C9,$7E,$F0,$01,$60,$A5
+    .byte $3F,$D0,$04,$20,$13,$EA,$60,$BD,$B0,$08,$C9,$FF,$F0,$05,$A9,$80
+    .byte $85,$3F,$60,$60
 StepObjectByDpad:
 ; JumpTableA on the D-pad bits of PadPressed: X or Y speed +-$10 if the object is inside the limits $0586-$0589
     LDA PadPressed              ; A32E
@@ -716,7 +833,7 @@ CheckSubOverlap:
     TAY                         ; A721
     LDA B1FD_A770,Y             ; A722
     STA $00                     ; A725
-    LDA B1FD_A771,Y             ; A727
+    LDA B1FD_A770+1,Y           ; A727
     STA $01                     ; A72A
     LDY $05AF                   ; A72C
     LDA ($00),Y                 ; A72F
@@ -749,10 +866,18 @@ B1FD_A761:
     RTS                         ; A76B
     .byte $00,$01,$02,$03
 B1FD_A770:
-    .byte $78
-B1FD_A771:
-    .byte $A7,$7C,$A7,$80,$A7,$84,$A7,$00,$00,$08,$10,$18,$00,$20,$28,$30
-    .byte $38,$00,$40,$48,$50,$58,$00
+    .addr B1FD_A778             ; A770
+    .addr B1FD_A77C             ; A772
+    .addr B1FD_A780             ; A774
+    .addr B1FD_A784             ; A776
+B1FD_A778:
+    .byte $00,$00,$08,$10
+B1FD_A77C:
+    .byte $18,$00,$20,$28
+B1FD_A780:
+    .byte $30,$38,$00,$40
+B1FD_A784:
+    .byte $48,$50,$58,$00
 CheckSubCellOverlap:
 ; loop over the cells ($058D up to $057E) comparing row/column ranges; $0580 += 1 when no cell overlaps
     LDA $058D                   ; A788
@@ -1329,7 +1454,7 @@ DrawPlayerSubHitSegment:
     TAY                         ; AC87
     LDA B1FD_ACE4,Y             ; AC88
     STA $00                     ; AC8B
-    LDA B1FD_ACE5,Y             ; AC8D
+    LDA B1FD_ACE4+1,Y           ; AC8D
     STA $01                     ; AC90
     LDA $058B                   ; AC92
     ASL A                       ; AC95
@@ -1373,12 +1498,18 @@ B1FD_ACD4:
 B1FD_ACD5:
     .byte $00,$00,$10,$00,$10,$00,$10,$00,$00,$10,$00,$10,$00,$10,$00
 B1FD_ACE4:
-    .byte $EC
-B1FD_ACE5:
-    .byte $AC,$FC,$AC,$0A,$AD,$18,$AD,$0A,$10,$0A,$14,$0A,$18,$0A,$1C,$09
-    .byte $84,$0A,$04,$0A,$84,$0B,$04,$09,$20,$09,$24,$09,$28,$00,$00,$08
-    .byte $B0,$09,$30,$09,$B0,$09,$20,$09,$24,$09,$28,$00,$00,$08,$B0,$09
-    .byte $30,$09,$B0,$08,$98,$08,$9C,$00,$00,$00,$00,$08,$84,$09,$04
+    .addr B1FD_ACEC             ; ACE4
+    .addr B1FD_ACFC             ; ACE6
+    .addr B1FD_AD0A             ; ACE8
+    .addr B1FD_AD18             ; ACEA
+B1FD_ACEC:
+    .byte $0A,$10,$0A,$14,$0A,$18,$0A,$1C,$09,$84,$0A,$04,$0A,$84,$0B,$04
+B1FD_ACFC:
+    .byte $09,$20,$09,$24,$09,$28,$00,$00,$08,$B0,$09,$30,$09,$B0
+B1FD_AD0A:
+    .byte $09,$20,$09,$24,$09,$28,$00,$00,$08,$B0,$09,$30,$09,$B0
+B1FD_AD18:
+    .byte $08,$98,$08,$9C,$00,$00,$00,$00,$08,$84,$09,$04
 SpawnType7AboveCell:
 ; target Y $0581 = cell Y $05A9 + 8; record Y = $05A9 - $18, X = $05A8 + 8; SpawnType7Object
     LDA $05A9                   ; AD24
@@ -1399,14 +1530,20 @@ SpawnType7AboveCell:
     STA $0C09                   ; AD46
     JSR SpawnType7Object        ; AD49
     RTS                         ; AD4C
+B1FD_AD4D:
 ; data region $3FAD4D-$3FAD4E (table): bank 1FD: per-type table of type 8 ($A001 table): words indexed by ($0820 & $F0) >> 3 in EVTCVTFun
-    .byte $4F,$AD
+    .addr B1FD_AD4F             ; AD4D
+B1FD_AD4F:
 ; data region $3FAD4F-$3FAD50 (table): bank 1FD: object state table at $AD4F (reached from type 8): words indexed by ($0820 & $0F) * 2 in EVTCVTFun
-    .byte $51,$AD
+    .addr B1FD_AD51             ; AD4F
+B1FD_AD51:
 ; data region $3FAD51-$3FAD52 (table): bank 1FD: object action table at $AD51 (type 8): words indexed by EVTAction * 2 in EVTCVTFun
-    .byte $53,$AD
+    .addr B1FD_AD53             ; AD51
+B1FD_AD53:
 ; data region $3FAD53-$3FAD5C (table): bank 1FD: object action record at $AD53 (type 8): run handler word (to $0A20/$0A30), frame delay, frame count 2 (to $0900), then the frame list from +8 read by EVTActFun
-    .byte $5D,$AD,$C0,$02,$00,$00,$00,$00,$1D,$1D
+    .addr B1FD_AD5D             ; AD53
+    .byte $C0,$02,$00,$00,$00,$00,$1D,$1D
+B1FD_AD5D:
 ; data region $3FAD5D-$3FAD7D (code): bank 1FD $AD5D-$AD7E: run handler $AD5D of object action record $AD53 (type 8, bank 1FD object tables at $A001), called through JMP ($0004) in EVTRunFun
     LDA EVTSpeed,X              ; AD5D
     ORA #$80                    ; AD60
@@ -1423,14 +1560,22 @@ SpawnType7AboveCell:
     RTS                         ; AD7C
 B1FD_AD7D:
     RTS                         ; AD7D
+B1FD_AD7E:
 ; data region $3FAD7E-$3FAD7F (table): bank 1FD: per-type table of type 9 ($A001 table): words indexed by ($0820 & $F0) >> 3 in EVTCVTFun
-    .byte $80,$AD
+    .addr B1FD_AD80             ; AD7E
+B1FD_AD80:
 ; data region $3FAD80-$3FAD81 (table): bank 1FD: object state table at $AD80 (reached from type 9): words indexed by ($0820 & $0F) * 2 in EVTCVTFun
-    .byte $82,$AD
+    .addr B1FD_AD82             ; AD80
+B1FD_AD82:
 ; data region $3FAD82-$3FAD87 (table): bank 1FD: object action table at $AD82 (type 9): words indexed by EVTAction * 2 in EVTCVTFun
-    .byte $88,$AD,$B0,$AD,$DA,$AD
+    .addr B1FD_AD88             ; AD82
+    .addr B1FD_ADB0             ; AD84
+    .addr B1FD_ADDA             ; AD86
+B1FD_AD88:
 ; data region $3FAD88-$3FAD90 (table): bank 1FD: object action record at $AD88 (type 9): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
-    .byte $91,$AD,$C0,$01,$00,$00,$00,$00,$1E
+    .addr B1FD_AD91             ; AD88
+    .byte $C0,$01,$00,$00,$00,$00,$1E
+B1FD_AD91:
 ; data region $3FAD91-$3FADAF (code): bank 1FD $AD91-$ADB0: run handler $AD91 of object action record $AD88 (type 9, bank 1FD object tables at $A001), called through JMP ($0004) in EVTRunFun
     LDA EVTSpeed,X              ; AD91
     ORA #$80                    ; AD94
@@ -1446,8 +1591,11 @@ B1FD_AD7D:
     RTS                         ; ADAE
 B1FD_ADAF:
     RTS                         ; ADAF
+B1FD_ADB0:
 ; data region $3FADB0-$3FADB8 (table): bank 1FD: object action record at $ADB0 (type 9): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
-    .byte $B9,$AD,$C0,$01,$00,$00,$00,$00,$1B
+    .addr B1FD_ADB9             ; ADB0
+    .byte $C0,$01,$00,$00,$00,$00,$1B
+B1FD_ADB9:
 ; data region $3FADB9-$3FADD9 (code): bank 1FD $ADB9-$ADDA: run handler $ADB9 of object action record $ADB0 (type 9, bank 1FD object tables at $A001), called through JMP ($0004) in EVTRunFun
     LDA EVTSpeed,X              ; ADB9
     ORA #$80                    ; ADBC
@@ -1464,8 +1612,11 @@ B1FD_ADAF:
     RTS                         ; ADD8
 B1FD_ADD9:
     RTS                         ; ADD9
+B1FD_ADDA:
 ; data region $3FADDA-$3FADE2 (table): bank 1FD: object action record at $ADDA (type 9): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
-    .byte $E3,$AD,$C0,$01,$00,$00,$00,$00,$1C
+    .addr B1FD_ADE3             ; ADDA
+    .byte $C0,$01,$00,$00,$00,$00,$1C
+B1FD_ADE3:
 ; data region $3FADE3-$3FAE03 (code): bank 1FD $ADE3-$AE04: run handler $ADE3 of object action record $ADDA (type 9, bank 1FD object tables at $A001), called through JMP ($0004) in EVTRunFun
     LDA EVTSpeed,X              ; ADE3
     ORA #$80                    ; ADE6
@@ -3000,7 +3151,7 @@ MarkHitInSubList:
     TAY                         ; BC23
     LDA B1FD_BC6F,Y             ; BC24
     STA $00                     ; BC27
-    LDA B1FD_BC70,Y             ; BC29
+    LDA B1FD_BC6F+1,Y           ; BC29
     STA $01                     ; BC2C
     LDA $058B                   ; BC2E
     CMP #$04                    ; BC31
@@ -3037,12 +3188,18 @@ B1FD_BC3E:
     JSR QueueScreenBlockX2      ; BC6B
     RTS                         ; BC6E
 B1FD_BC6F:
-    .byte $77
-B1FD_BC70:
-    .byte $BC,$87,$BC,$95,$BC,$A3,$BC,$08,$38,$08,$3A,$08,$3C,$08,$3E,$00
-    .byte $F4,$00,$F6,$00,$F8,$00,$FA,$08,$38,$08,$3A,$08,$3E,$08,$3E,$01
-    .byte $36,$01,$38,$01,$3A,$08,$38,$08,$3A,$08,$3E,$08,$3E,$01,$76,$01
-    .byte $78,$01,$7A,$08,$38,$08,$3E,$08,$3C,$08,$3E,$01,$B8,$01,$BA
+    .addr B1FD_BC77             ; BC6F
+    .addr B1FD_BC87             ; BC71
+    .addr B1FD_BC95             ; BC73
+    .addr B1FD_BCA3             ; BC75
+B1FD_BC77:
+    .byte $08,$38,$08,$3A,$08,$3C,$08,$3E,$00,$F4,$00,$F6,$00,$F8,$00,$FA
+B1FD_BC87:
+    .byte $08,$38,$08,$3A,$08,$3E,$08,$3E,$01,$36,$01,$38,$01,$3A
+B1FD_BC95:
+    .byte $08,$38,$08,$3A,$08,$3E,$08,$3E,$01,$76,$01,$78,$01,$7A
+B1FD_BCA3:
+    .byte $08,$38,$08,$3E,$08,$3C,$08,$3E,$01,$B8,$01,$BA
 DrawTurnSigns:
 ; two 4 x 3 blocks at PPU $05C2 and $05F6, sources swapped by $05AA (1 before the computer shoots, 0 when it is the player's turn again)
     LDA $05AA                   ; BCAF

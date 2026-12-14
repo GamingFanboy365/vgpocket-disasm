@@ -159,16 +159,19 @@ REF = re.compile(r'^\s+(JSR|JMP|\.word)\s+([A-Za-z_][A-Za-z0-9_]*)\b')
 ADDR = re.compile(r';\s*([0-9A-F]{4})\s*$')
 NEAR = 512   # a JMP from closer than this, in the same bank, is a long branch inside a routine
 
+DATA = re.compile(r'^\s+\.(byte|addr|word|res)\b')
+
 def symbol_measure():
     """routine labels that carry a real name instead of an automatic one.
     A label is a routine when it is named, or when it is the target of a JSR or
     a jump-table word, or of a JMP from another bank or from NEAR bytes away or
     more.  Automatic labels reached only by branches or by a nearby JMP (the
     long branches of a routine's own control flow) are counted separately and
-    do not take part in the percentage."""
+    do not take part in the percentage.  Automatic labels on data that nothing
+    calls or jumps to (pointer targets in tables) are not counted at all."""
     named = auto = branch = 0
     for dp, _, fs in os.walk(os.path.join(ROOT, 'src')):
-        defs, at, refs, pend = [], {}, {}, []
+        defs, at, refs, pend, data = [], {}, {}, [], set()
         for f in sorted(fs):
             if not f.endswith('.s'): continue
             for line in open(os.path.join(dp, f)):
@@ -176,7 +179,10 @@ def symbol_measure():
                 if m:
                     defs.append(m.group(1)); pend.append(m.group(1)); continue
                 a = ADDR.search(line)
-                if not a: continue
+                if not a:
+                    if pend and DATA.match(line):
+                        data.update(pend); pend = []
+                    continue
                 pc = int(a.group(1), 16)
                 for p in pend: at[p] = (f, pc)
                 pend = []
@@ -185,7 +191,9 @@ def symbol_measure():
         for d in defs:
             if not AUTO.match(d + ':'): named += 1; continue
             rs = refs.get(d)
-            if not rs: branch += 1; continue
+            if not rs:
+                if d not in data: branch += 1
+                continue
             tf, ta = at.get(d, (None, 0))
             if any(k != 'JMP' or f != tf or abs(pc - ta) >= NEAR for k, f, pc in rs): auto += 1
             else: branch += 1

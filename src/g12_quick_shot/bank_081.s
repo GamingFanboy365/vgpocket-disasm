@@ -2,11 +2,30 @@
 ; code 5880 bytes, CPU data 899, graphics 0, untouched 2177
 .segment "BANK_081"
 
-    .byte $02,$19,$A0,$4F,$A0,$99,$A0,$D9,$A0,$6B,$A1,$7D,$A1
+    .byte $02
+B081_A001:
+    .addr B081_A019             ; A001
+    .addr B081_A04F             ; A003
+    .addr B081_A099             ; A005
+    .addr B081_A0D9             ; A007
+    .addr B081_A16B             ; A009
+    .addr B081_A17D             ; A00B
 ; data region $10200D-$10200E (table): bank 081 $A001: object type pointer 6 (the second shot type, spawned by SpawnPlayerShot with $058A = 1), read by EVTCVTFun ($E94A)
-    .byte $9E,$A1,$BF,$A1
+    .addr B081_A19E             ; A00D
+    .addr B081_A1BF             ; A00F
 ; data region $102011-$102012 (table): bank 081 $A001: object type pointer 8 (dropped by kind-4 creatures: $B4B9[4] = 8 in DropFromColumn), read by EVTCVTFun ($E94A)
-    .byte $DD,$A1,$FB,$A1,$57,$A2,$7F,$A2,$1B,$A0,$1D,$A0,$1F,$A0,$2B,$A0
+    .addr B081_A1DD             ; A011
+    .addr B081_A1FB             ; A013
+    .addr B081_A257             ; A015
+    .addr B081_A27F             ; A017
+B081_A019:
+    .addr B081_A01B             ; A019
+B081_A01B:
+    .addr B081_A01D             ; A01B
+B081_A01D:
+    .addr B081_A01F             ; A01D
+B081_A01F:
+    .addr RunTitleCursorStart   ; A01F
     .byte $10,$04,$00,$00,$00,$00,$0A,$FF,$0A,$FF
 RunTitleCursorStart:
 ; handler of object type 0 (title cursor on START): A clears it and starts the game (state $43); Right moves the cursor (MoveTitleCursorRight)
@@ -29,8 +48,15 @@ B081_A03A:
     RTS                         ; A04D
 B081_A04E:
     RTS                         ; A04E
-    .byte $51,$A0,$53,$A0,$55,$A0,$61,$A0,$10,$04,$00,$00,$00,$00,$0B,$FF
-    .byte $0B,$FF
+B081_A04F:
+    .addr B081_A051             ; A04F
+B081_A051:
+    .addr B081_A053             ; A051
+B081_A053:
+    .addr B081_A055             ; A053
+B081_A055:
+    .addr RunTitleCursorScore   ; A055
+    .byte $10,$04,$00,$00,$00,$00,$0B,$FF,$0B,$FF
 RunTitleCursorScore:
 ; handler of object type 1 (cursor on SCORE): A clears it and goes to state $48 (top scores); Right moves the cursor
     LDA PadPressed              ; A061
@@ -62,8 +88,16 @@ B081_A084:
     RTS                         ; A097
 B081_A098:
     RTS                         ; A098
-    .byte $9B,$A0,$9D,$A0,$9F,$A0,$AB,$A0,$10,$04,$00,$00,$00,$00,$0C,$FF
-    .byte $0C,$FF
+B081_A099:
+    .addr B081_A09B             ; A099
+B081_A09B:
+    .addr B081_A09D             ; A09B
+B081_A09D:
+    .addr B081_A09F             ; A09D
+B081_A09F:
+    .addr B081_A0AB             ; A09F
+    .byte $10,$04,$00,$00,$00,$00,$0C,$FF,$0C,$FF
+B081_A0AB:
     LDA PadPressed              ; A0AB
     AND #$80                    ; A0AD
     BEQ B081_A0B5               ; A0AF
@@ -89,7 +123,15 @@ B081_A0C4:
     RTS                         ; A0D7
 B081_A0D8:
     RTS                         ; A0D8
-    .byte $DB,$A0,$DD,$A0,$DF,$A0,$E8,$A0,$20,$01,$00,$00,$00,$00,$00
+B081_A0D9:
+    .addr B081_A0DB             ; A0D9
+B081_A0DB:
+    .addr B081_A0DD             ; A0DB
+B081_A0DD:
+    .addr B081_A0DF             ; A0DD
+B081_A0DF:
+    .addr RunPlayer             ; A0DF
+    .byte $20,$01,$00,$00,$00,$00,$00
 RunPlayer:
 ; handler of object type 3: a hit by an object of collision class 3 ($09ED & $0F; class 4 never seen) ends it (SpawnPlayerDeathObject, sound $10); Right/Left set X speed +2/-2 within $0C-$EF; A calls TryFireShot
     LDA #$00                    ; A0E8
@@ -100,7 +142,9 @@ RunPlayer:
     STA $0965,X                 ; A0F6
     STA $0976,X                 ; A0F9
     STA $0888,X                 ; A0FC
+B081_A0FF:
     LDA $09FE,X                 ; A0FF
+B081_A102:
     AND #$40                    ; A102
     BEQ B081_A11C               ; A104
     STX $05A0                   ; A106
@@ -155,10 +199,26 @@ B081_A156:
     STA $0D1F                   ; A164
     JSR SpawnPlayerDeathObject  ; A167
     RTS                         ; A16A
-    .byte $6D,$A1,$6F,$A1,$71,$A1,$7C,$A1,$10,$03,$00,$00,$00,$00,$02,$03
-    .byte $04
+B081_A16B:
+    .addr B081_A16D             ; A16B
+B081_A16D:
+    .addr B081_A16F             ; A16D
+B081_A16F:
+    .addr B081_A171             ; A16F
+B081_A171:
+    .addr B081_A17C             ; A171
+    .byte $10,$03,$00,$00,$00,$00,$02,$03,$04
+B081_A17C:
     RTS                         ; A17C
-    .byte $7F,$A1,$81,$A1,$83,$A1,$8C,$A1,$10,$01,$80,$FB,$00,$00,$05
+B081_A17D:
+    .addr B081_A17F             ; A17D
+B081_A17F:
+    .addr B081_A181             ; A17F
+B081_A181:
+    .addr B081_A183             ; A181
+B081_A183:
+    .addr RunPlayerShot         ; A183
+    .byte $10,$01,$80,$FB,$00,$00,$05
 RunPlayerShot:
 ; handler of object type 5 (moves up): above Y $18 it is freed ($0588 - 1), else CheckShotHitsFormation
     LDA $0844,X                 ; A18C
@@ -170,13 +230,22 @@ RunPlayerShot:
 B081_A19A:
     JSR CheckShotHitsFormation  ; A19A
     RTS                         ; A19D
+B081_A19E:
     .byte $A0
 ; data region $10219F-$1021AC (table): bank 081 $A19E: object type 6 records (word chain to the handler, tick, frame count, speed and frame list = frame 6), read by EVTCVTFun ($E93E); laid out like type 5 at $A17D, whose same bytes the recordings read
     .byte $A1,$A2,$A1,$A4,$A1,$AD,$A1,$10,$01,$00,$FB,$00,$00,$06
 ; data region $1021AD-$1021BE (code): bank 081 $A1AD: handler of object type 6 (the second shot), reached through EVTRunFun ($EA08) from the type 6 record; same code as RunPlayerShot
     .byte $BD,$44,$08,$C9,$18,$B0,$07,$20,$16,$EA,$CE,$88,$05,$60,$20,$CF
-    .byte $A3,$60,$C1,$A1,$C3,$A1,$C5,$A1,$CE,$A1,$10,$01,$00,$02,$00,$00
-    .byte $05
+    .byte $A3,$60
+B081_A1BF:
+    .addr B081_A1C1             ; A1BF
+B081_A1C1:
+    .addr B081_A1C3             ; A1C1
+B081_A1C3:
+    .addr B081_A1C5             ; A1C3
+B081_A1C5:
+    .addr RunFormationDrop      ; A1C5
+    .byte $10,$01,$00,$02,$00,$00,$05
 RunFormationDrop:
 ; handler of object type 7 (falls 2 pixels a frame): freed at Y $E0, else CheckDropHitsBarriers
     LDA $0844,X                 ; A1CE
@@ -187,19 +256,36 @@ RunFormationDrop:
 B081_A1D9:
     JSR CheckDropHitsBarriers   ; A1D9
     RTS                         ; A1DC
+B081_A1DD:
     .byte $DF
 ; data region $1021DE-$1021EB (table): bank 081 $A1DD: object type 8 records (word chain to the handler, tick, frame count, speed and frame list = frame 7), read by EVTCVTFun ($E93E); laid out like type 7 at $A1BF
     .byte $A1,$E1,$A1,$E3,$A1,$EC,$A1,$10,$01,$80,$02,$00,$00,$07
 ; data region $1021EC-$1021FA (code): bank 081 $A1EC: handler of object type 8, reached through EVTRunFun ($EA08) from the type 8 record; frees it at Y $E0, else JSR $A6E5
-    .byte $BD,$44,$08,$C9,$E0,$90,$04,$20,$16,$EA,$60,$20,$E5,$A6,$60,$FD
-    .byte $A1,$FF,$A1,$01,$A2,$0A,$A2,$10,$01,$00,$00,$00,$01,$01,$BD,$88
-    .byte $08,$F0,$09,$20,$16,$EA,$A9,$00,$8D,$9C,$05,$60,$BD,$FE,$09,$29
-    .byte $40,$F0,$16,$8E,$A0,$05,$BD,$FE,$09,$29,$3F,$A8,$B9,$ED,$09,$29
-    .byte $0F,$C9,$01,$F0,$05,$C9,$02,$F0,$01,$60,$A9,$11,$8D,$1F,$0D,$98
-    .byte $AA,$20,$16,$EA,$AD,$A0,$05,$AA,$20,$16,$EA,$A9,$00,$8D,$9C,$05
-    .byte $CE,$88,$05,$8A,$48,$20,$1E,$A9,$68,$AA,$60,$59,$A2,$5B,$A2,$5D
-    .byte $A2,$6D,$A2,$10,$08,$00,$00,$00,$00,$08,$FF,$FF,$FF,$FF,$FF,$FF
-    .byte $FF
+    .byte $BD,$44,$08,$C9,$E0,$90,$04,$20,$16,$EA,$60,$20,$E5,$A6,$60
+B081_A1FB:
+    .addr B081_A1FD             ; A1FB
+B081_A1FD:
+    .addr B081_A1FF             ; A1FD
+B081_A1FF:
+    .addr B081_A201             ; A1FF
+B081_A201:
+    .addr B081_A20A             ; A201
+    .byte $10,$01,$00,$00,$00,$01,$01
+B081_A20A:
+    .byte $BD,$88,$08,$F0,$09,$20,$16,$EA,$A9,$00,$8D,$9C,$05,$60,$BD,$FE
+    .byte $09,$29,$40,$F0,$16,$8E,$A0,$05,$BD,$FE,$09,$29,$3F,$A8,$B9,$ED
+    .byte $09,$29,$0F,$C9,$01,$F0,$05,$C9,$02,$F0,$01,$60,$A9,$11,$8D,$1F
+    .byte $0D,$98,$AA,$20,$16,$EA,$AD,$A0,$05,$AA,$20,$16,$EA,$A9,$00,$8D
+    .byte $9C,$05,$CE,$88,$05,$8A,$48,$20,$1E,$A9,$68,$AA,$60
+B081_A257:
+    .addr B081_A259             ; A257
+B081_A259:
+    .addr B081_A25B             ; A259
+B081_A25B:
+    .addr B081_A25D             ; A25B
+B081_A25D:
+    .addr RunPlayerDeathObject  ; A25D
+    .byte $10,$08,$00,$00,$00,$00,$08,$FF,$FF,$FF,$FF,$FF,$FF,$FF
 RunPlayerDeathObject:
 ; handler of object type $0A: IRQEnable = 0 when its animation ends (CheckAnimationEnding)
     JSR CheckAnimationEnding    ; A26D
@@ -211,8 +297,15 @@ RunPlayerDeathObject:
     JSR SetStateMajor           ; A27B
 B081_A27E:
     RTS                         ; A27E
-    .byte $81,$A2,$83,$A2,$85,$A2,$95,$A2,$10,$08,$00,$00,$00,$00,$09,$FF
-    .byte $09,$FF,$09,$FF,$09,$FF
+B081_A27F:
+    .addr B081_A281             ; A27F
+B081_A281:
+    .addr B081_A283             ; A281
+B081_A283:
+    .addr B081_A285             ; A283
+B081_A285:
+    .addr RunPauseMessage       ; A285
+    .byte $10,$08,$00,$00,$00,$00,$09,$FF,$09,$FF,$09,$FF,$09,$FF
 RunPauseMessage:
 ; handler of object type $0B: while paused ($3F) keeps its display position at Y $80, X $78; when not paused (never seen) frees itself
     LDA $3F                     ; A295
@@ -655,7 +748,7 @@ DrawBarrier:
     TAY                         ; A5D0
     LDA B081_B0AE,Y             ; A5D1
     STA $00                     ; A5D4
-    LDA B081_B0AF,Y             ; A5D6
+    LDA B081_B0AE+1,Y           ; A5D6
     STA $01                     ; A5D9
     LDY $0700                   ; A5DB
     LDA $0703,Y                 ; A5DE
@@ -707,7 +800,7 @@ B081_A63B:
     TAY                         ; A63F
     LDA B081_AFD6,Y             ; A640
     STA $00                     ; A643
-    LDA B081_AFD7,Y             ; A645
+    LDA B081_AFD6+1,Y           ; A645
     STA $01                     ; A648
     LDA $0700                   ; A64A
     TAY                         ; A64D
@@ -754,7 +847,7 @@ DamageBarrier:
     TAY                         ; A69A
     LDA B081_B0AE,Y             ; A69B
     STA $00                     ; A69E
-    LDA B081_B0AF,Y             ; A6A0
+    LDA B081_B0AE+1,Y           ; A6A0
     STA $01                     ; A6A3
     LDY $0700                   ; A6A5
     LDA $0703,Y                 ; A6A8
@@ -961,6 +1054,7 @@ SpawnPlayerDeathObject:
     STA $05                     ; A993
     JSR SpawnObjectSlot0        ; A995
     RTS                         ; A998
+B081_A999:
     LDA StateMajor              ; A999
     AND #$0F                    ; A99B
     JSR JumpTableA              ; A99D
@@ -1396,34 +1490,49 @@ B081_AD58:
 B081_AD5B:
     .byte $3C,$7C,$B8
 B081_AD5E:
-    .byte $72
-B081_AD5F:
-    .byte $AD,$72,$AD
+    .addr B081_AD72             ; AD5E
+    .addr B081_AD72             ; AD60
 ; data region $102D62-$102D71 (table): bank 081 $AD5E: formation pointers of levels 1-9, read by LoadFormationKinds ($B0F0) with level $057E (1-9: set to 1 at $AA00/$AB51, INC at $B9F9, 10 ends the game at $B9FF)
-    .byte $92,$AD,$B2,$AD,$D2,$AD,$F2,$AD,$12,$AE,$32,$AE,$52,$AE,$72,$AE
+    .addr B081_AD92             ; AD62
+    .addr B081_ADB2             ; AD64
+    .addr B081_ADD2             ; AD66
+    .addr B081_ADF2             ; AD68
+    .addr B081_AE12             ; AD6A
+    .addr B081_AE32             ; AD6C
+    .addr B081_AE52             ; AD6E
+    .addr B081_AE72             ; AD70
+B081_AD72:
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$02,$02,$02,$02,$02,$02,$02,$02
     .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
+B081_AD92:
 ; data region $102D92-$102DB1 (map): bank 081 $AD92: level 2 formation, 32 creature kinds copied to $0601+8n by LoadFormationKinds ($B0F0, CPY #$20)
     .byte $01,$01,$01,$04,$01,$01,$01,$01,$02,$02,$02,$02,$02,$02,$02,$02
     .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
+B081_ADB2:
 ; data region $102DB2-$102DD1 (map): bank 081 $ADB2: level 3 formation, 32 creature kinds copied to $0601+8n by LoadFormationKinds ($B0F0, CPY #$20)
     .byte $01,$04,$01,$01,$01,$01,$04,$01,$02,$02,$02,$02,$02,$02,$02,$02
     .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
+B081_ADD2:
 ; data region $102DD2-$102DF1 (map): bank 081 $ADD2: level 4 formation, 32 creature kinds copied to $0601+8n by LoadFormationKinds ($B0F0, CPY #$20)
     .byte $01,$04,$01,$04,$01,$01,$04,$01,$02,$02,$02,$02,$02,$02,$02,$02
     .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
+B081_ADF2:
 ; data region $102DF2-$102E11 (map): bank 081 $ADF2: level 5 formation, 32 creature kinds copied to $0601+8n by LoadFormationKinds ($B0F0, CPY #$20)
     .byte $01,$04,$01,$01,$01,$04,$01,$01,$04,$02,$02,$02,$02,$02,$02,$04
     .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
+B081_AE12:
 ; data region $102E12-$102E31 (map): bank 081 $AE12: level 6 formation, 32 creature kinds copied to $0601+8n by LoadFormationKinds ($B0F0, CPY #$20)
     .byte $01,$04,$01,$04,$01,$01,$04,$01,$02,$02,$04,$02,$02,$04,$02,$02
     .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
+B081_AE32:
 ; data region $102E32-$102E51 (map): bank 081 $AE32: level 7 formation, 32 creature kinds copied to $0601+8n by LoadFormationKinds ($B0F0, CPY #$20)
     .byte $04,$01,$01,$01,$01,$01,$01,$04,$02,$04,$02,$02,$02,$02,$04,$02
     .byte $03,$03,$04,$03,$04,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
+B081_AE52:
 ; data region $102E52-$102E71 (map): bank 081 $AE52: level 8 formation, 32 creature kinds copied to $0601+8n by LoadFormationKinds ($B0F0, CPY #$20)
     .byte $04,$01,$01,$04,$01,$01,$01,$04,$02,$04,$02,$02,$02,$04,$02,$02
     .byte $03,$03,$04,$03,$04,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
+B081_AE72:
 ; data region $102E72-$102E91 (map): bank 081 $AE72: level 9 formation, 32 creature kinds copied to $0601+8n by LoadFormationKinds ($B0F0, CPY #$20)
     .byte $04,$01,$04,$01,$04,$01,$04,$01,$02,$04,$02,$02,$02,$04,$02,$02
     .byte $03,$03,$04,$03,$04,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
@@ -1475,43 +1584,76 @@ B081_AFB6:
     .byte $00,$08,$01,$08,$02,$08,$03,$08,$04,$08,$05,$08,$06,$08,$07,$08
     .byte $07,$08,$06,$08,$05,$08,$04,$08,$03,$08,$02,$08,$01,$08,$00,$08
 B081_AFD6:
-    .byte $EE
-B081_AFD7:
-    .byte $AF,$FC,$AF,$0A,$B0,$18,$B0,$26,$B0,$34,$B0,$42,$B0,$50,$B0,$5E
-    .byte $B0,$6C,$B0,$7A,$B0,$88,$B0
+    .addr B081_AFEE             ; AFD6
+    .addr B081_AFFC             ; AFD8
+    .addr B081_B00A             ; AFDA
+    .addr B081_B018             ; AFDC
+    .addr B081_B026             ; AFDE
+    .addr B081_B034             ; AFE0
+    .addr B081_B042             ; AFE2
+    .addr B081_B050             ; AFE4
+    .addr B081_B05E             ; AFE6
+    .addr B081_B06C             ; AFE8
+    .addr B081_B07A             ; AFEA
+    .addr B081_B088             ; AFEC
+B081_AFEE:
 ; data region $102FEE-$102FF5 (table): bank 081 $AFEE: barrier 0 record of the table $AFD6, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by CheckDropHitsBarriers ($A63B, hit boxes)
     .byte $00,$00,$24,$D4,$24,$D4,$24,$CC,$24,$CC,$24,$C4,$24,$C4
+B081_AFFC:
 ; data region $102FFC-$102FFD (table): bank 081 $AFFC: barrier 1 record of the table $AFD6, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by CheckDropHitsBarriers ($A63B, hit boxes)
-    .byte $00,$00,$2C,$D4,$2C,$D4,$2C,$CC,$2C,$CC,$2C,$C4,$2C,$C4,$00,$00
-    .byte $34,$D4,$34,$D4,$34,$CC,$34,$CC,$34,$C4,$34,$C4,$00,$00,$5C,$D4
-    .byte $5C,$D4,$5C,$CC,$5C,$CC,$5C,$C4,$5C,$C4
+    .byte $00,$00,$2C,$D4,$2C,$D4,$2C,$CC,$2C,$CC,$2C,$C4,$2C,$C4
+B081_B00A:
+    .byte $00,$00,$34,$D4,$34,$D4,$34,$CC,$34,$CC,$34,$C4,$34,$C4
+B081_B018:
+    .byte $00,$00,$5C,$D4,$5C,$D4,$5C,$CC,$5C,$CC,$5C,$C4,$5C,$C4
+B081_B026:
 ; data region $103026-$103029 (table): bank 081 $B026: barrier 4 record of the table $AFD6, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by CheckDropHitsBarriers ($A63B, hit boxes)
-    .byte $00,$00,$64,$D4,$64,$D4,$64,$CC,$64,$CC,$64,$C4,$64,$C4,$00,$00
-    .byte $6C,$D4,$6C,$D4,$6C,$CC,$6C,$CC,$6C,$C4,$6C,$C4
+    .byte $00,$00,$64,$D4,$64,$D4,$64,$CC,$64,$CC,$64,$C4,$64,$C4
+B081_B034:
+    .byte $00,$00,$6C,$D4,$6C,$D4,$6C,$CC,$6C,$CC,$6C,$C4,$6C,$C4
+B081_B042:
 ; data region $103042-$103045 (table): bank 081 $B042: barrier 6 record of the table $AFD6, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by CheckDropHitsBarriers ($A63B, hit boxes)
-    .byte $00,$00,$94,$D4,$94,$D4,$94,$CC,$94,$CC,$94,$C4,$94,$C4,$00,$00
-    .byte $9C,$D4,$9C,$D4,$9C,$CC,$9C,$CC,$9C,$C4,$9C,$C4,$00,$00,$A4,$D4
-    .byte $A4,$D4,$A4,$CC,$A4,$CC,$A4,$C4,$A4,$C4
+    .byte $00,$00,$94,$D4,$94,$D4,$94,$CC,$94,$CC,$94,$C4,$94,$C4
+B081_B050:
+    .byte $00,$00,$9C,$D4,$9C,$D4,$9C,$CC,$9C,$CC,$9C,$C4,$9C,$C4
+B081_B05E:
+    .byte $00,$00,$A4,$D4,$A4,$D4,$A4,$CC,$A4,$CC,$A4,$C4,$A4,$C4
+B081_B06C:
 ; data region $10306C-$10306D (table): bank 081 $B06C: barrier 9 record of the table $AFD6, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by CheckDropHitsBarriers ($A63B, hit boxes)
     .byte $00,$00,$CC,$D4,$CC,$D4,$CC,$CC,$CC,$CC,$CC,$C4,$CC,$C4
+B081_B07A:
 ; data region $10307A-$10307F (table): bank 081 $B07A: barrier 10 record of the table $AFD6, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by CheckDropHitsBarriers ($A63B, hit boxes)
-    .byte $00,$00,$D4,$D4,$D4,$D4,$D4,$CC,$D4,$CC,$D4,$C4,$D4,$C4,$00,$00
-    .byte $DC,$D4,$DC,$D4,$DC,$CC,$DC,$CC,$DC,$C4,$DC,$C4
+    .byte $00,$00,$D4,$D4,$D4,$D4,$D4,$CC,$D4,$CC,$D4,$C4,$D4,$C4
+B081_B088:
+    .byte $00,$00,$DC,$D4,$DC,$D4,$DC,$CC,$DC,$CC,$DC,$C4,$DC,$C4
 B081_B096:
     .byte $08
 B081_B097:
     .byte $06,$0A,$06,$0C,$06,$16,$06,$18,$06,$1A,$06,$24,$06,$26,$06,$28
     .byte $06,$32,$06,$34,$06,$36,$06
 B081_B0AE:
-    .byte $C6
-B081_B0AF:
-    .byte $B0,$D4,$B0,$E2,$B0,$C6,$B0,$D4,$B0,$E2,$B0,$C6,$B0,$D4,$B0,$E2
-    .byte $B0,$C6,$B0,$D4,$B0,$E2,$B0,$00,$0E,$02,$0E,$04,$0E,$06,$0E,$08
-    .byte $0E,$0A,$0E
+    .addr B081_B0C6             ; B0AE
+    .addr B081_B0D4             ; B0B0
+    .addr B081_B0E2             ; B0B2
+    .addr B081_B0C6             ; B0B4
+    .addr B081_B0D4             ; B0B6
+    .addr B081_B0E2             ; B0B8
+    .addr B081_B0C6             ; B0BA
+    .addr B081_B0D4             ; B0BC
+    .addr B081_B0E2             ; B0BE
+    .addr B081_B0C6             ; B0C0
+    .addr B081_B0D4             ; B0C2
+    .addr B081_B0E2             ; B0C4
+B081_B0C6:
+    .byte $00,$0E,$02,$0E,$04,$0E,$06,$0E,$08,$0E,$0A,$0E
 ; data region $1030D2-$1030D3 (table): bank 081 $B0C6: barrier 0 record of the table $B0AE, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by DrawBarrier/DamageBarrier ($A5CC/$A696, tile sources)
-    .byte $24,$0E,$0C,$0E,$0E,$0E,$10,$0E,$12,$0E,$14,$0E,$16,$0E
+    .byte $24,$0E
+B081_B0D4:
+    .byte $0C,$0E,$0E,$0E,$10,$0E,$12,$0E,$14,$0E,$16,$0E
 ; data region $1030E0-$1030E1 (table): bank 081 $B0D4: barrier 1 record of the table $B0AE, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by DrawBarrier/DamageBarrier ($A5CC/$A696, tile sources)
-    .byte $26,$0E,$18,$0E,$1A,$0E,$1C,$0E,$1E,$0E,$20,$0E,$22,$0E
+    .byte $26,$0E
+B081_B0E2:
+    .byte $18,$0E,$1A,$0E,$1C,$0E,$1E,$0E,$20,$0E,$22,$0E
 ; data region $1030EE-$1030EF (table): bank 081 $B0E2: barrier 2 record of the table $B0AE, words for barrier levels 0-6 ($0703+n: 6 at InitBarriers, -1 per hit, +1 by RepairBarriers), read by DrawBarrier/DamageBarrier ($A5CC/$A696, tile sources)
     .byte $28,$0E
 LoadFormationKinds:
@@ -1521,7 +1663,7 @@ LoadFormationKinds:
     TAY                         ; B0F4
     LDA B081_AD5E,Y             ; B0F5
     STA $00                     ; B0F8
-    LDA B081_AD5F,Y             ; B0FA
+    LDA B081_AD5E+1,Y           ; B0FA
     STA $01                     ; B0FD
     LDY #$00                    ; B0FF
     LDA #$00                    ; B101

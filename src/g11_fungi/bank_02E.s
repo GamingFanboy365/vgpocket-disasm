@@ -4,21 +4,23 @@
 
     .byte $0E
 LC001:
-    .byte $03
-LC002:
-    .byte $C0,$01,$12,$20,$0F,$00,$FF,$00,$00,$00,$00,$0F,$C0,$0E,$00,$37
-    .byte $00,$29,$00,$20,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$17,$00,$07
-    .byte $00,$27,$00,$02,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$3C,$00,$10
-    .byte $00,$00,$00,$13,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$2A,$00,$1A
-    .byte $00,$23,$00,$0A,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .addr LC003                 ; C001
+LC003:
+    .byte $01,$12,$20,$0F,$00,$FF,$00,$00,$00,$00
+    .addr LC00F                 ; C00D
+LC00F:
+    .byte $0E,$00,$37,$00,$29,$00,$20,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $17,$00,$07,$00,$27,$00,$02,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $3C,$00,$10,$00,$00,$00,$13,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $2A,$00,$1A,$00,$23,$00,$0A,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
 LC08F:
-    .byte $91
-LC090:
-    .byte $C0,$01,$1B
+    .addr LC091                 ; C08F
+LC091:
+    .byte $01,$1B
 LC093:
     .byte $0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
 LC09D:
@@ -56,12 +58,22 @@ LC10E:
 LC116:
     .byte $FE,$FD,$FB,$F7
 LC11A:
-    .byte $94
-LC11B:
-    .byte $C1,$34,$C2,$D4,$C2,$74,$C3,$14,$C4,$B4,$C4,$54,$C5,$F4,$C5,$94
-    .byte $C6,$34,$C7,$E4,$C7,$84,$C8,$24,$C9
+    .addr LC194                 ; C11A
+    .addr LC234                 ; C11C
+    .addr LC2D4                 ; C11E
+    .addr LC374                 ; C120
+    .addr LC414                 ; C122
+    .addr LC4B4                 ; C124
+    .addr LC554                 ; C126
+    .addr LC5F4                 ; C128
+    .addr LC694                 ; C12A
+    .addr LC734                 ; C12C
+    .addr LC7E4                 ; C12E
+    .addr LC884                 ; C130
+    .addr LC924                 ; C132
 ; data region $05C134-$05C137 (table): bank 02E $C11A: level cell-list pointers, 15 words, read by CopyLevelCells ($A056, bank 02D) with level $06D0 (0-14)
-    .byte $C4,$C9,$74,$CA
+    .addr LC9C4                 ; C134
+    .addr LCA74                 ; C136
 LC138:
     .byte $A0
 ; data region $05C139-$05C146 (table): bank 02E $C138: level cell counts, 15 bytes, read by LoadAndDrawLevelCells ($A077, bank 02D) and others with level $06D0 (0-14)
@@ -83,17 +95,19 @@ LC174:
 LC18F:
     .byte $0B
 LC190:
-    .byte $0A,$09,$0A,$0B,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$01,$01,$02,$01,$02,$01,$02,$01,$02,$01,$02
-    .byte $01,$00,$00,$00,$00,$0C,$02,$01,$02,$01,$02,$01,$02,$01,$02,$01
-    .byte $02,$00,$00,$00,$00,$01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $01,$02,$02,$00,$00,$01,$01,$01,$02,$01,$02,$0D,$01,$01,$01,$02
-    .byte $01,$01,$01,$00,$00,$01,$00,$00,$00,$00,$00,$01,$00,$00,$00,$00
-    .byte $00,$00,$01,$00,$00,$01,$0D,$01,$01,$03,$00,$01,$01,$02,$01,$01
-    .byte $01,$01,$02,$00,$00,$01,$00,$01,$00,$01,$00,$01,$00,$00,$00,$00
-    .byte $00,$00,$01,$00,$00,$02,$01,$01,$00,$02,$01,$02,$02,$01,$02,$01
-    .byte $02,$01,$0E,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00
+    .byte $0A,$09,$0A,$0B
+LC194:
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$01,$01,$02,$01,$02,$01,$02,$01,$02,$01,$02,$01,$00,$00,$00
+    .byte $00,$0C,$02,$01,$02,$01,$02,$01,$02,$01,$02,$01,$02,$00,$00,$00
+    .byte $00,$01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$01,$02,$02,$00
+    .byte $00,$01,$01,$01,$02,$01,$02,$0D,$01,$01,$01,$02,$01,$01,$01,$00
+    .byte $00,$01,$00,$00,$00,$00,$00,$01,$00,$00,$00,$00,$00,$00,$01,$00
+    .byte $00,$01,$0D,$01,$01,$03,$00,$01,$01,$02,$01,$01,$01,$01,$02,$00
+    .byte $00,$01,$00,$01,$00,$01,$00,$01,$00,$00,$00,$00,$00,$00,$01,$00
+    .byte $00,$02,$01,$01,$00,$02,$01,$02,$02,$01,$02,$01,$02,$01,$0E,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+LC234:
 ; data region $05C234-$05C2D3 (map): bank 02E $C234: level 1 cell list, $A0 bytes (pointer $C11A, count $C138), copied to $0800 by CopyLevelCells ($A056, bank 02D)
     .byte $01,$02,$01,$02,$01,$02,$01,$01,$01,$02,$01,$02,$01,$00,$00,$00
     .byte $02,$01,$02,$01,$02,$01,$02,$01,$02,$01,$02,$01,$02,$00,$00,$00
@@ -105,6 +119,7 @@ LC190:
     .byte $00,$01,$00,$02,$01,$00,$01,$00,$0C,$00,$01,$00,$01,$00,$08,$01
     .byte $00,$01,$00,$00,$01,$01,$01,$0C,$01,$0C,$01,$01,$01,$00,$00,$01
     .byte $00,$03,$01,$01,$01,$00,$02,$00,$01,$00,$02,$00,$01,$01,$01,$01
+LC2D4:
 ; data region $05C2D4-$05C373 (map): bank 02E $C2D4: level 2 cell list, $A0 bytes (pointer $C11A, count $C138), copied to $0800 by CopyLevelCells ($A056, bank 02D)
     .byte $00,$08,$07,$01,$01,$02,$01,$01,$02,$01,$07,$0B,$01,$00,$00,$00
     .byte $00,$08,$00,$02,$01,$0B,$01,$0E,$01,$06,$01,$01,$02,$00,$00,$00
@@ -116,6 +131,7 @@ LC190:
     .byte $00,$02,$01,$01,$00,$01,$02,$01,$01,$01,$02,$01,$00,$01,$07,$0E
     .byte $0C,$01,$01,$02,$01,$01,$01,$02,$0E,$01,$01,$01,$26,$07,$01,$01
     .byte $00,$01,$02,$01,$00,$02,$00,$01,$03,$01,$00,$02,$00,$01,$07,$02
+LC374:
 ; data region $05C374-$05C413 (map): bank 02E $C374: level 3 cell list, $A0 bytes (pointer $C11A, count $C138), copied to $0800 by CopyLevelCells ($A056, bank 02D)
     .byte $00,$08,$08,$02,$01,$01,$01,$01,$01,$01,$0B,$01,$01,$00,$00,$00
     .byte $00,$0E,$01,$01,$01,$02,$0B,$01,$0D,$01,$02,$01,$0D,$00,$00,$00
@@ -127,6 +143,7 @@ LC190:
     .byte $00,$01,$00,$01,$01,$01,$01,$00,$02,$00,$09,$01,$01,$01,$00,$01
     .byte $00,$02,$00,$00,$00,$00,$00,$00,$0A,$00,$00,$00,$00,$00,$00,$01
     .byte $00,$01,$02,$01,$01,$01,$02,$01,$01,$01,$01,$02,$01,$01,$02,$01
+LC414:
 ; data region $05C414-$05C4B3 (map): bank 02E $C414: level 4 cell list, $A0 bytes (pointer $C11A, count $C138), copied to $0800 by CopyLevelCells ($A056, bank 02D)
     .byte $01,$02,$02,$01,$00,$04,$01,$01,$01,$02,$01,$01,$01,$00,$00,$00
     .byte $00,$01,$01,$01,$0B,$01,$02,$01,$0E,$00,$01,$07,$01,$00,$00,$00
@@ -138,6 +155,7 @@ LC190:
     .byte $00,$02,$01,$00,$09,$0B,$01,$01,$01,$00,$01,$01,$0E,$01,$05,$03
     .byte $01,$01,$07,$00,$00,$00,$00,$00,$01,$00,$01,$02,$01,$01,$05,$05
     .byte $00,$02,$01,$02,$01,$01,$02,$0A,$01,$07,$02,$05,$01,$02,$01,$01
+LC4B4:
 ; data region $05C4B4-$05C53F (map): bank 02E $C4B4: level 5 cell list, $A0 bytes (pointer $C11A, count $C138), copied to $0800 by CopyLevelCells ($A056, bank 02D)
     .byte $0C,$0C,$01,$0C,$01,$0C,$01,$0C,$00,$01,$08,$01,$00,$00,$00,$00
     .byte $0C,$01,$0C,$01,$0C,$01,$0C,$01,$00,$06,$01,$16,$00,$00,$00,$00
@@ -149,6 +167,7 @@ LC190:
     .byte $0C,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$01
     .byte $0C,$01,$0E,$01,$0B,$01,$0A,$01,$0B,$01,$0B,$01,$01,$01,$01,$01
     .byte $0C,$03,$01,$01,$01,$0E,$00,$01,$01,$02,$01,$01,$09,$0D,$00,$0E
+LC554:
     .byte $0C,$01,$02,$02,$00,$01,$02,$02,$0C,$0C,$02,$01
 ; data region $05C560-$05C5F3 (map): bank 02E $C554: level 6 cell list, $A0 bytes (pointer $C11A, count $C138), copied to $0800 by CopyLevelCells ($A056, bank 02D)
     .byte $02,$00,$00,$00,$0C,$01,$01,$01,$07,$01,$0C,$0C,$0C,$01,$0C,$01
@@ -161,6 +180,7 @@ LC190:
     .byte $00,$01,$01,$0C,$0C,$0B,$01,$0C,$01,$02,$0D,$0C,$0C,$02,$02,$02
     .byte $00,$0C,$01,$02,$0C,$01,$09,$02,$01,$0E,$0C,$0C,$0C,$0C,$02,$0B
     .byte $00,$02,$02,$03
+LC5F4:
 ; data region $05C5F4-$05C693 (map): bank 02E $C5F4: level 7 cell list, $A0 bytes (pointer $C11A, count $C138), copied to $0800 by CopyLevelCells ($A056, bank 02D)
     .byte $02,$02,$02,$01,$01,$02,$01,$01,$02,$01,$0C,$01,$02,$00,$00,$00
     .byte $02,$0B,$02,$02,$00,$00,$00,$00,$00,$0E,$0C,$02,$01,$00,$00,$00
@@ -172,6 +192,7 @@ LC190:
     .byte $0C,$01,$01,$0C,$0C,$01,$02,$02,$00,$00,$09,$00,$00,$00,$00,$03
     .byte $0C,$01,$0C,$0C,$02,$0C,$01,$02,$00,$0D,$01,$01,$01,$01,$00,$0A
     .byte $0C,$01,$01,$01,$0C,$01,$01,$01,$02,$01,$01,$01,$0B,$01,$0A,$02
+LC694:
 ; data region $05C694-$05C733 (map): bank 02E $C694: level 8 cell list, $A0 bytes (pointer $C11A, count $C138), copied to $0800 by CopyLevelCells ($A056, bank 02D)
     .byte $00,$02,$01,$02,$01,$0B,$01,$01,$01,$06,$01,$01,$08,$00,$00,$00
     .byte $00,$02,$02,$01,$0B,$0B,$01,$02,$0E,$01,$02,$01,$08,$00,$00,$00
@@ -183,6 +204,7 @@ LC190:
     .byte $00,$01,$02,$01,$02,$00,$00,$00,$02,$01,$02,$01,$02,$01,$02,$01
     .byte $00,$02,$01,$01,$01,$00,$0D,$00,$00,$00,$00,$00,$00,$00,$00,$02
     .byte $00,$01,$02,$01,$02,$01,$02,$01,$02,$01,$02,$01,$02,$01,$02,$01
+LC734:
 ; data region $05C734-$05C73F (map): bank 02E $C734: level 9 cell list, $B0 bytes (pointer $C11A, count $C138), copied to $0800 by CopyLevelCells ($A056, bank 02D)
     .byte $0D,$0B,$0D,$0D,$02,$0D,$0D,$0D,$0D,$02,$0D,$02,$0D,$00,$00,$00
     .byte $02,$01,$01,$02,$01,$01,$02,$01,$02,$01,$02,$01,$0D,$00,$00,$00
@@ -197,6 +219,7 @@ LC190:
     .byte $01,$04,$04,$01,$0D,$01,$02,$01,$02,$02,$01,$02,$01,$02,$02,$01
     .byte $02,$03,$01,$02,$02,$02,$0D,$02,$0D,$02,$0D,$0D,$02,$0D,$02,$0D
     .byte $0E,$02,$02,$0D
+LC7E4:
 ; data region $05C7E4-$05C883 (map): bank 02E $C7E4: level 10 cell list, $A0 bytes (pointer $C11A, count $C138), copied to $0800 by CopyLevelCells ($A056, bank 02D)
     .byte $01,$01,$02,$01,$02,$01,$02,$02,$01,$02,$01,$01,$01,$00,$00,$00
     .byte $02,$01,$04,$04,$0D,$04,$04,$02,$02,$04,$02,$0D,$01,$00,$00,$00
@@ -208,6 +231,7 @@ LC190:
     .byte $00,$0B,$00,$00,$00,$00,$0A,$00,$01,$04,$01,$0B,$01,$04,$01,$01
     .byte $02,$09,$02,$01,$01,$02,$01,$01,$02,$04,$0D,$01,$02,$04,$02,$0E
     .byte $01,$0D,$0B,$01,$01,$01,$0D,$0B,$01,$02,$02,$01,$02,$0B,$08,$01
+LC884:
 ; data region $05C884-$05C923 (map): bank 02E $C884: level 11 cell list, $A0 bytes (pointer $C11A, count $C138), copied to $0800 by CopyLevelCells ($A056, bank 02D)
     .byte $00,$02,$01,$01,$00,$03,$01,$0A,$0A,$02,$01,$01,$02,$00,$00,$00
     .byte $00,$01,$01,$02,$00,$00,$00,$00,$00,$01,$01,$00,$01,$00,$00,$00
@@ -219,6 +243,7 @@ LC190:
     .byte $00,$01,$01,$0C,$0C,$0C,$00,$02,$00,$01,$01,$0B,$00,$00,$00,$00
     .byte $00,$02,$01,$01,$01,$02,$00,$01,$00,$02,$01,$01,$01,$01,$01,$02
     .byte $00,$01,$01,$02,$01,$01,$00,$01,$02,$01,$01,$01,$00,$02,$01,$09
+LC924:
 ; data region $05C924-$05C9C3 (map): bank 02E $C924: level 12 cell list, $A0 bytes (pointer $C11A, count $C138), copied to $0800 by CopyLevelCells ($A056, bank 02D)
     .byte $00,$09,$01,$01,$01,$02,$0B,$02,$02,$02,$0B,$0B,$0D,$00,$00,$00
     .byte $00,$02,$0E,$0D,$0C,$02,$02,$02,$02,$02,$01,$01,$01,$00,$00,$00
@@ -230,6 +255,7 @@ LC190:
     .byte $00,$09,$0B,$02,$00,$02,$0D,$01,$01,$02,$00,$00,$02,$01,$01,$00
     .byte $00,$02,$02,$02,$00,$00,$00,$00,$00,$00,$00,$0D,$02,$02,$0D,$00
     .byte $00,$02,$02,$02,$02,$02,$02,$02,$02,$0A,$0A,$01,$0B,$01,$0E,$00
+LC9C4:
 ; data region $05C9C4-$05CA73 (map): bank 02E $C9C4: level 13 cell list, $B0 bytes (pointer $C11A, count $C138), copied to $0800 by CopyLevelCells ($A056, bank 02D)
     .byte $09,$01,$01,$01,$01,$02,$02,$02,$01,$01,$01,$01,$09,$00,$00,$00
     .byte $01,$0E,$0E,$01,$01,$01,$01,$01,$01,$0E,$0E,$01,$01,$00,$00,$00
@@ -242,6 +268,7 @@ LC190:
     .byte $0C,$0C,$01,$0C,$0C,$01,$0C,$01,$01,$0C,$01,$02,$01,$0C,$08,$0C
     .byte $0C,$0E,$01,$01,$01,$01,$0C,$01,$01,$0C,$01,$01,$01,$0C,$03,$0C
     .byte $0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C
+LCA74:
 ; data region $05CA74-$05CB13 (map): bank 02E $CA74: level 14 cell list, $A0 bytes (pointer $C11A, count $C138), copied to $0800 by CopyLevelCells ($A056, bank 02D)
     .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$00,$00,$00
     .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$00,$00,$00
@@ -316,9 +343,9 @@ LCBAB:
     STA $59                     ; CBB4
     LDA #$00                    ; CBB6
     JSR LoadStageNumber         ; CBB8
-    JSR $A449                   ; CBBB
+    JSR DrawLifeIcons           ; CBBB
     JSR InitLevelState          ; CBBE
-    JSR $A077                   ; CBC1
+    JSR LoadAndDrawLevelCells   ; CBC1
     LDA #$06                    ; CBC4
     STA Addr8000Bank            ; CBC6
     JSR MapRom8000              ; CBC8
@@ -351,11 +378,11 @@ LCBE8:
     LDA $06D0                   ; CC06
     CMP #$0F                    ; CC09
     BEQ LCC16                   ; CC0B
-    JSR $A241                   ; CC0D
+    JSR B02D_A241               ; CC0D
     JSR ScreenOff               ; CC10
     JMP LCBAB                   ; CC13
 LCC16:
-    JSR $A29B                   ; CC16
+    JSR B02D_A29B               ; CC16
     JSR ScreenOff               ; CC19
     RTS                         ; CC1C
 LCC1D:
@@ -366,22 +393,22 @@ LCC1D:
     LDA $06C7                   ; CC27
     CMP #$00                    ; CC2A
     BEQ LCC37                   ; CC2C
-    JSR $A271                   ; CC2E
+    JSR ShowLifeLost            ; CC2E
     JSR ScreenOff               ; CC31
     JMP LCBAB                   ; CC34
 LCC37:
-    JSR $A2C2                   ; CC37
+    JSR ShowGameOver            ; CC37
     JSR ScreenOff               ; CC3A
     RTS                         ; CC3D
 LCC3E:
-    JSR $A49D                   ; CC3E
-    JSR $A3E4                   ; CC41
-    JSR $A38F                   ; CC44
-    JSR $A4BB                   ; CC47
+    JSR B02D_A49D               ; CC3E
+    JSR DrawScore               ; CC41
+    JSR UpdateTimerDigits       ; CC44
+    JSR DrawLevelNumber         ; CC47
     JSR UpdatePlayer            ; CC4A
     JSR FlashArmedCells         ; CC4D
     JSR UpdateCellTimers        ; CC50
-    JSR $A4F0                   ; CC53
+    JSR DrawPlayer              ; CC53
     JSR AnimateType0DCells      ; CC56
     JSR UpdateCellAnimSlots     ; CC59
     JSR AnimatePlayerCaught     ; CC5C
@@ -563,7 +590,7 @@ LCDDA:
 LCDE9:
     LDA $06F0                   ; CDE9
     TAX                         ; CDEC
-    JSR $A18B                   ; CDED
+    JSR GetCellScreenAddr       ; CDED
     JSR DrawCellAnimFrame       ; CDF0
 LCDF3:
     LDA $06FA                   ; CDF3
@@ -573,7 +600,7 @@ LCDF3:
 LCDFD:
     LDA $06F1                   ; CDFD
     TAX                         ; CE00
-    JSR $A18B                   ; CE01
+    JSR GetCellScreenAddr       ; CE01
     JSR DrawCellAnimFrame       ; CE04
 LCE07:
     LDA $06FB                   ; CE07
@@ -583,7 +610,7 @@ LCE07:
 LCE11:
     LDA $06F2                   ; CE11
     TAX                         ; CE14
-    JSR $A18B                   ; CE15
+    JSR GetCellScreenAddr       ; CE15
     JSR DrawCellAnimFrame       ; CE18
 LCE1B:
     LDA $06FC                   ; CE1B
@@ -593,7 +620,7 @@ LCE1B:
 LCE25:
     LDA $06F3                   ; CE25
     TAX                         ; CE28
-    JSR $A18B                   ; CE29
+    JSR GetCellScreenAddr       ; CE29
     JSR DrawCellAnimFrame       ; CE2C
 LCE2F:
     LDA $06EC                   ; CE2F
@@ -654,7 +681,7 @@ DrawCellAnimFrame:
     STA $06C4                   ; CEA0
     LDA #$04                    ; CEA3
     STA $06C5                   ; CEA5
-    JSR $A1C8                   ; CEA8
+    JSR QueueCellBlock          ; CEA8
     RTS                         ; CEAB
 CheckType0DNextToPlayer:
 ; tests the 4 cells around player cell $06D5 for type $0D; marks them $0F, lists them in $06F0-$06F3 and starts the animation ($06E6)
@@ -767,7 +794,7 @@ LCF82:
     BCC LCFE5                   ; CF87
     LDA $06F7                   ; CF89
     TAX                         ; CF8C
-    JSR $A047                   ; CF8D
+    JSR SetCellType1            ; CF8D
     LDA $06D2                   ; CF90
     STA $06E0                   ; CF93
     LDA $06D3                   ; CF96
@@ -872,9 +899,9 @@ LD05A:
 LD066:
     LDA $06E5                   ; D066
     TAX                         ; D069
-    JSR $A0BE                   ; D06A
-    JSR $A18B                   ; D06D
-    JSR $A1C8                   ; D070
+    JSR GetCellTileOffset       ; D06A
+    JSR GetCellScreenAddr       ; D06D
+    JSR QueueCellBlock          ; D070
     LDA $06E4                   ; D073
     CMP #$07                    ; D076
     BNE LD07D                   ; D078
@@ -1124,7 +1151,7 @@ LD26B:
     STA $06EA                   ; D26B
     LDA $0630,X                 ; D26E
     TAX                         ; D271
-    JSR $A18B                   ; D272
+    JSR GetCellScreenAddr       ; D272
     LDA $06C9                   ; D275
     TAX                         ; D278
     LDA $0628,X                 ; D279
@@ -1141,7 +1168,7 @@ LD28D:
     LDA #$04                    ; D292
     STA $06EE                   ; D294
 LD297:
-    JSR $A001                   ; D297
+    JSR QueueStageBlockPair     ; D297
     LDA $06C9                   ; D29A
     TAX                         ; D29D
     INC $0634,X                 ; D29E
@@ -1152,7 +1179,7 @@ LD2A4:
     BNE LD2B5                   ; D2A9
     LDA $062C,X                 ; D2AB
     TAX                         ; D2AE
-    JSR $A047                   ; D2AF
+    JSR SetCellType1            ; D2AF
     JMP LD2D3                   ; D2B2
 LD2B5:
     LDA $0634,X                 ; D2B5
@@ -1187,7 +1214,7 @@ DrawCellAnimSlotEnd:
     TAX                         ; D2F3
     LDA $0638,X                 ; D2F4
     TAX                         ; D2F7
-    JSR $A18B                   ; D2F8
+    JSR GetCellScreenAddr       ; D2F8
     LDA $06C9                   ; D2FB
     TAX                         ; D2FE
 ; data region $05D2FF-$05D316 (code): code that decoded code at $D2FE (bank 02E) branches, falls or calls into; not decoded by disasm.py
@@ -1206,10 +1233,10 @@ LD321:
     LDA EVTType,X               ; D325
     CMP #$07                    ; D328
     BNE LD33B                   ; D32A
-    JSR $A047                   ; D32C
+    JSR SetCellType1            ; D32C
     LDA $06E5                   ; D32F
     TAX                         ; D332
-    JSR $A047                   ; D333
+    JSR SetCellType1            ; D333
     LDA #$14                    ; D336
     STA $05CD                   ; D338
 LD33B:
@@ -1227,10 +1254,10 @@ LD33B:
     LDA EVTType,X               ; D351
     CMP #$07                    ; D354
     BNE LD367                   ; D356
-    JSR $A047                   ; D358
+    JSR SetCellType1            ; D358
     LDA $06E5                   ; D35B
     TAX                         ; D35E
-    JSR $A047                   ; D35F
+    JSR SetCellType1            ; D35F
     LDA #$14                    ; D362
     STA $05CD                   ; D364
 LD367:
@@ -1244,10 +1271,10 @@ LD367:
     LDA EVTType,X               ; D375
     CMP #$07                    ; D378
     BNE LD38B                   ; D37A
-    JSR $A047                   ; D37C
+    JSR SetCellType1            ; D37C
     LDA $06E5                   ; D37F
     TAX                         ; D382
-    JSR $A047                   ; D383
+    JSR SetCellType1            ; D383
     LDA #$14                    ; D386
     STA $05CD                   ; D388
 LD38B:
@@ -1262,10 +1289,10 @@ LD38B:
     LDA EVTType,X               ; D39B
     CMP #$07                    ; D39E
     BNE LD3B1                   ; D3A0
-    JSR $A047                   ; D3A2
+    JSR SetCellType1            ; D3A2
     LDA $06E5                   ; D3A5
     TAX                         ; D3A8
-    JSR $A047                   ; D3A9
+    JSR SetCellType1            ; D3A9
     LDA #$14                    ; D3AC
     STA $05CD                   ; D3AE
 LD3B1:
@@ -1428,7 +1455,7 @@ LD49D:
     STA EVTType,X               ; D4EA
     JMP LD4F3                   ; D4ED
 LD4F0:
-    JSR $A047                   ; D4F0
+    JSR SetCellType1            ; D4F0
 LD4F3:
     RTS                         ; D4F3
 BlastAroundCell:
@@ -1516,8 +1543,8 @@ LD57F:
     INC $0620,X                 ; D58F
     LDA $0610,X                 ; D592
     TAX                         ; D595
-    JSR $A18B                   ; D596
-    JSR $A1C8                   ; D599
+    JSR GetCellScreenAddr       ; D596
+    JSR QueueCellBlock          ; D599
     JMP LD5CD                   ; D59C
 LD59F:
     LDA $0608,X                 ; D59F
@@ -1591,7 +1618,7 @@ LD624:
 LD62C:
     LDA $0610,X                 ; D62C
     TAX                         ; D62F
-    JSR $A18B                   ; D630
+    JSR GetCellScreenAddr       ; D630
     LDA #$04                    ; D633
     STA $06C5                   ; D635
     LDA $0647                   ; D638
@@ -1600,7 +1627,7 @@ LD62C:
     TAX                         ; D63E
     LDA LC100,X                 ; D63F
     STA $06C4                   ; D642
-    JSR $A1C8                   ; D645
+    JSR QueueCellBlock          ; D645
 LD648:
     INC $0644                   ; D648
     LDA $0644                   ; D64B
@@ -1695,7 +1722,7 @@ ObjType2_2:
     CLC                         ; D6FD
     ADC #$0A                    ; D6FE
     STA $06DA                   ; D700
-    JSR $A047                   ; D703
+    JSR SetCellType1            ; D703
     LDA #$11                    ; D706
     STA $05CD                   ; D708
     RTS                         ; D70B
@@ -1704,7 +1731,7 @@ ObjType3_2:
     STA $06D5                   ; D70D
     LDA #$08                    ; D710
     STA $06D7                   ; D712
-    JSR $A047                   ; D715
+    JSR SetCellType1            ; D715
     LDA #$01                    ; D718
     STA $06D1                   ; D71A
     RTS                         ; D71D
@@ -1713,7 +1740,7 @@ ObjType4_2:
     STA $06D5                   ; D71F
     LDA #$08                    ; D722
     STA $06D7                   ; D724
-    JSR $A047                   ; D727
+    JSR SetCellType1            ; D727
     LDA #$02                    ; D72A
     STA $06D1                   ; D72C
     RTS                         ; D72F
@@ -1727,7 +1754,7 @@ ObjType8_2:
     INC $06DE                   ; D73A
     LDA #$11                    ; D73D
     STA $05CD                   ; D73F
-    JSR $A047                   ; D742
+    JSR SetCellType1            ; D742
     RTS                         ; D745
 ObjType9_2:
     LDA $06DF                   ; D746
@@ -1741,7 +1768,7 @@ ObjType9_2:
     STA $06DF                   ; D758
     LDA #$11                    ; D75B
     STA $05CD                   ; D75D
-    JSR $A047                   ; D760
+    JSR SetCellType1            ; D760
 LD763:
     RTS                         ; D763
 ObjTypeA_2:
@@ -1754,7 +1781,7 @@ ObjTypeA_2:
     STA $06DF                   ; D772
     TXA                         ; D775
     STA $06D5                   ; D776
-    JSR $A047                   ; D779
+    JSR SetCellType1            ; D779
     LDA #$13                    ; D77C
     STA $05CD                   ; D77E
 LD781:
@@ -2006,7 +2033,7 @@ LD969:
     STA $06EA                   ; D985
     LDA $0630                   ; D988
     TAX                         ; D98B
-    JSR $A18B                   ; D98C
+    JSR GetCellScreenAddr       ; D98C
     LDA $0628                   ; D98F
     CMP #$02                    ; D992
     BCC LD9A3                   ; D994
@@ -2021,7 +2048,7 @@ LD9A3:
     LDA #$04                    ; D9A8
     STA $06EE                   ; D9AA
 LD9AD:
-    JSR $A001                   ; D9AD
+    JSR QueueStageBlockPair     ; D9AD
 LD9B0:
     DEC $06EB                   ; D9B0
 LD9B3:

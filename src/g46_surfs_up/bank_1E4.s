@@ -2,10 +2,39 @@
 ; code 2770 bytes, CPU data 431, graphics 0, untouched 5219
 .segment "BANK_1E4"
 
-    .byte $08,$19,$A0,$47,$A4,$91,$A1,$28,$A2,$AE,$A2,$39,$A3,$B7,$A3,$05
-    .byte $A6,$EF,$A4,$97,$A5,$99,$A6,$CB,$A6,$1B,$A0,$1D,$A0,$25,$A0,$EC
-    .byte $A0,$38,$A1,$5E,$A1,$35,$A0,$10,$02,$00,$00,$00,$00,$04,$05,$00
-    .byte $01,$02,$03,$06,$06
+    .byte $08
+B1E4_A001:
+    .addr B1E4_A019             ; A001
+    .addr B1E4_A447             ; A003
+    .addr B1E4_A191             ; A005
+    .addr B1E4_A228             ; A007
+    .addr B1E4_A2AE             ; A009
+    .addr B1E4_A339             ; A00B
+    .addr B1E4_A3B7             ; A00D
+    .addr B1E4_A605             ; A00F
+    .addr B1E4_A4EF             ; A011
+    .addr B1E4_A597             ; A013
+    .addr B1E4_A699             ; A015
+    .addr B1E4_A6CB             ; A017
+B1E4_A019:
+    .addr B1E4_A01B             ; A019
+B1E4_A01B:
+    .addr B1E4_A01D             ; A01B
+B1E4_A01D:
+    .addr B1E4_A025             ; A01D
+    .addr B1E4_A0EC             ; A01F
+    .addr B1E4_A138             ; A021
+    .addr B1E4_A15E             ; A023
+B1E4_A025:
+    .addr B1E4_A035             ; A025
+    .byte $10,$02,$00,$00,$00,$00
+B1E4_A02D:
+    .byte $04,$05
+B1E4_A02F:
+    .byte $00,$01
+B1E4_A031:
+    .byte $02,$03,$06,$06
+B1E4_A035:
     LDA $3F                     ; A035
     BEQ B1E4_A04F               ; A037
     LDA EVTAction,X             ; A039
@@ -24,9 +53,9 @@ B1E4_A04F:
     LDA PadPressed              ; A057
     AND #$80                    ; A059
     BEQ B1E4_A094               ; A05B
-    LDA #$2D                    ; A05D
+    LDA #<B1E4_A02D             ; A05D
     STA $0A00,X                 ; A05F
-    LDA #$A0                    ; A062
+    LDA #>B1E4_A02D             ; A062
     STA $0A10,X                 ; A064
     LDA #$FE                    ; A067
     STA $0920,X                 ; A069
@@ -52,9 +81,9 @@ B1E4_A094:
     LDA PadHeld                 ; A094
     AND #$02                    ; A096
     BEQ B1E4_A0B9               ; A098
-    LDA #$2F                    ; A09A
+    LDA #<B1E4_A02F             ; A09A
     STA $0A00,X                 ; A09C
-    LDA #$A0                    ; A09F
+    LDA #>B1E4_A02F             ; A09F
     STA $0A10,X                 ; A0A1
     LDA EVTXPosiL,X             ; A0A4
     CMP #$10                    ; A0A7
@@ -69,9 +98,9 @@ B1E4_A0B9:
     LDA PadHeld                 ; A0B9
     AND #$01                    ; A0BB
     BEQ B1E4_A0DE               ; A0BD
-    LDA #$31                    ; A0BF
+    LDA #<B1E4_A031             ; A0BF
     STA $0A00,X                 ; A0C1
-    LDA #$A0                    ; A0C4
+    LDA #>B1E4_A031             ; A0C4
     STA $0A10,X                 ; A0C6
     LDA EVTXPosiL,X             ; A0C9
     CMP #$F0                    ; A0CC
@@ -83,18 +112,23 @@ B1E4_A0B9:
     STA $0960,X                 ; A0DA
     RTS                         ; A0DD
 B1E4_A0DE:
-    LDA #$2D                    ; A0DE
+    LDA #<B1E4_A02D             ; A0DE
     STA $0A00,X                 ; A0E0
-    LDA #$A0                    ; A0E3
+    LDA #>B1E4_A02D             ; A0E3
     STA $0A10,X                 ; A0E5
     JSR StopObjectXY            ; A0E8
     RTS                         ; A0EB
-    .byte $F6,$A0,$10,$02,$00,$00,$00,$00,$06,$06
+B1E4_A0EC:
+    .addr B1E4_A0F6             ; A0EC
+    .byte $10,$02,$00,$00,$00,$00,$06,$06
+B1E4_A0F6:
     LDA $3F                     ; A0F6
     BEQ B1E4_A110               ; A0F8
     LDA EVTAction,X             ; A0FA
     STA $0591                   ; A0FD
+B1E4_A100:
     LDA #$03                    ; A100
+B1E4_A102:
     STA EVTAction,X             ; A102
     LDA EVTConvert,X            ; A105
     AND #$8F                    ; A108
@@ -120,8 +154,11 @@ B1E4_A128:
     ORA #$80                    ; A132
     STA EVTConvert,X            ; A134
     RTS                         ; A137
-    .byte $4D,$A1,$10,$0C,$00,$00,$00,$00,$07,$08,$09,$0A,$0B,$0C,$0D,$0E
-    .byte $0F,$0E,$0F,$0E,$0F
+B1E4_A138:
+    .addr B1E4_A14D             ; A138
+    .byte $10,$0C,$00,$00,$00,$00,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$0E
+    .byte $0F,$0E,$0F
+B1E4_A14D:
     LDA #$01                    ; A14D
     STA $0593                   ; A14F
     JSR CheckAnimLastTick       ; A152
@@ -131,8 +168,11 @@ B1E4_A158:
     LDA #$01                    ; A158
     STA $058E                   ; A15A
     RTS                         ; A15D
-    .byte $74,$A1,$10,$0C,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-    .byte $FF,$FF,$FF,$FF,$FF,$FF
+B1E4_A15E:
+    .addr B1E4_A174             ; A15E
+    .byte $10,$0C,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+    .byte $FF,$FF,$FF,$FF
+B1E4_A174:
     LDA EVTConvert,X            ; A174
     ORA #$10                    ; A177
     STA EVTConvert,X            ; A179
@@ -146,8 +186,17 @@ B1E4_A158:
     STA EVTConvert,X            ; A18D
 B1E4_A190:
     RTS                         ; A190
-    .byte $93,$A1,$95,$A1,$99,$A1,$E3,$A1,$A2,$A1,$10,$01,$00,$00,$00,$00
-    .byte $FF
+B1E4_A191:
+    .addr B1E4_A193             ; A191
+B1E4_A193:
+    .addr B1E4_A195             ; A193
+B1E4_A195:
+    .addr B1E4_A199             ; A195
+    .addr B1E4_A1E3             ; A197
+B1E4_A199:
+    .addr B1E4_A1A2             ; A199
+    .byte $10,$01,$00,$00,$00,$00,$FF
+B1E4_A1A2:
     LDA $058D                   ; A1A2
     BEQ B1E4_A1E2               ; A1A5
     LDA FrameCounter            ; A1A7
@@ -177,12 +226,25 @@ B1E4_A1BD:
     STA EVTConvert,X            ; A1DF
 B1E4_A1E2:
     RTS                         ; A1E2
-    .byte $ED,$A1,$10,$02,$00,$00,$00,$00,$29,$2A,$BD,$40,$08,$C9,$50,$90
-    .byte $1C,$BD,$70,$08,$C9,$10,$90,$15,$A9,$FE,$9D,$20,$09,$A9,$FF,$9D
-    .byte $30,$09,$A9,$FE,$9D,$50,$09,$A9,$FF,$9D,$60,$09,$60,$20,$51,$A7
-    .byte $A9,$00,$9D,$D0,$09,$A9,$00,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09
-    .byte $80,$9D,$70,$09,$60,$2A,$A2,$2C,$A2,$30,$A2,$78,$A2,$39,$A2,$10
-    .byte $01,$00,$00,$00,$00,$FF
+B1E4_A1E3:
+    .addr B1E4_A1ED             ; A1E3
+    .byte $10,$02,$00,$00,$00,$00,$29,$2A
+B1E4_A1ED:
+    .byte $BD,$40,$08,$C9,$50,$90,$1C,$BD,$70,$08,$C9,$10,$90,$15,$A9,$FE
+    .byte $9D,$20,$09,$A9,$FF,$9D,$30,$09,$A9,$FE,$9D,$50,$09,$A9,$FF,$9D
+    .byte $60,$09,$60,$20,$51,$A7,$A9,$00,$9D,$D0,$09,$A9,$00,$9D,$10,$08
+    .byte $BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60
+B1E4_A228:
+    .addr B1E4_A22A             ; A228
+B1E4_A22A:
+    .addr B1E4_A22C             ; A22A
+B1E4_A22C:
+    .addr B1E4_A230             ; A22C
+    .addr B1E4_A278             ; A22E
+B1E4_A230:
+    .addr B1E4_A239             ; A230
+    .byte $10,$01,$00,$00,$00,$00,$FF
+B1E4_A239:
     INC $0571                   ; A239
     LDA $0571                   ; A23C
     CMP $0577                   ; A23F
@@ -210,7 +272,10 @@ B1E4_A1E2:
     STA EVTConvert,X            ; A274
 B1E4_A277:
     RTS                         ; A277
-    .byte $84,$A2,$10,$04,$00,$00,$00,$00,$2B,$2C,$2D,$2E
+B1E4_A278:
+    .addr B1E4_A284             ; A278
+    .byte $10,$04,$00,$00,$00,$00,$2B,$2C,$2D,$2E
+B1E4_A284:
     LDA EVTYPosiL,X             ; A284
     CMP #$40                    ; A287
     BCC B1E4_A296               ; A289
@@ -230,8 +295,17 @@ B1E4_A296:
     ORA #$80                    ; A2A8
     STA EVTConvert,X            ; A2AA
     RTS                         ; A2AD
-    .byte $B0,$A2,$B2,$A2,$B6,$A2,$FE,$A2,$BF,$A2,$10,$01,$00,$00,$00,$00
-    .byte $FF
+B1E4_A2AE:
+    .addr B1E4_A2B0             ; A2AE
+B1E4_A2B0:
+    .addr B1E4_A2B2             ; A2B0
+B1E4_A2B2:
+    .addr B1E4_A2B6             ; A2B2
+    .addr B1E4_A2FE             ; A2B4
+B1E4_A2B6:
+    .addr B1E4_A2BF             ; A2B6
+    .byte $10,$01,$00,$00,$00,$00,$FF
+B1E4_A2BF:
     INC $0572                   ; A2BF
     LDA $0572                   ; A2C2
     CMP $0578                   ; A2C5
@@ -259,7 +333,10 @@ B1E4_A296:
     STA EVTConvert,X            ; A2FA
 B1E4_A2FD:
     RTS                         ; A2FD
-    .byte $0A,$A3,$10,$04,$00,$00,$00,$00,$19,$1A,$1B,$1C
+B1E4_A2FE:
+    .addr B1E4_A30A             ; A2FE
+    .byte $10,$04,$00,$00,$00,$00,$19,$1A,$1B,$1C
+B1E4_A30A:
     LDA EVTYPosiL,X             ; A30A
     CMP #$50                    ; A30D
     BCC B1E4_A321               ; A30F
@@ -281,8 +358,17 @@ B1E4_A321:
     ORA #$80                    ; A333
     STA EVTConvert,X            ; A335
     RTS                         ; A338
-    .byte $3B,$A3,$3D,$A3,$41,$A3,$7C,$A3,$4A,$A3,$10,$01,$00,$00,$00,$00
-    .byte $FF
+B1E4_A339:
+    .addr B1E4_A33B             ; A339
+B1E4_A33B:
+    .addr B1E4_A33D             ; A33B
+B1E4_A33D:
+    .addr B1E4_A341             ; A33D
+    .addr B1E4_A37C             ; A33F
+B1E4_A341:
+    .addr B1E4_A34A             ; A341
+    .byte $10,$01,$00,$00,$00,$00,$FF
+B1E4_A34A:
     INC $0573                   ; A34A
     LDA $0573                   ; A34D
     CMP $0588                   ; A350
@@ -304,7 +390,10 @@ B1E4_A321:
     STA EVTConvert,X            ; A378
 B1E4_A37B:
     RTS                         ; A37B
-    .byte $88,$A3,$10,$04,$00,$00,$00,$00,$1D,$1E,$1F,$20
+B1E4_A37C:
+    .addr B1E4_A388             ; A37C
+    .byte $10,$04,$00,$00,$00,$00,$1D,$1E,$1F,$20
+B1E4_A388:
     LDA EVTXPosiL,X             ; A388
     CMP #$10                    ; A38B
     BCC B1E4_A39F               ; A38D
@@ -326,8 +415,17 @@ B1E4_A39F:
     ORA #$80                    ; A3B1
     STA EVTConvert,X            ; A3B3
     RTS                         ; A3B6
-    .byte $B9,$A3,$BB,$A3,$BF,$A3,$FA,$A3,$C8,$A3,$10,$01,$00,$00,$00,$00
-    .byte $FF
+B1E4_A3B7:
+    .addr B1E4_A3B9             ; A3B7
+B1E4_A3B9:
+    .addr B1E4_A3BB             ; A3B9
+B1E4_A3BB:
+    .addr B1E4_A3BF             ; A3BB
+    .addr B1E4_A3FA             ; A3BD
+B1E4_A3BF:
+    .addr B1E4_A3C8             ; A3BF
+    .byte $10,$01,$00,$00,$00,$00,$FF
+B1E4_A3C8:
     INC $0575                   ; A3C8
     LDA $0575                   ; A3CB
     CMP $0589                   ; A3CE
@@ -349,7 +447,10 @@ B1E4_A39F:
     STA EVTConvert,X            ; A3F6
 B1E4_A3F9:
     RTS                         ; A3F9
-    .byte $06,$A4,$10,$04,$00,$00,$00,$00,$11,$12,$13,$14
+B1E4_A3FA:
+    .addr B1E4_A406             ; A3FA
+    .byte $10,$04,$00,$00,$00,$00,$11,$12,$13,$14
+B1E4_A406:
     LDA EVTYPosiL,X             ; A406
     CMP #$F0                    ; A409
     BCS B1E4_A42F               ; A40B
@@ -378,8 +479,17 @@ B1E4_A42F:
     ORA #$80                    ; A441
     STA EVTConvert,X            ; A443
     RTS                         ; A446
-    .byte $49,$A4,$4B,$A4,$4F,$A4,$8E,$A4,$58,$A4,$10,$01,$00,$00,$00,$00
-    .byte $FF
+B1E4_A447:
+    .addr B1E4_A449             ; A447
+B1E4_A449:
+    .addr B1E4_A44B             ; A449
+B1E4_A44B:
+    .addr B1E4_A44F             ; A44B
+    .addr B1E4_A48E             ; A44D
+B1E4_A44F:
+    .addr B1E4_A458             ; A44F
+    .byte $10,$01,$00,$00,$00,$00,$FF
+B1E4_A458:
     INC $0574                   ; A458
     LDA $0574                   ; A45B
     CMP $058B                   ; A45E
@@ -404,7 +514,10 @@ B1E4_A468:
     STA EVTConvert,X            ; A48A
 B1E4_A48D:
     RTS                         ; A48D
-    .byte $97,$A4,$10,$01,$00,$00,$00,$00,$21
+B1E4_A48E:
+    .addr B1E4_A497             ; A48E
+    .byte $10,$01,$00,$00,$00,$00,$21
+B1E4_A497:
     LDA EVTYPosiL,X             ; A497
     CMP #$50                    ; A49A
     BCC B1E4_A4D4               ; A49C
@@ -443,8 +556,17 @@ B1E4_A4D4:
     ORA #$80                    ; A4E9
     STA EVTConvert,X            ; A4EB
     RTS                         ; A4EE
-    .byte $F1,$A4,$F3,$A4,$F7,$A4,$36,$A5,$00,$A5,$10,$01,$00,$00,$00,$00
-    .byte $FF
+B1E4_A4EF:
+    .addr B1E4_A4F1             ; A4EF
+B1E4_A4F1:
+    .addr B1E4_A4F3             ; A4F1
+B1E4_A4F3:
+    .addr B1E4_A4F7             ; A4F3
+    .addr B1E4_A536             ; A4F5
+B1E4_A4F7:
+    .addr B1E4_A500             ; A4F7
+    .byte $10,$01,$00,$00,$00,$00,$FF
+B1E4_A500:
     INC $0582                   ; A500
     LDA $0582                   ; A503
     CMP $058C                   ; A506
@@ -469,7 +591,10 @@ B1E4_A510:
     STA EVTConvert,X            ; A532
 B1E4_A535:
     RTS                         ; A535
-    .byte $3F,$A5,$10,$01,$00,$00,$00,$00,$22
+B1E4_A536:
+    .addr B1E4_A53F             ; A536
+    .byte $10,$01,$00,$00,$00,$00,$22
+B1E4_A53F:
     LDA EVTYPosiL,X             ; A53F
     CMP #$58                    ; A542
     BCC B1E4_A57C               ; A544
@@ -508,8 +633,17 @@ B1E4_A57C:
     ORA #$80                    ; A591
     STA EVTConvert,X            ; A593
     RTS                         ; A596
-    .byte $99,$A5,$9B,$A5,$9F,$A5,$D1,$A5,$A8,$A5,$10,$01,$00,$00,$00,$00
-    .byte $FF
+B1E4_A597:
+    .addr B1E4_A599             ; A597
+B1E4_A599:
+    .addr B1E4_A59B             ; A599
+B1E4_A59B:
+    .addr B1E4_A59F             ; A59B
+    .addr B1E4_A5D1             ; A59D
+B1E4_A59F:
+    .addr B1E4_A5A8             ; A59F
+    .byte $10,$01,$00,$00,$00,$00,$FF
+B1E4_A5A8:
     INC $0584                   ; A5A8
     LDA $0584                   ; A5AB
     CMP #$FF                    ; A5AE
@@ -528,7 +662,10 @@ B1E4_A57C:
     STA EVTConvert,X            ; A5CD
 B1E4_A5D0:
     RTS                         ; A5D0
-    .byte $DB,$A5,$10,$02,$00,$00,$00,$00,$23,$24
+B1E4_A5D1:
+    .addr B1E4_A5DB             ; A5D1
+    .byte $10,$02,$00,$00,$00,$00,$23,$24
+B1E4_A5DB:
     LDA EVTXPosiL,X             ; A5DB
     CMP #$10                    ; A5DE
     BCC B1E4_A5F2               ; A5E0
@@ -548,8 +685,17 @@ B1E4_A5F2:
     ORA #$80                    ; A5FF
     STA EVTConvert,X            ; A601
     RTS                         ; A604
-    .byte $07,$A6,$09,$A6,$0D,$A6,$48,$A6,$16,$A6,$10,$01,$00,$00,$00,$00
-    .byte $FF
+B1E4_A605:
+    .addr B1E4_A607             ; A605
+B1E4_A607:
+    .addr B1E4_A609             ; A607
+B1E4_A609:
+    .addr B1E4_A60D             ; A609
+    .addr B1E4_A648             ; A60B
+B1E4_A60D:
+    .addr B1E4_A616             ; A60D
+    .byte $10,$01,$00,$00,$00,$00,$FF
+B1E4_A616:
     INC $0576                   ; A616
     LDA $0576                   ; A619
     CMP $058A                   ; A61C
@@ -571,7 +717,10 @@ B1E4_A5F2:
     STA EVTConvert,X            ; A644
 B1E4_A647:
     RTS                         ; A647
-    .byte $54,$A6,$10,$04,$00,$00,$00,$00,$15,$16,$17,$18
+B1E4_A648:
+    .addr B1E4_A654             ; A648
+    .byte $10,$04,$00,$00,$00,$00,$15,$16,$17,$18
+B1E4_A654:
     LDA EVTYPosiL,X             ; A654
     CMP #$50                    ; A657
     BCC B1E4_A681               ; A659
@@ -602,7 +751,16 @@ B1E4_A681:
     ORA #$80                    ; A693
     STA EVTConvert,X            ; A695
     RTS                         ; A698
-    .byte $9B,$A6,$9D,$A6,$9F,$A6,$A8,$A6,$10,$01,$00,$00,$00,$00,$10
+B1E4_A699:
+    .addr B1E4_A69B             ; A699
+B1E4_A69B:
+    .addr B1E4_A69D             ; A69B
+B1E4_A69D:
+    .addr B1E4_A69F             ; A69D
+B1E4_A69F:
+    .addr B1E4_A6A8             ; A69F
+    .byte $10,$01,$00,$00,$00,$00,$10
+B1E4_A6A8:
     LDA $3F                     ; A6A8
     BNE B1E4_A6B0               ; A6AA
     JSR ClearObject             ; A6AC
@@ -621,8 +779,17 @@ B1E4_A6B0:
     STA $3F                     ; A6C8
 B1E4_A6CA:
     RTS                         ; A6CA
-    .byte $CD,$A6,$CF,$A6,$D3,$A6,$16,$A7,$DC,$A6,$10,$01,$00,$00,$00,$00
-    .byte $FF
+B1E4_A6CB:
+    .addr B1E4_A6CD             ; A6CB
+B1E4_A6CD:
+    .addr B1E4_A6CF             ; A6CD
+B1E4_A6CF:
+    .addr B1E4_A6D3             ; A6CF
+    .addr B1E4_A716             ; A6D1
+B1E4_A6D3:
+    .addr B1E4_A6DC             ; A6D3
+    .byte $10,$01,$00,$00,$00,$00,$FF
+B1E4_A6DC:
     LDA $058D                   ; A6DC
     BEQ B1E4_A715               ; A6DF
     LDA FrameCounter            ; A6E1
@@ -648,7 +815,10 @@ B1E4_A6CA:
     STA EVTConvert,X            ; A712
 B1E4_A715:
     RTS                         ; A715
-    .byte $22,$A7,$10,$04,$00,$00,$00,$00,$25,$26,$27,$28
+B1E4_A716:
+    .addr B1E4_A722             ; A716
+    .byte $10,$04,$00,$00,$00,$00,$25,$26,$27,$28
+B1E4_A722:
     LDA EVTXPosiL,X             ; A722
     CMP #$F0                    ; A725
     BCS B1E4_A739               ; A727

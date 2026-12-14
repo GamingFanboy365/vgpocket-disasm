@@ -2,10 +2,40 @@
 ; code 4788 bytes, CPU data 691, graphics 0, untouched 3212
 .segment "BANK_195"
 
-    .byte $0A,$2D,$A0,$57,$A0,$73,$A0,$8F,$A0,$D5,$A0,$1B,$A1,$76,$A1,$D1
-    .byte $A1,$A5,$A2,$79,$A3,$94,$A3,$AD,$A3,$C6,$A3,$D9,$A3,$FB,$A3,$34
-    .byte $A4,$55,$A4,$D1,$A4,$F1,$A4,$1A,$A5,$2A,$A5,$5E,$A5,$2F,$A0,$31
-    .byte $A0,$33,$A0,$3C,$A0,$18,$01,$00,$00,$00,$00,$02
+    .byte $0A
+B195_A001:
+    .addr B195_A02D             ; A001
+    .addr B195_A057             ; A003
+    .addr B195_A073             ; A005
+    .addr B195_A08F             ; A007
+    .addr B195_A0D5             ; A009
+    .addr B195_A11B             ; A00B
+    .addr B195_A176             ; A00D
+    .addr B195_A1D1             ; A00F
+    .addr B195_A2A5             ; A011
+    .addr B195_A379             ; A013
+    .addr B195_A394             ; A015
+    .addr B195_A3AD             ; A017
+    .addr B195_A3C6             ; A019
+    .addr B195_A3D9             ; A01B
+    .addr B195_A3FB             ; A01D
+    .addr B195_A434             ; A01F
+    .addr B195_A455             ; A021
+    .addr B195_A4D1             ; A023
+    .addr B195_A4F1             ; A025
+    .addr B195_A51A             ; A027
+    .addr B195_A52A             ; A029
+    .addr B195_A55E             ; A02B
+B195_A02D:
+    .addr B195_A02F             ; A02D
+B195_A02F:
+    .addr B195_A031             ; A02F
+B195_A031:
+    .addr B195_A033             ; A031
+B195_A033:
+    .addr B195_A03C             ; A033
+    .byte $18,$01,$00,$00,$00,$00,$02
+B195_A03C:
     LDA PadPressed              ; A03C
     AND #$80                    ; A03E
     BEQ B195_A049               ; A040
@@ -21,7 +51,16 @@ B195_A049:
     RTS                         ; A055
 B195_A056:
     RTS                         ; A056
-    .byte $59,$A0,$5B,$A0,$5D,$A0,$66,$A0,$18,$01,$00,$00,$00,$00,$1F
+B195_A057:
+    .addr B195_A059             ; A057
+B195_A059:
+    .addr B195_A05B             ; A059
+B195_A05B:
+    .addr B195_A05D             ; A05B
+B195_A05D:
+    .addr B195_A066             ; A05D
+    .byte $18,$01,$00,$00,$00,$00,$1F
+B195_A066:
     JSR CheckObjectAnimEnd      ; A066
     BNE B195_A072               ; A069
     JSR ClearObject             ; A06B
@@ -29,7 +68,16 @@ B195_A056:
     RTS                         ; A071
 B195_A072:
     RTS                         ; A072
-    .byte $75,$A0,$77,$A0,$79,$A0,$82,$A0,$18,$01,$00,$00,$00,$00,$1D
+B195_A073:
+    .addr B195_A075             ; A073
+B195_A075:
+    .addr B195_A077             ; A075
+B195_A077:
+    .addr B195_A079             ; A077
+B195_A079:
+    .addr B195_A082             ; A079
+    .byte $18,$01,$00,$00,$00,$00,$1D
+B195_A082:
     JSR CheckObjectAnimEnd      ; A082
     BNE B195_A08E               ; A085
     JSR ClearObject             ; A087
@@ -37,8 +85,18 @@ B195_A072:
     RTS                         ; A08D
 B195_A08E:
     RTS                         ; A08E
-    .byte $91,$A0,$93,$A0,$99,$A0,$B8,$A0,$CB,$A0,$A2,$A0,$10,$01,$00,$00
-    .byte $00,$00,$06
+B195_A08F:
+    .addr B195_A091             ; A08F
+B195_A091:
+    .addr B195_A093             ; A091
+B195_A093:
+    .addr B195_A099             ; A093
+    .addr B195_A0B8             ; A095
+    .addr B195_A0CB             ; A097
+B195_A099:
+    .addr B195_A0A2             ; A099
+    .byte $10,$01,$00,$00,$00,$00,$06
+B195_A0A2:
     JSR LoadTypeMotionSet1      ; A0A2
     JSR SpawnType5AtTypePos     ; A0A5
     LDA #$01                    ; A0A8
@@ -48,13 +106,31 @@ B195_A08E:
     ORA #$A0                    ; A0B2
     STA $0AB2,X                 ; A0B4
     RTS                         ; A0B7
-    .byte $C1,$A0,$10,$01,$00,$00,$00,$00,$06
+B195_A0B8:
+    .addr B195_A0C1             ; A0B8
+    .byte $10,$01,$00,$00,$00,$00,$06
+B195_A0C1:
     JSR CheckObjectInBand64     ; A0C1
     JSR CheckObjectInBand96     ; A0C4
     JSR LoadTypeFields8to10     ; A0C7
     RTS                         ; A0CA
-    .byte $D4,$A0,$10,$01,$00,$00,$00,$00,$06,$60,$D7,$A0,$D9,$A0,$DF,$A0
-    .byte $FE,$A0,$11,$A1,$E8,$A0,$10,$01,$00,$00,$00,$00,$08
+B195_A0CB:
+    .addr B195_A0D4             ; A0CB
+    .byte $10,$01,$00,$00,$00,$00,$06
+B195_A0D4:
+    .byte $60
+B195_A0D5:
+    .addr B195_A0D7             ; A0D5
+B195_A0D7:
+    .addr B195_A0D9             ; A0D7
+B195_A0D9:
+    .addr B195_A0DF             ; A0D9
+    .addr B195_A0FE             ; A0DB
+    .addr B195_A111             ; A0DD
+B195_A0DF:
+    .addr B195_A0E8             ; A0DF
+    .byte $10,$01,$00,$00,$00,$00,$08
+B195_A0E8:
     JSR LoadTypeMotionSet1      ; A0E8
     JSR SpawnType6AtTypePos     ; A0EB
     LDA #$01                    ; A0EE
@@ -64,13 +140,34 @@ B195_A08E:
     ORA #$A0                    ; A0F8
     STA $0AB2,X                 ; A0FA
     RTS                         ; A0FD
-    .byte $07,$A1,$10,$01,$00,$00,$00,$00,$08
+B195_A0FE:
+    .addr B195_A107             ; A0FE
+    .byte $10
+B195_A101:
+    .byte $01
+B195_A102:
+    .byte $00,$00,$00,$00,$08
+B195_A107:
     JSR CheckObjectInBand64     ; A107
     JSR CheckObjectInBand96     ; A10A
     JSR LoadTypeFields8to10     ; A10D
     RTS                         ; A110
-    .byte $1A,$A1,$10,$01,$00,$00,$00,$00,$08,$60,$1D,$A1,$1F,$A1,$23,$A1
-    .byte $3F,$A1,$2C,$A1,$10,$01,$00,$00,$00,$00,$07
+B195_A111:
+    .addr B195_A11A             ; A111
+    .byte $10,$01,$00,$00,$00,$00,$08
+B195_A11A:
+    .byte $60
+B195_A11B:
+    .addr B195_A11D             ; A11B
+B195_A11D:
+    .addr B195_A11F             ; A11D
+B195_A11F:
+    .addr B195_A123             ; A11F
+    .addr B195_A13F             ; A121
+B195_A123:
+    .addr B195_A12C             ; A123
+    .byte $10,$01,$00,$00,$00,$00,$07
+B195_A12C:
     JSR LoadTypeMotionSet2      ; A12C
     LDA #$01                    ; A12F
     STA $081E,X                 ; A131
@@ -79,7 +176,10 @@ B195_A08E:
     ORA #$A0                    ; A139
     STA $0AB2,X                 ; A13B
     RTS                         ; A13E
-    .byte $48,$A1,$10,$01,$00,$00,$00,$00,$07
+B195_A13F:
+    .addr B195_A148             ; A13F
+    .byte $10,$01,$00,$00,$00,$00,$07
+B195_A148:
     LDA $0AD0,X                 ; A148
     TAY                         ; A14B
     LDA EVTType,Y               ; A14C
@@ -104,8 +204,17 @@ B195_A157:
     RTS                         ; A174
 B195_A175:
     RTS                         ; A175
-    .byte $78,$A1,$7A,$A1,$7E,$A1,$9A,$A1,$87,$A1,$10,$01,$00,$00,$00,$00
-    .byte $07
+B195_A176:
+    .addr B195_A178             ; A176
+B195_A178:
+    .addr B195_A17A             ; A178
+B195_A17A:
+    .addr B195_A17E             ; A17A
+    .addr B195_A19A             ; A17C
+B195_A17E:
+    .addr B195_A187             ; A17E
+    .byte $10,$01,$00,$00,$00,$00,$07
+B195_A187:
     JSR LoadTypeMotionSet2      ; A187
     LDA #$01                    ; A18A
     STA $081E,X                 ; A18C
@@ -114,7 +223,10 @@ B195_A175:
     ORA #$A0                    ; A194
     STA $0AB2,X                 ; A196
     RTS                         ; A199
-    .byte $A3,$A1,$10,$01,$00,$00,$00,$00,$07
+B195_A19A:
+    .addr B195_A1A3             ; A19A
+    .byte $10,$01,$00,$00,$00,$00,$07
+B195_A1A3:
     LDA $0AD0,X                 ; A1A3
     TAY                         ; A1A6
     LDA EVTType,Y               ; A1A7
@@ -139,8 +251,17 @@ B195_A1B2:
     RTS                         ; A1CF
 B195_A1D0:
     RTS                         ; A1D0
-    .byte $D3,$A1,$D5,$A1,$8C,$A2,$DB,$A1,$72,$A2,$F1,$A1,$18,$01,$80,$FF
-    .byte $00,$00,$04
+B195_A1D1:
+    .addr B195_A1D3             ; A1D1
+B195_A1D3:
+    .addr B195_A1D5             ; A1D3
+B195_A1D5:
+    .addr B195_A28C             ; A1D5
+    .addr B195_A1DB             ; A1D7
+    .addr B195_A272             ; A1D9
+B195_A1DB:
+    .addr B195_A1F1             ; A1DB
+    .byte $18,$01,$80,$FF,$00,$00,$04
 B195_A1E4:
     JSR ClearObject             ; A1E4
     LDA #$70                    ; A1E7
@@ -149,6 +270,7 @@ B195_A1E4:
     RTS                         ; A1EF
 B195_A1F0:
     RTS                         ; A1F0
+B195_A1F1:
     JSR PlaceObjectAtBand64Mark ; A1F1
     JSR SetRisingVelocity       ; A1F4
     LDA $0878,X                 ; A1F7
@@ -206,7 +328,10 @@ B195_A254:
     STA $0590                   ; A26B
     JSR AddToRoundScore         ; A26E
     RTS                         ; A271
-    .byte $7B,$A2,$18,$01,$00,$00,$00,$00,$05
+B195_A272:
+    .addr B195_A27B             ; A272
+    .byte $18,$01,$00,$00,$00,$00,$05
+B195_A27B:
     JSR CheckObjectAnimEnd      ; A27B
     BNE B195_A28B               ; A27E
     JSR ClearObject             ; A280
@@ -215,7 +340,10 @@ B195_A254:
     JSR SpawnType7InSlot24      ; A288
 B195_A28B:
     RTS                         ; A28B
-    .byte $95,$A2,$18,$01,$00,$00,$00,$00,$04
+B195_A28C:
+    .addr B195_A295             ; A28C
+    .byte $18,$01,$00,$00,$00,$00,$04
+B195_A295:
     LDA #$01                    ; A295
     STA $081E,X                 ; A297
     LDA $0AB2,X                 ; A29A
@@ -223,8 +351,17 @@ B195_A28B:
     ORA #$A0                    ; A29F
     STA $0AB2,X                 ; A2A1
     RTS                         ; A2A4
-    .byte $A7,$A2,$A9,$A2,$60,$A3,$AF,$A2,$46,$A3,$C5,$A2,$18,$01,$80,$FF
-    .byte $00,$00,$04
+B195_A2A5:
+    .addr B195_A2A7             ; A2A5
+B195_A2A7:
+    .addr B195_A2A9             ; A2A7
+B195_A2A9:
+    .addr B195_A360             ; A2A9
+    .addr B195_A2AF             ; A2AB
+    .addr B195_A346             ; A2AD
+B195_A2AF:
+    .addr B195_A2C5             ; A2AF
+    .byte $18,$01,$80,$FF,$00,$00,$04
 B195_A2B8:
     JSR ClearObject             ; A2B8
     LDA #$70                    ; A2BB
@@ -233,6 +370,7 @@ B195_A2B8:
     RTS                         ; A2C3
 B195_A2C4:
     RTS                         ; A2C4
+B195_A2C5:
     JSR PlaceObjectAtBand96Mark ; A2C5
     JSR SetRisingVelocity       ; A2C8
     LDA $0878,X                 ; A2CB
@@ -290,7 +428,10 @@ B195_A328:
     STA $0590                   ; A33F
     JSR AddToRoundScore         ; A342
     RTS                         ; A345
-    .byte $4F,$A3,$18,$01,$00,$00,$00,$00,$05
+B195_A346:
+    .addr B195_A34F             ; A346
+    .byte $18,$01,$00,$00,$00,$00,$05
+B195_A34F:
     JSR CheckObjectAnimEnd      ; A34F
     BNE B195_A35F               ; A352
     JSR ClearObject             ; A354
@@ -299,7 +440,10 @@ B195_A328:
     JSR SpawnType8InSlot25      ; A35C
 B195_A35F:
     RTS                         ; A35F
-    .byte $69,$A3,$18,$01,$00,$00,$00,$00,$04
+B195_A360:
+    .addr B195_A369             ; A360
+    .byte $18,$01,$00,$00,$00,$00,$04
+B195_A369:
     LDA #$01                    ; A369
     STA $081E,X                 ; A36B
     LDA $0AB2,X                 ; A36E
@@ -307,41 +451,91 @@ B195_A35F:
     ORA #$A0                    ; A373
     STA $0AB2,X                 ; A375
     RTS                         ; A378
-    .byte $7B,$A3,$7D,$A3,$7F,$A3,$8A,$A3,$10,$03,$00,$00,$00,$00,$0B,$0C
-    .byte $0D
+B195_A379:
+    .addr B195_A37B             ; A379
+B195_A37B:
+    .addr B195_A37D             ; A37B
+B195_A37D:
+    .addr B195_A37F             ; A37D
+B195_A37F:
+    .addr B195_A38A             ; A37F
+    .byte $10,$03,$00,$00,$00,$00,$0B,$0C,$0D
+B195_A38A:
     JSR CheckObjectAnimEnd      ; A38A
     BNE B195_A393               ; A38D
     JSR ClearObject             ; A38F
     RTS                         ; A392
 B195_A393:
     RTS                         ; A393
-    .byte $96,$A3,$98,$A3,$9A,$A3,$A3,$A3,$20,$01,$00,$00,$00,$00,$09
+B195_A394:
+    .addr B195_A396             ; A394
+B195_A396:
+    .addr B195_A398             ; A396
+B195_A398:
+    .addr B195_A39A             ; A398
+B195_A39A:
+    .addr B195_A3A3             ; A39A
+    .byte $20,$01,$00,$00,$00,$00,$09
+B195_A3A3:
     JSR CheckObjectAnimEnd      ; A3A3
     BNE B195_A3AC               ; A3A6
     JSR ClearObject             ; A3A8
     RTS                         ; A3AB
 B195_A3AC:
     RTS                         ; A3AC
-    .byte $AF,$A3,$B1,$A3,$B3,$A3,$BC,$A3,$20,$01,$00,$00,$00,$00,$0A
+B195_A3AD:
+    .addr B195_A3AF             ; A3AD
+B195_A3AF:
+    .addr B195_A3B1             ; A3AF
+B195_A3B1:
+    .addr B195_A3B3             ; A3B1
+B195_A3B3:
+    .addr B195_A3BC             ; A3B3
+    .byte $20,$01,$00,$00,$00,$00,$0A
+B195_A3BC:
     JSR CheckObjectAnimEnd      ; A3BC
     BNE B195_A3C5               ; A3BF
     JSR ClearObject             ; A3C1
     RTS                         ; A3C4
 B195_A3C5:
     RTS                         ; A3C5
-    .byte $C8,$A3,$CA,$A3,$CC,$A3,$D8,$A3,$18,$04,$00,$00,$00,$00,$0E,$FF
-    .byte $0E,$FF
+B195_A3C6:
+    .addr B195_A3C8             ; A3C6
+B195_A3C8:
+    .addr B195_A3CA             ; A3C8
+B195_A3CA:
+    .addr B195_A3CC             ; A3CA
+B195_A3CC:
+    .addr B195_A3D8             ; A3CC
+    .byte $18,$04,$00,$00,$00,$00,$0E,$FF,$0E,$FF
+B195_A3D8:
     RTS                         ; A3D8
-    .byte $DB,$A3,$DD,$A3,$DF,$A3,$EF,$A3,$18,$08,$00,$00,$00,$00,$00,$01
-    .byte $00,$01,$00,$01,$00,$01
+B195_A3D9:
+    .addr B195_A3DB             ; A3D9
+B195_A3DB:
+    .addr B195_A3DD             ; A3DB
+B195_A3DD:
+    .addr B195_A3DF             ; A3DD
+B195_A3DF:
+    .addr B195_A3EF             ; A3DF
+    .byte $18,$08,$00,$00,$00,$00,$00,$01,$00,$01,$00,$01,$00,$01
+B195_A3EF:
     JSR CheckObjectAnimEnd      ; A3EF
     BNE B195_A3FA               ; A3F2
     JSR ClearObject             ; A3F4
     JSR FinishRound             ; A3F7
 B195_A3FA:
     RTS                         ; A3FA
-    .byte $FD,$A3,$FF,$A3,$01,$A4,$11,$A4,$10,$08,$00,$00,$00,$00,$1E,$FF
-    .byte $1E,$FF,$1E,$FF,$1E,$FF
+B195_A3FB:
+    .addr B195_A3FD             ; A3FB
+B195_A3FD:
+    .addr B195_A3FF             ; A3FD
+B195_A3FF:
+    .addr B195_A401             ; A3FF
+B195_A401:
+    .addr B195_A411             ; A401
+    .byte $10,$08,$00,$00,$00,$00,$1E,$FF,$1E,$FF,$1E,$FF,$1E,$FF
+B195_A411:
     LDA $3F                     ; A411
     BNE B195_A419               ; A413
     JSR ClearObject             ; A415
@@ -360,7 +554,16 @@ B195_A419:
     STA $3F                     ; A431
 B195_A433:
     RTS                         ; A433
-    .byte $36,$A4,$38,$A4,$3A,$A4,$43,$A4,$10,$01,$00,$00,$00,$00,$12
+B195_A434:
+    .addr B195_A436             ; A434
+B195_A436:
+    .addr B195_A438             ; A436
+B195_A438:
+    .addr B195_A43A             ; A438
+B195_A43A:
+    .addr B195_A443             ; A43A
+    .byte $10,$01,$00,$00,$00,$00,$12
+B195_A443:
     LDA PadPressed              ; A443
     AND #$80                    ; A445
     BEQ B195_A454               ; A447
@@ -370,28 +573,97 @@ B195_A433:
     JMP ReturnToMenu            ; A451
 B195_A454:
     RTS                         ; A454
-    .byte $57,$A4,$59,$A4,$6D,$A4,$77,$A4,$81,$A4,$8B,$A4,$95,$A4,$9F,$A4
-    .byte $A9,$A4,$B3,$A4,$BD,$A4,$C7,$A4,$76,$A4,$10,$01,$00,$00,$00,$00
-    .byte $13
+B195_A455:
+    .addr B195_A457             ; A455
+B195_A457:
+    .addr B195_A459             ; A457
+B195_A459:
+    .addr B195_A46D             ; A459
+    .addr B195_A477             ; A45B
+    .addr B195_A481             ; A45D
+    .addr B195_A48B             ; A45F
+    .addr B195_A495             ; A461
+    .addr B195_A49F             ; A463
+    .addr B195_A4A9             ; A465
+    .addr B195_A4B3             ; A467
+    .addr B195_A4BD             ; A469
+    .addr B195_A4C7             ; A46B
+B195_A46D:
+    .addr B195_A476             ; A46D
+    .byte $10,$01,$00,$00,$00,$00,$13
+B195_A476:
     RTS                         ; A476
-    .byte $80,$A4,$10,$01,$00,$00,$00,$00,$14
+B195_A477:
+    .addr B195_A480             ; A477
+    .byte $10,$01,$00,$00,$00,$00,$14
+B195_A480:
     RTS                         ; A480
-    .byte $8A,$A4,$10,$01,$00,$00,$00,$00,$15,$60,$94,$A4,$10,$01,$00,$00
-    .byte $00,$00,$16,$60,$9E,$A4,$10,$01,$00,$00,$00,$00,$17
+B195_A481:
+    .addr B195_A48A             ; A481
+    .byte $10,$01,$00,$00,$00,$00,$15
+B195_A48A:
+    .byte $60
+B195_A48B:
+    .addr B195_A494             ; A48B
+    .byte $10,$01,$00,$00,$00,$00,$16
+B195_A494:
+    .byte $60
+B195_A495:
+    .addr B195_A49E             ; A495
+    .byte $10,$01,$00,$00,$00,$00,$17
+B195_A49E:
     RTS                         ; A49E
-    .byte $A8,$A4,$10,$01,$00,$00,$00,$00,$18,$60,$B2,$A4,$10,$01,$00,$00
-    .byte $00,$00,$19,$60,$BC,$A4,$10,$01,$00,$00,$00,$00,$1A,$60,$C6,$A4
-    .byte $10,$01,$00,$00,$00,$00,$1B,$60,$D0,$A4,$10,$01,$00,$00,$00,$00
-    .byte $1C,$60,$D3,$A4,$D5,$A4,$D7,$A4,$E5,$A4,$10,$06,$00,$00,$00,$00
-    .byte $10,$FF,$10,$FF,$10,$FF
+B195_A49F:
+    .addr B195_A4A8             ; A49F
+    .byte $10,$01,$00,$00,$00,$00,$18
+B195_A4A8:
+    .byte $60
+B195_A4A9:
+    .addr B195_A4B2             ; A4A9
+    .byte $10,$01,$00,$00,$00,$00,$19
+B195_A4B2:
+    .byte $60
+B195_A4B3:
+    .addr B195_A4BC             ; A4B3
+    .byte $10,$01,$00,$00,$00,$00,$1A
+B195_A4BC:
+    .byte $60
+B195_A4BD:
+    .addr B195_A4C6             ; A4BD
+    .byte $10,$01,$00,$00,$00,$00,$1B
+B195_A4C6:
+    .byte $60
+B195_A4C7:
+    .addr B195_A4D0             ; A4C7
+    .byte $10,$01,$00,$00,$00,$00,$1C
+B195_A4D0:
+    .byte $60
+B195_A4D1:
+    .addr B195_A4D3             ; A4D1
+B195_A4D3:
+    .addr B195_A4D5             ; A4D3
+B195_A4D5:
+    .addr B195_A4D7             ; A4D5
+B195_A4D7:
+    .addr B195_A4E5             ; A4D7
+    .byte $10,$06,$00,$00,$00,$00,$10,$FF,$10,$FF,$10,$FF
+B195_A4E5:
     JSR CheckObjectAnimEnd      ; A4E5
     BNE B195_A4F0               ; A4E8
     JSR ClearObject             ; A4EA
     JSR SpawnType12Object       ; A4ED
 B195_A4F0:
     RTS                         ; A4F0
-    .byte $F3,$A4,$F5,$A4,$F7,$A4,$05,$A5,$10,$06,$00,$00,$00,$00,$11,$FF
-    .byte $11,$FF,$11,$FF
+B195_A4F1:
+    .addr B195_A4F3             ; A4F1
+B195_A4F3:
+    .addr B195_A4F5             ; A4F3
+B195_A4F5:
+    .addr B195_A4F7             ; A4F5
+B195_A4F7:
+    .addr B195_A505             ; A4F7
+    .byte $10,$06,$00,$00,$00,$00,$11,$FF,$11,$FF,$11,$FF
+B195_A505:
     JSR CheckObjectAnimEnd      ; A505
     BNE B195_A519               ; A508
     STX $0599                   ; A50A
@@ -402,13 +674,32 @@ B195_A4F0:
     JSR SetStateMajor           ; A516
 B195_A519:
     RTS                         ; A519
-    .byte $1C,$A5,$1E,$A5,$20,$A5,$29,$A5,$10,$01,$00,$00,$00,$00,$03
+B195_A51A:
+    .addr B195_A51C             ; A51A
+B195_A51C:
+    .addr B195_A51E             ; A51C
+B195_A51E:
+    .addr B195_A520             ; A51E
+B195_A520:
+    .addr B195_A529             ; A520
+    .byte $10,$01,$00,$00,$00,$00,$03
+B195_A529:
     RTS                         ; A529
+B195_A52A:
     .byte $2C,$A5,$2E,$A5,$30,$A5,$40,$A5,$20,$08,$00,$00,$00,$00,$0F,$FF
     .byte $0F,$FF,$0F,$FF,$0F,$FF,$20,$FA,$F2,$D0,$0F,$20,$25,$EF,$AD,$8F
     .byte $05,$C9,$09,$F0,$06,$A9,$41,$20,$F5,$E8,$60,$20,$7E,$AB,$A9,$47
-    .byte $20,$F5,$E8,$60,$60,$A5,$62,$A5,$64,$A5,$6D,$A5,$80,$01,$00,$00
-    .byte $00,$00,$20
+    .byte $20,$F5,$E8,$60
+B195_A55E:
+    .addr B195_A560             ; A55E
+B195_A560:
+    .addr B195_A562             ; A560
+B195_A562:
+    .addr B195_A564             ; A562
+B195_A564:
+    .addr B195_A56D             ; A564
+    .byte $80,$01,$00,$00,$00,$00,$20
+B195_A56D:
     JSR CheckObjectAnimEnd      ; A56D
     BNE B195_A57F               ; A570
     STX $0599                   ; A572
@@ -425,7 +716,7 @@ LoadTypeMotionSet1:
     TAY                         ; A584
     LDA B195_B05F,Y             ; A585
     STA $00                     ; A588
-    LDA B195_B060,Y             ; A58A
+    LDA B195_B05F+1,Y           ; A58A
     STA $01                     ; A58D
     LDY #$02                    ; A58F
     LDA ($00),Y                 ; A591
@@ -454,7 +745,7 @@ LoadTypeFields8to10:
     TAY                         ; A5BC
     LDA B195_B05F,Y             ; A5BD
     STA $00                     ; A5C0
-    LDA B195_B060,Y             ; A5C2
+    LDA B195_B05F+1,Y           ; A5C2
     STA $01                     ; A5C5
     LDY #$08                    ; A5C7
     LDA ($00),Y                 ; A5C9
@@ -473,7 +764,7 @@ LoadTypeMotionSet2:
     TAY                         ; A5DF
     LDA B195_B05F,Y             ; A5E0
     STA $00                     ; A5E3
-    LDA B195_B060,Y             ; A5E5
+    LDA B195_B05F+1,Y           ; A5E5
     STA $01                     ; A5E8
     LDY #$0D                    ; A5EA
     LDA ($00),Y                 ; A5EC
@@ -511,7 +802,7 @@ SpawnType5AtTypePos:
     TAY                         ; A62E
     LDA B195_B05F,Y             ; A62F
     STA $00                     ; A632
-    LDA B195_B060,Y             ; A634
+    LDA B195_B05F+1,Y           ; A634
     STA $01                     ; A637
     LDY #$0B                    ; A639
     LDA ($00),Y                 ; A63B
@@ -559,7 +850,7 @@ SpawnType6AtTypePos:
     TAY                         ; A69B
     LDA B195_B05F,Y             ; A69C
     STA $00                     ; A69F
-    LDA B195_B060,Y             ; A6A1
+    LDA B195_B05F+1,Y           ; A6A1
     STA $01                     ; A6A4
     LDY #$0B                    ; A6A6
     LDA ($00),Y                 ; A6A8
@@ -1157,6 +1448,7 @@ SpawnRound3ScoreDigits:
     .byte $A9,$0C,$85,$06,$A9,$02,$85,$07,$20,$29,$D7,$A9,$80,$85,$04,$A9
     .byte $09,$85,$05,$A9,$94,$85,$02,$A9,$03,$85,$03,$A9,$0C,$85,$06,$A9
     .byte $02,$85,$07,$20,$BC,$D7,$A5,$3E,$29,$7F,$85,$3E,$20,$2B,$E8,$60
+B195_ABBE:
     LDA StateMajor              ; ABBE
     AND #$0F                    ; ABC0
     JSR JumpTableA              ; ABC2
@@ -1523,7 +1815,7 @@ TrySpawnRandomObject:
     TAY                         ; AED7
     LDA B195_B05F,Y             ; AED8
     STA $00                     ; AEDB
-    LDA B195_B060,Y             ; AEDD
+    LDA B195_B05F+1,Y           ; AEDD
     STA $01                     ; AEE0
     LDY #$00                    ; AEE2
     LDA ($00),Y                 ; AEE4
@@ -1602,6 +1894,7 @@ SpawnTypeCInSlot26:
     STA $05                     ; AF8D
     JSR SpawnObjectSlot26       ; AF8F
     RTS                         ; AF92
+B195_AF93:
     LDY #$00                    ; AF93
     LDA #$0E                    ; AF95
     STA $0F82                   ; AF97
@@ -1685,19 +1978,38 @@ B195_B04F:
 B195_B057:
     .byte $03,$03,$03,$04,$03,$03,$03,$04
 B195_B05F:
-    .byte $6F
-B195_B060:
-    .byte $B0,$82,$B0,$95,$B0,$A8,$B0,$BB,$B0,$CE,$B0,$E1,$B0,$F4,$B0,$E6
-    .byte $90,$20,$FE,$FF,$80,$FD,$FF,$0A,$00,$00,$E6,$94,$20,$FE,$FF,$C0
-    .byte $FF,$FF,$E6,$94,$10,$FE,$FF,$60,$FD,$FF,$0C,$00,$00,$E6,$98,$10
-    .byte $FE,$FF,$E0,$FF,$FF,$E6,$98,$00,$FE,$FF,$40,$FD,$FF,$0E,$00,$00
-    .byte $E6,$9C,$00,$FE,$FF,$C0,$FF,$FF,$E6,$9C,$80,$FE,$FF,$A0,$FD,$FF
-    .byte $0A,$00,$00,$E6,$A0,$80,$FE,$FF,$D0,$FF,$FF,$1A,$90,$A0,$01,$00
-    .byte $60,$FD,$FF,$0A,$00,$00,$1A,$94,$A0,$01,$00,$E0,$FF,$FF,$1A,$94
-    .byte $A0,$01,$00,$40,$FD,$FF,$0A,$00,$00,$1A,$98,$A0,$01,$00,$D0,$FF
-    .byte $FF,$1A,$98,$40,$01,$00,$20,$FD,$FF,$0C,$00,$00,$1A,$9C,$40,$01
-    .byte $00,$D0,$FF,$FF,$1A,$9C,$C0,$01,$00,$20,$FD,$FF,$0D,$00,$00,$1A
-    .byte $A0,$C0,$01,$00,$F0,$FF,$FF
+    .addr B195_B06F             ; B05F
+    .addr B195_B082             ; B061
+    .addr B195_B095             ; B063
+    .addr B195_B0A8             ; B065
+    .addr B195_B0BB             ; B067
+    .addr B195_B0CE             ; B069
+    .addr B195_B0E1             ; B06B
+    .addr B195_B0F4             ; B06D
+B195_B06F:
+    .byte $E6,$90,$20,$FE,$FF,$80,$FD,$FF,$0A,$00,$00,$E6,$94,$20,$FE,$FF
+    .byte $C0,$FF,$FF
+B195_B082:
+    .byte $E6,$94,$10,$FE,$FF,$60,$FD,$FF,$0C,$00,$00,$E6,$98,$10,$FE,$FF
+    .byte $E0,$FF,$FF
+B195_B095:
+    .byte $E6,$98,$00,$FE,$FF,$40,$FD,$FF,$0E,$00,$00,$E6,$9C,$00,$FE,$FF
+    .byte $C0,$FF,$FF
+B195_B0A8:
+    .byte $E6,$9C,$80,$FE,$FF,$A0,$FD,$FF,$0A,$00,$00,$E6,$A0,$80,$FE,$FF
+    .byte $D0,$FF,$FF
+B195_B0BB:
+    .byte $1A,$90,$A0,$01,$00,$60,$FD,$FF,$0A,$00,$00,$1A,$94,$A0,$01,$00
+    .byte $E0,$FF,$FF
+B195_B0CE:
+    .byte $1A,$94,$A0,$01,$00,$40,$FD,$FF,$0A,$00,$00,$1A,$98,$A0,$01,$00
+    .byte $D0,$FF,$FF
+B195_B0E1:
+    .byte $1A,$98,$40,$01,$00,$20,$FD,$FF,$0C,$00,$00,$1A,$9C,$40,$01,$00
+    .byte $D0,$FF,$FF
+B195_B0F4:
+    .byte $1A,$9C,$C0,$01,$00,$20,$FD,$FF,$0D,$00,$00,$1A,$A0,$C0,$01,$00
+    .byte $F0,$FF,$FF
 DrawRequiredScore:
 ; evidence: draws digits $0582/$0581 (the level's required score from LoadLevelTimer, compared with the best round by CheckRound1-3Passes; not counted down by CountDownClock) as 1x1 blocks at offsets $14/$16 via QueueScreenBlockX2 (round 3: was DrawTimerHighDigits)
     LDA $0582                   ; B107
@@ -2283,9 +2595,9 @@ DrawClockSprites:
     LDA #$89                    ; B605
     STA $0F90                   ; B607
     JSR SetSpriteChrBanks       ; B60A
-    LDA #$77                    ; B60D
+    LDA #<LE577                 ; B60D
     STA $04                     ; B60F
-    LDA #$E5                    ; B611
+    LDA #>LE577                 ; B611
     STA $05                     ; B613
     LDA #$00                    ; B615
     CLC                         ; B617

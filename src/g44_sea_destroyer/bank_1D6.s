@@ -4,17 +4,19 @@
 
     .incbin "baserom.bin", $3AC000, $0401   ; never accessed in recorded play
 LC401:
-    .byte $03
-LC402:
-    .byte $C4,$00,$12,$10,$0F,$00,$FF,$08,$00,$00,$00,$0F,$C4,$21,$00,$11
-    .byte $00,$03,$00,$0E,$00,$21,$00,$21,$00,$21,$00,$21,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$2C,$00,$1C
-    .byte $00,$0C,$00,$0A,$00,$21,$00,$21,$00,$21,$00,$21,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$12,$00,$31
-    .byte $00,$01,$00,$09,$00,$21,$00,$21,$00,$21,$00,$21,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$34,$00,$20
-    .byte $00,$24,$00,$0E,$00,$21,$00,$21,$00,$21,$00,$21,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .addr LC403                 ; C401
+LC403:
+    .byte $00,$12,$10,$0F,$00,$FF,$08,$00,$00,$00
+    .addr LC40F                 ; C40D
+LC40F:
+    .byte $21,$00,$11,$00,$03,$00,$0E,$00,$21,$00,$21,$00,$21,$00,$21,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $2C,$00,$1C,$00,$0C,$00,$0A,$00,$21,$00,$21,$00,$21,$00,$21,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $12,$00,$31,$00,$01,$00,$09,$00,$21,$00,$21,$00,$21,$00,$21,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $34,$00,$20,$00,$24,$00,$0E,$00,$21,$00,$21,$00,$21,$00,$21,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
 LC48F:
     LDA #$00                    ; C48F
     STA $7E                     ; C491
@@ -146,6 +148,7 @@ State30:
     LDA #$00                    ; C586
     STA $0E0D                   ; C588
     LDA #$02                    ; C58B
+LC58D:
     STA $0E0E                   ; C58D
 LC590:
     LDA #$00                    ; C590
@@ -169,7 +172,7 @@ StateMajor4:
     LDA #$08                    ; C5B4
     STA AddrA000Bank            ; C5B6
     JSR MapRomA000              ; C5B8
-    JSR $A8BD                   ; C5BB
+    JSR RunPlayStates           ; C5BB
     RTS                         ; C5BE
 StateMajor5:
     RTS                         ; C5BF
@@ -195,12 +198,12 @@ LoadStage:
     TAY                         ; C5E6
     LDA LC401,Y                 ; C5E7
     STA $04                     ; C5EA
-    LDA LC402,Y                 ; C5EC
+    LDA LC401+1,Y               ; C5EC
     STA $05                     ; C5EF
     BCC LC5FD                   ; C5F1
     LDA StateMajor1,Y           ; C5F3
     STA $04                     ; C5F6
-    LDA $C502,Y                 ; C5F8
+    LDA StateMajor1+1,Y         ; C5F8
     STA $05                     ; C5FB
 LC5FD:
     LDY #$00                    ; C5FD
@@ -927,10 +930,10 @@ LoadMap:
     TAY                         ; CAEE
     LDA LC48F,Y                 ; CAEF
     STA $04                     ; CAF2
-    LDA $C490,Y                 ; CAF4
+    LDA LC48F+1,Y               ; CAF4
     STA $05                     ; CAF7
     BCC LCB05                   ; CAF9
-    LDA $C58F,Y                 ; CAFB
+    LDA LC58D+2,Y               ; CAFB
     STA $04                     ; CAFE
     LDA LC590,Y                 ; CB00
     STA $05                     ; CB03
@@ -2321,10 +2324,10 @@ LD583:
     TAY                         ; D586
     LDA LC48F,Y                 ; D587
     STA $02                     ; D58A
-    LDA $C490,Y                 ; D58C
+    LDA LC48F+1,Y               ; D58C
     STA $03                     ; D58F
     BCC LD59D                   ; D591
-    LDA $C58F,Y                 ; D593
+    LDA LC58D+2,Y               ; D593
     STA $02                     ; D596
     LDA LC590,Y                 ; D598
     STA $03                     ; D59B

@@ -728,9 +728,9 @@ PipelinesStopScroll:
     RTS                         ; A708
 PipelinesInitStatusSprites:
 ; CopyMemory $3C bytes $A725 -> $0605 (the status sprite list with hearts and timer)
-    LDA #$25                    ; A709
+    LDA #<B019_A725             ; A709
     STA $04                     ; A70B
-    LDA #$A7                    ; A70D
+    LDA #>B019_A725             ; A70D
     STA $05                     ; A70F
     LDA #$05                    ; A711
     STA $02                     ; A713
@@ -742,6 +742,7 @@ PipelinesInitStatusSprites:
     STA $07                     ; A71F
     JSR CopyMemory              ; A721
     RTS                         ; A724
+B019_A725:
     .byte $C0,$05,$55,$A7,$59,$A7,$00,$00,$5D,$A7,$08,$10,$08,$10,$08,$10
     .byte $08,$10,$13,$07,$F8,$F0,$07,$01,$F8,$F8,$07,$01,$F8,$00,$07,$01
     .byte $00,$F0,$08,$03,$00,$F8,$09,$03,$00,$00,$08,$03,$00,$08,$08,$03

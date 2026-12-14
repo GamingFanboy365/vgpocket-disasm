@@ -665,7 +665,7 @@ LoadStage:
     TAY                         ; EA44
     LDA LC001,Y                 ; EA45
     STA $04                     ; EA48
-    LDA LC002,Y                 ; EA4A
+    LDA LC001+1,Y               ; EA4A
     STA $05                     ; EA4D
     BCC LEA5B                   ; EA4F
     LDA LC101,Y                 ; EA51
@@ -1399,9 +1399,9 @@ LoadMap:
     LDA LC11E,Y                 ; EF51
     STA $05                     ; EF54
     BCC LEF62                   ; EF56
-    LDA $C21D,Y                 ; EF58
+    LDA LC21C+1,Y               ; EF58
     STA $04                     ; EF5B
-    LDA $C21E,Y                 ; EF5D
+    LDA LC21C+2,Y               ; EF5D
     STA $05                     ; EF60
 LEF62:
     LDY #$00                    ; EF62
@@ -3333,13 +3333,13 @@ LFDE8:
     STA LaunchSubGame           ; FE0C
     LDA #$00                    ; FE0E
     STA SND_CHN                 ; FE10
-    LDA #$84                    ; FE13
+    LDA #<NMIAPPFun             ; FE13
     STA NMIFunPtr               ; FE15
-    LDA #$FE                    ; FE17
+    LDA #>NMIAPPFun             ; FE17
     STA $3D                     ; FE19
-    LDA #$11                    ; FE1B
+    LDA #<LFF11                 ; FE1B
     STA IRQFunPtr               ; FE1D
-    LDA #$FF                    ; FE1F
+    LDA #>LFF11                 ; FE1F
     STA $3B                     ; FE21
     LDA #$00                    ; FE23
     STA IRQEnable               ; FE25
@@ -3381,7 +3381,7 @@ NMI:
     LDA #$0C                    ; FE69
     STA Addr8000Bank            ; FE6B
     JSR MapRom8000              ; FE6D
-    JSR $8CB6                   ; FE70
+    JSR UpdateSound             ; FE70
     PLA                         ; FE73
     STA Addr8000Bank            ; FE74
     JSR MapRom8000              ; FE76
@@ -3467,6 +3467,7 @@ IRQ:
 JmpIRQFunPtr:
     JMP (IRQFunPtr)             ; FF0D
     .byte $60
+LFF11:
     LDY #$0A                    ; FF11
 LFF13:
     DEY                         ; FF13
@@ -3498,4 +3499,6 @@ LFF13:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $5D,$FE,$8B,$FD,$FD,$FE
+    .addr NMI                   ; FFFA
+    .addr ProMain               ; FFFC
+    .addr IRQ                   ; FFFE

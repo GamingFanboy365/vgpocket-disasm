@@ -4,24 +4,31 @@
 
     .byte $0E
 LC001:
-    .byte $05
-LC002:
-    .byte $C0,$91,$C0,$01,$02,$20,$0F,$00,$02,$00,$00,$00,$00,$11,$C0,$0E
-    .byte $00,$08,$00,$18,$00,$27,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20
-    .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$21
-    .byte $00,$16,$00,$28,$00,$37,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20
-    .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$19
-    .byte $00,$29,$00,$0A,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20
-    .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20
-    .byte $00,$06,$00,$0E,$00,$17,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20
-    .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$00
-    .byte $12,$10,$0F,$00,$FF,$08,$00,$02,$00,$9D,$C0,$0E,$00,$08,$00,$29
-    .byte $00,$27,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
-    .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$2C,$00,$16,$00,$3D
-    .byte $00,$37,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
-    .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$1D,$00,$17,$00,$18
-    .byte $00,$38,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
-    .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$13,$00
+    .addr LC005                 ; C001
+    .addr LC091                 ; C003
+LC005:
+    .byte $01,$02,$20,$0F,$00,$02,$00,$00,$00,$00
+    .addr LC011                 ; C00F
+LC011:
+    .byte $0E,$00,$08,$00,$18,$00,$27,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
+    .byte $21,$00,$16,$00,$28,$00,$37,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
+    .byte $19,$00,$29,$00,$0A,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
+    .byte $20,$00,$06,$00,$0E,$00,$17,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
+LC091:
+    .byte $00,$12,$10,$0F,$00,$FF,$08,$00,$02,$00
+    .addr LC09D                 ; C09B
+LC09D:
+    .byte $0E,$00,$08,$00,$29,$00,$27,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
+    .byte $2C,$00,$16,$00,$3D,$00,$37,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
+    .byte $1D,$00,$17,$00,$18,$00,$38,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
+    .byte $20,$00,$13,$00
 LC101:
     .byte $19
 LC102:
@@ -131,16 +138,17 @@ LC210:
     STA $0628                   ; C213
     LDA $07D7                   ; C216
     STA $0620                   ; C219
+LC21C:
     LDA $07D6                   ; C21C
     STA $0622                   ; C21F
     LDA $07D5                   ; C222
     STA $0624                   ; C225
     LDA $07D4                   ; C228
     STA $0626                   ; C22B
-    JSR $AD60                   ; C22E
+    JSR B0E1_AD60               ; C22E
     JMP LC23C                   ; C231
 LC234:
-    JSR $ADAA                   ; C234
+    JSR B0E1_ADAA               ; C234
     LDA #$00                    ; C237
     STA $0628                   ; C239
 LC23C:
@@ -198,10 +206,10 @@ LC29C:
     STA $0625                   ; C2B1
     LDA $07D4                   ; C2B4
     STA $0627                   ; C2B7
-    JSR $AD60                   ; C2BA
+    JSR B0E1_AD60               ; C2BA
     JMP LC2C8                   ; C2BD
 LC2C0:
-    JSR $ADAA                   ; C2C0
+    JSR B0E1_ADAA               ; C2C0
     LDA #$00                    ; C2C3
     STA $0629                   ; C2C5
 LC2C8:
@@ -469,14 +477,14 @@ LC53A:
     JSR DrawPlayer              ; C54F
     JSR DrawRopeHolders         ; C552
     JSR UpdateFoxes             ; C555
-    JSR $A68F                   ; C558
+    JSR B0E1_A68F               ; C558
     JSR DrawLadderFox1          ; C55B
     JSR DrawLadderFox2          ; C55E
     JSR DrawLadderFox3          ; C561
     JSR DrawLadderFox4          ; C564
     JSR ReadPlayerInput         ; C567
     JSR MoveShots               ; C56A
-    JSR $A496                   ; C56D
+    JSR B0E1_A496               ; C56D
     JSR DrawLives               ; C570
     JSR RestoreRopeTile         ; C573
     JSR DrawFoxCount            ; C576
@@ -536,13 +544,13 @@ LC5E4:
     JSR DrawPlayerNumber        ; C5F6
     JSR DrawPlayer              ; C5F9
     JSR DrawRopeHolders         ; C5FC
-    JSR $A716                   ; C5FF
-    JSR $A68F                   ; C602
-    JSR $A2E4                   ; C605
-    JSR $A496                   ; C608
-    JSR $A587                   ; C60B
+    JSR B0E1_A716               ; C5FF
+    JSR B0E1_A68F               ; C602
+    JSR B0E1_A2E4               ; C605
+    JSR B0E1_A496               ; C608
+    JSR B0E1_A587               ; C60B
     JSR DrawShotHitPoints       ; C60E
-    JSR $A5E4                   ; C611
+    JSR B0E1_A5E4               ; C611
     JSR CheckShotsHitObjects    ; C614
     JSR ReadPlayerInput         ; C617
     JSR MoveShots               ; C61A
@@ -635,9 +643,9 @@ LC6D8:
     JSR DrawPlayerNumber        ; C6EA
     JSR DrawPlayer              ; C6ED
     JSR DrawRopeHolders         ; C6F0
-    JSR $A716                   ; C6F3
-    JSR $A68F                   ; C6F6
-    JSR $A496                   ; C6F9
+    JSR B0E1_A716               ; C6F3
+    JSR B0E1_A68F               ; C6F6
+    JSR B0E1_A496               ; C6F9
     JSR ReadPlayerInput         ; C6FC
     JSR MoveShots               ; C6FF
     JSR RestoreRopeTile         ; C702
@@ -726,18 +734,18 @@ LC7B4:
     JSR DrawPlayer              ; C7C9
     JSR DrawRopeHolders         ; C7CC
     JSR UpdateFoxes             ; C7CF
-    JSR $A68F                   ; C7D2
+    JSR B0E1_A68F               ; C7D2
     JSR DrawLadderFox1          ; C7D5
     JSR DrawLadderFox2          ; C7D8
     JSR DrawLadderFox3          ; C7DB
     JSR DrawLadderFox4          ; C7DE
     JSR ReadPlayerInput         ; C7E1
     JSR MoveShots               ; C7E4
-    JSR $A496                   ; C7E7
-    JSR $AB5A                   ; C7EA
-    JSR $AC70                   ; C7ED
+    JSR B0E1_A496               ; C7E7
+    JSR B0E1_AB5A               ; C7EA
+    JSR B0E1_AC70               ; C7ED
     JSR RestoreRopeTile         ; C7F0
-    JSR $ACB9                   ; C7F3
+    JSR B0E1_ACB9               ; C7F3
     JSR DrawFoxCount            ; C7F6
     JSR DrawScore               ; C7F9
     JSR DrawLives               ; C7FC
@@ -771,13 +779,13 @@ LC829:
     JSR DrawPlayerNumber        ; C83B
     JSR DrawPlayer              ; C83E
     JSR DrawRopeHolders         ; C841
-    JSR $A716                   ; C844
-    JSR $A68F                   ; C847
-    JSR $A2E4                   ; C84A
-    JSR $A496                   ; C84D
-    JSR $A587                   ; C850
+    JSR B0E1_A716               ; C844
+    JSR B0E1_A68F               ; C847
+    JSR B0E1_A2E4               ; C84A
+    JSR B0E1_A496               ; C84D
+    JSR B0E1_A587               ; C850
     JSR DrawShotHitPoints       ; C853
-    JSR $A5E4                   ; C856
+    JSR B0E1_A5E4               ; C856
     JSR CheckShotsHitObjects    ; C859
     JSR ReadPlayerInput         ; C85C
     JSR MoveShots               ; C85F
@@ -820,11 +828,11 @@ LC898:
     JSR ReadPlayerInput         ; C8B9
     JSR MoveShots               ; C8BC
     JSR DrawLives               ; C8BF
-    JSR $AB5A                   ; C8C2
-    JSR $AC70                   ; C8C5
+    JSR B0E1_AB5A               ; C8C2
+    JSR B0E1_AC70               ; C8C5
     JSR RestoreRopeTile         ; C8C8
-    JSR $ACB9                   ; C8CB
-    JSR $A68F                   ; C8CE
+    JSR B0E1_ACB9               ; C8CB
+    JSR B0E1_A68F               ; C8CE
     JSR DrawFoxCount            ; C8D1
     JSR DrawScore               ; C8D4
     JSR CheckExtraLifeScores    ; C8D7
@@ -891,7 +899,7 @@ LC951:
     JSR DrawPlayer              ; C966
     JSR DrawRopeHolders         ; C969
     JSR UpdateFoxes             ; C96C
-    JSR $A68F                   ; C96F
+    JSR B0E1_A68F               ; C96F
     JSR UpdateFoxThrows         ; C972
     JSR DrawLadderFox1          ; C975
     JSR DrawLadderFox2          ; C978
@@ -899,12 +907,12 @@ LC951:
     JSR DrawLadderFox4          ; C97E
     JSR ReadPlayerInput         ; C981
     JSR MoveShots               ; C984
-    JSR $A496                   ; C987
+    JSR B0E1_A496               ; C987
     JSR DrawLives               ; C98A
-    JSR $AB5A                   ; C98D
-    JSR $AC70                   ; C990
+    JSR B0E1_AB5A               ; C98D
+    JSR B0E1_AC70               ; C990
     JSR RestoreRopeTile         ; C993
-    JSR $ACB9                   ; C996
+    JSR B0E1_ACB9               ; C996
     JSR DrawFoxCount            ; C999
     JSR DrawScore               ; C99C
     JSR CheckExtraLifeScores    ; C99F
@@ -936,14 +944,14 @@ LC9C6:
     JSR DrawPlayerNumber        ; C9D8
     JSR DrawPlayer              ; C9DB
     JSR DrawRopeHolders         ; C9DE
-    JSR $A716                   ; C9E1
-    JSR $A68F                   ; C9E4
-    JSR $A2E4                   ; C9E7
-    JSR $A496                   ; C9EA
-    JSR $A587                   ; C9ED
+    JSR B0E1_A716               ; C9E1
+    JSR B0E1_A68F               ; C9E4
+    JSR B0E1_A2E4               ; C9E7
+    JSR B0E1_A496               ; C9EA
+    JSR B0E1_A587               ; C9ED
     JSR DrawShotHitPoints       ; C9F0
-    JSR $A5E4                   ; C9F3
-    JSR $A634                   ; C9F6
+    JSR B0E1_A5E4               ; C9F3
+    JSR B0E1_A634               ; C9F6
     JSR CheckShotsHitObjects    ; C9F9
     JSR ReadPlayerInput         ; C9FC
     JSR MoveShots               ; C9FF
@@ -1051,19 +1059,19 @@ LCAE5:
     JSR DrawPlayer              ; CAFA
     JSR DrawRopeHolders         ; CAFD
     JSR UpdateFoxes             ; CB00
-    JSR $A68F                   ; CB03
+    JSR B0E1_A68F               ; CB03
     JSR DrawLadderFox1          ; CB06
     JSR DrawLadderFox2          ; CB09
     JSR DrawLadderFox3          ; CB0C
     JSR DrawLadderFox4          ; CB0F
     JSR ReadPlayerInput         ; CB12
     JSR MoveShots               ; CB15
-    JSR $A496                   ; CB18
+    JSR B0E1_A496               ; CB18
     JSR DrawLives               ; CB1B
-    JSR $AB5A                   ; CB1E
-    JSR $AC70                   ; CB21
+    JSR B0E1_AB5A               ; CB1E
+    JSR B0E1_AC70               ; CB21
     JSR RestoreRopeTile         ; CB24
-    JSR $ACB9                   ; CB27
+    JSR B0E1_ACB9               ; CB27
     JSR UpdateFoxThrows         ; CB2A
     JSR DrawFoxCount            ; CB2D
     JSR DrawScore               ; CB30
@@ -1095,14 +1103,14 @@ LCB58:
     JSR DrawPlayerNumber        ; CB6A
     JSR DrawPlayer              ; CB6D
     JSR DrawRopeHolders         ; CB70
-    JSR $A716                   ; CB73
-    JSR $A68F                   ; CB76
-    JSR $A2E4                   ; CB79
-    JSR $A496                   ; CB7C
-    JSR $A587                   ; CB7F
+    JSR B0E1_A716               ; CB73
+    JSR B0E1_A68F               ; CB76
+    JSR B0E1_A2E4               ; CB79
+    JSR B0E1_A496               ; CB7C
+    JSR B0E1_A587               ; CB7F
     JSR DrawShotHitPoints       ; CB82
-    JSR $A5E4                   ; CB85
-    JSR $A634                   ; CB88
+    JSR B0E1_A5E4               ; CB85
+    JSR B0E1_A634               ; CB88
     JSR CheckShotsHitObjects    ; CB8B
     JSR ReadPlayerInput         ; CB8E
     JSR MoveShots               ; CB91
@@ -1200,10 +1208,10 @@ DrawPlayer:
     LDX $0708                   ; CC73
     LDY $0709                   ; CC76
     JSR DrawSpriteAt            ; CC79
-    JSR $A1E8                   ; CC7C
-    JSR $A333                   ; CC7F
+    JSR B0E1_A1E8               ; CC7C
+    JSR B0E1_A333               ; CC7F
 LCC82:
-    JSR $A363                   ; CC82
+    JSR UpdatePlayerFall        ; CC82
     RTS                         ; CC85
 DrawRopeHolders:
 ; two sprites at X $E5 and $FC, Y $20; their frame $070E steps 7-8 every 10 frames while the rope moves ($074C)
@@ -1296,7 +1304,7 @@ LCCFF:
     LDA #$01                    ; CD42
     STA $0718                   ; CD44
     STA $0719                   ; CD47
-    JSR $AE23                   ; CD4A
+    JSR QueueScreenBlockVars    ; CD4A
 LCD4D:
     LDA PadHeld                 ; CD4D
     AND #$08                    ; CD4F
@@ -1440,11 +1448,11 @@ LCE7A:
     BEQ LCE94                   ; CE7D
     JSR WalkFox                 ; CE7F
     JSR DescendFox              ; CE82
-    JSR $A001                   ; CE85
-    JSR $A074                   ; CE88
-    JSR $A157                   ; CE8B
+    JSR CheckShot1HitsFox       ; CE85
+    JSR CheckShot2HitsFox       ; CE88
+    JSR CheckDroppedItemHitsFox ; CE8B
     JSR WalkLandedFox           ; CE8E
-    JSR $A0E9                   ; CE91
+    JSR CheckShotsTouchFox      ; CE91
 LCE94:
     JSR UpdateHitFox            ; CE94
     INX                         ; CE97
@@ -1459,7 +1467,7 @@ WalkFox:
     AND #$03                    ; CEA4
     TAY                         ; CEA6
     LDA $071A,X                 ; CEA7
-    CMP $AE49,X                 ; CEAA
+    CMP B0E1_AE49,X             ; CEAA
     BCC LCEB9                   ; CEAD
     LDA #$01                    ; CEAF
     STA $0736,X                 ; CEB1
@@ -1548,7 +1556,7 @@ LCF55:
     STA $072A,X                 ; CF64
     INC $071E,X                 ; CF67
     LDA $071E,X                 ; CF6A
-    CMP $AE4D,X                 ; CF6D
+    CMP B0E1_AE4D,X             ; CF6D
     BNE LCF88                   ; CF70
     LDA #$01                    ; CF72
     STA $07B1,X                 ; CF74
@@ -1916,7 +1924,7 @@ DrawLives:
     STA $0718                   ; D28D
     LDA #$01                    ; D290
     STA $0719                   ; D292
-    JSR $AE23                   ; D295
+    JSR QueueScreenBlockVars    ; D295
     RTS                         ; D298
 RestoreRopeTile:
 ; restores from the stage screen the tile at row ($A8 - Y)/8 of the rope (tables $AE55/$AE63)
@@ -1933,13 +1941,13 @@ RestoreRopeTile:
     LDA #$01                    ; D2AA
     STA $0719                   ; D2AC
     STA $0718                   ; D2AF
-    LDA $AE55,X                 ; D2B2
+    LDA B0E1_AE55,X             ; D2B2
     STA $0716                   ; D2B5
     STA $0714                   ; D2B8
-    LDA $AE63,X                 ; D2BB
+    LDA B0E1_AE63,X             ; D2BB
     STA $0717                   ; D2BE
     STA $0715                   ; D2C1
-    JSR $AE23                   ; D2C4
+    JSR QueueScreenBlockVars    ; D2C4
 LD2C7:
     RTS                         ; D2C7
 DrawFoxCount:
@@ -1961,7 +1969,7 @@ DrawFoxCount:
     STA $0718                   ; D2ED
     LDA #$01                    ; D2F0
     STA $0719                   ; D2F2
-    JSR $AE23                   ; D2F5
+    JSR QueueScreenBlockVars    ; D2F5
     LDA $07AC                   ; D2F8
     STA $0716                   ; D2FB
     LDA #$04                    ; D2FE
@@ -1974,7 +1982,7 @@ DrawFoxCount:
     STA $0718                   ; D30F
     LDA #$01                    ; D312
     STA $0719                   ; D314
-    JSR $AE23                   ; D317
+    JSR QueueScreenBlockVars    ; D317
 LD31A:
     RTS                         ; D31A
 SplitFoxCount:
@@ -2005,7 +2013,7 @@ CheckShotsHitRisingObject:
     STA $BA                     ; D345
     LDA $0746                   ; D347
     STA $BB                     ; D34A
-    JSR $AE0B                   ; D34C
+    JSR AbsDiffBA               ; D34C
     LDA $07A6                   ; D34F
     CMP #$04                    ; D352
     BCS LD372                   ; D354
@@ -2013,7 +2021,7 @@ CheckShotsHitRisingObject:
     STA $BA                     ; D359
     LDA $0747                   ; D35B
     STA $BB                     ; D35E
-    JSR $AE0B                   ; D360
+    JSR AbsDiffBA               ; D360
     LDA $07A6                   ; D363
     CMP #$08                    ; D366
     BCS LD372                   ; D368
@@ -2026,14 +2034,14 @@ LD372:
     LDA $0748                   ; D377
     STA $BB                     ; D37A
     BCS LD3C5                   ; D37C
-    JSR $AE0B                   ; D37E
+    JSR AbsDiffBA               ; D37E
     LDA $07A6                   ; D381
     CMP #$04                    ; D384
     LDA $0750                   ; D386
     STA $BA                     ; D389
     LDA $0749                   ; D38B
     STA $BB                     ; D38E
-    JSR $AE0B                   ; D390
+    JSR AbsDiffBA               ; D390
     LDA $07A6                   ; D393
     CMP #$08                    ; D396
     BCS LD3C5                   ; D398
@@ -2062,7 +2070,7 @@ CheckShotsHitObjects:
     STA $BA                     ; D3C9
     LDA $0746                   ; D3CB
     STA $BB                     ; D3CE
-    JSR $AE0B                   ; D3D0
+    JSR AbsDiffBA               ; D3D0
     LDA $07A6                   ; D3D3
     CMP #$05                    ; D3D6
     BCS LD3F6                   ; D3D8
@@ -2070,7 +2078,7 @@ CheckShotsHitObjects:
     STA $BA                     ; D3DD
     LDA $0747                   ; D3DF
     STA $BB                     ; D3E2
-    JSR $AE0B                   ; D3E4
+    JSR AbsDiffBA               ; D3E4
     LDA $07A6                   ; D3E7
     CMP #$08                    ; D3EA
     BCS LD3F6                   ; D3EC
@@ -2082,7 +2090,7 @@ LD3F6:
     STA $BA                     ; D3F9
     LDA $0748                   ; D3FB
     STA $BB                     ; D3FE
-    JSR $AE0B                   ; D400
+    JSR AbsDiffBA               ; D400
     LDA $07A6                   ; D403
     CMP #$04                    ; D406
     BCS LD42B                   ; D408
@@ -2090,7 +2098,7 @@ LD3F6:
     STA $BA                     ; D40D
     LDA $0749                   ; D40F
     STA $BB                     ; D412
-    JSR $AE0B                   ; D414
+    JSR AbsDiffBA               ; D414
     LDA $07A6                   ; D417
     CMP #$08                    ; D41A
     BCS LD42B                   ; D41C
@@ -2105,7 +2113,7 @@ LD42B:
     STA $BA                     ; D42E
     LDA $0746                   ; D430
     STA $BB                     ; D433
-    JSR $AE0B                   ; D435
+    JSR AbsDiffBA               ; D435
     LDA $07A6                   ; D438
     CMP #$05                    ; D43B
     BCS LD45B                   ; D43D
@@ -2113,7 +2121,7 @@ LD42B:
     STA $BA                     ; D442
     LDA $0747                   ; D444
     STA $BB                     ; D447
-    JSR $AE0B                   ; D449
+    JSR AbsDiffBA               ; D449
     LDA $07A6                   ; D44C
     CMP #$08                    ; D44F
     BCS LD45B                   ; D451
@@ -2125,7 +2133,7 @@ LD45B:
     STA $BA                     ; D45E
     LDA $0748                   ; D460
     STA $BB                     ; D463
-    JSR $AE0B                   ; D465
+    JSR AbsDiffBA               ; D465
     LDA $07A6                   ; D468
     CMP #$04                    ; D46B
     BCS LD48D                   ; D46D
@@ -2133,7 +2141,7 @@ LD45B:
     STA $BA                     ; D472
     LDA $0749                   ; D474
     STA $BB                     ; D477
-    JSR $AE0B                   ; D479
+    JSR AbsDiffBA               ; D479
     LDA $07A6                   ; D47C
     CMP #$08                    ; D47F
     BCS LD48D                   ; D481
@@ -2202,7 +2210,7 @@ LD4D6:
     TAX                         ; D4FC
     JSR CheckThrowHitByShot     ; D4FD
     JSR ApplyThrowGravity       ; D500
-    JSR $A26D                   ; D503
+    JSR B0E1_A26D               ; D503
     INC $07B5,X                 ; D506
     INC $07B5,X                 ; D509
     LDA $07B5,X                 ; D50C
@@ -2261,7 +2269,7 @@ CheckThrowHitByShot:
     STA $BA                     ; D574
     LDA $0746                   ; D576
     STA $BB                     ; D579
-    JSR $AE0B                   ; D57B
+    JSR AbsDiffBA               ; D57B
     LDA $07A6                   ; D57E
     CMP #$04                    ; D581
     BCS LD5D1                   ; D583
@@ -2269,7 +2277,7 @@ CheckThrowHitByShot:
     STA $BA                     ; D588
     LDA $0747                   ; D58A
     STA $BB                     ; D58D
-    JSR $AE0B                   ; D58F
+    JSR AbsDiffBA               ; D58F
     LDA $07A6                   ; D592
     CMP #$04                    ; D595
     BCS LD5D1                   ; D597
@@ -2299,7 +2307,7 @@ LD5D1:
     STA $BA                     ; D5D4
     LDA $0748                   ; D5D6
     STA $BB                     ; D5D9
-    JSR $AE0B                   ; D5DB
+    JSR AbsDiffBA               ; D5DB
     LDA $07A6                   ; D5DE
     CMP #$04                    ; D5E1
     BCS LD62E                   ; D5E3
@@ -2307,7 +2315,7 @@ LD5D1:
     STA $BA                     ; D5E8
     LDA $0749                   ; D5EA
     STA $BB                     ; D5ED
-    JSR $AE0B                   ; D5EF
+    JSR AbsDiffBA               ; D5EF
     LDA $07A6                   ; D5F2
     CMP #$04                    ; D5F5
     BCS LD62E                   ; D5F7
@@ -2332,11 +2340,11 @@ ApplyThrowGravity:
     INC $07CE,X                 ; D641
     LDA $060B                   ; D644
     BEQ LD652                   ; D647
-    LDA $AE71,X                 ; D649
+    LDA B0E1_AE71,X             ; D649
     STA $07CA,X                 ; D64C
     JMP LD658                   ; D64F
 LD652:
-    LDA $AE75,X                 ; D652
+    LDA B0E1_AE75,X             ; D652
     STA $07CA,X                 ; D655
 LD658:
     RTS                         ; D658
@@ -2359,7 +2367,7 @@ DrawScore:
     STA $0718                   ; D67D
     LDA #$01                    ; D680
     STA $0719                   ; D682
-    JSR $AE23                   ; D685
+    JSR QueueScreenBlockVars    ; D685
     LDA $07D5                   ; D688
     STA $0716                   ; D68B
     LDA #$04                    ; D68E
@@ -2372,7 +2380,7 @@ DrawScore:
     STA $0718                   ; D69F
     LDA #$01                    ; D6A2
     STA $0719                   ; D6A4
-    JSR $AE23                   ; D6A7
+    JSR QueueScreenBlockVars    ; D6A7
     JMP LD6F1                   ; D6AA
 LD6AD:
     LDA $07D6                   ; D6AD
@@ -2387,7 +2395,7 @@ LD6AD:
     STA $0718                   ; D6C4
     LDA #$01                    ; D6C7
     STA $0719                   ; D6C9
-    JSR $AE23                   ; D6CC
+    JSR QueueScreenBlockVars    ; D6CC
     LDA $07D7                   ; D6CF
     STA $0716                   ; D6D2
     LDA #$04                    ; D6D5
@@ -2400,7 +2408,7 @@ LD6AD:
     STA $0718                   ; D6E6
     LDA #$01                    ; D6E9
     STA $0719                   ; D6EB
-    JSR $AE23                   ; D6EE
+    JSR QueueScreenBlockVars    ; D6EE
 LD6F1:
     RTS                         ; D6F1
 CarryScoreDigits:
@@ -2569,7 +2577,7 @@ CheckFoxShotHitsPlayer:
     STA $BA                     ; D82F
     LDA $0708                   ; D831
     STA $BB                     ; D834
-    JSR $AE0B                   ; D836
+    JSR AbsDiffBA               ; D836
     LDA $07A6                   ; D839
     CMP #$08                    ; D83C
     BCS LD86D                   ; D83E
@@ -2577,7 +2585,7 @@ CheckFoxShotHitsPlayer:
     STA $BA                     ; D843
     LDA $0709                   ; D845
     STA $BB                     ; D848
-    JSR $AE0B                   ; D84A
+    JSR AbsDiffBA               ; D84A
     LDA $07A6                   ; D84D
     CMP #$08                    ; D850
     BCS LD86D                   ; D852
@@ -2646,7 +2654,7 @@ DrawPlayerNumber:
     STA $0718                   ; D8D6
     LDA #$01                    ; D8D9
     STA $0719                   ; D8DB
-    JSR $AE23                   ; D8DE
+    JSR QueueScreenBlockVars    ; D8DE
     RTS                         ; D8E1
 RedrawBlock0346Once:
 ; title routine: once ($0631), the 16 x 2 block at screen offset $0346 queued back from the stage screen (QueueScreenBlockVars)
@@ -2664,7 +2672,7 @@ RedrawBlock0346Once:
     STA $0718                   ; D8FD
     LDA #$10                    ; D900
     STA $0719                   ; D902
-    JSR $AE23                   ; D905
+    JSR QueueScreenBlockVars    ; D905
     INC $0631                   ; D908
 LD90B:
     RTS                         ; D90B

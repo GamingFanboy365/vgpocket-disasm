@@ -2388,9 +2388,9 @@ LF55C:
     STA $90                     ; F576
     LDA #$00                    ; F578
     STA SND_CHN                 ; F57A
-    LDA #$C2                    ; F57D
+    LDA #<DefaultNMIHook        ; F57D
     STA $3A                     ; F57F
-    LDA #$F6                    ; F581
+    LDA #>DefaultNMIHook        ; F581
     STA $3B                     ; F583
     LDA #$85                    ; F585
     STA $38                     ; F587
@@ -2450,6 +2450,7 @@ LF5F9:
     LDA $04B8,X                 ; F5F9
     AND #$40                    ; F5FC
     BEQ LF603                   ; F5FE
+LF600:
     JSR EVTPosiFun              ; F600
 LF603:
     INX                         ; F603
@@ -3543,13 +3544,19 @@ LFD82:
     TAY                         ; FD83
     LDA LFD91,Y                 ; FD84
     STA $E6                     ; FD87
-    LDA LFD92,Y                 ; FD89
+    LDA LFD91+1,Y               ; FD89
     STA $E7                     ; FD8C
     JMP ($00E6)                 ; FD8E
 LFD91:
-    .byte $9E
-LFD92:
-    .byte $FD,$BA,$FD,$CA,$FD,$DB,$FD,$EC,$FD,$9D,$FD,$60
+    .addr LFD9E                 ; FD91
+    .addr LFDBA                 ; FD93
+    .addr LFDCA                 ; FD95
+    .addr LFDDB                 ; FD97
+    .addr LFDEC                 ; FD99
+    .addr LFD9D                 ; FD9B
+LFD9D:
+    .byte $60
+LFD9E:
     LDA $D0                     ; FD9E
     ASL A                       ; FDA0
     ASL A                       ; FDA1
@@ -3567,7 +3574,9 @@ LFD92:
 LFDB6:
     STA $04F0,X                 ; FDB6
     RTS                         ; FDB9
+LFDBA:
     .byte $A5,$D0,$0A,$0A,$0A,$69,$08,$9D,$B0,$04,$A9,$D4,$9D,$F0,$04,$60
+LFDCA:
     LDA #$08                    ; FDCA
     STA $04B0,X                 ; FDCC
     LDA $D0                     ; FDCF
@@ -3578,6 +3587,7 @@ LFDB6:
     ADC #$08                    ; FDD5
     STA $04F0,X                 ; FDD7
     RTS                         ; FDDA
+LFDDB:
     LDA #$F8                    ; FDDB
     STA $04B0,X                 ; FDDD
     LDA $D0                     ; FDE0
@@ -3588,6 +3598,7 @@ LFDB6:
     ADC #$08                    ; FDE6
     STA $04F0,X                 ; FDE8
     RTS                         ; FDEB
+LFDEC:
     .byte $A5,$D0,$0A,$0A,$0A,$0A,$69,$08,$9D,$B0,$04,$A5,$E2,$9D,$F0,$04
     .byte $60
 SetBulletVelocity:
@@ -3722,4 +3733,7 @@ LFED7:
     .byte $15,$54,$05,$5C,$5C,$05,$66,$66,$05,$6F,$6F,$02,$7C,$2C,$06,$39
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$77,$F6,$FF,$F4,$A9,$F6
+    .byte $00,$00
+    .addr NMI                   ; FFFA
+    .addr ProMain               ; FFFC
+    .addr IRQ                   ; FFFE

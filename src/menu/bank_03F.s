@@ -31,7 +31,7 @@ LoadStageHoldPalette:
     TAY                         ; E05E
     LDA LC001,Y                 ; E05F
     STA $04                     ; E062
-    LDA LC002,Y                 ; E064
+    LDA LC001+1,Y               ; E064
     STA $05                     ; E067
     BCC LE075                   ; E069
     LDA LC101,Y                 ; E06B
@@ -2291,13 +2291,13 @@ LF83B:
     STA $48                     ; F867
     LDA #$00                    ; F869
     STA SND_CHN                 ; F86B
-    LDA #$DB                    ; F86E
+    LDA #<LF8DB                 ; F86E
     STA $3C                     ; F870
-    LDA #$F8                    ; F872
+    LDA #>LF8DB                 ; F872
     STA $3D                     ; F874
-    LDA #$6E                    ; F876
+    LDA #<LF96E                 ; F876
     STA $3A                     ; F878
-    LDA #$F9                    ; F87A
+    LDA #>LF96E                 ; F87A
     STA $3B                     ; F87C
     LDA #$00                    ; F87E
     STA $47                     ; F880
@@ -2337,7 +2337,7 @@ NMI:
     LDA #$3C                    ; F8C0
     STA $30                     ; F8C2
     JSR MapRom8000              ; F8C4
-    JSR $8CB6                   ; F8C7
+    JSR UpdateSound             ; F8C7
     PLA                         ; F8CA
     STA $30                     ; F8CB
     JSR MapRom8000              ; F8CD
@@ -2351,6 +2351,7 @@ NMI:
 JmpNMIFunPtr:
     JMP ($003C)                 ; F8D7
     .byte $60
+LF8DB:
     LDA PPUSTATUS               ; F8DB
     LDA #$00                    ; F8DE
     STA $29                     ; F8E0
@@ -2426,6 +2427,7 @@ IRQ:
 JmpIRQFunPtr:
     JMP ($003A)                 ; F96A
     .byte $60
+LF96E:
     LDY #$0A                    ; F96E
 LF970:
     DEY                         ; F970
@@ -2445,4 +2447,7 @@ LF970:
     LDA $21                     ; F991
     STA PPUMASK                 ; F993
     RTS                         ; F996
-    .incbin "baserom.bin", $07F997, $0669   ; 0% read by CPU
+    .incbin "baserom.bin", $07F997, $0663   ; never accessed in recorded play
+    .addr NMI                   ; FFFA
+    .addr ProMain               ; FFFC
+    .addr IRQ                   ; FFFE

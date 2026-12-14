@@ -4,24 +4,31 @@
 
     .incbin "baserom.bin", $2FC000, $0401   ; 0% read by CPU
 LC401:
-    .byte $05
-LC402:
-    .byte $C4,$91,$C4,$00,$02,$10,$0F,$00,$02,$00,$00,$00,$00,$11,$C4,$0E
-    .byte $00,$04,$00,$14,$00,$24,$00,$14,$00,$0E,$00,$17,$00,$38,$00,$0E
-    .byte $00,$04,$00,$14,$00,$24,$00,$0E,$00,$2D,$00,$00,$00,$10,$00,$34
-    .byte $00,$37,$00,$38,$00,$20,$00,$14,$00,$0E,$00,$00,$00,$20,$00,$34
-    .byte $00,$29,$00,$16,$00,$20,$00,$20,$00,$19,$00,$29,$00,$17,$00,$2D
-    .byte $00,$00,$00,$10,$00,$17,$00,$14,$00,$0E,$00,$16,$00,$27,$00,$27
-    .byte $00,$38,$00,$06,$00,$08,$00,$27,$00,$38,$00,$08,$00,$08,$00,$27
-    .byte $00,$38,$00,$02,$00,$22,$00,$14,$00,$0E,$00,$16,$00,$20,$00,$08
-    .byte $00,$08,$00,$08,$00,$08,$00,$08,$00,$08,$00,$08,$00,$08,$00,$00
-    .byte $02,$10,$0F,$04,$06,$00,$00,$01,$00,$9D,$C4,$29,$00,$0E,$00,$0C
-    .byte $00,$17,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
-    .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$27,$00,$18,$00,$3B
-    .byte $00,$38,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
-    .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$1A,$00,$00,$00,$20
-    .byte $00,$11,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
-    .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$21,$00,$16,$00
+    .addr LC405                 ; C401
+    .addr LC491                 ; C403
+LC405:
+    .byte $00,$02,$10,$0F,$00,$02,$00,$00,$00,$00
+    .addr LC411                 ; C40F
+LC411:
+    .byte $0E,$00,$04,$00,$14,$00,$24,$00,$14,$00,$0E,$00,$17,$00,$38,$00
+    .byte $0E,$00,$04,$00,$14,$00,$24,$00,$0E,$00,$2D,$00,$00,$00,$10,$00
+    .byte $34,$00,$37,$00,$38,$00,$20,$00,$14,$00,$0E,$00,$00,$00,$20,$00
+    .byte $34,$00,$29,$00,$16,$00,$20,$00,$20,$00,$19,$00,$29,$00,$17,$00
+    .byte $2D,$00,$00,$00,$10,$00,$17,$00,$14,$00,$0E,$00,$16,$00,$27,$00
+    .byte $27,$00,$38,$00,$06,$00,$08,$00,$27,$00,$38,$00,$08,$00,$08,$00
+    .byte $27,$00,$38,$00,$02,$00,$22,$00,$14,$00,$0E,$00,$16,$00,$20,$00
+    .byte $08,$00,$08,$00,$08,$00,$08,$00,$08,$00,$08,$00,$08,$00,$08,$00
+LC491:
+    .byte $00,$02,$10,$0F,$04,$06,$00,$00,$01,$00
+    .addr LC49D                 ; C49B
+LC49D:
+    .byte $29,$00,$0E,$00,$0C,$00,$17,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
+    .byte $27,$00,$18,$00,$3B,$00,$38,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
+    .byte $1A,$00,$00,$00,$20,$00,$11,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
+    .byte $21,$00,$16,$00
 LC501:
     .byte $02
 LC502:
@@ -47,7 +54,7 @@ LoadStage:
     TAY                         ; C542
     LDA LC401,Y                 ; C543
     STA $04                     ; C546
-    LDA LC402,Y                 ; C548
+    LDA LC401+1,Y               ; C548
     STA $05                     ; C54B
     BCC LC559                   ; C54D
     LDA LC501,Y                 ; C54F
@@ -775,10 +782,10 @@ LoadMap:
     TAY                         ; CA51
     LDA LoadMap,Y               ; CA52
     STA $04                     ; CA55
-    LDA $CA31,Y                 ; CA57
+    LDA LoadMap+1,Y             ; CA57
     STA $05                     ; CA5A
     BCC LCA68                   ; CA5C
-    LDA $CB30,Y                 ; CA5E
+    LDA LCB2F+1,Y               ; CA5E
     STA $04                     ; CA61
     LDA LCB31,Y                 ; CA63
     STA $05                     ; CA66
@@ -893,6 +900,7 @@ LCA68:
     LDA Reg2010_Shadow          ; CB29
     AND #$10                    ; CB2B
     BEQ LCB45                   ; CB2D
+LCB2F:
     LDA LaunchChrBase           ; CB2F
 LCB31:
     CLC                         ; CB31
@@ -2177,10 +2185,10 @@ LD4F3:
     TAY                         ; D4F6
     LDA LoadMap,Y               ; D4F7
     STA $02                     ; D4FA
-    LDA $CA31,Y                 ; D4FC
+    LDA LoadMap+1,Y             ; D4FC
     STA $03                     ; D4FF
     BCC LD50D                   ; D501
-    LDA $CB30,Y                 ; D503
+    LDA LCB2F+1,Y               ; D503
     STA $02                     ; D506
     LDA LCB31,Y                 ; D508
     STA $03                     ; D50B
@@ -2505,7 +2513,7 @@ StateMajor2:
     STA AddrA000Bank            ; D935
     JSR MapRomA000              ; D937
     LDA $1000                   ; D93A
-    JSR $A423                   ; D93D
+    JSR B17C_A423               ; D93D
     LDA #$00                    ; D940
     STA $55                     ; D942
     LDA #$00                    ; D944
@@ -2515,7 +2523,7 @@ StateMajor2:
     STA $52                     ; D94C
     JSR LoadStage               ; D94E
 LD951:
-    JSR $BD26                   ; D951
+    JSR B17C_BD26               ; D951
     LDA $0626                   ; D954
     BNE LD962                   ; D957
     JSR BiosKeyFun              ; D959
@@ -2555,7 +2563,7 @@ LD97B:
     TXA                         ; D997
     CMP #$20                    ; D998
     BNE LD97B                   ; D99A
-    JSR $B158                   ; D99C
+    JSR DrawSprites             ; D99C
     LDA NMIFlag                 ; D99F
     AND #$7F                    ; D9A1
     STA NMIFlag                 ; D9A3
@@ -2580,7 +2588,7 @@ LD9AA:
     TXA                         ; D9C6
     CMP #$A0                    ; D9C7
     BNE LD9AA                   ; D9C9
-    JSR $B158                   ; D9CB
+    JSR DrawSprites             ; D9CB
     LDA NMIFlag                 ; D9CE
     AND #$7F                    ; D9D0
     STA NMIFlag                 ; D9D2
@@ -2615,10 +2623,10 @@ StateMajor4:
     STA $06B5                   ; DA10
 StartLevelPlay:
 ; inside StateMajor4: JSR $A900, $B5B9, $A900, $AA3A (bank 17C), $060C = 1, $04CD = 1, then the frame loop; also the target after a finished level (17C:B5B5) and after HandleAButton's reset ($DAB7)
-    JSR $A900                   ; DA13
-    JSR $B5B9                   ; DA16
-    JSR $A900                   ; DA19
-    JSR $AA3A                   ; DA1C
+    JSR B17C_A900               ; DA13
+    JSR B17C_B5B9               ; DA16
+    JSR B17C_A900               ; DA19
+    JSR B17C_AA3A               ; DA1C
     LDA #$01                    ; DA1F
     STA $060C                   ; DA21
     LDA #$01                    ; DA24
@@ -2628,7 +2636,7 @@ FinishUndoPlacement:
 ; tail of UndoLastPlacement inside StateMajor4: JSR $A7A1 with the held piece $0642 kept, pulls $061C/$061D pushed by UndoLastPlacement, then the frame loop
     LDA $0642                   ; DA2C
     PHA                         ; DA2F
-    JSR $A7A1                   ; DA30
+    JSR B17C_A7A1               ; DA30
     PLA                         ; DA33
     STA $0642                   ; DA34
     PLA                         ; DA37
@@ -2636,25 +2644,25 @@ FinishUndoPlacement:
     PLA                         ; DA3B
     STA $061D                   ; DA3C
 LDA3F:
-    JSR $B1D9                   ; DA3F
+    JSR B17C_B1D9               ; DA3F
     LDA $0626                   ; DA42
     BEQ LDA54                   ; DA45
     LDA PadHeld                 ; DA47
     BEQ LDA4E                   ; DA49
     JMP LDABA                   ; DA4B
 LDA4E:
-    JSR $B9E7                   ; DA4E
+    JSR B17C_B9E7               ; DA4E
     JMP LDA57                   ; DA51
 LDA54:
-    JSR $AED6                   ; DA54
+    JSR B17C_AED6               ; DA54
 LDA57:
-    JSR $B158                   ; DA57
-    JSR $AE83                   ; DA5A
-    JSR $B2E5                   ; DA5D
-    JSR $AC88                   ; DA60
-    JSR $AC55                   ; DA63
-    JSR $B34C                   ; DA66
-    JSR $B474                   ; DA69
+    JSR DrawSprites             ; DA57
+    JSR B17C_AE83               ; DA5A
+    JSR B17C_B2E5               ; DA5D
+    JSR B17C_AC88               ; DA60
+    JSR B17C_AC55               ; DA63
+    JSR B17C_B34C               ; DA66
+    JSR B17C_B474               ; DA69
     LDA #$01                    ; DA6C
     STA $0637                   ; DA6E
     LDA $0615                   ; DA71
@@ -2688,7 +2696,7 @@ LDA83:
     STA $061A                   ; DAAC
     LDA #$00                    ; DAAF
     STA $061B                   ; DAB1
-    JSR $A9A6                   ; DAB4
+    JSR B17C_A9A6               ; DAB4
     JMP StartLevelPlay          ; DAB7
 LDABA:
     LDA #$01                    ; DABA
@@ -2854,21 +2862,21 @@ LDC08:
     LDA $0700,X                 ; DC0B
     BNE LDC5D                   ; DC0E
 LDC10:
-    JSR $A877                   ; DC10
+    JSR B17C_A877               ; DC10
     LDX $0642                   ; DC13
-    LDA $A06B,X                 ; DC16
+    LDA B17C_A06B,X             ; DC16
     LDX $0601                   ; DC19
     STA $0700,X                 ; DC1C
     LDA #$15                    ; DC1F
     STA $04CD                   ; DC21
-    JSR $A178                   ; DC24
+    JSR B17C_A178               ; DC24
     LDA #$01                    ; DC27
     STA $061A                   ; DC29
     LDA #$00                    ; DC2C
     STA $061B                   ; DC2E
     LDA #$01                    ; DC31
     STA $0612                   ; DC33
-    JSR $A987                   ; DC36
+    JSR GetGridIndex            ; DC36
     LDA $061E                   ; DC39
     CMP $061D                   ; DC3C
     BCS LDC47                   ; DC3F
@@ -2899,7 +2907,7 @@ UndoLastPlacement:
     PHA                         ; DC6E
     LDA $061C                   ; DC6F
     PHA                         ; DC72
-    JSR $A899                   ; DC73
+    JSR B17C_A899               ; DC73
     LDA #$00                    ; DC76
     STA $061B                   ; DC78
     JSR BiosKeyFun              ; DC7B

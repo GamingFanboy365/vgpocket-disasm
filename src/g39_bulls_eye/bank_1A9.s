@@ -2,9 +2,28 @@
 ; code 3017 bytes, CPU data 429, graphics 0, untouched 4774
 .segment "BANK_1A9"
 
-    .byte $02,$13,$A0,$7F,$A0,$F6,$A0,$E5,$A1,$FF,$A1,$50,$A2,$6C,$A2,$CA
-    .byte $A2,$0A,$A3,$15,$A0,$17,$A0,$1B,$A0,$45,$A0,$24,$A0,$00,$01,$00
-    .byte $00,$00,$00,$00
+    .byte $02
+B1A9_A001:
+    .addr B1A9_A013             ; A001
+    .addr B1A9_A07F             ; A003
+    .addr B1A9_A0F6             ; A005
+    .addr B1A9_A1E5             ; A007
+    .addr B1A9_A1FF             ; A009
+    .addr B1A9_A250             ; A00B
+    .addr B1A9_A26C             ; A00D
+    .addr B1A9_A2CA             ; A00F
+    .addr B1A9_A30A             ; A011
+B1A9_A013:
+    .addr B1A9_A015             ; A013
+B1A9_A015:
+    .addr B1A9_A017             ; A015
+B1A9_A017:
+    .addr B1A9_A01B             ; A017
+    .addr B1A9_A045             ; A019
+B1A9_A01B:
+    .addr B1A9_A024             ; A01B
+    .byte $00,$01,$00,$00,$00,$00,$00
+B1A9_A024:
     LDA $056F                   ; A024
     BEQ B1A9_A044               ; A027
     LDA PadHeld                 ; A029
@@ -21,7 +40,10 @@
     RTS                         ; A043
 B1A9_A044:
     RTS                         ; A044
-    .byte $4E,$A0,$00,$01,$00,$00,$00,$00,$01
+B1A9_A045:
+    .addr B1A9_A04E             ; A045
+    .byte $00,$01,$00,$00,$00,$00,$01
+B1A9_A04E:
     LDA PadHeld                 ; A04E
     AND #$80                    ; A050
     BEQ B1A9_A058               ; A052
@@ -43,7 +65,16 @@ B1A9_A058:
     ORA #$A0                    ; A079
     STA EVTConvert,X            ; A07B
     RTS                         ; A07E
-    .byte $81,$A0,$83,$A0,$85,$A0,$8E,$A0,$00,$01,$80,$00,$00,$00,$02
+B1A9_A07F:
+    .addr B1A9_A081             ; A07F
+B1A9_A081:
+    .addr B1A9_A083             ; A081
+B1A9_A083:
+    .addr B1A9_A085             ; A083
+B1A9_A085:
+    .addr B1A9_A08E             ; A085
+    .byte $00,$01,$80,$00,$00,$00,$02
+B1A9_A08E:
     LDA #$00                    ; A08E
     STA $0850,X                 ; A090
     STA $0573                   ; A093
@@ -90,7 +121,19 @@ B1A9_A0ED:
     STA EVTYPosiL,X             ; A0EF
     STA $0850,X                 ; A0F2
     RTS                         ; A0F5
-    .byte $F8,$A0,$FA,$A0,$FC,$A0,$11,$A1,$00,$01,$00,$00,$80,$03,$03
+B1A9_A0F6:
+    .addr B1A9_A0F8             ; A0F6
+B1A9_A0F8:
+    .addr B1A9_A0FA             ; A0F8
+B1A9_A0FA:
+    .addr B1A9_A0FC             ; A0FA
+B1A9_A0FC:
+    .addr B1A9_A111             ; A0FC
+    .byte $00,$01,$00
+B1A9_A101:
+    .byte $00
+B1A9_A102:
+    .byte $80,$03,$03
 B1A9_A105:
     LDA #$00                    ; A105
     STA EVTXPosiL,X             ; A107
@@ -98,6 +141,7 @@ B1A9_A105:
     JSR ClearObject             ; A10D
 B1A9_A110:
     RTS                         ; A110
+B1A9_A111:
     LDA EVTXPosiL,X             ; A111
     CMP #$F8                    ; A114
     BCS B1A9_A105               ; A116
@@ -187,15 +231,33 @@ B1A9_A182:
     LDA $0930                   ; A1DE
     STA $0930,X                 ; A1E1
     RTS                         ; A1E4
-    .byte $E7,$A1,$E9,$A1,$EB,$A1,$F5,$A1,$20,$02,$00,$00,$00,$00,$04,$FF
+B1A9_A1E5:
+    .addr B1A9_A1E7             ; A1E5
+B1A9_A1E7:
+    .addr B1A9_A1E9             ; A1E7
+B1A9_A1E9:
+    .addr B1A9_A1EB             ; A1E9
+B1A9_A1EB:
+    .addr B1A9_A1F5             ; A1EB
+    .byte $20,$02,$00,$00,$00,$00,$04,$FF
+B1A9_A1F5:
     LDA $0576                   ; A1F5
     BEQ B1A9_A1FB               ; A1F8
     RTS                         ; A1FA
 B1A9_A1FB:
     JSR ClearObject             ; A1FB
     RTS                         ; A1FE
-    .byte $01,$A2,$03,$A2,$07,$A2,$24,$A2,$16,$A2,$20,$07,$00,$00,$00,$00
-    .byte $07,$FF,$07,$FF,$07,$FF,$08
+B1A9_A1FF:
+    .addr B1A9_A201             ; A1FF
+B1A9_A201:
+    .addr B1A9_A203             ; A201
+B1A9_A203:
+    .addr B1A9_A207             ; A203
+    .addr B1A9_A224             ; A205
+B1A9_A207:
+    .addr B1A9_A216             ; A207
+    .byte $20,$07,$00,$00,$00,$00,$07,$FF,$07,$FF,$07,$FF,$08
+B1A9_A216:
     JSR CheckAnimLastTick       ; A216
     BNE B1A9_A223               ; A219
     LDA #$01                    ; A21B
@@ -203,7 +265,10 @@ B1A9_A1FB:
     JSR ClearObject             ; A220
 B1A9_A223:
     RTS                         ; A223
-    .byte $2D,$A2,$80,$01,$00,$00,$00,$00,$09
+B1A9_A224:
+    .addr B1A9_A22D             ; A224
+    .byte $80,$01,$00,$00,$00,$00,$09
+B1A9_A22D:
     LDA $3F                     ; A22D
     BNE B1A9_A235               ; A22F
     JSR ClearObject             ; A231
@@ -222,7 +287,16 @@ B1A9_A235:
     STA $3F                     ; A24D
 B1A9_A24F:
     RTS                         ; A24F
-    .byte $52,$A2,$54,$A2,$56,$A2,$60,$A2,$20,$02,$00,$00,$00,$00,$05,$FF
+B1A9_A250:
+    .addr B1A9_A252             ; A250
+B1A9_A252:
+    .addr B1A9_A254             ; A252
+B1A9_A254:
+    .addr B1A9_A256             ; A254
+B1A9_A256:
+    .addr B1A9_A260             ; A256
+    .byte $20,$02,$00,$00,$00,$00,$05,$FF
+B1A9_A260:
     LDA $0581                   ; A260
     CMP #$08                    ; A263
     BEQ B1A9_A268               ; A265
@@ -230,8 +304,18 @@ B1A9_A24F:
 B1A9_A268:
     JSR ClearObject             ; A268
     RTS                         ; A26B
-    .byte $6E,$A2,$70,$A2,$76,$A2,$92,$A2,$AE,$A2,$84,$A2,$10,$06,$00,$00
-    .byte $00,$00,$0A,$0B,$0A,$0B,$0A,$0B
+B1A9_A26C:
+    .addr B1A9_A26E             ; A26C
+B1A9_A26E:
+    .addr B1A9_A270             ; A26E
+B1A9_A270:
+    .addr B1A9_A276             ; A270
+    .addr B1A9_A292             ; A272
+    .addr B1A9_A2AE             ; A274
+B1A9_A276:
+    .addr B1A9_A284             ; A276
+    .byte $10,$06,$00,$00,$00,$00,$0A,$0B,$0A,$0B,$0A,$0B
+B1A9_A284:
     JSR CheckAnimLastTick       ; A284
     BNE B1A9_A291               ; A287
     LDA #$01                    ; A289
@@ -239,7 +323,10 @@ B1A9_A268:
     JSR ClearObject             ; A28E
 B1A9_A291:
     RTS                         ; A291
-    .byte $A0,$A2,$10,$06,$00,$00,$00,$00,$0C,$0D,$0C,$0D,$0C,$0D
+B1A9_A292:
+    .addr B1A9_A2A0             ; A292
+    .byte $10,$06,$00,$00,$00,$00,$0C,$0D,$0C,$0D,$0C,$0D
+B1A9_A2A0:
     JSR CheckAnimLastTick       ; A2A0
     BNE B1A9_A2AD               ; A2A3
     LDA #$01                    ; A2A5
@@ -247,7 +334,10 @@ B1A9_A291:
     JSR ClearObject             ; A2AA
 B1A9_A2AD:
     RTS                         ; A2AD
-    .byte $BC,$A2,$10,$06,$00,$00,$00,$00,$0E,$0F,$0E,$0F,$0E,$0F
+B1A9_A2AE:
+    .addr B1A9_A2BC             ; A2AE
+    .byte $10,$06,$00,$00,$00,$00,$0E,$0F,$0E,$0F,$0E,$0F
+B1A9_A2BC:
     JSR CheckAnimLastTick       ; A2BC
     BNE B1A9_A2C9               ; A2BF
     LDA #$01                    ; A2C1
@@ -255,8 +345,17 @@ B1A9_A2AD:
     JSR ClearObject             ; A2C6
 B1A9_A2C9:
     RTS                         ; A2C9
-    .byte $CC,$A2,$CE,$A2,$D2,$A2,$EE,$A2,$E0,$A2,$20,$06,$00,$00,$00,$00
-    .byte $10,$FF,$10,$FF,$10,$FF
+B1A9_A2CA:
+    .addr B1A9_A2CC             ; A2CA
+B1A9_A2CC:
+    .addr B1A9_A2CE             ; A2CC
+B1A9_A2CE:
+    .addr B1A9_A2D2             ; A2CE
+    .addr B1A9_A2EE             ; A2D0
+B1A9_A2D2:
+    .addr B1A9_A2E0             ; A2D2
+    .byte $20,$06,$00,$00,$00,$00,$10,$FF,$10,$FF,$10,$FF
+B1A9_A2E0:
     JSR CheckAnimLastTick       ; A2E0
     BNE B1A9_A2ED               ; A2E3
     LDA #$01                    ; A2E5
@@ -264,7 +363,10 @@ B1A9_A2C9:
     JSR ClearObject             ; A2EA
 B1A9_A2ED:
     RTS                         ; A2ED
-    .byte $FC,$A2,$20,$06,$00,$00,$00,$00,$11,$FF,$11,$FF,$11,$FF
+B1A9_A2EE:
+    .addr B1A9_A2FC             ; A2EE
+    .byte $20,$06,$00,$00,$00,$00,$11,$FF,$11,$FF,$11,$FF
+B1A9_A2FC:
     JSR CheckAnimLastTick       ; A2FC
     BNE B1A9_A309               ; A2FF
     LDA #$01                    ; A301
@@ -272,7 +374,16 @@ B1A9_A2ED:
     JSR ClearObject             ; A306
 B1A9_A309:
     RTS                         ; A309
-    .byte $0C,$A3,$0E,$A3,$10,$A3,$19,$A3,$00,$01,$00,$00,$00,$00,$06
+B1A9_A30A:
+    .addr B1A9_A30C             ; A30A
+B1A9_A30C:
+    .addr B1A9_A30E             ; A30C
+B1A9_A30E:
+    .addr B1A9_A310             ; A30E
+B1A9_A310:
+    .addr B1A9_A319             ; A310
+    .byte $00,$01,$00,$00,$00,$00,$06
+B1A9_A319:
     LDA $0573                   ; A319
     BNE B1A9_A31F               ; A31C
     RTS                         ; A31E
@@ -335,9 +446,9 @@ DrawAngleDigits:
     STA $01                     ; A396
     LDA #$6C                    ; A398
     STA $00                     ; A39A
-    LDA #$A5                    ; A39C
+    LDA #>B1A9_A511             ; A39C
     STA $05                     ; A39E
-    LDA #$11                    ; A3A0
+    LDA #<B1A9_A511             ; A3A0
     STA $04                     ; A3A2
     LDA #$04                    ; A3A4
     STA $06                     ; A3A6
@@ -439,9 +550,9 @@ DrawArrowPoints:
     STA $01                     ; A46E
     LDA #$74                    ; A470
     STA $00                     ; A472
-    LDA #$A4                    ; A474
+    LDA #>B1A9_A4EA             ; A474
     STA $05                     ; A476
-    LDA #$EA                    ; A478
+    LDA #<B1A9_A4EA             ; A478
     STA $04                     ; A47A
     LDA #$03                    ; A47C
     STA $06                     ; A47E
@@ -482,26 +593,33 @@ DrawTryScore:
     TAY                         ; A4B9
     LDA B1A9_A4CC,Y             ; A4BA
     STA $04                     ; A4BD
-    LDA B1A9_A4CD,Y             ; A4BF
+    LDA B1A9_A4CC+1,Y           ; A4BF
     STA $05                     ; A4C2
     LDA #$04                    ; A4C4
     STA $06                     ; A4C6
     JSR QueueDigitTiles         ; A4C8
     RTS                         ; A4CB
 B1A9_A4CC:
-    .byte $D2
-B1A9_A4CD:
-    .byte $A4,$DA,$A4,$E2,$A4,$74,$06,$72,$06,$70,$06,$6E,$06,$B4,$06,$B2
-    .byte $06,$B0,$06,$AE,$06,$F4,$06,$F2,$06,$F0,$06,$EE,$06,$F2,$04,$F0
-    .byte $04,$EE,$04
+    .addr B1A9_A4D2             ; A4CC
+    .addr B1A9_A4DA             ; A4CE
+    .addr B1A9_A4E2             ; A4D0
+B1A9_A4D2:
+    .byte $74,$06,$72,$06,$70,$06,$6E,$06
+B1A9_A4DA:
+    .byte $B4,$06,$B2,$06,$B0,$06,$AE,$06
+B1A9_A4E2:
+    .byte $F4,$06,$F2,$06,$F0,$06,$EE,$06
+B1A9_A4EA:
+    .byte $F2,$04,$F0,$04,$EE,$04
 B1A9_A4F0:
     .byte $06
 B1A9_A4F1:
     .byte $00
 B1A9_A4F2:
     .byte $00,$03,$05,$00,$03,$00,$00,$02,$05,$00,$02,$00,$00,$01,$05,$00
-    .byte $01,$00,$00,$00,$05,$00,$00,$04,$00,$00,$03,$00,$00,$02,$00,$E2
-    .byte $00,$E0,$00,$DC,$00,$DA,$00
+    .byte $01,$00,$00,$00,$05,$00,$00,$04,$00,$00,$03,$00,$00,$02,$00
+B1A9_A511:
+    .byte $E2,$00,$E0,$00,$DC,$00,$DA,$00
 DispatchGameState:
 ; jump-table target of StateMajor4: JumpTableA on the low nibble of StateMajor to State40-State4A
     LDA StateMajor              ; A519
@@ -1177,9 +1295,9 @@ DrawQualifyScore:
     STA $01                     ; AADD
     LDA #$70                    ; AADF
     STA $00                     ; AAE1
-    LDA #$AB                    ; AAE3
+    LDA #>B1A9_AB15             ; AAE3
     STA $05                     ; AAE5
-    LDA #$15                    ; AAE7
+    LDA #<B1A9_AB15             ; AAE7
     STA $04                     ; AAE9
     LDA #$04                    ; AAEB
     STA $06                     ; AAED
@@ -1197,8 +1315,9 @@ B1A9_AAFB:
     .byte $00
 B1A9_AAFC:
     .byte $00,$01,$05,$00,$00,$01,$08,$00,$00,$02,$01,$00,$00,$02,$04,$00
-    .byte $00,$02,$07,$00,$00,$03,$00,$00,$00,$5E,$06,$5C,$06,$5A,$06,$58
-    .byte $06
+    .byte $00,$02,$07,$00,$00,$03,$00,$00,$00
+B1A9_AB15:
+    .byte $5E,$06,$5C,$06,$5A,$06,$58,$06
 DrawRoundBlock:
 ; QueueScreenBlockX2 of a 5x2-tile block picked by round $057D to PPU $01DA (entry 7 is used to clear it)
     LDA $057D                   ; AB1D
@@ -1391,14 +1510,15 @@ B1A9_AC61:
     STA $01                     ; AC63
     LDA #$78                    ; AC65
     STA $00                     ; AC67
-    LDA #$79                    ; AC69
+    LDA #<B1A9_AC79             ; AC69
     STA $04                     ; AC6B
-    LDA #$AC                    ; AC6D
+    LDA #>B1A9_AC79             ; AC6D
     STA $05                     ; AC6F
     LDA #$05                    ; AC71
     STA $06                     ; AC73
     JSR QueueDigitTiles         ; AC75
     RTS                         ; AC78
+B1A9_AC79:
     .byte $DE,$06,$DC,$06,$DA,$06,$D8,$06,$D6,$06
 ResetTryScores:
 ; clears the points and try digits and draws the score row of all three tries
@@ -1504,9 +1624,9 @@ DrawBestTryScore:
     STA $01                     ; AD39
     LDA #$8D                    ; AD3B
     STA $00                     ; AD3D
-    LDA #$AD                    ; AD3F
+    LDA #>B1A9_AD59             ; AD3F
     STA $05                     ; AD41
-    LDA #$59                    ; AD43
+    LDA #<B1A9_AD59             ; AD43
     STA $04                     ; AD45
     LDA #$04                    ; AD47
     STA $06                     ; AD49
@@ -1516,6 +1636,7 @@ DrawBestTryScore:
     LDA #$00                    ; AD53
     STA $0583                   ; AD55
     RTS                         ; AD58
+B1A9_AD59:
     .byte $22,$02,$20,$02,$1E,$02,$1C,$02
 ClearTryTables:
 ; zeroes $0681-$0690 (the three try scores and the best one)

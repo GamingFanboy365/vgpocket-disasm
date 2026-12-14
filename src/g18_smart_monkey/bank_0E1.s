@@ -225,6 +225,7 @@ B0E1_A1E2:
     STA $0766,X                 ; A1E4
 B0E1_A1E7:
     RTS                         ; A1E7
+B0E1_A1E8:
     LDA $0709                   ; A1E8
     CMP #$43                    ; A1EB
     BCC B0E1_A26C               ; A1ED
@@ -286,6 +287,7 @@ B0E1_A24D:
     STA $05CD                   ; A269
 B0E1_A26C:
     RTS                         ; A26C
+B0E1_A26D:
     LDA $07B5,X                 ; A26D
     STA $BA                     ; A270
     LDA $0708                   ; A272
@@ -337,6 +339,7 @@ B0E1_A29E:
     STA $05CD                   ; A2E0
 B0E1_A2E3:
     RTS                         ; A2E3
+B0E1_A2E4:
     JSR MoveFallingRock         ; A2E4
     LDA #$00                    ; A2E7
     STA Addr8000Bank            ; A2E9
@@ -374,6 +377,7 @@ B0E1_A318:
     STA $07F6                   ; A32F
 B0E1_A332:
     RTS                         ; A332
+B0E1_A333:
     LDA $0709                   ; A333
     SEC                         ; A336
     SBC $0778                   ; A337
@@ -524,6 +528,7 @@ RestoreRopeColumn:
     STA $0715                   ; A48F
     JSR QueueScreenBlockVars    ; A492
     RTS                         ; A495
+B0E1_A496:
     LDA $0709                   ; A496
     CMP #$3C                    ; A499
     BCS B0E1_A4B1               ; A49B
@@ -632,6 +637,7 @@ B0E1_A54E:
     STA $07D3                   ; A583
 B0E1_A586:
     RTS                         ; A586
+B0E1_A587:
     LDA $0751                   ; A587
     BEQ B0E1_A592               ; A58A
     DEC $0751                   ; A58C
@@ -673,6 +679,7 @@ B0E1_A5DE:
     STA $0750                   ; A5E0
 B0E1_A5E3:
     RTS                         ; A5E3
+B0E1_A5E4:
     LDA $0782                   ; A5E4
     CMP #$20                    ; A5E7
     BCC B0E1_A62E               ; A5E9
@@ -708,6 +715,7 @@ B0E1_A62E:
     STA $0782                   ; A630
 B0E1_A633:
     RTS                         ; A633
+B0E1_A634:
     LDA $07F9                   ; A634
     BEQ B0E1_A63F               ; A637
     DEC $07F9                   ; A639
@@ -748,6 +756,7 @@ B0E1_A689:
     STA $07F8                   ; A68B
 B0E1_A68E:
     RTS                         ; A68E
+B0E1_A68F:
     LDX #$00                    ; A68F
 B0E1_A691:
     LDA $076A,X                 ; A691
@@ -815,6 +824,7 @@ B0E1_A705:
     STA $07D7                   ; A712
 B0E1_A715:
     RTS                         ; A715
+B0E1_A716:
     LDX #$00                    ; A716
 B0E1_A718:
     LDA $072E,X                 ; A718
@@ -1324,6 +1334,7 @@ B0E1_AB4B:
     STA $071D                   ; AB56
 B0E1_AB59:
     RTS                         ; AB59
+B0E1_AB5A:
     LDA $0792                   ; AB5A
     BEQ B0E1_ABD4               ; AB5D
     JSR SpawnFallingApple       ; AB5F
@@ -1448,6 +1459,7 @@ B0E1_AC48:
     STA $07A4                   ; AC6C
 B0E1_AC6F:
     RTS                         ; AC6F
+B0E1_AC70:
     LDX #$00                    ; AC70
 B0E1_AC72:
     LDA $0795,X                 ; AC72
@@ -1484,6 +1496,7 @@ B0E1_ACB2:
     CMP #$04                    ; ACB4
     BNE B0E1_AC72               ; ACB6
     RTS                         ; ACB8
+B0E1_ACB9:
     LDX #$00                    ; ACB9
 B0E1_ACBB:
     LDA $079A,X                 ; ACBB
@@ -1554,6 +1567,7 @@ B0E1_AD56:
     JMP B0E1_ACBB               ; AD5C
 B0E1_AD5F:
     RTS                         ; AD5F
+B0E1_AD60:
     JSR LoadPlayfield           ; AD60
 B0E1_AD63:
     JSR DrawPlayerNumber        ; AD63
@@ -1587,6 +1601,7 @@ B0E1_ADA0:
 B0E1_ADA6:
     JSR ScreenOff               ; ADA6
     RTS                         ; ADA9
+B0E1_ADAA:
 ; data region $1C2DAA-$1C2E0A (code): code that decoded code at $C234 (bank 0E1) branches, falls or calls into; not decoded by disasm.py; bank 0E1 is the only bank of the module placed at $A000-$BFFF
     LDA #$56                    ; ADAA
     STA $0602                   ; ADAC
@@ -1663,10 +1678,20 @@ QueueScreenBlockVars:
     JSR QueueScreenBlock        ; AE41
     RTS                         ; AE44
 B0E1_AE45:
-    .byte $A0,$82,$65,$48,$48,$65,$82,$A0,$90,$80,$60,$40
+    .byte $A0,$82,$65,$48
+B0E1_AE49:
+    .byte $48,$65,$82,$A0
+B0E1_AE4D:
+    .byte $90,$80,$60,$40
 B0E1_AE51:
-    .byte $40,$60,$80,$90,$9A,$7A,$5A,$3A,$1A,$FA,$DA,$BA,$9A,$7A,$5A,$3A
-    .byte $1A,$FA,$02,$02,$02,$02,$02,$01,$01,$01,$01,$01,$01,$01,$01,$00
-    .byte $18,$15,$10,$08,$08,$10,$15,$18
+    .byte $40,$60,$80,$90
+B0E1_AE55:
+    .byte $9A,$7A,$5A,$3A,$1A,$FA,$DA,$BA,$9A,$7A,$5A,$3A,$1A,$FA
+B0E1_AE63:
+    .byte $02,$02,$02,$02,$02,$01,$01,$01,$01,$01,$01,$01,$01,$00
+B0E1_AE71:
+    .byte $18,$15,$10,$08
+B0E1_AE75:
+    .byte $08,$10,$15,$18
 B0E1_AE79:
     .incbin "baserom.bin", $1C2E79, $1187   ; 0% read by CPU

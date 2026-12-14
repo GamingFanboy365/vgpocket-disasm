@@ -2165,13 +2165,13 @@ LF96B:
     STA LaunchSubGame           ; F98F
     LDA #$00                    ; F991
     STA SND_CHN                 ; F993
-    LDA #$BB                    ; F996
+    LDA #<NMIAPPFun             ; F996
     STA NMIFunPtr               ; F998
-    LDA #$FA                    ; F99A
+    LDA #>NMIAPPFun             ; F99A
     STA $3D                     ; F99C
-    LDA #$48                    ; F99E
+    LDA #<LFB48                 ; F99E
     STA IRQFunPtr               ; F9A0
-    LDA #$FB                    ; F9A2
+    LDA #>LFB48                 ; F9A2
     STA $3B                     ; F9A4
     LDA #$00                    ; F9A6
     STA IRQEnable               ; F9A8
@@ -2314,7 +2314,7 @@ NMI:
     LDA #$04                    ; FAA0
     STA Addr8000Bank            ; FAA2
     JSR MapRom8000              ; FAA4
-    JSR $8CB6                   ; FAA7
+    JSR UpdateSound             ; FAA7
     PLA                         ; FAAA
     STA Addr8000Bank            ; FAAB
     JSR MapRom8000              ; FAAD
@@ -2400,6 +2400,7 @@ IRQ:
 JmpIRQFunPtr:
     JMP (IRQFunPtr)             ; FB44
     .byte $60
+LFB48:
     LDY #$0A                    ; FB48
 LFB4A:
     DEY                         ; FB4A
@@ -2419,4 +2420,7 @@ LFB4A:
     LDA $21                     ; FB6B
     STA PPUMASK                 ; FB6D
     RTS                         ; FB70
-    .incbin "baserom.bin", $0FFB71, $048F   ; 0% read by CPU
+    .incbin "baserom.bin", $0FFB71, $0489   ; never accessed in recorded play
+    .addr NMI                   ; FFFA
+    .addr ProMain               ; FFFC
+    .addr IRQ                   ; FFFE

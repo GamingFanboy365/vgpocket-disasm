@@ -2,9 +2,28 @@
 ; code 6395 bytes, CPU data 686, graphics 0, untouched 1422
 .segment "BANK_0FC"
 
-    .byte $18,$11,$A0,$F7,$A0,$D1,$A1,$D1,$A2,$F9,$A3,$14,$A4,$5B,$A4,$0E
-    .byte $A5,$13,$A0,$15,$A0,$19,$A0,$DA,$A0,$25,$A0,$10,$02,$00,$00,$00
-    .byte $00,$00,$01,$FF,$FF
+B0FC_A000:
+    .byte $18
+B0FC_A001:
+    .addr B0FC_A011             ; A001
+    .addr B0FC_A0F7             ; A003
+    .addr B0FC_A1D1             ; A005
+    .addr B0FC_A2D1             ; A007
+    .addr B0FC_A3F9             ; A009
+    .addr B0FC_A414             ; A00B
+    .addr B0FC_A45B             ; A00D
+    .addr B0FC_A50E             ; A00F
+B0FC_A011:
+    .addr B0FC_A013             ; A011
+B0FC_A013:
+    .addr B0FC_A015             ; A013
+B0FC_A015:
+    .addr B0FC_A019             ; A015
+    .addr B0FC_A0DA             ; A017
+B0FC_A019:
+    .addr B0FC_A025             ; A019
+    .byte $10,$02,$00,$00,$00,$00,$00,$01,$FF,$FF
+B0FC_A025:
     LDA $3F                     ; A025
     BEQ B0FC_A039               ; A027
     LDA #$01                    ; A029
@@ -91,9 +110,26 @@ B0FC_A0C1:
     STA $0578                   ; A0D6
 B0FC_A0D9:
     RTS                         ; A0D9
-    .byte $E3,$A0,$10,$01,$00,$00,$00,$00,$FF,$A5,$3F,$D0,$0F,$A9,$00,$9D
-    .byte $10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60,$F9,$A0,$FB
-    .byte $A0,$FF,$A0,$67,$A1,$08,$A1,$10,$01,$00,$00,$00,$00,$FF
+B0FC_A0DA:
+    .addr B0FC_A0E3             ; A0DA
+    .byte $10,$01,$00,$00,$00,$00,$FF
+B0FC_A0E3:
+    .byte $A5,$3F,$D0,$0F,$A9,$00,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80
+    .byte $9D,$70,$09,$60
+B0FC_A0F7:
+    .addr B0FC_A0F9             ; A0F7
+B0FC_A0F9:
+    .addr B0FC_A0FB             ; A0F9
+B0FC_A0FB:
+    .addr B0FC_A0FF             ; A0FB
+    .addr B0FC_A167             ; A0FD
+B0FC_A0FF:
+    .addr B0FC_A108             ; A0FF
+B0FC_A101:
+    .byte $10
+B0FC_A102:
+    .byte $01,$00,$00,$00,$00,$FF
+B0FC_A108:
     LDA $0578                   ; A108
     BEQ B0FC_A166               ; A10B
     LDY #$00                    ; A10D
@@ -134,7 +170,10 @@ B0FC_A13B:
     STA EVTConvert,X            ; A163
 B0FC_A166:
     RTS                         ; A166
-    .byte $70,$A1,$10,$01,$00,$00,$00,$00,$00
+B0FC_A167:
+    .addr B0FC_A170             ; A167
+    .byte $10,$01,$00,$00,$00,$00,$00
+B0FC_A170:
     LDA $0578                   ; A170
     BNE B0FC_A1D0               ; A173
     LDA #$01                    ; A175
@@ -176,8 +215,17 @@ B0FC_A1A2:
     STA EVTConvert,X            ; A1CD
 B0FC_A1D0:
     RTS                         ; A1D0
-    .byte $D3,$A1,$D5,$A1,$D9,$A1,$19,$A2,$E2,$A1,$10,$01,$00,$00,$00,$00
-    .byte $FF
+B0FC_A1D1:
+    .addr B0FC_A1D3             ; A1D1
+B0FC_A1D3:
+    .addr B0FC_A1D5             ; A1D3
+B0FC_A1D5:
+    .addr B0FC_A1D9             ; A1D5
+    .addr B0FC_A219             ; A1D7
+B0FC_A1D9:
+    .addr B0FC_A1E2             ; A1D9
+    .byte $10,$01,$00,$00,$00,$00,$FF
+B0FC_A1E2:
     LDA $067A                   ; A1E2
     BEQ B0FC_A218               ; A1E5
     LDA $0571                   ; A1E7
@@ -200,8 +248,11 @@ B0FC_A1D0:
     STA EVTConvert,X            ; A215
 B0FC_A218:
     RTS                         ; A218
-    .byte $34,$A2,$10,$01,$00,$00,$00,$00,$0F,$10,$11,$12,$13,$14,$1B,$1C
-    .byte $1D,$1E,$1F,$20,$27,$28,$29,$2A,$2B,$2C,$FF
+B0FC_A219:
+    .addr B0FC_A234             ; A219
+    .byte $10,$01,$00,$00,$00,$00,$0F,$10,$11,$12,$13,$14,$1B,$1C,$1D,$1E
+    .byte $1F,$20,$27,$28,$29,$2A,$2B,$2C,$FF
+B0FC_A234:
     LDA EVTYPosiL,X             ; A234
     CMP $057F                   ; A237
     BNE B0FC_A28F               ; A23A
@@ -274,8 +325,17 @@ B0FC_A2C7:
     ADC #$0C                    ; A2CB
     STA $08F0,X                 ; A2CD
     RTS                         ; A2D0
-    .byte $D3,$A2,$D5,$A2,$D9,$A2,$57,$A3,$E2,$A2,$10,$01,$00,$00,$00,$00
-    .byte $FF
+B0FC_A2D1:
+    .addr B0FC_A2D3             ; A2D1
+B0FC_A2D3:
+    .addr B0FC_A2D5             ; A2D3
+B0FC_A2D5:
+    .addr B0FC_A2D9             ; A2D5
+    .addr B0FC_A357             ; A2D7
+B0FC_A2D9:
+    .addr B0FC_A2E2             ; A2D9
+    .byte $10,$01,$00,$00,$00,$00,$FF
+B0FC_A2E2:
     LDA $067B                   ; A2E2
     BEQ B0FC_A324               ; A2E5
     LDA $5200                   ; A2E7
@@ -324,8 +384,11 @@ B0FC_A33E:
     JSR RedrawMatchedCells      ; A353
 B0FC_A356:
     RTS                         ; A356
-    .byte $72,$A3,$10,$01,$00,$00,$00,$00,$15,$16,$17,$18,$19,$1A,$21,$22
-    .byte $23,$24,$25,$26,$2D,$2E,$2F,$30,$31,$32,$FF
+B0FC_A357:
+    .addr B0FC_A372             ; A357
+    .byte $10,$01,$00,$00,$00,$00,$15,$16,$17,$18,$19,$1A,$21,$22,$23,$24
+    .byte $25,$26,$2D,$2E,$2F,$30,$31,$32,$FF
+B0FC_A372:
     LDA EVTYPosiL,X             ; A372
     CMP $0573                   ; A375
     BNE B0FC_A3AE               ; A378
@@ -389,13 +452,31 @@ B0FC_A3EF:
     ADC #$0C                    ; A3F3
     STA $08F0,X                 ; A3F5
     RTS                         ; A3F8
-    .byte $FB,$A3,$FD,$A3,$FF,$A3,$08,$A4,$10,$01,$00,$00,$00,$00,$02
+B0FC_A3F9:
+    .addr B0FC_A3FB             ; A3F9
+B0FC_A3FB:
+    .addr B0FC_A3FD             ; A3FB
+B0FC_A3FD:
+    .addr B0FC_A3FF             ; A3FD
+B0FC_A3FF:
+    .addr B0FC_A408             ; A3FF
+    .byte $10,$01,$00,$00,$00,$00,$02
+B0FC_A408:
     LDA EVTSpeed,X              ; A408
     ORA #$80                    ; A40B
     STA EVTSpeed,X              ; A40D
     JSR StepWanderPosition      ; A410
     RTS                         ; A413
-    .byte $16,$A4,$18,$A4,$1A,$A4,$23,$A4,$10,$01,$00,$00,$00,$00,$03
+B0FC_A414:
+    .addr B0FC_A416             ; A414
+B0FC_A416:
+    .addr B0FC_A418             ; A416
+B0FC_A418:
+    .addr B0FC_A41A             ; A418
+B0FC_A41A:
+    .addr B0FC_A423             ; A41A
+    .byte $10,$01,$00,$00,$00,$00,$03
+B0FC_A423:
     LDA PadPressed              ; A423
     AND #$04                    ; A425
     BEQ B0FC_A433               ; A427
@@ -422,15 +503,29 @@ B0FC_A441:
     LDA B0FC_AC97,Y             ; A454
     STA EVTDispY,X              ; A457
     RTS                         ; A45A
-    .byte $5D,$A4,$5F,$A4,$61,$A4,$7B,$A4,$18,$02,$00,$00,$00,$00,$33,$34
-    .byte $44,$45,$37,$38,$36,$3C,$47,$4A,$3A,$3B,$3D,$3D,$43,$3D,$40,$3D
+B0FC_A45B:
+    .addr B0FC_A45D             ; A45B
+B0FC_A45D:
+    .addr B0FC_A45F             ; A45D
+B0FC_A45F:
+    .addr B0FC_A461             ; A45F
+B0FC_A461:
+    .addr B0FC_A47B             ; A461
+    .byte $18,$02,$00,$00,$00,$00
+B0FC_A469:
+    .byte $33,$34
+B0FC_A46B:
+    .byte $44,$45
+B0FC_A46D:
+    .byte $37,$38,$36,$3C,$47,$4A,$3A,$3B,$3D,$3D,$43,$3D,$40,$3D
+B0FC_A47B:
     LDA $05A7                   ; A47B
     BNE B0FC_A4AD               ; A47E
     LDA $05AE                   ; A480
     BNE B0FC_A490               ; A483
-    LDA #$69                    ; A485
+    LDA #<B0FC_A469             ; A485
     STA $0A00,X                 ; A487
-    LDA #$A4                    ; A48A
+    LDA #>B0FC_A469             ; A48A
     STA $0A10,X                 ; A48C
     RTS                         ; A48F
 B0FC_A490:
@@ -454,9 +549,9 @@ B0FC_A4AD:
     BNE B0FC_A4E1               ; A4B2
     LDA $05AE                   ; A4B4
     BNE B0FC_A4C4               ; A4B7
-    LDA #$6B                    ; A4B9
+    LDA #<B0FC_A46B             ; A4B9
     STA $0A00,X                 ; A4BB
-    LDA #$A4                    ; A4BE
+    LDA #>B0FC_A46B             ; A4BE
     STA $0A10,X                 ; A4C0
     RTS                         ; A4C3
 B0FC_A4C4:
@@ -477,9 +572,9 @@ B0FC_A4D6:
 B0FC_A4E1:
     LDA $05AE                   ; A4E1
     BNE B0FC_A4F1               ; A4E4
-    LDA #$6D                    ; A4E6
+    LDA #<B0FC_A46D             ; A4E6
     STA $0A00,X                 ; A4E8
-    LDA #$A4                    ; A4EB
+    LDA #>B0FC_A46D             ; A4EB
     STA $0A10,X                 ; A4ED
     RTS                         ; A4F0
 B0FC_A4F1:
@@ -497,10 +592,19 @@ B0FC_A503:
     LDA #$A4                    ; A508
     STA $0A10,X                 ; A50A
     RTS                         ; A50D
-    .byte $10,$A5,$12,$A5,$14,$A5,$1D,$A5,$80,$01,$00,$00,$00,$00,$4B,$A5
-    .byte $3F,$D0,$04,$20,$27,$EA,$60,$A9,$80,$9D,$90,$09,$A9,$88,$9D,$90
-    .byte $08,$A9,$98,$9D,$A0,$08,$BD,$B0,$08,$C9,$FF,$F0,$04,$A9,$80,$85
-    .byte $3F,$60
+B0FC_A50E:
+    .addr B0FC_A510             ; A50E
+B0FC_A510:
+    .addr B0FC_A512             ; A510
+B0FC_A512:
+    .addr B0FC_A514             ; A512
+B0FC_A514:
+    .addr B0FC_A51D             ; A514
+    .byte $80,$01,$00,$00,$00,$00,$4B
+B0FC_A51D:
+    .byte $A5,$3F,$D0,$04,$20,$27,$EA,$60,$A9,$80,$9D,$90,$09,$A9,$88,$9D
+    .byte $90,$08,$A9,$98,$9D,$A0,$08,$BD,$B0,$08,$C9,$FF,$F0,$04,$A9,$80
+    .byte $85,$3F,$60
 B0FC_A540:
     LDA #$00                    ; A540
     STA $05AD                   ; A542
@@ -1632,6 +1736,7 @@ EndSwapMove:
     ORA #$80                    ; AEE9
     STA EVTConvert,X            ; AEEB
     RTS                         ; AEEE
+B0FC_AEEF:
     LDA StateMajor              ; AEEF
     AND #$0F                    ; AEF1
     JSR JumpTableA              ; AEF3
@@ -2749,6 +2854,7 @@ EraseTimeBarSegment:
     LDA #$00                    ; B8C7
     STA $059A                   ; B8C9
     RTS                         ; B8CC
+B0FC_B8CD:
     .byte $A0
 ; data region $1F98CE-$1F992D (code): code that decoded code at $E8F6 (bank 0FC) branches, falls or calls into; not decoded by disasm.py; bank 0FC is the only bank of the module placed at $A000-$BFFF
     .byte $00,$A9,$07,$8D,$02,$0C,$A9,$00,$8D,$03,$0C,$A9,$00,$8D,$04,$0C

@@ -2,11 +2,35 @@
 ; code 5241 bytes, CPU data 1185, graphics 0, untouched 2090
 .segment "BANK_063"
 
-    .byte $06,$33,$A0,$B6,$A0,$53,$A1,$71,$A1,$34,$A2,$F6,$A2,$9D,$A3,$AD
-    .byte $A3,$57,$A4,$A3,$A7,$DA,$A7,$11,$A8,$48,$A8,$7F,$A8,$B8,$A8,$EF
-    .byte $A8,$19,$A9,$AC,$A9,$DA,$A9,$30,$AA,$A8,$AA,$FE,$AA,$52,$AB,$45
-    .byte $AC,$77,$AC,$35,$A0,$37,$A0,$3D,$A0,$6A,$A0,$92,$A0,$46,$A0,$80
-    .byte $01,$00,$00,$00,$00,$00
+    .byte $06
+    .addr B063_A033             ; A001
+    .addr B063_A0B6             ; A003
+    .addr B063_A153             ; A005
+    .addr B063_A171             ; A007
+    .addr B063_A234             ; A009
+    .addr B063_A2F6             ; A00B
+    .addr B063_A39D             ; A00D
+    .addr B063_A3AD             ; A00F
+    .addr B063_A457             ; A011
+    .addr B063_A7A3             ; A013
+    .addr B063_A7DA             ; A015
+    .addr B063_A811             ; A017
+    .addr B063_A848             ; A019
+    .addr B063_A87F             ; A01B
+    .addr B063_A8B8             ; A01D
+    .addr B063_A8EF             ; A01F
+    .addr B063_A919             ; A021
+    .addr B063_A9AC             ; A023
+    .addr B063_A9DA             ; A025
+    .addr B063_AA30             ; A027
+    .addr B063_AAA8             ; A029
+    .addr B063_AAFE             ; A02B
+    .addr B063_AB52             ; A02D
+    .addr B063_AC45             ; A02F
+    .addr B063_AC77             ; A031
+B063_A033:
+    .byte $35,$A0,$37,$A0,$3D,$A0,$6A,$A0,$92,$A0,$46,$A0,$80,$01,$00,$00
+    .byte $00,$00,$00
     LDA #$50                    ; A046
     STA $0CE0,X                 ; A048
     LDA #$00                    ; A04B
@@ -51,6 +75,7 @@ B063_A091:
     JSR SpawnType02             ; A0B2
 B063_A0B5:
     RTS                         ; A0B5
+B063_A0B6:
     .byte $B8,$A0,$BA,$A0,$C0,$A0,$F9,$A0,$28,$A1,$D2,$A0,$80,$0A,$00,$00
     .byte $00,$00,$84,$85,$86,$87,$88,$89,$8A,$8B,$8C,$8D
     JSR SetObjectFixedFrame     ; A0D2
@@ -98,6 +123,7 @@ B063_A127:
     JSR ClearObject             ; A14F
 B063_A152:
     RTS                         ; A152
+B063_A153:
     .byte $55,$A1,$57,$A1,$59,$A1,$63,$A1,$10,$02,$00,$00,$00,$FE,$01,$02
     LDA $08C0,X                 ; A163
     BEQ B063_A170               ; A166
@@ -106,6 +132,7 @@ B063_A152:
     JSR SetStateMajor           ; A16D
 B063_A170:
     RTS                         ; A170
+B063_A171:
     .byte $73,$A1,$75,$A1,$83,$A1,$94,$A1,$A8,$A1,$D6,$A1,$E4,$A1,$F8,$A1
     .byte $26,$A2,$8D,$A1,$10,$02,$00,$00,$00,$00,$05,$06
     STX $05B0                   ; A18D
@@ -150,9 +177,10 @@ B063_A1D5:
     STA $0A28,X                 ; A222
 B063_A225:
     RTS                         ; A225
-    .byte $30,$A2,$10,$02,$00,$00,$00,$00,$09,$0A,$8E,$B0,$05,$60,$36,$A2
-    .byte $38,$A2,$40,$A2,$BC,$A2,$D6,$A2,$E9,$A2,$49,$A2,$80,$01,$00,$00
-    .byte $00,$00,$0D
+    .byte $30,$A2,$10,$02,$00,$00,$00,$00,$09,$0A,$8E,$B0,$05,$60
+B063_A234:
+    .byte $36,$A2,$38,$A2,$40,$A2,$BC,$A2,$D6,$A2,$E9,$A2,$49,$A2,$80,$01
+    .byte $00,$00,$00,$00,$0D
     STX $05B1                   ; A249
     LDY $05B0                   ; A24C
     LDA $08A8,Y                 ; A24F
@@ -211,9 +239,10 @@ B063_A2BB:
     JSR SwayObjectEvery64Frames ; A2E2
     JSR RestartStageWhenAboveA0 ; A2E5
     RTS                         ; A2E8
-    .byte $F2,$A2,$80,$01,$00,$00,$00,$00,$0D,$8E,$B1,$05,$60,$F8,$A2,$FA
-    .byte $A2,$02,$A3,$17,$A3,$2C,$A3,$41,$A3,$0D,$A3,$10,$03,$00,$00,$00
-    .byte $00,$28,$29,$2A
+    .byte $F2,$A2,$80,$01,$00,$00,$00,$00,$0D,$8E,$B1,$05,$60
+B063_A2F6:
+    .byte $F8,$A2,$FA,$A2,$02,$A3,$17,$A3,$2C,$A3,$41,$A3,$0D,$A3,$10,$03
+    .byte $00,$00,$00,$00,$28,$29,$2A
     JSR PlaceObjectAtWindow     ; A30D
     JSR CheckType5Hit           ; A310
     JSR CountType5Action0       ; A313
@@ -267,8 +296,10 @@ B063_A38E:
     RTS                         ; A39B
 B063_A39C:
     RTS                         ; A39C
+B063_A39D:
     .byte $9F,$A3,$A1,$A3,$A3,$A3,$AC,$A3,$80,$01,$00,$00,$00,$00,$10
     RTS                         ; A3AC
+B063_A3AD:
     .byte $AF,$A3,$B1,$A3,$BD,$A3,$DB,$A3,$F9,$A3,$17,$A4,$35,$A4,$46,$A4
     .byte $C7,$A3,$10,$02,$C0,$FF,$40,$00,$17,$18
     JSR CheckType7Hit           ; A3C7
@@ -318,6 +349,7 @@ B063_A434:
     JSR CheckType7Hit           ; A450
     JSR RestartType7FromSide    ; A453
     RTS                         ; A456
+B063_A457:
     .byte $59,$A4,$5B,$A4,$A3,$A4,$BE,$A4,$D9,$A4,$F4,$A4,$0F,$A5,$2A,$A5
     .byte $45,$A5,$60,$A5,$7B,$A5,$96,$A5,$B1,$A5,$CC,$A5,$E7,$A5,$FE,$A5
     .byte $15,$A6,$2C,$A6,$43,$A6,$5A,$A6,$71,$A6,$88,$A6,$9F,$A6,$B6,$A6
@@ -549,6 +581,7 @@ B063_A5E3:
     .byte $9F,$A7,$10,$02,$00,$00,$00,$00,$63,$64
     JSR ClearObjectBelowE0      ; A79F
     RTS                         ; A7A2
+B063_A7A3:
     .byte $A5,$A7,$A7,$A7,$AB,$A7,$C7,$A7,$B4,$A7,$80,$01,$00,$00,$00,$00
     .byte $1B
     JSR StartObjectFall         ; A7B4
@@ -564,6 +597,7 @@ B063_A5E3:
     JSR CheckType09Hit          ; A7D3
     JSR BounceObjectAtSides     ; A7D6
     RTS                         ; A7D9
+B063_A7DA:
     .byte $DC,$A7,$DE,$A7,$E2,$A7,$FE,$A7,$EB,$A7,$80,$01,$00,$00,$00,$00
     .byte $1C
     JSR StartObjectFall         ; A7EB
@@ -579,6 +613,7 @@ B063_A5E3:
     JSR CheckType0AHit          ; A80A
     JSR BounceObjectAtSides     ; A80D
     RTS                         ; A810
+B063_A811:
     .byte $13,$A8,$15,$A8,$19,$A8,$35,$A8,$22,$A8,$80,$01,$00,$00,$00,$00
     .byte $1D
     JSR StartObjectFall         ; A822
@@ -594,6 +629,7 @@ B063_A5E3:
     JSR CheckType0BHit          ; A841
     JSR BounceObjectAtSides     ; A844
     RTS                         ; A847
+B063_A848:
     .byte $4A,$A8,$4C,$A8,$50,$A8,$6C,$A8,$59,$A8,$80,$01,$00,$00,$00,$00
     .byte $1E
     JSR StartObjectFall         ; A859
@@ -609,6 +645,7 @@ B063_A5E3:
     JSR CheckType0CHit          ; A878
     JSR BounceObjectAtSides     ; A87B
     RTS                         ; A87E
+B063_A87F:
     .byte $81,$A8,$83,$A8,$87,$A8,$A4,$A8,$91,$A8,$08,$02,$00,$00,$00,$00
     .byte $1F,$20
     JSR StartObjectFall         ; A891
@@ -624,6 +661,7 @@ B063_A5E3:
     JSR CheckType0DHit          ; A8B1
     JSR BounceObjectAtSides     ; A8B4
     RTS                         ; A8B7
+B063_A8B8:
     .byte $BA,$A8,$BC,$A8,$C0,$A8,$DC,$A8,$C9,$A8,$80,$01,$00,$00,$00,$00
     .byte $23
     JSR StartObjectFall         ; A8C9
@@ -639,20 +677,24 @@ B063_A5E3:
     JSR CheckType0EHit          ; A8E8
     JSR BounceObjectAtSides     ; A8EB
     RTS                         ; A8EE
+B063_A8EF:
     .byte $F1,$A8,$F3,$A8,$F5,$A8,$FE,$A8,$10,$01,$00,$00,$80,$FF,$24,$8E
     .byte $B2,$05,$A9,$00,$9D,$C0,$08,$9D,$78,$08,$BD,$A8,$08,$C9,$10,$B0
-    .byte $08,$20,$BB,$EA,$A9,$00,$8D,$76,$05,$60,$1B,$A9,$1D,$A9,$21,$A9
-    .byte $72,$A9,$2A,$A9,$08,$01,$00,$00,$00,$00,$FF,$20,$94,$EE,$D0,$42
-    .byte $AD,$76,$05,$D0,$0C,$20,$BB,$EA,$20,$02,$BA,$A9,$4A,$20,$FE,$E1
-    .byte $60,$AC,$B2,$05,$B9,$A8,$08,$9D,$A8,$08,$C9,$E0,$B0,$24,$B9,$60
-    .byte $08,$18,$69,$10,$9D,$60,$08,$C9,$A0,$B0,$17,$A9,$00,$9D,$C0,$08
-    .byte $9D,$78,$08,$A9,$01,$9D,$18,$08,$BD,$28,$0A,$29,$8F,$09,$A0,$9D
-    .byte $28,$0A,$60,$7C,$A9,$02,$02,$00,$00,$00,$00,$25,$26,$20,$94,$EE
-    .byte $D0,$1A,$BD,$A8,$08,$18,$69,$08,$9D,$A8,$08,$C9,$E0,$B0,$0E,$BD
-    .byte $60,$08,$18,$69,$20,$9D,$60,$08,$C9,$A0,$B0,$01,$60,$A9,$00,$9D
-    .byte $18,$08,$BD,$28,$0A,$29,$8F,$09,$A0,$9D,$28,$0A,$60,$AE,$A9,$B0
-    .byte $A9,$B4,$A9,$CD,$A9,$C0,$A9,$08,$04,$00,$00,$40,$FF,$31,$32,$33
-    .byte $34
+    .byte $08,$20,$BB,$EA,$A9,$00,$8D,$76,$05,$60
+B063_A919:
+    .byte $1B,$A9,$1D,$A9,$21,$A9,$72,$A9,$2A,$A9,$08,$01,$00,$00,$00,$00
+    .byte $FF,$20,$94,$EE,$D0,$42,$AD,$76,$05,$D0,$0C,$20,$BB,$EA,$20,$02
+    .byte $BA,$A9,$4A,$20,$FE,$E1,$60,$AC,$B2,$05,$B9,$A8,$08,$9D,$A8,$08
+    .byte $C9,$E0,$B0,$24,$B9,$60,$08,$18,$69,$10,$9D,$60,$08,$C9,$A0,$B0
+    .byte $17,$A9,$00,$9D,$C0,$08,$9D,$78,$08,$A9,$01,$9D,$18,$08,$BD,$28
+    .byte $0A,$29,$8F,$09,$A0,$9D,$28,$0A,$60,$7C,$A9,$02,$02,$00,$00,$00
+    .byte $00,$25,$26,$20,$94,$EE,$D0,$1A,$BD,$A8,$08,$18,$69,$08,$9D,$A8
+    .byte $08,$C9,$E0,$B0,$0E,$BD,$60,$08,$18,$69,$20,$9D,$60,$08,$C9,$A0
+    .byte $B0,$01,$60,$A9,$00,$9D,$18,$08,$BD,$28,$0A,$29,$8F,$09,$A0,$9D
+    .byte $28,$0A,$60
+B063_A9AC:
+    .byte $AE,$A9,$B0,$A9,$B4,$A9,$CD,$A9,$C0,$A9,$08,$04,$00,$00,$40,$FF
+    .byte $31,$32,$33,$34
     LDA $08A8,X                 ; A9C0
     CMP #$80                    ; A9C3
     BCS B063_A9CC               ; A9C5
@@ -662,6 +704,7 @@ B063_A9CC:
     RTS                         ; A9CC
     .byte $D9,$A9,$08,$04,$00,$00,$00,$00,$31,$32,$33,$34
     RTS                         ; A9D9
+B063_A9DA:
     .byte $DC,$A9,$DE,$A9,$E2,$A9,$07,$AA,$EB,$A9,$08,$01,$C0,$00,$00,$00
     .byte $65
     LDA $0860,X                 ; A9EB
@@ -686,6 +729,7 @@ B063_AA06:
     JSR SetStateMajor           ; AA2C
 B063_AA2F:
     RTS                         ; AA2F
+B063_AA30:
     .byte $32,$AA,$34,$AA,$3A,$AA,$67,$AA,$92,$AA,$44,$AA,$08,$02,$00,$00
     .byte $00,$FF,$03,$04
     STX $05B3                   ; AA44
@@ -725,6 +769,7 @@ B063_AA91:
     JSR AdvanceStageAlt         ; AAA4
 B063_AAA7:
     RTS                         ; AAA7
+B063_AAA8:
     .byte $AA,$AA,$AC,$AA,$B2,$AA,$BC,$AA,$DD,$AA,$BB,$AA,$80,$01,$00,$00
     .byte $00,$00,$79
     RTS                         ; AABB
@@ -744,6 +789,7 @@ B063_AAA7:
     LDA $0579                   ; AAF7
     STA $0968,X                 ; AAFA
     RTS                         ; AAFD
+B063_AAFE:
     .byte $00,$AB,$02,$AB,$0C,$AB,$1A,$AB,$28,$AB,$36,$AB,$44,$AB,$16,$AB
     .byte $10,$02,$00,$00,$80,$FE,$6F,$70
     JSR CheckType15Arrived      ; AB16
@@ -751,9 +797,10 @@ B063_AAA7:
     .byte $24,$AB,$10,$02,$00,$00,$80,$FE,$71,$72,$20,$4F,$B7,$60,$32,$AB
     .byte $10,$02,$00,$00,$80,$FE,$73,$74,$20,$4F,$B7,$60,$40,$AB,$10,$02
     .byte $00,$00,$80,$FE,$75,$76,$20,$4F,$B7,$60,$4E,$AB,$10,$02,$00,$00
-    .byte $80,$FE,$77,$78,$20,$4F,$B7,$60,$54,$AB,$56,$AB,$62,$AB,$8F,$AB
-    .byte $B2,$AB,$D1,$AB,$FE,$AB,$21,$AC,$6B,$AB,$10,$01,$00,$00,$00,$00
-    .byte $8E
+    .byte $80,$FE,$77,$78,$20,$4F,$B7,$60
+B063_AB52:
+    .byte $54,$AB,$56,$AB,$62,$AB,$8F,$AB,$B2,$AB,$D1,$AB,$FE,$AB,$21,$AC
+    .byte $6B,$AB,$10,$01,$00,$00,$00,$00,$8E
     LDA #$50                    ; AB6B
     STA $0D28,X                 ; AB6D
     LDA #$00                    ; AB70
@@ -837,6 +884,7 @@ B063_AC20:
     JSR SetStateMajor           ; AC41
 B063_AC44:
     RTS                         ; AC44
+B063_AC45:
     .byte $47,$AC,$49,$AC,$4B,$AC,$54,$AC,$80,$01,$00,$00,$00,$00,$11
     LDA $3F                     ; AC54
     BNE B063_AC5C               ; AC56
@@ -856,6 +904,7 @@ B063_AC5C:
     STA $3F                     ; AC74
 B063_AC76:
     RTS                         ; AC76
+B063_AC77:
     .byte $79,$AC,$7B,$AC,$81,$AC,$95,$AC,$ED,$AC,$8B,$AC,$10,$02,$00,$01
     .byte $00,$00,$12,$13,$8E,$B4,$05,$20,$4C,$BB,$20,$D5,$BB,$60,$B1,$AC
     .byte $10,$14,$00,$00,$00,$00,$14,$15,$14,$15,$14,$15,$14,$15,$14,$15

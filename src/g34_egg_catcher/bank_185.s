@@ -2,7 +2,30 @@
 ; code 2882 bytes, CPU data 336, graphics 0, untouched 5030
 .segment "BANK_185"
 
-    .incbin "baserom.bin", $30A000, $1027   ; 0% read by CPU
+    .incbin "baserom.bin", $30A000, $1000   ; never accessed in recorded play
+B185_B000:
+    .addr B185_B012             ; B000
+    .addr B185_B1BD             ; B002
+    .addr B185_B26E             ; B004
+    .addr B185_B32F             ; B006
+    .addr B185_B396             ; B008
+    .addr B185_B3C2             ; B00A
+    .addr B185_B40E             ; B00C
+    .addr B185_B44C             ; B00E
+    .addr B185_B474             ; B010
+B185_B012:
+    .addr B185_B014             ; B012
+B185_B014:
+    .addr B185_B016             ; B014
+B185_B016:
+    .addr B185_B01E             ; B016
+    .addr B185_B053             ; B018
+    .addr B185_B0CB             ; B01A
+    .addr B185_B13A             ; B01C
+B185_B01E:
+    .addr B185_B027             ; B01E
+    .byte $00,$01,$00,$00,$00,$00,$12
+B185_B027:
     LDA PadHeld                 ; B027
     AND #$02                    ; B029
     BEQ B185_B03D               ; B02B
@@ -25,7 +48,10 @@ B185_B03D:
     STA EVTConvert,X            ; B04F
 B185_B052:
     RTS                         ; B052
-    .byte $5C,$B0,$00,$01,$00,$00,$00,$00,$12
+B185_B053:
+    .addr B185_B05C             ; B053
+    .byte $00,$01,$00,$00,$00,$00,$12
+B185_B05C:
     JSR ClampPlayerX            ; B05C
     LDA $056E                   ; B05F
     BEQ B185_B08A               ; B062
@@ -78,7 +104,10 @@ B185_B0BB:
     ORA #$A0                    ; B0C5
     STA EVTConvert,X            ; B0C7
     RTS                         ; B0CA
-    .byte $D4,$B0,$00,$01,$00,$00,$00,$00,$12
+B185_B0CB:
+    .addr B185_B0D4             ; B0CB
+    .byte $00,$01,$00,$00,$00,$00,$12
+B185_B0D4:
     JSR ClampPlayerX            ; B0D4
     LDA $056E                   ; B0D7
     BEQ B185_B102               ; B0DA
@@ -97,6 +126,7 @@ B185_B0E6:
 B185_B0F9:
     JSR NegateObjectSpeedX      ; B0F9
     JSR DecObjectSpeedXHigh     ; B0FC
+B185_B0FF:
     JSR DecObjectSpeedXHigh     ; B0FF
 B185_B102:
     LDA EVTXPosiL,X             ; B102
@@ -126,7 +156,10 @@ B185_B12A:
     ORA #$A0                    ; B134
     STA EVTConvert,X            ; B136
     RTS                         ; B139
-    .byte $43,$B1,$00,$01,$00,$00,$00,$00,$12
+B185_B13A:
+    .addr B185_B143             ; B13A
+    .byte $00,$01,$00,$00,$00,$00,$12
+B185_B143:
     JSR ClampPlayerX            ; B143
     LDA $056E                   ; B146
     BEQ B185_B16C               ; B149
@@ -181,8 +214,17 @@ B185_B1B7:
     LDA #$00                    ; B1B7
     STA $0880,X                 ; B1B9
     RTS                         ; B1BC
-    .byte $BF,$B1,$C1,$B1,$C5,$B1,$16,$B2,$CF,$B1,$0A,$02,$00,$00,$00,$02
-    .byte $00,$01
+B185_B1BD:
+    .addr B185_B1BF             ; B1BD
+B185_B1BF:
+    .addr B185_B1C1             ; B1BF
+B185_B1C1:
+    .addr B185_B1C5             ; B1C1
+    .addr B185_B216             ; B1C3
+B185_B1C5:
+    .addr B185_B1CF             ; B1C5
+    .byte $0A,$02,$00,$00,$00,$02,$00,$01
+B185_B1CF:
     LDA $0880,X                 ; B1CF
     BNE B185_B20A               ; B1D2
     LDY $09C0,X                 ; B1D4
@@ -214,7 +256,10 @@ B185_B20A:
     STA $066C,Y                 ; B20F
     JSR ClearObject             ; B212
     RTS                         ; B215
-    .byte $20,$B2,$0A,$02,$00,$00,$00,$FE,$02,$03
+B185_B216:
+    .addr B185_B220             ; B216
+    .byte $0A,$02,$00,$00,$00,$FE,$02,$03
+B185_B220:
     LDA #$00                    ; B220
     STA $0880,X                 ; B222
     LDA EVTXPosiL,X             ; B225
@@ -249,7 +294,15 @@ B185_B262:
     STA $066C,Y                 ; B267
     JSR ClearObject             ; B26A
     RTS                         ; B26D
-    .byte $70,$B2,$72,$B2,$74,$B2,$8A,$B2,$10,$01,$80,$00,$00,$00,$0F
+B185_B26E:
+    .addr B185_B270             ; B26E
+B185_B270:
+    .addr B185_B272             ; B270
+B185_B272:
+    .addr B185_B274             ; B272
+B185_B274:
+    .addr B185_B28A             ; B274
+    .byte $10,$01,$80,$00,$00,$00,$0F
 B185_B27D:
     LDA #$00                    ; B27D
     STA EVTYPosiL,X             ; B27F
@@ -258,6 +311,7 @@ B185_B27D:
     RTS                         ; B288
 B185_B289:
     RTS                         ; B289
+B185_B28A:
     LDA EVTYPosiL,X             ; B28A
     CMP #$B7                    ; B28D
     BCS B185_B27D               ; B28F
@@ -333,8 +387,17 @@ B185_B31E:
     RTS                         ; B31E
     .byte $A9,$00,$9D,$40,$08,$9D,$50,$08,$20,$2B,$E8,$60
 B185_B32B:
-    .byte $1E,$1C,$1A,$18,$31,$B3,$33,$B3,$35,$B3,$3F,$B3,$10,$02,$80,$00
-    .byte $00,$00,$10,$11
+    .byte $1E,$1C,$1A,$18
+B185_B32F:
+    .addr B185_B331             ; B32F
+B185_B331:
+    .addr B185_B333             ; B331
+B185_B333:
+    .addr B185_B335             ; B333
+B185_B335:
+    .addr B185_B33F             ; B335
+    .byte $10,$02,$80,$00,$00,$00,$10,$11
+B185_B33F:
     LDA EVTYPosiL,X             ; B33F
     CMP #$B7                    ; B342
     BCS B185_B38A               ; B344
@@ -376,8 +439,16 @@ B185_B38A:
     STA $0850,X                 ; B38F
     JSR ClearObject             ; B392
     RTS                         ; B395
-    .byte $98,$B3,$9A,$B3,$9C,$B3,$AC,$B3,$08,$08,$00,$00,$00,$00,$13,$14
-    .byte $15,$16,$17,$16,$19,$1A
+B185_B396:
+    .addr B185_B398             ; B396
+B185_B398:
+    .addr B185_B39A             ; B398
+B185_B39A:
+    .addr B185_B39C             ; B39A
+B185_B39C:
+    .addr B185_B3AC             ; B39C
+    .byte $08,$08,$00,$00,$00,$00,$13,$14,$15,$16,$17,$16,$19,$1A
+B185_B3AC:
     LDA #$00                    ; B3AC
     STA $057E                   ; B3AE
     JSR CheckAnimLastTick       ; B3B1
@@ -388,10 +459,23 @@ B185_B38A:
     JSR SpawnPlayer             ; B3BE
 B185_B3C1:
     RTS                         ; B3C1
-    .byte $C4,$B3,$C6,$B3,$CC,$B3,$D6,$B3,$F2,$B3,$D5,$B3,$00,$01,$00,$00
-    .byte $00,$00,$1B
+B185_B3C2:
+    .addr B185_B3C4             ; B3C2
+B185_B3C4:
+    .addr B185_B3C6             ; B3C4
+B185_B3C6:
+    .addr B185_B3CC             ; B3C6
+    .addr B185_B3D6             ; B3C8
+    .addr B185_B3F2             ; B3CA
+B185_B3CC:
+    .addr B185_B3D5             ; B3CC
+    .byte $00,$01,$00,$00,$00,$00,$1B
+B185_B3D5:
     RTS                         ; B3D5
-    .byte $E4,$B3,$20,$06,$00,$00,$00,$00,$1C,$FF,$1C,$FF,$1C,$FF
+B185_B3D6:
+    .addr B185_B3E4             ; B3D6
+    .byte $20,$06,$00,$00,$00,$00,$1C,$FF,$1C,$FF,$1C,$FF
+B185_B3E4:
     JSR CheckAnimLastTick       ; B3E4
     BNE B185_B3F1               ; B3E7
     LDA #$01                    ; B3E9
@@ -399,7 +483,10 @@ B185_B3C1:
     JSR ClearObject             ; B3EE
 B185_B3F1:
     RTS                         ; B3F1
-    .byte $00,$B4,$20,$06,$00,$00,$00,$00,$1D,$FF,$1D,$FF,$1D,$FF
+B185_B3F2:
+    .addr B185_B400             ; B3F2
+    .byte $20,$06,$00,$00,$00,$00,$1D,$FF,$1D,$FF,$1D,$FF
+B185_B400:
     JSR CheckAnimLastTick       ; B400
     BNE B185_B40D               ; B403
     LDA #$01                    ; B405
@@ -407,8 +494,17 @@ B185_B3F1:
     JSR ClearObject             ; B40A
 B185_B40D:
     RTS                         ; B40D
-    .byte $10,$B4,$12,$B4,$16,$B4,$33,$B4,$25,$B4,$20,$07,$00,$00,$00,$00
-    .byte $1E,$FF,$1E,$FF,$1E,$FF,$1F
+B185_B40E:
+    .addr B185_B410             ; B40E
+B185_B410:
+    .addr B185_B412             ; B410
+B185_B412:
+    .addr B185_B416             ; B412
+    .addr B185_B433             ; B414
+B185_B416:
+    .addr B185_B425             ; B416
+    .byte $20,$07,$00,$00,$00,$00,$1E,$FF,$1E,$FF,$1E,$FF,$1F
+B185_B425:
     JSR CheckAnimLastTick       ; B425
     BNE B185_B432               ; B428
     LDA #$01                    ; B42A
@@ -416,17 +512,38 @@ B185_B40D:
     JSR ClearObject             ; B42F
 B185_B432:
     RTS                         ; B432
-    .byte $41,$B4,$30,$06,$00,$00,$00,$00,$20,$FF,$20,$FF,$20,$FF,$20,$00
-    .byte $EC,$D0,$05,$A9,$01,$20,$2B,$E8,$60,$4E,$B4,$50,$B4,$52,$B4,$65
-    .byte $B4,$10,$0B,$00,$00,$00,$00,$04,$05,$06,$07,$08,$09,$0A,$0B,$0C
-    .byte $0D,$0E
+B185_B433:
+    .addr B185_B441             ; B433
+    .byte $30,$06,$00,$00,$00,$00,$20,$FF,$20,$FF,$20,$FF
+B185_B441:
+    .byte $20,$00,$EC,$D0,$05,$A9,$01,$20,$2B,$E8,$60
+B185_B44C:
+    .addr B185_B44E             ; B44C
+B185_B44E:
+    .addr B185_B450             ; B44E
+B185_B450:
+    .addr B185_B452             ; B450
+B185_B452:
+    .addr B185_B465             ; B452
+    .byte $10,$0B,$00,$00,$00,$00,$04,$05,$06,$07,$08,$09,$0A,$0B,$0C,$0D
+    .byte $0E
+B185_B465:
     LDA EVTConvert,X            ; B465
     ORA #$10                    ; B468
     STA EVTConvert,X            ; B46A
     LDA $0AD0,X                 ; B46D
     STA $08F0,X                 ; B470
     RTS                         ; B473
-    .byte $76,$B4,$78,$B4,$7A,$B4,$83,$B4,$80,$01,$00,$00,$00,$00,$20
+B185_B474:
+    .addr B185_B476             ; B474
+B185_B476:
+    .addr B185_B478             ; B476
+B185_B478:
+    .addr B185_B47A             ; B478
+B185_B47A:
+    .addr B185_B483             ; B47A
+    .byte $80,$01,$00,$00,$00,$00,$20
+B185_B483:
     LDA $3F                     ; B483
     BNE B185_B48B               ; B485
     JSR ClearObject             ; B487

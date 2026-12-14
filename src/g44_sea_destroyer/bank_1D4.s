@@ -2,11 +2,43 @@
 ; code 2886 bytes, CPU data 574, graphics 0, untouched 4813
 .segment "BANK_1D4"
 
-    .byte $08,$33,$A0,$C1,$A0,$7C,$A1,$9A,$A1,$B8,$A1,$D6,$A1,$F4,$A1,$11
-    .byte $A2,$2E,$A2,$4B,$A2,$68,$A2,$85,$A2,$A2,$A2,$BF,$A2,$DC,$A2,$F7
-    .byte $A2,$12,$A3,$2D,$A3,$48,$A3,$63,$A3,$80,$A3,$9E,$A3,$D0,$A3,$E0
-    .byte $A3,$19,$A4,$35,$A0,$37,$A0,$39,$A0,$42,$A0,$10,$01,$00,$00,$00
-    .byte $00,$00
+    .byte $08
+B1D4_A001:
+    .addr B1D4_A033             ; A001
+    .addr B1D4_A0C1             ; A003
+    .addr B1D4_A17C             ; A005
+    .addr B1D4_A19A             ; A007
+    .addr B1D4_A1B8             ; A009
+    .addr B1D4_A1D6             ; A00B
+    .addr B1D4_A1F4             ; A00D
+    .addr B1D4_A211             ; A00F
+    .addr B1D4_A22E             ; A011
+    .addr B1D4_A24B             ; A013
+    .addr B1D4_A268             ; A015
+    .addr B1D4_A285             ; A017
+    .addr B1D4_A2A2             ; A019
+    .addr B1D4_A2BF             ; A01B
+    .addr B1D4_A2DC             ; A01D
+    .addr B1D4_A2F7             ; A01F
+    .addr B1D4_A312             ; A021
+    .addr B1D4_A32D             ; A023
+    .addr B1D4_A348             ; A025
+    .addr B1D4_A363             ; A027
+    .addr B1D4_A380             ; A029
+    .addr B1D4_A39E             ; A02B
+    .addr B1D4_A3D0             ; A02D
+    .addr B1D4_A3E0             ; A02F
+    .addr B1D4_A419             ; A031
+B1D4_A033:
+    .addr B1D4_A035             ; A033
+B1D4_A035:
+    .addr B1D4_A037             ; A035
+B1D4_A037:
+    .addr B1D4_A039             ; A037
+B1D4_A039:
+    .addr B1D4_A042             ; A039
+    .byte $10,$01,$00,$00,$00,$00,$00
+B1D4_A042:
     LDA #$00                    ; A042
     STA $0998,X                 ; A044
     STA $09B0,X                 ; A047
@@ -67,10 +99,18 @@ B1D4_A09E:
     RTS                         ; A0BF
 B1D4_A0C0:
     RTS                         ; A0C0
-    .byte $C3,$A0,$C5,$A0,$C7,$A0,$D4,$A0,$04,$04,$80,$01,$00,$00,$01,$08
-    .byte $01,$09
+B1D4_A0C1:
+    .addr B1D4_A0C3             ; A0C1
+B1D4_A0C3:
+    .addr B1D4_A0C5             ; A0C3
+B1D4_A0C5:
+    .addr B1D4_A0C7             ; A0C5
+B1D4_A0C7:
+    .addr B1D4_A0D4             ; A0C7
+    .byte $04,$04,$80,$01,$00,$00,$01,$08,$01,$09
 B1D4_A0D3:
     RTS                         ; A0D3
+B1D4_A0D4:
     LDA $0860,X                 ; A0D4
     CMP #$E8                    ; A0D7
     BCC B1D4_A0E2               ; A0D9
@@ -91,6 +131,7 @@ B1D4_A0E2:
     BNE B1D4_A10D               ; A0F9
     JSR ClearObject             ; A0FB
     JSR SpawnEnemyHitEffect     ; A0FE
+B1D4_A101:
     LDA #$02                    ; A101
     STA $058B                   ; A103
     DEC $058E                   ; A106
@@ -148,7 +189,16 @@ B1D4_A165:
     RTS                         ; A17A
 B1D4_A17B:
     RTS                         ; A17B
-    .byte $7E,$A1,$80,$A1,$82,$A1,$8B,$A1,$10,$01,$00,$00,$A0,$FE,$0D
+B1D4_A17C:
+    .addr B1D4_A17E             ; A17C
+B1D4_A17E:
+    .addr B1D4_A180             ; A17E
+B1D4_A180:
+    .addr B1D4_A182             ; A180
+B1D4_A182:
+    .addr B1D4_A18B             ; A182
+    .byte $10,$01,$00,$00,$A0,$FE,$0D
+B1D4_A18B:
     LDA $08A8,X                 ; A18B
     CMP #$02                    ; A18E
     BCS B1D4_A196               ; A190
@@ -157,7 +207,16 @@ B1D4_A17B:
 B1D4_A196:
     JSR SpawnEnemyShotType0E    ; A196
     RTS                         ; A199
-    .byte $9C,$A1,$9E,$A1,$A0,$A1,$A9,$A1,$10,$01,$00,$00,$60,$01,$0E
+B1D4_A19A:
+    .addr B1D4_A19C             ; A19A
+B1D4_A19C:
+    .addr B1D4_A19E             ; A19C
+B1D4_A19E:
+    .addr B1D4_A1A0             ; A19E
+B1D4_A1A0:
+    .addr B1D4_A1A9             ; A1A0
+    .byte $10,$01,$00,$00,$60,$01,$0E
+B1D4_A1A9:
     LDA $08A8,X                 ; A1A9
     CMP #$FC                    ; A1AC
     BCC B1D4_A1B4               ; A1AE
@@ -166,7 +225,16 @@ B1D4_A196:
 B1D4_A1B4:
     JSR SpawnEnemyShotType0E    ; A1B4
     RTS                         ; A1B7
-    .byte $BA,$A1,$BC,$A1,$BE,$A1,$C7,$A1,$10,$01,$00,$00,$A0,$FE,$0F
+B1D4_A1B8:
+    .addr B1D4_A1BA             ; A1B8
+B1D4_A1BA:
+    .addr B1D4_A1BC             ; A1BA
+B1D4_A1BC:
+    .addr B1D4_A1BE             ; A1BC
+B1D4_A1BE:
+    .addr B1D4_A1C7             ; A1BE
+    .byte $10,$01,$00,$00,$A0,$FE,$0F
+B1D4_A1C7:
     LDA $08A8,X                 ; A1C7
     CMP #$02                    ; A1CA
     BCS B1D4_A1D2               ; A1CC
@@ -175,7 +243,16 @@ B1D4_A1B4:
 B1D4_A1D2:
     JSR SpawnEnemyShotType0F    ; A1D2
     RTS                         ; A1D5
-    .byte $D8,$A1,$DA,$A1,$DC,$A1,$E5,$A1,$10,$01,$00,$00,$60,$01,$10
+B1D4_A1D6:
+    .addr B1D4_A1D8             ; A1D6
+B1D4_A1D8:
+    .addr B1D4_A1DA             ; A1D8
+B1D4_A1DA:
+    .addr B1D4_A1DC             ; A1DA
+B1D4_A1DC:
+    .addr B1D4_A1E5             ; A1DC
+    .byte $10,$01,$00,$00,$60,$01,$10
+B1D4_A1E5:
     LDA $08A8,X                 ; A1E5
     CMP #$FC                    ; A1E8
     BCC B1D4_A1F0               ; A1EA
@@ -184,7 +261,16 @@ B1D4_A1D2:
 B1D4_A1F0:
     JSR SpawnEnemyShotType0F    ; A1F0
     RTS                         ; A1F3
-    .byte $F6,$A1,$F8,$A1,$FA,$A1,$03,$A2,$10,$01,$00,$00,$A0,$FE,$11
+B1D4_A1F4:
+    .addr B1D4_A1F6             ; A1F4
+B1D4_A1F6:
+    .addr B1D4_A1F8             ; A1F6
+B1D4_A1F8:
+    .addr B1D4_A1FA             ; A1F8
+B1D4_A1FA:
+    .addr B1D4_A203             ; A1FA
+    .byte $10,$01,$00,$00,$A0,$FE,$11
+B1D4_A203:
     LDA $08A8,X                 ; A203
     CMP #$02                    ; A206
     BCS B1D4_A20D               ; A208
@@ -192,7 +278,16 @@ B1D4_A1F0:
 B1D4_A20D:
     JSR SpawnEnemyShotType10    ; A20D
     RTS                         ; A210
-    .byte $13,$A2,$15,$A2,$17,$A2,$20,$A2,$10,$01,$00,$00,$60,$01,$12
+B1D4_A211:
+    .addr B1D4_A213             ; A211
+B1D4_A213:
+    .addr B1D4_A215             ; A213
+B1D4_A215:
+    .addr B1D4_A217             ; A215
+B1D4_A217:
+    .addr B1D4_A220             ; A217
+    .byte $10,$01,$00,$00,$60,$01,$12
+B1D4_A220:
     LDA $08A8,X                 ; A220
     CMP #$FC                    ; A223
     BCC B1D4_A22A               ; A225
@@ -200,7 +295,16 @@ B1D4_A20D:
 B1D4_A22A:
     JSR SpawnEnemyShotType10    ; A22A
     RTS                         ; A22D
-    .byte $30,$A2,$32,$A2,$34,$A2,$3D,$A2,$10,$01,$00,$00,$E0,$FE,$17
+B1D4_A22E:
+    .addr B1D4_A230             ; A22E
+B1D4_A230:
+    .addr B1D4_A232             ; A230
+B1D4_A232:
+    .addr B1D4_A234             ; A232
+B1D4_A234:
+    .addr B1D4_A23D             ; A234
+    .byte $10,$01,$00,$00,$E0,$FE,$17
+B1D4_A23D:
     LDA $08A8,X                 ; A23D
     CMP #$02                    ; A240
     BCS B1D4_A247               ; A242
@@ -208,7 +312,16 @@ B1D4_A22A:
 B1D4_A247:
     JSR SpawnEnemyShotType11    ; A247
     RTS                         ; A24A
-    .byte $4D,$A2,$4F,$A2,$51,$A2,$5A,$A2,$10,$01,$00,$00,$20,$01,$18
+B1D4_A24B:
+    .addr B1D4_A24D             ; A24B
+B1D4_A24D:
+    .addr B1D4_A24F             ; A24D
+B1D4_A24F:
+    .addr B1D4_A251             ; A24F
+B1D4_A251:
+    .addr B1D4_A25A             ; A251
+    .byte $10,$01,$00,$00,$20,$01,$18
+B1D4_A25A:
     LDA $08A8,X                 ; A25A
     CMP #$FC                    ; A25D
     BCC B1D4_A264               ; A25F
@@ -216,7 +329,16 @@ B1D4_A247:
 B1D4_A264:
     JSR SpawnEnemyShotType11    ; A264
     RTS                         ; A267
-    .byte $6A,$A2,$6C,$A2,$6E,$A2,$77,$A2,$10,$01,$00,$00,$E0,$FE,$13
+B1D4_A268:
+    .addr B1D4_A26A             ; A268
+B1D4_A26A:
+    .addr B1D4_A26C             ; A26A
+B1D4_A26C:
+    .addr B1D4_A26E             ; A26C
+B1D4_A26E:
+    .addr B1D4_A277             ; A26E
+    .byte $10,$01,$00,$00,$E0,$FE,$13
+B1D4_A277:
     LDA $08A8,X                 ; A277
     CMP #$02                    ; A27A
     BCS B1D4_A281               ; A27C
@@ -224,7 +346,16 @@ B1D4_A264:
 B1D4_A281:
     JSR SpawnEnemyShotType12    ; A281
     RTS                         ; A284
-    .byte $87,$A2,$89,$A2,$8B,$A2,$94,$A2,$10,$01,$00,$00,$20,$01,$14
+B1D4_A285:
+    .addr B1D4_A287             ; A285
+B1D4_A287:
+    .addr B1D4_A289             ; A287
+B1D4_A289:
+    .addr B1D4_A28B             ; A289
+B1D4_A28B:
+    .addr B1D4_A294             ; A28B
+    .byte $10,$01,$00,$00,$20,$01,$14
+B1D4_A294:
     LDA $08A8,X                 ; A294
     CMP #$FC                    ; A297
     BCC B1D4_A29E               ; A299
@@ -232,7 +363,16 @@ B1D4_A281:
 B1D4_A29E:
     JSR SpawnEnemyShotType12    ; A29E
     RTS                         ; A2A1
-    .byte $A4,$A2,$A6,$A2,$A8,$A2,$B1,$A2,$10,$01,$00,$00,$40,$FE,$15
+B1D4_A2A2:
+    .addr B1D4_A2A4             ; A2A2
+B1D4_A2A4:
+    .addr B1D4_A2A6             ; A2A4
+B1D4_A2A6:
+    .addr B1D4_A2A8             ; A2A6
+B1D4_A2A8:
+    .addr B1D4_A2B1             ; A2A8
+    .byte $10,$01,$00,$00,$40,$FE,$15
+B1D4_A2B1:
     LDA $08A8,X                 ; A2B1
     CMP #$02                    ; A2B4
     BCS B1D4_A2BB               ; A2B6
@@ -240,7 +380,16 @@ B1D4_A29E:
 B1D4_A2BB:
     JSR SpawnEnemyShotType13    ; A2BB
     RTS                         ; A2BE
-    .byte $C1,$A2,$C3,$A2,$C5,$A2,$CE,$A2,$10,$01,$00,$00,$C0,$01,$16
+B1D4_A2BF:
+    .addr B1D4_A2C1             ; A2BF
+B1D4_A2C1:
+    .addr B1D4_A2C3             ; A2C1
+B1D4_A2C3:
+    .addr B1D4_A2C5             ; A2C3
+B1D4_A2C5:
+    .addr B1D4_A2CE             ; A2C5
+    .byte $10,$01,$00,$00,$C0,$01,$16
+B1D4_A2CE:
     LDA $08A8,X                 ; A2CE
     CMP #$FC                    ; A2D1
     BCC B1D4_A2D8               ; A2D3
@@ -248,7 +397,16 @@ B1D4_A2BB:
 B1D4_A2D8:
     JSR SpawnEnemyShotType13    ; A2D8
     RTS                         ; A2DB
-    .byte $DE,$A2,$E0,$A2,$E2,$A2,$EB,$A2,$10,$01,$C0,$FE,$00,$00,$02
+B1D4_A2DC:
+    .addr B1D4_A2DE             ; A2DC
+B1D4_A2DE:
+    .addr B1D4_A2E0             ; A2DE
+B1D4_A2E0:
+    .addr B1D4_A2E2             ; A2E0
+B1D4_A2E2:
+    .addr B1D4_A2EB             ; A2E2
+    .byte $10,$01,$C0,$FE,$00,$00,$02
+B1D4_A2EB:
     LDA $0860,X                 ; A2EB
     CMP #$28                    ; A2EE
     BCS B1D4_A2F6               ; A2F0
@@ -256,7 +414,16 @@ B1D4_A2D8:
     RTS                         ; A2F5
 B1D4_A2F6:
     RTS                         ; A2F6
-    .byte $F9,$A2,$FB,$A2,$FD,$A2,$06,$A3,$10,$01,$C0,$FE,$00,$00,$03
+B1D4_A2F7:
+    .addr B1D4_A2F9             ; A2F7
+B1D4_A2F9:
+    .addr B1D4_A2FB             ; A2F9
+B1D4_A2FB:
+    .addr B1D4_A2FD             ; A2FB
+B1D4_A2FD:
+    .addr B1D4_A306             ; A2FD
+    .byte $10,$01,$C0,$FE,$00,$00,$03
+B1D4_A306:
     LDA $0860,X                 ; A306
     CMP #$28                    ; A309
     BCS B1D4_A311               ; A30B
@@ -264,7 +431,16 @@ B1D4_A2F6:
     RTS                         ; A310
 B1D4_A311:
     RTS                         ; A311
-    .byte $14,$A3,$16,$A3,$18,$A3,$21,$A3,$10,$01,$C0,$FE,$00,$00,$04
+B1D4_A312:
+    .addr B1D4_A314             ; A312
+B1D4_A314:
+    .addr B1D4_A316             ; A314
+B1D4_A316:
+    .addr B1D4_A318             ; A316
+B1D4_A318:
+    .addr B1D4_A321             ; A318
+    .byte $10,$01,$C0,$FE,$00,$00,$04
+B1D4_A321:
     LDA $0860,X                 ; A321
     CMP #$28                    ; A324
     BCS B1D4_A32C               ; A326
@@ -272,7 +448,16 @@ B1D4_A311:
     RTS                         ; A32B
 B1D4_A32C:
     RTS                         ; A32C
-    .byte $2F,$A3,$31,$A3,$33,$A3,$3C,$A3,$10,$01,$C0,$FE,$00,$00,$05
+B1D4_A32D:
+    .addr B1D4_A32F             ; A32D
+B1D4_A32F:
+    .addr B1D4_A331             ; A32F
+B1D4_A331:
+    .addr B1D4_A333             ; A331
+B1D4_A333:
+    .addr B1D4_A33C             ; A333
+    .byte $10,$01,$C0,$FE,$00,$00,$05
+B1D4_A33C:
     LDA $0860,X                 ; A33C
     CMP #$28                    ; A33F
     BCS B1D4_A347               ; A341
@@ -280,7 +465,16 @@ B1D4_A32C:
     RTS                         ; A346
 B1D4_A347:
     RTS                         ; A347
-    .byte $4A,$A3,$4C,$A3,$4E,$A3,$57,$A3,$10,$01,$C0,$FE,$00,$00,$06
+B1D4_A348:
+    .addr B1D4_A34A             ; A348
+B1D4_A34A:
+    .addr B1D4_A34C             ; A34A
+B1D4_A34C:
+    .addr B1D4_A34E             ; A34C
+B1D4_A34E:
+    .addr B1D4_A357             ; A34E
+    .byte $10,$01,$C0,$FE,$00,$00,$06
+B1D4_A357:
     LDA $0860,X                 ; A357
     CMP #$28                    ; A35A
     BCS B1D4_A362               ; A35C
@@ -288,23 +482,47 @@ B1D4_A347:
     RTS                         ; A361
 B1D4_A362:
     RTS                         ; A362
-    .byte $65,$A3,$67,$A3,$69,$A3,$75,$A3,$08,$04,$C0,$FE,$00,$00,$07,$0A
-    .byte $0B,$0C
+B1D4_A363:
+    .addr B1D4_A365             ; A363
+B1D4_A365:
+    .addr B1D4_A367             ; A365
+B1D4_A367:
+    .addr B1D4_A369             ; A367
+B1D4_A369:
+    .addr B1D4_A375             ; A369
+    .byte $08,$04,$C0,$FE,$00,$00,$07,$0A,$0B,$0C
+B1D4_A375:
     LDA $0860,X                 ; A375
     CMP #$28                    ; A378
     BCS B1D4_A37F               ; A37A
     JSR ClearObject             ; A37C
 B1D4_A37F:
     RTS                         ; A37F
-    .byte $82,$A3,$84,$A3,$86,$A3,$95,$A3,$04,$07,$00,$00,$00,$00,$1A,$1B
-    .byte $1C,$1D,$1E,$1F,$20
+B1D4_A380:
+    .addr B1D4_A382             ; A380
+B1D4_A382:
+    .addr B1D4_A384             ; A382
+B1D4_A384:
+    .addr B1D4_A386             ; A384
+B1D4_A386:
+    .addr B1D4_A395             ; A386
+    .byte $04,$07,$00,$00,$00,$00,$1A,$1B,$1C,$1D,$1E,$1F,$20
+B1D4_A395:
     JSR CheckAnimationEnd       ; A395
     BNE B1D4_A39D               ; A398
     JSR ClearObject             ; A39A
 B1D4_A39D:
     RTS                         ; A39D
-    .byte $A0,$A3,$A2,$A3,$A4,$A3,$B3,$A3,$06,$07,$00,$00,$00,$00,$1A,$1B
-    .byte $1C,$1D,$1E,$1F,$20
+B1D4_A39E:
+    .addr B1D4_A3A0             ; A39E
+B1D4_A3A0:
+    .addr B1D4_A3A2             ; A3A0
+B1D4_A3A2:
+    .addr B1D4_A3A4             ; A3A2
+B1D4_A3A4:
+    .addr B1D4_A3B3             ; A3A4
+    .byte $06,$07,$00,$00,$00,$00,$1A,$1B,$1C,$1D,$1E,$1F,$20
+B1D4_A3B3:
     JSR CheckAnimationEnd       ; A3B3
     BNE B1D4_A3CF               ; A3B6
     LDA $058A                   ; A3B8
@@ -319,9 +537,18 @@ B1D4_A39D:
     RTS                         ; A3CE
 B1D4_A3CF:
     RTS                         ; A3CF
+B1D4_A3D0:
     .byte $D2,$A3,$D4,$A3,$D6,$A3,$DF,$A3,$10,$01,$00,$00,$00,$00,$08,$60
-    .byte $E2,$A3,$E4,$A3,$E6,$A3,$F6,$A3,$10,$08,$00,$00,$00,$00,$21,$FF
-    .byte $21,$FF,$21,$FF,$21,$FF
+B1D4_A3E0:
+    .addr B1D4_A3E2             ; A3E0
+B1D4_A3E2:
+    .addr B1D4_A3E4             ; A3E2
+B1D4_A3E4:
+    .addr B1D4_A3E6             ; A3E4
+B1D4_A3E6:
+    .addr B1D4_A3F6             ; A3E6
+    .byte $10,$08,$00,$00,$00,$00,$21,$FF,$21,$FF,$21,$FF,$21,$FF
+B1D4_A3F6:
     LDA $3F                     ; A3F6
     BNE B1D4_A3FE               ; A3F8
     JSR ClearObject             ; A3FA
@@ -340,7 +567,16 @@ B1D4_A3FE:
     STA $3F                     ; A416
 B1D4_A418:
     RTS                         ; A418
-    .byte $1B,$A4,$1D,$A4,$1F,$A4,$28,$A4,$10,$01,$00,$00,$00,$00,$19
+B1D4_A419:
+    .addr B1D4_A41B             ; A419
+B1D4_A41B:
+    .addr B1D4_A41D             ; A41B
+B1D4_A41D:
+    .addr B1D4_A41F             ; A41D
+B1D4_A41F:
+    .addr B1D4_A428             ; A41F
+    .byte $10,$01,$00,$00,$00,$00,$19
+B1D4_A428:
     LDA PadPressed              ; A428
     AND #$80                    ; A42A
     BEQ B1D4_A43B               ; A42C

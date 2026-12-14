@@ -7,14 +7,67 @@
     .byte $3C,$01,$C0,$03,$10,$00,$00,$02,$00,$00,$17,$80,$8F,$87,$7B,$8C
     .byte $01,$A0,$3D,$A0,$B5,$A7
 ; data region $176017-$17608E (map): Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) screen pointer table $8017, 60 words (rows*cols), read by GetMapMetatile
-    .byte $8F,$80,$8F,$81,$8F,$82,$8F,$83,$8F,$84,$8F,$85,$8F,$81,$8F,$82
-    .byte $8F,$83,$8F,$84,$8F,$86,$8F,$81,$8F,$82,$8F,$83,$8F,$84,$8F,$85
-    .byte $8F,$81,$8F,$82,$8F,$83,$8F,$84,$8F,$86,$8F,$81,$8F,$82,$8F,$83
-    .byte $8F,$84,$8F,$85,$8F,$81,$8F,$82,$8F,$83,$8F,$84,$8F,$86,$8F,$81
-    .byte $8F,$82,$8F,$83,$8F,$84,$8F,$85,$8F,$81,$8F,$82,$8F,$83,$8F,$84
-    .byte $8F,$86,$8F,$81,$8F,$82,$8F,$83,$8F,$84,$8F,$85,$8F,$81,$8F,$82
-    .byte $8F,$83,$8F,$84,$8F,$86,$8F,$81,$8F,$82,$8F,$83,$8F,$84,$8F,$85
-    .byte $8F,$81,$8F,$82,$8F,$83,$8F,$84
+    .addr B0BB_808F             ; 8017
+    .addr B0BB_818F             ; 8019
+    .addr B0BB_828F             ; 801B
+    .addr B0BB_838F             ; 801D
+    .addr B0BB_848F             ; 801F
+    .addr B0BB_858F             ; 8021
+    .addr B0BB_818F             ; 8023
+    .addr B0BB_828F             ; 8025
+    .addr B0BB_838F             ; 8027
+    .addr B0BB_848F             ; 8029
+    .addr B0BB_868F             ; 802B
+    .addr B0BB_818F             ; 802D
+    .addr B0BB_828F             ; 802F
+    .addr B0BB_838F             ; 8031
+    .addr B0BB_848F             ; 8033
+    .addr B0BB_858F             ; 8035
+    .addr B0BB_818F             ; 8037
+    .addr B0BB_828F             ; 8039
+    .addr B0BB_838F             ; 803B
+    .addr B0BB_848F             ; 803D
+    .addr B0BB_868F             ; 803F
+    .addr B0BB_818F             ; 8041
+    .addr B0BB_828F             ; 8043
+    .addr B0BB_838F             ; 8045
+    .addr B0BB_848F             ; 8047
+    .addr B0BB_858F             ; 8049
+    .addr B0BB_818F             ; 804B
+    .addr B0BB_828F             ; 804D
+    .addr B0BB_838F             ; 804F
+    .addr B0BB_848F             ; 8051
+    .addr B0BB_868F             ; 8053
+    .addr B0BB_818F             ; 8055
+    .addr B0BB_828F             ; 8057
+    .addr B0BB_838F             ; 8059
+    .addr B0BB_848F             ; 805B
+    .addr B0BB_858F             ; 805D
+    .addr B0BB_818F             ; 805F
+    .addr B0BB_828F             ; 8061
+    .addr B0BB_838F             ; 8063
+    .addr B0BB_848F             ; 8065
+    .addr B0BB_868F             ; 8067
+    .addr B0BB_818F             ; 8069
+    .addr B0BB_828F             ; 806B
+    .addr B0BB_838F             ; 806D
+    .addr B0BB_848F             ; 806F
+    .addr B0BB_858F             ; 8071
+    .addr B0BB_818F             ; 8073
+    .addr B0BB_828F             ; 8075
+    .addr B0BB_838F             ; 8077
+    .addr B0BB_848F             ; 8079
+    .addr B0BB_868F             ; 807B
+    .addr B0BB_818F             ; 807D
+    .addr B0BB_828F             ; 807F
+    .addr B0BB_838F             ; 8081
+    .addr B0BB_848F             ; 8083
+    .addr B0BB_858F             ; 8085
+    .addr B0BB_818F             ; 8087
+    .addr B0BB_828F             ; 8089
+    .addr B0BB_838F             ; 808B
+    .addr B0BB_848F             ; 808D
+B0BB_808F:
 ; data region $17608F-$17618E (map): Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) screen 0 at $808F: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
     .byte $01,$02,$03,$04,$05,$06,$06,$07,$06,$06,$08,$09,$0A,$0B,$0C,$0D
     .byte $0E,$0F,$10,$11,$12,$06,$06,$07,$06,$06,$06,$13,$14,$15,$16,$17
@@ -32,6 +85,7 @@
     .byte $03,$03,$03,$6B,$6C,$4D,$06,$07,$06,$06,$06,$06,$6D,$51,$1E,$1F
     .byte $03,$03,$10,$11,$12,$06,$06,$07,$06,$06,$06,$3F,$40,$6E,$28,$10
     .byte $03,$6F,$03,$70,$19,$06,$06,$07,$06,$06,$23,$71,$6E,$58,$59,$5A
+B0BB_818F:
 ; data region $17618F-$17628E (map): Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) screen (map screens 1,6,11,16,21,26,31,36,41,46,51,56) at $818F: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
     .byte $72,$5A,$73,$74,$21,$06,$06,$07,$06,$06,$2B,$2C,$75,$76,$77,$78
     .byte $03,$03,$03,$10,$21,$06,$06,$07,$06,$06,$2B,$79,$48,$49,$4A,$7A
@@ -49,6 +103,7 @@
     .byte $AF,$B0,$16,$17,$0B,$AF,$03,$03,$0B,$36,$0B,$03,$58,$59,$5A,$5B
     .byte $0B,$03,$1C,$1D,$B6,$B7,$B7,$B8,$B7,$B7,$B9,$BA,$A3,$BB,$42,$BC
     .byte $72,$5A,$73,$74,$21,$06,$06,$07,$06,$06,$2B,$2C,$BD,$BE,$49,$4A
+B0BB_828F:
 ; data region $17628F-$17638E (map): Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) screen (map screens 2,7,12,17,22,27,32,37,42,47,52,57) at $828F: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
     .byte $B1,$B1,$84,$85,$21,$06,$06,$07,$06,$06,$2B,$2C,$BF,$C0,$C1,$8E
     .byte $C2,$C3,$C4,$C5,$21,$06,$06,$07,$06,$06,$2B,$2C,$94,$95,$96,$03
@@ -66,6 +121,7 @@
     .byte $AF,$B0,$16,$17,$21,$06,$06,$07,$06,$06,$2B,$2C,$58,$59,$5A,$5B
     .byte $0B,$03,$1C,$1D,$CC,$06,$06,$07,$06,$06,$2B,$2C,$A3,$BB,$42,$BC
     .byte $72,$5A,$01,$02,$7B,$06,$06,$07,$06,$06,$2B,$2C,$BD,$BE,$49,$4A
+B0BB_838F:
 ; data region $17638F-$17648E (map): Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) screen (map screens 3,8,13,18,23,28,33,38,43,48,53,58) at $838F: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
     .byte $35,$36,$01,$02,$21,$06,$06,$07,$06,$06,$2B,$2C,$D2,$D3,$D4,$78
     .byte $3C,$0E,$0E,$0F,$21,$06,$06,$07,$06,$06,$2B,$79,$48,$49,$4A,$7A
@@ -83,6 +139,7 @@
     .byte $AF,$B0,$16,$17,$21,$06,$06,$07,$06,$06,$2B,$2C,$58,$59,$5A,$5B
     .byte $0B,$03,$1C,$1D,$CC,$06,$CF,$07,$06,$06,$2B,$2C,$A3,$BB,$42,$BC
     .byte $72,$5A,$73,$74,$7B,$06,$06,$07,$06,$06,$2B,$2C,$BD,$48,$49,$4A
+B0BB_848F:
 ; data region $17648F-$17658E (map): Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) screen (map screens 4,9,14,19,24,29,34,39,44,49,54,59) at $848F: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
     .byte $B1,$B1,$84,$D6,$05,$06,$06,$07,$06,$06,$2B,$2C,$C7,$53,$54,$03
     .byte $C2,$C3,$C4,$4C,$4D,$06,$06,$07,$06,$06,$D7,$D8,$D9,$03,$30,$31
@@ -100,6 +157,7 @@
     .byte $16,$17,$03,$4C,$4D,$06,$06,$07,$06,$06,$23,$24,$6E,$58,$59,$5A
     .byte $1C,$1D,$03,$DA,$2A,$06,$06,$07,$06,$06,$2B,$2C,$A3,$75,$F4,$F5
     .byte $72,$5A,$F6,$DD,$19,$06,$06,$07,$06,$06,$2B,$2C,$BD,$BE,$49,$4A
+B0BB_858F:
 ; data region $17658F-$17668E (map): Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) screen (map screens 5,15,25,35,45,55) at $858F: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
     .byte $01,$02,$03,$04,$05,$06,$06,$07,$06,$06,$08,$09,$0A,$53,$0C,$0D
     .byte $0E,$0F,$03,$44,$12,$06,$06,$07,$06,$06,$06,$13,$14,$15,$16,$17
@@ -117,6 +175,7 @@
     .byte $03,$03,$03,$03,$FA,$19,$06,$07,$06,$06,$06,$E6,$2C,$03,$1E,$1F
     .byte $03,$03,$03,$03,$FB,$F1,$06,$07,$06,$06,$06,$1A,$1B,$92,$28,$92
     .byte $03,$E7,$03,$92,$4C,$4D,$06,$07,$06,$06,$23,$71,$6E,$58,$59,$5A
+B0BB_868F:
 ; data region $17668F-$17678E (map): Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) screen (map screens 10,20,30,40,50) at $868F: 16x16 metatile numbers indexed by MapMetatileOffset (0-255), read by GetMapMetatile
     .byte $01,$02,$03,$04,$05,$06,$06,$07,$06,$06,$08,$09,$0A,$0B,$0C,$0D
     .byte $0E,$0F,$10,$11,$12,$06,$06,$07,$06,$06,$06,$13,$14,$15,$16,$17

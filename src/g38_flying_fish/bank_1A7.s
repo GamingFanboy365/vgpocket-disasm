@@ -802,7 +802,7 @@ LE733:
     LDA PadPressed              ; E733
     AND #$10                    ; E735
     BEQ LE763                   ; E737
-    JSR $AFDF                   ; E739
+    JSR SpawnPauseObject        ; E739
     LDA #$FF                    ; E73C
     STA $3F                     ; E73E
     RTS                         ; E740
@@ -859,14 +859,14 @@ EVTCVTFun:
     LDA EVTType,X               ; E870
     ASL A                       ; E873
     TAY                         ; E874
-    LDA $A001,Y                 ; E875
+    LDA B1A5_A001,Y             ; E875
     STA $02                     ; E878
-    LDA $A002,Y                 ; E87A
+    LDA B1A5_A001+1,Y           ; E87A
     STA $03                     ; E87D
     BCC LE88B                   ; E87F
-    LDA $A101,Y                 ; E881
+    LDA B1A5_A0FF+2,Y           ; E881
     STA $02                     ; E884
-    LDA $A102,Y                 ; E886
+    LDA B1A5_A102,Y             ; E886
     STA $03                     ; E889
 LE88B:
     LDA $082A,X                 ; E88B
@@ -1953,13 +1953,13 @@ LF7ED:
     STA LaunchSubGame           ; F811
     LDA #$00                    ; F813
     STA SND_CHN                 ; F815
-    LDA #$40                    ; F818
+    LDA #<NMIAPPFun             ; F818
     STA NMIFunPtr               ; F81A
-    LDA #$F9                    ; F81C
+    LDA #>NMIAPPFun             ; F81C
     STA $3D                     ; F81E
-    LDA #$CD                    ; F820
+    LDA #<LF9CD                 ; F820
     STA IRQFunPtr               ; F822
-    LDA #$F9                    ; F824
+    LDA #>LF9CD                 ; F824
     STA $3B                     ; F826
     LDA #$00                    ; F828
     STA IRQEnable               ; F82A
@@ -2088,7 +2088,7 @@ NMI:
     LDA #$08                    ; F925
     STA Addr8000Bank            ; F927
     JSR MapRom8000              ; F929
-    JSR $97B5                   ; F92C
+    JSR UpdateSound             ; F92C
     PLA                         ; F92F
     STA Addr8000Bank            ; F930
     JSR MapRom8000              ; F932
@@ -2174,6 +2174,7 @@ IRQ:
 JmpIRQFunPtr:
     JMP (IRQFunPtr)             ; F9C9
     .byte $60
+LF9CD:
     LDY #$0A                    ; F9CD
 LF9CF:
     DEY                         ; F9CF
@@ -2185,14 +2186,15 @@ LF9CF:
     STA PPUSCROLL               ; F9DD
     LDA #$00                    ; F9E0
     STA PPUSCROLL               ; F9E2
-    LDA #$F5                    ; F9E5
+    LDA #<LF9F5                 ; F9E5
     STA IRQFunPtr               ; F9E7
-    LDA #$F9                    ; F9E9
+    LDA #>LF9F5                 ; F9E9
     STA $3B                     ; F9EB
     LDA #$18                    ; F9ED
     STA PortC000Val             ; F9EF
     JSR RestartIrqTimer         ; F9F1
     RTS                         ; F9F4
+LF9F5:
     LDY #$08                    ; F9F5
 LF9F7:
     DEY                         ; F9F7
@@ -2205,14 +2207,15 @@ LF9F7:
     STA PPUSCROLL               ; FA08
     LDA #$00                    ; FA0B
     STA PPUSCROLL               ; FA0D
-    LDA #$20                    ; FA10
+    LDA #<LFA20                 ; FA10
     STA IRQFunPtr               ; FA12
-    LDA #$FA                    ; FA14
+    LDA #>LFA20                 ; FA14
     STA $3B                     ; FA16
     LDA #$20                    ; FA18
     STA PortC000Val             ; FA1A
     JSR RestartIrqTimer         ; FA1C
     RTS                         ; FA1F
+LFA20:
     LDY #$08                    ; FA20
 LFA22:
     DEY                         ; FA22
@@ -2226,14 +2229,15 @@ LFA22:
     STA PPUSCROLL               ; FA36
     LDA #$00                    ; FA39
     STA PPUSCROLL               ; FA3B
-    LDA #$4E                    ; FA3E
+    LDA #<LFA4E                 ; FA3E
     STA IRQFunPtr               ; FA40
-    LDA #$FA                    ; FA42
+    LDA #>LFA4E                 ; FA42
     STA $3B                     ; FA44
     LDA #$20                    ; FA46
     STA PortC000Val             ; FA48
     JSR RestartIrqTimer         ; FA4A
     RTS                         ; FA4D
+LFA4E:
     LDY #$0A                    ; FA4E
 LFA50:
     DEY                         ; FA50
@@ -2247,11 +2251,14 @@ LFA50:
     STA PPUSCROLL               ; FA61
     LDA #$00                    ; FA64
     STA PPUSCROLL               ; FA66
-    LDA #$CD                    ; FA69
+    LDA #<LF9CD                 ; FA69
     STA IRQFunPtr               ; FA6B
-    LDA #$F9                    ; FA6D
+    LDA #>LF9CD                 ; FA6D
     STA $3B                     ; FA6F
     LDA #$58                    ; FA71
     STA PortC000Val             ; FA73
     RTS                         ; FA75
-    .incbin "baserom.bin", $34FA76, $058A   ; 0% read by CPU
+    .incbin "baserom.bin", $34FA76, $0584   ; 0% read by CPU
+    .addr NMI                   ; FFFA
+    .addr ProMain               ; FFFC
+    .addr IRQ                   ; FFFE

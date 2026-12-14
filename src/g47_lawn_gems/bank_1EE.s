@@ -4,24 +4,31 @@
 
     .byte $0C
 LC001:
-    .byte $05
-LC002:
-    .byte $C0,$91,$C0,$01,$02,$20,$0F,$00,$02,$00,$00,$00,$00,$11,$C0,$0E
-    .byte $00,$21,$00,$08,$00,$27,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$18
-    .byte $00,$39,$00,$09,$00,$07,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$19
-    .byte $00,$0B,$00,$00,$00,$3D,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$16
-    .byte $00,$29,$00,$2A,$00,$20,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$01
-    .byte $02,$20,$0F,$04,$06,$00,$00,$02,$00,$9D,$C0,$0E,$00,$07,$00,$08
-    .byte $00,$09,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$27,$00,$19
-    .byte $00,$28,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$3D,$00,$16,$00,$29
-    .byte $00,$39,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$18,$00,$00,$00
+    .addr LC005                 ; C001
+    .addr LC091                 ; C003
+LC005:
+    .byte $01,$02,$20,$0F,$00,$02,$00,$00,$00,$00
+    .addr LC011                 ; C00F
+LC011:
+    .byte $0E,$00,$21,$00,$08,$00,$27,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $18,$00,$39,$00,$09,$00,$07,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $19,$00,$0B,$00,$00,$00,$3D,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $16,$00,$29,$00,$2A,$00,$20,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+LC091:
+    .byte $01,$02,$20,$0F,$04,$06,$00,$00,$02,$00
+    .addr LC09D                 ; C09B
+LC09D:
+    .byte $0E,$00,$07,$00,$08,$00,$09,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $20,$00,$27,$00,$19,$00,$28,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $3D,$00,$16,$00,$29,$00,$39,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $18,$00,$00,$00
 LC101:
     .byte $21
 LC102:
@@ -63,7 +70,7 @@ RunStateMachineBanked:
     LDA #$0A                    ; C152
     STA AddrA000Bank            ; C154
     JSR MapRomA000              ; C156
-    JSR $ABE2                   ; C159
+    JSR RunStateMachine         ; C159
     RTS                         ; C15C
 LoadStage:
     LDA #$00                    ; C15D
@@ -85,7 +92,7 @@ LoadStage:
     TAY                         ; C182
     LDA LC001,Y                 ; C183
     STA $04                     ; C186
-    LDA LC002,Y                 ; C188
+    LDA LC001+1,Y               ; C188
     STA $05                     ; C18B
     BCC LC199                   ; C18D
     LDA LC101,Y                 ; C18F
@@ -1174,7 +1181,7 @@ StartLevel0:
     STA $0C07                   ; C938
     LDA #$00                    ; C93B
     STA $0C02                   ; C93D
-    JSR $B1FD                   ; C940
+    JSR SpawnPlayer             ; C940
     LDA #$D8                    ; C943
     STA $0C06                   ; C945
     LDA #$D4                    ; C948
@@ -1182,7 +1189,7 @@ StartLevel0:
     LDA #$00                    ; C94D
     STA $0C09                   ; C94F
     STA $0C07                   ; C952
-    JSR $B83D                   ; C955
+    JSR B1ED_B83D               ; C955
     LDA #$20                    ; C958
     JSR SetStateMajor           ; C95A
     RTS                         ; C95D
@@ -1207,7 +1214,7 @@ StartLevel1:
     STA $0C07                   ; C986
     LDA #$00                    ; C989
     STA $0C02                   ; C98B
-    JSR $B1FD                   ; C98E
+    JSR SpawnPlayer             ; C98E
     LDA #$D8                    ; C991
     STA $0C06                   ; C993
     LDA #$D4                    ; C996
@@ -1215,7 +1222,7 @@ StartLevel1:
     LDA #$00                    ; C99B
     STA $0C09                   ; C99D
     STA $0C07                   ; C9A0
-    JSR $B83D                   ; C9A3
+    JSR B1ED_B83D               ; C9A3
     LDA #$20                    ; C9A6
     JSR SetStateMajor           ; C9A8
     RTS                         ; C9AB
@@ -1240,7 +1247,7 @@ StartLevel2:
     STA $0C07                   ; C9D4
     LDA #$00                    ; C9D7
     STA $0C02                   ; C9D9
-    JSR $B1FD                   ; C9DC
+    JSR SpawnPlayer             ; C9DC
     LDA #$D8                    ; C9DF
     STA $0C06                   ; C9E1
     LDA #$D4                    ; C9E4
@@ -1248,7 +1255,7 @@ StartLevel2:
     LDA #$00                    ; C9E9
     STA $0C09                   ; C9EB
     STA $0C07                   ; C9EE
-    JSR $B83D                   ; C9F1
+    JSR B1ED_B83D               ; C9F1
     LDA #$20                    ; C9F4
     JSR SetStateMajor           ; C9F6
     RTS                         ; C9F9
@@ -1273,7 +1280,7 @@ StartLevel3:
     STA $0C07                   ; CA22
     LDA #$00                    ; CA25
     STA $0C02                   ; CA27
-    JSR $B1FD                   ; CA2A
+    JSR SpawnPlayer             ; CA2A
     LDA #$D8                    ; CA2D
     STA $0C06                   ; CA2F
     LDA #$D4                    ; CA32
@@ -1281,7 +1288,7 @@ StartLevel3:
     LDA #$00                    ; CA37
     STA $0C09                   ; CA39
     STA $0C07                   ; CA3C
-    JSR $B83D                   ; CA3F
+    JSR B1ED_B83D               ; CA3F
     LDA #$20                    ; CA42
     JSR SetStateMajor           ; CA44
     RTS                         ; CA47
@@ -1306,7 +1313,7 @@ StartLevel4:
     STA $0C07                   ; CA70
     LDA #$00                    ; CA73
     STA $0C02                   ; CA75
-    JSR $B1FD                   ; CA78
+    JSR SpawnPlayer             ; CA78
     LDA #$D8                    ; CA7B
     STA $0C06                   ; CA7D
     LDA #$D4                    ; CA80
@@ -1314,7 +1321,7 @@ StartLevel4:
     LDA #$00                    ; CA85
     STA $0C09                   ; CA87
     STA $0C07                   ; CA8A
-    JSR $B83D                   ; CA8D
+    JSR B1ED_B83D               ; CA8D
     LDA #$20                    ; CA90
     JSR SetStateMajor           ; CA92
     RTS                         ; CA95
@@ -1344,6 +1351,7 @@ CheckPlayerBButton:
     RTS                         ; CAC2
 LCAC3:
     RTS                         ; CAC3
+LCAC4:
     .byte $C6,$CA,$C8,$CA,$CA,$CA,$D3,$CA,$C0,$01,$00,$00,$00,$00,$52,$BD
     .byte $90,$09,$09,$80,$9D,$90,$09,$A9,$58,$9D,$90,$08,$A9,$80,$9D,$A0
     .byte $08,$20,$EB,$ED,$D0,$09,$20,$D4,$EC,$A9,$40,$20,$5E,$E1,$60,$60
@@ -1371,14 +1379,26 @@ HandleHitByClass4:
     RTS                         ; CB21
 LCB22:
     RTS                         ; CB22
-    .byte $25,$CB,$27,$CB,$2B,$CB,$3C,$CB,$35,$CB,$0A,$02,$00,$00,$00,$00
-    .byte $0B,$11
+LCB23:
+    .addr LCB25                 ; CB23
+LCB25:
+    .addr LCB27                 ; CB25
+LCB27:
+    .addr LCB2B                 ; CB27
+    .addr LCB3C                 ; CB29
+LCB2B:
+    .addr LCB35                 ; CB2B
+    .byte $0A,$02,$00,$00,$00,$00,$0B,$11
+LCB35:
     JSR CheckAnimLastTick       ; CB35
     BNE LCB3B                   ; CB38
     RTS                         ; CB3A
 LCB3B:
     RTS                         ; CB3B
-    .byte $48,$CB,$08,$04,$00,$00,$00,$00,$55,$56,$57,$58
+LCB3C:
+    .addr LCB48                 ; CB3C
+    .byte $08,$04,$00,$00,$00,$00,$55,$56,$57,$58
+LCB48:
     JSR CheckAnimLastTick       ; CB48
     BNE LCBA5                   ; CB4B
     JSR ClearObject             ; CB4D
@@ -1399,7 +1419,7 @@ LCB63:
     STA $0C09                   ; CB6D
     LDA #$78                    ; CB70
     STA $0C08                   ; CB72
-    JSR $B928                   ; CB75
+    JSR SpawnType11Slots2to8    ; CB75
     RTS                         ; CB78
 LCB79:
     LDA #$C8                    ; CB79
@@ -1409,7 +1429,7 @@ LCB79:
     STA $0C09                   ; CB83
     LDA #$B8                    ; CB86
     STA $0C08                   ; CB88
-    JSR $B928                   ; CB8B
+    JSR SpawnType11Slots2to8    ; CB8B
     RTS                         ; CB8E
 LCB8F:
     LDA #$C8                    ; CB8F
@@ -1419,12 +1439,21 @@ LCB8F:
     STA $0C09                   ; CB99
     LDA #$F0                    ; CB9C
     STA $0C08                   ; CB9E
-    JSR $B928                   ; CBA1
+    JSR SpawnType11Slots2to8    ; CBA1
     RTS                         ; CBA4
 LCBA5:
     RTS                         ; CBA5
-    .byte $A8,$CB,$AA,$CB,$AE,$CB,$EB,$CB,$B7,$CB,$C0,$01,$00,$00,$00,$00
-    .byte $53
+LCBA6:
+    .addr LCBA8                 ; CBA6
+LCBA8:
+    .addr LCBAA                 ; CBA8
+LCBAA:
+    .addr LCBAE                 ; CBAA
+    .addr LCBEB                 ; CBAC
+LCBAE:
+    .addr LCBB7                 ; CBAE
+    .byte $C0,$01,$00,$00,$00,$00,$53
+LCBB7:
     LDA EVTSpeed,X              ; CBB7
     ORA #$80                    ; CBBA
     STA EVTSpeed,X              ; CBBC
@@ -1449,9 +1478,22 @@ LCBE4:
     RTS                         ; CBE9
 LCBEA:
     RTS                         ; CBEA
-    .byte $F4,$CB,$C0,$01,$00,$00,$00,$00,$54,$BD,$90,$09,$09,$80,$9D,$90
-    .byte $09,$A9,$70,$9D,$90,$08,$A9,$80,$9D,$A0,$08,$20,$EB,$ED,$D0,$00
-    .byte $60,$0E,$CC,$10,$CC,$12,$CC,$1B,$CC,$10,$01,$00,$F0,$00,$00,$54
+LCBEB:
+    .addr LCBF4                 ; CBEB
+    .byte $C0,$01,$00,$00,$00,$00,$54
+LCBF4:
+    .byte $BD,$90,$09,$09,$80,$9D,$90,$09,$A9,$70,$9D,$90,$08,$A9,$80,$9D
+    .byte $A0,$08,$20,$EB,$ED,$D0,$00,$60
+LCC0C:
+    .addr LCC0E                 ; CC0C
+LCC0E:
+    .addr LCC10                 ; CC0E
+LCC10:
+    .addr LCC12                 ; CC10
+LCC12:
+    .addr LCC1B                 ; CC12
+    .byte $10,$01,$00,$F0,$00,$00,$54
+LCC1B:
     LDA EVTYPosiL,X             ; CC1B
     CMP #$7D                    ; CC1E
     BCS LCC2A                   ; CC20
@@ -1472,99 +1514,182 @@ LCC32:
     RTS                         ; CC3D
 LCC3E:
     RTS                         ; CC3E
+LCC3F:
     .byte $41,$CC,$43,$CC,$47,$CC,$68,$CC,$52,$CC,$20,$03,$00,$00,$00,$00
     .byte $47,$48,$49,$20,$EB,$ED,$D0,$10,$A9,$01,$9D,$10,$08,$BD,$70,$09
     .byte $29,$8F,$09,$80,$9D,$70,$09,$60,$60,$71,$CC,$20,$01,$00,$00,$00
     .byte $00,$49,$60,$60
 LCC73:
-    .byte $7D
-LCC74:
-    .byte $CC,$C3,$CC,$F9,$CC,$3B,$CD,$49,$CD,$28,$88,$38,$88,$48,$88,$48
-    .byte $98,$48,$A8,$48,$18,$48,$28,$48,$38,$48,$48,$48,$58,$68,$58,$78
-    .byte $58,$88,$58,$98,$58,$A8,$58,$B8,$58,$78,$18,$78,$28,$78,$38,$98
-    .byte $A8,$68,$C8,$68,$D8,$68,$E8,$78,$88,$78,$98,$78,$A8,$78,$B8,$78
-    .byte $C8,$88,$A8,$A8,$38,$B8,$78,$A8,$78,$A8,$88,$88,$38,$98,$38,$28
-    .byte $C8,$38,$C8,$58,$18,$58,$28,$58,$38,$58,$48,$58,$58,$58,$68,$58
-    .byte $78,$58,$A8,$58,$B8,$58,$C8,$58,$D8,$58,$E8,$68,$A8,$78,$A8,$78
-    .byte $D8,$88,$A8,$88,$D8,$98,$68,$98,$78,$98,$A8,$98,$D8,$A8,$78,$A8
-    .byte $D8,$A8,$E8,$B8,$78,$38,$28,$38,$38,$38,$48,$38,$58,$48,$58,$38
-    .byte $A8,$38,$B8,$38,$C8,$48,$C8,$58,$58,$58,$C8,$68,$18,$68,$28,$68
-    .byte $38,$68,$48,$68,$58,$68,$78,$68,$88,$68,$98,$68,$A8,$68,$B8,$68
-    .byte $C8,$78,$B8,$88,$B8,$88,$C8,$88,$98,$98,$98,$A8,$98,$A8,$B8,$B8
-    .byte $98,$B8,$B8,$A8,$C8,$68,$68,$58,$38,$68,$38,$78,$38,$88,$38,$98
-    .byte $38,$A8,$38,$B8,$38,$38,$48,$38,$58,$38,$68,$38,$78,$38,$88,$38
-    .byte $98,$38,$A8,$38,$B8,$38,$C8,$28,$C8,$48,$88,$58,$88,$68,$88,$78
-    .byte $88,$88,$88,$98,$88
+    .addr LCC7D                 ; CC73
+    .addr LCCC3                 ; CC75
+    .addr LCCF9                 ; CC77
+    .addr LCD3B                 ; CC79
+    .addr LCD49                 ; CC7B
+LCC7D:
+    .byte $28,$88,$38,$88,$48,$88,$48,$98,$48,$A8,$48,$18,$48,$28,$48,$38
+    .byte $48,$48,$48,$58,$68,$58,$78,$58,$88,$58,$98,$58,$A8,$58,$B8,$58
+    .byte $78,$18,$78,$28,$78,$38,$98,$A8,$68,$C8,$68,$D8,$68,$E8,$78,$88
+    .byte $78,$98,$78,$A8,$78,$B8,$78,$C8,$88,$A8,$A8,$38,$B8,$78,$A8,$78
+    .byte $A8,$88,$88,$38,$98,$38
+LCCC3:
+    .byte $28,$C8,$38,$C8,$58,$18,$58,$28,$58,$38,$58,$48,$58,$58,$58,$68
+    .byte $58,$78,$58,$A8,$58,$B8,$58,$C8,$58,$D8,$58,$E8,$68,$A8,$78,$A8
+    .byte $78,$D8,$88,$A8,$88,$D8,$98,$68,$98,$78,$98,$A8,$98,$D8,$A8,$78
+    .byte $A8,$D8,$A8,$E8,$B8,$78
+LCCF9:
+    .byte $38,$28,$38,$38,$38,$48,$38,$58,$48,$58,$38,$A8,$38,$B8,$38,$C8
+    .byte $48,$C8,$58,$58,$58,$C8,$68,$18,$68,$28,$68,$38,$68,$48,$68,$58
+    .byte $68,$78,$68,$88,$68,$98,$68,$A8,$68,$B8,$68,$C8,$78,$B8,$88,$B8
+    .byte $88,$C8,$88,$98,$98,$98,$A8,$98,$A8,$B8,$B8,$98,$B8,$B8,$A8,$C8
+    .byte $68,$68
+LCD3B:
+    .byte $58,$38,$68,$38,$78,$38,$88,$38,$98,$38,$A8,$38,$B8,$38
+LCD49:
+    .byte $38,$48,$38,$58,$38,$68,$38,$78,$38,$88,$38,$98,$38,$A8,$38,$B8
+    .byte $38,$C8,$28,$C8,$48,$88,$58,$88,$68,$88,$78,$88,$88,$88,$98,$88
 LCD69:
-    .byte $73
-LCD6A:
-    .byte $CD,$79,$CD,$7F,$CD,$87,$CD,$B9,$CD,$98,$C8,$A8,$C8,$B8,$C8,$98
-    .byte $C8,$A8,$C8,$B8,$C8,$88,$28,$98,$28,$A8,$28,$B8,$28,$38,$38,$48
-    .byte $18,$48,$28,$48,$38,$48,$48,$48,$58,$48,$68,$48,$78,$48,$88,$48
-    .byte $98,$48,$B8,$58,$B8,$68,$88,$78,$88,$68,$B8,$78,$B8,$68,$A8,$A8
-    .byte $88,$A8,$98,$A8,$A8,$A8,$B8,$A8,$C8,$A8,$D8,$A8,$E8,$68,$98,$28
-    .byte $28,$38,$28,$78,$28,$88,$28,$98,$28,$A8,$28,$B8,$28,$68,$D8,$68
-    .byte $E8,$48,$28,$68,$28
+    .addr LCD73                 ; CD69
+    .addr LCD79                 ; CD6B
+    .addr LCD7F                 ; CD6D
+    .addr LCD87                 ; CD6F
+    .addr LCDB9                 ; CD71
+LCD73:
+    .byte $98,$C8,$A8,$C8,$B8,$C8
+LCD79:
+    .byte $98,$C8,$A8,$C8,$B8,$C8
+LCD7F:
+    .byte $88,$28,$98,$28,$A8,$28,$B8,$28
+LCD87:
+    .byte $38,$38,$48,$18,$48,$28,$48,$38,$48,$48,$48,$58,$48,$68,$48,$78
+    .byte $48,$88,$48,$98,$48,$B8,$58,$B8,$68,$88,$78,$88,$68,$B8,$78,$B8
+    .byte $68,$A8,$A8,$88,$A8,$98,$A8,$A8,$A8,$B8,$A8,$C8,$A8,$D8,$A8,$E8
+    .byte $68,$98
+LCDB9:
+    .byte $28,$28,$38,$28,$78,$28,$88,$28,$98,$28,$A8,$28,$B8,$28,$68,$D8
+    .byte $68,$E8,$48,$28,$68,$28
 LCDCF:
-    .byte $D9
-LCDD0:
-    .byte $CD,$F3,$CD,$1D,$CE,$37,$CE,$61,$CE,$28,$58,$28,$68,$28,$D8,$38
-    .byte $A8,$38,$C8,$68,$88,$88,$28,$48,$E8,$88,$78,$A8,$A8,$88,$C8,$88
-    .byte $E8,$B8,$88,$28,$28,$28,$68,$28,$B8,$38,$38,$38,$58,$38,$D8,$48
-    .byte $98,$68,$68,$68,$78,$68,$C8,$68,$D8,$78,$18,$78,$38,$78,$58,$88
-    .byte $28,$88,$78,$B8,$58,$98,$A8,$98,$B8,$A8,$28,$B8,$D8,$28,$88,$38
-    .byte $88,$48,$28,$48,$B8,$48,$D8,$78,$28,$78,$58,$78,$88,$88,$48,$88
-    .byte $88,$98,$78,$B8,$58,$A8,$E8,$28,$28,$28,$58,$28,$68,$38,$78,$38
-    .byte $98,$38,$A8,$28,$C8,$58,$58,$58,$78,$58,$C8,$68,$18,$68,$C8,$68
-    .byte $D8,$78,$48,$78,$A8,$88,$28,$98,$78,$98,$98,$98,$C8,$98,$D8,$A8
-    .byte $78,$28,$48,$28,$E8,$38,$D8,$48,$68,$48,$B8,$48,$A8,$68,$68,$78
-    .byte $D8,$88,$58,$98,$78,$98,$98,$98,$C8,$A8,$38,$A8,$58,$B8,$A8,$B8
-    .byte $B8,$B8,$C8
+    .addr LCDD9                 ; CDCF
+    .addr LCDF3                 ; CDD1
+    .addr LCE1D                 ; CDD3
+    .addr LCE37                 ; CDD5
+    .addr LCE61                 ; CDD7
+LCDD9:
+    .byte $28,$58,$28,$68,$28,$D8,$38,$A8,$38,$C8,$68,$88,$88,$28,$48,$E8
+    .byte $88,$78,$A8,$A8,$88,$C8,$88,$E8,$B8,$88
+LCDF3:
+    .byte $28,$28,$28,$68,$28,$B8,$38,$38,$38,$58,$38,$D8,$48,$98,$68,$68
+    .byte $68,$78,$68,$C8,$68,$D8,$78,$18,$78,$38,$78,$58,$88,$28,$88,$78
+    .byte $B8,$58,$98,$A8,$98,$B8,$A8,$28,$B8,$D8
+LCE1D:
+    .byte $28,$88,$38,$88,$48,$28,$48,$B8,$48,$D8,$78,$28,$78,$58,$78,$88
+    .byte $88,$48,$88,$88,$98,$78,$B8,$58,$A8,$E8
+LCE37:
+    .byte $28,$28,$28,$58,$28,$68,$38,$78,$38,$98,$38,$A8,$28,$C8,$58,$58
+    .byte $58,$78,$58,$C8,$68,$18,$68,$C8,$68,$D8,$78,$48,$78,$A8,$88,$28
+    .byte $98,$78,$98,$98,$98,$C8,$98,$D8,$A8,$78
+LCE61:
+    .byte $28,$48,$28,$E8,$38,$D8,$48,$68,$48,$B8,$48,$A8,$68,$68,$78,$D8
+    .byte $88,$58,$98,$78,$98,$98,$98,$C8,$A8,$38,$A8,$58,$B8,$A8,$B8,$B8
+    .byte $B8,$C8
 LCE83:
-    .byte $8D
-LCE84:
-    .byte $CE,$A1,$CE,$B5,$CE,$C9,$CE,$DF,$CE,$28,$28,$28,$48,$28,$E8,$28
-    .byte $C8,$58,$38,$58,$58,$78,$48,$88,$B8,$98,$E8,$B8,$68,$28,$78,$28
-    .byte $D8,$38,$78,$48,$E8,$68,$18,$68,$28,$78,$C8,$A8,$C8,$B8,$48,$B8
-    .byte $E8,$48,$38,$48,$48,$58,$78,$48,$E8,$78,$38,$78,$48,$98,$68,$98
-    .byte $B8,$A8,$88,$B8,$18,$28,$38,$28,$98,$28,$A8,$38,$E8,$58,$18,$58
-    .byte $48,$58,$98,$58,$D8,$88,$A8,$98,$88,$B8,$C8,$28,$18,$28,$58,$38
-    .byte $E8,$48,$48,$48,$58,$58,$78,$58,$E8,$78,$98,$88,$78,$A8,$48,$88
-    .byte $98
+    .addr LCE8D                 ; CE83
+    .addr LCEA1                 ; CE85
+    .addr LCEB5                 ; CE87
+    .addr LCEC9                 ; CE89
+    .addr LCEDF                 ; CE8B
+LCE8D:
+    .byte $28,$28,$28,$48,$28,$E8,$28,$C8,$58,$38,$58,$58,$78,$48,$88,$B8
+    .byte $98,$E8,$B8,$68
+LCEA1:
+    .byte $28,$78,$28,$D8,$38,$78,$48,$E8,$68,$18,$68,$28,$78,$C8,$A8,$C8
+    .byte $B8,$48,$B8,$E8
+LCEB5:
+    .byte $48,$38,$48,$48,$58,$78,$48,$E8,$78,$38,$78,$48,$98,$68,$98,$B8
+    .byte $A8,$88,$B8,$18
+LCEC9:
+    .byte $28,$38,$28,$98,$28,$A8,$38,$E8,$58,$18,$58,$48,$58,$98,$58,$D8
+    .byte $88,$A8,$98,$88,$B8,$C8
+LCEDF:
+    .byte $28,$18,$28,$58,$38,$E8,$48,$48,$48,$58,$58,$78,$58,$E8,$78,$98
+    .byte $88,$78,$A8,$48,$88,$98
 LCEF5:
-    .byte $FF
-LCEF6:
-    .byte $CE,$09,$CF,$15,$CF,$1F,$CF,$2B,$CF,$28,$38,$28,$A8,$28,$98,$58
-    .byte $C8,$58,$68,$28,$A8,$28,$E8,$38,$28,$88,$18,$88,$B8,$B8,$18,$28
-    .byte $C8,$58,$B8,$B8,$38,$B8,$E8,$B8,$88,$28,$88,$48,$E8,$58,$A8,$68
-    .byte $28,$68,$48,$B8,$18,$28,$78,$38,$18,$48,$98,$58,$98,$68,$78,$88
-    .byte $48
+    .addr LCEFF                 ; CEF5
+    .addr LCF09                 ; CEF7
+    .addr LCF15                 ; CEF9
+    .addr LCF1F                 ; CEFB
+    .addr LCF2B                 ; CEFD
+LCEFF:
+    .byte $28,$38,$28,$A8,$28,$98,$58,$C8,$58,$68
+LCF09:
+    .byte $28,$A8,$28,$E8,$38,$28,$88,$18,$88,$B8,$B8,$18
+LCF15:
+    .byte $28,$C8,$58,$B8,$B8,$38,$B8,$E8,$B8,$88
+LCF1F:
+    .byte $28,$88,$48,$E8,$58,$A8,$68,$28,$68,$48,$B8,$18
+LCF2B:
+    .byte $28,$78,$38,$18,$48,$98,$58,$98,$68,$78,$88,$48
 LCF37:
-    .byte $41
-LCF38:
-    .byte $CF,$47,$CF,$4F,$CF,$55,$CF,$61,$CF,$28,$B8,$38,$E8,$58,$78,$48
-    .byte $88,$78,$48,$B8,$68,$B8,$88,$58,$A8,$58,$E8,$B8,$C8,$38,$68,$98
-    .byte $E8,$98,$58,$B8,$E8,$98,$58,$48,$C8,$28,$68,$68,$98,$B8,$58,$B8
-    .byte $38,$78,$E8
+    .addr LCF41                 ; CF37
+    .addr LCF47                 ; CF39
+    .addr LCF4F                 ; CF3B
+    .addr LCF55                 ; CF3D
+    .addr LCF61                 ; CF3F
+LCF41:
+    .byte $28,$B8,$38,$E8,$58,$78
+LCF47:
+    .byte $48,$88,$78,$48,$B8,$68,$B8,$88
+LCF4F:
+    .byte $58,$A8,$58,$E8,$B8,$C8
+LCF55:
+    .byte $38,$68,$98,$E8,$98,$58,$B8,$E8,$98,$58,$48,$C8
+LCF61:
+    .byte $28,$68,$68,$98,$B8,$58,$B8,$38,$78,$E8
 LCF6B:
-    .byte $75
-LCF6C:
-    .byte $CF,$77,$CF,$79,$CF,$81,$CF,$8B,$CF,$58,$A8,$58,$A8,$28,$28,$28
-    .byte $48,$78,$C8,$98,$C8,$88,$98,$B8,$D8,$A8,$18,$88,$C8,$58,$28,$88
-    .byte $68,$78,$78,$B8,$E8
+    .addr LCF75                 ; CF6B
+    .addr LCF77                 ; CF6D
+    .addr LCF79                 ; CF6F
+    .addr LCF81                 ; CF71
+    .addr LCF8B                 ; CF73
+LCF75:
+    .byte $58,$A8
+LCF77:
+    .byte $58,$A8
+LCF79:
+    .byte $28,$28,$28,$48,$78,$C8,$98,$C8
+LCF81:
+    .byte $88,$98,$B8,$D8,$A8,$18,$88,$C8,$58,$28
+LCF8B:
+    .byte $88,$68,$78,$78,$B8,$E8
 LCF91:
-    .byte $9B
-LCF92:
-    .byte $CF,$A7,$CF,$B3,$CF,$C7,$CF,$DD,$CF,$78,$D8,$88,$D8,$98,$D8,$A8
-    .byte $D8,$B8,$D8,$98,$18,$68,$E8,$78,$E8,$88,$E8,$98,$E8,$A8,$E8,$28
-    .byte $18,$78,$78,$88,$A8,$98,$A8,$A8,$A8,$B8,$A8,$78,$18,$88,$18,$98
-    .byte $18,$A8,$18,$58,$38,$28,$78,$58,$88,$68,$E8,$88,$E8,$88,$D8,$78
-    .byte $E8,$98,$68,$38,$18,$B8,$48,$A8,$48,$98,$48,$28,$38,$38,$38,$48
-    .byte $38,$58,$38,$68,$38,$78,$38,$88,$38,$98,$38,$68,$18,$78,$18,$88
-    .byte $18,$98,$18,$A8,$18,$B8,$18,$68,$B8,$78,$B8,$88,$B8,$98,$B8,$A8
-    .byte $B8,$B8,$B8,$28,$A8,$0F,$D0,$11,$D0,$13,$D0,$15,$D0,$78,$D8,$68
-    .byte $E8,$28,$68,$78,$58,$A8,$48,$98,$78,$1D,$D0,$1F,$D0,$21,$D0,$3E
-    .byte $D0,$10,$02,$00,$00,$00,$01,$50,$51
+    .addr LCF9B                 ; CF91
+    .addr LCFA7                 ; CF93
+    .addr LCFB3                 ; CF95
+    .addr LCFC7                 ; CF97
+    .addr LCFDD                 ; CF99
+LCF9B:
+    .byte $78,$D8,$88,$D8,$98,$D8,$A8,$D8,$B8,$D8,$98,$18
+LCFA7:
+    .byte $68,$E8,$78,$E8,$88,$E8,$98,$E8,$A8,$E8,$28,$18
+LCFB3:
+    .byte $78,$78,$88,$A8,$98,$A8,$A8,$A8,$B8,$A8,$78,$18,$88,$18,$98,$18
+    .byte $A8,$18,$58,$38
+LCFC7:
+    .byte $28,$78,$58,$88,$68,$E8,$88,$E8,$88,$D8,$78,$E8,$98,$68,$38,$18
+    .byte $B8,$48,$A8,$48,$98,$48
+LCFDD:
+    .byte $28,$38,$38,$38,$48,$38,$58,$38,$68,$38,$78,$38,$88,$38,$98,$38
+    .byte $68,$18,$78,$18,$88,$18,$98,$18,$A8,$18,$B8,$18,$68,$B8,$78,$B8
+    .byte $88,$B8,$98,$B8,$A8,$B8,$B8,$B8,$28,$A8,$0F,$D0,$11,$D0,$13,$D0
+    .byte $15,$D0,$78,$D8,$68,$E8,$28,$68,$78,$58,$A8,$48,$98,$78
+LD01B:
+    .addr LD01D                 ; D01B
+LD01D:
+    .addr LD01F                 ; D01D
+LD01F:
+    .addr LD021                 ; D01F
+LD021:
+    .addr LD03E                 ; D021
+    .byte $10,$02,$00,$00,$00,$01,$50,$51
 LD02B:
     JSR ClearAllObjects         ; D02B
     LDA #$10                    ; D02E
@@ -1577,6 +1702,7 @@ LD034:
     RTS                         ; D03C
 LD03D:
     RTS                         ; D03D
+LD03E:
     LDA PadHeld                 ; D03E
     AND #$80                    ; D040
     BNE LD034                   ; D042
@@ -1631,13 +1757,35 @@ LD09F:
 LD0DE:
     .byte $00
 LD0DF:
-    .byte $08,$02,$08,$04,$08,$06,$08,$E8,$D0,$EA,$D0,$F2,$D0,$07,$D1,$1C
-    .byte $D1,$31,$D1,$FE,$D0,$08,$04,$00,$00,$00,$00,$30,$31,$32,$33,$20
-    .byte $EB,$ED,$D0,$03,$20,$16,$EA,$60,$13,$D1,$08,$04,$00,$00,$00,$00
-    .byte $36,$37,$38,$39,$20,$EB,$ED,$D0,$03,$20,$16,$EA,$60,$13,$D1,$08
-    .byte $04,$00,$00,$00,$00,$24,$25,$26,$27,$20,$EB,$ED,$D0,$03,$20,$16
-    .byte $EA,$60,$3D,$D1,$08,$04,$00,$00,$00,$00,$2A,$2B,$2C,$2D,$20,$EB
-    .byte $ED,$D0,$03,$20,$16,$EA,$60
+    .byte $08,$02,$08,$04,$08,$06,$08
+LD0E6:
+    .addr LD0E8                 ; D0E6
+LD0E8:
+    .addr LD0EA                 ; D0E8
+LD0EA:
+    .addr LD0F2                 ; D0EA
+    .addr LD107                 ; D0EC
+    .addr LD11C                 ; D0EE
+    .addr LD131                 ; D0F0
+LD0F2:
+    .addr LD0FE                 ; D0F2
+    .byte $08,$04,$00,$00,$00,$00,$30,$31,$32,$33
+LD0FE:
+    .byte $20,$EB,$ED,$D0,$03,$20,$16,$EA,$60
+LD107:
+    .addr LD113                 ; D107
+    .byte $08,$04,$00,$00,$00,$00,$36,$37,$38,$39
+LD113:
+    .byte $20,$EB,$ED,$D0,$03,$20,$16,$EA,$60
+LD11C:
+    .addr LD113                 ; D11C
+    .byte $08,$04,$00,$00,$00,$00,$24,$25,$26,$27,$20,$EB,$ED,$D0,$03,$20
+    .byte $16,$EA,$60
+LD131:
+    .addr LD13D                 ; D131
+    .byte $08,$04,$00,$00,$00,$00,$2A,$2B,$2C,$2D
+LD13D:
+    .byte $20,$EB,$ED,$D0,$03,$20,$16,$EA,$60
 DrawLevelNumber:
 ; 2x2 block chosen from a table by the level $05E5, queued at screen offset $0694 (status bar)
     LDA $05E5                   ; D146
@@ -1660,8 +1808,20 @@ DrawLevelNumber:
 LD169:
     .byte $10
 LD16A:
-    .byte $09,$94,$08,$98,$08,$14,$09,$18,$09,$75,$D1,$77,$D1,$7F,$D1,$EE
-    .byte $D1,$60,$D2,$6D,$D2,$88,$D1,$20,$01,$00,$00,$00,$00,$04
+    .byte $09,$94,$08,$98,$08,$14,$09,$18,$09
+LD173:
+    .addr LD175                 ; D173
+LD175:
+    .addr LD177                 ; D175
+LD177:
+    .addr LD17F                 ; D177
+    .addr LD1EE                 ; D179
+    .addr LD260                 ; D17B
+    .addr LD26D                 ; D17D
+LD17F:
+    .addr LD188                 ; D17F
+    .byte $20,$01,$00,$00,$00,$00,$04
+LD188:
     LDA #$00                    ; D188
     STA $05CF                   ; D18A
     JSR CheckHitByClass3        ; D18D
@@ -1707,7 +1867,10 @@ LD1D5:
     ORA #$80                    ; D1E8
     STA EVTConvert,X            ; D1EA
     RTS                         ; D1ED
-    .byte $F7,$D1,$20,$01,$00,$00,$00,$00,$0A
+LD1EE:
+    .addr LD1F7                 ; D1EE
+    .byte $20,$01,$00,$00,$00,$00,$0A
+LD1F7:
     LDA #$01                    ; D1F7
     STA $05CF                   ; D1F9
     JSR CheckHitByClass3        ; D1FC
@@ -1754,9 +1917,16 @@ LD247:
     ORA #$80                    ; D25A
     STA EVTConvert,X            ; D25C
     RTS                         ; D25F
-    .byte $69,$D2,$10,$01,$00,$00,$00,$00,$FF,$20,$16,$EA,$60,$79,$D2,$08
-    .byte $04,$00,$00,$00,$00,$2E,$2F,$34,$35,$20,$EB,$ED,$D0,$04,$20,$16
-    .byte $EA,$60
+LD260:
+    .addr LD269                 ; D260
+    .byte $10,$01,$00,$00,$00,$00,$FF
+LD269:
+    .byte $20,$16,$EA,$60
+LD26D:
+    .addr LD279                 ; D26D
+    .byte $08,$04,$00,$00,$00,$00,$2E,$2F,$34,$35
+LD279:
+    .byte $20,$EB,$ED,$D0,$04,$20,$16,$EA,$60
 LD282:
     RTS                         ; D282
 MowCellBelow:
@@ -1792,7 +1962,7 @@ MowCellBelow:
     STA $0C09                   ; D2C4
     LDA #$03                    ; D2C7
     STA $0C03                   ; D2C9
-    JSR $B8E1                   ; D2CC
+    JSR B1ED_B8E1               ; D2CC
     LDA $05CB                   ; D2CF
     SEC                         ; D2D2
     SBC #$08                    ; D2D3
@@ -1834,7 +2004,7 @@ MowCellLeft:
     STA $0C09                   ; D31D
     LDA #$00                    ; D320
     STA $0C03                   ; D322
-    JSR $B8E1                   ; D325
+    JSR B1ED_B8E1               ; D325
     LDA $05CB                   ; D328
     SEC                         ; D32B
     SBC #$18                    ; D32C
@@ -1875,7 +2045,7 @@ MowCellRight:
     STA $0C09                   ; D378
     LDA #$01                    ; D37B
     STA $0C03                   ; D37D
-    JSR $B8E1                   ; D380
+    JSR B1ED_B8E1               ; D380
     LDA $05CB                   ; D383
     CLC                         ; D386
     ADC #$08                    ; D387
@@ -1920,7 +2090,7 @@ MowCellAbove:
     STA $0C09                   ; D3DB
     LDA #$02                    ; D3DE
     STA $0C03                   ; D3E0
-    JSR $B8E1                   ; D3E3
+    JSR B1ED_B8E1               ; D3E3
     LDA $05CB                   ; D3E6
     SEC                         ; D3E9
     SBC #$08                    ; D3EA
@@ -1980,9 +2150,9 @@ LookupCellXY0572:
     LDA $0572                   ; D46E
     ASL A                       ; D471
     TAY                         ; D472
-    LDA $B2B0,Y                 ; D473
+    LDA B1ED_B2B0,Y             ; D473
     STA $05CB                   ; D476
-    LDA $B2AF,Y                 ; D479
+    LDA B1ED_B2AF,Y             ; D479
     STA $05CC                   ; D47C
     RTS                         ; D47F
 LD480:
@@ -1993,9 +2163,9 @@ LD480:
     LDA $05AD                   ; D489
     ASL A                       ; D48C
     TAY                         ; D48D
-    LDA $B3AC,Y                 ; D48E
+    LDA B1ED_B3AC,Y             ; D48E
     STA $05CB                   ; D491
-    LDA $B3AB,Y                 ; D494
+    LDA B1ED_B3AB,Y             ; D494
     STA $05CC                   ; D497
     RTS                         ; D49A
 CheckHitByClass3:
@@ -2052,8 +2222,19 @@ MowAroundCell0572:
     RTS                         ; D508
 LD509:
     RTS                         ; D509
-    .byte $0C,$D5,$0E,$D5,$16,$D5,$83,$D5,$F9,$D5,$06,$D6,$22,$D5,$10,$04
-    .byte $00,$00,$00,$00,$00,$01,$02,$01
+LD50A:
+    .addr LD50C                 ; D50A
+LD50C:
+    .addr LD50E                 ; D50C
+LD50E:
+    .addr LD516                 ; D50E
+    .addr LD583                 ; D510
+    .addr LD5F9                 ; D512
+    .addr LD606                 ; D514
+LD516:
+    .addr LD522                 ; D516
+    .byte $10,$04,$00,$00,$00,$00,$00,$01,$02,$01
+LD522:
     LDA #$00                    ; D522
     STA $061A                   ; D524
     JSR CheckHitByClass3Cell061B; D527
@@ -2097,7 +2278,10 @@ LD56A:
     ORA #$80                    ; D57D
     STA EVTConvert,X            ; D57F
     RTS                         ; D582
-    .byte $8F,$D5,$10,$04,$00,$00,$00,$00,$0C,$0D,$0E,$0D
+LD583:
+    .addr LD58F                 ; D583
+    .byte $10,$04,$00,$00,$00,$00,$0C,$0D,$0E,$0D
+LD58F:
     LDA #$01                    ; D58F
     STA $061A                   ; D591
     JSR CheckHitByClass3Cell061B; D594
@@ -2144,9 +2328,16 @@ LD5DA:
     ORA #$80                    ; D5F3
     STA EVTConvert,X            ; D5F5
     RTS                         ; D5F8
-    .byte $02,$D6,$10,$01,$00,$00,$00,$00,$FF,$20,$16,$EA,$60,$12,$D6,$08
-    .byte $04,$00,$00,$00,$00,$2E,$2F,$34,$35,$20,$EB,$ED,$D0,$04,$20,$16
-    .byte $EA,$60,$60
+LD5F9:
+    .addr LD602                 ; D5F9
+    .byte $10,$01,$00,$00,$00,$00,$FF
+LD602:
+    .byte $20,$16,$EA,$60
+LD606:
+    .addr LD612                 ; D606
+    .byte $08,$04,$00,$00,$00,$00,$2E,$2F,$34,$35
+LD612:
+    .byte $20,$EB,$ED,$D0,$04,$20,$16,$EA,$60,$60
 CheckHitByClass3Cell061B:
 ; hit (bit 6 of $09E0) by a hit-class-3 object: MowAroundCell061B (twin of CheckHitByClass3 for cell $061B)
     LDA $09E0,X                 ; D61C
@@ -2235,9 +2426,9 @@ LookupCellXY061B:
     LDA $061B                   ; D6C1
     ASL A                       ; D6C4
     TAY                         ; D6C5
-    LDA $B2B0,Y                 ; D6C6
+    LDA B1ED_B2B0,Y             ; D6C6
     STA $05CB                   ; D6C9
-    LDA $B2AF,Y                 ; D6CC
+    LDA B1ED_B2AF,Y             ; D6CC
     STA $05CC                   ; D6CF
     RTS                         ; D6D2
 LD6D3:
@@ -2248,9 +2439,9 @@ LD6D3:
     LDA $05AD                   ; D6DC
     ASL A                       ; D6DF
     TAY                         ; D6E0
-    LDA $B3AC,Y                 ; D6E1
+    LDA B1ED_B3AC,Y             ; D6E1
     STA $05CB                   ; D6E4
-    LDA $B3AB,Y                 ; D6E7
+    LDA B1ED_B3AB,Y             ; D6E7
     STA $05CC                   ; D6EA
     RTS                         ; D6ED
     .byte $A9,$00,$8D,$79,$05,$A9,$FF,$8D,$7B,$05,$A9,$0A,$8D,$84,$05,$AD
@@ -2290,7 +2481,7 @@ ReleaseType4AboveLeft:
     STA $0C09                   ; D7C1
     LDA #$04                    ; D7C4
     STA $0C03                   ; D7C6
-    JSR $B821                   ; D7C9
+    JSR SpawnType1Slots2to8     ; D7C9
     LDA $05CB                   ; D7CC
     SEC                         ; D7CF
     SBC #$18                    ; D7D0
@@ -2303,8 +2494,8 @@ ReleaseType4AboveLeft:
     STA $05                     ; D7E0
     LDA #$08                    ; D7E2
     STA $04                     ; D7E4
-    JSR $A6EE                   ; D7E6
-    JSR $A935                   ; D7E9
+    JSR QueueBlockAtPixel       ; D7E6
+    JSR FindType4AtPosition     ; D7E9
     LDA $05C6                   ; D7EC
     STA $0620                   ; D7EF
     RTS                         ; D7F2
@@ -2337,7 +2528,7 @@ ReleaseType4AboveRight:
     STA $0C09                   ; D827
     LDA #$04                    ; D82A
     STA $0C03                   ; D82C
-    JSR $B821                   ; D82F
+    JSR SpawnType1Slots2to8     ; D82F
     LDA $05CB                   ; D832
     CLC                         ; D835
     ADC #$08                    ; D836
@@ -2350,18 +2541,33 @@ ReleaseType4AboveRight:
     STA $05                     ; D846
     LDA #$08                    ; D848
     STA $04                     ; D84A
-    JSR $A6EE                   ; D84C
-    JSR $A935                   ; D84F
+    JSR QueueBlockAtPixel       ; D84C
+    JSR FindType4AtPosition     ; D84F
     LDA $05C6                   ; D852
     STA $0620                   ; D855
     RTS                         ; D858
 LD859:
     RTS                         ; D859
-    .byte $5C,$D8,$5E,$D8,$66,$D8,$70,$D8,$1B,$D9,$CA,$D8,$6F,$D8,$06,$01
-    .byte $00,$00,$00,$00,$FF,$60,$7D,$D8,$06,$04,$00,$00,$00,$00,$03,$09
-    .byte $0F,$15
+LD85A:
+    .addr LD85C                 ; D85A
+LD85C:
+    .addr LD85E                 ; D85C
+LD85E:
+    .addr LD866                 ; D85E
+    .addr LD870                 ; D860
+    .addr LD91B                 ; D862
+    .addr LD8CA                 ; D864
+LD866:
+    .addr LD86F                 ; D866
+    .byte $06,$01,$00,$00,$00,$00,$FF
+LD86F:
+    .byte $60
+LD870:
+    .addr LD87D                 ; D870
+    .byte $06,$04,$00,$00,$00,$00,$03,$09,$0F,$15
 LD87C:
     RTS                         ; D87C
+LD87D:
     LDA $05E2                   ; D87D
     CMP #$01                    ; D880
     BNE LD8A6                   ; D882
@@ -2395,9 +2601,12 @@ LD8A6:
     STA $05C9                   ; D8C2
     RTS                         ; D8C5
 LD8C6:
-    JSR $A789                   ; D8C6
+    JSR B1ED_A789               ; D8C6
     RTS                         ; D8C9
-    .byte $D3,$D8,$08,$04,$00,$00,$00,$00,$FF
+LD8CA:
+    .addr LD8D3                 ; D8CA
+    .byte $08,$04,$00,$00,$00,$00,$FF
+LD8D3:
     LDA #$00                    ; D8D3
     STA $05B4                   ; D8D5
     STA $05B9                   ; D8D8
@@ -2427,7 +2636,11 @@ LD901:
     STA $05B4                   ; D914
     JSR ClearObject             ; D917
     RTS                         ; D91A
-    .byte $24,$D9,$06,$04,$00,$00,$00,$00,$FF,$60
+LD91B:
+    .addr LD924                 ; D91B
+    .byte $06,$04,$00,$00,$00,$00,$FF
+LD924:
+    .byte $60
 DrawStatusIcon06AC:
 ; one 1x1 block ($0840, or $0842 when $061E = 2) queued at screen offset $06AC
     LDA $061E                   ; D925
@@ -2462,15 +2675,27 @@ LD948:
     STA $07                     ; D95E
     JSR QueueScreenBlockX2      ; D960
     RTS                         ; D963
-    .byte $66,$D9,$68,$D9,$6C,$D9,$7C,$D9,$76,$D9,$06,$02,$00,$00,$00,$00
-    .byte $28,$29
+LD964:
+    .addr LD966                 ; D964
+LD966:
+    .addr LD968                 ; D966
+LD968:
+    .addr LD96C                 ; D968
+    .addr LD97C                 ; D96A
+LD96C:
+    .addr LD976                 ; D96C
+    .byte $06,$02,$00,$00,$00,$00,$28,$29
+LD976:
     JSR CheckAnimLastTick       ; D976
     BNE LD97B                   ; D979
 LD97B:
     RTS                         ; D97B
-    .byte $85,$D9,$10,$01,$00,$00,$00,$00,$FF,$20,$16,$EA,$A9,$02,$85,$03
-    .byte $A9,$28,$85,$02,$A9,$09,$85,$05,$A9,$08,$85,$04,$A9,$02,$85,$06
-    .byte $A9,$02,$85,$07,$20,$20,$C4,$60
+LD97C:
+    .addr LD985                 ; D97C
+    .byte $10,$01,$00,$00,$00,$00,$FF
+LD985:
+    .byte $20,$16,$EA,$A9,$02,$85,$03,$A9,$28,$85,$02,$A9,$09,$85,$05,$A9
+    .byte $08,$85,$04,$A9,$02,$85,$06,$A9,$02,$85,$07,$20,$20,$C4,$60
 CheckPlayerHitByClass7:
 ; player hit (bit 6 of $09E0) by a hit-class-7 object
     LDA $09E0,X                 ; D9A4
@@ -2512,18 +2737,22 @@ LD9F2:
     RTS                         ; D9F2
 SpawnPauseObject:
 ; JSR $B876 (type 8 at X $84, Y $78, slots 9-13); called by HandlePause when Start is pressed
-    JSR $B876                   ; D9F3
+    JSR B1ED_B876               ; D9F3
     RTS                         ; D9F6
-    .byte $03,$DA,$03,$04,$00,$00,$00,$00,$03,$09,$0F,$15,$EE,$21,$06,$AD
-    .byte $21,$06,$C9,$09,$B0,$10,$A9,$00,$9D,$10,$09,$A9,$02,$9D,$20,$09
-    .byte $A9,$00,$9D,$30,$09,$60,$20,$21,$DA,$60,$AD,$1F,$06,$18,$69,$0E
-    .byte $8D,$1F,$06,$AC,$1F,$06,$B9,$6D,$06,$C9,$02,$F0,$31,$AD,$1F,$06
-    .byte $38,$E9,$1C,$8D,$1F,$06,$A9,$04,$AC,$1F,$06,$99,$6D,$06,$A9,$16
-    .byte $8D,$DF,$0C,$AC,$20,$06,$BD,$70,$08,$99,$E8,$05,$BD,$40,$08,$99
-    .byte $FE,$05,$20,$5E,$A6,$20,$16,$EA,$A9,$00,$8D,$21,$06,$60,$AD,$1F
-    .byte $06,$18,$69,$0E,$8D,$1F,$06,$A9,$02,$AC,$1F,$06,$99,$6D,$06,$AD
-    .byte $1F,$06,$18,$69,$0E,$8D,$1F,$06,$A9,$00,$8D,$21,$06,$A9,$04,$9D
-    .byte $10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60
+LD9F7:
+    .addr LDA03                 ; D9F7
+    .byte $03,$04,$00,$00,$00,$00,$03,$09,$0F,$15
+LDA03:
+    .byte $EE,$21,$06,$AD,$21,$06,$C9,$09,$B0,$10,$A9,$00,$9D,$10,$09,$A9
+    .byte $02,$9D,$20,$09,$A9,$00,$9D,$30,$09,$60,$20,$21,$DA,$60,$AD,$1F
+    .byte $06,$18,$69,$0E,$8D,$1F,$06,$AC,$1F,$06,$B9,$6D,$06,$C9,$02,$F0
+    .byte $31,$AD,$1F,$06,$38,$E9,$1C,$8D,$1F,$06,$A9,$04,$AC,$1F,$06,$99
+    .byte $6D,$06,$A9,$16,$8D,$DF,$0C,$AC,$20,$06,$BD,$70,$08,$99,$E8,$05
+    .byte $BD,$40,$08,$99,$FE,$05,$20,$5E,$A6,$20,$16,$EA,$A9,$00,$8D,$21
+    .byte $06,$60,$AD,$1F,$06,$18,$69,$0E,$8D,$1F,$06,$A9,$02,$AC,$1F,$06
+    .byte $99,$6D,$06,$AD,$1F,$06,$18,$69,$0E,$8D,$1F,$06,$A9,$00,$8D,$21
+    .byte $06,$A9,$04,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09
+    .byte $60
 CheckPlayerHitByClass4:
 ; player hit by a hit-class-4 object: sound $15, $05C8 = 2, partner action 2, player action 1
     LDA $09E0,X                 ; DA94
@@ -2651,4 +2880,5 @@ SetPlayerHitPartnerAction3:
     RTS                         ; DB90
 LDB91:
     RTS                         ; DB91
+LDB92:
     .incbin "baserom.bin", $3DDB92, $046E   ; 0% read by CPU

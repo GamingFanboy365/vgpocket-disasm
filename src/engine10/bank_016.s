@@ -2,9 +2,20 @@
 ; code 4054 bytes, CPU data 1612, graphics 0, untouched 2945
 .segment "BANK_016"
 
-    .byte $06,$17,$A0,$A1,$A0,$B2,$A0,$C2,$A0,$FE,$A0,$1E,$A1,$0E,$A1,$43
-    .byte $A1,$33,$A1,$53,$A1,$1E,$A2,$19,$A0,$1B,$A0,$1D,$A0,$26,$A0,$10
-    .byte $01,$00,$00,$00,$00,$44
+    .byte $06
+    .addr B016_A017             ; A001
+    .addr B016_A0A1             ; A003
+    .addr B016_A0B2             ; A005
+    .addr B016_A0C2             ; A007
+    .addr B016_A0FE             ; A009
+    .addr B016_A11E             ; A00B
+    .addr B016_A10E             ; A00D
+    .addr B016_A143             ; A00F
+    .addr B016_A133             ; A011
+    .addr B016_A153             ; A013
+    .addr B016_A21E             ; A015
+B016_A017:
+    .byte $19,$A0,$1B,$A0,$1D,$A0,$26,$A0,$10,$01,$00,$00,$00,$00,$44
     JSR GoBallClampMarble       ; A026
     JSR GoBallCheckHoles        ; A029
     LDA $34                     ; A02C
@@ -60,9 +71,12 @@ B016_A083:
     JSR StopObjectX             ; A09D
 B016_A0A0:
     RTS                         ; A0A0
+B016_A0A1:
     .byte $A3,$A0,$A5,$A0,$A7,$A0,$B1,$A0,$30,$02,$00,$00,$00,$00,$45,$FF
     RTS                         ; A0B1
+B016_A0B2:
     .byte $B4,$A0,$B6,$A0,$B8,$A0,$C1,$A0,$10,$01,$00,$00,$00,$00,$46,$60
+B016_A0C2:
     .byte $C4,$A0,$C6,$A0,$C8,$A0,$D3,$A0,$10,$01,$00,$00,$00,$00,$47,$48
     .byte $49
     LDA $0620                   ; A0D3
@@ -84,17 +98,23 @@ B016_A0E9:
     LDA #$45                    ; A0F8
     JSR SetStateMajor           ; A0FA
     RTS                         ; A0FD
+B016_A0FE:
     .byte $00,$A1,$02,$A1,$04,$A1,$0D,$A1,$10,$01,$00,$00,$00,$00,$4B
     RTS                         ; A10D
+B016_A10E:
     .byte $10,$A1,$12,$A1,$14,$A1,$1D,$A1,$10,$01,$00,$00,$00,$00,$4D
     RTS                         ; A11D
+B016_A11E:
     .byte $20,$A1,$22,$A1,$24,$A1,$32,$A1,$20,$06,$00,$00,$00,$00,$4C,$FF
     .byte $4C,$FF,$4C,$FF
     RTS                         ; A132
+B016_A133:
     .byte $35,$A1,$37,$A1,$39,$A1,$42,$A1,$10,$01,$00,$00,$00,$00,$4F
     RTS                         ; A142
+B016_A143:
     .byte $45,$A1,$47,$A1,$49,$A1,$52,$A1,$10,$01,$00,$00,$00,$00,$4E
     RTS                         ; A152
+B016_A153:
     .byte $55,$A1,$57,$A1,$59,$A1,$62,$A1,$10,$01,$00,$00,$00,$00,$50
     RTS                         ; A162
 GoBallCheckHoles:
@@ -103,11 +123,12 @@ GoBallCheckHoles:
     STA $00                     ; A165
     LDA #$06                    ; A167
     STA $01                     ; A169
-    LDA #$76                    ; A16B
+    LDA #<B016_A176             ; A16B
     STA $02                     ; A16D
-    LDA #$A1                    ; A16F
+    LDA #>B016_A176             ; A16F
     STA $03                     ; A171
     JMP GoBallForEachHole       ; A173
+B016_A176:
     LDA $0438,X                 ; A176
     SEC                         ; A179
     SBC $0633,Y                 ; A17A
@@ -200,6 +221,7 @@ B016_A204:
     JMP B016_A204               ; A21A
 B016_A21D:
     RTS                         ; A21D
+B016_A21E:
     .byte $20,$A2,$22,$A2,$24,$A2,$2D,$A2,$80,$01,$00,$00,$00,$00,$51
     LDA $3D                     ; A22D
     BNE B016_A235               ; A22F
@@ -320,9 +342,9 @@ AeroEngineMain:
     STA $18                     ; A31A
     LDA #$00                    ; A31C
     STA $3C                     ; A31E
-    LDA #$C4                    ; A320
+    LDA #<B016_B7C4             ; A320
     STA $CD                     ; A322
-    LDA #$B7                    ; A324
+    LDA #>B016_B7C4             ; A324
     STA $CE                     ; A326
     JSR InitShooter             ; A328
     JSR AeroEngineInitScreen    ; A32B
@@ -577,25 +599,30 @@ AeroEngineUpdateObjectsOrdered:
     TAY                         ; A4F2
     LDA B016_A500,Y             ; A4F3
     STA $E0                     ; A4F6
-    LDA B016_A501,Y             ; A4F8
+    LDA B016_A500+1,Y           ; A4F8
     STA $E1                     ; A4FB
     JMP ($00E0)                 ; A4FD
 B016_A500:
-    .byte $08
-B016_A501:
-    .byte $A5,$14,$A5,$20,$A5,$2C,$A5
+    .addr B016_A508             ; A500
+    .addr B016_A514             ; A502
+    .addr B016_A520             ; A504
+    .addr B016_A52C             ; A506
+B016_A508:
     JSR AeroEngineUpdatePlayer  ; A508
     JSR AeroEngineUpdateBullets ; A50B
     JSR AeroEngineUpdateShots   ; A50E
     JMP AeroEngineUpdateEnemies ; A511
+B016_A514:
     JSR AeroEngineUpdateBullets ; A514
     JSR AeroEngineUpdatePlayer  ; A517
     JSR AeroEngineUpdateShots   ; A51A
     JMP AeroEngineUpdateEnemies ; A51D
+B016_A520:
     JSR AeroEngineUpdatePlayer  ; A520
     JSR AeroEngineUpdateEnemies ; A523
     JSR AeroEngineUpdateBullets ; A526
     JMP AeroEngineUpdateShots   ; A529
+B016_A52C:
     JSR AeroEngineUpdatePlayer  ; A52C
     JSR AeroEngineUpdateEnemies ; A52F
     JSR AeroEngineUpdateBullets ; A532
@@ -629,7 +656,7 @@ AeroEngineRunPlayer:
     TAY                         ; A558
     LDA B016_AB6C,Y             ; A559
     STA $E0                     ; A55C
-    LDA B016_AB6D,Y             ; A55E
+    LDA B016_AB6C+1,Y           ; A55E
     STA $E1                     ; A561
     JMP ($00E0)                 ; A563
 B016_A566:
@@ -652,7 +679,7 @@ B016_A572:
     TAY                         ; A57D
     LDA B016_A839,Y             ; A57E
     STA $E0                     ; A581
-    LDA B016_A83A,Y             ; A583
+    LDA B016_A839+1,Y           ; A583
     STA $E1                     ; A586
     LDA $9A,X                   ; A588
     ASL A                       ; A58A
@@ -728,7 +755,7 @@ AeroEngineDrawShot:
     TAY                         ; A5F2
     LDA B016_A85B,Y             ; A5F3
     STA $E0                     ; A5F6
-    LDA B016_A85C,Y             ; A5F8
+    LDA B016_A85B+1,Y           ; A5F8
     STA $E1                     ; A5FB
     LDA $03D0,X                 ; A5FD
     ASL A                       ; A600
@@ -841,7 +868,7 @@ AeroEngineDrawEnemy:
     TAY                         ; A6BB
     LDA B016_A865,Y             ; A6BC
     STA $E0                     ; A6BF
-    LDA B016_A866,Y             ; A6C1
+    LDA B016_A865+1,Y           ; A6C1
     STA $E1                     ; A6C4
     LDA $0490,X                 ; A6C6
     ASL A                       ; A6C9
@@ -957,7 +984,7 @@ AeroEngineDrawBullet:
     TAY                         ; A782
     LDA B016_A902,Y             ; A783
     STA $E0                     ; A786
-    LDA B016_A903,Y             ; A788
+    LDA B016_A902+1,Y           ; A788
     STA $E1                     ; A78B
     LDA $05A0,X                 ; A78D
     ASL A                       ; A790
@@ -1030,74 +1057,132 @@ B016_A819:
 B016_A829:
     .byte $00,$01,$02,$03,$00,$01,$02,$03,$00,$01,$02,$03,$00,$01,$02,$03
 B016_A839:
-    .byte $45
-B016_A83A:
-    .byte $A8,$3D,$A8,$61,$A9,$6E,$A9,$7B,$A9,$84,$A9,$A7,$A9,$A7,$A9,$A7
-    .byte $A9,$A7,$A9,$A7,$A9,$9A,$A9,$8D,$A9,$8D,$A9,$8D,$A9,$8D,$A9,$8D
-    .byte $A9
+    .addr B016_A845             ; A839
+    .addr B016_A83D             ; A83B
+B016_A83D:
+    .byte $61,$A9,$6E,$A9,$7B,$A9,$84,$A9
+B016_A845:
+    .byte $A7,$A9,$A7,$A9,$A7,$A9,$A7,$A9,$A7,$A9,$9A,$A9,$8D,$A9,$8D,$A9
+    .byte $8D,$A9,$8D,$A9,$8D,$A9
 B016_A85B:
-    .byte $5F
-B016_A85C:
-    .byte $A8,$5F,$A8,$B4,$A9,$B9,$A9,$BE,$A9
+    .addr B016_A85F             ; A85B
+    .addr B016_A85F             ; A85D
+B016_A85F:
+    .byte $B4,$A9,$B9,$A9,$BE,$A9
 B016_A865:
-    .byte $B8
-B016_A866:
-    .byte $A8,$B8,$A8,$B8,$A8,$C0,$A8,$C0,$A8,$C8,$A8,$C8,$A8,$D2,$A8,$D2
-    .byte $A8,$D2,$A8,$F2,$A8,$B5,$A8,$B5,$A8,$B5,$A8,$B5,$A8,$B5,$A8,$B5
-    .byte $A8,$B5,$A8,$B5,$A8,$B5,$A8,$B5,$A8,$B5,$A8,$B5,$A8,$B5,$A8,$B5
-    .byte $A8,$B5,$A8,$B5,$A8,$B5,$A8,$B5,$A8,$B5,$A8,$B5,$A8,$B5,$A8,$F4
-    .byte $A8,$B5,$A8,$B5,$A8,$B5,$A8,$B5,$A8,$B5,$A8,$B5,$A8,$FE,$A8,$B7
-    .byte $A8,$80,$3F,$AA,$48,$AA,$51,$AA,$5A,$AA,$63,$AA,$6C,$AA,$75,$AA
-    .byte $7E,$AA,$87,$AA,$94,$AA,$A1,$AA,$AE,$AA,$40,$A9,$BB,$AA,$C4,$AA
-    .byte $CD,$AA,$D6,$AA,$DF,$AA,$E8,$AA,$F1,$AA,$FA,$AA,$03,$AB,$0C,$AB
-    .byte $15,$AB,$1E,$AB,$27,$AB,$30,$AB,$39,$AB,$42,$AB,$4B,$AB,$D2,$A9
-    .byte $DB,$A9,$F4,$A9,$0D,$AA,$26,$AA,$22,$A9,$2B,$A9
+    .addr B016_A8B8             ; A865
+    .addr B016_A8B8             ; A867
+    .addr B016_A8B8             ; A869
+    .addr B016_A8C0             ; A86B
+    .addr B016_A8C0             ; A86D
+    .addr B016_A8C8             ; A86F
+    .addr B016_A8C8             ; A871
+    .addr B016_A8D2             ; A873
+    .addr B016_A8D2             ; A875
+    .addr B016_A8D2             ; A877
+    .addr B016_A8F2             ; A879
+    .addr B016_A8B5             ; A87B
+    .addr B016_A8B5             ; A87D
+    .addr B016_A8B5             ; A87F
+    .addr B016_A8B5             ; A881
+    .addr B016_A8B5             ; A883
+    .addr B016_A8B5             ; A885
+    .addr B016_A8B5             ; A887
+    .addr B016_A8B5             ; A889
+    .addr B016_A8B5             ; A88B
+    .addr B016_A8B5             ; A88D
+    .addr B016_A8B5             ; A88F
+    .addr B016_A8B5             ; A891
+    .addr B016_A8B5             ; A893
+    .addr B016_A8B5             ; A895
+    .addr B016_A8B5             ; A897
+    .addr B016_A8B5             ; A899
+    .addr B016_A8B5             ; A89B
+    .addr B016_A8B5             ; A89D
+    .addr B016_A8B5             ; A89F
+    .addr B016_A8B5             ; A8A1
+    .addr B016_A8B5             ; A8A3
+    .addr B016_A8F4             ; A8A5
+    .addr B016_A8B5             ; A8A7
+    .addr B016_A8B5             ; A8A9
+    .addr B016_A8B5             ; A8AB
+    .addr B016_A8B5             ; A8AD
+    .addr B016_A8B5             ; A8AF
+    .addr B016_A8B5             ; A8B1
+    .addr B016_A8FE             ; A8B3
+B016_A8B5:
+    .byte $B7,$A8,$80
+B016_A8B8:
+    .byte $3F,$AA,$48,$AA,$51,$AA,$5A,$AA
+B016_A8C0:
+    .byte $63,$AA,$6C,$AA,$75,$AA,$7E,$AA
+B016_A8C8:
+    .byte $87,$AA,$94,$AA,$A1,$AA,$AE,$AA,$40,$A9
+B016_A8D2:
+    .byte $BB,$AA,$C4,$AA,$CD,$AA,$D6,$AA,$DF,$AA,$E8,$AA,$F1,$AA,$FA,$AA
+    .byte $03,$AB,$0C,$AB,$15,$AB,$1E,$AB,$27,$AB,$30,$AB,$39,$AB,$42,$AB
+B016_A8F2:
+    .byte $4B,$AB
+B016_A8F4:
+    .byte $D2,$A9,$DB,$A9,$F4,$A9,$0D,$AA,$26,$AA
+B016_A8FE:
+    .byte $22,$A9,$2B,$A9
 B016_A902:
-    .byte $B5
-B016_A903:
-    .byte $A8,$14,$A9,$16,$A9,$18,$A9,$1A,$A9,$1C,$A9,$B5,$A8,$B5,$A8,$D0
-    .byte $A8,$C3,$A9,$C3,$A9,$C8,$A9,$CD,$A9,$B4,$A9,$B9,$A9,$BE,$A9,$F8
-    .byte $01,$00,$F8,$F8,$03,$00,$00,$80,$F8,$05,$00,$EC,$F8,$07,$00,$F4
-    .byte $F8,$09,$00,$FC,$F8,$0B,$00,$04,$F8,$0D,$00,$0C,$80,$F8,$0F,$00
-    .byte $E0,$F8,$11,$00,$E8,$F8,$13,$00,$F0,$F8,$15,$00,$F8,$F8,$17,$00
-    .byte $00,$F8,$19,$00,$08,$F8,$15,$00,$10,$F8,$1B,$00,$18,$80,$F8,$1D
-    .byte $00,$F4,$F8,$1F,$00,$FC,$F8,$1D,$40,$04,$80,$F8,$21,$00,$F4,$F8
-    .byte $23,$00,$FC,$F8,$21,$40,$04,$80,$F8,$25,$00,$F8,$F8,$27,$00,$00
-    .byte $80,$F8,$29,$00,$F8,$F8,$29,$40,$00,$80,$F8,$2B,$00,$F4,$F8,$2D
-    .byte $00,$FC,$F8,$2F,$00,$04,$80,$F8,$31,$00,$F4,$F8,$33,$00,$FC,$F8
-    .byte $35,$00,$04,$80,$F8,$37,$00,$F4,$F8,$39,$00,$FC,$F8,$3B,$00,$04
-    .byte $80,$F8,$01,$00,$FC,$80,$F8,$03,$00,$FC,$80,$F8,$05,$00,$FC,$80
-    .byte $F8,$07,$00,$FC,$80,$F8,$09,$00,$FC,$80,$F8,$0B,$00,$FC,$80,$F8
-    .byte $0D,$00,$F8,$F8,$0F,$00,$00,$80,$F0,$11,$00,$F4,$F0,$13,$00,$FC
-    .byte $F0,$15,$00,$04,$00,$17,$00,$F4,$00,$19,$00,$FC,$00,$1B,$00,$04
-    .byte $80,$F0,$1D,$00,$F4,$F0,$1F,$00,$FC,$F0,$21,$00,$04,$00,$23,$00
-    .byte $F4,$00,$25,$00,$FC,$00,$27,$00,$04,$80,$F0,$29,$00,$F4,$F0,$2B
-    .byte $00,$FC,$F0,$2D,$00,$04,$00,$2F,$00,$F4,$00,$31,$00,$FC,$00,$33
-    .byte $00,$04,$80,$F0,$35,$00,$F4,$F0,$37,$00,$FC,$F0,$39,$00,$04,$00
-    .byte $3B,$00,$F4,$00,$3D,$00,$FC,$00,$3F,$00,$04,$80,$F8,$01,$00,$F8
-    .byte $F8,$03,$00,$00,$80,$F8,$05,$00,$F8,$F8,$07,$00,$00,$80,$F8,$09
-    .byte $00,$F8,$F8,$0B,$00,$00,$80,$F8,$07,$40,$F8,$F8,$05,$40,$00,$80
-    .byte $F8,$0D,$00,$F8,$F8,$0F,$00,$00,$80,$F8,$11,$00,$F8,$F8,$13,$00
-    .byte $00,$80,$F8,$15,$00,$F8,$F8,$17,$00,$00,$80,$F8,$11,$80,$F8,$F8
-    .byte $13,$80,$00,$80,$F8,$19,$00,$F4,$F8,$1B,$00,$FC,$F8,$1D,$00,$04
-    .byte $80,$F8,$1F,$00,$F4,$F8,$21,$00,$FC,$F8,$23,$00,$04,$80,$F8,$25
-    .byte $00,$F4,$F8,$27,$00,$FC,$F8,$29,$00,$04,$80,$F8,$2B,$00,$F4,$F8
-    .byte $2D,$00,$FC,$F8,$2F,$00,$04,$80,$F8,$01,$00,$F8,$F8,$03,$00,$00
-    .byte $80,$F8,$05,$00,$F8,$F8,$07,$00,$00,$80,$F8,$09,$00,$F8,$F8,$0B
-    .byte $00,$00,$80,$F8,$0D,$00,$F8,$F8,$0F,$00,$00,$80,$F8,$11,$00,$F8
-    .byte $F8,$13,$00,$00,$80,$F8,$0D,$80,$F8,$F8,$0F,$80,$00,$80,$F8,$09
-    .byte $80,$F8,$F8,$0B,$80,$00,$80,$F8,$05,$80,$F8,$F8,$07,$80,$00,$80
-    .byte $F8,$03,$C0,$F8,$F8,$01,$C0,$00,$80,$F8,$07,$C0,$F8,$F8,$05,$C0
-    .byte $00,$80,$F8,$0B,$C0,$F8,$F8,$09,$C0,$00,$80,$F8,$0F,$C0,$F8,$F8
-    .byte $0D,$C0,$00,$80,$F8,$13,$40,$F8,$F8,$11,$40,$00,$80,$F8,$0F,$40
-    .byte $F8,$F8,$0D,$40,$00,$80,$F8,$0B,$40,$F8,$F8,$09,$40,$00,$80,$F8
-    .byte $07,$40,$F8,$F8,$05,$40,$00,$80,$F0,$25,$00,$F0,$F0,$27,$00,$F8
-    .byte $F0,$29,$00,$00,$F0,$2B,$00,$08,$00,$2D,$00,$F0,$00,$2F,$00,$F8
-    .byte $00,$31,$00,$00,$00,$2B,$80,$08,$80
+    .addr B016_A8B5             ; A902
+    .addr B016_A914             ; A904
+    .addr B016_A916             ; A906
+    .addr B016_A918             ; A908
+    .addr B016_A91A             ; A90A
+    .byte $1C,$A9,$B5,$A8,$B5,$A8,$D0,$A8
+B016_A914:
+    .byte $C3,$A9
+B016_A916:
+    .byte $C3,$A9
+B016_A918:
+    .byte $C8,$A9
+B016_A91A:
+    .byte $CD,$A9,$B4,$A9,$B9,$A9,$BE,$A9,$F8,$01,$00,$F8,$F8,$03,$00,$00
+    .byte $80,$F8,$05,$00,$EC,$F8,$07,$00,$F4,$F8,$09,$00,$FC,$F8,$0B,$00
+    .byte $04,$F8,$0D,$00,$0C,$80,$F8,$0F,$00,$E0,$F8,$11,$00,$E8,$F8,$13
+    .byte $00,$F0,$F8,$15,$00,$F8,$F8,$17,$00,$00,$F8,$19,$00,$08,$F8,$15
+    .byte $00,$10,$F8,$1B,$00,$18,$80,$F8,$1D,$00,$F4,$F8,$1F,$00,$FC,$F8
+    .byte $1D,$40,$04,$80,$F8,$21,$00,$F4,$F8,$23,$00,$FC,$F8,$21,$40,$04
+    .byte $80,$F8,$25,$00,$F8,$F8,$27,$00,$00,$80,$F8,$29,$00,$F8,$F8,$29
+    .byte $40,$00,$80,$F8,$2B,$00,$F4,$F8,$2D,$00,$FC,$F8,$2F,$00,$04,$80
+    .byte $F8,$31,$00,$F4,$F8,$33,$00,$FC,$F8,$35,$00,$04,$80,$F8,$37,$00
+    .byte $F4,$F8,$39,$00,$FC,$F8,$3B,$00,$04,$80,$F8,$01,$00,$FC,$80,$F8
+    .byte $03,$00,$FC,$80,$F8,$05,$00,$FC,$80,$F8,$07,$00,$FC,$80,$F8,$09
+    .byte $00,$FC,$80,$F8,$0B,$00,$FC,$80,$F8,$0D,$00,$F8,$F8,$0F,$00,$00
+    .byte $80,$F0,$11,$00,$F4,$F0,$13,$00,$FC,$F0,$15,$00,$04,$00,$17,$00
+    .byte $F4,$00,$19,$00,$FC,$00,$1B,$00,$04,$80,$F0,$1D,$00,$F4,$F0,$1F
+    .byte $00,$FC,$F0,$21,$00,$04,$00,$23,$00,$F4,$00,$25,$00,$FC,$00,$27
+    .byte $00,$04,$80,$F0,$29,$00,$F4,$F0,$2B,$00,$FC,$F0,$2D,$00,$04,$00
+    .byte $2F,$00,$F4,$00,$31,$00,$FC,$00,$33,$00,$04,$80,$F0,$35,$00,$F4
+    .byte $F0,$37,$00,$FC,$F0,$39,$00,$04,$00,$3B,$00,$F4,$00,$3D,$00,$FC
+    .byte $00,$3F,$00,$04,$80,$F8,$01,$00,$F8,$F8,$03,$00,$00,$80,$F8,$05
+    .byte $00,$F8,$F8,$07,$00,$00,$80,$F8,$09,$00,$F8,$F8,$0B,$00,$00,$80
+    .byte $F8,$07,$40,$F8,$F8,$05,$40,$00,$80,$F8,$0D,$00,$F8,$F8,$0F,$00
+    .byte $00,$80,$F8,$11,$00,$F8,$F8,$13,$00,$00,$80,$F8,$15,$00,$F8,$F8
+    .byte $17,$00,$00,$80,$F8,$11,$80,$F8,$F8,$13,$80,$00,$80,$F8,$19,$00
+    .byte $F4,$F8,$1B,$00,$FC,$F8,$1D,$00,$04,$80,$F8,$1F,$00,$F4,$F8,$21
+    .byte $00,$FC,$F8,$23,$00,$04,$80,$F8,$25,$00,$F4,$F8,$27,$00,$FC,$F8
+    .byte $29,$00,$04,$80,$F8,$2B,$00,$F4,$F8,$2D,$00,$FC,$F8,$2F,$00,$04
+    .byte $80,$F8,$01,$00,$F8,$F8,$03,$00,$00,$80,$F8,$05,$00,$F8,$F8,$07
+    .byte $00,$00,$80,$F8,$09,$00,$F8,$F8,$0B,$00,$00,$80,$F8,$0D,$00,$F8
+    .byte $F8,$0F,$00,$00,$80,$F8,$11,$00,$F8,$F8,$13,$00,$00,$80,$F8,$0D
+    .byte $80,$F8,$F8,$0F,$80,$00,$80,$F8,$09,$80,$F8,$F8,$0B,$80,$00,$80
+    .byte $F8,$05,$80,$F8,$F8,$07,$80,$00,$80,$F8,$03,$C0,$F8,$F8,$01,$C0
+    .byte $00,$80,$F8,$07,$C0,$F8,$F8,$05,$C0,$00,$80,$F8,$0B,$C0,$F8,$F8
+    .byte $09,$C0,$00,$80,$F8,$0F,$C0,$F8,$F8,$0D,$C0,$00,$80,$F8,$13,$40
+    .byte $F8,$F8,$11,$40,$00,$80,$F8,$0F,$40,$F8,$F8,$0D,$40,$00,$80,$F8
+    .byte $0B,$40,$F8,$F8,$09,$40,$00,$80,$F8,$07,$40,$F8,$F8,$05,$40,$00
+    .byte $80,$F0,$25,$00,$F0,$F0,$27,$00,$F8,$F0,$29,$00,$00,$F0,$2B,$00
+    .byte $08,$00,$2D,$00,$F0,$00,$2F,$00,$F8,$00,$31,$00,$00,$00,$2B,$80
+    .byte $08,$80
 B016_AB6C:
-    .byte $70
-B016_AB6D:
-    .byte $AB,$E2,$AC
+    .addr B016_AB70             ; AB6C
+    .addr B016_ACE2             ; AB6E
+B016_AB70:
     LDA $98,X                   ; AB70
     AND #$20                    ; AB72
     BEQ B016_AB77               ; AB74
@@ -1110,7 +1195,7 @@ B016_AB77:
     TAX                         ; AB7E
     LDA B016_ABB3,X             ; AB7F
     STA $E0                     ; AB82
-    LDA B016_ABB4,X             ; AB84
+    LDA B016_ABB3+1,X           ; AB84
     STA $E1                     ; AB87
     JSR JmpE0                   ; AB89
     LDA $34                     ; AB8C
@@ -1121,7 +1206,7 @@ B016_AB77:
     TAX                         ; AB93
     LDA B016_ABBB,X             ; AB94
     STA $E0                     ; AB97
-    LDA B016_ABBC,X             ; AB99
+    LDA B016_ABBB+1,X           ; AB99
     STA $E1                     ; AB9C
     JSR JmpE0                   ; AB9E
     LDA $32                     ; ABA1
@@ -1134,13 +1219,16 @@ B016_ABAF:
     JSR AeroEngineUpdateInvincibility; ABAF
     RTS                         ; ABB2
 B016_ABB3:
-    .byte $C3
-B016_ABB4:
-    .byte $AB,$D9,$AB,$E8,$AB,$C3,$AB
+    .addr B016_ABC3             ; ABB3
+    .addr B016_ABD9             ; ABB5
+    .addr B016_ABE8             ; ABB7
+    .addr B016_ABC3             ; ABB9
 B016_ABBB:
-    .byte $A5
-B016_ABBC:
-    .byte $B0,$F7,$AB,$0E,$AC,$A5,$B0
+    .addr B016_B0A5             ; ABBB
+    .addr B016_ABF7             ; ABBD
+    .addr B016_AC0E             ; ABBF
+    .addr B016_B0A5             ; ABC1
+B016_ABC3:
     LDA $9A                     ; ABC3
     CMP #$05                    ; ABC5
     BEQ B016_ABD0               ; ABC7
@@ -1153,6 +1241,7 @@ B016_ABD0:
     RTS                         ; ABD0
 B016_ABD1:
     .byte $01,$02,$03,$04,$05,$04,$03,$02
+B016_ABD9:
     LDA $9B                     ; ABD9
     SEC                         ; ABDB
     ADC B016_ABD1,Y             ; ABDC
@@ -1162,6 +1251,7 @@ B016_ABD1:
 B016_ABE5:
     STA $9B                     ; ABE5
     RTS                         ; ABE7
+B016_ABE8:
     LDA $9B                     ; ABE8
     CLC                         ; ABEA
     SBC B016_ABD1,Y             ; ABEB
@@ -1171,6 +1261,7 @@ B016_ABE5:
 B016_ABF4:
     STA $9B                     ; ABF4
     RTS                         ; ABF6
+B016_ABF7:
     LDA $9C                     ; ABF7
     SEC                         ; ABF9
     ADC B016_ABD1,Y             ; ABFA
@@ -1185,6 +1276,7 @@ B016_AC03:
     INC $9A                     ; AC0B
 B016_AC0D:
     RTS                         ; AC0D
+B016_AC0E:
     LDA $9C                     ; AC0E
     SEC                         ; AC10
     SBC B016_ABD1,Y             ; AC11
@@ -1304,6 +1396,7 @@ B016_ACDA:
     .byte $00,$00,$00,$00
 B016_ACDE:
     .byte $00,$01,$02,$00
+B016_ACE2:
     LDA $9F                     ; ACE2
     AND #$1F                    ; ACE4
     BEQ B016_ACE9               ; ACE6
@@ -1619,6 +1712,7 @@ AeroEngineEnemyFly:
     LSR $B0,X                   ; B0A2
 B016_B0A4:
     RTS                         ; B0A4
+B016_B0A5:
     RTS                         ; B0A5
 B016_B0A6:
     .byte $CA
@@ -1678,30 +1772,50 @@ AeroEngineRunWaveCommand:
     TAX                         ; B115
     LDA B016_B291,X             ; B116
     STA $E0                     ; B119
-    LDA B016_B292,X             ; B11B
+    LDA B016_B291+1,X           ; B11B
     STA $E1                     ; B11E
     JMP ($00E0)                 ; B120
+B016_B123:
     .byte $A9,$0F,$A2,$0F,$9D,$70,$01,$CA,$10,$FA,$A2,$20,$9D,$90,$01,$CA
-    .byte $10,$FA,$A5,$98,$09,$20,$85,$98,$4C,$95,$FE,$60,$A9,$02,$4C,$8B
-    .byte $FE,$A9,$02,$4C,$8B,$FE,$60,$4C,$95,$FE,$20,$8D,$B4,$4C,$95,$FE
-    .byte $A5,$CF,$F0,$07,$A9,$00,$85,$CF,$4C,$95,$FE,$60,$4C,$95,$FE,$4C
-    .byte $95,$FE,$60,$AD,$6B,$06,$49,$01,$8D,$6B,$06,$A9,$01,$4C,$8B,$FE
+    .byte $10,$FA,$A5,$98,$09,$20,$85,$98,$4C,$95,$FE
+B016_B13E:
+    .byte $60,$A9,$02,$4C,$8B,$FE
+B016_B144:
+    .byte $A9,$02,$4C,$8B,$FE
+B016_B149:
+    .byte $60,$4C,$95,$FE
+B016_B14D:
+    .byte $20,$8D,$B4,$4C,$95,$FE
+B016_B153:
+    .byte $A5,$CF,$F0,$07,$A9,$00,$85,$CF,$4C,$95,$FE,$60
+B016_B15F:
+    .byte $4C,$95,$FE,$4C,$95,$FE,$60
+B016_B166:
+    .byte $AD,$6B,$06,$49,$01,$8D,$6B,$06,$A9,$01,$4C,$8B,$FE
+B016_B173:
     LDA ($CD),Y                 ; B173
     STA $066F                   ; B175
     LDA #$02                    ; B178
     JMP AdvanceWaveScript       ; B17A
+B016_B17D:
     .byte $B1,$CD,$8D,$43,$06,$A9,$02,$4C,$8B,$FE
+B016_B187:
     LDA ($CD),Y                 ; B187
     STA $7B                     ; B189
     STA $C6                     ; B18B
     STA $C7                     ; B18D
     LDA #$02                    ; B18F
     JMP AdvanceWaveScript       ; B191
+B016_B194:
     LDA ($CD),Y                 ; B194
     STA $07CD                   ; B196
     LDA #$02                    ; B199
     JMP AdvanceWaveScript       ; B19B
-    .byte $A9,$01,$8D,$65,$06,$60,$60
+B016_B19E:
+    .byte $A9,$01,$8D,$65,$06,$60
+B016_B1A4:
+    .byte $60
+B016_B1A5:
     LDX $066D                   ; B1A5
     INC $066D                   ; B1A8
     LDA ($CD),Y                 ; B1AB
@@ -1721,6 +1835,7 @@ B016_B1C6:
     LDA #$01                    ; B1C9
     JSR AdvanceWaveScript       ; B1CB
     JMP AeroEngineRunWaveCommand; B1CE
+B016_B1D1:
     LDX $066D                   ; B1D1
     DEX                         ; B1D4
     LDA $064F,X                 ; B1D5
@@ -1747,62 +1862,122 @@ B016_B1E4:
     .byte $E4,$85,$E7,$A6,$E6,$A4,$E4,$A9,$00,$15,$B0,$E8,$88,$D0,$FA,$0A
     .byte $B0,$03,$A6,$E6,$60,$E6,$E6,$A5,$E6,$C5,$E7,$D0,$E6,$A9,$FF,$60
 B016_B291:
-    .byte $F3
-B016_B292:
-    .byte $B2,$0B,$B3,$23,$B3,$3B,$B3,$53,$B3,$6B,$B3,$83,$B3,$9B,$B3,$B3
-    .byte $B3,$CB,$B3,$E8,$B3,$E8,$B3,$E8,$B3,$E8,$B3,$E8,$B3,$E8,$B3,$E8
-    .byte $B3,$E8,$B3,$0B,$B3,$23,$B3,$53,$B3,$6B,$B3,$F3,$B2,$F3,$B2,$F3
-    .byte $B2,$F3,$B2,$F3,$B2,$F3,$B2,$F3,$B2,$F3,$B2,$F3,$B2,$F3,$B2,$66
-    .byte $B1,$73,$B1,$7D,$B1,$87,$B1,$A4,$B1,$23,$B1,$3E,$B1,$44,$B1,$49
-    .byte $B1,$4D,$B1,$53,$B1,$5F,$B1,$A5,$B1,$D1,$B1,$95,$FE,$9E,$B1,$94
-    .byte $B1
-    LDA #$B2                    ; B2F3
+    .addr B016_B2F3             ; B291
+    .addr B016_B30B             ; B293
+    .addr B016_B323             ; B295
+    .addr B016_B33B             ; B297
+    .addr B016_B353             ; B299
+    .addr B016_B36B             ; B29B
+    .addr B016_B383             ; B29D
+    .addr B016_B39B             ; B29F
+    .addr B016_B3B3             ; B2A1
+    .addr B016_B3CB             ; B2A3
+    .addr B016_B3E8             ; B2A5
+    .addr B016_B3E8             ; B2A7
+    .addr B016_B3E8             ; B2A9
+    .addr B016_B3E8             ; B2AB
+    .addr B016_B3E8             ; B2AD
+    .addr B016_B3E8             ; B2AF
+    .addr B016_B3E8             ; B2B1
+    .addr B016_B3E8             ; B2B3
+    .addr B016_B30B             ; B2B5
+    .addr B016_B323             ; B2B7
+    .addr B016_B353             ; B2B9
+    .addr B016_B36B             ; B2BB
+    .addr B016_B2F3             ; B2BD
+    .addr B016_B2F3             ; B2BF
+    .addr B016_B2F3             ; B2C1
+    .addr B016_B2F3             ; B2C3
+    .addr B016_B2F3             ; B2C5
+    .addr B016_B2F3             ; B2C7
+    .addr B016_B2F3             ; B2C9
+    .addr B016_B2F3             ; B2CB
+    .addr B016_B2F3             ; B2CD
+    .addr B016_B2F3             ; B2CF
+    .addr B016_B166             ; B2D1
+    .addr B016_B173             ; B2D3
+    .addr B016_B17D             ; B2D5
+    .addr B016_B187             ; B2D7
+    .addr B016_B1A4             ; B2D9
+    .addr B016_B123             ; B2DB
+    .addr B016_B13E             ; B2DD
+    .addr B016_B144             ; B2DF
+    .addr B016_B149             ; B2E1
+    .addr B016_B14D             ; B2E3
+    .addr B016_B153             ; B2E5
+    .addr B016_B15F             ; B2E7
+    .addr B016_B1A5             ; B2E9
+    .addr B016_B1D1             ; B2EB
+    .addr StepWaveScript        ; B2ED
+    .addr B016_B19E             ; B2EF
+    .addr B016_B194             ; B2F1
+B016_B2F3:
+    LDA #>B016_B2FE             ; B2F3
     STA $E9                     ; B2F5
-    LDA #$FE                    ; B2F7
+    LDA #<B016_B2FE             ; B2F7
     STA $E8                     ; B2F9
     JMP SpawnWaveFormation      ; B2FB
+B016_B2FE:
     .byte $02,$06,$17,$38,$03,$80,$01,$FE,$00,$00,$00,$02,$11
-    LDA #$B3                    ; B30B
+B016_B30B:
+    LDA #>B016_B316             ; B30B
     STA $E9                     ; B30D
-    LDA #$16                    ; B30F
+    LDA #<B016_B316             ; B30F
     STA $E8                     ; B311
     JMP SpawnWaveFormation      ; B313
+B016_B316:
     .byte $02,$06,$17,$38,$03,$80,$02,$FE,$00,$00,$00,$02,$11
-    LDA #$B3                    ; B323
+B016_B323:
+    LDA #>B016_B32E             ; B323
     STA $E9                     ; B325
-    LDA #$2E                    ; B327
+    LDA #<B016_B32E             ; B327
     STA $E8                     ; B329
     JMP SpawnWaveFormation      ; B32B
+B016_B32E:
     .byte $02,$2D,$10,$30,$03,$80,$03,$FE,$00,$00,$00,$02,$11
-    LDA #$B3                    ; B33B
+B016_B33B:
+    LDA #>B016_B346             ; B33B
     STA $E9                     ; B33D
-    LDA #$46                    ; B33F
+    LDA #<B016_B346             ; B33F
     STA $E8                     ; B341
     JMP SpawnWaveFormation      ; B343
+B016_B346:
     .byte $02,$2D,$10,$30,$03,$80,$04,$FF,$00,$00,$00,$02,$11
-    LDA #$B3                    ; B353
+B016_B353:
+    LDA #>B016_B35E             ; B353
     STA $E9                     ; B355
-    LDA #$5E                    ; B357
+    LDA #<B016_B35E             ; B357
     STA $E8                     ; B359
     JMP SpawnWaveFormation      ; B35B
+B016_B35E:
     .byte $02,$09,$19,$39,$03,$80,$05,$FE,$00,$00,$00,$02,$11
-    LDA #$B3                    ; B36B
+B016_B36B:
+    LDA #>B016_B376             ; B36B
     STA $E9                     ; B36D
-    LDA #$76                    ; B36F
+    LDA #<B016_B376             ; B36F
     STA $E8                     ; B371
     JMP SpawnWaveFormation      ; B373
+B016_B376:
     .byte $02,$09,$19,$39,$03,$80,$06,$FE,$00,$00,$00,$02,$11
-    LDA #$B3                    ; B383
+B016_B383:
+    LDA #>B016_B38E             ; B383
     STA $E9                     ; B385
-    LDA #$8E                    ; B387
+    LDA #<B016_B38E             ; B387
     STA $E8                     ; B389
     JMP SpawnWaveFormation      ; B38B
-    .byte $03,$01,$21,$30,$03,$80,$07,$FE,$00,$60,$60,$02,$11,$A9,$B3,$85
-    .byte $E9,$A9,$A6,$85,$E8,$4C,$B9,$FB,$03,$01,$21,$30,$03,$80,$08,$FE
-    .byte $00,$00,$60,$02,$11,$A9,$B3,$85,$E9,$A9,$BE,$85,$E8,$4C,$B9,$FB
-    .byte $03,$01,$21,$30,$03,$80,$09,$FE,$00,$00,$60,$02,$11,$A9,$01,$8D
-    .byte $5F,$06,$A9,$DB,$85,$E8,$A9,$B3,$85,$E9,$4C,$B9,$FB,$03,$08,$18
-    .byte $38,$03,$80,$0A,$FE,$00,$00,$00,$40,$13,$60
+B016_B38E:
+    .byte $03,$01,$21,$30,$03,$80,$07,$FE,$00,$60,$60,$02,$11
+B016_B39B:
+    .byte $A9,$B3,$85,$E9,$A9,$A6,$85,$E8,$4C,$B9,$FB,$03,$01,$21,$30,$03
+    .byte $80,$08,$FE,$00,$00,$60,$02,$11
+B016_B3B3:
+    .byte $A9,$B3,$85,$E9,$A9,$BE,$85,$E8,$4C,$B9,$FB,$03,$01,$21,$30,$03
+    .byte $80,$09,$FE,$00,$00,$60,$02,$11
+B016_B3CB:
+    .byte $A9,$01,$8D,$5F,$06,$A9,$DB,$85,$E8,$A9,$B3,$85,$E9,$4C,$B9,$FB
+    .byte $03,$08,$18,$38,$03,$80,$0A,$FE,$00,$00,$00,$40,$13
+B016_B3E8:
+    .byte $60
 AeroEngineCheckCollisions:
 ; odd frames AeroEngineCheckShotHits, even frames AeroEngineCheckPlayerHitsEnemy and AeroEngineCheckBulletHitsPlayer
     LDA $DD                     ; B3E9
@@ -1943,7 +2118,7 @@ B016_B4CA:
     TAY                         ; B4D6
     LDA B016_B5AE,Y             ; B4D7
     STA $E0                     ; B4DA
-    LDA B016_B5AF,Y             ; B4DC
+    LDA B016_B5AE+1,Y           ; B4DC
     STA $E1                     ; B4DF
     JMP ($00E0)                 ; B4E1
     .byte $60,$BD,$30,$05,$30,$FA,$BD,$80,$04,$0A,$A8,$B9,$AE,$B5,$85,$E0
@@ -2055,18 +2230,60 @@ B016_B5AB:
     STA $D8                     ; B5AB
     RTS                         ; B5AD
 B016_B5AE:
-    .byte $41
-B016_B5AF:
-    .byte $B6,$41,$B6,$41,$B6,$41,$B6,$41,$B6,$41,$B6,$41,$B6,$41,$B6,$41
-    .byte $B6,$41,$B6,$35,$B6,$41,$B6,$41,$B6,$41,$B6,$41,$B6,$41,$B6,$41
-    .byte $B6,$41,$B6,$41,$B6,$41,$B6,$41,$B6,$41,$B6,$41,$B6,$41,$B6,$41
-    .byte $B6,$41,$B6,$41,$B6,$41,$B6,$41,$B6,$41,$B6,$41,$B6,$41,$B6,$41
-    .byte $B6,$41,$B6,$41,$B6,$41,$B6,$41,$B6,$41,$B6,$41,$B6,$41,$B6,$41
-    .byte $B6,$41,$B6,$41,$B6,$41,$B6,$41,$B6,$41,$B6,$0C,$B6,$A9,$20,$9D
-    .byte $80,$04,$A9,$00,$9D,$70,$05,$A9,$8F,$95,$B0,$A9,$00,$9D,$90,$04
-    .byte $9D,$D0,$04,$9D,$10,$05,$9D,$50,$05,$9D,$60,$05,$9D,$30,$05,$9D
-    .byte $20,$05,$9D,$60,$05,$60,$A9,$00,$8D,$5F,$06,$A9,$01,$85,$CF,$4C
-    .byte $41,$B6
+    .addr B016_B641             ; B5AE
+    .addr B016_B641             ; B5B0
+    .addr B016_B641             ; B5B2
+    .addr B016_B641             ; B5B4
+    .addr B016_B641             ; B5B6
+    .addr B016_B641             ; B5B8
+    .addr B016_B641             ; B5BA
+    .addr B016_B641             ; B5BC
+    .addr B016_B641             ; B5BE
+    .addr B016_B641             ; B5C0
+    .addr B016_B635             ; B5C2
+    .addr B016_B641             ; B5C4
+    .addr B016_B641             ; B5C6
+    .addr B016_B641             ; B5C8
+    .addr B016_B641             ; B5CA
+    .addr B016_B641             ; B5CC
+    .addr B016_B641             ; B5CE
+    .addr B016_B641             ; B5D0
+    .addr B016_B641             ; B5D2
+    .addr B016_B641             ; B5D4
+    .addr B016_B641             ; B5D6
+    .addr B016_B641             ; B5D8
+    .addr B016_B641             ; B5DA
+    .addr B016_B641             ; B5DC
+    .addr B016_B641             ; B5DE
+    .addr B016_B641             ; B5E0
+    .addr B016_B641             ; B5E2
+    .addr B016_B641             ; B5E4
+    .addr B016_B641             ; B5E6
+    .addr B016_B641             ; B5E8
+    .addr B016_B641             ; B5EA
+    .addr B016_B641             ; B5EC
+    .addr B016_B641             ; B5EE
+    .addr B016_B641             ; B5F0
+    .addr B016_B641             ; B5F2
+    .addr B016_B641             ; B5F4
+    .addr B016_B641             ; B5F6
+    .addr B016_B641             ; B5F8
+    .addr B016_B641             ; B5FA
+    .addr B016_B641             ; B5FC
+    .addr B016_B641             ; B5FE
+    .addr B016_B641             ; B600
+    .addr B016_B641             ; B602
+    .addr B016_B641             ; B604
+    .addr B016_B641             ; B606
+    .addr B016_B641             ; B608
+    .addr B016_B60C             ; B60A
+B016_B60C:
+    .byte $A9,$20,$9D,$80,$04,$A9,$00,$9D,$70,$05,$A9,$8F,$95,$B0,$A9,$00
+    .byte $9D,$90,$04,$9D,$D0,$04,$9D,$10,$05,$9D,$50,$05,$9D,$60,$05,$9D
+    .byte $30,$05,$9D,$20,$05,$9D,$60,$05,$60
+B016_B635:
+    .byte $A9,$00,$8D,$5F,$06,$A9,$01,$85,$CF,$4C,$41,$B6
+B016_B641:
     LDA #$11                    ; B641
     STA $07CD                   ; B643
     LDA #$20                    ; B646
@@ -2101,22 +2318,28 @@ B016_B676:
     TAY                         ; B687
     LDA B016_B699,Y             ; B688
     STA $E0                     ; B68B
-    LDA B016_B69A,Y             ; B68D
+    LDA B016_B699+1,Y           ; B68D
     STA $E1                     ; B690
     JMP ($00E0)                 ; B692
 B016_B695:
     RTS                         ; B695
     .byte $4C,$02,$B7
 B016_B699:
-    .byte $A9
-B016_B69A:
-    .byte $B6,$A5,$B0,$A9,$B6,$A5,$B0,$A9,$B6,$A5,$B0,$A9,$B6,$A5,$B0,$20
-    .byte $A8,$FB,$10,$04,$CE,$66,$06,$60,$A9,$27,$99,$80,$04,$A9,$00,$99
-    .byte $90,$04,$A9,$14,$99,$40,$05,$A9,$02,$10,$01,$60,$85,$D0,$A9,$88
-    .byte $05,$D0,$99,$B0,$00,$A9,$FF,$99,$D0,$04,$A9,$00,$99,$00,$05,$99
-    .byte $C0,$04,$99,$10,$05,$99,$20,$05,$99,$30,$05,$BD,$F0,$04,$99,$F0
-    .byte $04,$BD,$B0,$04,$99,$B0,$04,$A9,$00,$99,$50,$05,$60,$01,$00,$01
-    .byte $01,$00,$00,$00,$00,$60,$A9,$25,$60
+    .addr B016_B6A9             ; B699
+    .addr B016_B0A5             ; B69B
+    .addr B016_B6A9             ; B69D
+    .addr B016_B0A5             ; B69F
+    .addr B016_B6A9             ; B6A1
+    .addr B016_B0A5             ; B6A3
+    .addr B016_B6A9             ; B6A5
+    .addr B016_B0A5             ; B6A7
+B016_B6A9:
+    .byte $20,$A8,$FB,$10,$04,$CE,$66,$06,$60,$A9,$27,$99,$80,$04,$A9,$00
+    .byte $99,$90,$04,$A9,$14,$99,$40,$05,$A9,$02,$10,$01,$60,$85,$D0,$A9
+    .byte $88,$05,$D0,$99,$B0,$00,$A9,$FF,$99,$D0,$04,$A9,$00,$99,$00,$05
+    .byte $99,$C0,$04,$99,$10,$05,$99,$20,$05,$99,$30,$05,$BD,$F0,$04,$99
+    .byte $F0,$04,$BD,$B0,$04,$99,$B0,$04,$A9,$00,$99,$50,$05,$60,$01,$00
+    .byte $01,$01,$00,$00,$00,$00,$60,$A9,$25,$60
 AeroEngineStartHitFlash:
 ; when $065F is set, $0661 = 3 (the store never ran in testing)
     LDA $065F                   ; B703
@@ -2229,39 +2452,41 @@ B016_B7AB:
 B016_B7B2:
     .byte $04,$04,$04,$04,$04,$04,$04,$04,$04
 B016_B7BB:
-    .byte $04,$04,$04,$04,$04,$04,$04,$04,$04,$30,$FE,$30,$04,$2C,$FF,$21
-    .byte $0F,$23,$01,$23,$01,$23,$01,$2C,$08,$2E,$2D,$2C,$04,$00,$00,$10
-    .byte $2D,$2C,$08,$2E,$2D,$2C,$04,$00,$20,$00,$2D,$2C,$08,$2E,$2D,$2C
-    .byte $08,$06,$10,$40,$2D,$2C,$08,$2E,$2D,$2C,$0C,$01,$10,$08,$2D,$2C
-    .byte $08,$2E,$2D,$2C,$08,$02,$10,$08,$2D,$2C,$08,$2E,$2D,$03,$20,$09
-    .byte $2C,$10,$2E,$2D,$03,$20,$09,$2C,$08,$2E,$2D,$2C,$0C,$01,$10,$08
-    .byte $2D,$2C,$08,$2E,$2D,$2C,$04,$04,$20,$08,$2D,$2C,$10,$2E,$2D,$05
-    .byte $20,$00,$2C,$10,$2E,$2D,$05,$00,$08,$2C,$10,$2E,$2D,$2C,$08,$06
-    .byte $10,$40,$2D,$2C,$10,$2E,$2D,$07,$00,$08,$2C,$10,$2E,$2D,$2C,$01
-    .byte $08,$10,$08,$2D,$2C,$10,$2E,$2D,$09,$80,$00,$2A,$2C,$10,$2E,$2D
-    .byte $2C,$04,$00,$00,$10,$00,$10,$00,$2D,$2C,$08,$2E,$2D,$2C,$04,$00
-    .byte $00,$80,$2D,$2C,$08,$2E,$2D,$07,$00,$08,$2C,$08,$2E,$2D,$07,$10
-    .byte $20,$2C,$08,$2E,$2D,$2C,$0C,$01,$10,$08,$2D,$2C,$08,$2E,$2D,$2C
-    .byte $08,$06,$10,$40,$2D,$2C,$08,$2E,$2D,$2C,$04,$04,$20,$08,$2D,$2C
-    .byte $08,$2E,$2D,$05,$10,$10,$2C,$08,$06,$10,$40,$2D,$2C,$08,$2E,$2D
-    .byte $2C,$08,$2E,$2D,$2C,$06,$02,$10,$20,$2D,$2C,$08,$2E,$2D,$2C,$01
-    .byte $08,$10,$08,$2D,$2C,$08,$2E,$2D,$07,$30,$C0,$2C,$08,$2E,$2D,$09
-    .byte $80,$00,$2A,$2C,$10,$2E,$2D,$2C,$10,$01,$10,$08,$2D,$2C,$04,$2E
-    .byte $2D,$2C,$04,$00,$01,$00,$00,$00,$10,$00,$00,$10,$00,$2D,$2C,$04
-    .byte $2E,$2D,$07,$00,$08,$2C,$04,$2E,$2D,$07,$10,$08,$2C,$04,$2E,$2D
-    .byte $07,$30,$C0,$2C,$04,$2E,$2D,$2C,$10,$01,$10,$08,$2D,$2C,$04,$2E
-    .byte $2D,$2C,$08,$06,$10,$20,$2D,$2C,$04,$2E,$2D,$2C,$04,$04,$20,$08
-    .byte $2D,$2C,$04,$2E,$2D,$05,$10,$10,$2C,$04,$2E,$2D,$2C,$06,$02,$10
-    .byte $08,$2D,$2C,$04,$2E,$2D,$2C,$01,$08,$10,$08,$2D,$2C,$04,$2E,$2D
-    .byte $05,$30,$60,$2C,$04,$2E,$2D,$09,$80,$00,$2A,$2C,$10,$2E,$2D,$2C
-    .byte $10,$01,$10,$08,$2D,$2C,$04,$2E,$2D,$2C,$04,$00,$01,$00,$00,$00
-    .byte $10,$00,$00,$10,$00,$2D,$2C,$04,$2E,$2D,$07,$00,$08,$2C,$04,$2E
-    .byte $2D,$07,$08,$08,$2C,$04,$2E,$2D,$07,$30,$60,$2C,$04,$2E,$2D,$2C
-    .byte $10,$01,$10,$08,$2D,$2C,$04,$2E,$2D,$09,$80,$00,$2A,$2C,$04,$2E
-    .byte $2D,$2C,$08,$06,$10,$20,$2D,$2C,$04,$2E,$2D,$2C,$04,$04,$20,$08
-    .byte $2D,$2C,$04,$2E,$2D,$05,$10,$08,$2C,$04,$2E,$2D,$2C,$06,$02,$10
-    .byte $08,$2D,$2C,$04,$2E,$2D,$2C,$01,$08,$10,$08,$2D,$2C,$04,$2E,$2D
-    .byte $05,$30,$60,$2C,$04,$2E,$2D,$09,$80,$00,$2A,$2D,$2F
+    .byte $04,$04,$04,$04,$04,$04,$04,$04,$04
+B016_B7C4:
+    .byte $30,$FE,$30,$04,$2C,$FF,$21,$0F,$23,$01,$23,$01,$23,$01,$2C,$08
+    .byte $2E,$2D,$2C,$04,$00,$00,$10,$2D,$2C,$08,$2E,$2D,$2C,$04,$00,$20
+    .byte $00,$2D,$2C,$08,$2E,$2D,$2C,$08,$06,$10,$40,$2D,$2C,$08,$2E,$2D
+    .byte $2C,$0C,$01,$10,$08,$2D,$2C,$08,$2E,$2D,$2C,$08,$02,$10,$08,$2D
+    .byte $2C,$08,$2E,$2D,$03,$20,$09,$2C,$10,$2E,$2D,$03,$20,$09,$2C,$08
+    .byte $2E,$2D,$2C,$0C,$01,$10,$08,$2D,$2C,$08,$2E,$2D,$2C,$04,$04,$20
+    .byte $08,$2D,$2C,$10,$2E,$2D,$05,$20,$00,$2C,$10,$2E,$2D,$05,$00,$08
+    .byte $2C,$10,$2E,$2D,$2C,$08,$06,$10,$40,$2D,$2C,$10,$2E,$2D,$07,$00
+    .byte $08,$2C,$10,$2E,$2D,$2C,$01,$08,$10,$08,$2D,$2C,$10,$2E,$2D,$09
+    .byte $80,$00,$2A,$2C,$10,$2E,$2D,$2C,$04,$00,$00,$10,$00,$10,$00,$2D
+    .byte $2C,$08,$2E,$2D,$2C,$04,$00,$00,$80,$2D,$2C,$08,$2E,$2D,$07,$00
+    .byte $08,$2C,$08,$2E,$2D,$07,$10,$20,$2C,$08,$2E,$2D,$2C,$0C,$01,$10
+    .byte $08,$2D,$2C,$08,$2E,$2D,$2C,$08,$06,$10,$40,$2D,$2C,$08,$2E,$2D
+    .byte $2C,$04,$04,$20,$08,$2D,$2C,$08,$2E,$2D,$05,$10,$10,$2C,$08,$06
+    .byte $10,$40,$2D,$2C,$08,$2E,$2D,$2C,$08,$2E,$2D,$2C,$06,$02,$10,$20
+    .byte $2D,$2C,$08,$2E,$2D,$2C,$01,$08,$10,$08,$2D,$2C,$08,$2E,$2D,$07
+    .byte $30,$C0,$2C,$08,$2E,$2D,$09,$80,$00,$2A,$2C,$10,$2E,$2D,$2C,$10
+    .byte $01,$10,$08,$2D,$2C,$04,$2E,$2D,$2C,$04,$00,$01,$00,$00,$00,$10
+    .byte $00,$00,$10,$00,$2D,$2C,$04,$2E,$2D,$07,$00,$08,$2C,$04,$2E,$2D
+    .byte $07,$10,$08,$2C,$04,$2E,$2D,$07,$30,$C0,$2C,$04,$2E,$2D,$2C,$10
+    .byte $01,$10,$08,$2D,$2C,$04,$2E,$2D,$2C,$08,$06,$10,$20,$2D,$2C,$04
+    .byte $2E,$2D,$2C,$04,$04,$20,$08,$2D,$2C,$04,$2E,$2D,$05,$10,$10,$2C
+    .byte $04,$2E,$2D,$2C,$06,$02,$10,$08,$2D,$2C,$04,$2E,$2D,$2C,$01,$08
+    .byte $10,$08,$2D,$2C,$04,$2E,$2D,$05,$30,$60,$2C,$04,$2E,$2D,$09,$80
+    .byte $00,$2A,$2C,$10,$2E,$2D,$2C,$10,$01,$10,$08,$2D,$2C,$04,$2E,$2D
+    .byte $2C,$04,$00,$01,$00,$00,$00,$10,$00,$00,$10,$00,$2D,$2C,$04,$2E
+    .byte $2D,$07,$00,$08,$2C,$04,$2E,$2D,$07,$08,$08,$2C,$04,$2E,$2D,$07
+    .byte $30,$60,$2C,$04,$2E,$2D,$2C,$10,$01,$10,$08,$2D,$2C,$04,$2E,$2D
+    .byte $09,$80,$00,$2A,$2C,$04,$2E,$2D,$2C,$08,$06,$10,$20,$2D,$2C,$04
+    .byte $2E,$2D,$2C,$04,$04,$20,$08,$2D,$2C,$04,$2E,$2D,$05,$10,$08,$2C
+    .byte $04,$2E,$2D,$2C,$06,$02,$10,$08,$2D,$2C,$04,$2E,$2D,$2C,$01,$08
+    .byte $10,$08,$2D,$2C,$04,$2E,$2D,$05,$30,$60,$2C,$04,$2E,$2D,$09,$80
+    .byte $00,$2A,$2D,$2F
 AeroEngineDrawStatusBar:
 ; 192 tiles from $B9F7 to PPU $2C00 and 16 attribute bytes from $BAB7 to $2FC0
     LDA #$2C                    ; B9C8
@@ -2345,13 +2570,15 @@ AeroEngineUpdateStatusPart:
     TAY                         ; BAFC
     LDA B016_BB0A,Y             ; BAFD
     STA $E0                     ; BB00
-    LDA B016_BB0B,Y             ; BB02
+    LDA B016_BB0A+1,Y           ; BB02
     STA $E1                     ; BB05
     JMP ($00E0)                 ; BB07
 B016_BB0A:
-    .byte $E5
-B016_BB0B:
-    .byte $BB,$36,$BC,$12,$BB,$76,$BB
+    .addr B016_BBE5             ; BB0A
+    .addr B016_BC36             ; BB0C
+    .addr B016_BB12             ; BB0E
+    .addr B016_BB76             ; BB10
+B016_BB12:
     LDA #$2C                    ; BB12
     STA PPUADDR                 ; BB14
     STA $E1                     ; BB17
@@ -2396,6 +2623,7 @@ B016_BB3E:
     STA PPUDATA                 ; BB6F
     STA PPUDATA                 ; BB72
     RTS                         ; BB75
+B016_BB76:
     LDY $D9                     ; BB76
     BEQ B016_BB3E               ; BB78
     DEY                         ; BB7A
@@ -2451,6 +2679,7 @@ AeroEngineDrawPowerIcon2:
     LDA #$24                    ; BBDF
     STA PPUDATA                 ; BBE1
     RTS                         ; BBE4
+B016_BBE5:
     LDA #$2C                    ; BBE5
     STA PPUADDR                 ; BBE7
     LDA #$58                    ; BBEA
@@ -2484,6 +2713,7 @@ AeroEngineDrawPowerIcon2:
     LDA B016_BC87,X             ; BC2F
     STA PPUDATA                 ; BC32
     RTS                         ; BC35
+B016_BC36:
     LDA #$2C                    ; BC36
     STA PPUADDR                 ; BC38
     LDA #$78                    ; BC3B

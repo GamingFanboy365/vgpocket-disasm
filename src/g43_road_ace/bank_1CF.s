@@ -787,7 +787,7 @@ LoadStage:
     TAY                         ; E5C2
     LDA LC801,Y                 ; E5C3
     STA $04                     ; E5C6
-    LDA LC802,Y                 ; E5C8
+    LDA LC801+1,Y               ; E5C8
     STA $05                     ; E5CB
     BCC LE5D9                   ; E5CD
     LDA LC901,Y                 ; E5CF
@@ -3436,13 +3436,13 @@ LFDA6:
     STA LaunchSubGame           ; FDBF
     LDA #$00                    ; FDC1
     STA SND_CHN                 ; FDC3
-    LDA #$37                    ; FDC6
+    LDA #<LFE37                 ; FDC6
     STA NMIFunPtr               ; FDC8
-    LDA #$FE                    ; FDCA
+    LDA #>LFE37                 ; FDCA
     STA $3D                     ; FDCC
-    LDA #$CA                    ; FDCE
+    LDA #<LFECA                 ; FDCE
     STA IRQFunPtr               ; FDD0
-    LDA #$FE                    ; FDD2
+    LDA #>LFECA                 ; FDD2
     STA $3B                     ; FDD4
     LDA #$00                    ; FDD6
     STA IRQEnable               ; FDD8
@@ -3485,7 +3485,7 @@ NMI:
     LDA #$05                    ; FE1C
     STA Addr8000Bank            ; FE1E
     JSR MapRom8000              ; FE20
-    JSR $90EA                   ; FE23
+    JSR UpdateSound             ; FE23
     PLA                         ; FE26
     STA Addr8000Bank            ; FE27
     JSR MapRom8000              ; FE29
@@ -3499,6 +3499,7 @@ NMI:
 JmpNMIFunPtr:
     JMP (NMIFunPtr)             ; FE33
     .byte $60
+LFE37:
     LDA PPUSTATUS               ; FE37
     LDA #$00                    ; FE3A
     STA $29                     ; FE3C
@@ -3574,6 +3575,7 @@ IRQ:
 JmpIRQFunPtr:
     JMP (IRQFunPtr)             ; FEC6
     .byte $60
+LFECA:
     LDY #$0A                    ; FECA
 LFECC:
     DEY                         ; FECC
@@ -3609,4 +3611,7 @@ LFECC:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$10,$FE,$30,$FD,$B6,$FE
+    .byte $00,$00,$00,$00,$00,$00,$00
+    .addr NMI                   ; FFFA
+    .addr ProMain               ; FFFC
+    .addr IRQ                   ; FFFE

@@ -4,22 +4,35 @@
 
     .byte $0E
 LC001:
-    .byte $03
-LC002:
-    .byte $C0,$00,$02,$10,$0F,$00,$02,$00,$00,$00,$00,$0F,$C0,$1C,$00,$2C
-    .byte $00,$22,$00,$17,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20
-    .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$0E
-    .byte $00,$27,$00,$21,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20
-    .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$1D,$00,$1F
-    .byte $00,$06,$00,$16,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20
-    .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$09,$00,$19
-    .byte $00,$29,$00,$3A,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20
-    .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
+    .addr LC003                 ; C001
+LC003:
+    .byte $00,$02,$10,$0F,$00,$02,$00,$00,$00,$00
+    .addr LC00F                 ; C00D
+LC00F:
+    .byte $1C,$00,$2C,$00,$22,$00,$17,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
+    .byte $20,$00,$0E,$00,$27,$00,$21,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
+    .byte $1D,$00,$1F,$00,$06,$00,$16,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
+    .byte $09,$00,$19,$00,$29,$00,$3A,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
 LC08F:
-    .byte $95
-LC090:
-    .byte $C0,$9D,$C0,$A5,$C0,$0B,$12,$01,$80,$68,$95,$69,$95,$0B,$12,$60
-    .byte $8A,$6A,$95,$6B,$95,$0B,$12,$6C,$95,$37,$9D,$38,$9D
+    .addr LC095                 ; C08F
+    .addr LC09D                 ; C091
+    .addr LC0A5                 ; C093
+LC095:
+    .byte $0B,$12
+    .addr $8001                 ; C097
+    .byte $68,$95,$69,$95
+LC09D:
+    .byte $0B,$12
+    .addr $8A60                 ; C09F
+    .byte $6A,$95,$6B,$95
+LC0A5:
+    .byte $0B,$12
+    .addr $956C                 ; C0A7
+    .byte $37,$9D,$38,$9D
 RunGame:
 ; called by MainLoop (0AF:FBF7) and jumped to after game over (0AD:AE9E): sets 8x16 sprites and the $A000 bank, then StartStage, which never returns
     LDA #$48                    ; C0AD
@@ -120,8 +133,8 @@ GameFrameLoop:
     JSR MovePlayer              ; C16E
     JSR UpdateEnemyWaves        ; C171
     JSR MoveEnemies             ; C174
-    JSR $A65C                   ; C177
-    JSR $A946                   ; C17A
+    JSR B0AD_A65C               ; C177
+    JSR B0AD_A946               ; C17A
     LDA $0851                   ; C17D
     CMP #$02                    ; C180
     BEQ LC18A                   ; C182
@@ -131,11 +144,11 @@ LC18A:
     LDA #$00                    ; C18A
     STA $0851                   ; C18C
 LC18F:
-    JSR $A2B8                   ; C18F
+    JSR B0AD_A2B8               ; C18F
 LC192:
-    JSR $A20B                   ; C192
-    JSR $A369                   ; C195
-    JSR $AA60                   ; C198
+    JSR B0AD_A20B               ; C192
+    JSR B0AD_A369               ; C195
+    JSR B0AD_AA60               ; C198
     JSR DrawAllSprites          ; C19B
     LDA $8D                     ; C19E
     CMP #$00                    ; C1A0
@@ -158,37 +171,37 @@ LC1B7:
     BNE LC1C8                   ; C1C3
     JMP LC258                   ; C1C5
 LC1C8:
-    JSR $AB11                   ; C1C8
+    JSR B0AD_AB11               ; C1C8
 LC1CB:
     LDA $0D01                   ; C1CB
     CMP #$00                    ; C1CE
     BNE LC1DE                   ; C1D0
-    JSR $AB62                   ; C1D2
-    JSR $AC85                   ; C1D5
-    JSR $ACFF                   ; C1D8
+    JSR B0AD_AB62               ; C1D2
+    JSR B0AD_AC85               ; C1D5
+    JSR B0AD_ACFF               ; C1D8
     JMP LC258                   ; C1DB
 LC1DE:
     CMP #$01                    ; C1DE
     BNE LC1EE                   ; C1E0
-    JSR $B20A                   ; C1E2
-    JSR $B264                   ; C1E5
-    JSR $B2F0                   ; C1E8
+    JSR B0AD_B20A               ; C1E2
+    JSR B0AD_B264               ; C1E5
+    JSR B0AD_B2F0               ; C1E8
     JMP LC258                   ; C1EB
 LC1EE:
     CMP #$02                    ; C1EE
     BNE LC1FE                   ; C1F0
-    JSR $B20A                   ; C1F2
-    JSR $B04D                   ; C1F5
-    JSR $B0F0                   ; C1F8
+    JSR B0AD_B20A               ; C1F2
+    JSR B0AD_B04D               ; C1F5
+    JSR B0AD_B0F0               ; C1F8
     JMP LC258                   ; C1FB
 LC1FE:
     INC $08A1                   ; C1FE
     LDA $08A1                   ; C201
     CMP #$20                    ; C204
     BCC LC20B                   ; C206
-    JSR $B667                   ; C208
+    JSR LargeEnemyFireAimed     ; C208
 LC20B:
-    JSR $ABBC                   ; C20B
+    JSR CheckLargeEnemyCollisions; C20B
     INC $089D                   ; C20E
     LDA $089D                   ; C211
     CMP #$F0                    ; C214
@@ -198,10 +211,10 @@ LC21B:
     LDA $089A                   ; C21B
     CMP #$00                    ; C21E
     BNE LC228                   ; C220
-    JSR $B2F0                   ; C222
+    JSR B0AD_B2F0               ; C222
     JMP LC258                   ; C225
 LC228:
-    JSR $ACFF                   ; C228
+    JSR B0AD_ACFF               ; C228
     JMP LC258                   ; C22B
 LC22E:
     LDA #$00                    ; C22E
@@ -216,12 +229,12 @@ LC242:
     LDA $089A                   ; C242
     CMP #$00                    ; C245
     BNE LC252                   ; C247
-    JSR $B40E                   ; C249
-    JSR $B2F0                   ; C24C
+    JSR B0AD_B40E               ; C249
+    JSR B0AD_B2F0               ; C24C
     JMP LC258                   ; C24F
 LC252:
-    JSR $B46A                   ; C252
-    JSR $ACFF                   ; C255
+    JSR B0AD_B46A               ; C252
+    JSR B0AD_ACFF               ; C255
 LC258:
     JSR JmpBiosKeyFun           ; C258
     INC $0847                   ; C25B
@@ -242,7 +255,7 @@ LC276:
     CMP #$FF                    ; C27F
     BNE LC295                   ; C281
     INC $0898                   ; C283
-    JSR $A610                   ; C286
+    JSR B0AD_A610               ; C286
     LDA $0898                   ; C289
     CMP #$F8                    ; C28C
     BCC LC295                   ; C28E
@@ -253,7 +266,7 @@ LC295:
     CMP #$FF                    ; C298
     BNE LC2AE                   ; C29A
     INC $0887                   ; C29C
-    JSR $A5B2                   ; C29F
+    JSR B0AD_A5B2               ; C29F
     LDA $0887                   ; C2A2
     CMP #$F8                    ; C2A5
     BCC LC2AE                   ; C2A7
@@ -402,15 +415,15 @@ LC3F3:
 LC407:
     CMP #$01                    ; C407
     BNE LC411                   ; C409
-    JSR $B2F0                   ; C40B
+    JSR B0AD_B2F0               ; C40B
     JMP LC41E                   ; C40E
 LC411:
     CMP #$02                    ; C411
     BNE LC41B                   ; C413
-    JSR $B0F0                   ; C415
+    JSR B0AD_B0F0               ; C415
     JMP LC41E                   ; C418
 LC41B:
-    JSR $B2F0                   ; C41B
+    JSR B0AD_B2F0               ; C41B
 LC41E:
     LDA $0894                   ; C41E
     CMP #$25                    ; C421
@@ -440,7 +453,7 @@ LC457:
     LDA $0892                   ; C45A
     CMP #$02                    ; C45D
     BCS LC464                   ; C45F
-    JMP $AF99                   ; C461
+    JMP B0AD_AF99               ; C461
 LC464:
     LDA LDDD5                   ; C464
     LDX #$90                    ; C467
@@ -591,7 +604,7 @@ LC5C9:
     LDA $0602                   ; C5CC
     CMP #$10                    ; C5CF
     BCC LC5A7                   ; C5D1
-    JSR $B79B                   ; C5D3
+    JSR B0AD_B79B               ; C5D3
 LC5D6:
     LDA $060E                   ; C5D6
     CMP #$00                    ; C5D9
@@ -763,7 +776,7 @@ LC71D:
     JSR DrawSpriteAt            ; C765
     JMP LC76E                   ; C768
 LC76B:
-    JMP $AE31                   ; C76B
+    JMP B0AD_AE31               ; C76B
 LC76E:
     RTS                         ; C76E
 UpdateEnemyWaves:
@@ -1077,7 +1090,7 @@ LC9C8:
 LC9E1:
     JMP LCA33                   ; C9E1
 LC9E4:
-    JSR $B4B5                   ; C9E4
+    JSR B0AD_B4B5               ; C9E4
     JMP LCA33                   ; C9E7
 LC9EA:
     LDA $0608                   ; C9EA
@@ -1609,7 +1622,7 @@ MoveEnemies:
     LDA PadPressed              ; CE05
     CMP #$10                    ; CE07
     BNE ResumeMoveEnemies       ; CE09
-    JMP $A1D8                   ; CE0B
+    JMP B0AD_A1D8               ; CE0B
 ResumeMoveEnemies:
 ; MoveEnemies after the Start test: X = 0, $0602 = $80, into MoveEnemySlot; the pause loop at $A1D8 (bank 0AD) jumps back here
     LDX #$00                    ; CE0E
@@ -1660,7 +1673,7 @@ LCE64:
     STA $0650,X                 ; CE79
     STA $0690,X                 ; CE7C
 LCE7F:
-    JMP $A1C9                   ; CE7F
+    JMP StepToNextEnemy         ; CE7F
 LCE82:
     CMP #$20                    ; CE82
     BNE LCEEC                   ; CE84
@@ -1704,7 +1717,7 @@ LCECE:
     STA $0650,X                 ; CEE3
     STA $0690,X                 ; CEE6
 LCEE9:
-    JMP $A1C9                   ; CEE9
+    JMP StepToNextEnemy         ; CEE9
 LCEEC:
     CMP #$30                    ; CEEC
     BNE LCF6B                   ; CEEE
@@ -1727,7 +1740,7 @@ LCEEC:
     JMP LCF51                   ; CF17
 LCF1A:
     STX $0845                   ; CF1A
-    JSR $A4F8                   ; CF1D
+    JSR B0AD_A4F8               ; CF1D
     LDA EVTAction,X             ; CF20
     CMP #$3F                    ; CF23
     BCC LCF51                   ; CF25
@@ -1744,12 +1757,12 @@ LCF1A:
     BEQ LCF4B                   ; CF40
     LDA LDA67                   ; CF42
     STA $0670,X                 ; CF45
-    JMP $A1C9                   ; CF48
+    JMP StepToNextEnemy         ; CF48
 LCF4B:
     LDA LDA27                   ; CF4B
     STA $0670,X                 ; CF4E
 LCF51:
-    JMP $A1C9                   ; CF51
+    JMP StepToNextEnemy         ; CF51
 LCF54:
     LDA #$00                    ; CF54
     STA $0B40,X                 ; CF56
@@ -1758,7 +1771,7 @@ LCF54:
     STA EVTAction,X             ; CF5F
     STA $0940,X                 ; CF62
     STA $0960,X                 ; CF65
-    JMP $A1C9                   ; CF68
+    JMP StepToNextEnemy         ; CF68
 LCF6B:
     CMP #$40                    ; CF6B
     BNE LCFEA                   ; CF6D
@@ -1781,7 +1794,7 @@ LCF6B:
     JMP LCFD0                   ; CF96
 LCF99:
     STX $0845                   ; CF99
-    JSR $A528                   ; CF9C
+    JSR B0AD_A528               ; CF9C
     LDA EVTAction,X             ; CF9F
     CMP #$3F                    ; CFA2
     BCC LCFD0                   ; CFA4
@@ -1803,7 +1816,7 @@ LCFCA:
     LDA LDAA7                   ; CFCA
     STA $0670,X                 ; CFCD
 LCFD0:
-    JMP $A1C9                   ; CFD0
+    JMP StepToNextEnemy         ; CFD0
 LCFD3:
     LDA #$00                    ; CFD3
     STA $0B40,X                 ; CFD5
@@ -1812,7 +1825,7 @@ LCFD3:
     STA EVTAction,X             ; CFDE
     STA $0940,X                 ; CFE1
     STA $0960,X                 ; CFE4
-    JMP $A1C9                   ; CFE7
+    JMP StepToNextEnemy         ; CFE7
 LCFEA:
     CMP #$50                    ; CFEA
     BEQ LCFF1                   ; CFEC
@@ -1895,7 +1908,7 @@ LD0AA:
     STA EVTAction,X             ; D0B5
     STA $0940,X                 ; D0B8
 LD0BB:
-    JMP $A1C9                   ; D0BB
+    JMP StepToNextEnemy         ; D0BB
 LD0BE:
     CMP #$60                    ; D0BE
     BEQ LD0C5                   ; D0C0
@@ -1978,7 +1991,7 @@ LD17E:
     STA EVTAction,X             ; D189
     STA $0940,X                 ; D18C
 LD18F:
-    JMP $A1C9                   ; D18F
+    JMP StepToNextEnemy         ; D18F
 LD192:
     CMP #$70                    ; D192
     BNE LD1CA                   ; D194
@@ -2002,7 +2015,7 @@ LD1B9:
     STA $0650,X                 ; D1C1
     STA $0690,X                 ; D1C4
 LD1C7:
-    JMP $A1C9                   ; D1C7
+    JMP StepToNextEnemy         ; D1C7
 LD1CA:
     CMP #$80                    ; D1CA
     BNE LD1FF                   ; D1CC
@@ -2025,7 +2038,7 @@ LD1EE:
     STA $0650,X                 ; D1F6
     STA $0690,X                 ; D1F9
 LD1FC:
-    JMP $A1C9                   ; D1FC
+    JMP StepToNextEnemy         ; D1FC
 LD1FF:
     CMP #$90                    ; D1FF
     BEQ LD206                   ; D201
@@ -2046,7 +2059,7 @@ LD223:
     LDA #$80                    ; D223
     STA $0690,X                 ; D225
     STX $0845                   ; D228
-    JSR $A558                   ; D22B
+    JSR B0AD_A558               ; D22B
     JMP LD343                   ; D22E
 LD231:
     INC $0960,X                 ; D231
@@ -2162,7 +2175,7 @@ LD32C:
     STA $0960,X                 ; D33D
     STA EVTConvert,X            ; D340
 LD343:
-    JMP $A1C9                   ; D343
+    JMP StepToNextEnemy         ; D343
 LD346:
     CMP #$A0                    ; D346
     BEQ LD34D                   ; D348
@@ -2280,11 +2293,11 @@ LD44D:
     STA $0960,X                 ; D45E
     STA EVTConvert,X            ; D461
 LD464:
-    JMP $A1C9                   ; D464
+    JMP StepToNextEnemy         ; D464
 LD467:
     CMP #$B0                    ; D467
     BEQ LD46E                   ; D469
-    JMP $A001                   ; D46B
+    JMP B0AD_A001               ; D46B
 LD46E:
     INC $0B40,X                 ; D46E
     LDA $0690,X                 ; D471
@@ -2328,7 +2341,7 @@ LD4BE:
     STA $0690,X                 ; D4CD
     STA $0940,X                 ; D4D0
 LD4D3:
-    JMP $A1C9                   ; D4D3
+    JMP StepToNextEnemy         ; D4D3
     .incbin "baserom.bin", $15D4D6, $0541   ; 1% read by CPU
 LDA17:
     .byte $00

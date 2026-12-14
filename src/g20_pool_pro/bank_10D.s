@@ -1201,7 +1201,7 @@ B10D_AA46:
     LDX $092C                   ; AA75
     LDA LD264,X                 ; AA78
     STA $04                     ; AA7B
-    LDA LD265,X                 ; AA7D
+    LDA LD264+1,X               ; AA7D
     STA $05                     ; AA80
     LDX $0951                   ; AA82
     LDY $06F2                   ; AA85
@@ -1713,7 +1713,7 @@ B10D_AEC8:
     LDX $092C                   ; AEF7
     LDA LD264,X                 ; AEFA
     STA $04                     ; AEFD
-    LDA LD265,X                 ; AEFF
+    LDA LD264+1,X               ; AEFF
     STA $05                     ; AF02
     LDX $0951                   ; AF04
     LDY $06F2                   ; AF07
@@ -2197,7 +2197,7 @@ B10D_B2EE:
     LDX $092C                   ; B31D
     LDA LD264,X                 ; B320
     STA $04                     ; B323
-    LDA LD265,X                 ; B325
+    LDA LD264+1,X               ; B325
     STA $05                     ; B328
     LDX $0951                   ; B32A
     LDY $06B8                   ; B32D
@@ -2556,6 +2556,7 @@ B10D_B636:
     STA $06F2                   ; B63B
     LDA $06A2                   ; B63E
     STA $0600                   ; B641
+B10D_B644:
     LDA $080A                   ; B644
     CMP #$02                    ; B647
     BCS B10D_B657               ; B649
@@ -3267,7 +3268,7 @@ B10D_BC92:
     LDX $092C                   ; BCAB
     LDA LD264,X                 ; BCAE
     STA $04                     ; BCB1
-    LDA LD265,X                 ; BCB3
+    LDA LD264+1,X               ; BCB3
     STA $05                     ; BCB6
     LDX $0951                   ; BCB8
     LDY $06F2                   ; BCBB

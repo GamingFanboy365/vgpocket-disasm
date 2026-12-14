@@ -4,21 +4,25 @@
 
     .incbin "baserom.bin", $13C000, $0401   ; never accessed in recorded play
 LC401:
-    .byte $03
-LC402:
-    .byte $C4,$00,$12,$10,$0F,$00,$FF,$00,$00,$00,$00,$0F,$C4,$11,$00,$21
-    .byte $00,$31,$00,$3C,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$03,$00,$06
-    .byte $00,$16,$00,$26,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0B,$00,$1B
-    .byte $00,$1A,$00,$29,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$39,$00,$0E
-    .byte $00,$20,$00,$28,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E
-    .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .addr LC403                 ; C401
+LC403:
+    .byte $00,$12,$10,$0F,$00,$FF,$00,$00,$00,$00
+    .addr LC40F                 ; C40D
+LC40F:
+    .byte $11,$00,$21,$00,$31,$00,$3C,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $03,$00,$06,$00,$16,$00,$26,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0B,$00,$1B,$00,$1A,$00,$29,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $39,$00,$0E,$00,$20,$00,$28,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+    .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
 LC48F:
-    .byte $91
-LC490:
-    .byte $C4,$08,$02,$01,$80,$01,$80,$12,$87
+    .addr LC491                 ; C48F
+LC491:
+    .byte $08,$02
+    .addr $8001                 ; C493
+    .byte $01,$80,$12,$87
     LDA #$00                    ; C499
     STA $7E                     ; C49B
     LDA #$00                    ; C49D
@@ -78,6 +82,7 @@ StateMajor0:
     STA PPUMASK_Shadow          ; C4F9
     LDA #$40                    ; C4FB
     STA Reg2010_Shadow          ; C4FD
+LC4FF:
     JSR ClearAllObjects         ; C4FF
 LC502:
     LDA #$10                    ; C502
@@ -150,6 +155,7 @@ State30:
     JSR FillMemory              ; C586
     LDA #$31                    ; C589
     JSR SetStateMajor           ; C58B
+LC58E:
     LDA #$00                    ; C58E
 LC590:
     STA $0500                   ; C590
@@ -199,7 +205,7 @@ StateMajor4:
     LDA #$0E                    ; C5F6
     STA AddrA000Bank            ; C5F8
     JSR MapRomA000              ; C5FA
-    JSR $B5B9                   ; C5FD
+    JSR State4Dispatch          ; C5FD
     RTS                         ; C600
 StateMajor5:
     RTS                         ; C601
@@ -255,10 +261,10 @@ LoadStage:
     TAY                         ; C66A
     LDA LC401,Y                 ; C66B
     STA $04                     ; C66E
-    LDA LC402,Y                 ; C670
+    LDA LC401+1,Y               ; C670
     STA $05                     ; C673
     BCC LC681                   ; C675
-    LDA $C501,Y                 ; C677
+    LDA LC4FF+2,Y               ; C677
     STA $04                     ; C67A
     LDA LC502,Y                 ; C67C
     STA $05                     ; C67F
@@ -927,10 +933,10 @@ LoadMap:
     TAY                         ; CB69
     LDA LC48F,Y                 ; CB6A
     STA $04                     ; CB6D
-    LDA LC490,Y                 ; CB6F
+    LDA LC48F+1,Y               ; CB6F
     STA $05                     ; CB72
     BCC LCB80                   ; CB74
-    LDA $C58F,Y                 ; CB76
+    LDA LC58E+1,Y               ; CB76
     STA $04                     ; CB79
     LDA LC590,Y                 ; CB7B
     STA $05                     ; CB7E
@@ -2326,10 +2332,10 @@ LD5FE:
     TAY                         ; D601
     LDA LC48F,Y                 ; D602
     STA $02                     ; D605
-    LDA LC490,Y                 ; D607
+    LDA LC48F+1,Y               ; D607
     STA $03                     ; D60A
     BCC LD618                   ; D60C
-    LDA $C58F,Y                 ; D60E
+    LDA LC58E+1,Y               ; D60E
     STA $02                     ; D611
     LDA LC590,Y                 ; D613
     STA $03                     ; D616

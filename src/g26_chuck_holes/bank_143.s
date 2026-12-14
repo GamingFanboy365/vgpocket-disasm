@@ -3,6 +3,7 @@
 .segment "BANK_143"
 
     .byte $06
+B143_A001:
     LDA StateMajor              ; A001
     AND #$0F                    ; A003
     JSR JumpTableA              ; A005
@@ -859,9 +860,9 @@ B143_A80D:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 LoadLevelGrid:
 ; CopyMemory of $E8 bytes from the level's entry (pointer table $A8DC by $057C) to the grid at $0600
-    LDA #$DC                    ; A8B2
+    LDA #<B143_A8DC             ; A8B2
     STA $14                     ; A8B4
-    LDA #$A8                    ; A8B6
+    LDA #>B143_A8DC             ; A8B6
     STA $15                     ; A8B8
     LDA $057C                   ; A8BA
     JSR LoadWordFromTable       ; A8BD
@@ -879,6 +880,7 @@ LoadLevelGrid:
     STA $07                     ; A8D6
     JSR CopyMemory              ; A8D8
     RTS                         ; A8DB
+B143_A8DC:
     .byte $F2,$A8,$F2,$A8,$E2,$A9,$D2,$AA,$C2,$AB,$B2,$AC,$A2,$AD,$92,$AE
     .byte $82,$AF,$72,$B0
 ; data region $2868F0-$2868F1 (table): level 10 entry of $A8DC (bank 143, pointer per level), read at LoadLevelGrid $A8BD with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels

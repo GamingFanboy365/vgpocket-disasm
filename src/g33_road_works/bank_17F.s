@@ -1518,13 +1518,13 @@ LF438:
     STA LaunchSubGame           ; F45C
     LDA #$00                    ; F45E
     STA SND_CHN                 ; F460
-    LDA #$77                    ; F463
+    LDA #<LF577                 ; F463
     STA NMIFunPtr               ; F465
-    LDA #$F5                    ; F467
+    LDA #>LF577                 ; F467
     STA $3D                     ; F469
-    LDA #$FC                    ; F46B
+    LDA #<LF5FC                 ; F46B
     STA IRQFunPtr               ; F46D
-    LDA #$F5                    ; F46F
+    LDA #>LF5FC                 ; F46F
     STA $3B                     ; F471
     LDA #$00                    ; F473
     STA IRQEnable               ; F475
@@ -1570,7 +1570,7 @@ NMI:
     LDA #$05                    ; F548
     STA Addr8000Bank            ; F54A
     JSR MapRom8000              ; F54C
-    JSR $8FB6                   ; F54F
+    JSR RunSoundDriver          ; F54F
     PLA                         ; F552
     STA Addr8000Bank            ; F553
     JSR MapRom8000              ; F555
@@ -1602,6 +1602,7 @@ IRQ:
 JmpIRQFunPtr:
     JMP (IRQFunPtr)             ; F573
     .byte $60
+LF577:
     LDA PPUSTATUS               ; F577
     LDA #$00                    ; F57A
     STA $29                     ; F57C
@@ -1645,7 +1646,7 @@ JmpIRQFunPtr:
     LDA ScrollY                 ; F5D2
     STA PPUSCROLL               ; F5D4
     LDA Reg4106_Shadow          ; F5D7
-    STA $A000                   ; F5D9
+    STA B17C_A000               ; F5D9
     LDA Reg2010_Shadow          ; F5DC
     STA VT_GFXCTRL1             ; F5DE
     LDA Reg2018_Shadow          ; F5E1
@@ -1661,6 +1662,7 @@ JmpIRQFunPtr:
 LF5F8:
     JSR UpdateTimerIrq          ; F5F8
     RTS                         ; F5FB
+LF5FC:
     LDY #$0A                    ; F5FC
 LF5FE:
     DEY                         ; F5FE
@@ -1750,4 +1752,7 @@ LF687:
     BNE LF687                   ; F694
     JMP $0100                   ; F696
 LF699:
-    .incbin "baserom.bin", $2FF699, $0967   ; 0% read by CPU
+    .incbin "baserom.bin", $2FF699, $0961   ; never accessed in recorded play
+    .addr NMI                   ; FFFA
+    .addr ProMain               ; FFFC
+    .addr IRQ                   ; FFFE

@@ -14,7 +14,7 @@ that includes one file per bank, so labels in the module's fixed banks
 ($C000-$FFFF) are visible to its switchable banks.  ld65 (vgpocket.cfg)
 writes every bank back to its file offset; tools/build.py checks the SHA-1.
 """
-import os, sys, gzip, argparse, collections
+import os, re, sys, gzip, argparse, collections
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import m6502, vgpocket as vg
@@ -230,10 +230,781 @@ def jump_table(R, m, origins, site, bank_file, org):
         w += 2
     return ents
 
+# ------------------------------------------------------------------ references
+# Every address the code or the data holds is written with a label where the
+# target is a known place in the module, so that code and data can move (see
+# tools/shifttest.py).  SYMBOLIC = False keeps everything that the old
+# disassembly printed as a number numeric (the references are still found and
+# reported, for the shift test's "before" numbers).
+SYMBOLIC = True
+
+LOADS = {'LDA': 'A', 'LDX': 'X', 'LDY': 'Y'}
+STORES = {'STA': 'A', 'STX': 'X', 'STY': 'Y'}
+WRITES = {'ADC': 'A', 'SBC': 'A', 'AND': 'A', 'ORA': 'A', 'EOR': 'A', 'PLA': 'A',
+          'INX': 'X', 'DEX': 'X', 'TSX': 'X', 'INY': 'Y', 'DEY': 'Y'}
+NEAR_PAIR = 10          # instructions between the two stores of a pointer
+
+class Xref:
+    """address references of one module: code operands, immediate pairs that build a
+    pointer, pointer tables in data.  Fills
+      items   {file offset: (size, kind, value, bank, how)}  data that holds an address:
+              kind 'addr' (word), 'lo'/'hi' (one byte of value)
+      imm     {code offset: ('lo'|'hi', value)}               LDA #<x / LDA #>x
+      fields  [(file offset, size, value, symbolic, how)]     for tools/shifttest.py"""
+    def __init__(self, R, m, banks, origins, code, owner, jtables, labels=None):
+        self.R, self.m, self.banks, self.origins, self.code = R, m, banks, origins, code
+        self.labels = labels or {}
+        self.owner = owner
+        self.mine = set(banks)
+        self.win = collections.defaultdict(list)
+        for b in banks: self.win[origins[b]].append(b)
+        self.jt_words = set()
+        self.jt_sites = jtables
+        for site, ents in jtables.items():
+            if owner[site // BANK] is m:
+                for w, f, a in ents: self.jt_words.update((w, w + 1))
+        self.items = {}
+        self.imm = {}
+        self.ptr_pairs = set()      # ((lo addr, index), (hi addr, index)) of RAM that holds pointers
+        self.tables = {}            # file offset of a pointer table -> how it was found
+        self.cands = []             # pointer tables seen in the code, see find()
+        self._used = {}
+        self.unconfirmed = []       # immediate pairs into scratch pointers that are not read through
+        self.table_ents = {}        # table start -> targets of its entries
+        self._reads = {}
+        self.chains = []; self.refs = {}; self.pure = set()
+        self.mapped = {}
+        self.starts = set()
+        self.mappers = {}
+        self.item_file = {}         # item offset -> its target, where the bank comes from a table
+
+    # where does CPU address t, seen from code or data in bank b, lie?
+    # site: the instruction, for the bank it has just mapped (see bank_context)
+    def resolve(self, b, t, site=None):
+        org = self.origins[b]
+        if org <= t < org + BANK: return b * BANK + t - org, 'same'
+        if t >= 0xC000: return self.m['fixed'] + t - 0xC000, 'fixed'
+        if t < 0x8000: return None, 'ram'
+        c = self.win.get(t & 0xE000, [])
+        if len(c) == 1: return c[0] * BANK + (t & 0x1FFF), 'window'
+        mapped = self.mapped.get(site, {}).get(t & 0xE000)
+        if mapped is not None: return mapped * BANK + (t & 0x1FFF), 'mapped'
+        return None, 'ambiguous' if c else 'unmapped'
+
+    def bank_context(self):
+        """code that maps a bank and then calls or reads into it, in straight-line code:
+        LDA #n / STA bankvar / JSR MapRom8000 (or MapRomA000) / JSR $9xxx.  The bank
+        routines are read to find their variable and how it becomes the bank number
+        (LDA var / LSR A / STA $4107).  Fills self.mapped {instruction: {window: bank}}"""
+        code = self.code
+        mappers = {}
+        for f, nm in self.labels.items():
+            if nm not in ('MapRom8000', 'MapRomA000') or f not in code: continue
+            var = None; sh = 0; g = f
+            for _ in range(8):
+                if g not in code: break
+                mn, mode, arg, n = code[g]
+                if mn == 'LDA' and mode == 'zp': var = arg; sh = 0
+                elif mn == 'LSR' and mode == 'acc': sh += 1
+                elif mn == 'RTS': break
+                g += n
+            if var is not None: mappers[f] = (0x8000 if nm == 'MapRom8000' else 0xA000, var, sh)
+        self.mappers = mappers
+        if not mappers: return
+        nb = self.m['size'] // BANK; first = self.m['start'] // BANK
+        for seq in self.sequences():
+            a = None; vals = {}; state = {}
+            for off, (mn, mode, arg, n) in seq:
+                if state: self.mapped[off] = dict(state)
+                if mn == 'LDA': a = arg if mode == 'imm' else None
+                elif mn == 'STA' and mode == 'zp': vals[arg] = a
+                elif mn == 'JSR':
+                    f, how = self.resolve(off // BANK, arg)
+                    if f in mappers:
+                        w, var, sh = mappers[f]
+                        if vals.get(var) is not None:
+                            bk = first + ((vals[var] >> sh) & (nb - 1))
+                            if self.origins[bk] == w and bk in self.mine: state[w] = bk
+                            else: state.pop(w, None)
+                        else: state.pop(w, None)
+                    elif not (0x8000 <= arg < 0xC000): state = {}
+                    a = None
+                elif mn in WRITES or mode == 'acc' or mn in ('TXA', 'TYA'): a = None
+
+    def inside_ins(self, f):
+        return any((f - k) in self.code and self.code[f - k][3] > k for k in (1, 2))
+
+    def data_ok(self, f):
+        """f can hold a data item: no code, no jump-table word, inside the module"""
+        return f not in self.code and not self.inside_ins(f) and f not in self.jt_words and \
+            f // BANK in self.mine and not self.R.flags[f] & 3
+
+    def add_item(self, f, size, kind, value, how):
+        if any(not self.data_ok(f + k) for k in range(size)): return False
+        for k in range(size):
+            if (f + k) in self.items: return (f + k) == f and self.items[f][:2] == (size, kind)
+            if (f + k - 1) in self.items and self.items[f + k - 1][0] == 2: return False
+        self.items[f] = (size, kind, value, f // BANK, how)
+        return True
+
+    # ---- code: register tracking along straight-line code
+    def sequences(self):
+        """lists of (offset, instruction) of straight-line code, cut at flow ends and at
+        branch/jump targets (where the register contents are not known)"""
+        code, R = self.code, self.R
+        entry = set()
+        for b in self.banks:
+            org = self.origins[b]
+            for i in range(BANK):
+                off = b * BANK + i
+                if off not in code: continue
+                mn, mode, arg, n = code[off]
+                if mode == 'rel':
+                    t = (org + i + 2 + (arg - 256 if arg >= 128 else arg)) & 0xFFFF
+                elif mn in ('JMP', 'JSR') and mode == 'abs': t = arg
+                else: continue
+                f, how = self.resolve(b, t)
+                if f is not None: entry.add(f)
+        out = []
+        for b in self.banks:
+            seq = []
+            for i in range(BANK):
+                off = b * BANK + i
+                if off not in code: continue
+                if seq and (seq[-1][0] + seq[-1][1][3] != off or off in entry):
+                    out.append(seq); seq = []
+                seq.append((off, code[off]))
+                if code[off][0] in ('RTS', 'RTI', 'JMP', 'BRK'):
+                    out.append(seq); seq = []
+            if seq: out.append(seq)
+        return out
+
+    def stores(self, seq):
+        """[(k, store offset, dst (addr, index), src)] of one sequence; src is
+        ('imm', value, load offset) or ('mem', addr, index, gen, inc, load offset)"""
+        reg = {}; gen = {'X': 0, 'Y': 0}; inc = {'X': 0, 'Y': 0}
+        yc = None; ytab = False      # Y: a known constant, or an index set by TAY
+        out = []
+        for k, (off, (mn, mode, arg, n)) in enumerate(seq):
+            idx = {'abx': 'X', 'zpx': 'X', 'aby': 'Y', 'zpy': 'Y'}.get(mode, '')
+            if mn in ('INY', 'DEY'):
+                if yc is not None: yc = (yc + (1 if mn == 'INY' else -1)) & 0xFF
+            elif mn == 'TAY': yc = None; ytab = True
+            elif mn == 'LDY' and mode == 'imm': yc = arg; ytab = False
+            elif mn in ('LDY', 'JSR', 'PLA') and mn != 'PLA': yc = None; ytab = False
+            if mn in LOADS:
+                r = LOADS[mn]
+                if mode == 'imm': reg[r] = ('imm', arg, off)
+                elif mode in ('zp', 'abs', 'zpx', 'abx', 'zpy', 'aby'):
+                    reg[r] = ('mem', arg, idx, gen.get(idx), inc.get(idx), off)
+                elif mode == 'izy' and r == 'A':
+                    # LDA (p),Y: a field of the record p points at, or an entry of a table
+                    reg[r] = ('ind', arg, yc, gen['Y'] if ytab else None, inc['Y'], off)
+                else: reg.pop(r, None)
+                if r in gen: gen[r] += 1; inc[r] = 0
+                # a load whose index register was just changed refers to other bytes
+            elif mn in STORES and mode in ('zp', 'abs', 'zpx', 'abx', 'zpy', 'aby'):
+                s = reg.get(STORES[mn])
+                if s: out.append((k, off, (arg, idx), s))
+            elif mn in ('TAX', 'TAY', 'TXA', 'TYA'):
+                src, dst = {'TAX': ('A', 'X'), 'TAY': ('A', 'Y'), 'TXA': ('X', 'A'), 'TYA': ('Y', 'A')}[mn]
+                if reg.get(src): reg[dst] = reg[src]
+                else: reg.pop(dst, None)
+                if dst in gen: gen[dst] += 1; inc[dst] = 0
+            elif mn in ('INX', 'INY', 'DEX', 'DEY'):
+                r = mn[2]
+                reg.pop(r, None)
+                inc[r] += 1 if mn[:2] == 'IN' else -1
+            elif mn in WRITES or (mode == 'acc'):
+                r = WRITES.get(mn, 'A')
+                reg.pop(r, None)
+                if r in gen: gen[r] += 1; inc[r] = 0
+            elif mn == 'JSR':
+                reg = {}; gen = {'X': gen['X'] + 1, 'Y': gen['Y'] + 1}; inc = {'X': 0, 'Y': 0}
+        return out
+
+    def find(self):
+        code = self.code
+        self.bank_context()
+        self.banked_jump_tables()
+        # pointers in RAM: operands of (zp),Y, (zp,X) and JMP (abs)
+        for off, (mn, mode, arg, n) in code.items():
+            if off // BANK not in self.mine: continue
+            if mode in ('izy', 'izx'): self.ptr_pairs.add(((arg, ''), ((arg + 1) & 0xFF, '')))
+            elif mode == 'ind':
+                if arg < 0x8000: self.ptr_pairs.add(((arg, ''), (arg + 1, '')))
+                else:
+                    f, how = self.resolve(off // BANK, arg)
+                    if f is not None: self.word_at(f, 'JMP (indirect) pointer')
+        ind_banks = collections.defaultdict(set)      # pointer variable -> banks that read through it
+        for off, (mn, mode, arg, n) in code.items():
+            if off // BANK in self.mine and mode in ('izy', 'izx', 'ind'): ind_banks[arg].add(off // BANK)
+        seqs = self.sequences()
+        st = [self.stores(s) for s in seqs]
+        same_loc = lambda a, b: a == b or (a[1] == b[1] and a[0] == b[0])
+        # pointer pairs: two stores into the low and high byte of a known pointer.
+        # RAM sources make new pointer locations (repeat until nothing new).
+        found = []
+        base = set(self.ptr_pairs)
+        # stores into the base pointers that are not part of a pair (numbers, arithmetic):
+        # such a variable is also scratch space, and a pair stored in it must be read through
+        paired = set()
+        for ss in st:
+            for i, (k1, o1, d1, s1) in enumerate(ss):
+                for k2, o2, d2, s2 in ss:
+                    if abs(k1 - k2) <= NEAR_PAIR and ((d1, d2) in base or (d2, d1) in base):
+                        paired.add(o1)
+        group = lambda b: 'fixed' if self.origins[b] >= 0xC000 else b
+        scratch = collections.defaultdict(set)      # address -> banks (or 'fixed') with such stores
+        for off, (mn, mode, arg, n) in code.items():
+            if off // BANK in self.mine and mode in ('zp', 'abs') and off not in paired and \
+               mn in ('STA', 'STX', 'STY', 'ASL', 'LSR', 'ROL', 'ROR'):
+                scratch[arg].add(group(off // BANK))
+        def is_scratch(a, b):
+            g = scratch.get(a, ())
+            return bool(g) if group(b) == 'fixed' else (b in g or 'fixed' in g)
+        bad = set()                 # RAM pairs that also get numbers stored in them
+        for _ in range(6):
+            new = set()
+            found = []
+            self.unconfirmed = []
+            for seq, ss in zip(seqs, st):
+                used = set()
+                for i, (k1, o1, d1, s1) in enumerate(ss):
+                    for j, (k2, o2, d2, s2) in enumerate(ss):
+                        if i == j or abs(k1 - k2) > NEAR_PAIR or j in used: continue
+                        if (d1, d2) not in self.ptr_pairs: continue
+                        # a pointer variable the code also uses for numbers: the value
+                        # must be read through it afterwards
+                        if (d1, d2) in base and not d1[1] and (is_scratch(d1[0], o1 // BANK) or
+                                                               is_scratch(d2[0], o1 // BANK)):
+                            last = max(o1, o2)
+                            # read through in the code after the stores, or (a pointer kept
+                            # for later) somewhere else in the same switchable bank
+                            local = o1 // BANK in ind_banks.get(d1[0], ()) and self.origins[o1 // BANK] < 0xC000
+                            if not local and not self.setter(last) and \
+                               not self.ptr_used(last + code[last][3], d1[0], d2[0]):
+                                if s1[0] == s2[0] == 'imm' and s1[2] != s2[2]:
+                                    self.unconfirmed.append((s1[2], s2[2], s1[1] | s2[1] << 8, o1 // BANK))
+                                continue
+                        found.append((seq, s1, s2, o1, o2, d1, d2))
+                        used.add(j)
+                        if s1[0] == s2[0] == 'imm' and (s1[1] | s2[1] << 8) < 0x8000 and (d1, d2) not in base:
+                            bad.add((d1, d2))
+                        # a pointer copied from RAM: the source holds a pointer too, if it is a
+                        # word (high byte after the low byte) or two arrays with the same index
+                        if s1[0] == s2[0] == 'mem' and s1[1] < 0x8000 and s2[1] < 0x8000 and \
+                           s1[2] == s2[2] and (s2[1] == s1[1] + 1 or
+                                               s1[2] and s1[1] >= 0x100 and 0 < abs(s2[1] - s1[1]) <= 0x40):
+                            p = ((s1[1], s1[2]), (s2[1], s2[2]))
+                            if p not in self.ptr_pairs: new.add(p)
+                        break
+            if not new and not (bad & self.ptr_pairs): break
+            self.ptr_pairs |= new
+            self.ptr_pairs -= bad
+        # immediates: LDA #<x ... LDA #>x
+        allst = collections.defaultdict(set)       # load offset -> destinations it was stored to
+        for ss in st:
+            for k, o, d, s in ss:
+                if s[0] == 'imm': allst[s[2]].add(d)
+        ptr_locs = {x for p in self.ptr_pairs for x in p}
+        self.pairs_imm = []
+        self.refs = collections.defaultdict(set)    # pointer pair -> {(target, end of the stores)}
+        chains = []
+        for seq, s1, s2, o1, o2, d1, d2 in found:
+            dst = (d1, d2); end = max(o1, o2) + code[max(o1, o2)][3]
+            if s1[0] == s2[0] == 'imm':
+                v = s1[1] | s2[1] << 8
+                if v < 0x8000 or s1[2] == s2[2]: continue
+                f, how = self.resolve(o1 // BANK, v)
+                if f is not None and not self.plausible(f): continue
+                # the same LDA # also feeds a variable that holds no pointer: leave it alone
+                shared = any(d not in ptr_locs for d in allst[s1[2]] | allst[s2[2]])
+                self.pairs_imm.append((s1[2], s2[2], v, o1 // BANK, shared))
+                if f is not None and self.owner[f // BANK] is self.m: self.refs[dst].add((f, end))
+            elif s1[0] == s2[0] == 'mem' and s1[1] >= 0x8000 and s2[1] >= 0x8000 and \
+                    s1[2] == s2[2] and s1[3] == s2[3]:
+                self.rom_pair(o1 // BANK, s1, s2, dst, end)
+            elif s1[0] == s2[0] == 'ind' and s1[1] == s2[1]:
+                P = ((s1[1], ''), ((s1[1] + 1) & 0xFF, ''))
+                if s1[2] is not None and s2[2] == (s1[2] + 1) & 0xFF:
+                    chains.append((P, 'field', s1[2], dst, s1[5], end))
+                elif s1[3] is not None and s1[3] == s2[3] and s2[4] == s1[4] + 1:
+                    chains.append((P, 'table', s1[4], dst, s1[5], end))
+        # the kernel's SetObjectPalettes reads the four palette pointers of a frame record
+        # (+2, +4, +6, +8; 0 = none) in a loop on $03, which the register tracking cannot see
+        for f, nm in self.labels.items():
+            if nm == 'SetObjectPalettesNext' and f // BANK in self.mine:
+                g = f
+                for _ in range(4):
+                    if g not in code: break
+                    if code[g][1] == 'izy':
+                        zp = code[g][2]
+                        for k in (2, 4, 6, 8):
+                            chains.append((((zp, ''), ((zp + 1) & 0xFF, '')), 'field', k, ((0, ''), (1, '')), g, g))
+                        break
+                    g += code[g][3]
+        self.chains = chains
+        self.pure = {p for p in base if not is_scratch(p[0][0], self.banks[0]) and not is_scratch(p[1][0], self.banks[0])}
+        self.stage_tables()
+        self.region_tables()
+        self.vectors()
+        # tables found in the code: all starts are known first, so that a table
+        # stops where the next one begins
+        self.starts = {c[1] for c in self.cands} | {c[2] for c in self.cands if c[0] == 'split'}
+        self.object_tables()
+        self.index_routines()
+        for c in self.cands:
+            if c[0] == 'word': ents = self.word_table(c[1], c[2], strict=c[3])
+            elif c[0] == 'one': ents = self.word_at(c[1], c[2])
+            else: ents = self.split_table(c[1], c[2], c[3])
+            for t in ents or (): self.refs[c[-2]].add((t, c[-1]))
+        self.follow_chains()
+        self.sound_data()
+
+    def ptr_used(self, start, lo, hi, depth=3):
+        """True if a path from code offset start reads through the pointer lo/hi
+        ((lo),Y, (lo,X), JMP (lo); also in a called routine) before it is stored to"""
+        key = (start, lo, depth)
+        if key in self._used: return self._used[key]
+        self._used[key] = False
+        code = self.code
+        seen = set(); work = [start]; res = False
+        while work and len(seen) < 1000 and not res:
+            off = work.pop()
+            if off in seen or off not in code: continue
+            seen.add(off)
+            mn, mode, arg, n = code[off]
+            b = off // BANK
+            if mode in ('izy', 'izx', 'ind') and arg == lo: res = True; break
+            if mn in ('STA', 'STX', 'STY', 'ASL', 'LSR', 'ROL', 'ROR') and mode in ('zp', 'abs') and arg in (lo, hi) \
+               and not self.reads_before(off, lo, hi):
+                continue            # overwritten (pointer arithmetic, LDA lo / ADC / STA lo, goes on)
+            if mn in ('RTS', 'RTI', 'BRK'): continue
+            if mn == 'JMP':
+                if mode == 'abs':
+                    f, how = self.resolve(b, arg)
+                    if f is not None: work.append(f)
+                continue
+            if mn == 'JSR':
+                if symbols.is_inline_jsr(self.R, self.m, arg): continue
+                f, how = self.resolve(b, arg)
+                if f is not None and depth > 0 and self.ptr_used(f, lo, hi, depth - 1): res = True; break
+            elif mode == 'rel':
+                t = (self.origins[b] + off % BANK + 2 + (arg - 256 if arg >= 128 else arg)) & 0xFFFF
+                f, how = self.resolve(b, t)
+                if f is not None: work.append(f)
+            work.append(off + n)
+        self._used[key] = res
+        return res
+
+    def setter(self, off):
+        """the store at off is followed only by more constant loads and stores, then RTS:
+        a routine that sets up pointers for its caller"""
+        for _ in range(12):
+            off += self.code[off][3]
+            if off not in self.code: return False
+            mn, mode, arg, n = self.code[off]
+            if mn == 'RTS': return True
+            if not (mn in LOADS and mode == 'imm' or mn in STORES and mode in ('zp', 'abs')): return False
+        return False
+
+    def reads_before(self, off, lo, hi):
+        """one of the 4 instructions before code offset off reads lo or hi"""
+        for _ in range(4):
+            prev = [off - k for k in (1, 2, 3) if (off - k) in self.code and self.code[off - k][3] == k]
+            if not prev: return False
+            off = prev[0]
+            mn, mode, arg, n = self.code[off]
+            if mode in ('zp', 'abs') and arg in (lo, hi) and mn in ('LDA', 'ADC', 'SBC', 'ORA', 'AND', 'EOR', 'LDX', 'LDY'):
+                return True
+        return False
+
+    def plausible(self, f):
+        """a pointer built in the code may point at f: an instruction, or data the CPU read
+        or that data/regions describes (not inside an instruction, not untouched bytes)"""
+        if self.inside_ins(f): return False
+        if f in self.code or self.R.flags[f] & 4: return True
+        return in_region(f)
+
+    # ---- pointer tables
+    def rom_pair(self, b, s1, s2, dst=None, end=None):
+        """a pointer was loaded from ROM: s1 low byte, s2 high byte (same index register)"""
+        e1 = s1[1] + (s1[4] or 0); e2 = s2[1] + (s2[4] or 0)
+        idx = s1[2]
+        f1, h1 = self.resolve(b, e1); f2, h2 = self.resolve(b, e2)
+        if e2 == e1 + 1:
+            if not idx:
+                if f1 is not None: self.cands.append(('one', f1, 'pointer read at $%04X' % e1, dst, end))
+                return
+            if f1 is not None: self.cands.append(('word', f1, 'word table read with %s' % idx, False, dst, end))
+            elif h1 == 'ambiguous':
+                for c in self.win[e1 & 0xE000]:
+                    self.cands.append(('word', c * BANK + (e1 & 0x1FFF), 'word table read at $%04X,%s' % (e1, idx), True, dst, end))
+        elif idx and f1 is not None and f2 is not None and f1 // BANK == f2 // BANK:
+            self.cands.append(('split', f1, f2, 'split table read with %s' % idx, dst, end))
+
+    def target_class(self, b, v):
+        f, how = self.resolve(b, v)
+        if f is None: return how, None
+        if self.owner[f // BANK] is not self.m: return 'outside', None
+        return f // BANK, f
+
+    def item_target(self, w):
+        """file offset in the module that the item at w points at, or None"""
+        it = self.items.get(w)
+        if not it: return None
+        if w in self.item_file: return self.item_file[w]
+        cls, tf = self.target_class(it[3], it[2])
+        return tf
+
+    def banked_jump_tables(self):
+        """LDY i / LDA banks,Y / STA bankvar / JSR MapRomA000 / LDA i / JSR JumpTableA
+        (the game template's StateMajor4, the shared engine's StartSubGame): entry k of
+        the jump table is in the bank that entry k of the bank table maps"""
+        if not self.mappers: return
+        R, code = self.R, self.code
+        nb = self.m['size'] // BANK; first = self.m['start'] // BANK
+        for seq in self.sequences():
+            tbl = None; vals = {}; bank_of = {}
+            for off, (mn, mode, arg, n) in seq:
+                if off // BANK not in self.mine: break
+                if mn == 'LDA':
+                    tbl = None
+                    if mode in ('aby', 'abx'):
+                        f, how = self.resolve(off // BANK, arg, off)
+                        if f is not None and self.owner[f // BANK] is self.m: tbl = f
+                elif mn == 'STA' and mode == 'zp': vals[arg] = tbl
+                elif mn == 'JSR':
+                    f, how = self.resolve(off // BANK, arg)
+                    if f in self.mappers:
+                        w, var, sh = self.mappers[f]
+                        if vals.get(var) is not None: bank_of[w] = (vals[var], sh)
+                    elif symbols.is_inline_jsr(R, self.m, arg) and bank_of and \
+                            not any(e for e in self.jt_sites.get(off, ())):
+                        for win, (t, sh) in bank_of.items():
+                            count = (t - off - 3) // 2 if off < t <= off + 3 + 64 else 16
+                            for k in range(count):
+                                wd = off + 3 + 2 * k
+                                if t + k >= (t // BANK + 1) * BANK or wd + 1 >= (wd // BANK + 1) * BANK: break
+                                v = R.rom[wd] | R.rom[wd + 1] << 8
+                                bk = first + ((R.rom[t + k] >> sh) & (nb - 1))
+                                if not (win <= v < win + BANK) or self.origins[bk] != win or bk not in self.mine:
+                                    break
+                                tf = bk * BANK + (v & 0x1FFF)
+                                if tf not in code: break
+                                if self.add_item(wd, 2, 'addr', v, 'jump table into a mapped bank'):
+                                    self.item_file[wd] = tf
+                        break
+                    tbl = None
+                elif mn in WRITES or mode == 'acc' or mn in ('TXA', 'TYA'): tbl = None
+
+    def word_at(self, f, how):
+        """one pointer word at f; returns [its target] (file offsets in the module)"""
+        if f + 1 >= (f // BANK + 1) * BANK: return []
+        v = self.R.rom[f] | self.R.rom[f + 1] << 8
+        if v >= 0x8000 and self.add_item(f, 2, 'addr', v, how) and self.item_target(f) is not None:
+            return [self.item_target(f)]
+        return []
+
+    def word_table(self, ft, how, strict=False, count=None, mixed=False, most=256):
+        """pointer words from ft: up to count, or while the words point into the same
+        bank as the first (or all into the fixed banks) and the table does not run
+        into the lowest address it points at after itself, code, a jump table or
+        another table.  strict: the table must end exactly where its lowest target
+        starts, with every word pointing into its own bank (tables found in one of
+        several banks that the code sees at the same address); mixed: a table of a
+        known format, whose words may point into any bank of the module, also at
+        bytes the code logger never saw read; most: the largest number of words"""
+        if ft in self.tables: return self.table_ents.get(ft, [])
+        R = self.R
+        b = ft // BANK; end = (b + 1) * BANK
+        limit = end; cls0 = None; ents = []
+        while len(ents) < (count or most):
+            w = ft + 2 * len(ents)
+            if w + 1 >= limit: break
+            if not (self.data_ok(w) and self.data_ok(w + 1)): break
+            if ents and (w in self.tables or w in self.items or w in self.starts): break
+            if (R.flags[w] ^ R.flags[w + 1]) & 4: break
+            v = R.rom[w] | R.rom[w + 1] << 8
+            if v < 0x8000 and count is None: break
+            cls, tf = self.target_class(b, v)
+            if count is None:
+                if cls0 is None: cls0 = cls
+                elif cls != cls0 and not (not strict and isinstance(cls, int) and isinstance(cls0, int) and
+                                          (mixed or self.plausible(tf))):
+                    break           # a table may point into several banks of its module
+                if cls == 'outside': break
+            if tf is not None and tf // BANK == b and ft <= tf <= w + 1 and count is None: break
+            if tf is not None and count is None and self.inside_ins(tf): break
+            if tf is not None and tf // BANK == b and tf > w: limit = min(limit, tf)
+            ents.append((w, v))
+        if strict:
+            if len(ents) < 2 or cls0 != b or ft + 2 * len(ents) != limit: return []
+        if not ents or (count is None and len(ents) < 2 and not strict and cls0 in ('ambiguous', 'unmapped')):
+            return []
+        self.tables[ft] = how
+        out = []
+        for w, v in ents:
+            if v >= 0x8000 and self.add_item(w, 2, 'addr', v, how) and self.item_target(w) is not None:
+                out.append(self.item_target(w))
+        self.table_ents[ft] = out
+        return out
+
+    def split_table(self, fl, fh, how):
+        if fl in self.tables: return self.table_ents.get(fl, [])
+        R = self.R
+        n = fh - fl if 0 < fh - fl <= 256 else (fl - fh if 0 < fl - fh <= 256 else 64)
+        ents = []
+        for k in range(n):
+            a, c = fl + k, fh + k
+            if a // BANK != fl // BANK or c // BANK != fh // BANK: break
+            if not (self.data_ok(a) and self.data_ok(c)): break
+            if k and (a in self.tables or c in self.tables or a in self.starts or c in self.starts or a == fh): break
+            v = R.rom[a] | R.rom[c] << 8
+            cls, tf = self.target_class(fl // BANK, v)
+            ents.append((a, c, v, cls))
+        good = [e for e in ents if e[3] not in ('outside', 'ram') and
+                (e[3] in ('ambiguous', 'unmapped') or self.plausible(self.target_class(fl // BANK, e[2])[1]))]
+        if len(good) < max(2, (3 * len(ents) + 3) // 4): return []
+        self.tables[fl] = how; self.tables[fh] = how
+        out = []
+        for a, c, v, cls in good:
+            if self.add_item(a, 1, 'lo', v, how) and self.add_item(c, 1, 'hi', v, how) and \
+               isinstance(cls, int):
+                out.append(self.target_class(fl // BANK, v)[1])
+        self.table_ents[fl] = out
+        return out
+
+    def ptr_reads(self, start, lo, hi):
+        """offsets of the instructions that read through the pointer lo/hi on the paths
+        from code offset start, up to where it is stored to (called routines included)"""
+        key = (start, lo)
+        if key in self._reads: return self._reads[key]
+        code = self.code
+        seen = set(); work = [(start, 3)]; out = set()
+        while work and len(seen) < 2000:
+            off, depth = work.pop()
+            if off in seen or off not in code: continue
+            seen.add(off)
+            mn, mode, arg, n = code[off]
+            b = off // BANK
+            if mode in ('izy', 'izx', 'ind') and arg == lo: out.add(off)
+            if mn in ('STA', 'STX', 'STY', 'ASL', 'LSR', 'ROL', 'ROR', 'INC', 'DEC') and mode in ('zp', 'abs') \
+               and arg in (lo, hi):
+                continue            # stored to, or moved (the offsets are not known any more)
+            if mn in ('RTS', 'RTI', 'BRK'): continue
+            if mn == 'JMP':
+                if mode == 'abs':
+                    f, how = self.resolve(b, arg)
+                    if f is not None: work.append((f, depth))
+                continue
+            if mn == 'JSR':
+                if symbols.is_inline_jsr(self.R, self.m, arg): continue
+                f, how = self.resolve(b, arg)
+                if f is not None and depth > 0: work.append((f, depth - 1))
+            elif mode == 'rel':
+                t = (self.origins[b] + off % BANK + 2 + (arg - 256 if arg >= 128 else arg)) & 0xFFFF
+                f, how = self.resolve(b, t)
+                if f is not None: work.append((f, depth))
+            work.append((off + n, depth))
+        self._reads[key] = out
+        return out
+
+    def follow_chains(self):
+        """pointers inside the records and tables that known pointers point at:
+        LDY #k / LDA (p),Y / STA q / INY / LDA (p),Y / STA q+1 makes the word at +k of
+        every record p can point at (on the paths from where p was set; anywhere for
+        a pointer variable that holds nothing else) a pointer; with Y from TAY, p
+        points at a word table"""
+        done = set()
+        for _ in range(6):
+            grew = False
+            for P, kind, k, dst, site, end in self.chains:
+                for r, rend in list(self.refs.get(P, ())):
+                    if (r, site, k) in done: continue
+                    if P not in self.pure and site not in self.ptr_reads(rend, P[0][0], P[1][0]): continue
+                    done.add((r, site, k))
+                    if (r + k) // BANK != r // BANK: continue
+                    if kind == 'field': ents = self.word_at(r + k, 'record field +%d' % k)
+                    else: ents = self.word_table(r + k, 'table through a pointer')
+                    for t in ents:
+                        if (t, end) not in self.refs[dst]:
+                            self.refs[dst].add((t, end)); grew = True
+            if not grew: break
+
+    def object_tables(self):
+        """the kernel's object tables, read by EVTCVTFun (data/labels): a word table
+        indexed by object type points at tables indexed by the high nibble of the
+        object's state, then by its low nibble, then by EVTAction; that one points at
+        records that start with the object's handler (EVTRunFun jumps there)"""
+        code = self.code
+        for f, nm in self.labels.items():
+            if nm != 'EVTCVTFun' or f // BANK not in self.mine: continue
+            g = f; tops = []
+            for _ in range(12):
+                if g not in code: break
+                mn, mode, arg, n = code[g]
+                if mn == 'LDA' and mode == 'aby':
+                    t, how = self.resolve(g // BANK, arg, g)
+                    if t is None or self.owner[t // BANK] is not self.m: break
+                    if not tops or t == tops[0] + 0x100: tops.append(t)
+                g += n
+            if not tops: continue
+            for t in tops: self.starts.add(t)
+            lv1 = set()
+            for t in tops:
+                lv1.update(self.word_table(t, 'object type table', mixed=True, most=128))
+            lv2 = set()
+            for t in sorted(lv1): lv2.update(self.word_table(t, 'object state table', mixed=True, most=16))
+            lv3 = set()
+            for t in sorted(lv2): lv3.update(self.word_table(t, 'object animation table', mixed=True, most=16))
+            lv4 = set()
+            for t in sorted(lv3): lv4.update(self.word_table(t, 'object action table', mixed=True))
+            for t in sorted(lv4): self.word_at(t, 'object handler')
+
+    def index_routines(self):
+        """a small routine found in several games, p = the word at p + 2*A:
+        ASL A / TAY / LDA (p),Y / PHA / INY / LDA (p),Y / STA p+1 / PLA / STA p / RTS.
+        Where code sets p to a table (LDA #< / STA p / LDA #> / STA p+1) and calls it,
+        the table holds pointers; a second call in a row indexes the table found by
+        the first"""
+        code = self.code
+        shape = [('ASL', 'acc'), ('TAY', 'imp'), ('LDA', 'izy'), ('PHA', 'imp'), ('INY', 'imp'),
+                 ('LDA', 'izy'), ('STA', 'zp'), ('PLA', 'imp'), ('STA', 'zp'), ('RTS', 'imp')]
+        routines = {}
+        for f, (mn, mode, arg, n) in code.items():
+            if mn != 'ASL' or mode != 'acc': continue
+            g = f; ins = []
+            for want in shape:
+                if g not in code or code[g][:2] != want: break
+                ins.append(code[g]); g += code[g][3]
+            else:
+                zp = ins[2][2]
+                if ins[5][2] == zp and ins[6][2] == zp + 1 and ins[8][2] == zp: routines[f] = zp
+        if not routines: return
+        for seq in self.sequences():
+            imm = {}; a = None; cur = {}       # zp -> tables p points at
+            known = {(lo, hi) for lo, hi, v, bb, sh in self.pairs_imm}
+            for off, (mn, mode, arg, n) in seq:
+                if off // BANK not in self.mine: break
+                if mn == 'LDA': a = (arg, off) if mode == 'imm' else None
+                elif mn == 'STA' and mode == 'zp':
+                    imm[arg] = a; cur.pop(arg, None); cur.pop((arg - 1) & 0xFF, None)
+                elif mn == 'JSR':
+                    f, how = self.resolve(off // BANK, arg)
+                    zp = routines.get(f)
+                    if zp is None: imm = {}; cur = {}; a = None; continue
+                    if zp in cur: tabs = cur[zp]
+                    elif imm.get(zp) is not None and imm.get(zp + 1) is not None:
+                        (vl, lo), (vh, hi) = imm[zp], imm[zp + 1]
+                        t, how = self.resolve(off // BANK, vl | vh << 8)
+                        tabs = [t] if t is not None and self.owner[t // BANK] is self.m else []
+                        if tabs and (lo, hi) not in known and lo != hi:
+                            self.pairs_imm.append((lo, hi, vl | vh << 8, lo // BANK, False))
+                    else: tabs = []
+                    nxt = []
+                    for t in tabs:
+                        nxt += self.word_table(t, 'word table read by $%04X' % arg, mixed=True)
+                    imm.pop(zp, None); imm.pop(zp + 1, None)
+                    cur[zp] = nxt; a = None
+                elif mn in WRITES or mode == 'acc' or mn in ('TXA', 'TYA'): a = None
+
+    def sound_data(self):
+        """the JungleTac sound driver (StartSoundTracks, data/labels): the sound pointer
+        table it reads (LDA table,Y) points at headers 'channel count - 1, then channel
+        and stream pointer per channel'; inside a stream, $FE $FF and a word jump back
+        to the loop point"""
+        R, code = self.R, self.code
+        # StartSoundTracks, by name or by its code: ASL A / TAY / LDA t,Y / STA p /
+        # INY / LDA t,Y / STA p+1 / LDY #0 / LDA (p),Y / STA n / INY / LDA (p),Y / TAX
+        shape = [('ASL', 'acc'), ('TAY', 'imp'), ('LDA', 'aby'), ('STA', 'zp'), ('INY', 'imp'),
+                 ('LDA', 'aby'), ('STA', 'zp'), ('LDY', 'imm'), ('LDA', 'izy'), ('STA', 'zp'),
+                 ('INY', 'imp'), ('LDA', 'izy'), ('TAX', 'imp')]
+        found = {f for f, nm in self.labels.items() if nm == 'StartSoundTracks'}
+        for f, (mn, mode, arg, n) in code.items():
+            if mn != 'ASL' or mode != 'acc' or f // BANK not in self.mine: continue
+            g = f; ins = []
+            for want in shape:
+                if g not in code or code[g][:2] != want: break
+                ins.append(code[g]); g += code[g][3]
+            else:
+                if ins[2][2] == ins[5][2] and ins[6][2] == ins[3][2] + 1 and ins[7][2] == 0 and \
+                   ins[8][2] == ins[11][2] == ins[3][2]:
+                    found.add(f)
+        for f in sorted(found):
+            if f // BANK not in self.mine: continue
+            g = f; ft = None
+            for _ in range(10):
+                if g not in code: break
+                mn, mode, arg, n = code[g]
+                if mn == 'LDA' and mode == 'aby':
+                    ft, how = self.resolve(g // BANK, arg, g); break
+                g += n
+            if ft is None: continue
+            # the table may hold $0000 for unused sound numbers: read it word by word
+            # up to the lowest header it points at
+            heads = []; limit = (ft // BANK + 1) * BANK; w = ft
+            while w + 1 < limit and len(heads) < 128:
+                v = R.rom[w] | R.rom[w + 1] << 8
+                if v:
+                    t, how = self.resolve(w // BANK, v)
+                    if t is None or self.owner[t // BANK] is not self.m or self.inside_ins(t) or \
+                       not 1 <= R.rom[t] + 1 <= 6:
+                        break
+                    if t // BANK == w // BANK and t > w: limit = min(limit, t)
+                    if self.add_item(w, 2, 'addr', v, 'sound pointer table'): heads.append(t)
+                    elif w not in self.items: break
+                    else: heads.append(self.item_target(w))
+                w += 2
+            self.tables.setdefault(ft, 'sound pointer table')
+            streams = set()
+            for h in heads:
+                if h is None: continue
+                cnt = R.rom[h] + 1
+                if not 1 <= cnt <= 6: continue
+                for k in range(cnt):
+                    streams.update(self.word_at(h + 2 + 3 * k, 'sound header stream pointer'))
+            marks = sorted(streams | set(heads) | set(self.tables))
+            for st in sorted(streams):
+                nxt = next((x for x in marks if x > st), st + 0x800)
+                end = min(nxt, st + 0x800, (st // BANK + 1) * BANK - 3)
+                for q in range(st, end):
+                    if R.rom[q] == 0xFE and R.rom[q + 1] == 0xFF:
+                        v = R.rom[q + 2] | R.rom[q + 3] << 8
+                        t, how = self.resolve(q // BANK, v)
+                        if t is not None and st <= t <= q: self.word_at(q + 2, 'sound stream loop')
+
+    def stage_tables(self):
+        """stage records of the game template (tools/stages.py): the palette pointer at +10"""
+        try:
+            import stages
+        except ImportError: return
+        for g, ls, tf in stages.find_tables(bytes(self.R.rom)):
+            if not g in self.m['games']: continue
+            self.word_table(tf, 'stage table (LoadStage)', count=len(stages.records(g, tf, bytes(self.R.rom))))
+            for k, f, rec in stages.records(g, tf, bytes(self.R.rom)):
+                self.word_at(f + 10, 'stage record palette pointer')
+
+    def region_tables(self):
+        """pointer tables named in data/regions: 'pointer table ... N words/entries' over the whole region"""
+        for st, (end, kind, note) in region_notes().items():
+            if st // BANK not in self.mine or 'pointer' not in note: continue
+            for mt in re.finditer(r'(\$[0-9A-F]+|\d+) (?:words|word pointers|entries|pointers)', note):
+                c = mt.group(1)
+                n = int(c[1:], 16) if c.startswith('$') else int(c)
+                if n and end - st == 2 * n:
+                    self.word_table(st, 'region table', count=n); break
+
+    def vectors(self):
+        s, n = self.m['start'], self.m['size']
+        for k in (6, 4, 2):
+            self.word_at(s + n - k, 'vector')
+
 # ------------------------------------------------------------------ output
 def hexb(x): return '$%02X' % x
 
-def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables, lib_entries=()):
+def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables, lib_entries=(), shift=None, write_banks=None):
     os.makedirs(out_dir, exist_ok=True)
     labels = {}     # file offset -> name
     # collect labels: every in-module reference that lands on an instruction start or on a non-code byte
@@ -376,13 +1147,89 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables, lib_e
                 dirs = ''.join(n for b, n in ((8, 'Up'), (4, 'Down'), (2, 'Left'), (1, 'Right')) if common & b)
                 if len(ks) == 1: labels[f] = kind + (dirs or 'None')
                 else: labels[f] = kind + (dirs + 'Any' if dirs else 'Other')
+    named = set()
     for f, nm in symbols.module_labels(m):
-        labels[f] = nm
-    # make names unique
+        labels[f] = nm; named.add(f)
+    # ---- references (see Xref): pointers in data, immediate pairs, operands that
+    # point inside an instruction or a word, or into a switchable bank seen from another
+    X = Xref(R, m, banks, origins, code, owner, jtables, labels)
+    X.find()
+    for w, (size, kind, v, bb, how) in list(X.items.items()):
+        if size == 2 and (w + 1) in labels and (w + 1) not in code and SYMBOLIC:
+            if (w + 1) in named: del X.items[w]
+            else: del labels[w + 1]
+    old_labels = set(labels)
+    cpu_of = lambda f: origins[f // BANK] + f % BANK
+    def labelable(f):
+        return owner[f // BANK] is m and not X.inside_ins(f) and (f - 1) not in jt_words and \
+            not ((f - 1) in X.items and X.items[f - 1][0] == 2)
+    def new_label(f):
+        if f not in labels:
+            c = cpu_of(f)
+            labels[f] = (symbols.name_for(m, f, c) if f in code else None) or lab_for(f, c)
+        return f
+    def anchor(f, indexed=False):
+        """(label offset, delta) that names file offset f"""
+        if f in labels: return f, 0
+        if labelable(f): return new_label(f), 0
+        if indexed and X.inside_ins(f):
+            # LDA table-1,Y: a table that starts right after the instruction
+            for g in range(f + 1, f + 4):
+                if g not in code and not X.inside_ins(g) and labelable(g): return new_label(g), f - g
+        for k in (1, 2):
+            if (f - k) in code and code[f - k][3] > k or (f - k) in X.items and X.items[f - k][0] > k or \
+               ((f - k) in jt_words and k == 1):
+                return new_label(f - k), k
+        return None
+    op_ref = {}         # code offset -> anchor of its absolute operand
+    imm_ref = {}        # code offset -> ('<' or '>', anchor)
+    item_ref = {}       # item offset -> anchor
+    fields = []         # (file offset, size, address, symbolic, kind, how) of every address field
+    for b in banks:
+        for i in range(BANK):
+            off = b * BANK + i
+            if off not in code: continue
+            mn, mode, arg, n = code[off]
+            if mode not in ('abs', 'abx', 'aby', 'ind') or arg < 0x8000 or arg in regs: continue
+            f, how = X.resolve(b, arg, off)
+            a = None
+            if f is not None and owner[f // BANK] is m:
+                if f in labels and (how not in ('window', 'mapped') or SYMBOLIC): a = (f, 0)
+                elif SYMBOLIC: a = anchor(f, mode in ('abx', 'aby'))
+            if a: op_ref[off] = a
+            fields.append((off + 1, 2, arg, a is not None, 'operand', how))
+    loads = collections.defaultdict(set)
+    for lo, hi, v, bb, shared in X.pairs_imm:
+        loads[lo].add(v); loads[hi].add(v >> 8)
+    for lo, hi, v, bb, shared in X.pairs_imm:
+        f, how = X.resolve(bb, v)
+        a = None
+        if f is not None and owner[f // BANK] is m and SYMBOLIC and not shared and len(loads[lo]) == 1 \
+           and len(loads[hi]) == 1:
+            a = anchor(f)
+            if a: imm_ref[lo] = ('<', a); imm_ref[hi] = ('>', a)
+        fields.append((lo + 1, 1, v, a is not None, 'immediate pair', how if not shared else 'shared'))
+    for lo, hi, v, bb in X.unconfirmed:
+        f, how = X.resolve(bb, v)
+        if v >= 0x8000 and f is not None and owner[f // BANK] is m and X.plausible(f):
+            fields.append((lo + 1, 1, v, False, 'immediate pair', 'unconfirmed'))
+    for w, (size, kind, v, bb, how) in sorted(X.items.items()):
+        f, rhow = (X.item_file[w], 'mapped') if w in X.item_file else X.resolve(bb, v)
+        a = None
+        if f is not None and owner[f // BANK] is m and SYMBOLIC:
+            a = anchor(f)
+            if a: item_ref[w] = a
+        fields.append((w, size, v, a is not None, how, rhow))
+    # make names unique (labels of the older passes keep their names)
     used = collections.Counter()
-    for f in sorted(labels):
+    for f in sorted(labels, key=lambda f: (f not in old_labels, f)):
         nm = labels[f]; used[nm] += 1
         if used[nm] > 1: labels[f] = '%s_%d' % (nm, used[nm])
+    def expr(a, paren=False):
+        f, d = a
+        if not d: return labels[f]
+        e = labels[f] + ('+%d' % d if d > 0 else '-%d' % -d)
+        return '(%s)' % e if paren else e
     by_cpu_fixed = {}
     def operand_label(b, org, t):
         f = file_of(m, origins, b * BANK, org, t)
@@ -400,10 +1247,18 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables, lib_e
         lines.append('; %s' % stats)
         lines.append('.segment "BANK_%03X"' % b)
         lines.append('')
+        sh = shift if shift and shift['bank'] == b else None
+        stops = {sh['ins'], sh['cut']} if sh else set()
         i = 0
         while i < BANK:
             off = b * BANK + i
             cpu = org + i
+            if sh and i == sh['cut']:
+                lines.append('; shifttest: %d bytes of padding removed here' % sh['n'])
+                i += sh['n']
+                continue
+            if sh and i == sh['ins']:
+                lines.append('    .res %d, $EA                 ; shifttest: inserted bytes' % sh['n'])
             if off in labels:
                 lines.append('%s:' % labels[off])
             note = symbols.comment(m, off)
@@ -420,11 +1275,16 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables, lib_e
                 def lab(a, w, b=b, org=org):
                     if w == 2:
                         if a in regs: return regs[a]
-                        if a >= 0x8000: return operand_label(b, org, a)
+                        if a >= 0x8000:
+                            if mode == 'rel': return operand_label(b, org, a)
+                            return expr(op_ref[off]) if off in op_ref else None
                     if a < 0x2000 and mode not in ('imm',):
                         return symbols.ram_name(m, a)
                     return None
-                txt = m6502.fmt(mn, mode, arg, cpu, lab)
+                if off in imm_ref:
+                    txt = '%s #%s%s' % (mn, imm_ref[off][0], expr(imm_ref[off][1], True))
+                else:
+                    txt = m6502.fmt(mn, mode, arg, cpu, lab)
                 lines.append('    %-28s; %04X' % (txt.lower() if False else txt, cpu))
                 i += n
                 continue
@@ -433,12 +1293,23 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables, lib_e
                 nm = labels.get(f)
                 ok = nm and origins[f // BANK] + f % BANK == a
                 lines.append('    .word %-22s; %04X' % (nm if ok else '$%04X' % a, cpu))
+                fields.append((off, 2, a, bool(ok), 'jump table', 'same'))
                 i += 2
+                continue
+            if SYMBOLIC and off in X.items and i + X.items[off][0] <= BANK:
+                size, kind, v, bb, how = X.items[off]
+                if size == 2:
+                    t = expr(item_ref[off]) if off in item_ref else '$%04X' % v
+                    lines.append('    .addr %-22s; %04X' % (t, cpu))
+                else:
+                    t = ('<' if kind == 'lo' else '>') + (expr(item_ref[off], True) if off in item_ref else '$%04X' % v)
+                    lines.append('    .byte %-22s; %04X' % (t, cpu))
+                i += size
                 continue
             # data run up to next code / label / jump-table word
             j = i + 1
             while j < BANK and (b * BANK + j) not in code and (b * BANK + j) not in labels and (b * BANK + j) not in jt_words \
-                    and (b * BANK + j) not in regions:
+                    and (b * BANK + j) not in regions and j not in stops and not (SYMBOLIC and (b * BANK + j) in X.items):
                 j += 1
             run = j - i
             if run >= INCBIN_MIN:
@@ -448,7 +1319,8 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables, lib_e
                     chunk = R.rom[b * BANK + k: b * BANK + min(j, k + 16)]
                     lines.append('    .byte ' + ','.join(hexb(x) for x in chunk))
             i = j
-        open(os.path.join(out_dir, fn), 'w').write('\n'.join(lines) + '\n')
+        if write_banks is None or b in write_banks:
+            open(os.path.join(out_dir, fn), 'w').write('\n'.join(lines) + '\n')
     main = ['; %s' % m['title'],
             '; module %s: file $%06X-$%06X' % (m['name'], m['start'], m['start'] + m['size'] - 1),
             '; games: %s' % (', '.join('%d %s' % (g, vg.name(g)) for g in m['games']) or '(boot menu)'),
@@ -461,10 +1333,26 @@ def emit_module(R, m, banks, origins, code, owner, out_dir, regs, jtables, lib_e
     for fn in files:
         main.append('.include "%s"' % fn)
     open(os.path.join(out_dir, 'main.s'), 'w').write('\n'.join(main) + '\n')
-    return labels
+    return dict(labels=labels, fields=fields)
 
+_region_notes = None
 def region_notes():
     """{start: (end, kind, note)} from data/regions/*.txt (see data/regions/README.md)"""
+    global _region_notes
+    if _region_notes is None: _region_notes = _read_region_notes()
+    return _region_notes
+
+_in_region = None
+def in_region(f):
+    """True if file offset f lies in a range of data/regions"""
+    global _in_region
+    if _in_region is None:
+        _in_region = bytearray(vg.SIZE)
+        for st, (end, k, n) in region_notes().items():
+            _in_region[st:end] = b'\x01' * (end - st)
+    return bool(_in_region[f])
+
+def _read_region_notes():
     out = {}
     d = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'regions')
     if not os.path.isdir(d): return out
@@ -504,20 +1392,19 @@ def write_cfg(origins, path):
     L.append('}')
     open(path, 'w').write('\n'.join(L) + '\n')
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--cdl', default=os.path.join(ROOT, 'data', 'vgpocket.cdl.gz'))
-    ap.add_argument('--out', default=os.path.join(ROOT, 'src'))
-    a = ap.parse_args()
+def prepare(cdl=None):
+    """everything emit_module needs: ROM, code/data log, modules, bank origins, decoded
+    code, jump tables and the library routines of tools/libcode.py"""
+    cdl = cdl or os.path.join(ROOT, 'data', 'vgpocket.cdl.gz')
     if not vg.check(): sys.exit('baserom.bin does not match (sha1 %s expected)' % vg.SHA1)
-    R = Rom(a.cdl)
+    R = Rom(cdl)
     mods, owner = module_table()
     origins = [bank_origin(R, b, owner) for b in range(NBANKS)]
     code, inline, jtables = analyse(R, mods, owner, origins)
     # library routines that no game calls, found by tools/libcode.py (computed
     # with the default code/data log only)
     lib_entries = set()
-    if os.path.abspath(a.cdl) == os.path.abspath(os.path.join(ROOT, 'data', 'vgpocket.cdl.gz')):
+    if os.path.abspath(cdl) == os.path.abspath(os.path.join(ROOT, 'data', 'vgpocket.cdl.gz')):
         import progress
         progress.rom_measure(want_map=True)
         for e, ins, _ in progress.last_libcode:
@@ -527,16 +1414,34 @@ def main():
     symbols.init(R, code)
     symbols.find_kernel_modules(mods)
     regs = symbols.register_names(os.path.join(ROOT, 'include', 'vt09.inc'))
+    return dict(R=R, mods=mods, owner=owner, origins=origins, code=code, jtables=jtables,
+                lib_entries=lib_entries, regs=regs)
+
+def module_banks(ctx, m):
+    return [b for b in range(NBANKS) if ctx['owner'][b] is m]
+
+def emit(ctx, m, out_dir, shift=None, write_banks=None):
+    """write src/<module>/ for module m; shift (tools/shifttest.py) inserts filler bytes in one bank;
+    write_banks: write only these bank files (and main.s)"""
+    return emit_module(ctx['R'], m, module_banks(ctx, m), ctx['origins'], ctx['code'], ctx['owner'], out_dir,
+                       ctx['regs'], ctx['jtables'], ctx['lib_entries'], shift=shift, write_banks=write_banks)
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--cdl', default=os.path.join(ROOT, 'data', 'vgpocket.cdl.gz'))
+    ap.add_argument('--out', default=os.path.join(ROOT, 'src'))
+    a = ap.parse_args()
+    ctx = prepare(a.cdl)
     summary = []
-    for m in mods:
-        banks = [b for b in range(NBANKS) if owner[b] is m]
-        emit_module(R, m, banks, origins, code, owner, os.path.join(a.out, m['name']), regs, jtables, lib_entries)
-        summary.append((m['name'], banks))
-    write_cfg(origins, os.path.join(ROOT, 'vgpocket.cfg'))
+    for m in ctx['mods']:
+        emit(ctx, m, os.path.join(a.out, m['name']))
+        summary.append((m['name'], module_banks(ctx, m)))
+    write_cfg(ctx['origins'], os.path.join(ROOT, 'vgpocket.cfg'))
     open(os.path.join(a.out, 'modules.txt'), 'w').write(
         '\n'.join('%s %s' % (n, ' '.join('%03X' % b for b in bs)) for n, bs in summary) + '\n')
+    code = ctx['code']
     tot = sum(v[3] for v in code.values())
-    print('modules: %d  instructions: %d  code bytes: %d (%.1f%% of ROM)' % (len(mods), len(code), tot, 100.0 * tot / vg.SIZE))
+    print('modules: %d  instructions: %d  code bytes: %d (%.1f%% of ROM)' % (len(ctx['mods']), len(code), tot, 100.0 * tot / vg.SIZE))
 
 if __name__ == '__main__':
     main()

@@ -795,7 +795,7 @@ LoadStage:
     TAY                         ; E684
     LDA LC001,Y                 ; E685
     STA $04                     ; E688
-    LDA LC002,Y                 ; E68A
+    LDA LC001+1,Y               ; E68A
     STA $05                     ; E68D
     BCC LE69B                   ; E68F
     LDA LC101,Y                 ; E691
@@ -1498,10 +1498,10 @@ LoadMap:
     TAY                         ; EB5D
     LDA RunGame,Y               ; EB5E
     STA $04                     ; EB61
-    LDA $C11E,Y                 ; EB63
+    LDA RunGame+1,Y             ; EB63
     STA $05                     ; EB66
     BCC LEB74                   ; EB68
-    LDA $C21D,Y                 ; EB6A
+    LDA LC21B+2,Y               ; EB6A
     STA $04                     ; EB6D
     LDA LC21E,Y                 ; EB6F
     STA $05                     ; EB72
@@ -3677,13 +3677,13 @@ LFB9A:
     STA LaunchSubGame           ; FBBE
     LDA #$00                    ; FBC0
     STA SND_CHN                 ; FBC2
-    LDA #$36                    ; FBC5
+    LDA #<NMIAPPFun             ; FBC5
     STA NMIFunPtr               ; FBC7
-    LDA #$FC                    ; FBC9
+    LDA #>NMIAPPFun             ; FBC9
     STA $3D                     ; FBCB
-    LDA #$C3                    ; FBCD
+    LDA #<LFCC3                 ; FBCD
     STA IRQFunPtr               ; FBCF
-    LDA #$FC                    ; FBD1
+    LDA #>LFCC3                 ; FBD1
     STA $3B                     ; FBD3
     LDA #$00                    ; FBD5
     STA IRQEnable               ; FBD7
@@ -3725,7 +3725,7 @@ NMI:
     LDA #$05                    ; FC1B
     STA Addr8000Bank            ; FC1D
     JSR MapRom8000              ; FC1F
-    JSR $8CB6                   ; FC22
+    JSR RunSoundDriver          ; FC22
     PLA                         ; FC25
     STA Addr8000Bank            ; FC26
     JSR MapRom8000              ; FC28
@@ -3811,6 +3811,7 @@ IRQ:
 JmpIRQFunPtr:
     JMP (IRQFunPtr)             ; FCBF
     .byte $60
+LFCC3:
     LDY #$0A                    ; FCC3
 LFCC5:
     DEY                         ; FCC5
@@ -3943,4 +3944,7 @@ LFD60:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$0F,$FC,$3D,$FB,$AF,$FC
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .addr NMI                   ; FFFA
+    .addr ProMain               ; FFFC
+    .addr IRQ                   ; FFFE

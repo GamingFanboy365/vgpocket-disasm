@@ -3,6 +3,7 @@
 .segment "BANK_0AD"
 
     .byte $0D
+B0AD_A001:
     CMP #$C0                    ; A001
     BEQ B0AD_A008               ; A003
     JMP B0AD_A070               ; A005
@@ -225,6 +226,7 @@ StepToNextEnemy:
     JMP MoveEnemySlot           ; A1D4
 B0AD_A1D7:
     RTS                         ; A1D7
+B0AD_A1D8:
     LDA #$00                    ; A1D8
     STA $0602                   ; A1DA
 B0AD_A1DD:
@@ -247,6 +249,7 @@ B0AD_A1FF:
     CMP #$10                    ; A204
     BNE B0AD_A1DD               ; A206
     JMP ResumeMoveEnemies       ; A208
+B0AD_A20B:
     LDA $0600                   ; A20B
     CLC                         ; A20E
     ADC #$08                    ; A20F
@@ -325,6 +328,7 @@ B0AD_A2A0:
     STA $05CD                   ; A2B4
 B0AD_A2B7:
     RTS                         ; A2B7
+B0AD_A2B8:
     LDA PadHeld                 ; A2B8
     AND #$80                    ; A2BA
     BEQ B0AD_A31C               ; A2BC
@@ -407,6 +411,7 @@ B0AD_A35E:
     CMP #$0F                    ; A364
     BCC B0AD_A325               ; A366
     RTS                         ; A368
+B0AD_A369:
     LDA #$00                    ; A369
     STA $083F                   ; A36B
     STA $0844                   ; A36E
@@ -582,6 +587,7 @@ B0AD_A4EC:
     STA $0900,Y                 ; A4F1
     STA $0930,Y                 ; A4F4
     RTS                         ; A4F7
+B0AD_A4F8:
     LDX $0845                   ; A4F8
     LDY EVTAction,X             ; A4FB
     LDA LDB7B,Y                 ; A4FE
@@ -602,6 +608,7 @@ B0AD_A51E:
 B0AD_A524:
     INC EVTAction,X             ; A524
     RTS                         ; A527
+B0AD_A528:
     LDX $0845                   ; A528
     LDY EVTAction,X             ; A52B
     LDA LDBF9,Y                 ; A52E
@@ -622,6 +629,7 @@ B0AD_A54E:
 B0AD_A554:
     INC EVTAction,X             ; A554
     RTS                         ; A557
+B0AD_A558:
     LDX $0845                   ; A558
     LDA $0600                   ; A55B
     CMP $0610,X                 ; A55E
@@ -662,6 +670,7 @@ B0AD_A582:
     STA $0940,X                 ; A5AE
 B0AD_A5B1:
     RTS                         ; A5B1
+B0AD_A5B2:
     .byte $AD
 ; data region $15A5B3-$15A65B (code): bank 0AD $A5B2-$A65B pickup routines: JSR $A5B2 at $C29F (while $0885 = $FF, energy pickup: +2 to $0868, cap 9) and JSR $A610 at $C286 (while $0896 = $FF: INC $0D07); recursive descent from both entries covers $A5B2-$A65B, every path ends in RTS
     .byte $86,$08,$38,$E9,$10,$8D,$88,$08,$AD,$86,$08,$18,$69,$10,$8D,$89
@@ -669,12 +678,14 @@ B0AD_A5B1:
     .byte $8D,$8B,$08,$AD,$00,$06,$CD,$88,$08,$90,$31,$CD,$89,$08,$B0,$2C
     .byte $AD,$01,$06,$CD,$8A,$08,$90,$24,$CD,$8B,$08,$B0,$1F,$A9,$00,$8D
     .byte $85,$08,$A9,$11,$8D,$CD,$05,$AD,$68,$08,$18,$69,$02,$8D,$68,$08
-    .byte $AD,$68,$08,$C9,$0A,$90,$05,$A9,$09,$8D,$68,$08,$60,$AD,$97,$08
-    .byte $38,$E9,$10,$8D,$88,$08,$AD,$97,$08,$18,$69,$10,$8D,$89,$08,$AD
-    .byte $98,$08,$38,$E9,$10,$8D,$8A,$08,$AD,$98,$08,$18,$69,$10,$8D,$8B
-    .byte $08,$AD,$00,$06,$CD,$88,$08,$90,$1F,$CD,$89,$08,$B0,$1A,$AD,$01
-    .byte $06,$CD,$8A,$08,$90,$12,$CD,$8B,$08,$B0,$0D,$A9,$00,$8D,$96,$08
-    .byte $EE,$07,$0D,$A9,$11,$8D,$CD,$05,$60
+    .byte $AD,$68,$08,$C9,$0A,$90,$05,$A9,$09,$8D,$68,$08,$60
+B0AD_A610:
+    .byte $AD,$97,$08,$38,$E9,$10,$8D,$88,$08,$AD,$97,$08,$18,$69,$10,$8D
+    .byte $89,$08,$AD,$98,$08,$38,$E9,$10,$8D,$8A,$08,$AD,$98,$08,$18,$69
+    .byte $10,$8D,$8B,$08,$AD,$00,$06,$CD,$88,$08,$90,$1F,$CD,$89,$08,$B0
+    .byte $1A,$AD,$01,$06,$CD,$8A,$08,$90,$12,$CD,$8B,$08,$B0,$0D,$A9,$00
+    .byte $8D,$96,$08,$EE,$07,$0D,$A9,$11,$8D,$CD,$05,$60
+B0AD_A65C:
     LDA $087F                   ; A65C
     CMP #$FF                    ; A65F
     BNE B0AD_A664               ; A661
@@ -987,6 +998,7 @@ B0AD_A8AE:
     LDA #$03                    ; A93E
     STA $0AC0,Y                 ; A940
     JMP B0AD_A884               ; A943
+B0AD_A946:
     LDA $087F                   ; A946
     CMP #$FF                    ; A949
     BNE B0AD_A94E               ; A94B
@@ -1109,6 +1121,7 @@ B0AD_AA45:
     STA $0BC0,Y                 ; AA5A
 B0AD_AA5D:
     JMP B0AD_AA37               ; AA5D
+B0AD_AA60:
     LDA #$00                    ; AA60
     STA $0846                   ; AA62
 B0AD_AA65:
@@ -1193,6 +1206,7 @@ B0AD_AB03:
     JMP B0AD_AA65               ; AB0D
 B0AD_AB10:
     RTS                         ; AB10
+B0AD_AB11:
     .byte $A9,$80
     STA $086B                   ; AB13
     LDA #$00                    ; AB16
@@ -1230,6 +1244,7 @@ B0AD_AB54:
     STA $087F                   ; AB5B
     STA $0895                   ; AB5E
     RTS                         ; AB61
+B0AD_AB62:
     LDA $086C                   ; AB62
     CMP #$40                    ; AB65
     BCS B0AD_AB6F               ; AB67
@@ -1360,6 +1375,7 @@ B0AD_AC7A:
     CMP #$0F                    ; AC80
     BCC B0AD_AC04               ; AC82
     RTS                         ; AC84
+B0AD_AC85:
     LDA $0881                   ; AC85
     CMP #$10                    ; AC88
     BNE B0AD_AC9E               ; AC8A
@@ -1414,6 +1430,7 @@ B0AD_ACD1:
     STA $08A1                   ; ACFB
 B0AD_ACFE:
     RTS                         ; ACFE
+B0AD_ACFF:
     LDA #$00                    ; ACFF
     STA $0602                   ; AD01
 B0AD_AD04:
@@ -1556,6 +1573,7 @@ B0AD_AE23:
     JMP B0AD_AD04               ; AE2D
 B0AD_AE30:
     RTS                         ; AE30
+B0AD_AE31:
     JSR JmpClrACTFun            ; AE31
     JSR EndFrame                ; AE34
     LDA #$0C                    ; AE37
@@ -1718,8 +1736,101 @@ B0AD_AF8E:
     CMP #$20                    ; AF94
     BCC B0AD_AF3E               ; AF96
     RTS                         ; AF98
+B0AD_AF99:
 ; data region $15AF99-$15B4B4 (code): bank 0AD map-top code: JMP $AF99 at $C461 (stage clear: INC $0D01, after stage 4 (CMP #$04) the all-clear wait and JMP $C0AD, else JMP $C0D4 StartStage) and the per-stage JSR $B04D/$B0F0/$B20A/$B264/$B2F0/$B40E/$B46A in GameFrameLoop ($C1E2-$C252) and $C40B-$C41B; recursive descent from these entries covers $AEA1-$B4E4 with no undefined opcode, leaving the bank only to $C0AD/$C0D4 and kernel $E496-$E523
-    .incbin "baserom.bin", $15AF99, $051C   ; never accessed in recorded play
+    .byte $20,$1D,$E5,$20,$23,$E5,$EE,$01,$0D,$AD,$05,$0D,$C9,$09,$B0,$06
+    .byte $EE,$05,$0D,$4C,$B7,$AF,$EE,$06,$0D,$A9,$00,$8D,$05,$0D,$A9,$00
+    .byte $8D,$02,$06,$AC,$02,$06,$A9,$00,$99,$20,$0D,$EE,$02,$06,$AD,$02
+    .byte $06,$C9,$10,$90,$EE,$AD,$01,$0D,$C9,$04,$90,$3D,$A9,$00,$8D,$02
+    .byte $06,$AC,$02,$06,$A9,$00,$99,$00,$0D,$EE,$02,$06,$AD,$02,$06,$C9
+    .byte $20,$90,$EE,$A9,$00,$8D,$01,$0D,$A9,$00,$8D,$00,$0D,$AD,$77,$DF
+    .byte $A2,$80,$A0,$68,$20,$96,$E4,$20,$23,$E5,$20,$20,$E5,$A5,$34,$29
+    .byte $80,$D0,$1E,$20,$23,$E5,$4C,$03,$B0,$AC,$02,$06,$A9,$00,$99,$20
+    .byte $0D,$EE,$02,$06,$AD,$02,$06,$C9,$10,$90,$EE,$20,$F6,$E4,$4C,$D4
+    .byte $C0,$A9,$00,$8D,$00,$0D,$8D,$01,$0D,$8D,$02,$0D,$8D,$03,$0D,$8D
+    .byte $04,$0D,$8D,$05,$0D,$8D,$06,$0D,$8D,$07,$0D,$8D,$08,$0D,$20,$F6
+    .byte $E4,$4C,$AD,$C0
+B0AD_B04D:
+    .byte $AD,$81,$08,$C9,$08,$D0,$12,$A9,$FF,$8D,$82,$08,$AD,$6B,$08,$C9
+    .byte $80,$D0,$06,$20,$A1,$AE,$4C,$EF,$B0,$AD,$6B,$08,$C9,$90,$F0,$03
+    .byte $4C,$EF,$B0,$A9,$00,$8D,$7A,$08,$8D,$02,$06,$EE,$80,$08,$EE,$81
+    .byte $08,$A9,$00,$8D,$8D,$08,$AD,$80,$08,$C9,$04,$B0,$03,$4C,$EF,$B0
+    .byte $A9,$00,$8D,$8E,$08,$8D,$02,$06,$AC,$8E,$08,$B9,$20,$0A,$C9,$00
+    .byte $F0,$0D,$EE,$8E,$08,$AD,$8E,$08,$C9,$20,$B0,$E4,$4C,$95,$B0,$AE
+    .byte $02,$06,$AD,$02,$06,$C9,$04,$B0,$0C,$AD,$6B,$08,$38,$E9,$18,$99
+    .byte $40,$0A,$4C,$CB,$B0,$AD,$6B,$08,$18,$69,$18,$99,$40,$0A,$A9,$4A
+    .byte $99,$60,$0A,$A9,$00,$99,$80,$0A,$99,$C0,$0A,$A9,$FF,$99,$20,$0A
+    .byte $EE,$02,$06,$AD,$02,$06,$C9,$07,$90,$AE,$A9,$00,$8D,$80,$08,$EE
+    .byte $8D,$08,$60
+B0AD_B0F0:
+    .byte $A9,$00,$8D,$02,$06,$AE,$02,$06,$BD,$20,$0A,$C9,$FF,$F0,$03,$4C
+    .byte $FC,$B1,$AD,$8D,$08,$C9,$03,$B0,$12,$EE,$8C,$08,$AD,$8C,$08,$C9
+    .byte $30,$90,$08,$A9,$00,$8D,$8C,$08,$20,$8D,$B0,$AD,$7A,$08,$C9,$00
+    .byte $D0,$0F,$BD,$5F,$DE,$8D,$7B,$08,$BD,$74,$DE,$8D,$7D,$08,$4C,$3D
+    .byte $B1,$BD,$5F,$DE,$8D,$7B,$08,$BD,$74,$DE,$8D,$7D,$08,$A9,$00,$8D
+    .byte $7C,$08,$8D,$7E,$08,$18,$2E,$7B,$08,$2E,$7C,$08,$18,$2E,$7B,$08
+    .byte $2E,$7C,$08,$18,$2E,$7B,$08,$2E,$7C,$08,$18,$2E,$7B,$08,$2E,$7C
+    .byte $08,$18,$2E,$7D,$08,$2E,$7E,$08,$18,$2E,$7D,$08,$2E,$7E,$08,$18
+    .byte $2E,$7D,$08,$2E,$7E,$08,$18,$2E,$7D,$08,$2E,$7E,$08,$BD,$89,$DE
+    .byte $C9,$FF,$F0,$1F,$4C,$87,$B1,$BD,$80,$0A,$18,$6D,$7B,$08,$9D,$80
+    .byte $0A,$90,$03,$FE,$40,$0A,$BD,$40,$0A,$18,$6D,$7C,$08,$9D,$40,$0A
+    .byte $4C,$BC,$B1,$BD,$80,$0A,$38,$ED,$7B,$08,$9D,$80,$0A,$B0,$03,$DE
+    .byte $40,$0A,$BD,$40,$0A,$38,$ED,$7C,$08,$9D,$40,$0A,$BD,$C0,$0A,$18
+    .byte $6D,$7D,$08,$9D,$C0,$0A,$90,$03,$FE,$60,$0A,$BD,$60,$0A,$18,$6D
+    .byte $7E,$08,$9D,$60,$0A,$4C,$D8,$B1,$BD,$40,$0A,$C9,$08,$90,$18,$BD
+    .byte $40,$0A,$C9,$F8,$B0,$11,$BD,$60,$0A,$C9,$08,$90,$0A,$BD,$60,$0A
+    .byte $C9,$F8,$B0,$03,$4C,$FC,$B1,$A9,$00,$9D,$20,$0A,$EE,$02,$06,$AD
+    .byte $02,$06,$C9,$20,$B0,$03,$4C,$F5,$B0,$60
+B0AD_B20A:
+    .byte $AD,$6C,$08,$C9,$40,$B0,$06,$EE,$6C,$08,$4C,$60,$B2,$AD,$82,$08
+    .byte $C9,$FF,$D0,$0A,$AD,$6B,$08,$C9,$80,$D0,$03,$4C,$60,$B2,$EE,$A1
+    .byte $08,$AD,$A1,$08,$C9,$20,$90,$03,$20,$67,$B6,$AD,$6E,$08,$C9,$00
+    .byte $F0,$03,$4C,$51,$B2,$CE,$6B,$08,$AD,$6B,$08,$C9,$68,$B0,$05,$A9
+    .byte $10,$8D,$6E,$08,$4C,$60,$B2,$EE,$6B,$08,$AD,$6B,$08,$C9,$98,$90
+    .byte $05,$A9,$00,$8D,$6E,$08,$20,$BC,$AB,$60
+B0AD_B264:
+    .byte $AD,$81,$08,$C9,$0A,$D0,$12,$A9,$FF,$8D,$82,$08,$AD,$6B,$08,$C9
+    .byte $80,$D0,$06,$20,$A1,$AE,$4C,$EF,$B2,$AD,$6B,$08,$C9,$81,$F0,$03
+    .byte $4C,$EF,$B2,$A9,$00,$8D,$7A,$08,$8D,$02,$06,$EE,$80,$08,$EE,$81
+    .byte $08,$AD,$80,$08,$C9,$06,$B0,$03,$4C,$EF,$B2,$A9,$00,$8D,$8D,$08
+    .byte $A9,$00,$8D,$8E,$08,$8D,$02,$06,$AC,$8E,$08,$B9,$20,$0A,$C9,$00
+    .byte $F0,$0D,$EE,$8E,$08,$AD,$8E,$08,$C9,$20,$B0,$E4,$4C,$AC,$B2,$AE
+    .byte $02,$06,$A9,$80,$99,$40,$0A,$A9,$4A,$99,$60,$0A,$A9,$00,$99,$80
+    .byte $0A,$99,$C0,$0A,$A9,$FF,$99,$20,$0A,$EE,$02,$06,$AD,$02,$06,$C9
+    .byte $02,$90,$C5,$A9,$00,$8D,$80,$08,$EE,$8D,$08,$60
+B0AD_B2F0:
+    .byte $A9,$00,$8D,$02,$06,$AD,$8D,$08,$C9,$0C,$B0,$12,$EE,$8C,$08,$AD
+    .byte $8C,$08,$C9,$04,$90,$08,$A9,$00,$8D,$8C,$08,$20,$AC,$B2,$A9,$00
+    .byte $8D,$02,$06,$AE,$02,$06,$BD,$20,$0A,$C9,$FF,$F0,$03,$4C,$00,$B4
+    .byte $BD,$9E,$DE,$8D,$7B,$08,$BD,$B6,$DE,$8D,$7D,$08,$4C,$2F,$B3,$A9
+    .byte $00,$8D,$7C,$08,$8D,$7E,$08,$18,$2E,$7B,$08,$2E,$7C,$08,$18,$2E
+    .byte $7B,$08,$2E,$7C,$08,$18,$2E,$7B,$08,$2E,$7C,$08,$18,$2E,$7D,$08
+    .byte $2E,$7E,$08,$18,$2E,$7D,$08,$2E,$7E,$08,$18,$2E,$7D,$08,$2E,$7E
+    .byte $08,$BD,$CE,$DE,$C9,$FF,$F0,$1F,$4C,$6B,$B3,$BD,$80,$0A,$18,$6D
+    .byte $7B,$08,$9D,$80,$0A,$90,$03,$FE,$40,$0A,$BD,$40,$0A,$18,$6D,$7C
+    .byte $08,$9D,$40,$0A,$4C,$A0,$B3,$BD,$80,$0A,$38,$ED,$7B,$08,$9D,$80
+    .byte $0A,$B0,$03,$DE,$40,$0A,$BD,$40,$0A,$38,$ED,$7C,$08,$9D,$40,$0A
+    .byte $BD,$E6,$DE,$C9,$FF,$F0,$1C,$BD,$C0,$0A,$18,$6D,$7D,$08,$9D,$C0
+    .byte $0A,$90,$03,$FE,$60,$0A,$BD,$60,$0A,$18,$6D,$7E,$08,$9D,$60,$0A
+    .byte $4C,$DC,$B3,$BD,$C0,$0A,$38,$ED,$7D,$08,$9D,$C0,$0A,$B0,$03,$DE
+    .byte $60,$0A,$BD,$60,$0A,$38,$ED,$7E,$08,$9D,$60,$0A,$BD,$40,$0A,$C9
+    .byte $08,$90,$18,$BD,$40,$0A,$C9,$F8,$B0,$11,$BD,$60,$0A,$C9,$08,$90
+    .byte $0A,$BD,$60,$0A,$C9,$F8,$B0,$03,$4C,$00,$B4,$A9,$00,$9D,$20,$0A
+    .byte $EE,$02,$06,$AD,$02,$06,$C9,$20,$B0,$03,$4C,$13,$B3,$60
+B0AD_B40E:
+    .byte $A9,$00,$8D,$7A,$08,$8D,$90,$08,$8D,$02,$06,$A9,$00,$8D,$8D,$08
+    .byte $A9,$00,$8D,$8E,$08,$8D,$02,$06,$AC,$8E,$08,$B9,$20,$0A,$C9,$00
+    .byte $F0,$0D,$EE,$8E,$08,$AD,$8E,$08,$C9,$20,$B0,$E4,$4C,$26,$B4,$AE
+    .byte $02,$06,$A9,$80,$99,$40,$0A,$A9,$52,$99,$60,$0A,$A9,$00,$99,$80
+    .byte $0A,$99,$C0,$0A,$A9,$FF,$99,$20,$0A,$EE,$02,$06,$AD,$02,$06,$C9
+    .byte $02,$90,$C5,$A9,$00,$8D,$80,$08,$EE,$8D,$08,$60
+B0AD_B46A:
+    .byte $A9,$00,$8D,$9B,$08,$AD,$00,$06,$C9,$80,$B0,$03,$4C,$81,$B4,$A9
+    .byte $00,$8D,$7A,$08,$4C,$86,$B4,$A9,$FF,$8D,$7A,$08,$A9,$00,$8D,$02
+    .byte $06,$AE,$02,$06,$A9,$80,$9D,$40,$0A,$A9,$50,$9D,$60,$0A,$A9,$00
+    .byte $9D,$80,$0A,$9D,$C0,$0A,$A9,$FF,$9D,$20,$0A,$EE,$02,$06,$AD,$02
+    .byte $06,$C9,$0F,$90,$DC,$A9,$00,$8D,$80,$08,$60
+B0AD_B4B5:
     LDA #$00                    ; B4B5
     STA $0602                   ; B4B7
 B0AD_B4BA:
@@ -2049,6 +2160,7 @@ B0AD_B78B:
     STA $0DA0,X                 ; B797
 B0AD_B79A:
     RTS                         ; B79A
+B0AD_B79B:
     LDA #$00                    ; B79B
     STA $0602                   ; B79D
 B0AD_B7A0:

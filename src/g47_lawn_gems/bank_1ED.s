@@ -2,11 +2,43 @@
 ; code 7119 bytes, CPU data 551, graphics 0, untouched 1182
 .segment "BANK_1ED"
 
-    .byte $0A,$21,$A0,$F6,$A5,$F2,$A7,$E1,$A8,$1B,$D0,$73,$D1,$E6,$D0,$3F
-    .byte $CC,$0C,$CC,$A6,$CB,$C4,$CA,$23,$CB,$0A,$D5,$5A,$D8,$64,$D9,$92
-    .byte $DB,$23,$A0,$25,$A0,$29,$A0,$8F,$A0,$41,$A0,$20,$04,$00,$00,$00
-    .byte $00,$1B,$1C,$1D,$1C,$1E,$1F,$20,$1F,$21,$22,$23,$22,$18,$19,$1A
-    .byte $19
+    .byte $0A
+B1ED_A001:
+    .addr B1ED_A021             ; A001
+    .addr B1ED_A5F6             ; A003
+    .addr B1ED_A7F2             ; A005
+    .addr B1ED_A8E1             ; A007
+    .addr LD01B                 ; A009
+    .addr LD173                 ; A00B
+    .addr LD0E6                 ; A00D
+    .addr LCC3F                 ; A00F
+    .addr LCC0C                 ; A011
+    .addr LCBA6                 ; A013
+    .addr LCAC4                 ; A015
+    .addr LCB23                 ; A017
+    .addr LD50A                 ; A019
+    .addr LD85A                 ; A01B
+    .addr LD964                 ; A01D
+    .addr LDB92                 ; A01F
+B1ED_A021:
+    .addr B1ED_A023             ; A021
+B1ED_A023:
+    .addr B1ED_A025             ; A023
+B1ED_A025:
+    .addr B1ED_A029             ; A025
+    .addr B1ED_A08F             ; A027
+B1ED_A029:
+    .addr B1ED_A041             ; A029
+    .byte $20,$04,$00,$00,$00,$00
+B1ED_A031:
+    .byte $1B,$1C,$1D,$1C
+B1ED_A035:
+    .byte $1E,$1F,$20,$1F
+B1ED_A039:
+    .byte $21,$22,$23,$22
+B1ED_A03D:
+    .byte $18,$19,$1A,$19
+B1ED_A041:
     JSR StopObjectY             ; A041
     JSR StopObjectX             ; A044
     JSR CheckPlayerBButton      ; A047
@@ -45,22 +77,29 @@ B1ED_A086:
 B1ED_A08A:
     JSR StepPlayerDown          ; A08A
     RTS                         ; A08D
-    .byte $60,$A7,$A0,$10,$04,$00,$00,$00,$00,$41,$1C,$41,$1C,$43,$44,$45
-    .byte $46
+    .byte $60
+B1ED_A08F:
+    .addr B1ED_A0A7             ; A08F
+    .byte $10,$04,$00,$00,$00,$00
+B1ED_A097:
+    .byte $41,$1C,$41,$1C
+B1ED_A09B:
+    .byte $43,$44,$45,$46
 B1ED_A09F:
     JSR CheckPlayerHitByClass2or8; A09F
     RTS                         ; A0A2
 B1ED_A0A3:
     JSR FinishPlayerGameOver    ; A0A3
     RTS                         ; A0A6
+B1ED_A0A7:
     LDA $05C8                   ; A0A7
     CMP #$02                    ; A0AA
     BEQ B1ED_A0A3               ; A0AC
     LDA #$01                    ; A0AE
     STA $0626                   ; A0B0
-    LDA #$97                    ; A0B3
+    LDA #<B1ED_A097             ; A0B3
     STA $0A00,X                 ; A0B5
-    LDA #$A0                    ; A0B8
+    LDA #>B1ED_A097             ; A0B8
     STA $0A10,X                 ; A0BA
     JSR CheckAnimLastTick       ; A0BD
     BNE B1ED_A09F               ; A0C0
@@ -91,6 +130,7 @@ B1ED_A0F4:
 B1ED_A0FC:
     LDA #$00                    ; A0FC
     STA $0C09                   ; A0FE
+B1ED_A101:
     STA $0C07                   ; A101
     LDA #$00                    ; A104
     STA $0C02                   ; A106
@@ -117,9 +157,9 @@ B1ED_A0FC:
     RTS                         ; A137
 FinishPlayerGameOver:
 ; player handler pointer $A09B; on the last animation tick (CheckAnimLastTick) queues the 4 x 1 block $0854 at PPU $0626, DrawStatusIcon06AC, ClearAllObjects, $05DC = 2, SpawnType9
-    LDA #$9B                    ; A138
+    LDA #<B1ED_A09B             ; A138
     STA $0A00,X                 ; A13A
-    LDA #$A0                    ; A13D
+    LDA #>B1ED_A09B             ; A13D
     STA $0A10,X                 ; A13F
     JSR CheckAnimLastTick       ; A142
     BNE B1ED_A171               ; A145
@@ -197,9 +237,9 @@ B1ED_A1CE:
     STA $057A                   ; A1D3
     RTS                         ; A1D6
 B1ED_A1D7:
-    LDA #$35                    ; A1D7
+    LDA #<B1ED_A035             ; A1D7
     STA $0A00,X                 ; A1D9
-    LDA #$A0                    ; A1DC
+    LDA #>B1ED_A035             ; A1DC
     STA $0A10,X                 ; A1DE
     LDA #$00                    ; A1E1
     STA $0940,X                 ; A1E3
@@ -238,9 +278,9 @@ B1ED_A225:
     STA $057A                   ; A22A
     RTS                         ; A22D
 B1ED_A22E:
-    LDA #$39                    ; A22E
+    LDA #<B1ED_A039             ; A22E
     STA $0A00,X                 ; A230
-    LDA #$A0                    ; A233
+    LDA #>B1ED_A039             ; A233
     STA $0A10,X                 ; A235
     LDA #$00                    ; A238
     STA $0940,X                 ; A23A
@@ -281,9 +321,9 @@ B1ED_A27D:
     STA $057A                   ; A282
     RTS                         ; A285
 B1ED_A286:
-    LDA #$3D                    ; A286
+    LDA #<B1ED_A03D             ; A286
     STA $0A00,X                 ; A288
-    LDA #$A0                    ; A28B
+    LDA #>B1ED_A03D             ; A28B
     STA $0A10,X                 ; A28D
     LDA #$00                    ; A290
     STA $0910,X                 ; A292
@@ -324,9 +364,9 @@ B1ED_A2D5:
     STA $057A                   ; A2DA
     RTS                         ; A2DD
 B1ED_A2DE:
-    LDA #$31                    ; A2DE
+    LDA #<B1ED_A031             ; A2DE
     STA $0A00,X                 ; A2E0
-    LDA #$A0                    ; A2E3
+    LDA #>B1ED_A031             ; A2E3
     STA $0A10,X                 ; A2E5
     LDA #$00                    ; A2E8
     STA $0910,X                 ; A2EA
@@ -697,10 +737,22 @@ ReleaseType4AsType13Object:
     STA $05C1                   ; A5F2
 B1ED_A5F5:
     RTS                         ; A5F5
-    .byte $F8,$A5,$FA,$A5,$04,$A6,$86,$A6,$7C,$A6,$91,$A6,$F7,$D9,$11,$A6
+B1ED_A5F6:
+    .addr B1ED_A5F8             ; A5F6
+B1ED_A5F8:
+    .addr B1ED_A5FA             ; A5F8
+B1ED_A5FA:
+    .addr B1ED_A604             ; A5FA
+    .addr B1ED_A686             ; A5FC
+    .addr B1ED_A67C             ; A5FE
+    .addr B1ED_A691             ; A600
+    .addr LD9F7                 ; A602
+B1ED_A604:
+    .addr B1ED_A611             ; A604
     .byte $03,$04,$00,$00,$00,$00,$03,$09,$0F,$15
 B1ED_A610:
     RTS                         ; A610
+B1ED_A611:
     LDA $05E1                   ; A611
     CMP #$01                    ; A614
     BNE B1ED_A63A               ; A616
@@ -752,8 +804,20 @@ DrawType4BlockAtObject:
     STA $04                     ; A676
     JSR QueueBlockAtPixel       ; A678
     RTS                         ; A67B
-    .byte $85,$A6,$10,$01,$00,$00,$00,$00,$FF,$60,$90,$A6,$10,$01,$00,$00
-    .byte $00,$00,$FF,$60,$60,$9A,$A6,$03,$01,$00,$00,$00,$00,$FF
+B1ED_A67C:
+    .addr B1ED_A685             ; A67C
+    .byte $10,$01,$00,$00,$00,$00,$FF
+B1ED_A685:
+    .byte $60
+B1ED_A686:
+    .addr B1ED_A690             ; A686
+    .byte $10,$01,$00,$00,$00,$00,$FF,$60
+B1ED_A690:
+    .byte $60
+B1ED_A691:
+    .addr B1ED_A69A             ; A691
+    .byte $03,$01,$00,$00,$00,$00,$FF
+B1ED_A69A:
     LDA #$00                    ; A69A
     STA $05B4                   ; A69C
     STA $05B9                   ; A69F
@@ -864,6 +928,7 @@ B1ED_A765:
     ORA #$80                    ; A783
     STA EVTConvert,X            ; A785
     RTS                         ; A788
+B1ED_A789:
     LDA $05BD                   ; A789
     CLC                         ; A78C
     ADC #$0E                    ; A78D
@@ -907,8 +972,18 @@ B1ED_A7CC:
     ORA #$80                    ; A7EC
     STA EVTConvert,X            ; A7EE
     RTS                         ; A7F1
-    .byte $F4,$A7,$F6,$A7,$FE,$A7,$80,$A8,$AA,$A8,$D4,$A8,$36,$A8,$08,$04
-    .byte $00,$00,$00,$00,$03,$09,$0F,$15
+B1ED_A7F2:
+    .addr B1ED_A7F4             ; A7F2
+B1ED_A7F4:
+    .addr B1ED_A7F6             ; A7F4
+B1ED_A7F6:
+    .addr B1ED_A7FE             ; A7F6
+    .addr B1ED_A880             ; A7F8
+    .addr B1ED_A8AA             ; A7FA
+    .addr B1ED_A8D4             ; A7FC
+B1ED_A7FE:
+    .addr B1ED_A836             ; A7FE
+    .byte $08,$04,$00,$00,$00,$00,$03,$09,$0F,$15
 FinishBlockPush:
 ; pushed block (object type 2): position into $05C4/$05C5, FindCellAtXY05C4, PlacePushedBlock
     LDA EVTXPosiL,X             ; A80A
@@ -929,6 +1004,7 @@ B1ED_A822:
     JSR StopObjectX             ; A82F
     JSR FinishBlockPush         ; A832
     RTS                         ; A835
+B1ED_A836:
     LDA $05B3                   ; A836
     CMP #$01                    ; A839
     BNE B1ED_A822               ; A83B
@@ -967,7 +1043,10 @@ SetPushedBlockSpeedRight:
     LDA #$00                    ; A87A
     STA $0960,X                 ; A87C
     RTS                         ; A87F
-    .byte $8C,$A8,$03,$04,$00,$00,$00,$00,$03,$09,$0F,$15
+B1ED_A880:
+    .addr B1ED_A88C             ; A880
+    .byte $03,$04,$00,$00,$00,$00,$03,$09,$0F,$15
+B1ED_A88C:
     INC $05AE                   ; A88C
     LDA $05AE                   ; A88F
     CMP #$09                    ; A892
@@ -982,11 +1061,27 @@ SetPushedBlockSpeedRight:
 B1ED_A8A6:
     JSR SettleOrDropFallingBlock; A8A6
     RTS                         ; A8A9
-    .byte $B6,$A8,$03,$04,$00,$00,$00,$00,$03,$09,$0F,$15,$EE,$76,$05,$AD
-    .byte $76,$05,$C9,$09,$B0,$10,$A9,$00,$9D,$10,$09,$A9,$02,$9D,$20,$09
-    .byte $A9,$00,$9D,$30,$09,$60,$20,$D1,$AA,$60,$DD,$A8,$08,$01,$00,$00
-    .byte $00,$00,$FF,$20,$16,$EA,$60,$E3,$A8,$E5,$A8,$E7,$A8,$F5,$A8,$10
-    .byte $06,$00,$00,$00,$00,$4A,$4B,$4C,$4D,$4E,$4F
+B1ED_A8AA:
+    .addr B1ED_A8B6             ; A8AA
+    .byte $03,$04,$00,$00,$00,$00,$03,$09,$0F,$15
+B1ED_A8B6:
+    .byte $EE,$76,$05,$AD,$76,$05,$C9,$09,$B0,$10,$A9,$00,$9D,$10,$09,$A9
+    .byte $02,$9D,$20,$09,$A9,$00,$9D,$30,$09,$60,$20,$D1,$AA,$60
+B1ED_A8D4:
+    .addr B1ED_A8DD             ; A8D4
+    .byte $08,$01,$00,$00,$00,$00,$FF
+B1ED_A8DD:
+    .byte $20,$16,$EA,$60
+B1ED_A8E1:
+    .addr B1ED_A8E3             ; A8E1
+B1ED_A8E3:
+    .addr B1ED_A8E5             ; A8E3
+B1ED_A8E5:
+    .addr B1ED_A8E7             ; A8E5
+B1ED_A8E7:
+    .addr B1ED_A8F5             ; A8E7
+    .byte $10,$06,$00,$00,$00,$00,$4A,$4B,$4C,$4D,$4E,$4F
+B1ED_A8F5:
     RTS                         ; A8F5
 FindCellAtXY05C4:
 ; $05BF = index of the cell whose coordinates (tables $B2AF/$B2B0, $B3AB/$B3AC past 126) are X $05C4, Y $05C5
@@ -1974,7 +2069,7 @@ DrawCellsType1:
     TAY                         ; B23D
     LDA LCC73,Y                 ; B23E
     STA $00                     ; B241
-    LDA LCC74,Y                 ; B243
+    LDA LCC73+1,Y               ; B243
     STA $01                     ; B246
     LDA $0579                   ; B248
     ASL A                       ; B24B
@@ -2012,7 +2107,7 @@ B1ED_B27F:
     TAY                         ; B288
     LDA LCC73,Y                 ; B289
     STA $00                     ; B28C
-    LDA LCC74,Y                 ; B28E
+    LDA LCC73+1,Y               ; B28E
     STA $01                     ; B291
     LDA $0579                   ; B293
     ASL A                       ; B296
@@ -2061,7 +2156,7 @@ B1ED_B3CC:
     TAY                         ; B3D0
     LDA LCD69,Y                 ; B3D1
     STA $00                     ; B3D4
-    LDA LCD6A,Y                 ; B3D6
+    LDA LCD69+1,Y               ; B3D6
     STA $01                     ; B3D9
     LDA $0579                   ; B3DB
     ASL A                       ; B3DE
@@ -2099,7 +2194,7 @@ B1ED_B412:
     TAY                         ; B41B
     LDA LCD69,Y                 ; B41C
     STA $00                     ; B41F
-    LDA LCD6A,Y                 ; B421
+    LDA LCD69+1,Y               ; B421
     STA $01                     ; B424
     LDA $0579                   ; B426
     ASL A                       ; B429
@@ -2166,7 +2261,7 @@ B1ED_B49E:
     TAY                         ; B4A2
     LDA LCF91,Y                 ; B4A3
     STA $00                     ; B4A6
-    LDA LCF92,Y                 ; B4A8
+    LDA LCF91+1,Y               ; B4A8
     STA $01                     ; B4AB
     LDA $0579                   ; B4AD
     ASL A                       ; B4B0
@@ -2204,7 +2299,7 @@ B1ED_B4E4:
     TAY                         ; B4ED
     LDA LCF91,Y                 ; B4EE
     STA $00                     ; B4F1
-    LDA LCF92,Y                 ; B4F3
+    LDA LCF91+1,Y               ; B4F3
     STA $01                     ; B4F6
     LDA $0579                   ; B4F8
     ASL A                       ; B4FB
@@ -2229,7 +2324,7 @@ B1ED_B519:
     TAY                         ; B51D
     LDA LCDCF,Y                 ; B51E
     STA $00                     ; B521
-    LDA LCDD0,Y                 ; B523
+    LDA LCDCF+1,Y               ; B523
     STA $01                     ; B526
     LDA $0579                   ; B528
     ASL A                       ; B52B
@@ -2267,7 +2362,7 @@ B1ED_B55F:
     TAY                         ; B568
     LDA LCDCF,Y                 ; B569
     STA $00                     ; B56C
-    LDA LCDD0,Y                 ; B56E
+    LDA LCDCF+1,Y               ; B56E
     STA $01                     ; B571
     LDA $0579                   ; B573
     ASL A                       ; B576
@@ -2318,7 +2413,7 @@ DrawCellsType5:
     TAY                         ; B5CF
     LDA LCE83,Y                 ; B5D0
     STA $00                     ; B5D3
-    LDA LCE84,Y                 ; B5D5
+    LDA LCE83+1,Y               ; B5D5
     STA $01                     ; B5D8
     LDA $0579                   ; B5DA
     ASL A                       ; B5DD
@@ -2364,7 +2459,7 @@ B1ED_B624:
     TAY                         ; B62D
     LDA LCE83,Y                 ; B62E
     STA $00                     ; B631
-    LDA LCE84,Y                 ; B633
+    LDA LCE83+1,Y               ; B633
     STA $01                     ; B636
     LDA $0579                   ; B638
     ASL A                       ; B63B
@@ -2397,7 +2492,7 @@ B1ED_B66B:
     TAY                         ; B66F
     LDA LCEF5,Y                 ; B670
     STA $00                     ; B673
-    LDA LCEF6,Y                 ; B675
+    LDA LCEF5+1,Y               ; B675
     STA $01                     ; B678
     LDA $0579                   ; B67A
     ASL A                       ; B67D
@@ -2443,7 +2538,7 @@ B1ED_B6C4:
     TAY                         ; B6CD
     LDA LCEF5,Y                 ; B6CE
     STA $00                     ; B6D1
-    LDA LCEF6,Y                 ; B6D3
+    LDA LCEF5+1,Y               ; B6D3
     STA $01                     ; B6D6
     LDA $0579                   ; B6D8
     ASL A                       ; B6DB
@@ -2476,7 +2571,7 @@ B1ED_B70B:
     TAY                         ; B70F
     LDA LCF37,Y                 ; B710
     STA $00                     ; B713
-    LDA LCF38,Y                 ; B715
+    LDA LCF37+1,Y               ; B715
     STA $01                     ; B718
     LDA $0579                   ; B71A
     ASL A                       ; B71D
@@ -2522,7 +2617,7 @@ B1ED_B764:
     TAY                         ; B76D
     LDA LCF37,Y                 ; B76E
     STA $00                     ; B771
-    LDA LCF38,Y                 ; B773
+    LDA LCF37+1,Y               ; B773
     STA $01                     ; B776
     LDA $0579                   ; B778
     ASL A                       ; B77B
@@ -2635,6 +2730,7 @@ SpawnType15Slots2to8:
     STA $0C0A                   ; B836
     JSR SpawnFromRecordSlots2to8; B839
     RTS                         ; B83C
+B1ED_B83D:
     LDA #$03                    ; B83D
     STA $0C02                   ; B83F
     LDA #$00                    ; B842
@@ -2663,6 +2759,7 @@ SpawnType12Slots9to13:
     STA $0C03                   ; B86F
     JSR SpawnFromRecordSlots9to13; B872
     RTS                         ; B875
+B1ED_B876:
     LDA #$08                    ; B876
     STA $0C02                   ; B878
     LDA #$00                    ; B87B
@@ -2708,6 +2805,7 @@ SpawnType2AheadOfObject:
     STA $0C0A                   ; B8DA
     JSR SpawnFromRecordSlots2to8; B8DD
     RTS                         ; B8E0
+B1ED_B8E1:
 ; data region $3DB8E1-$3DB8EE (code): code that decoded code at $D2CC (bank 1ED) branches, falls or calls into; not decoded by disasm.py; bank 1ED is the only bank of the module placed at $A000-$BFFF
     .byte $A9,$06,$8D,$02,$0C,$A9,$04,$8D,$0A,$0C,$20,$36,$B9,$60
 SpawnType7Slots2to8:
@@ -2873,7 +2971,7 @@ B1ED_BA2C:
     TAY                         ; BA35
     LDA LCF6B,Y                 ; BA36
     STA $00                     ; BA39
-    LDA LCF6C,Y                 ; BA3B
+    LDA LCF6B+1,Y               ; BA3B
     STA $01                     ; BA3E
     LDA $0579                   ; BA40
     ASL A                       ; BA43
@@ -2898,7 +2996,7 @@ B1ED_BA61:
     TAY                         ; BA65
     LDA LCF6B,Y                 ; BA66
     STA $00                     ; BA69
-    LDA LCF6C,Y                 ; BA6B
+    LDA LCF6B+1,Y               ; BA6B
     STA $01                     ; BA6E
     LDA $0579                   ; BA70
     ASL A                       ; BA73
