@@ -24,7 +24,7 @@ B0FC_A019:
     .addr B0FC_A025             ; A019
     .byte $10,$02,$00,$00,$00,$00,$00,$01,$FF,$FF
 B0FC_A025:
-    LDA $3F                     ; A025
+    LDA PauseState              ; A025
     BEQ B0FC_A039               ; A027
     LDA #$01                    ; A029
     STA EVTAction,X             ; A02B
@@ -44,10 +44,10 @@ B0FC_A039:
     SEC                         ; A049
     SBC #$18                    ; A04A
     STA EVTYPosiL               ; A04C
-    LDA $0850                   ; A04F
+    LDA ObjYHi                  ; A04F
     SBC #$00                    ; A052
-    STA $0850                   ; A054
-    DEC $0577                   ; A057
+    STA ObjYHi                  ; A054
+    DEC CursorRow               ; A057
     RTS                         ; A05A
 B0FC_A05B:
     LDA PadPressed              ; A05B
@@ -60,10 +60,10 @@ B0FC_A05B:
     CLC                         ; A06B
     ADC #$18                    ; A06C
     STA EVTYPosiL               ; A06E
-    LDA $0850                   ; A071
+    LDA ObjYHi                  ; A071
     ADC #$00                    ; A074
-    STA $0850                   ; A076
-    INC $0577                   ; A079
+    STA ObjYHi                  ; A076
+    INC CursorRow               ; A079
     RTS                         ; A07C
 B0FC_A07D:
     LDA PadPressed              ; A07D
@@ -76,10 +76,10 @@ B0FC_A07D:
     CLC                         ; A08D
     ADC #$18                    ; A08E
     STA EVTXPosiL               ; A090
-    LDA $0880                   ; A093
+    LDA ObjXHi                  ; A093
     ADC #$00                    ; A096
-    STA $0880                   ; A098
-    INC $0576                   ; A09B
+    STA ObjXHi                  ; A098
+    INC CursorCol               ; A09B
     RTS                         ; A09E
 B0FC_A09F:
     LDA PadPressed              ; A09F
@@ -92,22 +92,22 @@ B0FC_A09F:
     SEC                         ; A0AF
     SBC #$18                    ; A0B0
     STA EVTXPosiL               ; A0B2
-    LDA $0880                   ; A0B5
+    LDA ObjXHi                  ; A0B5
     SBC #$00                    ; A0B8
-    STA $0880                   ; A0BA
-    DEC $0576                   ; A0BD
+    STA ObjXHi                  ; A0BA
+    DEC CursorCol               ; A0BD
     RTS                         ; A0C0
 B0FC_A0C1:
     LDA PadPressed              ; A0C1
     AND #$80                    ; A0C3
     BEQ B0FC_A0D9               ; A0C5
-    LDA $05AD                   ; A0C7
+    LDA SwapBusy                ; A0C7
     BNE B0FC_A0D9               ; A0CA
     LDA #$1C                    ; A0CC
-    STA $0CDF                   ; A0CE
-    LDA $0578                   ; A0D1
+    STA SndRequest              ; A0CE
+    LDA PieceGrabbed            ; A0D1
     EOR #$01                    ; A0D4
-    STA $0578                   ; A0D6
+    STA PieceGrabbed            ; A0D6
 B0FC_A0D9:
     RTS                         ; A0D9
 B0FC_A0DA:
@@ -130,38 +130,38 @@ B0FC_A101:
 B0FC_A102:
     .byte $01,$00,$00,$00,$00,$FF
 B0FC_A108:
-    LDA $0578                   ; A108
+    LDA PieceGrabbed            ; A108
     BEQ B0FC_A166               ; A10B
     LDY #$00                    ; A10D
     LDA EVTYPosiL,Y             ; A10F
     STA EVTYPosiL,X             ; A112
-    STA $0573                   ; A115
+    STA FirstTargetY            ; A115
     LDA EVTXPosiL,Y             ; A118
     STA EVTXPosiL,X             ; A11B
-    STA $0574                   ; A11E
-    LDA $0577                   ; A121
-    STA $057B                   ; A124
+    STA FirstTargetX            ; A11E
+    LDA CursorRow               ; A121
+    STA RowCountdown            ; A124
 B0FC_A127:
-    LDA $057B                   ; A127
+    LDA RowCountdown            ; A127
     BEQ B0FC_A13B               ; A12A
-    LDA $0579                   ; A12C
+    LDA CellCalc                ; A12C
     CLC                         ; A12F
     ADC #$07                    ; A130
-    STA $0579                   ; A132
-    DEC $057B                   ; A135
+    STA CellCalc                ; A132
+    DEC RowCountdown            ; A135
     JMP B0FC_A127               ; A138
 B0FC_A13B:
-    LDA $0579                   ; A13B
+    LDA CellCalc                ; A13B
     CLC                         ; A13E
-    ADC $0576                   ; A13F
-    STA $0579                   ; A142
-    STA $0572                   ; A145
-    LDA $0572                   ; A148
+    ADC CursorCol               ; A13F
+    STA CellCalc                ; A142
+    STA FirstCell               ; A145
+    LDA FirstCell               ; A148
     TAY                         ; A14B
-    LDA $05BF,Y                 ; A14C
-    STA $0571                   ; A14F
+    LDA Board,Y                 ; A14C
+    STA FirstPiece              ; A14F
     LDA #$00                    ; A152
-    STA $0579                   ; A154
+    STA CellCalc                ; A154
     LDA #$01                    ; A157
     STA EVTAction,X             ; A159
     LDA EVTConvert,X            ; A15C
@@ -174,39 +174,39 @@ B0FC_A167:
     .addr B0FC_A170             ; A167
     .byte $10,$01,$00,$00,$00,$00,$00
 B0FC_A170:
-    LDA $0578                   ; A170
+    LDA PieceGrabbed            ; A170
     BNE B0FC_A1D0               ; A173
     LDA #$01                    ; A175
-    STA $05AD                   ; A177
+    STA SwapBusy                ; A177
     LDY #$00                    ; A17A
     LDA EVTYPosiL,Y             ; A17C
-    STA $057F                   ; A17F
+    STA SecondTargetY           ; A17F
     LDA EVTXPosiL,Y             ; A182
-    STA $0580                   ; A185
-    LDA $0577                   ; A188
-    STA $057B                   ; A18B
+    STA SecondTargetX           ; A185
+    LDA CursorRow               ; A188
+    STA RowCountdown            ; A18B
 B0FC_A18E:
-    LDA $057B                   ; A18E
+    LDA RowCountdown            ; A18E
     BEQ B0FC_A1A2               ; A191
-    LDA $0579                   ; A193
+    LDA CellCalc                ; A193
     CLC                         ; A196
     ADC #$07                    ; A197
-    STA $0579                   ; A199
-    DEC $057B                   ; A19C
+    STA CellCalc                ; A199
+    DEC RowCountdown            ; A19C
     JMP B0FC_A18E               ; A19F
 B0FC_A1A2:
-    LDA $0579                   ; A1A2
+    LDA CellCalc                ; A1A2
     CLC                         ; A1A5
-    ADC $0576                   ; A1A6
-    STA $0579                   ; A1A9
-    STA $0581                   ; A1AC
-    LDA $0581                   ; A1AF
+    ADC CursorCol               ; A1A6
+    STA CellCalc                ; A1A9
+    STA SecondCell              ; A1AC
+    LDA SecondCell              ; A1AF
     TAY                         ; A1B2
-    LDA $05BF,Y                 ; A1B3
-    STA $057A                   ; A1B6
+    LDA Board,Y                 ; A1B3
+    STA SecondPiece             ; A1B6
     JSR TrySwapCells            ; A1B9
     LDA #$00                    ; A1BC
-    STA $0579                   ; A1BE
+    STA CellCalc                ; A1BE
     LDA #$00                    ; A1C1
     STA EVTAction,X             ; A1C3
     LDA EVTConvert,X            ; A1C6
@@ -226,19 +226,19 @@ B0FC_A1D9:
     .addr B0FC_A1E2             ; A1D9
     .byte $10,$01,$00,$00,$00,$00,$FF
 B0FC_A1E2:
-    LDA $067A                   ; A1E2
+    LDA FirstPieceMoving        ; A1E2
     BEQ B0FC_A218               ; A1E5
-    LDA $0571                   ; A1E7
-    STA $057D                   ; A1EA
-    LDA $0573                   ; A1ED
+    LDA FirstPiece              ; A1E7
+    STA SwapPiece1              ; A1EA
+    LDA FirstTargetY            ; A1ED
     STA EVTYPosiL,X             ; A1F0
-    LDA $0574                   ; A1F3
+    LDA FirstTargetX            ; A1F3
     STA EVTXPosiL,X             ; A1F6
     LDA #$F0                    ; A1F9
-    STA $058C                   ; A1FB
+    STA BlockSrcOffset          ; A1FB
     LDA #$0B                    ; A1FE
-    STA $058D                   ; A200
-    LDA $0572                   ; A203
+    STA BlockSrcOffset+1        ; A200
+    LDA FirstCell               ; A203
     JSR QueueBoardCellBlock     ; A206
     LDA #$01                    ; A209
     STA EVTAction,X             ; A20B
@@ -254,27 +254,27 @@ B0FC_A219:
     .byte $1F,$20,$27,$28,$29,$2A,$2B,$2C,$FF
 B0FC_A234:
     LDA EVTYPosiL,X             ; A234
-    CMP $057F                   ; A237
+    CMP SecondTargetY           ; A237
     BNE B0FC_A28F               ; A23A
     LDA EVTXPosiL,X             ; A23C
-    CMP $0580                   ; A23F
+    CMP SecondTargetX           ; A23F
     BNE B0FC_A28F               ; A242
-    LDA $058B                   ; A244
+    LDA SwapUndone              ; A244
     BEQ B0FC_A27B               ; A247
     LDA #$00                    ; A249
-    STA $05AD                   ; A24B
+    STA SwapBusy                ; A24B
 B0FC_A24E:
     LDA #$00                    ; A24E
-    STA $057C                   ; A250
-    STA $067A                   ; A253
+    STA FirstMoveDir            ; A250
+    STA FirstPieceMoving        ; A253
     JSR StopObjectMotion        ; A256
-    LDA $0572                   ; A259
+    LDA FirstCell               ; A259
     TAY                         ; A25C
-    LDA $05BF,Y                 ; A25D
+    LDA Board,Y                 ; A25D
     ASL A                       ; A260
     TAY                         ; A261
     JSR GetPieceTileOffset      ; A262
-    LDA $0572                   ; A265
+    LDA FirstCell               ; A265
     JSR QueueBoardCellBlock     ; A268
     LDA #$00                    ; A26B
     STA EVTAction,X             ; A26D
@@ -284,46 +284,46 @@ B0FC_A24E:
     STA EVTConvert,X            ; A277
     RTS                         ; A27A
 B0FC_A27B:
-    LDA $0636                   ; A27B
+    LDA RowMatches              ; A27B
     CMP #$FF                    ; A27E
     BNE B0FC_A28C               ; A280
-    LDA $0640                   ; A282
+    LDA ColMatches              ; A282
     CMP #$FF                    ; A285
     BNE B0FC_A28C               ; A287
     JMP B0FC_A28F               ; A289
 B0FC_A28C:
     JMP B0FC_A24E               ; A28C
 B0FC_A28F:
-    LDA $057C                   ; A28F
-    STA $058A                   ; A292
+    LDA FirstMoveDir            ; A28F
+    STA MoveDirBits             ; A292
     JSR SetObjectSpeedFromDirection; A295
     LDA EVTConvert,X            ; A298
     ORA #$10                    ; A29B
     STA EVTConvert,X            ; A29D
-    LDA $0592                   ; A2A0
+    LDA MatchPending            ; A2A0
     BEQ B0FC_A2AA               ; A2A3
     LDA #$12                    ; A2A5
-    STA $057D                   ; A2A7
+    STA SwapPiece1              ; A2A7
 B0FC_A2AA:
-    LDA $05A7                   ; A2AA
+    LDA PieceSet                ; A2AA
     BNE B0FC_A2B6               ; A2AD
-    LDA $057D                   ; A2AF
-    STA $08F0,X                 ; A2B2
+    LDA SwapPiece1              ; A2AF
+    STA ObjAnimFrame,X          ; A2B2
     RTS                         ; A2B5
 B0FC_A2B6:
-    LDA $05A7                   ; A2B6
+    LDA PieceSet                ; A2B6
     CMP #$01                    ; A2B9
     BNE B0FC_A2C7               ; A2BB
-    LDA $057D                   ; A2BD
+    LDA SwapPiece1              ; A2BD
     CLC                         ; A2C0
     ADC #$06                    ; A2C1
-    STA $08F0,X                 ; A2C3
+    STA ObjAnimFrame,X          ; A2C3
     RTS                         ; A2C6
 B0FC_A2C7:
-    LDA $057D                   ; A2C7
+    LDA SwapPiece1              ; A2C7
     CLC                         ; A2CA
     ADC #$0C                    ; A2CB
-    STA $08F0,X                 ; A2CD
+    STA ObjAnimFrame,X          ; A2CD
     RTS                         ; A2D0
 B0FC_A2D1:
     .addr B0FC_A2D3             ; A2D1
@@ -336,24 +336,24 @@ B0FC_A2D9:
     .addr B0FC_A2E2             ; A2D9
     .byte $10,$01,$00,$00,$00,$00,$FF
 B0FC_A2E2:
-    LDA $067B                   ; A2E2
+    LDA SecondPieceMoving       ; A2E2
     BEQ B0FC_A324               ; A2E5
     LDA $5200                   ; A2E7
-    LDA $057A                   ; A2EA
-    STA $057E                   ; A2ED
-    LDA $057F                   ; A2F0
+    LDA SecondPiece             ; A2EA
+    STA SwapPiece2              ; A2ED
+    LDA SecondTargetY           ; A2F0
     STA EVTYPosiL,X             ; A2F3
-    LDA $0580                   ; A2F6
+    LDA SecondTargetX           ; A2F6
     STA EVTXPosiL,X             ; A2F9
     LDA #$F0                    ; A2FC
-    STA $058C                   ; A2FE
+    STA BlockSrcOffset          ; A2FE
     LDA #$0B                    ; A301
-    STA $058D                   ; A303
-    LDA $0581                   ; A306
+    STA BlockSrcOffset+1        ; A303
+    LDA SecondCell              ; A306
     JSR QueueBoardCellBlock     ; A309
     LDA #$00                    ; A30C
-    STA $0850,X                 ; A30E
-    STA $0880,X                 ; A311
+    STA ObjYHi,X                ; A30E
+    STA ObjXHi,X                ; A311
     LDA #$01                    ; A314
     STA EVTAction,X             ; A316
     LDA EVTConvert,X            ; A319
@@ -362,22 +362,22 @@ B0FC_A2E2:
     STA EVTConvert,X            ; A320
     RTS                         ; A323
 B0FC_A324:
-    LDA $0592                   ; A324
+    LDA MatchPending            ; A324
     BEQ B0FC_A33E               ; A327
     JSR ListCellsAboveMatches   ; A329
     LDA #$00                    ; A32C
-    STA $058E                   ; A32E
+    STA MatchFrame              ; A32E
     LDA #$12                    ; A331
-    STA $0CDF                   ; A333
+    STA SndRequest              ; A333
     LDA #$01                    ; A336
-    STA $05AE                   ; A338
+    STA PlayPhase               ; A338
     JSR DrawMatchFrame          ; A33B
 B0FC_A33E:
-    LDA $0593                   ; A33E
+    LDA FlashRunning            ; A33E
     BEQ B0FC_A356               ; A341
-    INC $058E                   ; A343
+    INC MatchFrame              ; A343
     JSR DrawMatchFrame          ; A346
-    LDA $058E                   ; A349
+    LDA MatchFrame              ; A349
     CMP #$0A                    ; A34C
     BCC B0FC_A356               ; A34E
     JSR RefillMatchedCells      ; A350
@@ -390,67 +390,67 @@ B0FC_A357:
     .byte $25,$26,$2D,$2E,$2F,$30,$31,$32,$FF
 B0FC_A372:
     LDA EVTYPosiL,X             ; A372
-    CMP $0573                   ; A375
+    CMP FirstTargetY            ; A375
     BNE B0FC_A3AE               ; A378
     LDA EVTXPosiL,X             ; A37A
-    CMP $0574                   ; A37D
+    CMP FirstTargetX            ; A37D
     BNE B0FC_A3AE               ; A380
-    LDA $058B                   ; A382
+    LDA SwapUndone              ; A382
     BEQ B0FC_A38B               ; A385
     JSR EndSwapMove             ; A387
     RTS                         ; A38A
 B0FC_A38B:
     LDA $5000                   ; A38B
-    LDA $0636                   ; A38E
+    LDA RowMatches              ; A38E
     CMP #$FF                    ; A391
     BNE B0FC_A3A2               ; A393
-    LDA $0640                   ; A395
+    LDA ColMatches              ; A395
     CMP #$FF                    ; A398
     BNE B0FC_A3A2               ; A39A
     JSR UndoSwap                ; A39C
     JMP B0FC_A3AE               ; A39F
 B0FC_A3A2:
-    INC $05A5                   ; A3A2
+    INC MatchedMoves            ; A3A2
     LDA #$01                    ; A3A5
-    STA $0592                   ; A3A7
+    STA MatchPending            ; A3A7
     JSR EndSwapMove             ; A3AA
     RTS                         ; A3AD
 B0FC_A3AE:
-    LDA $0589                   ; A3AE
-    STA $058A                   ; A3B1
+    LDA SecondMoveDir           ; A3AE
+    STA MoveDirBits             ; A3B1
     JSR SetObjectSpeedFromDirection; A3B4
     LDA EVTConvert,X            ; A3B7
     ORA #$10                    ; A3BA
     STA EVTConvert,X            ; A3BC
     JSR CheckSwapArrived        ; A3BF
-    LDA $05BE                   ; A3C2
+    LDA SwapArrived             ; A3C2
     BNE B0FC_A3CC               ; A3C5
-    LDA $0592                   ; A3C7
+    LDA MatchPending            ; A3C7
     BEQ B0FC_A3D2               ; A3CA
 B0FC_A3CC:
     LDA #$12                    ; A3CC
-    STA $057E                   ; A3CE
+    STA SwapPiece2              ; A3CE
     RTS                         ; A3D1
 B0FC_A3D2:
-    LDA $05A7                   ; A3D2
+    LDA PieceSet                ; A3D2
     BNE B0FC_A3DE               ; A3D5
-    LDA $057E                   ; A3D7
-    STA $08F0,X                 ; A3DA
+    LDA SwapPiece2              ; A3D7
+    STA ObjAnimFrame,X          ; A3DA
     RTS                         ; A3DD
 B0FC_A3DE:
-    LDA $05A7                   ; A3DE
+    LDA PieceSet                ; A3DE
     CMP #$01                    ; A3E1
     BNE B0FC_A3EF               ; A3E3
-    LDA $057E                   ; A3E5
+    LDA SwapPiece2              ; A3E5
     CLC                         ; A3E8
     ADC #$06                    ; A3E9
-    STA $08F0,X                 ; A3EB
+    STA ObjAnimFrame,X          ; A3EB
     RTS                         ; A3EE
 B0FC_A3EF:
-    LDA $057E                   ; A3EF
+    LDA SwapPiece2              ; A3EF
     CLC                         ; A3F2
     ADC #$0C                    ; A3F3
-    STA $08F0,X                 ; A3F5
+    STA ObjAnimFrame,X          ; A3F5
     RTS                         ; A3F8
 B0FC_A3F9:
     .addr B0FC_A3FB             ; A3F9
@@ -480,22 +480,22 @@ B0FC_A423:
     LDA PadPressed              ; A423
     AND #$04                    ; A425
     BEQ B0FC_A433               ; A427
-    LDA $0590                   ; A429
+    LDA TitleChoice             ; A429
     CMP #$02                    ; A42C
     BCS B0FC_A433               ; A42E
-    INC $0590                   ; A430
+    INC TitleChoice             ; A430
 B0FC_A433:
     LDA PadPressed              ; A433
     AND #$08                    ; A435
     BEQ B0FC_A441               ; A437
-    LDA $0590                   ; A439
+    LDA TitleChoice             ; A439
     BEQ B0FC_A441               ; A43C
-    DEC $0590                   ; A43E
+    DEC TitleChoice             ; A43E
 B0FC_A441:
     LDA EVTSpeed,X              ; A441
     ORA #$80                    ; A444
     STA EVTSpeed,X              ; A446
-    LDA $0590                   ; A449
+    LDA TitleChoice             ; A449
     ASL A                       ; A44C
     TAY                         ; A44D
     LDA B0FC_AC96,Y             ; A44E
@@ -519,78 +519,78 @@ B0FC_A46B:
 B0FC_A46D:
     .byte $37,$38,$36,$3C,$47,$4A,$3A,$3B,$3D,$3D,$43,$3D,$40,$3D
 B0FC_A47B:
-    LDA $05A7                   ; A47B
+    LDA PieceSet                ; A47B
     BNE B0FC_A4AD               ; A47E
-    LDA $05AE                   ; A480
+    LDA PlayPhase               ; A480
     BNE B0FC_A490               ; A483
     LDA #<B0FC_A469             ; A485
-    STA $0A00,X                 ; A487
+    STA ObjAnimListLo,X         ; A487
     LDA #>B0FC_A469             ; A48A
-    STA $0A10,X                 ; A48C
+    STA ObjAnimListHi,X         ; A48C
     RTS                         ; A48F
 B0FC_A490:
-    LDA $05AE                   ; A490
+    LDA PlayPhase               ; A490
     CMP #$01                    ; A493
     BNE B0FC_A4A2               ; A495
     LDA #$6F                    ; A497
-    STA $0A00,X                 ; A499
+    STA ObjAnimListLo,X         ; A499
     LDA #$A4                    ; A49C
-    STA $0A10,X                 ; A49E
+    STA ObjAnimListHi,X         ; A49E
     RTS                         ; A4A1
 B0FC_A4A2:
     LDA #$75                    ; A4A2
-    STA $0A00,X                 ; A4A4
+    STA ObjAnimListLo,X         ; A4A4
     LDA #$A4                    ; A4A7
-    STA $0A10,X                 ; A4A9
+    STA ObjAnimListHi,X         ; A4A9
     RTS                         ; A4AC
 B0FC_A4AD:
-    LDA $05A7                   ; A4AD
+    LDA PieceSet                ; A4AD
     CMP #$01                    ; A4B0
     BNE B0FC_A4E1               ; A4B2
-    LDA $05AE                   ; A4B4
+    LDA PlayPhase               ; A4B4
     BNE B0FC_A4C4               ; A4B7
     LDA #<B0FC_A46B             ; A4B9
-    STA $0A00,X                 ; A4BB
+    STA ObjAnimListLo,X         ; A4BB
     LDA #>B0FC_A46B             ; A4BE
-    STA $0A10,X                 ; A4C0
+    STA ObjAnimListHi,X         ; A4C0
     RTS                         ; A4C3
 B0FC_A4C4:
-    LDA $05AE                   ; A4C4
+    LDA PlayPhase               ; A4C4
     CMP #$01                    ; A4C7
     BNE B0FC_A4D6               ; A4C9
     LDA #$71                    ; A4CB
-    STA $0A00,X                 ; A4CD
+    STA ObjAnimListLo,X         ; A4CD
     LDA #$A4                    ; A4D0
-    STA $0A10,X                 ; A4D2
+    STA ObjAnimListHi,X         ; A4D2
     RTS                         ; A4D5
 B0FC_A4D6:
     LDA #$77                    ; A4D6
-    STA $0A00,X                 ; A4D8
+    STA ObjAnimListLo,X         ; A4D8
     LDA #$A4                    ; A4DB
-    STA $0A10,X                 ; A4DD
+    STA ObjAnimListHi,X         ; A4DD
     RTS                         ; A4E0
 B0FC_A4E1:
-    LDA $05AE                   ; A4E1
+    LDA PlayPhase               ; A4E1
     BNE B0FC_A4F1               ; A4E4
     LDA #<B0FC_A46D             ; A4E6
-    STA $0A00,X                 ; A4E8
+    STA ObjAnimListLo,X         ; A4E8
     LDA #>B0FC_A46D             ; A4EB
-    STA $0A10,X                 ; A4ED
+    STA ObjAnimListHi,X         ; A4ED
     RTS                         ; A4F0
 B0FC_A4F1:
-    LDA $05AE                   ; A4F1
+    LDA PlayPhase               ; A4F1
     CMP #$01                    ; A4F4
     BNE B0FC_A503               ; A4F6
     LDA #$73                    ; A4F8
-    STA $0A00,X                 ; A4FA
+    STA ObjAnimListLo,X         ; A4FA
     LDA #$A4                    ; A4FD
 ; data region $1F84FF-$1F8502 (code): code that decoded code at $A4FD (bank 0FC) branches, falls or calls into; not decoded by disasm.py
     .byte $9D,$10,$0A,$60
 B0FC_A503:
     LDA #$79                    ; A503
-    STA $0A00,X                 ; A505
+    STA ObjAnimListLo,X         ; A505
     LDA #$A4                    ; A508
-    STA $0A10,X                 ; A50A
+    STA ObjAnimListHi,X         ; A50A
     RTS                         ; A50D
 B0FC_A50E:
     .addr B0FC_A510             ; A50E
@@ -607,120 +607,120 @@ B0FC_A51D:
     .byte $85,$3F,$60
 B0FC_A540:
     LDA #$00                    ; A540
-    STA $05AD                   ; A542
+    STA SwapBusy                ; A542
     RTS                         ; A545
 TrySwapCells:
 ; board cells $0572 and $0579: if they differ by 7 (vertical) or 1 (horizontal), sets the move directions $0589/$057C and SwapBoardCells, else $05AD = 0
     LDA #$00                    ; A546
-    STA $058B                   ; A548
-    LDA $0572                   ; A54B
-    CMP $0579                   ; A54E
+    STA SwapUndone              ; A548
+    LDA FirstCell               ; A54B
+    CMP CellCalc                ; A54E
     BEQ B0FC_A540               ; A551
     BCC B0FC_A56A               ; A553
-    LDA $0572                   ; A555
+    LDA FirstCell               ; A555
     SEC                         ; A558
-    SBC $0579                   ; A559
+    SBC CellCalc                ; A559
     CMP #$07                    ; A55C
     BEQ B0FC_A57F               ; A55E
     CMP #$01                    ; A560
     BEQ B0FC_A58D               ; A562
     LDA #$00                    ; A564
-    STA $05AD                   ; A566
+    STA SwapBusy                ; A566
     RTS                         ; A569
 B0FC_A56A:
-    LDA $0579                   ; A56A
+    LDA CellCalc                ; A56A
     SEC                         ; A56D
-    SBC $0572                   ; A56E
+    SBC FirstCell               ; A56E
     CMP #$07                    ; A571
     BEQ B0FC_A59B               ; A573
     CMP #$01                    ; A575
     BEQ B0FC_A5A9               ; A577
     LDA #$00                    ; A579
-    STA $05AD                   ; A57B
+    STA SwapBusy                ; A57B
     RTS                         ; A57E
 B0FC_A57F:
     LDA #$04                    ; A57F
-    STA $0589                   ; A581
+    STA SecondMoveDir           ; A581
     LDA #$08                    ; A584
-    STA $057C                   ; A586
+    STA FirstMoveDir            ; A586
     JSR SwapBoardCells          ; A589
     RTS                         ; A58C
 B0FC_A58D:
     LDA #$01                    ; A58D
-    STA $0589                   ; A58F
+    STA SecondMoveDir           ; A58F
     LDA #$02                    ; A592
-    STA $057C                   ; A594
+    STA FirstMoveDir            ; A594
     JSR SwapBoardCells          ; A597
     RTS                         ; A59A
 B0FC_A59B:
     LDA #$08                    ; A59B
-    STA $0589                   ; A59D
+    STA SecondMoveDir           ; A59D
     LDA #$04                    ; A5A0
-    STA $057C                   ; A5A2
+    STA FirstMoveDir            ; A5A2
     JSR SwapBoardCells          ; A5A5
     RTS                         ; A5A8
 B0FC_A5A9:
     LDA #$02                    ; A5A9
-    STA $0589                   ; A5AB
+    STA SecondMoveDir           ; A5AB
     LDA #$01                    ; A5AE
-    STA $057C                   ; A5B0
+    STA FirstMoveDir            ; A5B0
     JSR SwapBoardCells          ; A5B3
     RTS                         ; A5B6
 SwapBoardCells:
 ; $067A = $067B = 1; board $05BF[$0572] = $057A and $05BF[$0579] = $0571, then FindMatches
     LDA #$01                    ; A5B7
-    STA $067A                   ; A5B9
-    STA $067B                   ; A5BC
-    LDA $0572                   ; A5BF
+    STA FirstPieceMoving        ; A5B9
+    STA SecondPieceMoving       ; A5BC
+    LDA FirstCell               ; A5BF
     TAY                         ; A5C2
-    LDA $057A                   ; A5C3
-    STA $05BF,Y                 ; A5C6
-    LDA $0579                   ; A5C9
+    LDA SecondPiece             ; A5C3
+    STA Board,Y                 ; A5C6
+    LDA CellCalc                ; A5C9
     TAY                         ; A5CC
-    LDA $0571                   ; A5CD
-    STA $05BF,Y                 ; A5D0
+    LDA FirstPiece              ; A5CD
+    STA Board,Y                 ; A5D0
     JSR FindMatches             ; A5D3
     RTS                         ; A5D6
 SetObjectSpeedFromDirection:
 ; direction bits $058A: bit 3 / bit 2 set the Y speed bytes $0910-$0930 negative / positive, bit 1 / bit 0 the X speed bytes $0940-$0960
-    LDA $058A                   ; A5D7
+    LDA MoveDirBits             ; A5D7
     AND #$08                    ; A5DA
     BEQ B0FC_A5EC               ; A5DC
     LDA #$FF                    ; A5DE
-    STA $0910,X                 ; A5E0
-    STA $0930,X                 ; A5E3
+    STA ObjSpeedYFrac,X         ; A5E0
+    STA ObjSpeedYHi,X           ; A5E3
     LDA #$FE                    ; A5E6
-    STA $0920,X                 ; A5E8
+    STA ObjSpeedYLo,X           ; A5E8
     RTS                         ; A5EB
 B0FC_A5EC:
-    LDA $058A                   ; A5EC
+    LDA MoveDirBits             ; A5EC
     AND #$04                    ; A5EF
     BEQ B0FC_A601               ; A5F1
     LDA #$00                    ; A5F3
-    STA $0910,X                 ; A5F5
-    STA $0930,X                 ; A5F8
+    STA ObjSpeedYFrac,X         ; A5F5
+    STA ObjSpeedYHi,X           ; A5F8
     LDA #$01                    ; A5FB
-    STA $0920,X                 ; A5FD
+    STA ObjSpeedYLo,X           ; A5FD
     RTS                         ; A600
 B0FC_A601:
-    LDA $058A                   ; A601
+    LDA MoveDirBits             ; A601
     AND #$02                    ; A604
     BEQ B0FC_A616               ; A606
     LDA #$FF                    ; A608
-    STA $0940,X                 ; A60A
-    STA $0960,X                 ; A60D
+    STA ObjSpeedXFrac,X         ; A60A
+    STA ObjSpeedXHi,X           ; A60D
     LDA #$FE                    ; A610
-    STA $0950,X                 ; A612
+    STA ObjSpeedXLo,X           ; A612
     RTS                         ; A615
 B0FC_A616:
-    LDA $058A                   ; A616
+    LDA MoveDirBits             ; A616
     AND #$01                    ; A619
     BEQ B0FC_A62A               ; A61B
     LDA #$00                    ; A61D
-    STA $0940,X                 ; A61F
-    STA $0960,X                 ; A622
+    STA ObjSpeedXFrac,X         ; A61F
+    STA ObjSpeedXHi,X           ; A622
     LDA #$01                    ; A625
-    STA $0950,X                 ; A627
+    STA ObjSpeedXLo,X           ; A627
 B0FC_A62A:
     RTS                         ; A62A
 B0FC_A62B:
@@ -746,9 +746,9 @@ QueueBoardCellBlock:
     STA $03                     ; A699
     LDA B0FC_A62C,Y             ; A69B
     STA $02                     ; A69E
-    LDA $058C                   ; A6A0
+    LDA BlockSrcOffset          ; A6A0
     STA $04                     ; A6A3
-    LDA $058D                   ; A6A5
+    LDA BlockSrcOffset+1        ; A6A5
     STA $05                     ; A6A8
     LDA #$02                    ; A6AA
     STA $06                     ; A6AC
@@ -760,83 +760,83 @@ B0FC_A6B4:
     JMP B0FC_A6D9               ; A6B7
 FindRowMatches:
 ; scans the 7 x 7 board $05BF row by row for runs of three or more equal pieces; RecordRowMatch for each
-    LDA $05BF,Y                 ; A6BA
-    STA $0582                   ; A6BD
+    LDA Board,Y                 ; A6BA
+    STA RowRunPiece             ; A6BD
 B0FC_A6C0:
     INY                         ; A6C0
     TYA                         ; A6C1
     SEC                         ; A6C2
-    SBC $0585                   ; A6C3
+    SBC ScanCell                ; A6C3
     CMP #$07                    ; A6C6
     BCS B0FC_A6ED               ; A6C8
-    LDA $05BF,Y                 ; A6CA
-    CMP $0582                   ; A6CD
+    LDA Board,Y                 ; A6CA
+    CMP RowRunPiece             ; A6CD
     BEQ B0FC_A6E7               ; A6D0
-    LDA $0583                   ; A6D2
+    LDA RunLength               ; A6D2
     CMP #$02                    ; A6D5
     BCS B0FC_A6B4               ; A6D7
 B0FC_A6D9:
-    LDA $05BF,Y                 ; A6D9
-    STA $0582                   ; A6DC
+    LDA Board,Y                 ; A6D9
+    STA RowRunPiece             ; A6DC
     LDA #$00                    ; A6DF
-    STA $0583                   ; A6E1
+    STA RunLength               ; A6E1
     JMP B0FC_A6C0               ; A6E4
 B0FC_A6E7:
-    INC $0583                   ; A6E7
+    INC RunLength               ; A6E7
     JMP B0FC_A6C0               ; A6EA
 B0FC_A6ED:
     TYA                         ; A6ED
-    STA $0585                   ; A6EE
-    LDA $0583                   ; A6F1
+    STA ScanCell                ; A6EE
+    LDA RunLength               ; A6F1
     CMP #$02                    ; A6F4
     BCC B0FC_A6FB               ; A6F6
     JSR RecordRowMatch          ; A6F8
 B0FC_A6FB:
     LDA #$00                    ; A6FB
-    STA $0583                   ; A6FD
-    LDA $0585                   ; A700
+    STA RunLength               ; A6FD
+    LDA ScanCell                ; A700
     CMP #$31                    ; A703
     BCC FindRowMatches          ; A705
     LDA #$00                    ; A707
-    STA $0586                   ; A709
-    LDA $0597                   ; A70C
+    STA RowMatchCell            ; A709
+    LDA RowMatchCount           ; A70C
     ASL A                       ; A70F
     TAX                         ; A710
     LDA #$FF                    ; A711
-    STA $0636,X                 ; A713
+    STA RowMatches,X            ; A713
     RTS                         ; A716
 B0FC_A717:
     TYA                         ; A717
     CLC                         ; A718
     ADC #$07                    ; A719
-    STA $0587                   ; A71B
+    STA ColMatchCell            ; A71B
     JMP B0FC_A725               ; A71E
 B0FC_A721:
     TYA                         ; A721
-    STA $0587                   ; A722
+    STA ColMatchCell            ; A722
 B0FC_A725:
-    LDA $0598                   ; A725
+    LDA ColMatchCount           ; A725
     ASL A                       ; A728
     TAX                         ; A729
-    LDA $0587                   ; A72A
-    STA $0640,X                 ; A72D
-    LDA $0584                   ; A730
-    STA $0641,X                 ; A733
-    LDA $05A3                   ; A736
+    LDA ColMatchCell            ; A72A
+    STA ColMatches,X            ; A72D
+    LDA ColRunLength            ; A730
+    STA ColMatches+1,X          ; A733
+    LDA PiecesMatched           ; A736
     CLC                         ; A739
-    ADC $0584                   ; A73A
-    STA $05A3                   ; A73D
-    INC $05A3                   ; A740
-    INC $0598                   ; A743
+    ADC ColRunLength            ; A73A
+    STA PiecesMatched           ; A73D
+    INC PiecesMatched           ; A740
+    INC ColMatchCount           ; A743
     LDA #$00                    ; A746
-    STA $0584                   ; A748
+    STA ColRunLength            ; A748
     JMP B0FC_A76E               ; A74B
 FindColumnMatches:
 ; the same down the columns (cell + 7): each run's cell and length into the pairs at $0640/$0641, count $0598, $05A3 += length + 1; list ends with $FF
-    LDA $0585                   ; A74E
+    LDA ScanCell                ; A74E
     TAY                         ; A751
-    LDA $05BF,Y                 ; A752
-    STA $0588                   ; A755
+    LDA Board,Y                 ; A752
+    STA ColRunPiece             ; A755
 B0FC_A758:
     INY                         ; A758
     INY                         ; A759
@@ -845,285 +845,285 @@ B0FC_A758:
     INY                         ; A75C
     INY                         ; A75D
     INY                         ; A75E
-    LDA $05BF,Y                 ; A75F
-    CMP $0588                   ; A762
+    LDA Board,Y                 ; A75F
+    CMP ColRunPiece             ; A762
     BEQ B0FC_A780               ; A765
-    LDA $0584                   ; A767
+    LDA ColRunLength            ; A767
     CMP #$02                    ; A76A
     BCS B0FC_A721               ; A76C
 B0FC_A76E:
-    LDA $05BF,Y                 ; A76E
-    STA $0588                   ; A771
+    LDA Board,Y                 ; A76E
+    STA ColRunPiece             ; A771
     LDA #$00                    ; A774
-    STA $0584                   ; A776
+    STA ColRunLength            ; A776
     CPY #$2A                    ; A779
     BCS B0FC_A78A               ; A77B
     JMP B0FC_A758               ; A77D
 B0FC_A780:
-    INC $0584                   ; A780
+    INC ColRunLength            ; A780
     CPY #$2A                    ; A783
     BCS B0FC_A78A               ; A785
     JMP B0FC_A758               ; A787
 B0FC_A78A:
-    LDA $0584                   ; A78A
+    LDA ColRunLength            ; A78A
     CMP #$02                    ; A78D
     BCS B0FC_A717               ; A78F
-    INC $0585                   ; A791
+    INC ScanCell                ; A791
     LDA #$00                    ; A794
-    STA $0584                   ; A796
+    STA ColRunLength            ; A796
     CPY #$30                    ; A799
     BCC FindColumnMatches       ; A79B
     LDA #$00                    ; A79D
-    STA $0587                   ; A79F
-    LDA $0598                   ; A7A2
+    STA ColMatchCell            ; A79F
+    LDA ColMatchCount           ; A7A2
     ASL A                       ; A7A5
     TAX                         ; A7A6
     LDA #$FF                    ; A7A7
-    STA $0640,X                 ; A7A9
+    STA ColMatches,X            ; A7A9
     RTS                         ; A7AC
 UndoSwap:
 ; exchanges $0573/$057F, $0574/$0580 and $057C/$0589 and puts the two pieces back ($0571 to cell $0572, $057A to cell $0581); $058B = 1
-    LDA $0573                   ; A7AD
-    STA $058A                   ; A7B0
-    LDA $057F                   ; A7B3
-    STA $0573                   ; A7B6
-    LDA $058A                   ; A7B9
-    STA $057F                   ; A7BC
-    LDA $0574                   ; A7BF
-    STA $058A                   ; A7C2
-    LDA $0580                   ; A7C5
-    STA $0574                   ; A7C8
-    LDA $058A                   ; A7CB
-    STA $0580                   ; A7CE
-    LDA $057C                   ; A7D1
-    STA $058A                   ; A7D4
-    LDA $0589                   ; A7D7
-    STA $057C                   ; A7DA
-    LDA $058A                   ; A7DD
-    STA $0589                   ; A7E0
-    LDA $0572                   ; A7E3
+    LDA FirstTargetY            ; A7AD
+    STA MoveDirBits             ; A7B0
+    LDA SecondTargetY           ; A7B3
+    STA FirstTargetY            ; A7B6
+    LDA MoveDirBits             ; A7B9
+    STA SecondTargetY           ; A7BC
+    LDA FirstTargetX            ; A7BF
+    STA MoveDirBits             ; A7C2
+    LDA SecondTargetX           ; A7C5
+    STA FirstTargetX            ; A7C8
+    LDA MoveDirBits             ; A7CB
+    STA SecondTargetX           ; A7CE
+    LDA FirstMoveDir            ; A7D1
+    STA MoveDirBits             ; A7D4
+    LDA SecondMoveDir           ; A7D7
+    STA FirstMoveDir            ; A7DA
+    LDA MoveDirBits             ; A7DD
+    STA SecondMoveDir           ; A7E0
+    LDA FirstCell               ; A7E3
     TAY                         ; A7E6
-    LDA $0571                   ; A7E7
-    STA $05BF,Y                 ; A7EA
-    LDA $0581                   ; A7ED
+    LDA FirstPiece              ; A7E7
+    STA Board,Y                 ; A7EA
+    LDA SecondCell              ; A7ED
     TAY                         ; A7F0
-    LDA $057A                   ; A7F1
-    STA $05BF,Y                 ; A7F4
+    LDA SecondPiece             ; A7F1
+    STA Board,Y                 ; A7F4
     LDA #$01                    ; A7F7
-    STA $058B                   ; A7F9
+    STA SwapUndone              ; A7F9
     RTS                         ; A7FC
 ListCellsAboveMatches:
 ; from the row matches ($0636) the cells from each matched cell up to the top row into $05F0, from the column matches ($0640) into $067C; both lists end with $FF
-    LDA $0597                   ; A7FD
-    STA $0591                   ; A800
+    LDA RowMatchCount           ; A7FD
+    STA SavedValue              ; A800
     LDY #$00                    ; A803
     LDA #$00                    ; A805
-    STA $058F                   ; A807
-    LDA $0636                   ; A80A
+    STA ListIndex               ; A807
+    LDA RowMatches              ; A80A
     CMP #$FF                    ; A80D
     BEQ B0FC_A880               ; A80F
 B0FC_A811:
-    LDA $058F                   ; A811
+    LDA ListIndex               ; A811
     ASL A                       ; A814
     TAX                         ; A815
-    LDA $0596                   ; A816
-    STA $064A,X                 ; A819
-    LDA $0597                   ; A81C
+    LDA CellsAbove              ; A816
+    STA RowAboveCounts,X        ; A819
+    LDA RowMatchCount           ; A81C
     BEQ B0FC_A880               ; A81F
-    DEC $0597                   ; A821
-    LDA $058F                   ; A824
+    DEC RowMatchCount           ; A821
+    LDA ListIndex               ; A824
     ASL A                       ; A827
     TAX                         ; A828
-    LDA $0636,X                 ; A829
-    STA $0586                   ; A82C
-    LDA $0637,X                 ; A82F
-    STA $0583                   ; A832
+    LDA RowMatches,X            ; A829
+    STA RowMatchCell            ; A82C
+    LDA RowMatches+1,X          ; A82F
+    STA RunLength               ; A832
     LDA #$01                    ; A835
-    STA $0596                   ; A837
-    INC $058F                   ; A83A
+    STA CellsAbove              ; A837
+    INC ListIndex               ; A83A
 B0FC_A83D:
-    DEC $0586                   ; A83D
-    LDA $0586                   ; A840
-    STA $058E                   ; A843
-    STA $05F0,Y                 ; A846
+    DEC RowMatchCell            ; A83D
+    LDA RowMatchCell            ; A840
+    STA MatchFrame              ; A843
+    STA RowAboveCells,Y         ; A846
     INY                         ; A849
 B0FC_A84A:
-    LDA $0586                   ; A84A
+    LDA RowMatchCell            ; A84A
     CMP #$07                    ; A84D
     BCC B0FC_A867               ; A84F
-    LDA $0586                   ; A851
+    LDA RowMatchCell            ; A851
     SEC                         ; A854
     SBC #$07                    ; A855
-    STA $0586                   ; A857
-    LDA $0586                   ; A85A
-    STA $05F0,Y                 ; A85D
+    STA RowMatchCell            ; A857
+    LDA RowMatchCell            ; A85A
+    STA RowAboveCells,Y         ; A85D
     INY                         ; A860
-    INC $0596                   ; A861
+    INC CellsAbove              ; A861
     JMP B0FC_A84A               ; A864
 B0FC_A867:
-    LDA $0583                   ; A867
+    LDA RunLength               ; A867
     BEQ B0FC_A87D               ; A86A
-    DEC $0583                   ; A86C
+    DEC RunLength               ; A86C
     LDA #$01                    ; A86F
-    STA $0596                   ; A871
-    LDA $058E                   ; A874
-    STA $0586                   ; A877
+    STA CellsAbove              ; A871
+    LDA MatchFrame              ; A874
+    STA RowMatchCell            ; A877
     JMP B0FC_A83D               ; A87A
 B0FC_A87D:
     JMP B0FC_A811               ; A87D
 B0FC_A880:
-    LDA $0591                   ; A880
-    STA $0597                   ; A883
+    LDA SavedValue              ; A880
+    STA RowMatchCount           ; A883
     LDA #$FF                    ; A886
-    STA $05F0,Y                 ; A888
-    LDA $0598                   ; A88B
-    STA $0591                   ; A88E
+    STA RowAboveCells,Y         ; A888
+    LDA ColMatchCount           ; A88B
+    STA SavedValue              ; A88E
     LDY #$00                    ; A891
     LDA #$00                    ; A893
-    STA $058F                   ; A895
-    LDA $0640                   ; A898
+    STA ListIndex               ; A895
+    LDA ColMatches              ; A898
     CMP #$FF                    ; A89B
     BEQ B0FC_A8DE               ; A89D
 B0FC_A89F:
-    LDA $058F                   ; A89F
+    LDA ListIndex               ; A89F
     ASL A                       ; A8A2
     TAX                         ; A8A3
     TYA                         ; A8A4
-    STA $0652,X                 ; A8A5
-    LDA $0598                   ; A8A8
+    STA ColListStart,X          ; A8A5
+    LDA ColMatchCount           ; A8A8
     BEQ B0FC_A8DE               ; A8AB
-    DEC $0598                   ; A8AD
-    LDA $058F                   ; A8B0
+    DEC ColMatchCount           ; A8AD
+    LDA ListIndex               ; A8B0
     ASL A                       ; A8B3
     TAX                         ; A8B4
-    LDA $0640,X                 ; A8B5
-    STA $0587                   ; A8B8
-    LDA $0641,X                 ; A8BB
-    STA $0584                   ; A8BE
-    INC $058F                   ; A8C1
+    LDA ColMatches,X            ; A8B5
+    STA ColMatchCell            ; A8B8
+    LDA ColMatches+1,X          ; A8BB
+    STA ColRunLength            ; A8BE
+    INC ListIndex               ; A8C1
 B0FC_A8C4:
-    LDA $0587                   ; A8C4
+    LDA ColMatchCell            ; A8C4
     SEC                         ; A8C7
     SBC #$07                    ; A8C8
-    STA $0587                   ; A8CA
-    LDA $0587                   ; A8CD
-    STA $067C,Y                 ; A8D0
+    STA ColMatchCell            ; A8CA
+    LDA ColMatchCell            ; A8CD
+    STA ColAboveCells,Y         ; A8D0
     INY                         ; A8D3
-    LDA $0587                   ; A8D4
+    LDA ColMatchCell            ; A8D4
     CMP #$07                    ; A8D7
     BCS B0FC_A8C4               ; A8D9
     JMP B0FC_A89F               ; A8DB
 B0FC_A8DE:
     LDA #$FF                    ; A8DE
-    STA $067C,Y                 ; A8E0
-    LDA $0591                   ; A8E3
-    STA $0598                   ; A8E6
+    STA ColAboveCells,Y         ; A8E0
+    LDA SavedValue              ; A8E3
+    STA ColMatchCount           ; A8E6
     RTS                         ; A8E9
 DrawMatchFrame:
 ; queues every matched cell of the two lists with the tile block of frame $058E (table $A9D6), WaitFrameRunObjects after each
-    LDA $0597                   ; A8EA
-    STA $0591                   ; A8ED
-    LDA $0636                   ; A8F0
+    LDA RowMatchCount           ; A8EA
+    STA SavedValue              ; A8ED
+    LDA RowMatches              ; A8F0
     CMP #$FF                    ; A8F3
     BEQ B0FC_A958               ; A8F5
     LDA #$00                    ; A8F7
-    STA $058F                   ; A8F9
+    STA ListIndex               ; A8F9
     LDY #$00                    ; A8FC
 B0FC_A8FE:
-    LDA $0597                   ; A8FE
+    LDA RowMatchCount           ; A8FE
     BEQ B0FC_A958               ; A901
-    DEC $0597                   ; A903
-    LDA $058F                   ; A906
+    DEC RowMatchCount           ; A903
+    LDA ListIndex               ; A906
     ASL A                       ; A909
     TAX                         ; A90A
-    LDA $064C,X                 ; A90B
-    STA $0596                   ; A90E
-    LDA $0637,X                 ; A911
-    STA $0583                   ; A914
-    INC $058F                   ; A917
+    LDA RowAboveCounts+2,X      ; A90B
+    STA CellsAbove              ; A90E
+    LDA RowMatches+1,X          ; A911
+    STA RunLength               ; A914
+    INC ListIndex               ; A917
 B0FC_A91A:
-    LDA $05F0,Y                 ; A91A
+    LDA RowAboveCells,Y         ; A91A
     CMP #$FF                    ; A91D
     BEQ B0FC_A958               ; A91F
     TYA                         ; A921
-    STA $0590                   ; A922
-    LDA $058E                   ; A925
+    STA TitleChoice             ; A922
+    LDA MatchFrame              ; A925
     ASL A                       ; A928
     TAY                         ; A929
     LDA B0FC_A9D6,Y             ; A92A
-    STA $058C                   ; A92D
+    STA BlockSrcOffset          ; A92D
     LDA B0FC_A9D7,Y             ; A930
-    STA $058D                   ; A933
-    LDA $0590                   ; A936
+    STA BlockSrcOffset+1        ; A933
+    LDA TitleChoice             ; A936
     TAY                         ; A939
-    LDA $05F0,Y                 ; A93A
+    LDA RowAboveCells,Y         ; A93A
     JSR QueueBoardCellBlock     ; A93D
     JSR WaitFrameRunObjects     ; A940
-    LDA $0590                   ; A943
+    LDA TitleChoice             ; A943
     TAY                         ; A946
     TYA                         ; A947
     CLC                         ; A948
-    ADC $0596                   ; A949
+    ADC CellsAbove              ; A949
     TAY                         ; A94C
-    LDA $0583                   ; A94D
+    LDA RunLength               ; A94D
     BEQ B0FC_A8FE               ; A950
-    DEC $0583                   ; A952
+    DEC RunLength               ; A952
     JMP B0FC_A91A               ; A955
 B0FC_A958:
-    LDA $0591                   ; A958
-    STA $0597                   ; A95B
-    LDA $0598                   ; A95E
-    STA $0591                   ; A961
+    LDA SavedValue              ; A958
+    STA RowMatchCount           ; A95B
+    LDA ColMatchCount           ; A95E
+    STA SavedValue              ; A961
     LDY #$00                    ; A964
-    LDA $0640                   ; A966
+    LDA ColMatches              ; A966
     CMP #$FF                    ; A969
     BEQ B0FC_A9C5               ; A96B
     LDA #$00                    ; A96D
-    STA $058F                   ; A96F
+    STA ListIndex               ; A96F
 B0FC_A972:
-    LDA $0598                   ; A972
+    LDA ColMatchCount           ; A972
     BEQ B0FC_A9C5               ; A975
-    DEC $0598                   ; A977
-    LDA $058F                   ; A97A
+    DEC ColMatchCount           ; A977
+    LDA ListIndex               ; A97A
     ASL A                       ; A97D
     TAX                         ; A97E
-    LDA $0641,X                 ; A97F
-    STA $0584                   ; A982
-    LDA $0652,X                 ; A985
+    LDA ColMatches+1,X          ; A97F
+    STA ColRunLength            ; A982
+    LDA ColListStart,X          ; A985
     TAY                         ; A988
-    INC $058F                   ; A989
+    INC ListIndex               ; A989
 B0FC_A98C:
-    LDA $067C,Y                 ; A98C
+    LDA ColAboveCells,Y         ; A98C
     CMP #$FF                    ; A98F
     BEQ B0FC_A9C5               ; A991
     TYA                         ; A993
-    STA $0590                   ; A994
-    LDA $058E                   ; A997
+    STA TitleChoice             ; A994
+    LDA MatchFrame              ; A997
     ASL A                       ; A99A
     TAY                         ; A99B
     LDA B0FC_A9D6,Y             ; A99C
-    STA $058C                   ; A99F
+    STA BlockSrcOffset          ; A99F
     LDA B0FC_A9D7,Y             ; A9A2
-    STA $058D                   ; A9A5
-    LDA $0590                   ; A9A8
+    STA BlockSrcOffset+1        ; A9A5
+    LDA TitleChoice             ; A9A8
     TAY                         ; A9AB
-    LDA $067C,Y                 ; A9AC
+    LDA ColAboveCells,Y         ; A9AC
     JSR QueueBoardCellBlock     ; A9AF
     JSR WaitFrameRunObjects     ; A9B2
-    LDA $0590                   ; A9B5
+    LDA TitleChoice             ; A9B5
     TAY                         ; A9B8
-    LDA $0584                   ; A9B9
+    LDA ColRunLength            ; A9B9
     BEQ B0FC_A972               ; A9BC
-    DEC $0584                   ; A9BE
+    DEC ColRunLength            ; A9BE
     INY                         ; A9C1
     JMP B0FC_A98C               ; A9C2
 B0FC_A9C5:
-    LDA $0591                   ; A9C5
-    STA $0598                   ; A9C8
+    LDA SavedValue              ; A9C5
+    STA ColMatchCount           ; A9C8
     LDA #$00                    ; A9CB
-    STA $0592                   ; A9CD
+    STA MatchPending            ; A9CD
     LDA #$01                    ; A9D0
-    STA $0593                   ; A9D2
+    STA FlashRunning            ; A9D2
     RTS                         ; A9D5
 B0FC_A9D6:
     .byte $40
@@ -1132,13 +1132,13 @@ B0FC_A9D7:
     .byte $0C,$4C,$0C,$4C,$0C,$4C,$0C
 DrawSwapTargetCell:
 ; board cell $0581: GetPieceTileOffset of its piece, then QueueBoardCellBlock
-    LDA $0581                   ; A9EE
+    LDA SecondCell              ; A9EE
     TAY                         ; A9F1
-    LDA $05BF,Y                 ; A9F2
+    LDA Board,Y                 ; A9F2
     ASL A                       ; A9F5
     TAY                         ; A9F6
     JSR GetPieceTileOffset      ; A9F7
-    LDA $0581                   ; A9FA
+    LDA SecondCell              ; A9FA
     JSR QueueBoardCellBlock     ; A9FD
     RTS                         ; AA00
 RefillMatchedCells:
@@ -1147,27 +1147,27 @@ RefillMatchedCells:
     JSR AddPointsToTotal        ; AA04
     JSR AddPointsToDigits       ; AA07
     TXA                         ; AA0A
-    STA $058E                   ; AA0B
-    LDA $0640                   ; AA0E
+    STA MatchFrame              ; AA0B
+    LDA ColMatches              ; AA0E
     CMP #$FF                    ; AA11
     BEQ B0FC_AA76               ; AA13
     LDA #$00                    ; AA15
-    STA $0595                   ; AA17
+    STA MatchEntry              ; AA17
     LDY #$00                    ; AA1A
 B0FC_AA1C:
-    LDA $0598                   ; AA1C
+    LDA ColMatchCount           ; AA1C
     BEQ B0FC_AA71               ; AA1F
     JSR TakeColumnMatch         ; AA21
 B0FC_AA24:
-    LDA $067C,Y                 ; AA24
-    STA $0590                   ; AA27
-    CPX $0599                   ; AA2A
+    LDA ColAboveCells,Y         ; AA24
+    STA TitleChoice             ; AA27
+    CPX ColEntryEnd             ; AA2A
     BEQ B0FC_AA44               ; AA2D
-    LDA $067C,X                 ; AA2F
-    STA $058F                   ; AA32
+    LDA ColAboveCells,X         ; AA2F
+    STA ListIndex               ; AA32
     INY                         ; AA35
     INX                         ; AA36
-    LDA $067C,Y                 ; AA37
+    LDA ColAboveCells,Y         ; AA37
     CMP #$FF                    ; AA3A
     BEQ B0FC_AA76               ; AA3C
     JSR CopyBoardCell           ; AA3E
@@ -1179,67 +1179,67 @@ B0FC_AA44:
     CMP #$06                    ; AA4B
     BCS B0FC_AA44               ; AA4D
     TYA                         ; AA4F
-    STA $0591                   ; AA50
-    LDA $0590                   ; AA53
+    STA SavedValue              ; AA50
+    LDA TitleChoice             ; AA53
     TAY                         ; AA56
     LDA RandomSeed              ; AA57
     AND #$0F                    ; AA59
-    STA $05BF,Y                 ; AA5B
-    LDA $0591                   ; AA5E
+    STA Board,Y                 ; AA5B
+    LDA SavedValue              ; AA5E
     TAY                         ; AA61
     INY                         ; AA62
-    CPY $0599                   ; AA63
+    CPY ColEntryEnd             ; AA63
     BEQ B0FC_AA1C               ; AA66
-    LDA $067C,Y                 ; AA68
-    STA $0590                   ; AA6B
+    LDA ColAboveCells,Y         ; AA68
+    STA TitleChoice             ; AA6B
     JMP B0FC_AA44               ; AA6E
 B0FC_AA71:
-    LDA $058E                   ; AA71
+    LDA MatchFrame              ; AA71
     TAX                         ; AA74
     RTS                         ; AA75
 B0FC_AA76:
     LDA #$00                    ; AA76
-    STA $0595                   ; AA78
+    STA MatchEntry              ; AA78
     LDY #$00                    ; AA7B
-    LDA $0636                   ; AA7D
+    LDA RowMatches              ; AA7D
     CMP #$FF                    ; AA80
     BEQ B0FC_AA71               ; AA82
 B0FC_AA84:
-    LDA $0595                   ; AA84
+    LDA MatchEntry              ; AA84
     ASL A                       ; AA87
     TAX                         ; AA88
-    LDA $064C,X                 ; AA89
-    STA $0596                   ; AA8C
-    LDA $0597                   ; AA8F
+    LDA RowAboveCounts+2,X      ; AA89
+    STA CellsAbove              ; AA8C
+    LDA RowMatchCount           ; AA8F
     BEQ B0FC_AA71               ; AA92
-    DEC $0597                   ; AA94
+    DEC RowMatchCount           ; AA94
     JSR TakeRowMatch            ; AA97
 B0FC_AA9A:
-    LDA $05F0,Y                 ; AA9A
+    LDA RowAboveCells,Y         ; AA9A
     CMP #$FF                    ; AA9D
     BEQ B0FC_AA71               ; AA9F
-    STA $0590                   ; AAA1
-    LDA $05F1,Y                 ; AAA4
-    STA $058F                   ; AAA7
-    LDA $0596                   ; AAAA
+    STA TitleChoice             ; AAA1
+    LDA RowAboveCells+1,Y       ; AAA4
+    STA ListIndex               ; AAA7
+    LDA CellsAbove              ; AAAA
     BEQ B0FC_AAD1               ; AAAD
     TYA                         ; AAAF
-    STA $0594                   ; AAB0
-    LDA $0590                   ; AAB3
+    STA IndexSave               ; AAB0
+    LDA TitleChoice             ; AAB3
     TAY                         ; AAB6
-    LDA $058F                   ; AAB7
+    LDA ListIndex               ; AAB7
     TAX                         ; AABA
-    LDA $05BF,X                 ; AABB
-    STA $05BF,Y                 ; AABE
-    LDA $0594                   ; AAC1
+    LDA Board,X                 ; AABB
+    STA Board,Y                 ; AABE
+    LDA IndexSave               ; AAC1
     TAY                         ; AAC4
     INY                         ; AAC5
-    DEC $0596                   ; AAC6
-    LDA $0596                   ; AAC9
+    DEC CellsAbove              ; AAC6
+    LDA CellsAbove              ; AAC9
     BEQ B0FC_AAD5               ; AACC
     JMP B0FC_AA9A               ; AACE
 B0FC_AAD1:
-    LDA $0590                   ; AAD1
+    LDA TitleChoice             ; AAD1
     TAX                         ; AAD4
 B0FC_AAD5:
     JSR RandomNext              ; AAD5
@@ -1249,193 +1249,193 @@ B0FC_AAD5:
     BCS B0FC_AAD5               ; AADE
     LDA RandomSeed              ; AAE0
     AND #$0F                    ; AAE2
-    STA $05BF,X                 ; AAE4
+    STA Board,X                 ; AAE4
     INY                         ; AAE7
-    LDA $0591                   ; AAE8
-    STA $0596                   ; AAEB
-    LDA $0583                   ; AAEE
+    LDA SavedValue              ; AAE8
+    STA CellsAbove              ; AAEB
+    LDA RunLength               ; AAEE
     BEQ B0FC_AAF9               ; AAF1
-    DEC $0583                   ; AAF3
+    DEC RunLength               ; AAF3
     JMP B0FC_AA9A               ; AAF6
 B0FC_AAF9:
     JMP B0FC_AA84               ; AAF9
 RedrawMatchedCells:
 ; ResetSwapState, redraws every cell of the two lists (DrawBoardCell) one per frame, DrawStatusDigits, FindMatches; no new match: ShortenTimeBar and clears $05AD/$05AE, else $0592 = 1
     JSR ResetSwapState          ; AAFC
-    LDA $0640                   ; AAFF
+    LDA ColMatches              ; AAFF
     CMP #$FF                    ; AB02
     BEQ B0FC_AB1B               ; AB04
     LDY #$00                    ; AB06
 B0FC_AB08:
-    LDA $067C,Y                 ; AB08
+    LDA ColAboveCells,Y         ; AB08
     CMP #$FF                    ; AB0B
     BEQ B0FC_AB1B               ; AB0D
-    STA $058E                   ; AB0F
+    STA MatchFrame              ; AB0F
     JSR DrawBoardCell           ; AB12
     JSR WaitFrameRunObjects     ; AB15
     JMP B0FC_AB08               ; AB18
 B0FC_AB1B:
-    LDA $0636                   ; AB1B
+    LDA RowMatches              ; AB1B
     CMP #$FF                    ; AB1E
     BEQ B0FC_AB37               ; AB20
     LDY #$00                    ; AB22
 B0FC_AB24:
-    LDA $05F0,Y                 ; AB24
+    LDA RowAboveCells,Y         ; AB24
     CMP #$FF                    ; AB27
     BEQ B0FC_AB37               ; AB29
-    STA $058E                   ; AB2B
+    STA MatchFrame              ; AB2B
     JSR DrawBoardCell           ; AB2E
     JSR WaitFrameRunObjects     ; AB31
     JMP B0FC_AB24               ; AB34
 B0FC_AB37:
     JSR DrawStatusDigits        ; AB37
     LDA #$00                    ; AB3A
-    STA $0593                   ; AB3C
+    STA FlashRunning            ; AB3C
     JSR FindMatches             ; AB3F
-    LDA $0640                   ; AB42
+    LDA ColMatches              ; AB42
     CMP #$FF                    ; AB45
     BNE B0FC_AB5F               ; AB47
-    LDA $0636                   ; AB49
+    LDA RowMatches              ; AB49
     CMP #$FF                    ; AB4C
     BNE B0FC_AB5F               ; AB4E
     JSR ShortenTimeBar          ; AB50
     JSR ResetSwapState          ; AB53
     LDA #$00                    ; AB56
-    STA $05AD                   ; AB58
-    STA $05AE                   ; AB5B
+    STA SwapBusy                ; AB58
+    STA PlayPhase               ; AB5B
     RTS                         ; AB5E
 B0FC_AB5F:
     LDA #$01                    ; AB5F
-    STA $0592                   ; AB61
+    STA MatchPending            ; AB61
     RTS                         ; AB64
 DrawBoardCell:
 ; cell $058E: GetPieceTileOffset of its piece, QueueBoardCellBlock; returns Y + 1
     TYA                         ; AB65
-    STA $058F                   ; AB66
-    LDA $058E                   ; AB69
+    STA ListIndex               ; AB66
+    LDA MatchFrame              ; AB69
     TAY                         ; AB6C
-    LDA $05BF,Y                 ; AB6D
+    LDA Board,Y                 ; AB6D
     ASL A                       ; AB70
     TAY                         ; AB71
     JSR GetPieceTileOffset      ; AB72
-    LDA $058E                   ; AB75
+    LDA MatchFrame              ; AB75
     JSR QueueBoardCellBlock     ; AB78
-    LDA $058F                   ; AB7B
+    LDA ListIndex               ; AB7B
     TAY                         ; AB7E
     INY                         ; AB7F
     RTS                         ; AB80
 FindMatches:
 ; clears the match lists ($0636 and $0640 = $FF, counts $0597/$0598, $05A3), then FindRowMatches and FindColumnMatches; keeps X
     TXA                         ; AB81
-    STA $058E                   ; AB82
+    STA MatchFrame              ; AB82
     LDA #$00                    ; AB85
-    STA $0585                   ; AB87
-    STA $0583                   ; AB8A
-    STA $0586                   ; AB8D
-    STA $0587                   ; AB90
-    STA $0597                   ; AB93
-    STA $05A3                   ; AB96
+    STA ScanCell                ; AB87
+    STA RunLength               ; AB8A
+    STA RowMatchCell            ; AB8D
+    STA ColMatchCell            ; AB90
+    STA RowMatchCount           ; AB93
+    STA PiecesMatched           ; AB96
     LDA #$FF                    ; AB99
-    STA $0636                   ; AB9B
+    STA RowMatches              ; AB9B
     LDY #$00                    ; AB9E
     JSR FindRowMatches          ; ABA0
     LDA #$00                    ; ABA3
-    STA $0585                   ; ABA5
-    STA $0584                   ; ABA8
-    STA $0598                   ; ABAB
+    STA ScanCell                ; ABA5
+    STA ColRunLength            ; ABA8
+    STA ColMatchCount           ; ABAB
     LDA #$FF                    ; ABAE
-    STA $0640                   ; ABB0
+    STA ColMatches              ; ABB0
     JSR FindColumnMatches       ; ABB3
-    LDA $058E                   ; ABB6
+    LDA MatchFrame              ; ABB6
     TAX                         ; ABB9
     RTS                         ; ABBA
 ResetSwapState:
 ; clears $057F-$058B and $0596; $057D = $057E = 6
     LDA #$00                    ; ABBB
-    STA $057F                   ; ABBD
-    STA $0580                   ; ABC0
-    STA $0581                   ; ABC3
-    STA $0582                   ; ABC6
-    STA $0583                   ; ABC9
-    STA $0584                   ; ABCC
-    STA $0585                   ; ABCF
-    STA $0586                   ; ABD2
-    STA $0587                   ; ABD5
-    STA $0588                   ; ABD8
-    STA $0589                   ; ABDB
-    STA $058A                   ; ABDE
-    STA $058B                   ; ABE1
-    STA $0596                   ; ABE4
+    STA SecondTargetY           ; ABBD
+    STA SecondTargetX           ; ABC0
+    STA SecondCell              ; ABC3
+    STA RowRunPiece             ; ABC6
+    STA RunLength               ; ABC9
+    STA ColRunLength            ; ABCC
+    STA ScanCell                ; ABCF
+    STA RowMatchCell            ; ABD2
+    STA ColMatchCell            ; ABD5
+    STA ColRunPiece             ; ABD8
+    STA SecondMoveDir           ; ABDB
+    STA MoveDirBits             ; ABDE
+    STA SwapUndone              ; ABE1
+    STA CellsAbove              ; ABE4
     LDA #$06                    ; ABE7
-    STA $057D                   ; ABE9
-    STA $057E                   ; ABEC
+    STA SwapPiece1              ; ABE9
+    STA SwapPiece2              ; ABEC
     RTS                         ; ABEF
 TakeRowMatch:
 ; entry $0595 of the row match list $0636/$0637 into cell $0586 and length $0583; $0595 + 1, $0596 - 1
-    LDA $0595                   ; ABF0
+    LDA MatchEntry              ; ABF0
     ASL A                       ; ABF3
     TAX                         ; ABF4
-    LDA $0636,X                 ; ABF5
-    STA $0586                   ; ABF8
-    LDA $0637,X                 ; ABFB
-    STA $0583                   ; ABFE
-    INC $0595                   ; AC01
-    DEC $0596                   ; AC04
-    LDA $0596                   ; AC07
-    STA $0591                   ; AC0A
+    LDA RowMatches,X            ; ABF5
+    STA RowMatchCell            ; ABF8
+    LDA RowMatches+1,X          ; ABFB
+    STA RunLength               ; ABFE
+    INC MatchEntry              ; AC01
+    DEC CellsAbove              ; AC04
+    LDA CellsAbove              ; AC07
+    STA SavedValue              ; AC0A
     RTS                         ; AC0D
 RecordRowMatch:
 ; Y = cell: appends cell and run length $0583 to the list at $0636, $05A3 += length + 1, $0597 + 1
     TYA                         ; AC0E
-    STA $0586                   ; AC0F
-    LDA $0597                   ; AC12
+    STA RowMatchCell            ; AC0F
+    LDA RowMatchCount           ; AC12
     ASL A                       ; AC15
     TAX                         ; AC16
-    LDA $0586                   ; AC17
-    STA $0636,X                 ; AC1A
-    LDA $0583                   ; AC1D
-    STA $0637,X                 ; AC20
-    LDA $05A3                   ; AC23
+    LDA RowMatchCell            ; AC17
+    STA RowMatches,X            ; AC1A
+    LDA RunLength               ; AC1D
+    STA RowMatches+1,X          ; AC20
+    LDA PiecesMatched           ; AC23
     CLC                         ; AC26
-    ADC $0583                   ; AC27
-    STA $05A3                   ; AC2A
-    INC $05A3                   ; AC2D
-    INC $0597                   ; AC30
+    ADC RunLength               ; AC27
+    STA PiecesMatched           ; AC2A
+    INC PiecesMatched           ; AC2D
+    INC RowMatchCount           ; AC30
     RTS                         ; AC33
 TakeColumnMatch:
 ; $0598 - 1; entry $0595 of the column list $0640/$0641 into $0587/$0584 (+1), $0654 entry into $0599; X = Y + length
-    DEC $0598                   ; AC34
-    LDA $0595                   ; AC37
+    DEC ColMatchCount           ; AC34
+    LDA MatchEntry              ; AC37
     ASL A                       ; AC3A
     TAX                         ; AC3B
-    LDA $0640,X                 ; AC3C
-    STA $0587                   ; AC3F
-    LDA $0641,X                 ; AC42
-    STA $0584                   ; AC45
-    LDA $0654,X                 ; AC48
-    STA $0599                   ; AC4B
-    INC $0595                   ; AC4E
-    INC $0584                   ; AC51
+    LDA ColMatches,X            ; AC3C
+    STA ColMatchCell            ; AC3F
+    LDA ColMatches+1,X          ; AC42
+    STA ColRunLength            ; AC45
+    LDA RecordTable,X           ; AC48
+    STA ColEntryEnd             ; AC4B
+    INC MatchEntry              ; AC4E
+    INC ColRunLength            ; AC51
     TYA                         ; AC54
     CLC                         ; AC55
-    ADC $0584                   ; AC56
+    ADC ColRunLength            ; AC56
     TAX                         ; AC59
     RTS                         ; AC5A
 CopyBoardCell:
 ; board $05BF[$0590] = $05BF[$058F]; keeps X and Y
     TYA                         ; AC5B
-    STA $0591                   ; AC5C
+    STA SavedValue              ; AC5C
     TXA                         ; AC5F
-    STA $0594                   ; AC60
-    LDA $0590                   ; AC63
+    STA IndexSave               ; AC60
+    LDA TitleChoice             ; AC63
     TAY                         ; AC66
-    LDA $058F                   ; AC67
+    LDA ListIndex               ; AC67
     TAX                         ; AC6A
-    LDA $05BF,X                 ; AC6B
-    STA $05BF,Y                 ; AC6E
-    LDA $0591                   ; AC71
+    LDA Board,X                 ; AC6B
+    STA Board,Y                 ; AC6E
+    LDA SavedValue              ; AC71
     TAY                         ; AC74
-    LDA $0594                   ; AC75
+    LDA IndexSave               ; AC75
     TAX                         ; AC78
     RTS                         ; AC79
 B0FC_AC7A:
@@ -1449,21 +1449,21 @@ B0FC_AC97:
     .byte $6C,$44,$92,$44,$BA
 StepWanderPosition:
 ; every 16 calls moves $058E to the next of 14 positions (wrapping) and puts the table entry at $AC7A in EVTDispX/EVTDispY of object X
-    INC $0595                   ; AC9C
-    LDA $0595                   ; AC9F
+    INC MatchEntry              ; AC9C
+    LDA MatchEntry              ; AC9F
     CMP #$10                    ; ACA2
     BCC B0FC_ACBA               ; ACA4
     LDA #$00                    ; ACA6
-    STA $0595                   ; ACA8
-    LDA $058E                   ; ACAB
+    STA MatchEntry              ; ACA8
+    LDA MatchFrame              ; ACAB
     CMP #$0D                    ; ACAE
     BCC B0FC_ACB7               ; ACB0
     LDA #$FF                    ; ACB2
-    STA $058E                   ; ACB4
+    STA MatchFrame              ; ACB4
 B0FC_ACB7:
-    INC $058E                   ; ACB7
+    INC MatchFrame              ; ACB7
 B0FC_ACBA:
-    LDA $058E                   ; ACBA
+    LDA MatchFrame              ; ACBA
     ASL A                       ; ACBD
     TAY                         ; ACBE
     LDA B0FC_AC7A,Y             ; ACBF
@@ -1473,77 +1473,77 @@ B0FC_ACBA:
     RTS                         ; ACCB
 MatchCountToPoints:
 ; $05A3 (pieces matched): 3 -> 5, 4 -> 6, anything else -> $10
-    LDA $05A3                   ; ACCC
+    LDA PiecesMatched           ; ACCC
     CMP #$03                    ; ACCF
     BNE B0FC_ACD9               ; ACD1
     LDA #$05                    ; ACD3
-    STA $05A3                   ; ACD5
+    STA PiecesMatched           ; ACD5
     RTS                         ; ACD8
 B0FC_ACD9:
-    LDA $05A3                   ; ACD9
+    LDA PiecesMatched           ; ACD9
     CMP #$04                    ; ACDC
     BNE B0FC_ACE6               ; ACDE
     LDA #$06                    ; ACE0
-    STA $05A3                   ; ACE2
+    STA PiecesMatched           ; ACE2
     RTS                         ; ACE5
 B0FC_ACE6:
     LDA #$10                    ; ACE6
-    STA $05A3                   ; ACE8
+    STA PiecesMatched           ; ACE8
     RTS                         ; ACEB
 AddPointsToTotal:
 ; 16-bit $05AF (high) / $05B0 (low) += $05A3
-    LDA $05B0                   ; ACEC
+    LDA TotalPoints+1           ; ACEC
     CLC                         ; ACEF
-    ADC $05A3                   ; ACF0
-    STA $05B0                   ; ACF3
-    LDA $05AF                   ; ACF6
+    ADC PiecesMatched           ; ACF0
+    STA TotalPoints+1           ; ACF3
+    LDA TotalPoints             ; ACF6
     ADC #$00                    ; ACF9
-    STA $05AF                   ; ACFB
+    STA TotalPoints             ; ACFB
     RTS                         ; ACFE
 AddPointsToDigits:
 ; adds $05A3 to the decimal digits $059F-$05A2 one unit at a time; stops at 9999
-    LDA $05A3                   ; ACFF
+    LDA PiecesMatched           ; ACFF
     BEQ B0FC_AD46               ; AD02
-    LDA $059F                   ; AD04
+    LDA ScoreDigits             ; AD04
     CMP #$09                    ; AD07
     BNE B0FC_AD47               ; AD09
     LDA #$00                    ; AD0B
-    STA $059F                   ; AD0D
-    LDA $05A0                   ; AD10
+    STA ScoreDigits             ; AD0D
+    LDA ScoreDigits+1           ; AD10
     CMP #$09                    ; AD13
     BNE B0FC_AD50               ; AD15
     LDA #$00                    ; AD17
-    STA $05A0                   ; AD19
-    LDA $05A1                   ; AD1C
+    STA ScoreDigits+1           ; AD19
+    LDA ScoreDigits+2           ; AD1C
     CMP #$09                    ; AD1F
     BNE B0FC_AD59               ; AD21
     LDA #$00                    ; AD23
-    STA $05A1                   ; AD25
-    LDA $05A2                   ; AD28
+    STA ScoreDigits+2           ; AD25
+    LDA ScoreDigits+3           ; AD28
     CMP #$09                    ; AD2B
     BEQ B0FC_AD38               ; AD2D
-    INC $05A2                   ; AD2F
-    DEC $05A3                   ; AD32
+    INC ScoreDigits+3           ; AD2F
+    DEC PiecesMatched           ; AD32
     JMP AddPointsToDigits       ; AD35
 B0FC_AD38:
     LDA #$09                    ; AD38
-    STA $05A2                   ; AD3A
-    STA $05A1                   ; AD3D
-    STA $05A0                   ; AD40
-    STA $059F                   ; AD43
+    STA ScoreDigits+3           ; AD3A
+    STA ScoreDigits+2           ; AD3D
+    STA ScoreDigits+1           ; AD40
+    STA ScoreDigits             ; AD43
 B0FC_AD46:
     RTS                         ; AD46
 B0FC_AD47:
-    INC $059F                   ; AD47
-    DEC $05A3                   ; AD4A
+    INC ScoreDigits             ; AD47
+    DEC PiecesMatched           ; AD4A
     JMP AddPointsToDigits       ; AD4D
 B0FC_AD50:
-    INC $05A0                   ; AD50
-    DEC $05A3                   ; AD53
+    INC ScoreDigits+1           ; AD50
+    DEC PiecesMatched           ; AD53
     JMP AddPointsToDigits       ; AD56
 B0FC_AD59:
-    INC $05A1                   ; AD59
-    DEC $05A3                   ; AD5C
+    INC ScoreDigits+2           ; AD59
+    DEC PiecesMatched           ; AD5C
     JMP AddPointsToDigits       ; AD5F
 DrawStatusDigits:
 ; digits $05A2/$05A1/$05A0/$059F at PPU $0404-$040A, then $05A5 as two digits at PPU $058A/$058C
@@ -1551,42 +1551,42 @@ DrawStatusDigits:
     STA $02                     ; AD64
     LDA #$04                    ; AD66
     STA $03                     ; AD68
-    LDA $05A2                   ; AD6A
+    LDA ScoreDigits+3           ; AD6A
     JSR QueueDigitTile          ; AD6D
     LDA #$06                    ; AD70
     STA $02                     ; AD72
     LDA #$04                    ; AD74
     STA $03                     ; AD76
-    LDA $05A1                   ; AD78
+    LDA ScoreDigits+2           ; AD78
     JSR QueueDigitTile          ; AD7B
     LDA #$08                    ; AD7E
     STA $02                     ; AD80
     LDA #$04                    ; AD82
     STA $03                     ; AD84
-    LDA $05A0                   ; AD86
+    LDA ScoreDigits+1           ; AD86
     JSR QueueDigitTile          ; AD89
     LDA #$0A                    ; AD8C
     STA $02                     ; AD8E
     LDA #$04                    ; AD90
     STA $03                     ; AD92
-    LDA $059F                   ; AD94
+    LDA ScoreDigits             ; AD94
     JSR QueueDigitTile          ; AD97
-    LDA $05A5                   ; AD9A
-    STA $05A8                   ; AD9D
+    LDA MatchedMoves            ; AD9A
+    STA DigitOnes               ; AD9D
     LDA #$00                    ; ADA0
-    STA $05A9                   ; ADA2
+    STA DigitTens               ; ADA2
     JSR SplitTensDigit          ; ADA5
     LDA #$8A                    ; ADA8
     STA $02                     ; ADAA
     LDA #$05                    ; ADAC
     STA $03                     ; ADAE
-    LDA $05A9                   ; ADB0
+    LDA DigitTens               ; ADB0
     JSR QueueDigitTile          ; ADB3
     LDA #$8C                    ; ADB6
     STA $02                     ; ADB8
     LDA #$05                    ; ADBA
     STA $03                     ; ADBC
-    LDA $05A8                   ; ADBE
+    LDA DigitOnes               ; ADBE
     JSR QueueDigitTile          ; ADC1
     RTS                         ; ADC4
 QueueDigitTile:
@@ -1610,63 +1610,63 @@ B0FC_ADDE:
     .byte $26,$0B,$28
 GetPieceTileOffset:
 ; Y = piece * 2: screen offset $058C/$058D from the table of piece set $05A7 (0 $B343, 1 $B34F, else $B35B)
-    LDA $05A7                   ; ADF1
+    LDA PieceSet                ; ADF1
     BNE B0FC_AE03               ; ADF4
     LDA B0FC_B343,Y             ; ADF6
-    STA $058C                   ; ADF9
+    STA BlockSrcOffset          ; ADF9
     LDA B0FC_B344,Y             ; ADFC
-    STA $058D                   ; ADFF
+    STA BlockSrcOffset+1        ; ADFF
     RTS                         ; AE02
 B0FC_AE03:
-    LDA $05A7                   ; AE03
+    LDA PieceSet                ; AE03
     CMP #$01                    ; AE06
     BNE B0FC_AE17               ; AE08
     LDA B0FC_B34F,Y             ; AE0A
-    STA $058C                   ; AE0D
+    STA BlockSrcOffset          ; AE0D
     LDA B0FC_B350,Y             ; AE10
-    STA $058D                   ; AE13
+    STA BlockSrcOffset+1        ; AE13
     RTS                         ; AE16
 B0FC_AE17:
     LDA B0FC_B35B,Y             ; AE17
-    STA $058C                   ; AE1A
+    STA BlockSrcOffset          ; AE1A
     LDA B0FC_B35C,Y             ; AE1D
-    STA $058D                   ; AE20
+    STA BlockSrcOffset+1        ; AE20
     RTS                         ; AE23
 SplitTensDigit:
 ; $05A8 into tens $05A9 and ones $05A8; the subtract path for values of 10 or more is not decoded; starts with an unused read of $5800
     LDA $5800                   ; AE24
-    LDA $05A8                   ; AE27
+    LDA DigitOnes               ; AE27
     CMP #$0A                    ; AE2A
     BCC B0FC_AE3D               ; AE2C
-    LDA $05A8                   ; AE2E
+    LDA DigitOnes               ; AE2E
     SEC                         ; AE31
     SBC #$0A                    ; AE32
-    STA $05A8                   ; AE34
-    INC $05A9                   ; AE37
+    STA DigitOnes               ; AE34
+    INC DigitTens               ; AE37
     JMP SplitTensDigit          ; AE3A
 B0FC_AE3D:
     RTS                         ; AE3D
 ShortenTimeBar:
 ; $059C (bar length) - 3, not below 0, and EraseTimeBarSegment at its end ($05AB/$05AC - 4, or $0158)
-    LDA $059C                   ; AE3E
+    LDA TimeBarLength           ; AE3E
     CMP #$03                    ; AE41
     BCC B0FC_AE61               ; AE43
-    LDA $059C                   ; AE45
+    LDA TimeBarLength           ; AE45
     SEC                         ; AE48
     SBC #$03                    ; AE49
-    STA $059C                   ; AE4B
-    LDA $05AB                   ; AE4E
+    STA TimeBarLength           ; AE4B
+    LDA TimeBarEndPpu           ; AE4E
     SEC                         ; AE51
     SBC #$04                    ; AE52
     STA $02                     ; AE54
-    LDA $05AC                   ; AE56
+    LDA TimeBarEndPpu+1         ; AE56
     SBC #$00                    ; AE59
     STA $03                     ; AE5B
     JSR EraseTimeBarSegment     ; AE5D
     RTS                         ; AE60
 B0FC_AE61:
     LDA #$00                    ; AE61
-    STA $059C                   ; AE63
+    STA TimeBarLength           ; AE63
     LDA #$58                    ; AE66
     STA $02                     ; AE68
     LDA #$01                    ; AE6A
@@ -1679,54 +1679,54 @@ CheckSwapArrived:
 ; unless $058B: $05BE = 1 and $0589 = 0 once object X reaches $0573 (Y, bits 3/2 of $0589) or $0574 (X, bits 1/0); starts with an unused read of $5100
     LDA $5100                   ; AE73
     LDA #$00                    ; AE76
-    STA $05BE                   ; AE78
-    LDA $058B                   ; AE7B
+    STA SwapArrived             ; AE78
+    LDA SwapUndone              ; AE7B
     BNE B0FC_AE72               ; AE7E
-    LDA $0589                   ; AE80
+    LDA SecondMoveDir           ; AE80
     AND #$08                    ; AE83
     BEQ B0FC_AE9D               ; AE85
     LDA EVTYPosiL,X             ; AE87
-    CMP $0573                   ; AE8A
+    CMP FirstTargetY            ; AE8A
     BCC B0FC_AE92               ; AE8D
     BEQ B0FC_AE92               ; AE8F
     RTS                         ; AE91
 B0FC_AE92:
     LDA #$00                    ; AE92
-    STA $0589                   ; AE94
+    STA SecondMoveDir           ; AE94
     LDA #$01                    ; AE97
-    STA $05BE                   ; AE99
+    STA SwapArrived             ; AE99
     RTS                         ; AE9C
 B0FC_AE9D:
-    LDA $0589                   ; AE9D
+    LDA SecondMoveDir           ; AE9D
     AND #$04                    ; AEA0
     BEQ B0FC_AEAD               ; AEA2
     LDA EVTYPosiL,X             ; AEA4
-    CMP $0573                   ; AEA7
+    CMP FirstTargetY            ; AEA7
     BCS B0FC_AE92               ; AEAA
     RTS                         ; AEAC
 B0FC_AEAD:
-    LDA $0589                   ; AEAD
+    LDA SecondMoveDir           ; AEAD
     AND #$02                    ; AEB0
     BEQ B0FC_AEBF               ; AEB2
     LDA EVTXPosiL,X             ; AEB4
-    CMP $0574                   ; AEB7
+    CMP FirstTargetX            ; AEB7
     BEQ B0FC_AE92               ; AEBA
     BCC B0FC_AE92               ; AEBC
     RTS                         ; AEBE
 B0FC_AEBF:
-    LDA $0589                   ; AEBF
+    LDA SecondMoveDir           ; AEBF
     AND #$01                    ; AEC2
     BEQ B0FC_AE72               ; AEC4
     LDA EVTXPosiL,X             ; AEC6
-    CMP $0574                   ; AEC9
+    CMP FirstTargetX            ; AEC9
     BEQ B0FC_AE92               ; AECC
     BCS B0FC_AE92               ; AECE
     RTS                         ; AED0
 EndSwapMove:
 ; $0589 = $067B = 0, StopObjectMotion, DrawSwapTargetCell, object action 0
     LDA #$00                    ; AED1
-    STA $0589                   ; AED3
-    STA $067B                   ; AED6
+    STA SecondMoveDir           ; AED3
+    STA SecondPieceMoving       ; AED6
     JSR StopObjectMotion        ; AED9
     JSR DrawSwapTargetCell      ; AEDC
     LDA #$00                    ; AEDF
@@ -1766,21 +1766,21 @@ State40:
 State41:
     JSR ClearAllObjects         ; AF21
     LDA #$00                    ; AF24
-    STA $52                     ; AF26
+    STA StageNumber             ; AF26
     JSR LoadStage               ; AF28
     LDA #$00                    ; AF2B
-    STA $0CDF                   ; AF2D
+    STA SndRequest              ; AF2D
     JSR SpawnType4Object        ; AF30
     LDA #$44                    ; AF33
     JSR SetStateMajor           ; AF35
     RTS                         ; AF38
 State42:
     LDA #$00                    ; AF39
-    STA $55                     ; AF3B
-    STA $58                     ; AF3D
-    STA $59                     ; AF3F
+    STA StageStartNametable     ; AF3B
+    STA StageStartScrollY       ; AF3D
+    STA StageStartScrollX       ; AF3F
     JSR DrawNextBoardCell       ; AF41
-    LDA $0575                   ; AF44
+    LDA BoardDrawState          ; AF44
     CMP #$02                    ; AF47
     BNE B0FC_AF5F               ; AF49
     JSR SpawnPlayer             ; AF4B
@@ -1793,11 +1793,11 @@ State42:
 B0FC_AF5F:
     RTS                         ; AF5F
 State43:
-    LDA $05AD                   ; AF60
+    LDA SwapBusy                ; AF60
     CMP #$05                    ; AF63
     BNE B0FC_AF77               ; AF65
-    INC $058E                   ; AF67
-    LDA $058E                   ; AF6A
+    INC MatchFrame              ; AF67
+    LDA MatchFrame              ; AF6A
     CMP #$40                    ; AF6D
     BCC B0FC_AFAA               ; AF6F
     LDA #$41                    ; AF71
@@ -1807,22 +1807,22 @@ B0FC_AF77:
     JSR UpdateTimeBar           ; AF77
     JSR SetSwapSpritePalettes   ; AF7A
     LDA $5700                   ; AF7D
-    LDA $05A9                   ; AF80
-    CMP $05A6                   ; AF83
+    LDA DigitTens               ; AF80
+    CMP LevelTarget             ; AF83
     BCC B0FC_AFAA               ; AF86
-    LDA $05A4                   ; AF88
+    LDA Level                   ; AF88
     CMP #$09                    ; AF8B
     BEQ B0FC_AF9D               ; AF8D
-    INC $05A4                   ; AF8F
+    INC Level                   ; AF8F
     LDA #$00                    ; AF92
-    STA $05A5                   ; AF94
-    STA $05A9                   ; AF97
-    STA $05A8                   ; AF9A
+    STA MatchedMoves            ; AF94
+    STA DigitTens               ; AF97
+    STA DigitOnes               ; AF9A
 B0FC_AF9D:
-    LDA $05A6                   ; AF9D
+    LDA LevelTarget             ; AF9D
     CMP #$09                    ; AFA0
     BEQ B0FC_AFA7               ; AFA2
-    INC $05A6                   ; AFA4
+    INC LevelTarget             ; AFA4
 B0FC_AFA7:
     JSR DrawLevelAndTarget      ; AFA7
 B0FC_AFAA:
@@ -1832,14 +1832,14 @@ State44:
     AND #$80                    ; AFAD
     BEQ B0FC_AFD1               ; AFAF
     LDA #$12                    ; AFB1
-    STA $0CDF                   ; AFB3
-    LDA $0590                   ; AFB6
+    STA SndRequest              ; AFB3
+    LDA TitleChoice             ; AFB6
     BNE B0FC_AFC1               ; AFB9
     LDA #$45                    ; AFBB
     JSR SetStateMajor           ; AFBD
     RTS                         ; AFC0
 B0FC_AFC1:
-    LDA $0590                   ; AFC1
+    LDA TitleChoice             ; AFC1
     CMP #$01                    ; AFC4
     BNE B0FC_AFCE               ; AFC6
     LDA #$48                    ; AFC8
@@ -1851,38 +1851,38 @@ B0FC_AFD1:
     LDA PadPressed              ; AFD1
     AND #$01                    ; AFD3
     BEQ B0FC_AFE1               ; AFD5
-    LDA $0590                   ; AFD7
+    LDA TitleChoice             ; AFD7
     CMP #$02                    ; AFDA
     BCS B0FC_AFE1               ; AFDC
-    INC $0590                   ; AFDE
+    INC TitleChoice             ; AFDE
 B0FC_AFE1:
     LDA PadPressed              ; AFE1
     AND #$02                    ; AFE3
     BEQ B0FC_AFEF               ; AFE5
-    LDA $0590                   ; AFE7
+    LDA TitleChoice             ; AFE7
     BEQ B0FC_AFEF               ; AFEA
-    DEC $0590                   ; AFEC
+    DEC TitleChoice             ; AFEC
 B0FC_AFEF:
-    INC $0591                   ; AFEF
-    LDA $0591                   ; AFF2
+    INC SavedValue              ; AFEF
+    LDA SavedValue              ; AFF2
     CMP #$05                    ; AFF5
     BCC B0FC_B00D               ; AFF7
     LDA #$00                    ; AFF9
-    STA $0591                   ; AFFB
-    LDA $058F                   ; AFFE
+    STA SavedValue              ; AFFB
+    LDA ListIndex               ; AFFE
     CMP #$07                    ; B001
     BCC B0FC_B00A               ; B003
     LDA #$FF                    ; B005
-    STA $058F                   ; B007
+    STA ListIndex               ; B007
 B0FC_B00A:
-    INC $058F                   ; B00A
+    INC ListIndex               ; B00A
 B0FC_B00D:
     JSR AnimateTitleChoice      ; B00D
     RTS                         ; B010
 State45:
     JSR ClearAllObjects         ; B011
     LDA #$02                    ; B014
-    STA $52                     ; B016
+    STA StageNumber             ; B016
     JSR LoadStage               ; B018
     JSR SpawnType5Object        ; B01B
     JSR ResetGameState          ; B01E
@@ -1894,29 +1894,29 @@ State46:
     AND #$80                    ; B029
     BEQ B0FC_B037               ; B02B
     LDA #$12                    ; B02D
-    STA $0CDF                   ; B02F
+    STA SndRequest              ; B02F
     LDA #$47                    ; B032
     JSR SetStateMajor           ; B034
 B0FC_B037:
     RTS                         ; B037
 State47:
     LDA #$01                    ; B038
-    STA $52                     ; B03A
+    STA StageNumber             ; B03A
     JSR LoadStage               ; B03C
     JSR ClearAllObjects         ; B03F
     JSR LoadDefaultSequence     ; B042
-    LDA $0590                   ; B045
-    STA $05A7                   ; B048
+    LDA TitleChoice             ; B045
+    STA PieceSet                ; B048
     JSR ResetGameState          ; B04B
     LDA #$00                    ; B04E
-    STA $05B0                   ; B050
-    STA $05AF                   ; B053
+    STA TotalPoints+1           ; B050
+    STA TotalPoints             ; B053
     LDA #$42                    ; B056
     JSR SetStateMajor           ; B058
     RTS                         ; B05B
 State48:
     LDA #$03                    ; B05C
-    STA $52                     ; B05E
+    STA StageNumber             ; B05E
     JSR LoadStage               ; B060
     JSR ClearAllObjects         ; B063
     JSR DrawRecordTable         ; B066
@@ -1935,37 +1935,37 @@ B0FC_B07D:
 SpawnPlayer:
 ; record type 0 at X $50, Y $40 with SpawnObjectSlot0
     LDA #$00                    ; B07E
-    STA $0C02                   ; B080
+    STA SpawnType               ; B080
     LDA #$00                    ; B083
-    STA $0C03                   ; B085
+    STA SpawnAction             ; B085
     LDA #$00                    ; B088
-    STA $0C04                   ; B08A
+    STA SpawnAnimSet            ; B08A
     LDA #$00                    ; B08D
-    STA $0C05                   ; B08F
+    STA SpawnAngle              ; B08F
     LDA #$40                    ; B092
-    STA $0C06                   ; B094
+    STA SpawnY                  ; B094
     LDA #$00                    ; B097
-    STA $0C07                   ; B099
+    STA SpawnYHi                ; B099
     LDA #$50                    ; B09C
-    STA $0C08                   ; B09E
+    STA SpawnX                  ; B09E
     LDA #$00                    ; B0A1
-    STA $0C09                   ; B0A3
+    STA SpawnXHi                ; B0A3
     LDA #$00                    ; B0A6
-    STA $0C0A                   ; B0A8
+    STA SpawnHitClass           ; B0A8
     LDA #$00                    ; B0AB
-    STA $0C0B                   ; B0AD
+    STA SpawnFlags              ; B0AD
     LDA #$FF                    ; B0B0
-    STA $0C0C                   ; B0B2
+    STA SpawnHealth             ; B0B2
     LDA #$00                    ; B0B5
-    STA $0C0D                   ; B0B7
+    STA SpawnDamage             ; B0B7
     LDA #$18                    ; B0BA
-    STA $0C0E                   ; B0BC
+    STA SpawnProBank            ; B0BC
     LDA #$16                    ; B0BF
-    STA $0C0F                   ; B0C1
+    STA SpawnFrameBank          ; B0C1
     LDA #$0A                    ; B0C4
-    STA $0C10                   ; B0C6
+    STA SpawnSpriteAttr         ; B0C6
     LDA #$00                    ; B0C9
-    STA $0C11                   ; B0CB
+    STA SpawnByte15             ; B0CB
     LDA #$02                    ; B0CE
     STA $04                     ; B0D0
     LDA #$0C                    ; B0D2
@@ -1975,34 +1975,34 @@ SpawnPlayer:
 SpawnType1Object:
 ; object record type 1 at $0C02 with SpawnObjectSlots1to13
     LDA #$01                    ; B0DA
-    STA $0C02                   ; B0DC
+    STA SpawnType               ; B0DC
     LDA #$00                    ; B0DF
-    STA $0C03                   ; B0E1
+    STA SpawnAction             ; B0E1
     LDA #$00                    ; B0E4
-    STA $0C04                   ; B0E6
+    STA SpawnAnimSet            ; B0E6
     LDA #$00                    ; B0E9
-    STA $0C05                   ; B0EB
+    STA SpawnAngle              ; B0EB
     LDA #$00                    ; B0EE
-    STA $0C06                   ; B0F0
-    STA $0C07                   ; B0F3
-    STA $0C08                   ; B0F6
-    STA $0C09                   ; B0F9
+    STA SpawnY                  ; B0F0
+    STA SpawnYHi                ; B0F3
+    STA SpawnX                  ; B0F6
+    STA SpawnXHi                ; B0F9
     LDA #$00                    ; B0FC
-    STA $0C0A                   ; B0FE
+    STA SpawnHitClass           ; B0FE
     LDA #$00                    ; B101
-    STA $0C0B                   ; B103
+    STA SpawnFlags              ; B103
     LDA #$FF                    ; B106
-    STA $0C0C                   ; B108
+    STA SpawnHealth             ; B108
     LDA #$00                    ; B10B
-    STA $0C0D                   ; B10D
+    STA SpawnDamage             ; B10D
     LDA #$18                    ; B110
-    STA $0C0E                   ; B112
+    STA SpawnProBank            ; B112
     LDA #$16                    ; B115
-    STA $0C0F                   ; B117
+    STA SpawnFrameBank          ; B117
     LDA #$0A                    ; B11A
-    STA $0C10                   ; B11C
+    STA SpawnSpriteAttr         ; B11C
     LDA #$00                    ; B11F
-    STA $0C11                   ; B121
+    STA SpawnByte15             ; B121
     LDA #$02                    ; B124
     STA $04                     ; B126
     LDA #$0C                    ; B128
@@ -2012,34 +2012,34 @@ SpawnType1Object:
 SpawnType2Object:
 ; object record type 2 with SpawnObjectSlots1to13
     LDA #$02                    ; B130
-    STA $0C02                   ; B132
+    STA SpawnType               ; B132
     LDA #$00                    ; B135
-    STA $0C03                   ; B137
+    STA SpawnAction             ; B137
     LDA #$00                    ; B13A
-    STA $0C04                   ; B13C
+    STA SpawnAnimSet            ; B13C
     LDA #$00                    ; B13F
-    STA $0C05                   ; B141
+    STA SpawnAngle              ; B141
     LDA #$00                    ; B144
-    STA $0C06                   ; B146
-    STA $0C08                   ; B149
-    STA $0C07                   ; B14C
-    STA $0C09                   ; B14F
+    STA SpawnY                  ; B146
+    STA SpawnX                  ; B149
+    STA SpawnYHi                ; B14C
+    STA SpawnXHi                ; B14F
     LDA #$00                    ; B152
-    STA $0C0A                   ; B154
+    STA SpawnHitClass           ; B154
     LDA #$00                    ; B157
-    STA $0C0B                   ; B159
+    STA SpawnFlags              ; B159
     LDA #$FF                    ; B15C
-    STA $0C0C                   ; B15E
+    STA SpawnHealth             ; B15E
     LDA #$00                    ; B161
-    STA $0C0D                   ; B163
+    STA SpawnDamage             ; B163
     LDA #$18                    ; B166
-    STA $0C0E                   ; B168
+    STA SpawnProBank            ; B168
     LDA #$16                    ; B16B
-    STA $0C0F                   ; B16D
+    STA SpawnFrameBank          ; B16D
     LDA #$2A                    ; B170
-    STA $0C10                   ; B172
+    STA SpawnSpriteAttr         ; B172
     LDA #$00                    ; B175
-    STA $0C11                   ; B177
+    STA SpawnByte15             ; B177
     LDA #$02                    ; B17A
     STA $04                     ; B17C
     LDA #$0C                    ; B17E
@@ -2049,34 +2049,34 @@ SpawnType2Object:
 SpawnType3Object:
 ; object record type 3 with SpawnObjectSlots1to13
     LDA #$03                    ; B186
-    STA $0C02                   ; B188
+    STA SpawnType               ; B188
     LDA #$00                    ; B18B
-    STA $0C03                   ; B18D
+    STA SpawnAction             ; B18D
     LDA #$00                    ; B190
-    STA $0C04                   ; B192
+    STA SpawnAnimSet            ; B192
     LDA #$00                    ; B195
-    STA $0C05                   ; B197
+    STA SpawnAngle              ; B197
     LDA #$00                    ; B19A
-    STA $0C06                   ; B19C
-    STA $0C08                   ; B19F
-    STA $0C07                   ; B1A2
-    STA $0C09                   ; B1A5
+    STA SpawnY                  ; B19C
+    STA SpawnX                  ; B19F
+    STA SpawnYHi                ; B1A2
+    STA SpawnXHi                ; B1A5
     LDA #$00                    ; B1A8
-    STA $0C0A                   ; B1AA
+    STA SpawnHitClass           ; B1AA
     LDA #$00                    ; B1AD
-    STA $0C0B                   ; B1AF
+    STA SpawnFlags              ; B1AF
     LDA #$FF                    ; B1B2
-    STA $0C0C                   ; B1B4
+    STA SpawnHealth             ; B1B4
     LDA #$00                    ; B1B7
-    STA $0C0D                   ; B1B9
+    STA SpawnDamage             ; B1B9
     LDA #$18                    ; B1BC
-    STA $0C0E                   ; B1BE
+    STA SpawnProBank            ; B1BE
     LDA #$16                    ; B1C1
-    STA $0C0F                   ; B1C3
+    STA SpawnFrameBank          ; B1C3
     LDA #$2A                    ; B1C6
-    STA $0C10                   ; B1C8
+    STA SpawnSpriteAttr         ; B1C8
     LDA #$00                    ; B1CB
-    STA $0C11                   ; B1CD
+    STA SpawnByte15             ; B1CD
     LDA #$02                    ; B1D0
     STA $04                     ; B1D2
     LDA #$0C                    ; B1D4
@@ -2086,36 +2086,36 @@ SpawnType3Object:
 SpawnType6Object:
 ; object record type 6 with SpawnObjectSlots1to13
     LDA #$06                    ; B1DC
-    STA $0C02                   ; B1DE
+    STA SpawnType               ; B1DE
     LDA #$00                    ; B1E1
-    STA $0C03                   ; B1E3
+    STA SpawnAction             ; B1E3
     LDA #$00                    ; B1E6
-    STA $0C04                   ; B1E8
+    STA SpawnAnimSet            ; B1E8
     LDA #$00                    ; B1EB
-    STA $0C05                   ; B1ED
+    STA SpawnAngle              ; B1ED
     LDA #$50                    ; B1F0
-    STA $0C06                   ; B1F2
+    STA SpawnY                  ; B1F2
     LDA #$20                    ; B1F5
-    STA $0C08                   ; B1F7
+    STA SpawnX                  ; B1F7
     LDA #$00                    ; B1FA
-    STA $0C07                   ; B1FC
-    STA $0C09                   ; B1FF
+    STA SpawnYHi                ; B1FC
+    STA SpawnXHi                ; B1FF
     LDA #$00                    ; B202
-    STA $0C0A                   ; B204
+    STA SpawnHitClass           ; B204
     LDA #$00                    ; B207
-    STA $0C0B                   ; B209
+    STA SpawnFlags              ; B209
     LDA #$FF                    ; B20C
-    STA $0C0C                   ; B20E
+    STA SpawnHealth             ; B20E
     LDA #$00                    ; B211
-    STA $0C0D                   ; B213
+    STA SpawnDamage             ; B213
     LDA #$18                    ; B216
-    STA $0C0E                   ; B218
+    STA SpawnProBank            ; B218
     LDA #$16                    ; B21B
-    STA $0C0F                   ; B21D
+    STA SpawnFrameBank          ; B21D
     LDA #$42                    ; B220
-    STA $0C10                   ; B222
+    STA SpawnSpriteAttr         ; B222
     LDA #$00                    ; B225
-    STA $0C11                   ; B227
+    STA SpawnByte15             ; B227
     LDA #$02                    ; B22A
     STA $04                     ; B22C
     LDA #$0C                    ; B22E
@@ -2125,31 +2125,31 @@ SpawnType6Object:
 SpawnType4Object:
 ; object record type 4 with SpawnObjectSlots1to13 (State41, the title)
     LDA #$04                    ; B236
-    STA $0C02                   ; B238
+    STA SpawnType               ; B238
     LDA #$00                    ; B23B
-    STA $0C03                   ; B23D
-    STA $0C04                   ; B240
-    STA $0C05                   ; B243
-    STA $0C06                   ; B246
-    STA $0C08                   ; B249
-    STA $0C07                   ; B24C
-    STA $0C09                   ; B24F
+    STA SpawnAction             ; B23D
+    STA SpawnAnimSet            ; B240
+    STA SpawnAngle              ; B243
+    STA SpawnY                  ; B246
+    STA SpawnX                  ; B249
+    STA SpawnYHi                ; B24C
+    STA SpawnXHi                ; B24F
     LDA #$00                    ; B252
-    STA $0C0A                   ; B254
+    STA SpawnHitClass           ; B254
     LDA #$00                    ; B257
-    STA $0C0B                   ; B259
+    STA SpawnFlags              ; B259
     LDA #$FF                    ; B25C
-    STA $0C0C                   ; B25E
+    STA SpawnHealth             ; B25E
     LDA #$00                    ; B261
-    STA $0C0D                   ; B263
+    STA SpawnDamage             ; B263
     LDA #$18                    ; B266
-    STA $0C0E                   ; B268
+    STA SpawnProBank            ; B268
     LDA #$16                    ; B26B
-    STA $0C0F                   ; B26D
+    STA SpawnFrameBank          ; B26D
     LDA #$0A                    ; B270
-    STA $0C10                   ; B272
+    STA SpawnSpriteAttr         ; B272
     LDA #$00                    ; B275
-    STA $0C11                   ; B277
+    STA SpawnByte15             ; B277
     LDA #$02                    ; B27A
     STA $04                     ; B27C
     LDA #$0C                    ; B27E
@@ -2159,33 +2159,33 @@ SpawnType4Object:
 SpawnType5Object:
 ; object record type 5 at X $70, Y $48 with SpawnObjectSlots1to13 (State45, the piece selection)
     LDA #$05                    ; B286
-    STA $0C02                   ; B288
+    STA SpawnType               ; B288
     LDA #$00                    ; B28B
-    STA $0C03                   ; B28D
-    STA $0C04                   ; B290
-    STA $0C05                   ; B293
-    STA $0C07                   ; B296
-    STA $0C09                   ; B299
+    STA SpawnAction             ; B28D
+    STA SpawnAnimSet            ; B290
+    STA SpawnAngle              ; B293
+    STA SpawnYHi                ; B296
+    STA SpawnXHi                ; B299
     LDA #$48                    ; B29C
-    STA $0C06                   ; B29E
+    STA SpawnY                  ; B29E
     LDA #$70                    ; B2A1
-    STA $0C08                   ; B2A3
+    STA SpawnX                  ; B2A3
     LDA #$00                    ; B2A6
-    STA $0C0A                   ; B2A8
+    STA SpawnHitClass           ; B2A8
     LDA #$00                    ; B2AB
-    STA $0C0B                   ; B2AD
+    STA SpawnFlags              ; B2AD
     LDA #$FF                    ; B2B0
-    STA $0C0C                   ; B2B2
+    STA SpawnHealth             ; B2B2
     LDA #$00                    ; B2B5
-    STA $0C0D                   ; B2B7
+    STA SpawnDamage             ; B2B7
     LDA #$18                    ; B2BA
-    STA $0C0E                   ; B2BC
+    STA SpawnProBank            ; B2BC
     LDA #$16                    ; B2BF
-    STA $0C0F                   ; B2C1
+    STA SpawnFrameBank          ; B2C1
     LDA #$0A                    ; B2C4
-    STA $0C10                   ; B2C6
+    STA SpawnSpriteAttr         ; B2C6
     LDA #$00                    ; B2C9
-    STA $0C11                   ; B2CB
+    STA SpawnByte15             ; B2CB
     LDA #$02                    ; B2CE
     STA $04                     ; B2D0
     LDA #$0C                    ; B2D2
@@ -2197,7 +2197,7 @@ LoadDefaultSequence:
     LDY #$00                    ; B2DA
 B0FC_B2DC:
     LDA B0FC_B628,Y             ; B2DC
-    STA $05BF,Y                 ; B2DF
+    STA Board,Y                 ; B2DF
     INY                         ; B2E2
     CPY #$32                    ; B2E3
     BCS B0FC_B2EA               ; B2E5
@@ -2206,36 +2206,36 @@ B0FC_B2EA:
     RTS                         ; B2EA
 B0FC_B2EB:
     LDA #$02                    ; B2EB
-    STA $0575                   ; B2ED
+    STA BoardDrawState          ; B2ED
     LDA #$01                    ; B2F0
-    STA $05A4                   ; B2F2
+    STA Level                   ; B2F2
     JSR DrawLevelAndTarget      ; B2F5
     RTS                         ; B2F8
 DrawNextBoardCell:
 ; State42: piece of cell $0572 to $0571, next cell; GetCellAddressAndTiles and queues its 2 x 2 block, ends the frame; after cell 49 $0575 = 2, level $05A4 = 1, DrawLevelAndTarget
-    LDA $0575                   ; B2F9
+    LDA BoardDrawState          ; B2F9
     BNE B0FC_B303               ; B2FC
     LDA #$01                    ; B2FE
-    STA $0575                   ; B300
+    STA BoardDrawState          ; B300
 B0FC_B303:
-    LDA $0572                   ; B303
+    LDA FirstCell               ; B303
     TAY                         ; B306
-    LDA $05BF,Y                 ; B307
-    STA $0571                   ; B30A
+    LDA Board,Y                 ; B307
+    STA FirstPiece              ; B30A
     INY                         ; B30D
     CPY #$32                    ; B30E
     BCS B0FC_B2EB               ; B310
     TYA                         ; B312
-    STA $0572                   ; B313
-    STA $0574                   ; B316
+    STA FirstCell               ; B313
+    STA FirstTargetX            ; B316
     LDA #$01                    ; B319
-    STA $056F                   ; B31B
+    STA CellPpuAddr             ; B31B
     LDA #$CC                    ; B31E
-    STA $0570                   ; B320
+    STA CellPpuAddr+1           ; B320
     JSR GetCellAddressAndTiles  ; B323
-    LDA $0570                   ; B326
+    LDA CellPpuAddr+1           ; B326
     STA $02                     ; B329
-    LDA $056F                   ; B32B
+    LDA CellPpuAddr             ; B32B
     STA $03                     ; B32E
     LDA #$02                    ; B330
     STA $06                     ; B332
@@ -2260,36 +2260,36 @@ B0FC_B35C:
     .byte $0B,$5A,$0B,$5E,$0B,$62,$0B,$66,$0B,$6A,$0B
 GetCellAddressAndTiles:
 ; cell $0574 -> PPU address $056F/$0570 (rows $C0 apart, columns 6), $0573 = row; tile offset of piece $0571 for set $05A7 into $04/$05
-    LDA $0574                   ; B367
+    LDA FirstTargetX            ; B367
     CMP #$08                    ; B36A
     BCC B0FC_B38E               ; B36C
-    LDA $0574                   ; B36E
+    LDA FirstTargetX            ; B36E
     SEC                         ; B371
     SBC #$07                    ; B372
-    STA $0574                   ; B374
-    INC $0573                   ; B377
-    LDA $0570                   ; B37A
+    STA FirstTargetX            ; B374
+    INC FirstTargetY            ; B377
+    LDA CellPpuAddr+1           ; B37A
     CLC                         ; B37D
     ADC #$C0                    ; B37E
-    STA $0570                   ; B380
-    LDA $056F                   ; B383
+    STA CellPpuAddr+1           ; B380
+    LDA CellPpuAddr             ; B383
     ADC #$00                    ; B386
-    STA $056F                   ; B388
+    STA CellPpuAddr             ; B388
     JMP GetCellAddressAndTiles  ; B38B
 B0FC_B38E:
-    LDA $0570                   ; B38E
+    LDA CellPpuAddr+1           ; B38E
     CLC                         ; B391
     ADC #$06                    ; B392
-    STA $0570                   ; B394
-    LDA $056F                   ; B397
+    STA CellPpuAddr+1           ; B394
+    LDA CellPpuAddr             ; B397
     ADC #$00                    ; B39A
-    STA $056F                   ; B39C
-    DEC $0574                   ; B39F
+    STA CellPpuAddr             ; B39C
+    DEC FirstTargetX            ; B39F
     BNE B0FC_B38E               ; B3A2
-    LDA $0571                   ; B3A4
+    LDA FirstPiece              ; B3A4
     ASL A                       ; B3A7
     TAY                         ; B3A8
-    LDA $05A7                   ; B3A9
+    LDA PieceSet                ; B3A9
     BNE B0FC_B3B9               ; B3AC
     LDA B0FC_B343,Y             ; B3AE
     STA $04                     ; B3B1
@@ -2297,7 +2297,7 @@ B0FC_B38E:
     STA $05                     ; B3B6
     RTS                         ; B3B8
 B0FC_B3B9:
-    LDA $05A7                   ; B3B9
+    LDA PieceSet                ; B3B9
     CMP #$01                    ; B3BC
     BNE B0FC_B3CB               ; B3BE
     LDA B0FC_B34F,Y             ; B3C0
@@ -2314,112 +2314,112 @@ B0FC_B3CB:
 ResetGameState:
 ; clears about 30 game variables ($0572-$05A5, $067A/$067B); $057D = $057E = 6, $05A6 = 3
     LDA #$00                    ; B3D6
-    STA $05A5                   ; B3D8
-    STA $0572                   ; B3DB
-    STA $0574                   ; B3DE
-    STA $0573                   ; B3E1
-    STA $0578                   ; B3E4
-    STA $0575                   ; B3E7
-    STA $05AD                   ; B3EA
-    STA $05AE                   ; B3ED
-    STA $0576                   ; B3F0
-    STA $0577                   ; B3F3
-    STA $057C                   ; B3F6
-    STA $0589                   ; B3F9
-    STA $058E                   ; B3FC
-    STA $058F                   ; B3FF
-    STA $0590                   ; B402
-    STA $0591                   ; B405
-    STA $0594                   ; B408
-    STA $0592                   ; B40B
-    STA $0593                   ; B40E
-    STA $059A                   ; B411
-    STA $059C                   ; B414
-    STA $059E                   ; B417
-    STA $059F                   ; B41A
-    STA $05A0                   ; B41D
-    STA $05A1                   ; B420
-    STA $05A2                   ; B423
-    STA $05A3                   ; B426
-    STA $067A                   ; B429
-    STA $067B                   ; B42C
+    STA MatchedMoves            ; B3D8
+    STA FirstCell               ; B3DB
+    STA FirstTargetX            ; B3DE
+    STA FirstTargetY            ; B3E1
+    STA PieceGrabbed            ; B3E4
+    STA BoardDrawState          ; B3E7
+    STA SwapBusy                ; B3EA
+    STA PlayPhase               ; B3ED
+    STA CursorCol               ; B3F0
+    STA CursorRow               ; B3F3
+    STA FirstMoveDir            ; B3F6
+    STA SecondMoveDir           ; B3F9
+    STA MatchFrame              ; B3FC
+    STA ListIndex               ; B3FF
+    STA TitleChoice             ; B402
+    STA SavedValue              ; B405
+    STA IndexSave               ; B408
+    STA MatchPending            ; B40B
+    STA FlashRunning            ; B40E
+    STA TimeBarTile             ; B411
+    STA TimeBarLength           ; B414
+    STA ChancesLost             ; B417
+    STA ScoreDigits             ; B41A
+    STA ScoreDigits+1           ; B41D
+    STA ScoreDigits+2           ; B420
+    STA ScoreDigits+3           ; B423
+    STA PiecesMatched           ; B426
+    STA FirstPieceMoving        ; B429
+    STA SecondPieceMoving       ; B42C
     LDA #$06                    ; B42F
-    STA $057D                   ; B431
-    STA $057E                   ; B434
+    STA SwapPiece1              ; B431
+    STA SwapPiece2              ; B434
     LDA #$03                    ; B437
-    STA $05A6                   ; B439
+    STA LevelTarget             ; B439
     RTS                         ; B43C
 SetSwapSpritePalettes:
 ; sprite palette 0 ($0411-$0413) from piece $057D and palette 1 ($0415-$0417) from piece $057E, table by set $05A7 ($B65A, $B676, $B68E)
-    LDA $05A7                   ; B43D
+    LDA PieceSet                ; B43D
     BNE B0FC_B473               ; B440
-    LDA $057D                   ; B442
+    LDA SwapPiece1              ; B442
     ASL A                       ; B445
     ASL A                       ; B446
     TAY                         ; B447
     LDA B0FC_B65A,Y             ; B448
-    STA $0411                   ; B44B
+    STA PaletteBytes+17         ; B44B
     LDA B0FC_B65B,Y             ; B44E
-    STA $0412                   ; B451
+    STA PaletteBytes+18         ; B451
     LDA B0FC_B65C,Y             ; B454
-    STA $0413                   ; B457
-    LDA $057E                   ; B45A
+    STA PaletteBytes+19         ; B457
+    LDA SwapPiece2              ; B45A
     ASL A                       ; B45D
     ASL A                       ; B45E
     TAY                         ; B45F
     LDA B0FC_B65A,Y             ; B460
-    STA $0415                   ; B463
+    STA PaletteBytes+21         ; B463
     LDA B0FC_B65B,Y             ; B466
-    STA $0416                   ; B469
+    STA PaletteBytes+22         ; B469
     LDA B0FC_B65C,Y             ; B46C
-    STA $0417                   ; B46F
+    STA PaletteBytes+23         ; B46F
     RTS                         ; B472
 B0FC_B473:
-    LDA $05A7                   ; B473
+    LDA PieceSet                ; B473
     CMP #$01                    ; B476
     BNE B0FC_B4AB               ; B478
-    LDA $057D                   ; B47A
+    LDA SwapPiece1              ; B47A
     ASL A                       ; B47D
     ASL A                       ; B47E
     TAY                         ; B47F
     LDA B0FC_B676,Y             ; B480
-    STA $0411                   ; B483
+    STA PaletteBytes+17         ; B483
     LDA B0FC_B677,Y             ; B486
-    STA $0412                   ; B489
+    STA PaletteBytes+18         ; B489
     LDA B0FC_B678,Y             ; B48C
-    STA $0413                   ; B48F
-    LDA $057E                   ; B492
+    STA PaletteBytes+19         ; B48F
+    LDA SwapPiece2              ; B492
     ASL A                       ; B495
     ASL A                       ; B496
     TAY                         ; B497
     LDA B0FC_B676,Y             ; B498
-    STA $0415                   ; B49B
+    STA PaletteBytes+21         ; B49B
     LDA B0FC_B677,Y             ; B49E
-    STA $0416                   ; B4A1
+    STA PaletteBytes+22         ; B4A1
     LDA B0FC_B678,Y             ; B4A4
-    STA $0417                   ; B4A7
+    STA PaletteBytes+23         ; B4A7
     RTS                         ; B4AA
 B0FC_B4AB:
-    LDA $057D                   ; B4AB
+    LDA SwapPiece1              ; B4AB
     ASL A                       ; B4AE
     ASL A                       ; B4AF
     TAY                         ; B4B0
     LDA B0FC_B68E,Y             ; B4B1
-    STA $0411                   ; B4B4
+    STA PaletteBytes+17         ; B4B4
     LDA B0FC_B68F,Y             ; B4B7
-    STA $0412                   ; B4BA
+    STA PaletteBytes+18         ; B4BA
     LDA B0FC_B690,Y             ; B4BD
-    STA $0413                   ; B4C0
-    LDA $057E                   ; B4C3
+    STA PaletteBytes+19         ; B4C0
+    LDA SwapPiece2              ; B4C3
     ASL A                       ; B4C6
     ASL A                       ; B4C7
     TAY                         ; B4C8
     LDA B0FC_B68E,Y             ; B4C9
-    STA $0415                   ; B4CC
+    STA PaletteBytes+21         ; B4CC
     LDA B0FC_B68F,Y             ; B4CF
-    STA $0416                   ; B4D2
+    STA PaletteBytes+22         ; B4D2
     LDA B0FC_B690,Y             ; B4D5
-    STA $0417                   ; B4D8
+    STA PaletteBytes+23         ; B4D8
     RTS                         ; B4DB
 B0FC_B4DC:
     JSR ShowGameOver            ; B4DC
@@ -2427,31 +2427,31 @@ B0FC_B4DC:
     RTS                         ; B4E2
 UpdateTimeBar:
 ; every 9 frames steps the bar end through 8 tiles ($B6A5) at PPU $0158 + 2 * $059C; after each cycle the bar grows ($059C); at 16 LoseChance, after the third ShowGameOver and EnterScoreInRecordTable
-    INC $059B                   ; B4E3
-    LDA $059B                   ; B4E6
+    INC TimeBarTick             ; B4E3
+    LDA TimeBarTick             ; B4E6
     CMP #$09                    ; B4E9
     BCC B0FC_B55E               ; B4EB
     LDA #$00                    ; B4ED
-    STA $059B                   ; B4EF
-    LDA $059A                   ; B4F2
+    STA TimeBarTick             ; B4EF
+    LDA TimeBarTile             ; B4F2
     CMP #$07                    ; B4F5
     BCC B0FC_B517               ; B4F7
     LDA #$FF                    ; B4F9
-    STA $059A                   ; B4FB
-    LDA $059C                   ; B4FE
+    STA TimeBarTile             ; B4FB
+    LDA TimeBarLength           ; B4FE
     CMP #$10                    ; B501
     BCC B0FC_B514               ; B503
-    LDA $059E                   ; B505
+    LDA ChancesLost             ; B505
     CMP #$03                    ; B508
     BCS B0FC_B4DC               ; B50A
     JSR LoseChance              ; B50C
     LDA #$FF                    ; B50F
-    STA $059C                   ; B511
+    STA TimeBarLength           ; B511
 B0FC_B514:
-    INC $059C                   ; B514
+    INC TimeBarLength           ; B514
 B0FC_B517:
-    INC $059A                   ; B517
-    LDA $059A                   ; B51A
+    INC TimeBarTile             ; B517
+    LDA TimeBarTile             ; B51A
     ASL A                       ; B51D
     TAY                         ; B51E
     LDA B0FC_B6A5,Y             ; B51F
@@ -2462,21 +2462,21 @@ B0FC_B517:
     STA $02                     ; B52B
     LDA #$01                    ; B52D
     STA $03                     ; B52F
-    LDA $059C                   ; B531
-    STA $059D                   ; B534
+    LDA TimeBarLength           ; B531
+    STA TimeBarColumn           ; B534
 B0FC_B537:
-    LDA $059D                   ; B537
+    LDA TimeBarColumn           ; B537
     BEQ B0FC_B555               ; B53A
     LDA $02                     ; B53C
     CLC                         ; B53E
     ADC #$02                    ; B53F
     STA $02                     ; B541
-    STA $05AB                   ; B543
+    STA TimeBarEndPpu           ; B543
     LDA $03                     ; B546
     ADC #$00                    ; B548
     STA $03                     ; B54A
-    STA $05AC                   ; B54C
-    DEC $059D                   ; B54F
+    STA TimeBarEndPpu+1         ; B54C
+    DEC TimeBarColumn           ; B54F
     JMP B0FC_B537               ; B552
 B0FC_B555:
     LDA #$01                    ; B555
@@ -2487,7 +2487,7 @@ B0FC_B55E:
     RTS                         ; B55E
 LoseChance:
 ; queues the 20 x 1 tile row for chances lost $059E (table $B6B7) at PPU $0152, $059E + 1
-    LDA $059E                   ; B55F
+    LDA ChancesLost             ; B55F
     ASL A                       ; B562
     TAY                         ; B563
     LDA B0FC_B6B7,Y             ; B564
@@ -2503,22 +2503,22 @@ LoseChance:
     LDA #$01                    ; B57A
     STA $07                     ; B57C
     JSR QueueScreenBlockX2      ; B57E
-    INC $059E                   ; B581
+    INC ChancesLost             ; B581
     RTS                         ; B584
 AnimateTitleChoice:
 ; title: choice $0590 0 AnimatePlayButton, 1 AnimateScoreButton, else the EXIT button frame $058F at PPU $04AC/$04B4
-    LDA $0590                   ; B585
+    LDA TitleChoice             ; B585
     BNE B0FC_B58E               ; B588
     JSR AnimatePlayButton       ; B58A
     RTS                         ; B58D
 B0FC_B58E:
-    LDA $0590                   ; B58E
+    LDA TitleChoice             ; B58E
     CMP #$01                    ; B591
     BNE B0FC_B599               ; B593
     JSR AnimateScoreButton      ; B595
     RTS                         ; B598
 B0FC_B599:
-    LDA $058F                   ; B599
+    LDA ListIndex               ; B599
     ASL A                       ; B59C
     TAY                         ; B59D
     LDA B0FC_B6FF,Y             ; B59E
@@ -2534,7 +2534,7 @@ B0FC_B599:
     LDA #$06                    ; B5B4
     STA $07                     ; B5B6
     JSR QueueScreenBlockX2      ; B5B8
-    LDA $058F                   ; B5BB
+    LDA ListIndex               ; B5BB
     ASL A                       ; B5BE
     TAY                         ; B5BF
     LDA B0FC_B6FF,Y             ; B5C0
@@ -2551,7 +2551,7 @@ B0FC_B599:
     STA $07                     ; B5D8
     JSR QueueScreenBlockX2_2    ; B5DA
     JSR WaitFrameRunObjects     ; B5DD
-    LDA $058F                   ; B5E0
+    LDA ListIndex               ; B5E0
     ASL A                       ; B5E3
     TAY                         ; B5E4
     LDA B0FC_B70F,Y             ; B5E5
@@ -2567,7 +2567,7 @@ B0FC_B599:
     LDA #$06                    ; B5FB
     STA $07                     ; B5FD
     JSR QueueScreenBlockX2      ; B5FF
-    LDA $058F                   ; B602
+    LDA ListIndex               ; B602
     ASL A                       ; B605
     TAY                         ; B606
     LDA B0FC_B70F,Y             ; B607
@@ -2673,7 +2673,7 @@ WaitFrameRunObjects:
     RTS                         ; B74E
 AnimatePlayButton:
 ; frame $058F of the PLAY button: two 4 x 6 blocks (tables $B6BF, $B6CF) at PPU $0504/$050C, on both nametables
-    LDA $058F                   ; B74F
+    LDA ListIndex               ; B74F
     ASL A                       ; B752
     TAY                         ; B753
     LDA B0FC_B6BF,Y             ; B754
@@ -2689,7 +2689,7 @@ AnimatePlayButton:
     LDA #$06                    ; B76A
     STA $07                     ; B76C
     JSR QueueScreenBlockX2      ; B76E
-    LDA $058F                   ; B771
+    LDA ListIndex               ; B771
     ASL A                       ; B774
     TAY                         ; B775
     LDA B0FC_B6BF,Y             ; B776
@@ -2706,7 +2706,7 @@ AnimatePlayButton:
     STA $07                     ; B78E
     JSR QueueScreenBlockX2_2    ; B790
     JSR WaitFrameRunObjects     ; B793
-    LDA $058F                   ; B796
+    LDA ListIndex               ; B796
     ASL A                       ; B799
     TAY                         ; B79A
     LDA B0FC_B6CF,Y             ; B79B
@@ -2722,7 +2722,7 @@ AnimatePlayButton:
     LDA #$06                    ; B7B1
     STA $07                     ; B7B3
     JSR QueueScreenBlockX2      ; B7B5
-    LDA $058F                   ; B7B8
+    LDA ListIndex               ; B7B8
     ASL A                       ; B7BB
     TAY                         ; B7BC
     LDA B0FC_B6CF,Y             ; B7BD
@@ -2742,7 +2742,7 @@ AnimatePlayButton:
     RTS                         ; B7DD
 AnimateScoreButton:
 ; frame $058F of the SCORE button: two 4 x 6 blocks (tables $B6DF, $B6EF) at PPU $0418/$0420, on both nametables
-    LDA $058F                   ; B7DE
+    LDA ListIndex               ; B7DE
     ASL A                       ; B7E1
     TAY                         ; B7E2
     LDA B0FC_B6DF,Y             ; B7E3
@@ -2758,7 +2758,7 @@ AnimateScoreButton:
     LDA #$06                    ; B7F9
     STA $07                     ; B7FB
     JSR QueueScreenBlockX2      ; B7FD
-    LDA $058F                   ; B800
+    LDA ListIndex               ; B800
     ASL A                       ; B803
     TAY                         ; B804
     LDA B0FC_B6DF,Y             ; B805
@@ -2775,7 +2775,7 @@ AnimateScoreButton:
     STA $07                     ; B81D
     JSR QueueScreenBlockX2_2    ; B81F
     JSR WaitFrameRunObjects     ; B822
-    LDA $058F                   ; B825
+    LDA ListIndex               ; B825
     ASL A                       ; B828
     TAY                         ; B829
     LDA B0FC_B6EF,Y             ; B82A
@@ -2791,7 +2791,7 @@ AnimateScoreButton:
     LDA #$06                    ; B840
     STA $07                     ; B842
     JSR QueueScreenBlockX2      ; B844
-    LDA $058F                   ; B847
+    LDA ListIndex               ; B847
     ASL A                       ; B84A
     TAY                         ; B84B
     LDA B0FC_B6EF,Y             ; B84C
@@ -2815,30 +2815,30 @@ DrawLevelAndTarget:
     STA $02                     ; B86F
     LDA #$04                    ; B871
     STA $03                     ; B873
-    LDA $05A4                   ; B875
+    LDA Level                   ; B875
     JSR QueueDigitTile          ; B878
     LDA #$4A                    ; B87B
     STA $02                     ; B87D
     LDA #$06                    ; B87F
     STA $03                     ; B881
-    LDA $05A6                   ; B883
+    LDA LevelTarget             ; B883
     JSR QueueDigitTile          ; B886
-    LDA $05A5                   ; B889
-    STA $05A8                   ; B88C
+    LDA MatchedMoves            ; B889
+    STA DigitOnes               ; B88C
     LDA #$00                    ; B88F
-    STA $05A9                   ; B891
+    STA DigitTens               ; B891
     JSR SplitTensDigit          ; B894
     LDA #$8A                    ; B897
     STA $02                     ; B899
     LDA #$05                    ; B89B
     STA $03                     ; B89D
-    LDA $05A9                   ; B89F
+    LDA DigitTens               ; B89F
     JSR QueueDigitTile          ; B8A2
     LDA #$8C                    ; B8A5
     STA $02                     ; B8A7
     LDA #$05                    ; B8A9
     STA $03                     ; B8AB
-    LDA $05A8                   ; B8AD
+    LDA DigitOnes               ; B8AD
     JSR QueueDigitTile          ; B8B0
     RTS                         ; B8B3
 EraseTimeBarSegment:
@@ -2853,7 +2853,7 @@ EraseTimeBarSegment:
     STA $07                     ; B8C2
     JSR QueueScreenBlockX2      ; B8C4
     LDA #$00                    ; B8C7
-    STA $059A                   ; B8C9
+    STA TimeBarTile             ; B8C9
     RTS                         ; B8CC
 SpawnPauseObject:
 ; called by HandlePause ($E8F6) when Start pauses: record $0C02 type 7 at $0C06 = $88, $0C08 = $98, SpawnObjectSlots1to13
@@ -2868,12 +2868,12 @@ SpawnPauseObject:
 ShowGameOver:
 ; $05AE = 3, $05AD = 5 (State43 then waits $40 frames), ClearAllObjects, queues a 16 x 3 block from screen offset $0CC0 at PPU $0416
     LDA #$03                    ; B92E
-    STA $05AE                   ; B930
+    STA PlayPhase               ; B930
     LDA #$05                    ; B933
-    STA $05AD                   ; B935
+    STA SwapBusy                ; B935
     LDA #$00                    ; B938
-    STA $058E                   ; B93A
-    STA $0590                   ; B93D
+    STA MatchFrame              ; B93A
+    STA TitleChoice             ; B93D
     JSR ClearAllObjects         ; B940
     LDA #$0C                    ; B943
     STA $05                     ; B945
@@ -2895,7 +2895,7 @@ InitRecordTable:
     LDY #$00                    ; B962
 B0FC_B964:
     LDA B0FC_B973,Y             ; B964
-    STA $0654,Y                 ; B967
+    STA RecordTable,Y           ; B967
     INY                         ; B96A
     CPY #$18                    ; B96B
     BCS B0FC_B972               ; B96D
@@ -2911,18 +2911,18 @@ EnterScoreInRecordTable:
 ; total $05AF/$05B0 and count $05A5 overwrite the first of the eight records at $0654 that is lower (the records below are not moved down)
     LDY #$00                    ; B98C
 B0FC_B98E:
-    LDA $0654,Y                 ; B98E
-    CMP $05AF                   ; B991
+    LDA RecordTable,Y           ; B98E
+    CMP TotalPoints             ; B991
     BCS B0FC_B9A9               ; B994
-    LDA $05AF                   ; B996
-    STA $0654,Y                 ; B999
-    LDA $05B0                   ; B99C
-    STA $0655,Y                 ; B99F
-    LDA $05A5                   ; B9A2
-    STA $0656,Y                 ; B9A5
+    LDA TotalPoints             ; B996
+    STA RecordTable,Y           ; B999
+    LDA TotalPoints+1           ; B99C
+    STA RecordTable+1,Y         ; B99F
+    LDA MatchedMoves            ; B9A2
+    STA RecordTable+2,Y         ; B9A5
     RTS                         ; B9A8
 B0FC_B9A9:
-    CMP $05AF                   ; B9A9
+    CMP TotalPoints             ; B9A9
     BEQ B0FC_B9B8               ; B9AC
     INY                         ; B9AE
     INY                         ; B9AF
@@ -2931,15 +2931,15 @@ B0FC_B9A9:
     BCS B0FC_B98B               ; B9B3
     JMP B0FC_B98E               ; B9B5
 B0FC_B9B8:
-    LDA $0655,Y                 ; B9B8
-    CMP $05B0                   ; B9BB
+    LDA RecordTable+1,Y         ; B9B8
+    CMP TotalPoints+1           ; B9BB
     BCS B0FC_B9D3               ; B9BE
-    LDA $05AF                   ; B9C0
-    STA $0654,Y                 ; B9C3
-    LDA $05B0                   ; B9C6
-    STA $0655,Y                 ; B9C9
-    LDA $05A5                   ; B9CC
-    STA $0656,Y                 ; B9CF
+    LDA TotalPoints             ; B9C0
+    STA RecordTable,Y           ; B9C3
+    LDA TotalPoints+1           ; B9C6
+    STA RecordTable+1,Y         ; B9C9
+    LDA MatchedMoves            ; B9CC
+    STA RecordTable+2,Y         ; B9CF
     RTS                         ; B9D2
 B0FC_B9D3:
     INY                         ; B9D3
@@ -2951,148 +2951,148 @@ B0FC_B9D3:
 DrawRecordTable:
 ; eight rows: each record's 16-bit value as five digits (TakeDecimalDigit) and its third byte as two digits (SplitTensDigit)
     LDA #$00                    ; B9DD
-    STA $05B1                   ; B9DF
-    STA $05B2                   ; B9E2
+    STA RecordOffset            ; B9DF
+    STA RecordRow               ; B9E2
 B0FC_B9E5:
-    LDY $05B1                   ; B9E5
-    LDA $0654,Y                 ; B9E8
-    STA $05B3                   ; B9EB
-    LDA $0655,Y                 ; B9EE
-    STA $05B4                   ; B9F1
+    LDY RecordOffset            ; B9E5
+    LDA RecordTable,Y           ; B9E8
+    STA DecValue                ; B9EB
+    LDA RecordTable+1,Y         ; B9EE
+    STA DecValue+1              ; B9F1
     LDA #$10                    ; B9F4
-    STA $05B6                   ; B9F6
+    STA DecDivisor+1            ; B9F6
     LDA #$27                    ; B9F9
-    STA $05B5                   ; B9FB
+    STA DecDivisor              ; B9FB
     JSR TakeDecimalDigit        ; B9FE
     LDA $00                     ; BA01
     ASL A                       ; BA03
     TAY                         ; BA04
     LDA B0FC_BC8F,Y             ; BA05
-    STA $05B7                   ; BA08
+    STA PacedBlockSrc           ; BA08
     LDA B0FC_BC90,Y             ; BA0B
-    STA $05B8                   ; BA0E
-    LDA $05B2                   ; BA11
+    STA PacedBlockSrc+1         ; BA0E
+    LDA RecordRow               ; BA11
     ASL A                       ; BA14
     TAY                         ; BA15
     LDA B0FC_BCA3,Y             ; BA16
-    STA $05B9                   ; BA19
+    STA PacedBlockPpu           ; BA19
     LDA B0FC_BCA4,Y             ; BA1C
-    STA $05BA                   ; BA1F
+    STA PacedBlockPpu+1         ; BA1F
     LDA #$01                    ; BA22
-    STA $05BC                   ; BA24
-    STA $05BD                   ; BA27
+    STA PacedBlockWidth         ; BA24
+    STA PacedBlockHeight        ; BA27
     JSR QueueBlockPaced         ; BA2A
     LDA #$E8                    ; BA2D
-    STA $05B6                   ; BA2F
+    STA DecDivisor+1            ; BA2F
     LDA #$03                    ; BA32
-    STA $05B5                   ; BA34
+    STA DecDivisor              ; BA34
     JSR TakeDecimalDigit        ; BA37
     LDA $00                     ; BA3A
     ASL A                       ; BA3C
     TAY                         ; BA3D
     LDA B0FC_BC8F,Y             ; BA3E
-    STA $05B7                   ; BA41
+    STA PacedBlockSrc           ; BA41
     LDA B0FC_BC90,Y             ; BA44
-    STA $05B8                   ; BA47
-    LDA $05B9                   ; BA4A
+    STA PacedBlockSrc+1         ; BA47
+    LDA PacedBlockPpu           ; BA4A
     CLC                         ; BA4D
     ADC #$02                    ; BA4E
-    STA $05B9                   ; BA50
+    STA PacedBlockPpu           ; BA50
     JSR QueueBlockPaced         ; BA53
     LDA #$64                    ; BA56
-    STA $05B6                   ; BA58
+    STA DecDivisor+1            ; BA58
     LDA #$00                    ; BA5B
-    STA $05B5                   ; BA5D
+    STA DecDivisor              ; BA5D
     JSR TakeDecimalDigit        ; BA60
     LDA $00                     ; BA63
     ASL A                       ; BA65
     TAY                         ; BA66
     LDA B0FC_BC8F,Y             ; BA67
-    STA $05B7                   ; BA6A
+    STA PacedBlockSrc           ; BA6A
     LDA B0FC_BC90,Y             ; BA6D
-    STA $05B8                   ; BA70
-    LDA $05B9                   ; BA73
+    STA PacedBlockSrc+1         ; BA70
+    LDA PacedBlockPpu           ; BA73
     CLC                         ; BA76
     ADC #$02                    ; BA77
-    STA $05B9                   ; BA79
+    STA PacedBlockPpu           ; BA79
     JSR QueueBlockPaced         ; BA7C
     LDA #$0A                    ; BA7F
-    STA $05B6                   ; BA81
+    STA DecDivisor+1            ; BA81
     LDA #$00                    ; BA84
-    STA $05B5                   ; BA86
+    STA DecDivisor              ; BA86
     JSR TakeDecimalDigit        ; BA89
     LDA $00                     ; BA8C
     ASL A                       ; BA8E
     TAY                         ; BA8F
     LDA B0FC_BC8F,Y             ; BA90
-    STA $05B7                   ; BA93
+    STA PacedBlockSrc           ; BA93
     LDA B0FC_BC90,Y             ; BA96
-    STA $05B8                   ; BA99
-    LDA $05B9                   ; BA9C
+    STA PacedBlockSrc+1         ; BA99
+    LDA PacedBlockPpu           ; BA9C
     CLC                         ; BA9F
     ADC #$02                    ; BAA0
-    STA $05B9                   ; BAA2
+    STA PacedBlockPpu           ; BAA2
     JSR QueueBlockPaced         ; BAA5
-    LDA $05B4                   ; BAA8
+    LDA DecValue+1              ; BAA8
     ASL A                       ; BAAB
     TAY                         ; BAAC
     LDA B0FC_BC8F,Y             ; BAAD
-    STA $05B7                   ; BAB0
+    STA PacedBlockSrc           ; BAB0
     LDA B0FC_BC90,Y             ; BAB3
-    STA $05B8                   ; BAB6
-    LDA $05B9                   ; BAB9
+    STA PacedBlockSrc+1         ; BAB6
+    LDA PacedBlockPpu           ; BAB9
     CLC                         ; BABC
     ADC #$02                    ; BABD
-    STA $05B9                   ; BABF
+    STA PacedBlockPpu           ; BABF
     JSR QueueBlockPaced         ; BAC2
-    LDY $05B1                   ; BAC5
-    LDA $0656,Y                 ; BAC8
-    STA $05A8                   ; BACB
+    LDY RecordOffset            ; BAC5
+    LDA RecordTable+2,Y         ; BAC8
+    STA DigitOnes               ; BACB
     LDA #$00                    ; BACE
-    STA $05A9                   ; BAD0
+    STA DigitTens               ; BAD0
     JSR SplitTensDigit          ; BAD3
-    LDA $05A9                   ; BAD6
+    LDA DigitTens               ; BAD6
     ASL A                       ; BAD9
     TAY                         ; BADA
     LDA B0FC_BC8F,Y             ; BADB
-    STA $05B7                   ; BADE
+    STA PacedBlockSrc           ; BADE
     LDA B0FC_BC90,Y             ; BAE1
-    STA $05B8                   ; BAE4
-    LDA $05B2                   ; BAE7
+    STA PacedBlockSrc+1         ; BAE4
+    LDA RecordRow               ; BAE7
     ASL A                       ; BAEA
     TAY                         ; BAEB
     LDA B0FC_BCC3,Y             ; BAEC
-    STA $05B9                   ; BAEF
+    STA PacedBlockPpu           ; BAEF
     LDA B0FC_BCC4,Y             ; BAF2
-    STA $05BA                   ; BAF5
+    STA PacedBlockPpu+1         ; BAF5
     LDA #$01                    ; BAF8
-    STA $05BC                   ; BAFA
-    STA $05BD                   ; BAFD
+    STA PacedBlockWidth         ; BAFA
+    STA PacedBlockHeight        ; BAFD
     JSR QueueBlockPaced         ; BB00
-    LDA $05A8                   ; BB03
+    LDA DigitOnes               ; BB03
     ASL A                       ; BB06
     TAY                         ; BB07
     LDA B0FC_BC8F,Y             ; BB08
-    STA $05B7                   ; BB0B
+    STA PacedBlockSrc           ; BB0B
     LDA B0FC_BC90,Y             ; BB0E
-    STA $05B8                   ; BB11
-    LDA $05B2                   ; BB14
+    STA PacedBlockSrc+1         ; BB11
+    LDA RecordRow               ; BB14
     ASL A                       ; BB17
     TAY                         ; BB18
     LDA B0FC_BCB3,Y             ; BB19
-    STA $05B9                   ; BB1C
+    STA PacedBlockPpu           ; BB1C
     LDA B0FC_BCB4,Y             ; BB1F
-    STA $05BA                   ; BB22
+    STA PacedBlockPpu+1         ; BB22
     LDA #$01                    ; BB25
-    STA $05BC                   ; BB27
-    STA $05BD                   ; BB2A
+    STA PacedBlockWidth         ; BB27
+    STA PacedBlockHeight        ; BB2A
     JSR QueueBlockPaced         ; BB2D
-    LDA $05B1                   ; BB30
+    LDA RecordOffset            ; BB30
     CLC                         ; BB33
     ADC #$03                    ; BB34
-    STA $05B1                   ; BB36
-    INC $05B2                   ; BB39
-    LDA $05B2                   ; BB3C
+    STA RecordOffset            ; BB36
+    INC RecordRow               ; BB39
+    LDA RecordRow               ; BB3C
     CMP #$08                    ; BB3F
     BCS B0FC_BB46               ; BB41
     JMP B0FC_B9E5               ; BB43
@@ -3100,137 +3100,137 @@ B0FC_BB46:
     RTS                         ; BB46
 DrawResultValue:
 ; the 16-bit value $05AF:$05B0 as five digits from PPU $0666
-    LDA $05B0                   ; BB47
-    STA $05B4                   ; BB4A
-    LDA $05AF                   ; BB4D
-    STA $05B3                   ; BB50
+    LDA TotalPoints+1           ; BB47
+    STA DecValue+1              ; BB4A
+    LDA TotalPoints             ; BB4D
+    STA DecValue                ; BB50
     LDA #$10                    ; BB53
-    STA $05B6                   ; BB55
+    STA DecDivisor+1            ; BB55
     LDA #$27                    ; BB58
-    STA $05B5                   ; BB5A
+    STA DecDivisor              ; BB5A
     JSR TakeDecimalDigit        ; BB5D
     LDA $00                     ; BB60
     ASL A                       ; BB62
     TAY                         ; BB63
     LDA B0FC_BC7B,Y             ; BB64
-    STA $05B7                   ; BB67
+    STA PacedBlockSrc           ; BB67
     LDA B0FC_BC7C,Y             ; BB6A
-    STA $05B8                   ; BB6D
+    STA PacedBlockSrc+1         ; BB6D
     LDA #$66                    ; BB70
-    STA $05B9                   ; BB72
+    STA PacedBlockPpu           ; BB72
     LDA #$06                    ; BB75
-    STA $05BA                   ; BB77
+    STA PacedBlockPpu+1         ; BB77
     LDA #$01                    ; BB7A
-    STA $05BC                   ; BB7C
-    STA $05BD                   ; BB7F
+    STA PacedBlockWidth         ; BB7C
+    STA PacedBlockHeight        ; BB7F
     JSR QueueBlockPaced         ; BB82
     LDA #$E8                    ; BB85
-    STA $05B6                   ; BB87
+    STA DecDivisor+1            ; BB87
     LDA #$03                    ; BB8A
-    STA $05B5                   ; BB8C
+    STA DecDivisor              ; BB8C
     JSR TakeDecimalDigit        ; BB8F
     LDA $00                     ; BB92
     ASL A                       ; BB94
     TAY                         ; BB95
     LDA B0FC_BC7B,Y             ; BB96
-    STA $05B7                   ; BB99
+    STA PacedBlockSrc           ; BB99
     LDA B0FC_BC7C,Y             ; BB9C
-    STA $05B8                   ; BB9F
-    LDA $05B9                   ; BBA2
+    STA PacedBlockSrc+1         ; BB9F
+    LDA PacedBlockPpu           ; BBA2
     CLC                         ; BBA5
     ADC #$02                    ; BBA6
-    STA $05B9                   ; BBA8
+    STA PacedBlockPpu           ; BBA8
     JSR QueueBlockPaced         ; BBAB
     LDA #$64                    ; BBAE
-    STA $05B6                   ; BBB0
+    STA DecDivisor+1            ; BBB0
     LDA #$00                    ; BBB3
-    STA $05B5                   ; BBB5
+    STA DecDivisor              ; BBB5
     JSR TakeDecimalDigit        ; BBB8
     LDA $00                     ; BBBB
     ASL A                       ; BBBD
     TAY                         ; BBBE
     LDA B0FC_BC7B,Y             ; BBBF
-    STA $05B7                   ; BBC2
+    STA PacedBlockSrc           ; BBC2
     LDA B0FC_BC7C,Y             ; BBC5
-    STA $05B8                   ; BBC8
-    LDA $05B9                   ; BBCB
+    STA PacedBlockSrc+1         ; BBC8
+    LDA PacedBlockPpu           ; BBCB
     CLC                         ; BBCE
     ADC #$02                    ; BBCF
-    STA $05B9                   ; BBD1
+    STA PacedBlockPpu           ; BBD1
     JSR QueueBlockPaced         ; BBD4
     LDA #$0A                    ; BBD7
-    STA $05B6                   ; BBD9
+    STA DecDivisor+1            ; BBD9
     LDA #$00                    ; BBDC
-    STA $05B5                   ; BBDE
+    STA DecDivisor              ; BBDE
     JSR TakeDecimalDigit        ; BBE1
     LDA $00                     ; BBE4
     ASL A                       ; BBE6
     TAY                         ; BBE7
     LDA B0FC_BC7B,Y             ; BBE8
-    STA $05B7                   ; BBEB
+    STA PacedBlockSrc           ; BBEB
     LDA B0FC_BC7C,Y             ; BBEE
-    STA $05B8                   ; BBF1
-    LDA $05B9                   ; BBF4
+    STA PacedBlockSrc+1         ; BBF1
+    LDA PacedBlockPpu           ; BBF4
     CLC                         ; BBF7
     ADC #$02                    ; BBF8
-    STA $05B9                   ; BBFA
+    STA PacedBlockPpu           ; BBFA
     JSR QueueBlockPaced         ; BBFD
-    LDA $05B4                   ; BC00
+    LDA DecValue+1              ; BC00
     ASL A                       ; BC03
     TAY                         ; BC04
     LDA B0FC_BC7B,Y             ; BC05
-    STA $05B7                   ; BC08
+    STA PacedBlockSrc           ; BC08
     LDA B0FC_BC7C,Y             ; BC0B
-    STA $05B8                   ; BC0E
-    LDA $05B9                   ; BC11
+    STA PacedBlockSrc+1         ; BC0E
+    LDA PacedBlockPpu           ; BC11
     CLC                         ; BC14
     ADC #$02                    ; BC15
-    STA $05B9                   ; BC17
+    STA PacedBlockPpu           ; BC17
     JSR QueueBlockPaced         ; BC1A
     RTS                         ; BC1D
 TakeDecimalDigit:
 ; Divide32by16 of $05B3:$05B4 by $05B5:$05B6; quotient digit in $00, remainder back in $05B3:$05B4
-    LDA $05B4                   ; BC1E
+    LDA DecValue+1              ; BC1E
     STA $00                     ; BC21
-    LDA $05B3                   ; BC23
+    LDA DecValue                ; BC23
     STA $01                     ; BC26
     LDA #$00                    ; BC28
     STA $02                     ; BC2A
     STA $03                     ; BC2C
-    LDA $05B6                   ; BC2E
+    LDA DecDivisor+1            ; BC2E
     STA $04                     ; BC31
-    LDA $05B5                   ; BC33
+    LDA DecDivisor              ; BC33
     STA $05                     ; BC36
     JSR Divide32by16            ; BC38
     LDA $06                     ; BC3B
-    STA $05B4                   ; BC3D
+    STA DecValue+1              ; BC3D
     LDA $07                     ; BC40
-    STA $05B3                   ; BC42
+    STA DecValue                ; BC42
     RTS                         ; BC45
 QueueBlockPaced:
 ; QueueScreenBlockX2 from ($05B7) to PPU ($05B9), size $05BC x $05BD; every fifth call WaitFrameRunObjects
-    LDA $05B7                   ; BC46
+    LDA PacedBlockSrc           ; BC46
     STA $04                     ; BC49
-    LDA $05B8                   ; BC4B
+    LDA PacedBlockSrc+1         ; BC4B
     STA $05                     ; BC4E
-    LDA $05B9                   ; BC50
+    LDA PacedBlockPpu           ; BC50
     STA $02                     ; BC53
-    LDA $05BA                   ; BC55
+    LDA PacedBlockPpu+1         ; BC55
     STA $03                     ; BC58
-    LDA $05BC                   ; BC5A
+    LDA PacedBlockWidth         ; BC5A
     STA $06                     ; BC5D
-    LDA $05BD                   ; BC5F
+    LDA PacedBlockHeight        ; BC5F
     STA $07                     ; BC62
     JSR QueueScreenBlockX2      ; BC64
-    INC $0679                   ; BC67
-    LDA $0679                   ; BC6A
+    INC PacedCount              ; BC67
+    LDA PacedCount              ; BC6A
     CMP #$05                    ; BC6D
     BCS B0FC_BC72               ; BC6F
     RTS                         ; BC71
 B0FC_BC72:
     JSR WaitFrameRunObjects     ; BC72
     LDA #$00                    ; BC75
-    STA $0679                   ; BC77
+    STA PacedCount              ; BC77
     RTS                         ; BC7A
 B0FC_BC7B:
     .byte $00

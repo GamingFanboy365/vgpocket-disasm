@@ -56,41 +56,41 @@ RunGame:
 InitGame:
 ; level $0802 = 0, play state 0, baby 0, all six items held ($0832-$0837 = 1), wipe position $00A0
     LDA #$00                    ; C14D
-    STA $0802                   ; C14F
+    STA Level                   ; C14F
     LDA #$00                    ; C152
-    STA $0801                   ; C154
+    STA PlayState               ; C154
     LDA #$00                    ; C157
-    STA $0803                   ; C159
+    STA BabyChoice              ; C159
     LDY #$00                    ; C15C
     LDA #$01                    ; C15E
-    STA $0832,Y                 ; C160
+    STA ItemHeld,Y              ; C160
     INY                         ; C163
-    STA $0832,Y                 ; C164
+    STA ItemHeld,Y              ; C164
     INY                         ; C167
-    STA $0832,Y                 ; C168
+    STA ItemHeld,Y              ; C168
     INY                         ; C16B
-    STA $0832,Y                 ; C16C
+    STA ItemHeld,Y              ; C16C
     INY                         ; C16F
-    STA $0832,Y                 ; C170
+    STA ItemHeld,Y              ; C170
     INY                         ; C173
-    STA $0832,Y                 ; C174
+    STA ItemHeld,Y              ; C174
     LDA #$A0                    ; C177
-    STA $0821                   ; C179
+    STA WipePos                 ; C179
     LDA #$00                    ; C17C
-    STA $0822                   ; C17E
+    STA WipePos+1               ; C17E
     LDA #$00                    ; C181
-    STA $0823                   ; C183
+    STA WipeTileCount           ; C183
     RTS                         ; C186
 RunInstructionScreen:
 ; stage 0: WipeScreenStep to the end, then RevealScreenStep and SelectBabyFromPad each frame until A
     LDA #$00                    ; C187
-    STA $58                     ; C189
+    STA StageStartScrollY       ; C189
     LDA #$00                    ; C18B
-    STA $59                     ; C18D
+    STA StageStartScrollX       ; C18D
     LDA #$00                    ; C18F
     JSR LoadStageNumber         ; C191
 LC194:
-    LDA $0822                   ; C194
+    LDA WipePos+1               ; C194
     CMP #$02                    ; C197
     BCS LC1A4                   ; C199
     JSR WipeScreenStep          ; C19B
@@ -98,9 +98,9 @@ LC194:
     JMP LC194                   ; C1A1
 LC1A4:
     LDA #$A0                    ; C1A4
-    STA $0821                   ; C1A6
+    STA WipePos                 ; C1A6
     LDA #$00                    ; C1A9
-    STA $0822                   ; C1AB
+    STA WipePos+1               ; C1AB
     LDA #$04                    ; C1AE
     STA Addr8000Bank            ; C1B0
     JSR MapRom8000              ; C1B2
@@ -109,7 +109,7 @@ LC1A4:
     LDA #$00                    ; C1B9
     STA $01                     ; C1BB
     LDA #$0C                    ; C1BD
-    STA $B9                     ; C1BF
+    STA SprChrSetup             ; C1BF
     JSR SetSpriteChrBanks       ; C1C1
     LDA #$6D                    ; C1C4
     STA $04                     ; C1C6
@@ -117,7 +117,7 @@ LC1A4:
     STA $05                     ; C1CA
     JSR LoadPaletteBlocks       ; C1CC
     LDA #$01                    ; C1CF
-    STA $05CD                   ; C1D1
+    STA SndRequest              ; C1D1
     JSR ReleasePaletteHold      ; C1D4
 LC1D7:
     JSR JmpClrACTFun            ; C1D7
@@ -136,9 +136,9 @@ LC1EF:
 PlayLevels:
 ; PlayLevel again while time is left ($081A) and the level $0802 is below $15
     JSR PlayLevel               ; C1F6
-    LDA $081A                   ; C1F9
+    LDA TimeLeft                ; C1F9
     BEQ LC208                   ; C1FC
-    LDA $0802                   ; C1FE
+    LDA Level                   ; C1FE
     CMP #$15                    ; C201
     BCS LC208                   ; C203
     JMP PlayLevels              ; C205
@@ -148,13 +148,13 @@ PlayLevel:
 ; LoadLevel, stage 1, level banner, then a jump table on the play state $0801 each frame
     JSR LoadLevel               ; C209
     LDA #$00                    ; C20C
-    STA $58                     ; C20E
+    STA StageStartScrollY       ; C20E
     LDA #$00                    ; C210
-    STA $59                     ; C212
+    STA StageStartScrollX       ; C212
     LDA #$01                    ; C214
     JSR LoadStageNumber         ; C216
     LDA #$00                    ; C219
-    STA $05CD                   ; C21B
+    STA SndRequest              ; C21B
     LDA #$04                    ; C21E
     STA Addr8000Bank            ; C220
     JSR MapRom8000              ; C222
@@ -163,7 +163,7 @@ PlayLevel:
     LDA #$00                    ; C229
     STA $01                     ; C22B
     LDA #$0C                    ; C22D
-    STA $B9                     ; C22F
+    STA SprChrSetup             ; C22F
     JSR SetSpriteChrBanks       ; C231
     LDA #$6D                    ; C234
     STA $04                     ; C236
@@ -174,14 +174,14 @@ PlayLevel:
 LC242:
     JSR JmpClrACTFun            ; C242
     JSR ShowLevelBanner         ; C245
-    LDA $0818                   ; C248
+    LDA BannerTimer             ; C248
     BEQ LC253                   ; C24B
     JSR EndFrame                ; C24D
     JMP LC242                   ; C250
 LC253:
     JSR JmpClrACTFun            ; C253
     JSR JmpBiosKeyFun           ; C256
-    LDA $0801                   ; C259
+    LDA PlayState               ; C259
     JSR JumpTableA              ; C25C
     .word PlayStateRun          ; C25F
 ; data region $25C261-$25C26A (table): jump table of 6 words after JSR JumpTableA at $C25C (bank 12E), entries 1,2,3,4,5 not taken in recorded play; their targets $C283, $C28C, $C295, $C2A7, $C29E decoded as code
@@ -234,21 +234,21 @@ DrawPauseBanner:
     AND #$10                    ; C2B6
     BEQ LC2BF                   ; C2B8
     LDA #$00                    ; C2BA
-    STA $0801                   ; C2BC
+    STA PlayState               ; C2BC
 LC2BF:
     RTS                         ; C2BF
 AdvanceLevel:
 ; level $0802 + 1, sound $15, state 4; state 5 after level $16
-    INC $0802                   ; C2C0
+    INC Level                   ; C2C0
     LDA #$04                    ; C2C3
-    STA $0801                   ; C2C5
+    STA PlayState               ; C2C5
     LDA #$15                    ; C2C8
-    STA $05CD                   ; C2CA
-    LDA $0802                   ; C2CD
+    STA SndRequest              ; C2CA
+    LDA Level                   ; C2CD
     CMP #$16                    ; C2D0
     BCC LC2D9                   ; C2D2
     LDA #$05                    ; C2D4
-    STA $0801                   ; C2D6
+    STA PlayState               ; C2D6
 LC2D9:
     RTS                         ; C2D9
 ShowAllLevelsDone:
@@ -261,14 +261,14 @@ ShowAllLevelsDone:
     AND #$80                    ; C2E5
     BEQ ShowTimeUp              ; C2E7
     LDA #$04                    ; C2E9
-    STA $0801                   ; C2EB
+    STA PlayState               ; C2EB
 ShowTimeUp:
 ; sprite 4 at $80/$80 and the baby's portrait tiles (table $AD2D by baby $0803); A sets state 4
     LDA #$04                    ; C2EE
     LDX #$80                    ; C2F0
     LDY #$80                    ; C2F2
     JSR DrawSpriteAt            ; C2F4
-    LDY $0803                   ; C2F7
+    LDY BabyChoice              ; C2F7
     LDA B12D_AD2D,Y             ; C2FA
     STA $04                     ; C2FD
 ; data region $25C2FF-$25C31F (code): code that decoded code at $C2FD (bank 12E) branches, falls or calls into; not decoded by disasm.py
@@ -277,51 +277,51 @@ ShowTimeUp:
     .byte $60
 LoadLevel:
 ; copies the level's 64-cell piece map to $08A0 and occupancy map to $0860 (pointer tables at $A56B/$A001 by level), resets the counters, cursor $50/$50, banner time $A1, time left 20
-    LDA $0802                   ; C320
+    LDA Level                   ; C320
     ASL A                       ; C323
     TAY                         ; C324
     LDA B12D_A56B,Y             ; C325
-    STA $BB                     ; C328
+    STA PieceMapPtr             ; C328
     LDA B12D_A001,Y             ; C32A
-    STA $BF                     ; C32D
+    STA OccupancyMapPtr         ; C32D
     INY                         ; C32F
     LDA B12D_A56B,Y             ; C330
-    STA $BC                     ; C333
+    STA PieceMapPtr+1           ; C333
     LDA B12D_A001,Y             ; C335
-    STA $C0                     ; C338
+    STA OccupancyMapPtr+1       ; C338
     LDY #$00                    ; C33A
     JMP LC340                   ; C33C
 LC33F:
     INY                         ; C33F
 LC340:
-    LDA ($BB),Y                 ; C340
+    LDA (PieceMapPtr),Y         ; C340
     STA EVTDispX,Y              ; C342
-    LDA ($BF),Y                 ; C345
-    STA $0860,Y                 ; C347
+    LDA (OccupancyMapPtr),Y     ; C345
+    STA CellOccupied,Y          ; C347
     CPY #$40                    ; C34A
     BCC LC33F                   ; C34C
     LDA #$00                    ; C34E
     STA EVTType                 ; C350
-    STA $0809                   ; C353
-    STA $080A                   ; C356
-    STA $080B                   ; C359
-    STA $0819                   ; C35C
-    STA $081B                   ; C35F
-    STA $0816                   ; C362
-    STA $0801                   ; C365
+    STA MoveDigits              ; C353
+    STA MoveDigits+1            ; C356
+    STA MoveDigits+2            ; C359
+    STA CryFrameCount           ; C35C
+    STA CrySeconds              ; C35F
+    STA SlideFrames             ; C362
+    STA PlayState               ; C365
     STA EVTAction               ; C368
-    STA $0830                   ; C36B
-    STA $0820                   ; C36E
-    STA $0838                   ; C371
+    STA ItemDrawIndex           ; C36B
+    STA PortraitTime            ; C36E
+    STA RandomItemTimer         ; C371
     LDA #$50                    ; C374
-    STA $0805                   ; C376
-    STA $0806                   ; C379
+    STA HandX                   ; C376
+    STA HandY                   ; C379
     LDA #$A1                    ; C37C
-    STA $0818                   ; C37E
+    STA BannerTimer             ; C37E
     LDA #$14                    ; C381
-    STA $081A                   ; C383
+    STA TimeLeft                ; C383
     LDA #$21                    ; C386
-    STA $083A                   ; C388
+    STA RandomItemSprite        ; C388
     RTS                         ; C38B
 DrawNextPiece:
 ; one piece per frame from the cell counter $0800 (up to $38): queues its tiles by type (type 1, the awake baby's pram, by baby $0803)
@@ -360,7 +360,7 @@ LC3CB:
     STA $06                     ; C3D7
     LDA #$03                    ; C3D9
     STA $07                     ; C3DB
-    LDX $0803                   ; C3DD
+    LDX BabyChoice              ; C3DD
     LDA B12D_AB3D,X             ; C3E0
     STA $04                     ; C3E3
     LDA B12D_AB40,X             ; C3E5
@@ -374,7 +374,7 @@ UpdatePieces:
     AND #$10                    ; C3F0
     BEQ LC3F9                   ; C3F2
     LDA #$01                    ; C3F4
-    STA $0801                   ; C3F6
+    STA PlayState               ; C3F6
 LC3F9:
     LDA EVTAction               ; C3F9
     JSR JumpTableA              ; C3FC
@@ -391,29 +391,29 @@ MoveHandCursor:
     LDA PadHeld                 ; C40C
     AND #$02                    ; C40E
     BEQ LC41B                   ; C410
-    DEC $0805                   ; C412
-    DEC $0805                   ; C415
+    DEC HandX                   ; C412
+    DEC HandX                   ; C415
     JMP LC445                   ; C418
 LC41B:
     LDA PadHeld                 ; C41B
     AND #$08                    ; C41D
     BEQ LC42A                   ; C41F
-    DEC $0806                   ; C421
-    DEC $0806                   ; C424
+    DEC HandY                   ; C421
+    DEC HandY                   ; C424
     JMP LC445                   ; C427
 LC42A:
     LDA PadHeld                 ; C42A
     AND #$01                    ; C42C
     BEQ LC439                   ; C42E
-    INC $0805                   ; C430
-    INC $0805                   ; C433
+    INC HandX                   ; C430
+    INC HandX                   ; C433
     JMP LC445                   ; C436
 LC439:
     LDA PadHeld                 ; C439
     AND #$04                    ; C43B
     BEQ LC445                   ; C43D
-    INC $0806                   ; C43F
-    INC $0806                   ; C442
+    INC HandY                   ; C43F
+    INC HandY                   ; C442
 LC445:
     LDA PadPressed              ; C445
     AND #$80                    ; C447
@@ -421,90 +421,90 @@ LC445:
     JSR PickPieceAtCursor       ; C44B
 LC44E:
     LDA #$09                    ; C44E
-    LDX $0805                   ; C450
-    LDY $0806                   ; C453
+    LDX HandX                   ; C450
+    LDY HandY                   ; C453
     JSR DrawSpriteAt            ; C456
     RTS                         ; C459
 MoveSelectedType1:
 ; type 1 (two cells across): Left/Right slide it into a free cell (12-frame slide, AddMove, sound $13); A drops it
-    LDA $0816                   ; C45A
+    LDA SlideFrames             ; C45A
     BEQ LC462                   ; C45D
     JMP LC53E                   ; C45F
 LC462:
     LDA PadPressed              ; C462
     AND #$02                    ; C464
     BEQ LC4AC                   ; C466
-    LDA $0811                   ; C468
+    LDA AnchorCell              ; C468
     SEC                         ; C46B
     SBC #$01                    ; C46C
-    STA $08E0                   ; C46E
+    STA WorkByte                ; C46E
     TAY                         ; C471
-    LDA $0860,Y                 ; C472
+    LDA CellOccupied,Y          ; C472
     BNE LC4AC                   ; C475
-    LDY $0811                   ; C477
+    LDY AnchorCell              ; C477
     LDA #$00                    ; C47A
     STA EVTDispX,Y              ; C47C
     DEY                         ; C47F
     LDA #$01                    ; C480
     STA EVTDispX,Y              ; C482
-    STA $0860,Y                 ; C485
-    LDA $0811                   ; C488
+    STA CellOccupied,Y          ; C485
+    LDA AnchorCell              ; C488
     CLC                         ; C48B
     ADC #$01                    ; C48C
     TAY                         ; C48E
     LDA #$00                    ; C48F
-    STA $0860,Y                 ; C491
+    STA CellOccupied,Y          ; C491
     LDA #$0C                    ; C494
-    STA $0816                   ; C496
-    DEC $0811                   ; C499
+    STA SlideFrames             ; C496
+    DEC AnchorCell              ; C499
     LDA #$00                    ; C49C
-    STA $0815                   ; C49E
+    STA SlideDir                ; C49E
     JSR AddMove                 ; C4A1
     LDA #$13                    ; C4A4
-    STA $05CD                   ; C4A6
+    STA SndRequest              ; C4A6
     JMP LC52E                   ; C4A9
 LC4AC:
     LDA PadPressed              ; C4AC
     AND #$01                    ; C4AE
     BEQ LC4F6                   ; C4B0
-    LDA $0811                   ; C4B2
+    LDA AnchorCell              ; C4B2
     CLC                         ; C4B5
     ADC #$02                    ; C4B6
-    STA $08E0                   ; C4B8
+    STA WorkByte                ; C4B8
     TAY                         ; C4BB
-    LDA $0860,Y                 ; C4BC
+    LDA CellOccupied,Y          ; C4BC
     BNE LC4F6                   ; C4BF
-    LDY $0811                   ; C4C1
+    LDY AnchorCell              ; C4C1
     LDA #$00                    ; C4C4
     STA EVTDispX,Y              ; C4C6
-    STA $0860,Y                 ; C4C9
+    STA CellOccupied,Y          ; C4C9
     INY                         ; C4CC
     LDA #$01                    ; C4CD
     STA EVTDispX,Y              ; C4CF
-    LDA $0811                   ; C4D2
+    LDA AnchorCell              ; C4D2
     CLC                         ; C4D5
     ADC #$02                    ; C4D6
     TAY                         ; C4D8
     LDA #$01                    ; C4D9
-    STA $0860,Y                 ; C4DB
+    STA CellOccupied,Y          ; C4DB
     LDA #$0C                    ; C4DE
-    STA $0816                   ; C4E0
-    INC $0811                   ; C4E3
+    STA SlideFrames             ; C4E0
+    INC AnchorCell              ; C4E3
     LDA #$02                    ; C4E6
-    STA $0815                   ; C4E8
+    STA SlideDir                ; C4E8
     JSR AddMove                 ; C4EB
     LDA #$13                    ; C4EE
-    STA $05CD                   ; C4F0
+    STA SndRequest              ; C4F0
     JMP LC52E                   ; C4F3
 LC4F6:
     LDA PadPressed              ; C4F6
     AND #$80                    ; C4F8
     BEQ LC52E                   ; C4FA
     LDA #$12                    ; C4FC
-    STA $05CD                   ; C4FE
+    STA SndRequest              ; C4FE
     LDA #$00                    ; C501
     STA EVTAction               ; C503
-    LDY $0811                   ; C506
+    LDY AnchorCell              ; C506
     LDA B12D_AACD,Y             ; C509
     STA $02                     ; C50C
     LDA B12D_AB05,Y             ; C50E
@@ -513,249 +513,249 @@ LC4F6:
     STA $06                     ; C515
     LDA #$03                    ; C517
     STA $07                     ; C519
-    LDX $0803                   ; C51B
+    LDX BabyChoice              ; C51B
     LDA B12D_AB3D,X             ; C51E
     STA $04                     ; C521
     LDA B12D_AB40,X             ; C523
     STA $05                     ; C526
     JSR QueueScreenBlock        ; C528
-    LDY $0811                   ; C52B
+    LDY AnchorCell              ; C52B
 LC52E:
-    LDX $0803                   ; C52E
+    LDX BabyChoice              ; C52E
     LDA B12D_AB43,X             ; C531
-    LDX $0807                   ; C534
-    LDY $0808                   ; C537
+    LDX MarkerX                 ; C534
+    LDY MarkerY                 ; C537
     JSR DrawSpriteAt            ; C53A
     RTS                         ; C53D
 LC53E:
-    DEC $0816                   ; C53E
-    LDA $0815                   ; C541
+    DEC SlideFrames             ; C53E
+    LDA SlideDir                ; C541
     BNE LC555                   ; C544
-    DEC $0807                   ; C546
-    DEC $0807                   ; C549
-    DEC $0805                   ; C54C
-    DEC $0805                   ; C54F
+    DEC MarkerX                 ; C546
+    DEC MarkerX                 ; C549
+    DEC HandX                   ; C54C
+    DEC HandX                   ; C54F
     JMP LC561                   ; C552
 LC555:
-    INC $0807                   ; C555
-    INC $0807                   ; C558
-    INC $0805                   ; C55B
-    INC $0805                   ; C55E
+    INC MarkerX                 ; C555
+    INC MarkerX                 ; C558
+    INC HandX                   ; C55B
+    INC HandX                   ; C55E
 LC561:
-    LDX $0803                   ; C561
+    LDX BabyChoice              ; C561
     LDA B12D_AB43,X             ; C564
-    LDX $0807                   ; C567
-    LDY $0808                   ; C56A
+    LDX MarkerX                 ; C567
+    LDY MarkerY                 ; C56A
     JSR DrawSpriteAt            ; C56D
     RTS                         ; C570
 MoveSelectedType2:
 ; type 2 (two cells across): the same
-    LDA $0816                   ; C571
+    LDA SlideFrames             ; C571
     BEQ LC579                   ; C574
     JMP LC62C                   ; C576
 LC579:
     LDA PadPressed              ; C579
     AND #$02                    ; C57B
     BEQ LC5C3                   ; C57D
-    LDA $0811                   ; C57F
+    LDA AnchorCell              ; C57F
     SEC                         ; C582
     SBC #$01                    ; C583
-    STA $08E0                   ; C585
+    STA WorkByte                ; C585
     TAY                         ; C588
-    LDA $0860,Y                 ; C589
+    LDA CellOccupied,Y          ; C589
     BNE LC5C3                   ; C58C
-    LDY $0811                   ; C58E
+    LDY AnchorCell              ; C58E
     LDA #$00                    ; C591
     STA EVTDispX,Y              ; C593
     DEY                         ; C596
     LDA #$02                    ; C597
     STA EVTDispX,Y              ; C599
-    STA $0860,Y                 ; C59C
-    LDA $0811                   ; C59F
+    STA CellOccupied,Y          ; C59C
+    LDA AnchorCell              ; C59F
     CLC                         ; C5A2
     ADC #$01                    ; C5A3
     TAY                         ; C5A5
     LDA #$00                    ; C5A6
-    STA $0860,Y                 ; C5A8
+    STA CellOccupied,Y          ; C5A8
     LDA #$0C                    ; C5AB
-    STA $0816                   ; C5AD
-    DEC $0811                   ; C5B0
+    STA SlideFrames             ; C5AD
+    DEC AnchorCell              ; C5B0
     LDA #$00                    ; C5B3
-    STA $0815                   ; C5B5
+    STA SlideDir                ; C5B5
     JSR AddMove                 ; C5B8
     LDA #$13                    ; C5BB
-    STA $05CD                   ; C5BD
+    STA SndRequest              ; C5BD
     JMP LC620                   ; C5C0
 LC5C3:
     LDA PadPressed              ; C5C3
     AND #$01                    ; C5C5
     BEQ LC60D                   ; C5C7
-    LDA $0811                   ; C5C9
+    LDA AnchorCell              ; C5C9
     CLC                         ; C5CC
     ADC #$02                    ; C5CD
-    STA $08E0                   ; C5CF
+    STA WorkByte                ; C5CF
     TAY                         ; C5D2
-    LDA $0860,Y                 ; C5D3
+    LDA CellOccupied,Y          ; C5D3
     BNE LC60D                   ; C5D6
-    LDY $0811                   ; C5D8
+    LDY AnchorCell              ; C5D8
     LDA #$00                    ; C5DB
     STA EVTDispX,Y              ; C5DD
-    STA $0860,Y                 ; C5E0
+    STA CellOccupied,Y          ; C5E0
     INY                         ; C5E3
     LDA #$02                    ; C5E4
     STA EVTDispX,Y              ; C5E6
-    LDA $0811                   ; C5E9
+    LDA AnchorCell              ; C5E9
     CLC                         ; C5EC
     ADC #$02                    ; C5ED
     TAY                         ; C5EF
     LDA #$02                    ; C5F0
-    STA $0860,Y                 ; C5F2
+    STA CellOccupied,Y          ; C5F2
     LDA #$0C                    ; C5F5
-    STA $0816                   ; C5F7
-    INC $0811                   ; C5FA
+    STA SlideFrames             ; C5F7
+    INC AnchorCell              ; C5FA
     LDA #$02                    ; C5FD
-    STA $0815                   ; C5FF
+    STA SlideDir                ; C5FF
     JSR AddMove                 ; C602
     LDA #$13                    ; C605
-    STA $05CD                   ; C607
+    STA SndRequest              ; C607
     JMP LC620                   ; C60A
 LC60D:
     LDA PadPressed              ; C60D
     AND #$80                    ; C60F
     BEQ LC620                   ; C611
     LDA #$12                    ; C613
-    STA $05CD                   ; C615
+    STA SndRequest              ; C615
     LDA #$00                    ; C618
     STA EVTAction               ; C61A
     JSR DrawPieceAtAnchor       ; C61D
 LC620:
     LDA #$0B                    ; C620
-    LDX $0807                   ; C622
-    LDY $0808                   ; C625
+    LDX MarkerX                 ; C622
+    LDY MarkerY                 ; C625
     JSR DrawSpriteAt            ; C628
     RTS                         ; C62B
 LC62C:
-    DEC $0816                   ; C62C
-    LDA $0815                   ; C62F
+    DEC SlideFrames             ; C62C
+    LDA SlideDir                ; C62F
     BNE LC643                   ; C632
-    DEC $0807                   ; C634
-    DEC $0807                   ; C637
-    DEC $0805                   ; C63A
-    DEC $0805                   ; C63D
+    DEC MarkerX                 ; C634
+    DEC MarkerX                 ; C637
+    DEC HandX                   ; C63A
+    DEC HandX                   ; C63D
     JMP LC64F                   ; C640
 LC643:
-    INC $0807                   ; C643
-    INC $0807                   ; C646
-    INC $0805                   ; C649
-    INC $0805                   ; C64C
+    INC MarkerX                 ; C643
+    INC MarkerX                 ; C646
+    INC HandX                   ; C649
+    INC HandX                   ; C64C
 LC64F:
     LDA #$0B                    ; C64F
-    LDX $0807                   ; C651
-    LDY $0808                   ; C654
+    LDX MarkerX                 ; C651
+    LDY MarkerY                 ; C654
     JSR DrawSpriteAt            ; C657
     RTS                         ; C65A
 MoveSelectedType3:
 ; type 3 (three cells across): Left/Right slide, A drops
-    LDA $0816                   ; C65B
+    LDA SlideFrames             ; C65B
     BEQ LC663                   ; C65E
     JMP LC711                   ; C660
 LC663:
     LDA PadPressed              ; C663
     AND #$02                    ; C665
     BEQ LC6B1                   ; C667
-    LDA $0811                   ; C669
+    LDA AnchorCell              ; C669
     SEC                         ; C66C
     SBC #$01                    ; C66D
-    STA $08E0                   ; C66F
-    LDY $08E0                   ; C672
-    LDA $0860,Y                 ; C675
+    STA WorkByte                ; C66F
+    LDY WorkByte                ; C672
+    LDA CellOccupied,Y          ; C675
     BNE LC6B1                   ; C678
     LDA #$03                    ; C67A
-    STA $0860,Y                 ; C67C
+    STA CellOccupied,Y          ; C67C
     STA EVTDispX,Y              ; C67F
     JSR DrawPieceSelected       ; C682
-    LDY $0811                   ; C685
+    LDY AnchorCell              ; C685
     LDA #$00                    ; C688
     STA EVTDispX,Y              ; C68A
-    LDA $0811                   ; C68D
+    LDA AnchorCell              ; C68D
     CLC                         ; C690
     ADC #$02                    ; C691
     TAY                         ; C693
     LDA #$00                    ; C694
-    STA $0860,Y                 ; C696
+    STA CellOccupied,Y          ; C696
     LDA #$0C                    ; C699
-    STA $0816                   ; C69B
-    DEC $0811                   ; C69E
+    STA SlideFrames             ; C69B
+    DEC AnchorCell              ; C69E
     LDA #$00                    ; C6A1
-    STA $0815                   ; C6A3
+    STA SlideDir                ; C6A3
     JSR AddMove                 ; C6A6
     LDA #$13                    ; C6A9
-    STA $05CD                   ; C6AB
+    STA SndRequest              ; C6AB
     JMP LC710                   ; C6AE
 LC6B1:
     LDA PadPressed              ; C6B1
     AND #$01                    ; C6B3
     BEQ LC6FD                   ; C6B5
-    LDA $0811                   ; C6B7
+    LDA AnchorCell              ; C6B7
     CLC                         ; C6BA
     ADC #$03                    ; C6BB
-    STA $08E0                   ; C6BD
+    STA WorkByte                ; C6BD
     TAY                         ; C6C0
-    LDA $0860,Y                 ; C6C1
+    LDA CellOccupied,Y          ; C6C1
     BNE LC6FD                   ; C6C4
     LDA #$03                    ; C6C6
-    STA $0860,Y                 ; C6C8
+    STA CellOccupied,Y          ; C6C8
     JSR DrawPieceSelected       ; C6CB
-    LDY $0811                   ; C6CE
+    LDY AnchorCell              ; C6CE
     LDA #$00                    ; C6D1
-    STA $0860,Y                 ; C6D3
+    STA CellOccupied,Y          ; C6D3
     STA EVTDispX,Y              ; C6D6
-    LDA $0811                   ; C6D9
+    LDA AnchorCell              ; C6D9
     CLC                         ; C6DC
     ADC #$01                    ; C6DD
     TAY                         ; C6DF
     LDA #$03                    ; C6E0
     STA EVTDispX,Y              ; C6E2
     LDA #$0C                    ; C6E5
-    STA $0816                   ; C6E7
-    INC $0811                   ; C6EA
+    STA SlideFrames             ; C6E7
+    INC AnchorCell              ; C6EA
     LDA #$02                    ; C6ED
-    STA $0815                   ; C6EF
+    STA SlideDir                ; C6EF
     JSR AddMove                 ; C6F2
     LDA #$13                    ; C6F5
-    STA $05CD                   ; C6F7
+    STA SndRequest              ; C6F7
     JMP LC710                   ; C6FA
 LC6FD:
     LDA PadPressed              ; C6FD
     AND #$80                    ; C6FF
     BEQ LC710                   ; C701
     LDA #$12                    ; C703
-    STA $05CD                   ; C705
+    STA SndRequest              ; C705
     LDA #$00                    ; C708
     STA EVTAction               ; C70A
     JSR DrawPieceAtAnchor       ; C70D
 LC710:
     RTS                         ; C710
 LC711:
-    DEC $0816                   ; C711
-    LDA $0815                   ; C714
+    DEC SlideFrames             ; C711
+    LDA SlideDir                ; C714
     BNE LC728                   ; C717
-    DEC $0807                   ; C719
-    DEC $0807                   ; C71C
-    DEC $0805                   ; C71F
-    DEC $0805                   ; C722
+    DEC MarkerX                 ; C719
+    DEC MarkerX                 ; C71C
+    DEC HandX                   ; C71F
+    DEC HandX                   ; C722
     JMP LC734                   ; C725
 LC728:
-    INC $0807                   ; C728
-    INC $0807                   ; C72B
-    INC $0805                   ; C72E
-    INC $0805                   ; C731
+    INC MarkerX                 ; C728
+    INC MarkerX                 ; C72B
+    INC HandX                   ; C72E
+    INC HandX                   ; C731
 LC734:
-    LDA $0816                   ; C734
+    LDA SlideFrames             ; C734
     BEQ LC745                   ; C737
     LDA #$00                    ; C739
-    LDX $0807                   ; C73B
-    LDY $0808                   ; C73E
+    LDX MarkerX                 ; C73B
+    LDY MarkerY                 ; C73E
     JSR DrawSpriteAt            ; C741
     RTS                         ; C744
 LC745:
@@ -763,260 +763,260 @@ LC745:
     RTS                         ; C748
 MoveSelectedType4:
 ; type 4 (two cells down): Up/Down slide, A drops
-    LDA $0816                   ; C749
+    LDA SlideFrames             ; C749
     BEQ LC751                   ; C74C
     JMP LC808                   ; C74E
 LC751:
     LDA PadPressed              ; C751
     AND #$08                    ; C753
     BEQ LC79D                   ; C755
-    LDA $0811                   ; C757
+    LDA AnchorCell              ; C757
     SEC                         ; C75A
     SBC #$08                    ; C75B
     TAY                         ; C75D
-    LDA $0860,Y                 ; C75E
+    LDA CellOccupied,Y          ; C75E
     BNE LC79D                   ; C761
     LDA #$04                    ; C763
-    STA $0860,Y                 ; C765
+    STA CellOccupied,Y          ; C765
     STA EVTDispX,Y              ; C768
-    LDY $0811                   ; C76B
+    LDY AnchorCell              ; C76B
     LDA #$00                    ; C76E
     STA EVTDispX,Y              ; C770
-    LDA $0811                   ; C773
+    LDA AnchorCell              ; C773
     CLC                         ; C776
     ADC #$08                    ; C777
     TAY                         ; C779
     LDA #$00                    ; C77A
-    STA $0860,Y                 ; C77C
+    STA CellOccupied,Y          ; C77C
     LDA #$00                    ; C77F
-    STA $0815                   ; C781
-    LDA $0811                   ; C784
+    STA SlideDir                ; C781
+    LDA AnchorCell              ; C784
     SEC                         ; C787
     SBC #$08                    ; C788
-    STA $0811                   ; C78A
+    STA AnchorCell              ; C78A
     LDA #$0C                    ; C78D
-    STA $0816                   ; C78F
+    STA SlideFrames             ; C78F
     JSR AddMove                 ; C792
     LDA #$13                    ; C795
-    STA $05CD                   ; C797
+    STA SndRequest              ; C797
     JMP LC7FC                   ; C79A
 LC79D:
     LDA PadPressed              ; C79D
     AND #$04                    ; C79F
     BEQ LC7E9                   ; C7A1
-    LDA $0811                   ; C7A3
+    LDA AnchorCell              ; C7A3
     CLC                         ; C7A6
     ADC #$10                    ; C7A7
     TAY                         ; C7A9
-    LDA $0860,Y                 ; C7AA
+    LDA CellOccupied,Y          ; C7AA
     BNE LC7E9                   ; C7AD
     LDA #$04                    ; C7AF
-    STA $0860,Y                 ; C7B1
-    LDY $0811                   ; C7B4
+    STA CellOccupied,Y          ; C7B1
+    LDY AnchorCell              ; C7B4
     LDA #$00                    ; C7B7
-    STA $0860,Y                 ; C7B9
+    STA CellOccupied,Y          ; C7B9
     STA EVTDispX,Y              ; C7BC
-    LDA $0811                   ; C7BF
+    LDA AnchorCell              ; C7BF
     CLC                         ; C7C2
     ADC #$08                    ; C7C3
     TAY                         ; C7C5
     LDA #$04                    ; C7C6
     STA EVTDispX,Y              ; C7C8
     LDA #$0C                    ; C7CB
-    STA $0816                   ; C7CD
-    LDA $0811                   ; C7D0
+    STA SlideFrames             ; C7CD
+    LDA AnchorCell              ; C7D0
     CLC                         ; C7D3
     ADC #$08                    ; C7D4
-    STA $0811                   ; C7D6
+    STA AnchorCell              ; C7D6
     LDA #$02                    ; C7D9
-    STA $0815                   ; C7DB
+    STA SlideDir                ; C7DB
     JSR AddMove                 ; C7DE
     LDA #$13                    ; C7E1
-    STA $05CD                   ; C7E3
+    STA SndRequest              ; C7E3
     JMP LC7FC                   ; C7E6
 LC7E9:
     LDA PadPressed              ; C7E9
     AND #$80                    ; C7EB
     BEQ LC7FC                   ; C7ED
     LDA #$12                    ; C7EF
-    STA $05CD                   ; C7F1
+    STA SndRequest              ; C7F1
     LDA #$00                    ; C7F4
     STA EVTAction               ; C7F6
     JSR DrawPieceAtAnchor       ; C7F9
 LC7FC:
     LDA #$06                    ; C7FC
-    LDX $0807                   ; C7FE
-    LDY $0808                   ; C801
+    LDX MarkerX                 ; C7FE
+    LDY MarkerY                 ; C801
     JSR DrawSpriteAt            ; C804
     RTS                         ; C807
 LC808:
-    DEC $0816                   ; C808
-    LDA $0815                   ; C80B
+    DEC SlideFrames             ; C808
+    LDA SlideDir                ; C80B
     BNE LC81F                   ; C80E
-    DEC $0808                   ; C810
-    DEC $0808                   ; C813
-    DEC $0806                   ; C816
-    DEC $0806                   ; C819
+    DEC MarkerY                 ; C810
+    DEC MarkerY                 ; C813
+    DEC HandY                   ; C816
+    DEC HandY                   ; C819
     JMP LC82B                   ; C81C
 LC81F:
-    INC $0808                   ; C81F
-    INC $0808                   ; C822
-    INC $0806                   ; C825
-    INC $0806                   ; C828
+    INC MarkerY                 ; C81F
+    INC MarkerY                 ; C822
+    INC HandY                   ; C825
+    INC HandY                   ; C828
 LC82B:
     LDA #$06                    ; C82B
-    LDX $0807                   ; C82D
-    LDY $0808                   ; C830
+    LDX MarkerX                 ; C82D
+    LDY MarkerY                 ; C830
     JSR DrawSpriteAt            ; C833
     RTS                         ; C836
 MoveSelectedType5:
 ; type 5 (three cells down): Up/Down slide, A drops
-    LDA $0816                   ; C837
+    LDA SlideFrames             ; C837
     BEQ LC83F                   ; C83A
     JMP LC8F6                   ; C83C
 LC83F:
     LDA PadPressed              ; C83F
     AND #$08                    ; C841
     BEQ LC88B                   ; C843
-    LDA $0811                   ; C845
+    LDA AnchorCell              ; C845
     SEC                         ; C848
     SBC #$08                    ; C849
     TAY                         ; C84B
-    LDA $0860,Y                 ; C84C
+    LDA CellOccupied,Y          ; C84C
     BNE LC88B                   ; C84F
     LDA #$05                    ; C851
-    STA $0860,Y                 ; C853
+    STA CellOccupied,Y          ; C853
     STA EVTDispX,Y              ; C856
-    LDY $0811                   ; C859
+    LDY AnchorCell              ; C859
     LDA #$00                    ; C85C
     STA EVTDispX,Y              ; C85E
-    LDA $0811                   ; C861
+    LDA AnchorCell              ; C861
     CLC                         ; C864
     ADC #$10                    ; C865
     TAY                         ; C867
     LDA #$00                    ; C868
-    STA $0860,Y                 ; C86A
+    STA CellOccupied,Y          ; C86A
     LDA #$00                    ; C86D
-    STA $0815                   ; C86F
+    STA SlideDir                ; C86F
     LDA #$0C                    ; C872
-    STA $0816                   ; C874
-    LDA $0811                   ; C877
+    STA SlideFrames             ; C874
+    LDA AnchorCell              ; C877
     SEC                         ; C87A
     SBC #$08                    ; C87B
-    STA $0811                   ; C87D
+    STA AnchorCell              ; C87D
     JSR AddMove                 ; C880
     LDA #$13                    ; C883
-    STA $05CD                   ; C885
+    STA SndRequest              ; C885
     JMP LC8EA                   ; C888
 LC88B:
     LDA PadPressed              ; C88B
     AND #$04                    ; C88D
     BEQ LC8D7                   ; C88F
-    LDA $0811                   ; C891
+    LDA AnchorCell              ; C891
     CLC                         ; C894
     ADC #$18                    ; C895
     TAY                         ; C897
-    LDA $0860,Y                 ; C898
+    LDA CellOccupied,Y          ; C898
     BNE LC8D7                   ; C89B
     LDA #$05                    ; C89D
-    STA $0860,Y                 ; C89F
-    LDY $0811                   ; C8A2
+    STA CellOccupied,Y          ; C89F
+    LDY AnchorCell              ; C8A2
     LDA #$00                    ; C8A5
-    STA $0860,Y                 ; C8A7
+    STA CellOccupied,Y          ; C8A7
     STA EVTDispX,Y              ; C8AA
-    LDA $0811                   ; C8AD
+    LDA AnchorCell              ; C8AD
     CLC                         ; C8B0
     ADC #$08                    ; C8B1
     TAY                         ; C8B3
     LDA #$05                    ; C8B4
     STA EVTDispX,Y              ; C8B6
     LDA #$02                    ; C8B9
-    STA $0815                   ; C8BB
-    LDA $0811                   ; C8BE
+    STA SlideDir                ; C8BB
+    LDA AnchorCell              ; C8BE
     CLC                         ; C8C1
     ADC #$08                    ; C8C2
-    STA $0811                   ; C8C4
+    STA AnchorCell              ; C8C4
     LDA #$0C                    ; C8C7
-    STA $0816                   ; C8C9
+    STA SlideFrames             ; C8C9
     JSR AddMove                 ; C8CC
     LDA #$13                    ; C8CF
-    STA $05CD                   ; C8D1
+    STA SndRequest              ; C8D1
     JMP LC8EA                   ; C8D4
 LC8D7:
     LDA PadPressed              ; C8D7
     AND #$80                    ; C8D9
     BEQ LC8EA                   ; C8DB
     LDA #$12                    ; C8DD
-    STA $05CD                   ; C8DF
+    STA SndRequest              ; C8DF
     LDA #$00                    ; C8E2
     STA EVTAction               ; C8E4
     JSR DrawPieceAtAnchor       ; C8E7
 LC8EA:
     LDA #$01                    ; C8EA
-    LDX $0807                   ; C8EC
-    LDY $0808                   ; C8EF
+    LDX MarkerX                 ; C8EC
+    LDY MarkerY                 ; C8EF
     JSR DrawSpriteAt            ; C8F2
     RTS                         ; C8F5
 LC8F6:
-    DEC $0816                   ; C8F6
-    LDA $0815                   ; C8F9
+    DEC SlideFrames             ; C8F6
+    LDA SlideDir                ; C8F9
     BNE LC90D                   ; C8FC
-    DEC $0808                   ; C8FE
-    DEC $0808                   ; C901
-    DEC $0806                   ; C904
-    DEC $0806                   ; C907
+    DEC MarkerY                 ; C8FE
+    DEC MarkerY                 ; C901
+    DEC HandY                   ; C904
+    DEC HandY                   ; C907
     JMP LC919                   ; C90A
 LC90D:
-    INC $0808                   ; C90D
-    INC $0808                   ; C910
-    INC $0806                   ; C913
-    INC $0806                   ; C916
+    INC MarkerY                 ; C90D
+    INC MarkerY                 ; C910
+    INC HandY                   ; C913
+    INC HandY                   ; C916
 LC919:
     LDA #$01                    ; C919
-    LDX $0807                   ; C91B
-    LDY $0808                   ; C91E
+    LDX MarkerX                 ; C91B
+    LDY MarkerY                 ; C91E
     JSR DrawSpriteAt            ; C921
     RTS                         ; C924
 LC925:
     RTS                         ; C925
 PickPieceAtCursor:
 ; inside the floor: sound $12, cell = (X-$20)/24 + (Y-$18)/24*8 into $0812; the cell's type to $0810 and a jump table to its FindAnchor routine
-    LDA $0805                   ; C926
+    LDA HandX                   ; C926
     CMP #$38                    ; C929
     BCC LC925                   ; C92B
-    LDA $0805                   ; C92D
+    LDA HandX                   ; C92D
     CMP #$C8                    ; C930
     BCS LC925                   ; C932
-    LDA $0806                   ; C934
+    LDA HandY                   ; C934
     CMP #$30                    ; C937
     BCC LC925                   ; C939
-    LDA $0806                   ; C93B
+    LDA HandY                   ; C93B
     CMP #$C0                    ; C93E
     BCS LC925                   ; C940
-    LDA $0805                   ; C942
+    LDA HandX                   ; C942
     SEC                         ; C945
     SBC #$20                    ; C946
-    STA $08E0                   ; C948
+    STA WorkByte                ; C948
     LDA #$12                    ; C94B
-    STA $05CD                   ; C94D
+    STA SndRequest              ; C94D
     JSR DivideBy24              ; C950
     TYA                         ; C953
-    STA $0813                   ; C954
-    LDA $0806                   ; C957
+    STA PickedColumn            ; C954
+    LDA HandY                   ; C957
     SEC                         ; C95A
     SBC #$18                    ; C95B
-    STA $08E0                   ; C95D
+    STA WorkByte                ; C95D
     JSR DivideBy24              ; C960
     TYA                         ; C963
-    STA $0814                   ; C964
+    STA PickedRow               ; C964
     ASL A                       ; C967
     ASL A                       ; C968
     ASL A                       ; C969
     CLC                         ; C96A
-    ADC $0813                   ; C96B
-    STA $0812                   ; C96E
+    ADC PickedColumn            ; C96B
+    STA PickedCell              ; C96E
     TAY                         ; C971
-    LDA $0860,Y                 ; C972
+    LDA CellOccupied,Y          ; C972
     STA EVTAction               ; C975
     JSR JumpTableA              ; C978
     .word PickNothing           ; C97B
@@ -1052,130 +1052,130 @@ PickPieceType5:
     .byte $60
 FindAnchorType1:
 ; first cell of the piece (the picked cell or the one to its left) into $0811, DrawPieceSelected, corner marker position $0807/$0808
-    LDY $0812                   ; C99D
+    LDY PickedCell              ; C99D
     LDA EVTDispX,Y              ; C9A0
     BEQ LC9AE                   ; C9A3
-    LDA $0812                   ; C9A5
-    STA $0811                   ; C9A8
+    LDA PickedCell              ; C9A5
+    STA AnchorCell              ; C9A8
     JMP LC9B7                   ; C9AB
 LC9AE:
-    LDA $0812                   ; C9AE
+    LDA PickedCell              ; C9AE
     SEC                         ; C9B1
     SBC #$01                    ; C9B2
-    STA $0811                   ; C9B4
+    STA AnchorCell              ; C9B4
 LC9B7:
     JSR DrawPieceSelected       ; C9B7
     LDA B12D_AB5E,Y             ; C9BA
-    STA $0807                   ; C9BD
+    STA MarkerX                 ; C9BD
     LDA B12D_AB96,Y             ; C9C0
-    STA $0808                   ; C9C3
+    STA MarkerY                 ; C9C3
     RTS                         ; C9C6
 FindAnchorType2:
 ; the same for type 2
-    LDY $0812                   ; C9C7
+    LDY PickedCell              ; C9C7
     LDA EVTDispX,Y              ; C9CA
     BEQ LC9D8                   ; C9CD
-    LDA $0812                   ; C9CF
-    STA $0811                   ; C9D2
+    LDA PickedCell              ; C9CF
+    STA AnchorCell              ; C9D2
     JMP LC9E1                   ; C9D5
 LC9D8:
-    LDA $0812                   ; C9D8
+    LDA PickedCell              ; C9D8
     SEC                         ; C9DB
     SBC #$01                    ; C9DC
-    STA $0811                   ; C9DE
+    STA AnchorCell              ; C9DE
 LC9E1:
     JSR DrawPieceSelected       ; C9E1
     LDA B12D_AB5E,Y             ; C9E4
-    STA $0807                   ; C9E7
+    STA MarkerX                 ; C9E7
     LDA B12D_AB96,Y             ; C9EA
-    STA $0808                   ; C9ED
+    STA MarkerY                 ; C9ED
     RTS                         ; C9F0
 FindAnchorType3:
 ; the picked cell or one or two to its left into $0811, DrawLongPieceSelected
-    LDY $0812                   ; C9F1
+    LDY PickedCell              ; C9F1
     LDA EVTDispX,Y              ; C9F4
     BEQ LCA02                   ; C9F7
-    LDA $0812                   ; C9F9
-    STA $0811                   ; C9FC
+    LDA PickedCell              ; C9F9
+    STA AnchorCell              ; C9FC
     JMP LCA25                   ; C9FF
 LCA02:
-    LDA $0812                   ; CA02
+    LDA PickedCell              ; CA02
     SEC                         ; CA05
     SBC #$01                    ; CA06
-    STA $08E0                   ; CA08
-    LDY $08E0                   ; CA0B
+    STA WorkByte                ; CA08
+    LDY WorkByte                ; CA0B
     LDA EVTDispX,Y              ; CA0E
     BEQ LCA1C                   ; CA11
-    LDA $08E0                   ; CA13
-    STA $0811                   ; CA16
+    LDA WorkByte                ; CA13
+    STA AnchorCell              ; CA16
     JMP LCA25                   ; CA19
 LCA1C:
-    DEC $08E0                   ; CA1C
-    LDA $08E0                   ; CA1F
-    STA $0811                   ; CA22
+    DEC WorkByte                ; CA1C
+    LDA WorkByte                ; CA1F
+    STA AnchorCell              ; CA22
 LCA25:
     JSR DrawLongPieceSelected   ; CA25
     LDA B12D_ABCE,Y             ; CA28
-    STA $0807                   ; CA2B
+    STA MarkerX                 ; CA2B
     LDA B12D_AB96,Y             ; CA2E
-    STA $0808                   ; CA31
+    STA MarkerY                 ; CA31
     RTS                         ; CA34
 FindAnchorType4:
 ; the picked cell or the one above (-8) into $0811, DrawPieceSelected
-    LDY $0812                   ; CA35
+    LDY PickedCell              ; CA35
     LDA EVTDispX,Y              ; CA38
     BEQ LCA46                   ; CA3B
-    LDA $0812                   ; CA3D
-    STA $0811                   ; CA40
+    LDA PickedCell              ; CA3D
+    STA AnchorCell              ; CA40
     JMP LCA4F                   ; CA43
 LCA46:
-    LDA $0812                   ; CA46
+    LDA PickedCell              ; CA46
     SEC                         ; CA49
     SBC #$08                    ; CA4A
-    STA $0811                   ; CA4C
+    STA AnchorCell              ; CA4C
 LCA4F:
     JSR DrawPieceSelected       ; CA4F
     LDA B12D_AC06,Y             ; CA52
-    STA $0807                   ; CA55
+    STA MarkerX                 ; CA55
     LDA B12D_AC3E,Y             ; CA58
-    STA $0808                   ; CA5B
+    STA MarkerY                 ; CA5B
     RTS                         ; CA5E
 FindAnchorType5:
 ; the picked cell or one or two above into $0811, DrawPieceSelected
-    LDY $0812                   ; CA5F
+    LDY PickedCell              ; CA5F
     LDA EVTDispX,Y              ; CA62
     BEQ LCA70                   ; CA65
-    LDA $0812                   ; CA67
-    STA $0811                   ; CA6A
+    LDA PickedCell              ; CA67
+    STA AnchorCell              ; CA6A
     JMP LCA99                   ; CA6D
 LCA70:
-    LDA $0812                   ; CA70
+    LDA PickedCell              ; CA70
     SEC                         ; CA73
     SBC #$08                    ; CA74
-    STA $08E0                   ; CA76
-    LDY $08E0                   ; CA79
+    STA WorkByte                ; CA76
+    LDY WorkByte                ; CA79
     LDA EVTDispX,Y              ; CA7C
     BEQ LCA8A                   ; CA7F
-    LDA $08E0                   ; CA81
-    STA $0811                   ; CA84
+    LDA WorkByte                ; CA81
+    STA AnchorCell              ; CA84
     JMP LCA99                   ; CA87
 LCA8A:
-    LDA $0812                   ; CA8A
+    LDA PickedCell              ; CA8A
     SEC                         ; CA8D
     SBC #$10                    ; CA8E
-    STA $08E0                   ; CA90
-    LDA $08E0                   ; CA93
-    STA $0811                   ; CA96
+    STA WorkByte                ; CA90
+    LDA WorkByte                ; CA93
+    STA AnchorCell              ; CA96
 LCA99:
     JSR DrawPieceSelected       ; CA99
     LDA B12D_AC06,Y             ; CA9C
-    STA $0807                   ; CA9F
+    STA MarkerX                 ; CA9F
     LDA B12D_AC76,Y             ; CAA2
-    STA $0808                   ; CAA5
+    STA MarkerY                 ; CAA5
     RTS                         ; CAA8
 DrawPieceAtAnchor:
 ; queues the normal tiles of the piece at cell $0811 (type tables at $AB46-$AB58, PPU addresses at $AACD/$AB05)
-    LDY $0811                   ; CAA9
+    LDY AnchorCell              ; CAA9
     LDA B12D_AACD,Y             ; CAAC
     STA $02                     ; CAAF
     LDA B12D_AB05,Y             ; CAB1
@@ -1194,7 +1194,7 @@ DrawPieceAtAnchor:
     RTS                         ; CAD1
 DrawPieceSelected:
 ; queues the picked-up tiles (screen offset $0660) of the piece at cell $0811
-    LDY $0811                   ; CAD2
+    LDY AnchorCell              ; CAD2
     LDA B12D_AACD,Y             ; CAD5
     STA $02                     ; CAD8
     LDA B12D_AB05,Y             ; CADA
@@ -1215,33 +1215,33 @@ DivideBy24:
 ; Y = $08E0 / 24, remainder left in $08E0
     LDY #$00                    ; CAF9
 LCAFB:
-    LDA $08E0                   ; CAFB
+    LDA WorkByte                ; CAFB
     CMP #$18                    ; CAFE
     BCC LCB0F                   ; CB00
     INY                         ; CB02
-    LDA $08E0                   ; CB03
+    LDA WorkByte                ; CB03
     SEC                         ; CB06
     SBC #$18                    ; CB07
-    STA $08E0                   ; CB09
+    STA WorkByte                ; CB09
     JMP LCAFB                   ; CB0C
 LCB0F:
     RTS                         ; CB0F
 AddMove:
 ; MOVE counter: units $0809 + 1, tens $080A at 10; queues the digit tiles at PPU $00BD/$00BE
-    INC $0809                   ; CB10
-    LDA $0809                   ; CB13
+    INC MoveDigits              ; CB10
+    LDA MoveDigits              ; CB13
     CMP #$0A                    ; CB16
     BNE LCB6F                   ; CB18
     LDA #$00                    ; CB1A
-    STA $0809                   ; CB1C
-    INC $080A                   ; CB1F
-    LDA $080A                   ; CB22
+    STA MoveDigits              ; CB1C
+    INC MoveDigits+1            ; CB1F
+    LDA MoveDigits+1            ; CB22
     CMP #$0A                    ; CB25
     BNE LCB50                   ; CB27
     LDA #$00                    ; CB29
-    STA $080A                   ; CB2B
-    INC $080B                   ; CB2E
-    LDY $080B                   ; CB31
+    STA MoveDigits+1            ; CB2B
+    INC MoveDigits+2            ; CB2E
+    LDY MoveDigits+2            ; CB31
     LDA B12D_ACAE,Y             ; CB34
     STA $04                     ; CB37
     LDA #$05                    ; CB39
@@ -1256,7 +1256,7 @@ AddMove:
     STA $07                     ; CB4B
     JSR QueueScreenBlock        ; CB4D
 LCB50:
-    LDY $080A                   ; CB50
+    LDY MoveDigits+1            ; CB50
     LDA B12D_ACAE,Y             ; CB53
     STA $04                     ; CB56
     LDA #$05                    ; CB58
@@ -1271,7 +1271,7 @@ LCB50:
     STA $07                     ; CB6A
     JSR QueueScreenBlock        ; CB6C
 LCB6F:
-    LDY $0809                   ; CB6F
+    LDY MoveDigits              ; CB6F
     LDA B12D_ACAE,Y             ; CB72
     STA $04                     ; CB75
     LDA #$05                    ; CB77
@@ -1288,13 +1288,13 @@ LCB6F:
     RTS                         ; CB8E
 DrawLevelNumber:
 ; level $0802 + 1 in decimal digit tiles at PPU $00A2/$00A3
-    LDA $0802                   ; CB8F
+    LDA Level                   ; CB8F
     CLC                         ; CB92
     ADC #$01                    ; CB93
-    STA $08E0                   ; CB95
+    STA WorkByte                ; CB95
     CMP #$14                    ; CB98
     BCS LCBA6                   ; CB9A
-    LDA $08E0                   ; CB9C
+    LDA WorkByte                ; CB9C
     CMP #$0A                    ; CB9F
     BCS LCBD0                   ; CBA1
     JMP LCBF7                   ; CBA3
@@ -1313,10 +1313,10 @@ LCBA6:
     LDA #$02                    ; CBBD
     STA $07                     ; CBBF
     JSR QueueScreenBlock        ; CBC1
-    LDA $08E0                   ; CBC4
+    LDA WorkByte                ; CBC4
     SEC                         ; CBC7
     SBC #$14                    ; CBC8
-    STA $08E0                   ; CBCA
+    STA WorkByte                ; CBCA
     JMP LCBF7                   ; CBCD
 LCBD0:
     LDY #$01                    ; CBD0
@@ -1333,12 +1333,12 @@ LCBD0:
     LDA #$02                    ; CBE7
     STA $07                     ; CBE9
     JSR QueueScreenBlock        ; CBEB
-    LDA $08E0                   ; CBEE
+    LDA WorkByte                ; CBEE
     SEC                         ; CBF1
     SBC #$0A                    ; CBF2
-    STA $08E0                   ; CBF4
+    STA WorkByte                ; CBF4
 LCBF7:
-    LDY $08E0                   ; CBF7
+    LDY WorkByte                ; CBF7
     LDA B12D_ACAE,Y             ; CBFA
     STA $04                     ; CBFD
     LDA #$05                    ; CBFF
@@ -1355,17 +1355,17 @@ LCBF7:
     RTS                         ; CC16
 ShowLevelBanner:
 ; counts $0818 down; sprite $0A at $79/$70 and the level digits; DrawLevelNumber at $A0
-    DEC $0818                   ; CC17
+    DEC BannerTimer             ; CC17
     LDA #$0A                    ; CC1A
     LDX #$79                    ; CC1C
     LDY #$70                    ; CC1E
     JSR DrawSpriteAt            ; CC20
-    LDY $0802                   ; CC23
+    LDY Level                   ; CC23
     LDA B12D_ACB8,Y             ; CC26
     LDX #$95                    ; CC29
     LDY #$70                    ; CC2B
     JSR DrawSpriteAt            ; CC2D
-    LDA $0818                   ; CC30
+    LDA BannerTimer             ; CC30
     CMP #$A0                    ; CC33
     BNE LCC3A                   ; CC35
     JSR DrawLevelNumber         ; CC37
@@ -1373,23 +1373,23 @@ LCC3A:
     RTS                         ; CC3A
 UpdateCryTimer:
 ; every 600 frames the time left $081A - 1; below 20 it redraws the bar tiles, at 8 changes its colour
-    INC $0819                   ; CC3B
-    LDA $0819                   ; CC3E
+    INC CryFrameCount           ; CC3B
+    LDA CryFrameCount           ; CC3E
     CMP #$3C                    ; CC41
     BCC LCCB3                   ; CC43
     LDA #$00                    ; CC45
-    STA $0819                   ; CC47
-    INC $081B                   ; CC4A
-    LDA $081B                   ; CC4D
+    STA CryFrameCount           ; CC47
+    INC CrySeconds              ; CC4A
+    LDA CrySeconds              ; CC4D
     CMP #$0A                    ; CC50
     BCC LCCB3                   ; CC52
     LDA #$00                    ; CC54
-    STA $081B                   ; CC56
-    DEC $081A                   ; CC59
-    LDA $081A                   ; CC5C
+    STA CrySeconds              ; CC56
+    DEC TimeLeft                ; CC59
+    LDA TimeLeft                ; CC5C
     CMP #$14                    ; CC5F
     BCS LCCB3                   ; CC61
-    LDA $081A                   ; CC63
+    LDA TimeLeft                ; CC63
     CMP #$08                    ; CC66
     BNE LCC85                   ; CC68
     LDA #$0A                    ; CC6A
@@ -1406,7 +1406,7 @@ UpdateCryTimer:
     STA $07                     ; CC80
     JSR QueueScreenBlock        ; CC82
 LCC85:
-    LDY $081A                   ; CC85
+    LDY TimeLeft                ; CC85
     LDA B12D_ACCD,Y             ; CC88
     STA $04                     ; CC8B
     LDA #$04                    ; CC8D
@@ -1419,34 +1419,34 @@ LCC85:
     STA $06                     ; CC9D
     STA $07                     ; CC9F
     JSR QueueScreenBlock        ; CCA1
-    LDA $081A                   ; CCA4
+    LDA TimeLeft                ; CCA4
     BNE LCCB3                   ; CCA7
     LDA #$03                    ; CCA9
-    STA $0801                   ; CCAB
+    STA PlayState               ; CCAB
     LDA #$14                    ; CCAE
-    STA $05CD                   ; CCB0
+    STA SndRequest              ; CCB0
 LCCB3:
     RTS                         ; CCB3
 CheckBabyOut:
 ; level cleared (state 2) when cell $1F, the exit in the third row, is occupied
     LDY #$1F                    ; CCB4
-    LDA $0860,Y                 ; CCB6
+    LDA CellOccupied,Y          ; CCB6
     BEQ LCCC0                   ; CCB9
     LDA #$02                    ; CCBB
-    STA $0801                   ; CCBD
+    STA PlayState               ; CCBD
 LCCC0:
     RTS                         ; CCC0
 UpdateBabyPortrait:
 ; queues the baby's portrait (table $AD27) while time is 20 or more, the other one ($AD2A) when it reaches 8
-    LDA $081A                   ; CCC1
+    LDA TimeLeft                ; CCC1
     CMP #$14                    ; CCC4
     BCC LCCF4                   ; CCC6
-    LDA $0820                   ; CCC8
-    CMP $081A                   ; CCCB
+    LDA PortraitTime            ; CCC8
+    CMP TimeLeft                ; CCCB
     BEQ LCD26                   ; CCCE
-    LDA $081A                   ; CCD0
-    STA $0820                   ; CCD3
-    LDY $0803                   ; CCD6
+    LDA TimeLeft                ; CCD0
+    STA PortraitTime            ; CCD3
+    LDY BabyChoice              ; CCD6
     LDA B12D_AD27,Y             ; CCD9
     STA $04                     ; CCDC
     LDA #$04                    ; CCDE
@@ -1461,15 +1461,15 @@ UpdateBabyPortrait:
     JSR QueueScreenBlock        ; CCF0
     RTS                         ; CCF3
 LCCF4:
-    LDA $081A                   ; CCF4
+    LDA TimeLeft                ; CCF4
     CMP #$08                    ; CCF7
     BNE LCD26                   ; CCF9
-    LDA $0820                   ; CCFB
-    CMP $081A                   ; CCFE
+    LDA PortraitTime            ; CCFB
+    CMP TimeLeft                ; CCFE
     BEQ LCD26                   ; CD01
-    LDA $081A                   ; CD03
-    STA $0820                   ; CD06
-    LDY $0803                   ; CD09
+    LDA TimeLeft                ; CD03
+    STA PortraitTime            ; CD06
+    LDY BabyChoice              ; CD09
     LDA B12D_AD2A,Y             ; CD0C
     STA $04                     ; CD0F
     LDA #$04                    ; CD11
@@ -1486,11 +1486,11 @@ LCD26:
     RTS                         ; CD26
 UpdateItemColumn:
 ; draws one held item per frame for the first five frames; then the item slot under the hand ($E0-$F0, by Y) to $0831 and HandleItemSlot
-    LDA $0830                   ; CD27
+    LDA ItemDrawIndex           ; CD27
     CMP #$05                    ; CD2A
     BCS LCD55                   ; CD2C
-    LDY $0830                   ; CD2E
-    LDA $0832,Y                 ; CD31
+    LDY ItemDrawIndex           ; CD2E
+    LDA ItemHeld,Y              ; CD31
     BEQ LCD52                   ; CD34
     LDA B12D_AD30,Y             ; CD36
     STA $04                     ; CD39
@@ -1505,22 +1505,22 @@ UpdateItemColumn:
     STA $07                     ; CD4D
     JSR QueueScreenBlock        ; CD4F
 LCD52:
-    INC $0830                   ; CD52
+    INC ItemDrawIndex           ; CD52
 LCD55:
-    LDA $0805                   ; CD55
+    LDA HandX                   ; CD55
     CMP #$E0                    ; CD58
     BCC LCD7D                   ; CD5A
-    LDA $0805                   ; CD5C
+    LDA HandX                   ; CD5C
     CMP #$F1                    ; CD5F
     BCS LCD7D                   ; CD61
-    LDA $0806                   ; CD63
+    LDA HandY                   ; CD63
     CMP #$48                    ; CD66
     BCC LCD7D                   ; CD68
-    LDA $0806                   ; CD6A
+    LDA HandY                   ; CD6A
     CMP #$58                    ; CD6D
     BCS LCD7A                   ; CD6F
     LDA #$00                    ; CD71
-    STA $0831                   ; CD73
+    STA ItemSlot                ; CD73
     JSR HandleItemSlot          ; CD76
     RTS                         ; CD79
 LCD7A:
@@ -1529,63 +1529,63 @@ LCD7D:
     RTS                         ; CD7D
 FindItemSlotAtCursor:
 ; slots 1-5 by the hand's Y ($0806): $0831 and HandleItemSlot
-    LDA $0806                   ; CD7E
+    LDA HandY                   ; CD7E
     CMP #$60                    ; CD81
     BCC LCD7D                   ; CD83
-    LDA $0806                   ; CD85
+    LDA HandY                   ; CD85
     CMP #$70                    ; CD88
     BCS LCD95                   ; CD8A
     LDA #$01                    ; CD8C
-    STA $0831                   ; CD8E
+    STA ItemSlot                ; CD8E
     JSR HandleItemSlot          ; CD91
     RTS                         ; CD94
 LCD95:
-    LDA $0806                   ; CD95
+    LDA HandY                   ; CD95
     CMP #$78                    ; CD98
     BCC LCD7D                   ; CD9A
-    LDA $0806                   ; CD9C
+    LDA HandY                   ; CD9C
     CMP #$88                    ; CD9F
     BCS LCDAC                   ; CDA1
     LDA #$02                    ; CDA3
-    STA $0831                   ; CDA5
+    STA ItemSlot                ; CDA5
     JSR HandleItemSlot          ; CDA8
     RTS                         ; CDAB
 LCDAC:
-    LDA $0806                   ; CDAC
+    LDA HandY                   ; CDAC
     CMP #$90                    ; CDAF
     BCC LCD7D                   ; CDB1
-    LDA $0806                   ; CDB3
+    LDA HandY                   ; CDB3
     CMP #$A0                    ; CDB6
     BCS LCDC3                   ; CDB8
     LDA #$03                    ; CDBA
-    STA $0831                   ; CDBC
+    STA ItemSlot                ; CDBC
     JSR HandleItemSlot          ; CDBF
     RTS                         ; CDC2
 LCDC3:
-    LDA $0806                   ; CDC3
+    LDA HandY                   ; CDC3
     CMP #$A9                    ; CDC6
     BCC LCD7D                   ; CDC8
-    LDA $0806                   ; CDCA
+    LDA HandY                   ; CDCA
     CMP #$B8                    ; CDCD
     BCS LCDDA                   ; CDCF
     LDA #$04                    ; CDD1
-    STA $0831                   ; CDD3
+    STA ItemSlot                ; CDD3
     JSR HandleItemSlot          ; CDD6
     RTS                         ; CDD9
 LCDDA:
-    LDA $0806                   ; CDDA
+    LDA HandY                   ; CDDA
     CMP #$C0                    ; CDDD
     BCC LCD7D                   ; CDDF
-    LDA $0806                   ; CDE1
+    LDA HandY                   ; CDE1
     CMP #$D0                    ; CDE4
     BCS LCD7D                   ; CDE6
     LDA #$05                    ; CDE8
-    STA $0831                   ; CDEA
+    STA ItemSlot                ; CDEA
     JSR HandleItemSlot          ; CDED
     RTS                         ; CDF0
 HandleItemSlot:
 ; jump table on the slot $0831
-    LDA $0831                   ; CDF1
+    LDA ItemSlot                ; CDF1
     JSR JumpTableA              ; CDF4
     .word HandleItemSlot0       ; CDF7
     .word HandleItemSlot1       ; CDF9
@@ -1596,7 +1596,7 @@ HandleItemSlot:
 HandleItemSlot0:
 ; if held: highlight sprite $21 at $E8/$50; B adds the item's time (table $AD44 by baby) to $081A and RemoveItem
     LDY #$00                    ; CE03
-    LDA $0832,Y                 ; CE05
+    LDA ItemHeld,Y              ; CE05
     BEQ LCE31                   ; CE08
     LDA #$21                    ; CE0A
     LDX #$E8                    ; CE0C
@@ -1605,13 +1605,13 @@ HandleItemSlot0:
     LDA PadPressed              ; CE13
     AND #$40                    ; CE15
     BEQ LCE31                   ; CE17
-    LDA $081A                   ; CE19
-    STA $08E3                   ; CE1C
-    LDY $0803                   ; CE1F
+    LDA TimeLeft                ; CE19
+    STA OldTimeLeft             ; CE1C
+    LDY BabyChoice              ; CE1F
     LDA B12D_AD44,Y             ; CE22
     CLC                         ; CE25
-    ADC $081A                   ; CE26
-    STA $081A                   ; CE29
+    ADC TimeLeft                ; CE26
+    STA TimeLeft                ; CE29
     LDY #$00                    ; CE2C
     JSR RemoveItem              ; CE2E
 LCE31:
@@ -1619,7 +1619,7 @@ LCE31:
 HandleItemSlot1:
 ; if held: highlight sprite $22 at $E8/$68; the B handler is not decoded (never run)
     LDY #$01                    ; CE32
-    LDA $0832,Y                 ; CE34
+    LDA ItemHeld,Y              ; CE34
     BEQ LCE60                   ; CE37
     LDA #$22                    ; CE39
     LDX #$E8                    ; CE3B
@@ -1628,13 +1628,13 @@ HandleItemSlot1:
     LDA PadPressed              ; CE42
     AND #$40                    ; CE44
     BEQ LCE60                   ; CE46
-    LDA $081A                   ; CE48
-    STA $08E3                   ; CE4B
-    LDY $0803                   ; CE4E
+    LDA TimeLeft                ; CE48
+    STA OldTimeLeft             ; CE4B
+    LDY BabyChoice              ; CE4E
     LDA B12D_AD47,Y             ; CE51
     CLC                         ; CE54
-    ADC $081A                   ; CE55
-    STA $081A                   ; CE58
+    ADC TimeLeft                ; CE55
+    STA TimeLeft                ; CE58
     LDY #$01                    ; CE5B
     JSR RemoveItem              ; CE5D
 LCE60:
@@ -1642,7 +1642,7 @@ LCE60:
 HandleItemSlot2:
 ; if held: highlight sprite $23 at $E8/$80; the B handler is not decoded (never run)
     LDY #$02                    ; CE61
-    LDA $0832,Y                 ; CE63
+    LDA ItemHeld,Y              ; CE63
     BEQ LCE8F                   ; CE66
     LDA #$23                    ; CE68
     LDX #$E8                    ; CE6A
@@ -1651,13 +1651,13 @@ HandleItemSlot2:
     LDA PadPressed              ; CE71
     AND #$40                    ; CE73
     BEQ LCE8F                   ; CE75
-    LDA $081A                   ; CE77
-    STA $08E3                   ; CE7A
-    LDY $0803                   ; CE7D
+    LDA TimeLeft                ; CE77
+    STA OldTimeLeft             ; CE7A
+    LDY BabyChoice              ; CE7D
     LDA B12D_AD4A,Y             ; CE80
     CLC                         ; CE83
-    ADC $081A                   ; CE84
-    STA $081A                   ; CE87
+    ADC TimeLeft                ; CE84
+    STA TimeLeft                ; CE87
     LDY #$02                    ; CE8A
     JSR RemoveItem              ; CE8C
 LCE8F:
@@ -1665,7 +1665,7 @@ LCE8F:
 HandleItemSlot3:
 ; if held: highlight sprite $24 at $E8/$98; B adds the item's time ($AD4D) and RemoveItem
     LDY #$03                    ; CE90
-    LDA $0832,Y                 ; CE92
+    LDA ItemHeld,Y              ; CE92
     BEQ LCEBE                   ; CE95
     LDA #$24                    ; CE97
     LDX #$E8                    ; CE99
@@ -1674,13 +1674,13 @@ HandleItemSlot3:
     LDA PadPressed              ; CEA0
     AND #$40                    ; CEA2
     BEQ LCEBE                   ; CEA4
-    LDA $081A                   ; CEA6
-    STA $08E3                   ; CEA9
-    LDY $0803                   ; CEAC
+    LDA TimeLeft                ; CEA6
+    STA OldTimeLeft             ; CEA9
+    LDY BabyChoice              ; CEAC
     LDA B12D_AD4D,Y             ; CEAF
     CLC                         ; CEB2
-    ADC $081A                   ; CEB3
-    STA $081A                   ; CEB6
+    ADC TimeLeft                ; CEB3
+    STA TimeLeft                ; CEB6
     LDY #$03                    ; CEB9
     JSR RemoveItem              ; CEBB
 LCEBE:
@@ -1688,7 +1688,7 @@ LCEBE:
 HandleItemSlot4:
 ; if held: highlight sprite $25 at $E8/$B0; B adds the item's time ($AD50) and RemoveItem
     LDY #$04                    ; CEBF
-    LDA $0832,Y                 ; CEC1
+    LDA ItemHeld,Y              ; CEC1
     BEQ LCEED                   ; CEC4
     LDA #$25                    ; CEC6
     LDX #$E8                    ; CEC8
@@ -1697,13 +1697,13 @@ HandleItemSlot4:
     LDA PadPressed              ; CECF
     AND #$40                    ; CED1
     BEQ LCEED                   ; CED3
-    LDA $081A                   ; CED5
-    STA $08E3                   ; CED8
-    LDY $0803                   ; CEDB
+    LDA TimeLeft                ; CED5
+    STA OldTimeLeft             ; CED8
+    LDY BabyChoice              ; CEDB
     LDA B12D_AD50,Y             ; CEDE
     CLC                         ; CEE1
-    ADC $081A                   ; CEE2
-    STA $081A                   ; CEE5
+    ADC TimeLeft                ; CEE2
+    STA TimeLeft                ; CEE5
     LDY #$04                    ; CEE8
     JSR RemoveItem              ; CEEA
 LCEED:
@@ -1715,7 +1715,7 @@ HandleItemSlot5Entry:
     .byte $60
 DrawLongPieceSelected:
 ; queues the picked-up tiles (screen offset $0609, 9x3) of the piece at cell $0811
-    LDY $0811                   ; CEF3
+    LDY AnchorCell              ; CEF3
     LDA B12D_AACD,Y             ; CEF6
     STA $02                     ; CEF9
     LDA B12D_AB05,Y             ; CEFB

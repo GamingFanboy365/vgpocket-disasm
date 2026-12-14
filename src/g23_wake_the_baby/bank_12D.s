@@ -446,7 +446,7 @@ B12D_AD50:
 RemoveItem:
 ; Y = item slot: $0832,Y = 0, blank tiles over the slot, RedrawTimeBar
     LDA #$00                    ; AD53
-    STA $0832,Y                 ; AD55
+    STA ItemHeld,Y              ; AD55
     LDA #$08                    ; AD58
     STA $04                     ; AD5A
     LDA #$04                    ; AD5C
@@ -463,10 +463,10 @@ RemoveItem:
     RTS                         ; AD76
 RedrawTimeBar:
 ; redraws the time bar tiles for the time left $081A after an item changed it (old value in $08E3)
-    LDA $08E3                   ; AD77
+    LDA OldTimeLeft             ; AD77
     CMP #$09                    ; AD7A
     BCS B12D_AD9F               ; AD7C
-    LDA $081A                   ; AD7E
+    LDA TimeLeft                ; AD7E
     CMP #$09                    ; AD81
     BCC B12D_AD9F               ; AD83
     LDA B12D_AD27,Y             ; AD85
@@ -483,25 +483,25 @@ RedrawTimeBar:
     JSR QueueScreenBlock        ; AD9C
 B12D_AD9F:
     LDA #$00                    ; AD9F
-    STA $0820                   ; ADA1
-    LDA $081A                   ; ADA4
+    STA PortraitTime            ; ADA1
+    LDA TimeLeft                ; ADA4
     CMP #$14                    ; ADA7
     BCC B12D_ADB3               ; ADA9
     LDA #$09                    ; ADAB
-    STA $08E0                   ; ADAD
+    STA WorkByte                ; ADAD
     JMP B12D_ADE8               ; ADB0
 B12D_ADB3:
-    LDA $081A                   ; ADB3
+    LDA TimeLeft                ; ADB3
     CLC                         ; ADB6
     ADC #$01                    ; ADB7
     LSR A                       ; ADB9
-    STA $08E3                   ; ADBA
-    LDA $081A                   ; ADBD
+    STA OldTimeLeft             ; ADBA
+    LDA TimeLeft                ; ADBD
     LSR A                       ; ADC0
-    STA $08E0                   ; ADC1
-    CMP $08E3                   ; ADC4
+    STA WorkByte                ; ADC1
+    CMP OldTimeLeft             ; ADC4
     BEQ B12D_ADE8               ; ADC7
-    LDY $081A                   ; ADC9
+    LDY TimeLeft                ; ADC9
     LDA B12D_ACCD,Y             ; ADCC
     STA $04                     ; ADCF
     LDA #$04                    ; ADD1
@@ -515,7 +515,7 @@ B12D_ADB3:
     STA $07                     ; ADE3
     JSR QueueScreenBlock        ; ADE5
 B12D_ADE8:
-    LDY $08E0                   ; ADE8
+    LDY WorkByte                ; ADE8
     LDA B12D_AD09,Y             ; ADEB
     STA $04                     ; ADEE
     LDA #$04                    ; ADF0
@@ -528,8 +528,8 @@ B12D_ADE8:
     STA $06                     ; AE00
     STA $07                     ; AE02
     JSR QueueScreenBlock        ; AE04
-    DEC $08E0                   ; AE07
-    LDA $08E0                   ; AE0A
+    DEC WorkByte                ; AE07
+    LDA WorkByte                ; AE0A
     CMP #$FF                    ; AE0D
     BEQ B12D_AE14               ; AE0F
     JMP B12D_ADE8               ; AE11
@@ -540,29 +540,29 @@ B12D_AE15:
 HandleItemSlot5:
 ; slot 5 if still held: every 8 frames a random item sprite (table $AD3F) at $E8/$C8; B clears the slot and adds the item's time through AddItem0Time-AddItem4Time (never run in testing)
     LDY #$05                    ; AE16
-    LDA $0832,Y                 ; AE18
+    LDA ItemHeld,Y              ; AE18
     BEQ B12D_AE15               ; AE1B
-    INC $0838                   ; AE1D
-    LDA $0838                   ; AE20
+    INC RandomItemTimer         ; AE1D
+    LDA RandomItemTimer         ; AE20
     CMP #$08                    ; AE23
     BCC B12D_AE4B               ; AE25
     JSR RandomNext              ; AE27
     LDA #$00                    ; AE2A
-    STA $0838                   ; AE2C
+    STA RandomItemTimer         ; AE2C
     LDA RandomSeed              ; AE2F
     AND #$07                    ; AE31
-    STA $0839                   ; AE33
+    STA RandomItem              ; AE33
     CMP #$05                    ; AE36
     BCC B12D_AE42               ; AE38
-    LDA $0839                   ; AE3A
+    LDA RandomItem              ; AE3A
     AND #$03                    ; AE3D
-    STA $0839                   ; AE3F
+    STA RandomItem              ; AE3F
 B12D_AE42:
-    LDY $0839                   ; AE42
+    LDY RandomItem              ; AE42
     LDA B12D_AD3F,Y             ; AE45
-    STA $083A                   ; AE48
+    STA RandomItemSprite        ; AE48
 B12D_AE4B:
-    LDA $083A                   ; AE4B
+    LDA RandomItemSprite        ; AE4B
     LDX #$E8                    ; AE4E
     LDY #$C8                    ; AE50
     JSR DrawSpriteAt            ; AE52
@@ -571,10 +571,10 @@ B12D_AE4B:
     BEQ B12D_AE15               ; AE59
     LDY #$05                    ; AE5B
     LDA #$00                    ; AE5D
-    STA $0832,Y                 ; AE5F
-    LDA $081A                   ; AE62
-    STA $08E3                   ; AE65
-    LDA $0839                   ; AE68
+    STA ItemHeld,Y              ; AE5F
+    LDA TimeLeft                ; AE62
+    STA OldTimeLeft             ; AE65
+    LDA RandomItem              ; AE68
     JSR JumpTableA              ; AE6B
 ; data region $25AE6E-$25AE77 (table): jump table of 5 words after JSR JumpTableA at $AE6B (bank 12D), entries 0,1,2,3,4 not taken in recorded play; their targets $AE78, $AE89, $AE9A, $AEAB, $AEBC decoded as code
     .word AddItem0Time          ; AE6E
@@ -584,47 +584,47 @@ B12D_AE4B:
     .word AddItem4Time          ; AE76
 AddItem0Time:
 ; slot 5 with random item 0, B pressed: time left $081A += table $AD44 by baby $0803, RedrawTimeBar
-    LDY $0803                   ; AE78
+    LDY BabyChoice              ; AE78
     LDA B12D_AD44,Y             ; AE7B
     CLC                         ; AE7E
-    ADC $081A                   ; AE7F
-    STA $081A                   ; AE82
+    ADC TimeLeft                ; AE7F
+    STA TimeLeft                ; AE82
     JSR RedrawTimeBar           ; AE85
     RTS                         ; AE88
 AddItem1Time:
 ; the same for item 1 (table $AD47)
-    LDY $0803                   ; AE89
+    LDY BabyChoice              ; AE89
     LDA B12D_AD47,Y             ; AE8C
     CLC                         ; AE8F
-    ADC $081A                   ; AE90
-    STA $081A                   ; AE93
+    ADC TimeLeft                ; AE90
+    STA TimeLeft                ; AE93
     JSR RedrawTimeBar           ; AE96
     RTS                         ; AE99
 AddItem2Time:
 ; item 2 (table $AD4A)
-    LDY $0803                   ; AE9A
+    LDY BabyChoice              ; AE9A
     LDA B12D_AD4A,Y             ; AE9D
     CLC                         ; AEA0
-    ADC $081A                   ; AEA1
-    STA $081A                   ; AEA4
+    ADC TimeLeft                ; AEA1
+    STA TimeLeft                ; AEA4
     JSR RedrawTimeBar           ; AEA7
     RTS                         ; AEAA
 AddItem3Time:
 ; item 3 (table $AD4D)
-    LDY $0803                   ; AEAB
+    LDY BabyChoice              ; AEAB
     LDA B12D_AD4D,Y             ; AEAE
     CLC                         ; AEB1
-    ADC $081A                   ; AEB2
-    STA $081A                   ; AEB5
+    ADC TimeLeft                ; AEB2
+    STA TimeLeft                ; AEB5
     JSR RedrawTimeBar           ; AEB8
     RTS                         ; AEBB
 AddItem4Time:
 ; item 4 (table $AD50)
-    LDY $0803                   ; AEBC
+    LDY BabyChoice              ; AEBC
     LDA B12D_AD50,Y             ; AEBF
     CLC                         ; AEC2
-    ADC $081A                   ; AEC3
-    STA $081A                   ; AEC6
+    ADC TimeLeft                ; AEC3
+    STA TimeLeft                ; AEC6
     JSR RedrawTimeBar           ; AEC9
     RTS                         ; AECC
     .byte $60
@@ -633,11 +633,11 @@ SelectBabyFromPad:
     LDA PadPressed              ; AECE
     AND #$02                    ; AED0
     BEQ B12D_AF18               ; AED2
-    LDA $0803                   ; AED4
+    LDA BabyChoice              ; AED4
     BEQ B12D_AF18               ; AED7
     LDA #$10                    ; AED9
-    STA $05CD                   ; AEDB
-    LDY $0803                   ; AEDE
+    STA SndRequest              ; AEDB
+    LDY BabyChoice              ; AEDE
     LDA B12D_AF68,Y             ; AEE1
     STA $02                     ; AEE4
     STA $04                     ; AEE6
@@ -648,8 +648,8 @@ SelectBabyFromPad:
     STA $06                     ; AEF0
     STA $07                     ; AEF2
     JSR QueueScreenBlock        ; AEF4
-    DEC $0803                   ; AEF7
-    LDY $0803                   ; AEFA
+    DEC BabyChoice              ; AEF7
+    LDY BabyChoice              ; AEFA
     LDA B12D_AF65,Y             ; AEFD
     STA $04                     ; AF00
     LDA #$04                    ; AF02
@@ -666,12 +666,12 @@ B12D_AF18:
     LDA PadPressed              ; AF18
     AND #$01                    ; AF1A
     BEQ B12D_AF64               ; AF1C
-    LDA $0803                   ; AF1E
+    LDA BabyChoice              ; AF1E
     CMP #$02                    ; AF21
     BEQ B12D_AF64               ; AF23
     LDA #$10                    ; AF25
-    STA $05CD                   ; AF27
-    LDY $0803                   ; AF2A
+    STA SndRequest              ; AF27
+    LDY BabyChoice              ; AF2A
     LDA B12D_AF68,Y             ; AF2D
     STA $02                     ; AF30
     STA $04                     ; AF32
@@ -682,8 +682,8 @@ B12D_AF18:
     STA $06                     ; AF3C
     STA $07                     ; AF3E
     JSR QueueScreenBlock        ; AF40
-    INC $0803                   ; AF43
-    LDY $0803                   ; AF46
+    INC BabyChoice              ; AF43
+    LDY BabyChoice              ; AF46
     LDA B12D_AF65,Y             ; AF49
     STA $04                     ; AF4C
     LDA #$04                    ; AF4E
@@ -704,19 +704,19 @@ B12D_AF68:
     .byte $86,$8E,$96
 WipeScreenStep:
 ; covers the screen with tile $041C of the stage screen, 20 tiles per call, from position $0821/$0822 (columns 0 and 31 kept)
-    LDA $0821                   ; AF6B
+    LDA WipePos                 ; AF6B
     CLC                         ; AF6E
     ADC #$01                    ; AF6F
-    STA $0821                   ; AF71
+    STA WipePos                 ; AF71
     STA $02                     ; AF74
-    LDA $0822                   ; AF76
+    LDA WipePos+1               ; AF76
     ADC #$00                    ; AF79
-    STA $0822                   ; AF7B
+    STA WipePos+1               ; AF7B
     STA $03                     ; AF7E
     JSR GetWipeColumn           ; AF80
-    LDA $08E0                   ; AF83
+    LDA WorkByte                ; AF83
     BEQ WipeScreenStep          ; AF86
-    LDA $08E0                   ; AF88
+    LDA WorkByte                ; AF88
     CMP #$1F                    ; AF8B
     BEQ WipeScreenStep          ; AF8D
     LDA #$1C                    ; AF8F
@@ -727,42 +727,42 @@ WipeScreenStep:
     STA $06                     ; AF99
     STA $07                     ; AF9B
     JSR QueueScreenBlock        ; AF9D
-    INC $0823                   ; AFA0
-    LDA $0823                   ; AFA3
+    INC WipeTileCount           ; AFA0
+    LDA WipeTileCount           ; AFA3
     CMP #$14                    ; AFA6
     BCC WipeScreenStep          ; AFA8
     LDA #$00                    ; AFAA
-    STA $0823                   ; AFAC
+    STA WipeTileCount           ; AFAC
     RTS                         ; AFAF
 GetWipeColumn:
 ; $08E0 = $0821 mod 32
-    LDA $0821                   ; AFB0
-    STA $08E0                   ; AFB3
+    LDA WipePos                 ; AFB0
+    STA WorkByte                ; AFB3
 B12D_AFB6:
-    LDA $08E0                   ; AFB6
+    LDA WorkByte                ; AFB6
     CMP #$20                    ; AFB9
     BCC B12D_AFC9               ; AFBB
-    LDA $08E0                   ; AFBD
+    LDA WorkByte                ; AFBD
     SEC                         ; AFC0
     SBC #$20                    ; AFC1
-    STA $08E0                   ; AFC3
+    STA WorkByte                ; AFC3
     JMP B12D_AFB6               ; AFC6
 B12D_AFC9:
     RTS                         ; AFC9
 RevealScreenStep:
 ; copies one more tile of the stage screen back to the PPU at position $0821/$0822 until it reaches $0200
-    LDA $0822                   ; AFCA
+    LDA WipePos+1               ; AFCA
     CMP #$02                    ; AFCD
     BCS B12D_AFF3               ; AFCF
-    LDA $0821                   ; AFD1
+    LDA WipePos                 ; AFD1
     CLC                         ; AFD4
     ADC #$01                    ; AFD5
-    STA $0821                   ; AFD7
+    STA WipePos                 ; AFD7
     STA $04                     ; AFDA
     STA $02                     ; AFDC
-    LDA $0822                   ; AFDE
+    LDA WipePos+1               ; AFDE
     ADC #$00                    ; AFE1
-    STA $0822                   ; AFE3
+    STA WipePos+1               ; AFE3
     STA $05                     ; AFE6
     STA $03                     ; AFE8
     LDA #$01                    ; AFEA

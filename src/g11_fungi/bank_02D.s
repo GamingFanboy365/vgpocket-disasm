@@ -5,30 +5,30 @@
     .byte $0D
 QueueStageBlockPair:
 ; QueueScreenBlock and QueueScreenBlock_2 with offset $06E9/$06EA, PPU address $06C2/$06C3, size $06ED x $06EE; then EndFrame
-    LDA $06E9                   ; A001
+    LDA StageBlockOffset        ; A001
     STA $04                     ; A004
-    LDA $06EA                   ; A006
+    LDA StageBlockOffset+1      ; A006
     STA $05                     ; A009
-    LDA $06C2                   ; A00B
+    LDA BlockPpuAddr            ; A00B
     STA $02                     ; A00E
-    LDA $06C3                   ; A010
+    LDA BlockPpuAddr+1          ; A010
     STA $03                     ; A013
-    LDA $06ED                   ; A015
+    LDA StageBlockSize          ; A015
     STA $06                     ; A018
-    LDA $06EE                   ; A01A
+    LDA StageBlockSize+1        ; A01A
     STA $07                     ; A01D
     JSR QueueScreenBlock        ; A01F
-    LDA $06E9                   ; A022
+    LDA StageBlockOffset        ; A022
     STA $04                     ; A025
-    LDA $06EA                   ; A027
+    LDA StageBlockOffset+1      ; A027
     STA $05                     ; A02A
-    LDA $06C2                   ; A02C
+    LDA BlockPpuAddr            ; A02C
     STA $02                     ; A02F
-    LDA $06C3                   ; A031
+    LDA BlockPpuAddr+1          ; A031
     STA $03                     ; A034
-    LDA $06ED                   ; A036
+    LDA StageBlockSize          ; A036
     STA $06                     ; A039
-    LDA $06EE                   ; A03B
+    LDA StageBlockSize+1        ; A03B
     STA $07                     ; A03E
     JSR QueueScreenBlock_2      ; A040
     JSR EndFrame                ; A043
@@ -43,7 +43,7 @@ SetCellType1:
     RTS                         ; A055
 CopyLevelCells:
 ; copies $06D8 bytes of level $06D0's cell list (pointer table $C11A) to $0800
-    LDA $06D0                   ; A056
+    LDA Level                   ; A056
     ASL A                       ; A059
     TAX                         ; A05A
     LDA LC11A,X                 ; A05B
@@ -58,15 +58,15 @@ B02D_A069:
     INX                         ; A06E
     INY                         ; A06F
     TXA                         ; A070
-    CMP $06D8                   ; A071
+    CMP LevelCellCount          ; A071
     BNE B02D_A069               ; A074
     RTS                         ; A076
 LoadAndDrawLevelCells:
 ; count $06D8 from $C138[level], CopyLevelCells, then draws every cell, one every other frame, skipping columns $0D-$0F of the first rows
-    LDA $06D0                   ; A077
+    LDA Level                   ; A077
     TAX                         ; A07A
     LDA LC138,X                 ; A07B
-    STA $06D8                   ; A07E
+    STA LevelCellCount          ; A07E
     JSR CopyLevelCells          ; A081
     LDX #$00                    ; A084
 B02D_A086:
@@ -99,7 +99,7 @@ B02D_A0AA:
     JSR QueueCellBlock          ; A0B3
     INX                         ; A0B6
     TXA                         ; A0B7
-    CMP $06D8                   ; A0B8
+    CMP LevelCellCount          ; A0B8
     BNE B02D_A086               ; A0BB
     RTS                         ; A0BD
 GetCellTileOffset:
@@ -127,102 +127,102 @@ GetCellTileOffset:
     .word ObjType1_F            ; A0E4
 ObjType0:
     LDA #$00                    ; A0E6
-    STA $06C4                   ; A0E8
+    STA BlockScreenOffset       ; A0E8
     LDA #$04                    ; A0EB
-    STA $06C5                   ; A0ED
+    STA BlockScreenOffset+1     ; A0ED
     RTS                         ; A0F0
 ObjType1_F:
     LDA #$40                    ; A0F1
-    STA $06C4                   ; A0F3
+    STA BlockScreenOffset       ; A0F3
     LDA #$04                    ; A0F6
-    STA $06C5                   ; A0F8
+    STA BlockScreenOffset+1     ; A0F8
     RTS                         ; A0FB
 ObjType2:
     LDA #$4E                    ; A0FC
-    STA $06C4                   ; A0FE
+    STA BlockScreenOffset       ; A0FE
     LDA #$04                    ; A101
-    STA $06C5                   ; A103
+    STA BlockScreenOffset+1     ; A103
     RTS                         ; A106
 ObjType3:
     LDA #$02                    ; A107
-    STA $06C4                   ; A109
+    STA BlockScreenOffset       ; A109
     LDA #$04                    ; A10C
-    STA $06C5                   ; A10E
+    STA BlockScreenOffset+1     ; A10E
     RTS                         ; A111
 ObjType4:
     LDA #$42                    ; A112
-    STA $06C4                   ; A114
+    STA BlockScreenOffset       ; A114
     LDA #$04                    ; A117
-    STA $06C5                   ; A119
+    STA BlockScreenOffset+1     ; A119
     RTS                         ; A11C
 ObjType5:
     LDA #$04                    ; A11D
-    STA $06C4                   ; A11F
+    STA BlockScreenOffset       ; A11F
     LDA #$04                    ; A122
-    STA $06C5                   ; A124
+    STA BlockScreenOffset+1     ; A124
     RTS                         ; A127
 ObjType6:
     LDA #$08                    ; A128
-    STA $06C4                   ; A12A
+    STA BlockScreenOffset       ; A12A
     LDA #$04                    ; A12D
-    STA $06C5                   ; A12F
+    STA BlockScreenOffset+1     ; A12F
     RTS                         ; A132
 ObjType7:
     LDA #$06                    ; A133
-    STA $06C4                   ; A135
+    STA BlockScreenOffset       ; A135
     LDA #$04                    ; A138
-    STA $06C5                   ; A13A
+    STA BlockScreenOffset+1     ; A13A
     RTS                         ; A13D
 ObjType8:
     LDA #$46                    ; A13E
-    STA $06C4                   ; A140
+    STA BlockScreenOffset       ; A140
     LDA #$04                    ; A143
-    STA $06C5                   ; A145
+    STA BlockScreenOffset+1     ; A145
     RTS                         ; A148
 ObjType9:
     LDA #$4A                    ; A149
-    STA $06C4                   ; A14B
+    STA BlockScreenOffset       ; A14B
     LDA #$04                    ; A14E
-    STA $06C5                   ; A150
+    STA BlockScreenOffset+1     ; A150
     RTS                         ; A153
 ObjTypeA:
     LDA #$48                    ; A154
-    STA $06C4                   ; A156
+    STA BlockScreenOffset       ; A156
     LDA #$04                    ; A159
-    STA $06C5                   ; A15B
+    STA BlockScreenOffset+1     ; A15B
     RTS                         ; A15E
 ObjTypeB:
     LDA #$44                    ; A15F
-    STA $06C4                   ; A161
+    STA BlockScreenOffset       ; A161
     LDA #$04                    ; A164
-    STA $06C5                   ; A166
+    STA BlockScreenOffset+1     ; A166
     RTS                         ; A169
 ObjTypeC:
     LDA #$4C                    ; A16A
-    STA $06C4                   ; A16C
+    STA BlockScreenOffset       ; A16C
     LDA #$04                    ; A16F
-    STA $06C5                   ; A171
+    STA BlockScreenOffset+1     ; A171
     RTS                         ; A174
 ObjTypeD:
     LDA #$50                    ; A175
-    STA $06C4                   ; A177
+    STA BlockScreenOffset       ; A177
     LDA #$04                    ; A17A
-    STA $06C5                   ; A17C
+    STA BlockScreenOffset+1     ; A17C
     RTS                         ; A17F
 ObjTypeE:
     LDA #$C0                    ; A180
-    STA $06C4                   ; A182
+    STA BlockScreenOffset       ; A182
     LDA #$04                    ; A185
-    STA $06C5                   ; A187
+    STA BlockScreenOffset+1     ; A187
     RTS                         ; A18A
 GetCellScreenAddr:
 ; cell X -> $06C2/$06C3 = $00C0 + row*$40 + column*2
     TXA                         ; A18B
     PHA                         ; A18C
     LDA #$C0                    ; A18D
-    STA $06C2                   ; A18F
+    STA BlockPpuAddr            ; A18F
     LDA #$00                    ; A192
-    STA $06C3                   ; A194
+    STA BlockPpuAddr+1          ; A194
 B02D_A197:
     TXA                         ; A197
     CMP #$10                    ; A198
@@ -230,48 +230,48 @@ B02D_A197:
     SEC                         ; A19C
     SBC #$10                    ; A19D
     TAX                         ; A19F
-    LDA $06C2                   ; A1A0
+    LDA BlockPpuAddr            ; A1A0
     CLC                         ; A1A3
     ADC #$40                    ; A1A4
-    STA $06C2                   ; A1A6
-    LDA $06C3                   ; A1A9
+    STA BlockPpuAddr            ; A1A6
+    LDA BlockPpuAddr+1          ; A1A9
     ADC #$00                    ; A1AC
-    STA $06C3                   ; A1AE
+    STA BlockPpuAddr+1          ; A1AE
     JMP B02D_A197               ; A1B1
 B02D_A1B4:
     TXA                         ; A1B4
     ASL A                       ; A1B5
     CLC                         ; A1B6
-    ADC $06C2                   ; A1B7
-    STA $06C2                   ; A1BA
-    LDA $06C3                   ; A1BD
+    ADC BlockPpuAddr            ; A1B7
+    STA BlockPpuAddr            ; A1BA
+    LDA BlockPpuAddr+1          ; A1BD
     ADC #$00                    ; A1C0
-    STA $06C3                   ; A1C2
+    STA BlockPpuAddr+1          ; A1C2
     PLA                         ; A1C5
     TAX                         ; A1C6
     RTS                         ; A1C7
 QueueCellBlock:
 ; QueueScreenBlock and QueueScreenBlock_2, 2x2 tiles, offset $06C4/$06C5 to address $06C2/$06C3
-    LDA $06C4                   ; A1C8
+    LDA BlockScreenOffset       ; A1C8
     STA $04                     ; A1CB
-    LDA $06C5                   ; A1CD
+    LDA BlockScreenOffset+1     ; A1CD
     STA $05                     ; A1D0
-    LDA $06C2                   ; A1D2
+    LDA BlockPpuAddr            ; A1D2
     STA $02                     ; A1D5
-    LDA $06C3                   ; A1D7
+    LDA BlockPpuAddr+1          ; A1D7
     STA $03                     ; A1DA
     LDA #$02                    ; A1DC
     STA $06                     ; A1DE
     LDA #$02                    ; A1E0
     STA $07                     ; A1E2
     JSR QueueScreenBlock        ; A1E4
-    LDA $06C4                   ; A1E7
+    LDA BlockScreenOffset       ; A1E7
     STA $04                     ; A1EA
-    LDA $06C5                   ; A1EC
+    LDA BlockScreenOffset+1     ; A1EC
     STA $05                     ; A1EF
-    LDA $06C2                   ; A1F1
+    LDA BlockPpuAddr            ; A1F1
     STA $02                     ; A1F4
-    LDA $06C3                   ; A1F6
+    LDA BlockPpuAddr+1          ; A1F6
     STA $03                     ; A1F9
     LDA #$02                    ; A1FB
     STA $06                     ; A1FD
@@ -292,13 +292,13 @@ ShowLevelClear:
 ShowLifeLost:
 ; sound $10; for $30 frames draws the score and sprite $32 at ($78,$27)
     LDA #$10                    ; A271
-    STA $05CD                   ; A273
+    STA SndRequest              ; A273
     LDA #$30                    ; A276
-    STA $06C6                   ; A278
+    STA LifeLostTimer           ; A278
 B02D_A27B:
     JSR EndFrame                ; A27B
     JSR JmpClrACTFun            ; A27E
-    LDA $06C6                   ; A281
+    LDA LifeLostTimer           ; A281
     CMP #$00                    ; A284
     BEQ B02D_A29A               ; A286
     JSR DrawScore               ; A288
@@ -306,7 +306,7 @@ B02D_A27B:
     LDX #$78                    ; A28D
     LDY #$27                    ; A28F
     JSR DrawSpriteAt            ; A291
-    DEC $06C6                   ; A294
+    DEC LifeLostTimer           ; A294
     JMP B02D_A27B               ; A297
 B02D_A29A:
     RTS                         ; A29A
@@ -320,7 +320,7 @@ ShowAllLevelsClear:
 ShowGameOver:
 ; sound $10; draws the score and sprite $2F at ($78,$27) every frame until A is pressed
     LDA #$10                    ; A2C2
-    STA $05CD                   ; A2C4
+    STA SndRequest              ; A2C4
 B02D_A2C7:
     JSR JmpBiosKeyFun           ; A2C7
     JSR JmpClrACTFun            ; A2CA
@@ -349,83 +349,83 @@ B02D_A2E5:
     .byte $85,$07,$20,$20,$EA,$CE,$C6,$06,$60
 UpdateTimerDigits:
 ; draws the 3 timer digits $06CB-$06CD and counts them down once every $3C frames
-    LDX $06CB                   ; A38F
+    LDX TimerDigits             ; A38F
     LDA LC093,X                 ; A392
     LDX #$88                    ; A395
     LDY #$16                    ; A397
     JSR DrawSpriteAt            ; A399
-    LDX $06CC                   ; A39C
+    LDX TimerDigits+1           ; A39C
     LDA LC093,X                 ; A39F
     LDX #$80                    ; A3A2
     LDY #$16                    ; A3A4
     JSR DrawSpriteAt            ; A3A6
-    LDX $06CD                   ; A3A9
+    LDX TimerDigits+2           ; A3A9
     LDA LC093,X                 ; A3AC
     LDX #$78                    ; A3AF
     LDY #$16                    ; A3B1
     JSR DrawSpriteAt            ; A3B3
-    INC $06CA                   ; A3B6
-    LDA $06CA                   ; A3B9
+    INC TimerFrames             ; A3B6
+    LDA TimerFrames             ; A3B9
     CMP #$3C                    ; A3BC
     BNE B02D_A3E3               ; A3BE
     LDA #$00                    ; A3C0
-    STA $06CA                   ; A3C2
-    DEC $06CB                   ; A3C5
+    STA TimerFrames             ; A3C2
+    DEC TimerDigits             ; A3C5
     BPL B02D_A3E3               ; A3C8
     LDA #$09                    ; A3CA
-    STA $06CB                   ; A3CC
-    DEC $06CC                   ; A3CF
+    STA TimerDigits             ; A3CC
+    DEC TimerDigits+1           ; A3CF
     BPL B02D_A3E3               ; A3D2
     LDA #$09                    ; A3D4
-    STA $06CC                   ; A3D6
-    DEC $06CD                   ; A3D9
+    STA TimerDigits+1           ; A3D6
+    DEC TimerDigits+2           ; A3D9
     BPL B02D_A3E3               ; A3DC
     LDA #$02                    ; A3DE
-    STA $06D1                   ; A3E0
+    STA LevelResult             ; A3E0
 B02D_A3E3:
     RTS                         ; A3E3
 DrawScore:
 ; carries the score digits $06DA-$06DD and draws them as 4 sprites at Y $1B
-    LDA $06DA                   ; A3E4
+    LDA ScoreDigits             ; A3E4
     CMP #$0A                    ; A3E7
     BCC B02D_A3F4               ; A3E9
     SEC                         ; A3EB
     SBC #$0A                    ; A3EC
-    INC $06DB                   ; A3EE
-    STA $06DA                   ; A3F1
+    INC ScoreDigits+1           ; A3EE
+    STA ScoreDigits             ; A3F1
 B02D_A3F4:
-    LDA $06DB                   ; A3F4
+    LDA ScoreDigits+1           ; A3F4
     CMP #$0A                    ; A3F7
     BCC B02D_A404               ; A3F9
     SEC                         ; A3FB
     SBC #$0A                    ; A3FC
-    INC $06DC                   ; A3FE
-    STA $06DB                   ; A401
+    INC ScoreDigits+2           ; A3FE
+    STA ScoreDigits+1           ; A401
 B02D_A404:
-    LDA $06DC                   ; A404
+    LDA ScoreDigits+2           ; A404
     CMP #$0A                    ; A407
     BCC B02D_A414               ; A409
     SEC                         ; A40B
     SBC #$0A                    ; A40C
-    INC $06DD                   ; A40E
-    STA $06DC                   ; A411
+    INC ScoreDigits+3           ; A40E
+    STA ScoreDigits+2           ; A411
 B02D_A414:
-    LDX $06DA                   ; A414
+    LDX ScoreDigits             ; A414
     LDA LC0A7,X                 ; A417
     LDX #$D0                    ; A41A
     LDY #$1B                    ; A41C
     JSR DrawSpriteAt            ; A41E
-    LDX $06DB                   ; A421
+    LDX ScoreDigits+1           ; A421
     LDA LC0A7,X                 ; A424
     LDX #$C8                    ; A427
     LDY #$1B                    ; A429
     JSR DrawSpriteAt            ; A42B
-    LDX $06DC                   ; A42E
+    LDX ScoreDigits+2           ; A42E
     LDA LC0A7,X                 ; A431
     LDX #$C0                    ; A434
     LDY #$1B                    ; A436
     JSR DrawSpriteAt            ; A438
-    LDX $06DD                   ; A43B
+    LDX ScoreDigits+3           ; A43B
     LDA LC0A7,X                 ; A43E
     LDX #$B8                    ; A441
     LDY #$1B                    ; A443
@@ -433,12 +433,12 @@ B02D_A414:
     RTS                         ; A448
 DrawLifeIcons:
 ; queues one 2x2 stage block per life beyond the current one ($06C7 - 1), from screen offset $004A leftwards
-    LDX $06C7                   ; A449
+    LDX Lives                   ; A449
     CPX #$00                    ; A44C
     BEQ B02D_A49C               ; A44E
     DEX                         ; A450
     LDA #$4A                    ; A451
-    STA $06C9                   ; A453
+    STA WorkIndex               ; A453
 B02D_A456:
     CPX #$00                    ; A456
     BEQ B02D_A49C               ; A458
@@ -446,7 +446,7 @@ B02D_A456:
     STA $04                     ; A45C
     LDA #$04                    ; A45E
     STA $05                     ; A460
-    LDA $06C9                   ; A462
+    LDA WorkIndex               ; A462
     STA $02                     ; A465
     LDA #$00                    ; A467
     STA $03                     ; A469
@@ -459,7 +459,7 @@ B02D_A456:
     STA $04                     ; A478
     LDA #$04                    ; A47A
     STA $05                     ; A47C
-    LDA $06C9                   ; A47E
+    LDA WorkIndex               ; A47E
     STA $02                     ; A481
     LDA #$00                    ; A483
     STA $03                     ; A485
@@ -469,31 +469,31 @@ B02D_A456:
     STA $07                     ; A48D
     JSR QueueScreenBlock_2      ; A48F
     DEX                         ; A492
-    DEC $06C9                   ; A493
-    DEC $06C9                   ; A496
+    DEC WorkIndex               ; A493
+    DEC WorkIndex               ; A496
     JMP B02D_A456               ; A499
 B02D_A49C:
     RTS                         ; A49C
 AwardLifeForThreeItems:
 ; while the type-8 cell count $06DE (TryEnterCell, $D73A) is 3 or more: takes 3 off it and, below 4 lives, adds a life ($06C7) and DrawLifeIcons
-    LDA $06DE                   ; A49D
+    LDA ItemCount               ; A49D
     CMP #$03                    ; A4A0
     BCC B02D_A4BA               ; A4A2
-    DEC $06DE                   ; A4A4
-    DEC $06DE                   ; A4A7
-    DEC $06DE                   ; A4AA
-    LDA $06C7                   ; A4AD
+    DEC ItemCount               ; A4A4
+    DEC ItemCount               ; A4A7
+    DEC ItemCount               ; A4AA
+    LDA Lives                   ; A4AD
     CMP #$04                    ; A4B0
     BCS B02D_A4BA               ; A4B2
-    INC $06C7                   ; A4B4
+    INC Lives                   ; A4B4
     JSR DrawLifeIcons           ; A4B7
 B02D_A4BA:
     RTS                         ; A4BA
 DrawLevelNumber:
 ; two digit sprites for level $06D0 + 1 at ($E0/$E8,$48)
     LDA #$00                    ; A4BB
-    STA $06CF                   ; A4BD
-    LDX $06D0                   ; A4C0
+    STA LevelTensDigit          ; A4BD
+    LDX Level                   ; A4C0
     INX                         ; A4C3
     TXA                         ; A4C4
 B02D_A4C5:
@@ -501,16 +501,16 @@ B02D_A4C5:
     BMI B02D_A4D2               ; A4C7
     SEC                         ; A4C9
     SBC #$0A                    ; A4CA
-    INC $06CF                   ; A4CC
+    INC LevelTensDigit          ; A4CC
     JMP B02D_A4C5               ; A4CF
 B02D_A4D2:
-    STA $06CE                   ; A4D2
-    LDX $06CE                   ; A4D5
+    STA LevelOnesDigit          ; A4D2
+    LDX LevelOnesDigit          ; A4D5
     LDA LC09D,X                 ; A4D8
     LDX #$E8                    ; A4DB
     LDY #$48                    ; A4DD
     JSR DrawSpriteAt            ; A4DF
-    LDX $06CF                   ; A4E2
+    LDX LevelTensDigit          ; A4E2
     LDA LC09D,X                 ; A4E5
     LDX #$E0                    ; A4E8
     LDY #$48                    ; A4EA
@@ -518,21 +518,21 @@ B02D_A4D2:
     RTS                         ; A4EF
 DrawPlayer:
 ; sprite $06D4 at $06D2/$06D3; once caught or hit ($06E7/$064D) it is drawn for 8 more frames only
-    LDA $06E7                   ; A4F0
+    LDA PlayerCaught            ; A4F0
     CMP #$00                    ; A4F3
     BNE B02D_A4FE               ; A4F5
-    LDA $064D                   ; A4F7
+    LDA PlayerHitTimer          ; A4F7
     CMP #$00                    ; A4FA
     BEQ B02D_A508               ; A4FC
 B02D_A4FE:
-    LDA $064C                   ; A4FE
+    LDA PlayerBlinkCount        ; A4FE
     CMP #$08                    ; A501
     BCS B02D_A514               ; A503
-    INC $064C                   ; A505
+    INC PlayerBlinkCount        ; A505
 B02D_A508:
-    LDA $06D4                   ; A508
-    LDX $06D2                   ; A50B
-    LDY $06D3                   ; A50E
+    LDA PlayerFrame             ; A508
+    LDX PlayerX                 ; A50B
+    LDY PlayerY                 ; A50E
     JSR DrawSpriteAt            ; A511
 B02D_A514:
     RTS                         ; A514

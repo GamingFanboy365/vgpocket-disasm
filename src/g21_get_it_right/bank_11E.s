@@ -262,11 +262,11 @@ RunGame:
     JMP RunGame                 ; C7B4
     .byte $A9,$FE,$8D,$CD,$05,$60
     LDA #$01                    ; C7BD
-    STA $05CD                   ; C7BF
+    STA SndRequest              ; C7BF
     LDA #$00                    ; C7C2
-    STA $58                     ; C7C4
+    STA StageStartScrollY       ; C7C4
     LDA #$00                    ; C7C6
-    STA $59                     ; C7C8
+    STA StageStartScrollX       ; C7C8
     LDA #$02                    ; C7CA
     JSR LoadStageNumber         ; C7CC
     JSR EndFrameWithPalette     ; C7CF
@@ -287,11 +287,11 @@ LC7EB:
 ShowTitleScreen:
 ; stage 2, sound 2; waits for A, then ClearScreenFrame
     LDA #$02                    ; C7EF
-    STA $05CD                   ; C7F1
+    STA SndRequest              ; C7F1
     LDA #$00                    ; C7F4
-    STA $58                     ; C7F6
+    STA StageStartScrollY       ; C7F6
     LDA #$00                    ; C7F8
-    STA $59                     ; C7FA
+    STA StageStartScrollX       ; C7FA
     LDA #$02                    ; C7FC
     JSR LoadStageNumber         ; C7FE
     JSR EndFrameWithPalette     ; C801
@@ -312,16 +312,16 @@ EmptyStub:
 PlayGame:
 ; level $0618 = 0, lives $0615 = 3; per level: InitLevelState, stage 0, DrawBoard, DrawLifeIcons, then the frame loop dispatching on $0619 (1 level done, 2 time up, 3/4 all levels done, 5 game over)
     LDA #$00                    ; C81B
-    STA $0618                   ; C81D
+    STA Level                   ; C81D
     LDA #$03                    ; C820
-    STA $0615                   ; C822
+    STA Lives                   ; C822
 LC825:
     JSR InitLevelState          ; C825
     LDA #$00                    ; C828
-    STA $58                     ; C82A
+    STA StageStartScrollY       ; C82A
     LDA #$00                    ; C82C
-    STA $59                     ; C82E
-    LDA $0618                   ; C830
+    STA StageStartScrollX       ; C82E
+    LDA Level                   ; C830
     CMP #$0D                    ; C833
     BMI LC83C                   ; C835
     LDA #$01                    ; C837
@@ -340,7 +340,7 @@ LC83E:
     LDA #$00                    ; C852
     STA $01                     ; C854
     LDA #$0C                    ; C856
-    STA $B9                     ; C858
+    STA SprChrSetup             ; C858
     JSR SetSpriteChrBanks       ; C85A
     LDA #$45                    ; C85D
     STA $04                     ; C85F
@@ -355,7 +355,7 @@ LC86B:
     STA Addr8000Bank            ; C873
     JSR MapRom8000              ; C875
     JSR CheckPuzzleSolved       ; C878
-    LDA $0619                   ; C87B
+    LDA PlayStatus              ; C87B
     AND #$07                    ; C87E
     JSR JumpTableA              ; C880
     .word RunPlayFrame          ; C883
@@ -368,8 +368,8 @@ LC86B:
     .word RunPlayFrame          ; C891
 HandleLevelSolved:
 ; status 1: level $0618 + 1; at 20 HandleAllLevelsDone, else ShowLevelDone and the next level
-    INC $0618                   ; C893
-    LDA $0618                   ; C896
+    INC Level                   ; C893
+    LDA Level                   ; C896
     CMP #$14                    ; C899
     BEQ HandleAllLevelsDone     ; C89B
     JSR ShowLevelDone           ; C89D
@@ -377,8 +377,8 @@ HandleLevelSolved:
     JMP LC825                   ; C8A3
 HandleTimeUp:
 ; status 2: lives $0615 - 1; none left: HandleGameOver, else ShowTimeUp and the level again
-    DEC $0615                   ; C8A6
-    LDA $0615                   ; C8A9
+    DEC Lives                   ; C8A6
+    LDA Lives                   ; C8A9
     CMP #$00                    ; C8AC
     BEQ HandleGameOver          ; C8AE
     JSR ShowTimeUp              ; C8B0
@@ -416,119 +416,119 @@ LC8E8:
 InitLevelState:
 ; clock digits $064D/$064C/$064B = 1/5/0 (150), socket coordinates, piece sockets ($C25F) and socket links ($C1BF) of level $0618, cursor at ($80,$80)
     LDA #$00                    ; C8F4
-    STA $0611                   ; C8F6
+    STA MoveStepToggle          ; C8F6
     LDA #$30                    ; C8F9
-    STA $0612                   ; C8FB
+    STA MessageTimer            ; C8FB
     LDA #$05                    ; C8FE
-    STA $0616                   ; C900
-    STA $0617                   ; C903
+    STA CursorPiece             ; C900
+    STA EmptySocket             ; C903
     LDA #$00                    ; C906
-    STA $0619                   ; C908
+    STA PlayStatus              ; C908
     LDA #$05                    ; C90B
-    STA $0614                   ; C90D
+    STA InitByte0614            ; C90D
     LDA #$0C                    ; C910
-    STA $0613                   ; C912
+    STA FlashTimer              ; C912
     LDA #$00                    ; C915
-    STA $0627                   ; C917
+    STA MovePathStep            ; C917
     LDA #$00                    ; C91A
-    STA $061A                   ; C91C
-    STA $061B                   ; C91F
-    STA $061C                   ; C922
-    STA $061D                   ; C925
-    STA $061E                   ; C928
+    STA PieceState              ; C91C
+    STA PieceState+1            ; C91F
+    STA PieceState+2            ; C922
+    STA PieceState+3            ; C925
+    STA PieceState+4            ; C928
     LDA #$00                    ; C92B
-    STA $064B                   ; C92D
+    STA ClockDigits             ; C92D
     LDA #$05                    ; C930
-    STA $064C                   ; C932
+    STA ClockDigits+1           ; C932
     LDA #$01                    ; C935
-    STA $064D                   ; C937
+    STA ClockDigits+2           ; C937
     LDA #$00                    ; C93A
-    STA $064A                   ; C93C
+    STA ClockFrames             ; C93C
     LDA #$01                    ; C93F
-    STA $064E                   ; C941
+    STA LevelOnesDigit          ; C941
     LDA #$00                    ; C944
-    STA $064F                   ; C946
+    STA LevelTensDigit          ; C946
     LDA #$57                    ; C949
-    STA $0605                   ; C94B
+    STA SocketX                 ; C94B
     LDA #$96                    ; C94E
-    STA $060B                   ; C950
+    STA SocketY                 ; C950
     LDA #$57                    ; C953
-    STA $0606                   ; C955
+    STA SocketX+1               ; C955
     LDA #$6D                    ; C958
-    STA $060C                   ; C95A
+    STA SocketY+1               ; C95A
     LDA #$7E                    ; C95D
-    STA $0607                   ; C95F
+    STA SocketX+2               ; C95F
     LDA #$5A                    ; C962
-    STA $060D                   ; C964
+    STA SocketY+2               ; C964
     LDA #$A7                    ; C967
-    STA $0608                   ; C969
+    STA SocketX+3               ; C969
     LDA #$6D                    ; C96C
-    STA $060E                   ; C96E
+    STA SocketY+3               ; C96E
     LDA #$A7                    ; C971
-    STA $0609                   ; C973
+    STA SocketX+4               ; C973
     LDA #$96                    ; C976
-    STA $060F                   ; C978
+    STA SocketY+4               ; C978
     LDA #$7E                    ; C97B
-    STA $060A                   ; C97D
+    STA SocketX+5               ; C97D
     LDA #$AB                    ; C980
-    STA $0610                   ; C982
+    STA SocketY+5               ; C982
     LDA #$80                    ; C985
-    STA $0620                   ; C987
+    STA CursorX                 ; C987
     LDA #$80                    ; C98A
-    STA $0621                   ; C98C
+    STA CursorY                 ; C98C
     LDA #$1E                    ; C98F
-    STA $0622                   ; C991
-    LDA $0618                   ; C994
+    STA CursorSprite            ; C991
+    LDA Level                   ; C994
     ASL A                       ; C997
     ASL A                       ; C998
     ASL A                       ; C999
     TAX                         ; C99A
     LDA LC25F,X                 ; C99B
-    STA $0600                   ; C99E
+    STA PieceSocket             ; C99E
     LDA LC260,X                 ; C9A1
-    STA $0601                   ; C9A4
+    STA PieceSocket+1           ; C9A4
     LDA LC261,X                 ; C9A7
-    STA $0602                   ; C9AA
+    STA PieceSocket+2           ; C9AA
     LDA LC262,X                 ; C9AD
-    STA $0603                   ; C9B0
+    STA PieceSocket+3           ; C9B0
     LDA LC263,X                 ; C9B3
-    STA $0604                   ; C9B6
+    STA PieceSocket+4           ; C9B6
     LDA LC1BF,X                 ; C9B9
-    STA $0630                   ; C9BC
+    STA SocketLinks             ; C9BC
     LDA LC1C0,X                 ; C9BF
-    STA $0631                   ; C9C2
+    STA SocketLinks+1           ; C9C2
     LDA LC1C1,X                 ; C9C5
-    STA $0632                   ; C9C8
+    STA SocketLinks+2           ; C9C8
     LDA LC1C2,X                 ; C9CB
-    STA $0633                   ; C9CE
+    STA SocketLinks+3           ; C9CE
     LDA LC1C3,X                 ; C9D1
-    STA $0634                   ; C9D4
+    STA SocketLinks+4           ; C9D4
     LDA LC1C4,X                 ; C9D7
-    STA $0635                   ; C9DA
+    STA SocketLinks+5           ; C9DA
     RTS                         ; C9DD
 StartPieceMove:
 ; A pressed on piece $0616 while all pieces rest: if its socket is linked to empty socket $0617 (bit mask $0630+socket), records the move in $062E/$0625/$0626, advances its state, sound $13
-    LDY $0616                   ; C9DE
+    LDY CursorPiece             ; C9DE
     CPY #$05                    ; C9E1
     BCS LCA35                   ; C9E3
-    LDA $061A                   ; C9E5
+    LDA PieceState              ; C9E5
     CMP #$01                    ; C9E8
     BNE LCA35                   ; C9EA
-    LDA $061B                   ; C9EC
+    LDA PieceState+1            ; C9EC
     CMP #$01                    ; C9EF
     BNE LCA35                   ; C9F1
-    LDA $061C                   ; C9F3
+    LDA PieceState+2            ; C9F3
     CMP #$01                    ; C9F6
     BNE LCA35                   ; C9F8
-    LDA $061D                   ; C9FA
+    LDA PieceState+3            ; C9FA
     CMP #$01                    ; C9FD
     BNE LCA35                   ; C9FF
-    LDA $061E                   ; CA01
+    LDA PieceState+4            ; CA01
     CMP #$01                    ; CA04
     BNE LCA35                   ; CA06
-    LDX $0600,Y                 ; CA08
-    LDA $0630,X                 ; CA0B
-    LDX $0617                   ; CA0E
+    LDX PieceSocket,Y           ; CA08
+    LDA SocketLinks,X           ; CA0B
+    LDX EmptySocket             ; CA0E
 LCA11:
     DEX                         ; CA11
     BMI LCA18                   ; CA12
@@ -537,49 +537,49 @@ LCA11:
 LCA18:
     AND #$01                    ; CA18
     BEQ LCA35                   ; CA1A
-    LDX $0600,Y                 ; CA1C
-    LDA $0617                   ; CA1F
-    STY $062E                   ; CA22
-    STX $0625                   ; CA25
-    STA $0626                   ; CA28
+    LDX PieceSocket,Y           ; CA1C
+    LDA EmptySocket             ; CA1F
+    STY MovingPiece             ; CA22
+    STX MoveFromSocket          ; CA25
+    STA MoveToSocket            ; CA28
     TYA                         ; CA2B
     TAX                         ; CA2C
-    INC $061A,X                 ; CA2D
+    INC PieceState,X            ; CA2D
     LDA #$13                    ; CA30
-    STA $05CD                   ; CA32
+    STA SndRequest              ; CA32
 LCA35:
     RTS                         ; CA35
 FindPieceUnderCursor:
 ; cursor sprite $1E, or $1F and piece number in $0616 when the cursor is within a piece's box
     LDY #$00                    ; CA36
     LDA #$1E                    ; CA38
-    STA $0622                   ; CA3A
+    STA CursorSprite            ; CA3A
     LDA #$05                    ; CA3D
-    STA $0616                   ; CA3F
+    STA CursorPiece             ; CA3F
 LCA42:
-    LDX $0600,Y                 ; CA42
-    LDA $0605,X                 ; CA45
+    LDX PieceSocket,Y           ; CA42
+    LDA SocketX,X               ; CA45
     SEC                         ; CA48
     SBC #$0C                    ; CA49
-    CMP $0620                   ; CA4B
+    CMP CursorX                 ; CA4B
     BCS LCA79                   ; CA4E
     CLC                         ; CA50
     ADC #$18                    ; CA51
-    CMP $0620                   ; CA53
+    CMP CursorX                 ; CA53
     BCC LCA79                   ; CA56
-    LDX $0600,Y                 ; CA58
-    LDA $060B,X                 ; CA5B
+    LDX PieceSocket,Y           ; CA58
+    LDA SocketY,X               ; CA5B
     SEC                         ; CA5E
     SBC #$08                    ; CA5F
-    CMP $0621                   ; CA61
+    CMP CursorY                 ; CA61
     BCS LCA79                   ; CA64
     CLC                         ; CA66
     ADC #$10                    ; CA67
-    CMP $0621                   ; CA69
+    CMP CursorY                 ; CA69
     BCC LCA79                   ; CA6C
     LDA #$1F                    ; CA6E
-    STA $0622                   ; CA70
-    STY $0616                   ; CA73
+    STA CursorSprite            ; CA70
+    STY CursorPiece             ; CA73
     JMP LCA7E                   ; CA76
 LCA79:
     INY                         ; CA79
@@ -589,206 +589,206 @@ LCA7E:
     RTS                         ; CA7E
 DrawPieces:
 ; sprite n for each piece n whose state is 1, at its socket
-    LDA $061A                   ; CA7F
+    LDA PieceState              ; CA7F
     AND #$03                    ; CA82
-    STA $061A                   ; CA84
+    STA PieceState              ; CA84
     CMP #$01                    ; CA87
     BNE LCAAE                   ; CA89
     LDA #$00                    ; CA8B
-    LDY $0600                   ; CA8D
-    LDX $0605,Y                 ; CA90
-    STX $062A                   ; CA93
-    LDX $0600                   ; CA96
-    LDY $060B,X                 ; CA99
-    LDX $062A                   ; CA9C
+    LDY PieceSocket             ; CA8D
+    LDX SocketX,Y               ; CA90
+    STX WorkX                   ; CA93
+    LDX PieceSocket             ; CA96
+    LDY SocketY,X               ; CA99
+    LDX WorkX                   ; CA9C
     JSR DrawSpriteAt            ; CA9F
-    LDA $061B                   ; CAA2
+    LDA PieceState+1            ; CAA2
     AND #$03                    ; CAA5
-    STA $061B                   ; CAA7
+    STA PieceState+1            ; CAA7
     CMP #$01                    ; CAAA
     BNE LCAD1                   ; CAAC
 LCAAE:
     LDA #$01                    ; CAAE
-    LDY $0601                   ; CAB0
-    LDX $0605,Y                 ; CAB3
-    STX $062A                   ; CAB6
-    LDX $0601                   ; CAB9
-    LDY $060B,X                 ; CABC
-    LDX $062A                   ; CABF
+    LDY PieceSocket+1           ; CAB0
+    LDX SocketX,Y               ; CAB3
+    STX WorkX                   ; CAB6
+    LDX PieceSocket+1           ; CAB9
+    LDY SocketY,X               ; CABC
+    LDX WorkX                   ; CABF
     JSR DrawSpriteAt            ; CAC2
-    LDA $061C                   ; CAC5
+    LDA PieceState+2            ; CAC5
     AND #$03                    ; CAC8
-    STA $061C                   ; CACA
+    STA PieceState+2            ; CACA
     CMP #$01                    ; CACD
     BNE LCAF4                   ; CACF
 LCAD1:
     LDA #$02                    ; CAD1
-    LDY $0602                   ; CAD3
-    LDX $0605,Y                 ; CAD6
-    STX $062A                   ; CAD9
-    LDX $0602                   ; CADC
-    LDY $060B,X                 ; CADF
-    LDX $062A                   ; CAE2
+    LDY PieceSocket+2           ; CAD3
+    LDX SocketX,Y               ; CAD6
+    STX WorkX                   ; CAD9
+    LDX PieceSocket+2           ; CADC
+    LDY SocketY,X               ; CADF
+    LDX WorkX                   ; CAE2
     JSR DrawSpriteAt            ; CAE5
-    LDA $061D                   ; CAE8
+    LDA PieceState+3            ; CAE8
     AND #$03                    ; CAEB
-    STA $061D                   ; CAED
+    STA PieceState+3            ; CAED
     CMP #$01                    ; CAF0
     BNE LCB17                   ; CAF2
 LCAF4:
     LDA #$03                    ; CAF4
-    LDY $0603                   ; CAF6
-    LDX $0605,Y                 ; CAF9
-    STX $062A                   ; CAFC
-    LDX $0603                   ; CAFF
-    LDY $060B,X                 ; CB02
-    LDX $062A                   ; CB05
+    LDY PieceSocket+3           ; CAF6
+    LDX SocketX,Y               ; CAF9
+    STX WorkX                   ; CAFC
+    LDX PieceSocket+3           ; CAFF
+    LDY SocketY,X               ; CB02
+    LDX WorkX                   ; CB05
     JSR DrawSpriteAt            ; CB08
-    LDA $061E                   ; CB0B
+    LDA PieceState+4            ; CB0B
     AND #$03                    ; CB0E
-    STA $061E                   ; CB10
+    STA PieceState+4            ; CB10
     CMP #$01                    ; CB13
     BNE LCB2E                   ; CB15
 LCB17:
     LDA #$04                    ; CB17
-    LDY $0604                   ; CB19
-    LDX $0605,Y                 ; CB1C
-    STX $062A                   ; CB1F
-    LDX $0604                   ; CB22
-    LDY $060B,X                 ; CB25
-    LDX $062A                   ; CB28
+    LDY PieceSocket+4           ; CB19
+    LDX SocketX,Y               ; CB1C
+    STX WorkX                   ; CB1F
+    LDX PieceSocket+4           ; CB22
+    LDY SocketY,X               ; CB25
+    LDX WorkX                   ; CB28
     JSR DrawSpriteAt            ; CB2B
 LCB2E:
     RTS                         ; CB2E
 UpdatePieceFlash:
 ; every 12 frames ($0613) sets bit 0 of every piece state; in between draws the pieces without it with frames from $C1B5/$C1BA
-    LDX $0613                   ; CB2F
+    LDX FlashTimer              ; CB2F
     CPX #$00                    ; CB32
     BNE LCB66                   ; CB34
     LDA #$0C                    ; CB36
-    STA $0613                   ; CB38
-    LDA $061A                   ; CB3B
+    STA FlashTimer              ; CB38
+    LDA PieceState              ; CB3B
     ORA #$01                    ; CB3E
-    STA $061A                   ; CB40
-    LDA $061B                   ; CB43
+    STA PieceState              ; CB40
+    LDA PieceState+1            ; CB43
     ORA #$01                    ; CB46
-    STA $061B                   ; CB48
-    LDA $061C                   ; CB4B
+    STA PieceState+1            ; CB48
+    LDA PieceState+2            ; CB4B
     ORA #$01                    ; CB4E
-    STA $061C                   ; CB50
-    LDA $061D                   ; CB53
+    STA PieceState+2            ; CB50
+    LDA PieceState+3            ; CB53
     ORA #$01                    ; CB56
-    STA $061D                   ; CB58
-    LDA $061E                   ; CB5B
+    STA PieceState+3            ; CB58
+    LDA PieceState+4            ; CB5B
     ORA #$01                    ; CB5E
-    STA $061E                   ; CB60
+    STA PieceState+4            ; CB60
     JMP LCBBA                   ; CB63
 LCB66:
-    DEC $0613                   ; CB66
+    DEC FlashTimer              ; CB66
     LDA #$00                    ; CB69
-    STA $062C                   ; CB6B
+    STA FlashPieceIndex         ; CB6B
 LCB6E:
-    LDA $062C                   ; CB6E
+    LDA FlashPieceIndex         ; CB6E
     CMP #$05                    ; CB71
     BEQ LCBBA                   ; CB73
     TAX                         ; CB75
-    LDA $061A,X                 ; CB76
+    LDA PieceState,X            ; CB76
     AND #$01                    ; CB79
     BNE LCBB4                   ; CB7B
-    LDX $062C                   ; CB7D
-    LDY $0600,X                 ; CB80
-    LDX $0605,Y                 ; CB83
-    STX $062A                   ; CB86
-    LDY $062C                   ; CB89
-    LDX $0600,Y                 ; CB8C
-    LDY $060B,X                 ; CB8F
-    STY $062B                   ; CB92
-    LDX $0613                   ; CB95
+    LDX FlashPieceIndex         ; CB7D
+    LDY PieceSocket,X           ; CB80
+    LDX SocketX,Y               ; CB83
+    STX WorkX                   ; CB86
+    LDY FlashPieceIndex         ; CB89
+    LDX PieceSocket,Y           ; CB8C
+    LDY SocketY,X               ; CB8F
+    STY WorkY                   ; CB92
+    LDX FlashTimer              ; CB95
     CPX #$06                    ; CB98
     BMI LCBA5                   ; CB9A
-    LDX $062C                   ; CB9C
+    LDX FlashPieceIndex         ; CB9C
     LDA LC1B5,X                 ; CB9F
     JMP LCBAB                   ; CBA2
 LCBA5:
-    LDX $062C                   ; CBA5
+    LDX FlashPieceIndex         ; CBA5
     LDA LC1BA,X                 ; CBA8
 LCBAB:
-    LDX $062A                   ; CBAB
-    LDY $062B                   ; CBAE
+    LDX WorkX                   ; CBAB
+    LDY WorkY                   ; CBAE
     JSR DrawSpriteAt            ; CBB1
 LCBB4:
-    INC $062C                   ; CBB4
+    INC FlashPieceIndex         ; CBB4
     JMP LCB6E                   ; CBB7
 LCBBA:
     RTS                         ; CBBA
 AnimatePieceMove:
 ; for the piece in state 3: moves it to the target socket and draws sprite $13 along the path (GetMovePath), 15 steps; then advances its state, sound $11
     LDA #$00                    ; CBBB
-    STA $062D                   ; CBBD
-    LDA $061A                   ; CBC0
+    STA MovingPieceIndex        ; CBBD
+    LDA PieceState              ; CBC0
     CMP #$03                    ; CBC3
     BEQ LCBF5                   ; CBC5
-    INC $062D                   ; CBC7
-    LDA $061B                   ; CBCA
+    INC MovingPieceIndex        ; CBC7
+    LDA PieceState+1            ; CBCA
     CMP #$03                    ; CBCD
     BEQ LCBF5                   ; CBCF
-    INC $062D                   ; CBD1
-    LDA $061C                   ; CBD4
+    INC MovingPieceIndex        ; CBD1
+    LDA PieceState+2            ; CBD4
     CMP #$03                    ; CBD7
     BEQ LCBF5                   ; CBD9
-    INC $062D                   ; CBDB
-    LDA $061D                   ; CBDE
+    INC MovingPieceIndex        ; CBDB
+    LDA PieceState+3            ; CBDE
     CMP #$03                    ; CBE1
     BEQ LCBF5                   ; CBE3
-    INC $062D                   ; CBE5
-    LDA $061E                   ; CBE8
+    INC MovingPieceIndex        ; CBE5
+    LDA PieceState+4            ; CBE8
     CMP #$03                    ; CBEB
     BEQ LCBF5                   ; CBED
-    INC $062D                   ; CBEF
+    INC MovingPieceIndex        ; CBEF
     JMP LCC4E                   ; CBF2
 LCBF5:
-    LDY $062E                   ; CBF5
-    LDX $0625                   ; CBF8
-    LDA $0626                   ; CBFB
-    STX $0617                   ; CBFE
-    STA $0600,Y                 ; CC01
+    LDY MovingPiece             ; CBF5
+    LDX MoveFromSocket          ; CBF8
+    LDA MoveToSocket            ; CBFB
+    STX EmptySocket             ; CBFE
+    STA PieceSocket,Y           ; CC01
     JSR GetMovePath             ; CC04
-    LDA $0626                   ; CC07
+    LDA MoveToSocket            ; CC07
     ASL A                       ; CC0A
     ASL A                       ; CC0B
     ASL A                       ; CC0C
     ASL A                       ; CC0D
     CLC                         ; CC0E
-    ADC $0627                   ; CC0F
+    ADC MovePathStep            ; CC0F
     TAY                         ; CC12
     LDA ($00),Y                 ; CC13
-    STA $062A                   ; CC15
+    STA WorkX                   ; CC15
     LDA ($04),Y                 ; CC18
-    STA $062B                   ; CC1A
-    LDX $062A                   ; CC1D
-    LDY $062B                   ; CC20
+    STA WorkY                   ; CC1A
+    LDX WorkX                   ; CC1D
+    LDY WorkY                   ; CC20
     LDA #$13                    ; CC23
     JSR DrawSpriteAt            ; CC25
-    LDA $0611                   ; CC28
+    LDA MoveStepToggle          ; CC28
     EOR #$01                    ; CC2B
-    STA $0611                   ; CC2D
-    LDA $0627                   ; CC30
+    STA MoveStepToggle          ; CC2D
+    LDA MovePathStep            ; CC30
     CLC                         ; CC33
-    ADC $0611                   ; CC34
-    STA $0627                   ; CC37
+    ADC MoveStepToggle          ; CC34
+    STA MovePathStep            ; CC37
     CMP #$0F                    ; CC3A
     BNE LCC4E                   ; CC3C
     LDA #$00                    ; CC3E
-    STA $0627                   ; CC40
-    LDX $062D                   ; CC43
-    INC $061A,X                 ; CC46
+    STA MovePathStep            ; CC40
+    LDX MovingPieceIndex        ; CC43
+    INC PieceState,X            ; CC46
     LDA #$11                    ; CC49
-    STA $05CD                   ; CC4B
+    STA SndRequest              ; CC4B
 LCC4E:
     RTS                         ; CC4E
 GetMovePath:
 ; from socket $0625: X table pointer in $00/$01 and Y table pointer in $04/$05
-    LDA $0625                   ; CC4F
+    LDA MoveFromSocket          ; CC4F
     AND #$07                    ; CC52
     JSR JumpTableA              ; CC54
     .word SetMovePathSocket0    ; CC57
@@ -878,50 +878,50 @@ SetMovePathDefault:
     RTS                         ; CCDD
 UpdateClock:
 ; draws the 3 clock digits and counts them down once every $3C frames; at 000 sets $0619 = 2
-    LDX $064B                   ; CCDE
+    LDX ClockDigits             ; CCDE
     LDA LC1AB,X                 ; CCE1
     LDX #$E0                    ; CCE4
     LDY #$14                    ; CCE6
     JSR DrawSpriteAt            ; CCE8
-    LDX $064C                   ; CCEB
+    LDX ClockDigits+1           ; CCEB
     LDA LC1AB,X                 ; CCEE
     LDX #$D8                    ; CCF1
     LDY #$14                    ; CCF3
     JSR DrawSpriteAt            ; CCF5
-    LDX $064D                   ; CCF8
+    LDX ClockDigits+2           ; CCF8
     LDA LC1AB,X                 ; CCFB
     LDX #$D0                    ; CCFE
     LDY #$14                    ; CD00
     JSR DrawSpriteAt            ; CD02
-    INC $064A                   ; CD05
-    LDA $064A                   ; CD08
+    INC ClockFrames             ; CD05
+    LDA ClockFrames             ; CD08
     CMP #$3C                    ; CD0B
     BNE LCD32                   ; CD0D
     LDA #$00                    ; CD0F
-    STA $064A                   ; CD11
-    DEC $064B                   ; CD14
+    STA ClockFrames             ; CD11
+    DEC ClockDigits             ; CD14
     BPL LCD32                   ; CD17
     LDA #$09                    ; CD19
-    STA $064B                   ; CD1B
-    DEC $064C                   ; CD1E
+    STA ClockDigits             ; CD1B
+    DEC ClockDigits+1           ; CD1E
     BPL LCD32                   ; CD21
     LDA #$09                    ; CD23
-    STA $064C                   ; CD25
-    DEC $064D                   ; CD28
+    STA ClockDigits+1           ; CD25
+    DEC ClockDigits+2           ; CD28
     BPL LCD32                   ; CD2B
     LDA #$02                    ; CD2D
-    STA $0619                   ; CD2F
+    STA PlayStatus              ; CD2F
 LCD32:
     RTS                         ; CD32
 DrawLifeIcons:
 ; a 2x2 stage block per life beyond the current one; with no lives left sets $0619 = 5
-    LDX $0615                   ; CD33
+    LDX Lives                   ; CD33
     CPX #$00                    ; CD36
     BEQ LCD89                   ; CD38
     DEX                         ; CD3A
-    STX $062A                   ; CD3B
+    STX WorkX                   ; CD3B
     LDA #$48                    ; CD3E
-    STA $062B                   ; CD40
+    STA WorkY                   ; CD40
 LCD43:
     CPX #$00                    ; CD43
     BEQ LCD8E                   ; CD45
@@ -929,7 +929,7 @@ LCD43:
     STA $04                     ; CD49
     LDA #$05                    ; CD4B
     STA $05                     ; CD4D
-    LDA $062B                   ; CD4F
+    LDA WorkY                   ; CD4F
     STA $02                     ; CD52
     LDA #$00                    ; CD54
     STA $03                     ; CD56
@@ -942,7 +942,7 @@ LCD43:
     STA $04                     ; CD65
     LDA #$05                    ; CD67
     STA $05                     ; CD69
-    LDA $062B                   ; CD6B
+    LDA WorkY                   ; CD6B
     STA $02                     ; CD6E
     LDA #$00                    ; CD70
     STA $03                     ; CD72
@@ -952,19 +952,19 @@ LCD43:
     STA $07                     ; CD7A
     JSR QueueScreenBlock_2      ; CD7C
     DEX                         ; CD7F
-    DEC $062B                   ; CD80
-    DEC $062B                   ; CD83
+    DEC WorkY                   ; CD80
+    DEC WorkY                   ; CD83
     JMP LCD43                   ; CD86
 LCD89:
     LDA #$05                    ; CD89
-    STA $0619                   ; CD8B
+    STA PlayStatus              ; CD8B
 LCD8E:
     RTS                         ; CD8E
 DrawLevelNumber:
 ; two digit sprites for level $0618 + 1 at ($80/$88,$14)
     LDA #$00                    ; CD8F
-    STA $064F                   ; CD91
-    LDX $0618                   ; CD94
+    STA LevelTensDigit          ; CD91
+    LDX Level                   ; CD94
     INX                         ; CD97
     TXA                         ; CD98
 LCD99:
@@ -972,16 +972,16 @@ LCD99:
     BMI LCDA6                   ; CD9B
     SEC                         ; CD9D
     SBC #$0A                    ; CD9E
-    INC $064F                   ; CDA0
+    INC LevelTensDigit          ; CDA0
     JMP LCD99                   ; CDA3
 LCDA6:
-    STA $064E                   ; CDA6
-    LDX $064E                   ; CDA9
+    STA LevelOnesDigit          ; CDA6
+    LDX LevelOnesDigit          ; CDA9
     LDA LC1AB,X                 ; CDAC
     LDX #$88                    ; CDAF
     LDY #$14                    ; CDB1
     JSR DrawSpriteAt            ; CDB3
-    LDX $064F                   ; CDB6
+    LDX LevelTensDigit          ; CDB6
     LDA LC1AB,X                 ; CDB9
     LDX #$80                    ; CDBC
     LDY #$14                    ; CDBE
@@ -989,15 +989,15 @@ LCDA6:
     RTS                         ; CDC3
 DrawCursor:
 ; sprite $0622 at $0620/$0621
-    LDA $0622                   ; CDC4
-    LDX $0620                   ; CDC7
-    LDY $0621                   ; CDCA
+    LDA CursorSprite            ; CDC4
+    LDX CursorX                 ; CDC7
+    LDY CursorY                 ; CDCA
     JSR DrawSpriteAt            ; CDCD
     RTS                         ; CDD0
 ShowLevelDone:
 ; sound $12, queues an 8x2 stage block at PPU $01CC, waits $0612 frames
     LDA #$12                    ; CDD1
-    STA $05CD                   ; CDD3
+    STA SndRequest              ; CDD3
     LDA #$D2                    ; CDD6
     STA $04                     ; CDD8
     LDA #$09                    ; CDDA
@@ -1026,14 +1026,14 @@ ShowLevelDone:
     JSR QueueScreenBlock_2      ; CE09
 LCE0C:
     JSR EndFrame                ; CE0C
-    LDA $0612                   ; CE0F
+    LDA MessageTimer            ; CE0F
     CMP #$00                    ; CE12
     BEQ LCE1C                   ; CE14
-    DEC $0612                   ; CE16
+    DEC MessageTimer            ; CE16
     JMP LCE0C                   ; CE19
 LCE1C:
     LDA #$30                    ; CE1C
-    STA $0612                   ; CE1E
+    STA MessageTimer            ; CE1E
     RTS                         ; CE21
 ShowTimeUp:
 ; queues another 8x2 stage block at PPU $01CC, waits $0612 frames
@@ -1065,14 +1065,14 @@ ShowTimeUp:
     JSR QueueScreenBlock_2      ; CE55
 LCE58:
     JSR EndFrame                ; CE58
-    LDA $0612                   ; CE5B
+    LDA MessageTimer            ; CE5B
     CMP #$00                    ; CE5E
     BEQ LCE68                   ; CE60
-    DEC $0612                   ; CE62
+    DEC MessageTimer            ; CE62
     JMP LCE58                   ; CE65
 LCE68:
     LDA #$30                    ; CE68
-    STA $0612                   ; CE6A
+    STA MessageTimer            ; CE6A
     RTS                         ; CE6D
 DrawPauseText:
 ; queues an 8x2 stage block at PPU $01CC and ends the frame
@@ -1249,35 +1249,35 @@ LCFB7:
 CheckPuzzleSolved:
 ; when every piece n sits on socket n and all states are 1, sets $0619 = 1
     LDA #$00                    ; CFB8
-    STA $062A                   ; CFBA
+    STA WorkX                   ; CFBA
 LCFBD:
-    LDX $062A                   ; CFBD
-    LDA $0600,X                 ; CFC0
-    CMP $062A                   ; CFC3
+    LDX WorkX                   ; CFBD
+    LDA PieceSocket,X           ; CFC0
+    CMP WorkX                   ; CFC3
     BNE LCFFD                   ; CFC6
-    INC $062A                   ; CFC8
-    LDA $062A                   ; CFCB
+    INC WorkX                   ; CFC8
+    LDA WorkX                   ; CFCB
     CMP #$05                    ; CFCE
     BEQ LCFD5                   ; CFD0
     JMP LCFBD                   ; CFD2
 LCFD5:
-    LDA $061A                   ; CFD5
+    LDA PieceState              ; CFD5
     CMP #$01                    ; CFD8
     BNE LCFFD                   ; CFDA
-    LDA $061B                   ; CFDC
+    LDA PieceState+1            ; CFDC
     CMP #$01                    ; CFDF
     BNE LCFFD                   ; CFE1
-    LDA $061C                   ; CFE3
+    LDA PieceState+2            ; CFE3
     CMP #$01                    ; CFE6
     BNE LCFFD                   ; CFE8
-    LDA $061D                   ; CFEA
+    LDA PieceState+3            ; CFEA
     CMP #$01                    ; CFED
     BNE LCFFD                   ; CFEF
-    LDA $061E                   ; CFF1
+    LDA PieceState+4            ; CFF1
     CMP #$01                    ; CFF4
     BNE LCFFD                   ; CFF6
     LDA #$01                    ; CFF8
-    STA $0619                   ; CFFA
+    STA PlayStatus              ; CFFA
 LCFFD:
     RTS                         ; CFFD
 ReadCursorPad:
@@ -1285,34 +1285,34 @@ ReadCursorPad:
     LDA PadHeld                 ; CFFE
     AND #$08                    ; D000
     BEQ LD00E                   ; D002
-    LDA $0621                   ; D004
+    LDA CursorY                 ; D004
     CMP #$00                    ; D007
     BEQ LD00E                   ; D009
-    DEC $0621                   ; D00B
+    DEC CursorY                 ; D00B
 LD00E:
     LDA PadHeld                 ; D00E
     AND #$04                    ; D010
     BEQ LD01E                   ; D012
-    LDA $0621                   ; D014
+    LDA CursorY                 ; D014
     CMP #$F0                    ; D017
     BEQ LD01E                   ; D019
-    INC $0621                   ; D01B
+    INC CursorY                 ; D01B
 LD01E:
     LDA PadHeld                 ; D01E
     AND #$02                    ; D020
     BEQ LD02E                   ; D022
-    LDA $0620                   ; D024
+    LDA CursorX                 ; D024
     CMP #$00                    ; D027
     BEQ LD02E                   ; D029
-    DEC $0620                   ; D02B
+    DEC CursorX                 ; D02B
 LD02E:
     LDA PadHeld                 ; D02E
     AND #$01                    ; D030
     BEQ LD03E                   ; D032
-    LDA $0620                   ; D034
+    LDA CursorX                 ; D034
     CMP #$FF                    ; D037
     BEQ LD03E                   ; D039
-    INC $0620                   ; D03B
+    INC CursorX                 ; D03B
 LD03E:
     JSR FindPieceUnderCursor    ; D03E
     LDA PadPressed              ; D041
@@ -1324,7 +1324,7 @@ LD04A:
 PauseGame:
 ; sound $10; until Start is pressed again draws the pause text each frame; then DrawBoard
     LDA #$10                    ; D04B
-    STA $05CD                   ; D04D
+    STA SndRequest              ; D04D
 LD050:
     JSR JmpBiosKeyFun           ; D050
     LDA PadPressed              ; D053
@@ -1341,9 +1341,9 @@ DrawBoard:
     JSR SetBoardGraphics        ; D066
     JSR GetBoardSource          ; D069
     LDA #$48                    ; D06C
-    STA $0642                   ; D06E
+    STA BoardPpuAddr            ; D06E
     LDA #$01                    ; D071
-    STA $0643                   ; D073
+    STA BoardPpuAddr+1          ; D073
     LDA $5000                   ; D076
     LDA #$00                    ; D079
     TAY                         ; D07B
@@ -1352,9 +1352,9 @@ LD07C:
     TAX                         ; D07E
 LD07F:
     TXA                         ; D07F
-    STA $0644                   ; D080
+    STA BoardColumn             ; D080
     TYA                         ; D083
-    STA $0645                   ; D084
+    STA BoardRow                ; D084
     JSR GetBoardBlockSource     ; D087
     JSR GetBoardBlockTarget     ; D08A
     JSR QueueBoardBlock         ; D08D
@@ -1375,16 +1375,16 @@ LD09D:
     RTS                         ; D0A4
 SetBoardGraphics:
 ; at level 0 and level 13 (tracked in $0648) loads a stage and the sprite CHR banks and palettes
-    LDA $0618                   ; D0A5
+    LDA Level                   ; D0A5
     BNE LD0E5                   ; D0A8
-    LDA $0648                   ; D0AA
+    LDA BoardGfxSet             ; D0AA
     BEQ LD124                   ; D0AD
     LDA #$00                    ; D0AF
-    STA $0648                   ; D0B1
+    STA BoardGfxSet             ; D0B1
     LDA #$00                    ; D0B4
-    STA $58                     ; D0B6
+    STA StageStartScrollY       ; D0B6
     LDA #$00                    ; D0B8
-    STA $59                     ; D0BA
+    STA StageStartScrollX       ; D0BA
     LDA #$00                    ; D0BC
     JSR LoadStageNumber         ; D0BE
     LDA #$0D                    ; D0C1
@@ -1395,7 +1395,7 @@ SetBoardGraphics:
     LDA #$00                    ; D0CC
     STA $01                     ; D0CE
     LDA #$0C                    ; D0D0
-    STA $B9                     ; D0D2
+    STA SprChrSetup             ; D0D2
     JSR SetSpriteChrBanks       ; D0D4
     LDA #$45                    ; D0D7
     STA $04                     ; D0D9
@@ -1404,17 +1404,17 @@ SetBoardGraphics:
     JSR LoadPaletteBlocks       ; D0DF
     JMP LD124                   ; D0E2
 LD0E5:
-    LDA $0618                   ; D0E5
+    LDA Level                   ; D0E5
     CMP #$0D                    ; D0E8
     BNE LD124                   ; D0EA
-    LDA $0648                   ; D0EC
+    LDA BoardGfxSet             ; D0EC
     BNE LD124                   ; D0EF
     LDA #$01                    ; D0F1
-    STA $0648                   ; D0F3
+    STA BoardGfxSet             ; D0F3
     LDA #$00                    ; D0F6
-    STA $58                     ; D0F8
+    STA StageStartScrollY       ; D0F8
     LDA #$00                    ; D0FA
-    STA $59                     ; D0FC
+    STA StageStartScrollX       ; D0FC
     LDA #$01                    ; D0FE
     JSR LoadStageNumber         ; D100
     LDA #$0D                    ; D103
@@ -1425,7 +1425,7 @@ LD0E5:
     LDA #$00                    ; D10E
     STA $01                     ; D110
     LDA #$0C                    ; D112
-    STA $B9                     ; D114
+    STA SprChrSetup             ; D114
     JSR SetSpriteChrBanks       ; D116
     LDA #$45                    ; D119
     STA $04                     ; D11B
@@ -1440,13 +1440,13 @@ GetBoardSource:
     PHA                         ; D126
     TYA                         ; D127
     PHA                         ; D128
-    LDA $0618                   ; D129
+    LDA Level                   ; D129
     ASL A                       ; D12C
     TAX                         ; D12D
     LDA LC77F,X                 ; D12E
-    STA $0640                   ; D131
+    STA BoardSrcOffset          ; D131
     LDA LC780,X                 ; D134
-    STA $0641                   ; D137
+    STA BoardSrcOffset+1        ; D137
     PLA                         ; D13A
     TAY                         ; D13B
     PLA                         ; D13C
@@ -1454,26 +1454,26 @@ GetBoardSource:
     RTS                         ; D13E
 QueueBoardBlock:
 ; QueueScreenBlock and QueueScreenBlock_2 from $0640/$0641 to $0642/$0643, then EndFrame
-    LDA $0640                   ; D13F
+    LDA BoardSrcOffset          ; D13F
     STA $04                     ; D142
-    LDA $0641                   ; D144
+    LDA BoardSrcOffset+1        ; D144
     STA $05                     ; D147
-    LDA $0642                   ; D149
+    LDA BoardPpuAddr            ; D149
     STA $02                     ; D14C
-    LDA $0643                   ; D14E
+    LDA BoardPpuAddr+1          ; D14E
     STA $03                     ; D151
     LDA #$04                    ; D153
     STA $06                     ; D155
     LDA #$02                    ; D157
     STA $07                     ; D159
     JSR QueueScreenBlock        ; D15B
-    LDA $0640                   ; D15E
+    LDA BoardSrcOffset          ; D15E
     STA $04                     ; D161
-    LDA $0641                   ; D163
+    LDA BoardSrcOffset+1        ; D163
     STA $05                     ; D166
-    LDA $0642                   ; D168
+    LDA BoardPpuAddr            ; D168
     STA $02                     ; D16B
-    LDA $0643                   ; D16D
+    LDA BoardPpuAddr+1          ; D16D
     STA $03                     ; D170
     LDA #$04                    ; D172
     STA $06                     ; D174
@@ -1489,28 +1489,28 @@ GetBoardBlockSource:
     TYA                         ; D183
     PHA                         ; D184
     JSR GetBoardSource          ; D185
-    LDA $0645                   ; D188
+    LDA BoardRow                ; D188
     BEQ LD1A3                   ; D18B
     TAY                         ; D18D
 LD18E:
-    LDA $0640                   ; D18E
+    LDA BoardSrcOffset          ; D18E
     CLC                         ; D191
     ADC #$40                    ; D192
-    STA $0640                   ; D194
-    LDA $0641                   ; D197
+    STA BoardSrcOffset          ; D194
+    LDA BoardSrcOffset+1        ; D197
     ADC #$00                    ; D19A
-    STA $0641                   ; D19C
+    STA BoardSrcOffset+1        ; D19C
     DEY                         ; D19F
     TYA                         ; D1A0
     BNE LD18E                   ; D1A1
 LD1A3:
-    LDA $0640                   ; D1A3
+    LDA BoardSrcOffset          ; D1A3
     CLC                         ; D1A6
-    ADC $0644                   ; D1A7
-    STA $0640                   ; D1AA
-    LDA $0641                   ; D1AD
+    ADC BoardColumn             ; D1A7
+    STA BoardSrcOffset          ; D1AA
+    LDA BoardSrcOffset+1        ; D1AD
     ADC #$00                    ; D1B0
-    STA $0641                   ; D1B2
+    STA BoardSrcOffset+1        ; D1B2
     PLA                         ; D1B5
     TAY                         ; D1B6
     PLA                         ; D1B7
@@ -1523,31 +1523,31 @@ GetBoardBlockTarget:
     TYA                         ; D1BC
     PHA                         ; D1BD
     LDA #$48                    ; D1BE
-    STA $0642                   ; D1C0
+    STA BoardPpuAddr            ; D1C0
     LDA #$01                    ; D1C3
-    STA $0643                   ; D1C5
-    LDA $0645                   ; D1C8
+    STA BoardPpuAddr+1          ; D1C5
+    LDA BoardRow                ; D1C8
     BEQ LD1E3                   ; D1CB
     TAY                         ; D1CD
 LD1CE:
-    LDA $0642                   ; D1CE
+    LDA BoardPpuAddr            ; D1CE
     CLC                         ; D1D1
     ADC #$40                    ; D1D2
-    STA $0642                   ; D1D4
-    LDA $0643                   ; D1D7
+    STA BoardPpuAddr            ; D1D4
+    LDA BoardPpuAddr+1          ; D1D7
     ADC #$00                    ; D1DA
-    STA $0643                   ; D1DC
+    STA BoardPpuAddr+1          ; D1DC
     DEY                         ; D1DF
     TYA                         ; D1E0
     BNE LD1CE                   ; D1E1
 LD1E3:
-    LDA $0642                   ; D1E3
+    LDA BoardPpuAddr            ; D1E3
     CLC                         ; D1E6
-    ADC $0644                   ; D1E7
-    STA $0642                   ; D1EA
-    LDA $0643                   ; D1ED
+    ADC BoardColumn             ; D1E7
+    STA BoardPpuAddr            ; D1EA
+    LDA BoardPpuAddr+1          ; D1ED
     ADC #$00                    ; D1F0
-    STA $0643                   ; D1F2
+    STA BoardPpuAddr+1          ; D1F2
     PLA                         ; D1F5
     TAY                         ; D1F6
     PLA                         ; D1F7
@@ -1615,13 +1615,13 @@ LD739:
     LDX #$00                    ; D75B
 LD75D:
     LDA LD76F,X                 ; D75D
-    STA $0100,X                 ; D760
+    STA MapRowStrip,X           ; D760
     INX                         ; D763
     TXA                         ; D764
     CLC                         ; D765
     ADC #$6F                    ; D766
     CMP #$9B                    ; D768
     BNE LD75D                   ; D76A
-    JMP $0100                   ; D76C
+    JMP MapRowStrip             ; D76C
 LD76F:
     .incbin "baserom.bin", $23D76F, $0891   ; never accessed in recorded play
