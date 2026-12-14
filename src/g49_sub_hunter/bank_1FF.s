@@ -1,5 +1,5 @@
 ; Sub Hunter -- bank $1FF, file $3FE000-$3FFFFF, CPU $E000-$FFFF
-; code 4935 bytes, CPU data 34, graphics 0, untouched 5669
+; code 4935 bytes, CPU data 33, graphics 0, untouched 5633
 .segment "BANK_1FF"
 
     .byte $0E,$A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6
@@ -1144,6 +1144,7 @@ InitObject:
     LDA #$80                    ; EDE2
     STA EVTConvert,X            ; EDE4
     RTS                         ; EDE7
+LEDE8:
     LDA $08F0,X                 ; EDE8
     CLC                         ; EDEB
     ADC #$01                    ; EDEC

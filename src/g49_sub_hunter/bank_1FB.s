@@ -1,5 +1,5 @@
 ; Sub Hunter -- bank $1FB, file $3F6000-$3F7FFF, CPU $8000-$9FFF
-; code 3044 bytes, CPU data 871, graphics 0, untouched 5400
+; code 3044 bytes, CPU data 870, graphics 0, untouched 5396
 .segment "BANK_1FB"
 
     .incbin "baserom.bin", $3F6000, $0800   ; never accessed in recorded play

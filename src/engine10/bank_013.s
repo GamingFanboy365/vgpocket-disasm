@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $013, file $026000-$027FFF, CPU $A000-$BFFF
-; code 4437 bytes, CPU data 1325, graphics 0, untouched 2949
+; code 4562 bytes, CPU data 2183, graphics 0, untouched 1704
 .segment "BANK_013"
 
     .byte $03,$11,$A0,$A5,$A4,$13,$A5,$BD,$A6,$FB,$A6,$3A,$A7,$79,$A7,$96
@@ -778,12 +778,32 @@ B013_A734:
     STA $0478,X                 ; A736
     RTS                         ; A739
     .byte $3C,$A7,$3E,$A7,$40,$A7,$4A,$A7,$C0,$02,$00,$00,$00,$00,$30,$FF
-    .byte $A9,$80,$9D,$C8,$04,$BD,$B8,$04,$09,$10,$9D,$B8,$04,$A9,$40,$9D
-    .byte $48,$04,$A9,$80,$9D,$50,$04,$A0,$00,$B9,$E4,$06,$D0,$0B,$C8,$C0
-    .byte $04,$D0,$F6,$A9,$00,$9D,$78,$04,$60,$A9,$01,$9D,$78,$04,$60,$7B
-    .byte $A7,$7D,$A7,$81,$A7,$1F,$A8,$A9,$A7,$10,$20,$00,$00,$00,$00,$34
-    .byte $35,$36,$37,$38,$39,$3A,$3B,$3B,$3B,$3C,$3C,$3C,$3C,$3D,$3D,$3D
-    .byte $3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E
+    LDA #$80                    ; A74A
+    STA $04C8,X                 ; A74C
+    LDA $04B8,X                 ; A74F
+    ORA #$10                    ; A752
+    STA $04B8,X                 ; A754
+    LDA #$40                    ; A757
+    STA $0448,X                 ; A759
+    LDA #$80                    ; A75C
+    STA $0450,X                 ; A75E
+    LDY #$00                    ; A761
+B013_A763:
+    LDA $06E4,Y                 ; A763
+    BNE B013_A773               ; A766
+    INY                         ; A768
+    CPY #$04                    ; A769
+    BNE B013_A763               ; A76B
+    LDA #$00                    ; A76D
+    STA $0478,X                 ; A76F
+    RTS                         ; A772
+B013_A773:
+    LDA #$01                    ; A773
+    STA $0478,X                 ; A775
+    RTS                         ; A778
+    .byte $7B,$A7,$7D,$A7,$81,$A7,$1F,$A8,$A9,$A7,$10,$20,$00,$00,$00,$00
+    .byte $34,$35,$36,$37,$38,$39,$3A,$3B,$3B,$3B,$3C,$3C,$3C,$3C,$3D,$3D
+    .byte $3D,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E
     LDA #$80                    ; A7A9
     STA $04C8,X                 ; A7AB
     LDA $04B8,X                 ; A7AE
@@ -842,13 +862,48 @@ B013_A81E:
     RTS                         ; A81E
     .byte $48,$A8,$10,$21,$00,$00,$00,$00,$34,$35,$36,$37,$38,$39,$3A,$3B
     .byte $3B,$3B,$3C,$3C,$3C,$3C,$3D,$3D,$3D,$3E,$3E,$3E,$3E,$3E,$3E,$3E
-    .byte $3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$FF,$A9,$80,$9D,$C8,$04,$BD,$B8
-    .byte $04,$09,$10,$9D,$B8,$04,$BD,$20,$04,$38,$ED,$CE,$06,$4A,$4A,$4A
-    .byte $9D,$78,$04,$20,$EB,$AE,$20,$93,$AE,$20,$B7,$AE,$A0,$00,$B9,$78
-    .byte $04,$29,$01,$D0,$05,$A9,$20,$9D,$78,$04,$B9,$08,$04,$C9,$07,$F0
-    .byte $15,$20,$A8,$E7,$BD,$60,$05,$38,$E9,$80,$4A,$4A,$4A,$4A,$4A,$4A
-    .byte $A8,$A9,$00,$99,$E4,$06,$60,$98,$A8,$9A,$A8,$9C,$A8,$A5,$A8,$80
-    .byte $01,$00,$00,$00,$00,$31
+    .byte $3E,$3E,$3E,$3E,$3E,$3E,$3E,$3E,$FF
+    LDA #$80                    ; A848
+    STA $04C8,X                 ; A84A
+    LDA $04B8,X                 ; A84D
+    ORA #$10                    ; A850
+    STA $04B8,X                 ; A852
+    LDA $0420,X                 ; A855
+    SEC                         ; A858
+    SBC $06CE                   ; A859
+    LSR A                       ; A85C
+    LSR A                       ; A85D
+    LSR A                       ; A85E
+    STA $0478,X                 ; A85F
+    JSR MotorRallyProjectY      ; A862
+    JSR MotorRallyProjectX      ; A865
+    JSR MotorRallyApplyRoadCurve; A868
+    LDY #$00                    ; A86B
+    LDA $0478,Y                 ; A86D
+    AND #$01                    ; A870
+    BNE B013_A879               ; A872
+    LDA #$20                    ; A874
+    STA $0478,X                 ; A876
+B013_A879:
+    LDA $0408,Y                 ; A879
+    CMP #$07                    ; A87C
+    BEQ B013_A895               ; A87E
+    JSR ClearObject             ; A880
+    LDA $0560,X                 ; A883
+    SEC                         ; A886
+    SBC #$80                    ; A887
+    LSR A                       ; A889
+    LSR A                       ; A88A
+    LSR A                       ; A88B
+    LSR A                       ; A88C
+    LSR A                       ; A88D
+    LSR A                       ; A88E
+    TAY                         ; A88F
+    LDA #$00                    ; A890
+    STA $06E4,Y                 ; A892
+B013_A895:
+    RTS                         ; A895
+    .byte $98,$A8,$9A,$A8,$9C,$A8,$A5,$A8,$80,$01,$00,$00,$00,$00,$31
     LDA $3D                     ; A8A5
     BNE B013_A8AD               ; A8A7
     JSR ClearObject             ; A8A9
@@ -2283,4 +2338,4 @@ B013_B6B9:
 B013_B6E1:
     .byte $F1
 B013_B6E2:
-    .incbin "baserom.bin", $0276E2, $091E   ; 6% read by CPU
+    .incbin "baserom.bin", $0276E2, $091E   ; 39% read by CPU

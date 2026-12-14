@@ -1,5 +1,5 @@
 ; Fire Fight -- bank $060, file $0C0000-$0C1FFF, CPU $A000-$BFFF
-; code 1662 bytes, CPU data 307, graphics 66, untouched 6601
+; code 1688 bytes, CPU data 302, graphics 66, untouched 6257
 .segment "BANK_060"
 
     .byte $00
@@ -722,8 +722,19 @@ DrawEndScreenPart:
     LDA #$00                    ; A5FA
     ADC #$02                    ; A5FC
     STA $03                     ; A5FE
-    .byte $68,$18,$69,$C0,$85,$04,$A9,$08,$69,$00,$85,$05,$A9,$04,$85,$06
-    .byte $A9,$03,$85,$07,$20,$D6,$CD,$EE,$81,$05
+    PLA                         ; A600
+    CLC                         ; A601
+    ADC #$C0                    ; A602
+    STA $04                     ; A604
+    LDA #$08                    ; A606
+    ADC #$00                    ; A608
+    STA $05                     ; A60A
+    LDA #$04                    ; A60C
+    STA $06                     ; A60E
+    LDA #$03                    ; A610
+    STA $07                     ; A612
+    JSR QueueScreenBlockX2      ; A614
+    INC $0581                   ; A617
 B060_A61A:
     RTS                         ; A61A
 GetWindowScreenOffset:

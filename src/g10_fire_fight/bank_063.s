@@ -1,5 +1,5 @@
 ; Fire Fight -- bank $063, file $0C6000-$0C7FFF, CPU $A000-$BFFF
-; code 4709 bytes, CPU data 999, graphics 0, untouched 2910
+; code 5241 bytes, CPU data 1185, graphics 0, untouched 2090
 .segment "BANK_063"
 
     .byte $06,$33,$A0,$B6,$A0,$53,$A1,$71,$A1,$34,$A2,$F6,$A2,$9D,$A3,$AD
@@ -652,33 +652,108 @@ B063_A5E3:
     .byte $60,$08,$18,$69,$20,$9D,$60,$08,$C9,$A0,$B0,$01,$60,$A9,$00,$9D
     .byte $18,$08,$BD,$28,$0A,$29,$8F,$09,$A0,$9D,$28,$0A,$60,$AE,$A9,$B0
     .byte $A9,$B4,$A9,$CD,$A9,$C0,$A9,$08,$04,$00,$00,$40,$FF,$31,$32,$33
-    .byte $34,$BD,$A8,$08,$C9,$80,$B0,$05,$A9,$48,$20,$FE,$E1,$60,$D9,$A9
-    .byte $08,$04,$00,$00,$00,$00,$31,$32,$33,$34,$60,$DC,$A9,$DE,$A9,$E2
-    .byte $A9,$07,$AA,$EB,$A9,$08,$01,$C0,$00,$00,$00,$65,$BD,$60,$08,$C9
-    .byte $68,$90,$14,$A9,$11,$8D,$DF,$0E,$A9,$01,$9D,$18,$08,$BD,$28,$0A
-    .byte $29,$8F,$09,$80,$9D,$28,$0A,$60,$22,$AA,$08,$13,$00,$00,$00,$00
-    .byte $66,$67,$68,$69,$6A,$69,$6A,$6B,$6C,$6D,$6E,$69,$6A,$69,$6A,$6B
-    .byte $6C,$6D,$6E,$20,$94,$EE,$D0,$08,$20,$02,$BA,$A9,$4A,$20,$FE,$E1
-    .byte $60,$32,$AA,$34,$AA,$3A,$AA,$67,$AA,$92,$AA,$44,$AA,$08,$02,$00
-    .byte $00,$00,$FF,$03,$04,$8E,$B3,$05,$BD,$A8,$08,$C9,$80,$B0,$18,$20
-    .byte $CF,$B6,$20,$29,$B7,$20,$3C,$B7,$A9,$01,$9D,$18,$08,$BD,$28,$0A
-    .byte $29,$8F,$09,$80,$9D,$28,$0A,$60,$71,$AA,$08,$02,$00,$00,$00,$00
-    .byte $03,$04,$8E,$B3,$05,$EE,$7A,$05,$AD,$7A,$05,$C9,$20,$90,$13,$AD
-    .byte $7B,$05,$F0,$0E,$A9,$00,$8D,$7A,$05,$EE,$7C,$05,$CE,$7B,$05,$20
-    .byte $A1,$B7,$60,$9C,$AA,$08,$02,$00,$00,$00,$FF,$03,$04,$8E,$B3,$05
-    .byte $BD,$A8,$08,$D0,$03,$20,$50,$BA,$60,$AA,$AA,$AC,$AA,$B2,$AA,$BC
-    .byte $AA,$DD,$AA,$BB,$AA,$80,$01,$00,$00,$00,$00,$79,$60,$CE,$AA,$80
-    .byte $01,$00,$00,$00,$00,$7A,$7B,$7C,$7D,$7E,$7F,$80,$81,$82,$83,$BD
-    .byte $28,$0A,$09,$10,$9D,$28,$0A,$AD,$78,$05,$9D,$68,$09,$60,$EF,$AA
-    .byte $80,$01,$00,$00,$00,$00,$7A,$7B,$7C,$7D,$7E,$7F,$80,$81,$82,$83
-    .byte $BD,$28,$0A,$09,$10,$9D,$28,$0A,$AD,$79,$05,$9D,$68,$09,$60,$00
-    .byte $AB,$02,$AB,$0C,$AB,$1A,$AB,$28,$AB,$36,$AB,$44,$AB,$16,$AB,$10
-    .byte $02,$00,$00,$80,$FE,$6F,$70,$20,$4F,$B7,$60,$24,$AB,$10,$02,$00
-    .byte $00,$80,$FE,$71,$72,$20,$4F,$B7,$60,$32,$AB,$10,$02,$00,$00,$80
-    .byte $FE,$73,$74,$20,$4F,$B7,$60,$40,$AB,$10,$02,$00,$00,$80,$FE,$75
-    .byte $76,$20,$4F,$B7,$60,$4E,$AB,$10,$02,$00,$00,$80,$FE,$77,$78,$20
-    .byte $4F,$B7,$60,$54,$AB,$56,$AB,$62,$AB,$8F,$AB,$B2,$AB,$D1,$AB,$FE
-    .byte $AB,$21,$AC,$6B,$AB,$10,$01,$00,$00,$00,$00,$8E
+    .byte $34
+    LDA $08A8,X                 ; A9C0
+    CMP #$80                    ; A9C3
+    BCS B063_A9CC               ; A9C5
+    LDA #$48                    ; A9C7
+    JSR SetStateMajor           ; A9C9
+B063_A9CC:
+    RTS                         ; A9CC
+    .byte $D9,$A9,$08,$04,$00,$00,$00,$00,$31,$32,$33,$34
+    RTS                         ; A9D9
+    .byte $DC,$A9,$DE,$A9,$E2,$A9,$07,$AA,$EB,$A9,$08,$01,$C0,$00,$00,$00
+    .byte $65
+    LDA $0860,X                 ; A9EB
+    CMP #$68                    ; A9EE
+    BCC B063_AA06               ; A9F0
+    LDA #$11                    ; A9F2
+    STA $0EDF                   ; A9F4
+    LDA #$01                    ; A9F7
+    STA $0818,X                 ; A9F9
+    LDA $0A28,X                 ; A9FC
+    AND #$8F                    ; A9FF
+    ORA #$80                    ; AA01
+    STA $0A28,X                 ; AA03
+B063_AA06:
+    RTS                         ; AA06
+    .byte $22,$AA,$08,$13,$00,$00,$00,$00,$66,$67,$68,$69,$6A,$69,$6A,$6B
+    .byte $6C,$6D,$6E,$69,$6A,$69,$6A,$6B,$6C,$6D,$6E
+    JSR CheckAnimLastTick       ; AA22
+    BNE B063_AA2F               ; AA25
+    JSR SumState4UpWindowCounts ; AA27
+    LDA #$4A                    ; AA2A
+    JSR SetStateMajor           ; AA2C
+B063_AA2F:
+    RTS                         ; AA2F
+    .byte $32,$AA,$34,$AA,$3A,$AA,$67,$AA,$92,$AA,$44,$AA,$08,$02,$00,$00
+    .byte $00,$FF,$03,$04
+    STX $05B3                   ; AA44
+    LDA $08A8,X                 ; AA47
+    CMP #$80                    ; AA4A
+    BCS B063_AA66               ; AA4C
+    JSR B063_B6CF               ; AA4E
+    JSR B063_B729               ; AA51
+    JSR B063_B73C               ; AA54
+    LDA #$01                    ; AA57
+    STA $0818,X                 ; AA59
+    LDA $0A28,X                 ; AA5C
+    AND #$8F                    ; AA5F
+    ORA #$80                    ; AA61
+    STA $0A28,X                 ; AA63
+B063_AA66:
+    RTS                         ; AA66
+    .byte $71,$AA,$08,$02,$00,$00,$00,$00,$03,$04
+    STX $05B3                   ; AA71
+    INC $057A                   ; AA74
+    LDA $057A                   ; AA77
+    CMP #$20                    ; AA7A
+    BCC B063_AA91               ; AA7C
+    LDA $057B                   ; AA7E
+    BEQ B063_AA91               ; AA81
+    LDA #$00                    ; AA83
+    STA $057A                   ; AA85
+    INC $057C                   ; AA88
+    DEC $057B                   ; AA8B
+    JSR B063_B7A1               ; AA8E
+B063_AA91:
+    RTS                         ; AA91
+    .byte $9C,$AA,$08,$02,$00,$00,$00,$FF,$03,$04
+    STX $05B3                   ; AA9C
+    LDA $08A8,X                 ; AA9F
+    BNE B063_AAA7               ; AAA2
+    JSR B063_BA50               ; AAA4
+B063_AAA7:
+    RTS                         ; AAA7
+    .byte $AA,$AA,$AC,$AA,$B2,$AA,$BC,$AA,$DD,$AA,$BB,$AA,$80,$01,$00,$00
+    .byte $00,$00,$79
+    RTS                         ; AABB
+    .byte $CE,$AA,$80,$01,$00,$00,$00,$00,$7A,$7B,$7C,$7D,$7E,$7F,$80,$81
+    .byte $82,$83
+    LDA $0A28,X                 ; AACE
+    ORA #$10                    ; AAD1
+    STA $0A28,X                 ; AAD3
+    LDA $0578                   ; AAD6
+    STA $0968,X                 ; AAD9
+    RTS                         ; AADC
+    .byte $EF,$AA,$80,$01,$00,$00,$00,$00,$7A,$7B,$7C,$7D,$7E,$7F,$80,$81
+    .byte $82,$83
+    LDA $0A28,X                 ; AAEF
+    ORA #$10                    ; AAF2
+    STA $0A28,X                 ; AAF4
+    LDA $0579                   ; AAF7
+    STA $0968,X                 ; AAFA
+    RTS                         ; AAFD
+    .byte $00,$AB,$02,$AB,$0C,$AB,$1A,$AB,$28,$AB,$36,$AB,$44,$AB,$16,$AB
+    .byte $10,$02,$00,$00,$80,$FE,$6F,$70
+    JSR B063_B74F               ; AB16
+    RTS                         ; AB19
+    .byte $24,$AB,$10,$02,$00,$00,$80,$FE,$71,$72,$20,$4F,$B7,$60,$32,$AB
+    .byte $10,$02,$00,$00,$80,$FE,$73,$74,$20,$4F,$B7,$60,$40,$AB,$10,$02
+    .byte $00,$00,$80,$FE,$75,$76,$20,$4F,$B7,$60,$4E,$AB,$10,$02,$00,$00
+    .byte $80,$FE,$77,$78,$20,$4F,$B7,$60,$54,$AB,$56,$AB,$62,$AB,$8F,$AB
+    .byte $B2,$AB,$D1,$AB,$FE,$AB,$21,$AC,$6B,$AB,$10,$01,$00,$00,$00,$00
+    .byte $8E
     LDA #$50                    ; AB6B
     STA $0D28,X                 ; AB6D
     LDA #$00                    ; AB70
@@ -2022,25 +2097,138 @@ SpawnType11Action0:
     STA $05                     ; B6C9
     JSR SpawnObjectSlots1to7    ; B6CB
     RTS                         ; B6CE
-    .byte $A9,$00,$8D,$03,$0E,$A9,$60,$8D,$06,$0E,$A9,$80,$8D,$08,$0E,$A9
-    .byte $00,$8D,$07,$0E,$8D,$09,$0E,$A9,$14,$8D,$02,$0E,$A9,$00,$8D,$0A
-    .byte $0E,$A9,$28,$8D,$10,$0E,$A9,$00,$8D,$11,$0E,$A9,$00,$8D,$04,$0E
-    .byte $A9,$00,$8D,$05,$0E,$A9,$00,$8D,$0B,$0E,$A9,$FF,$8D,$0C,$0E,$A9
-    .byte $00,$8D,$0D,$0E,$A9,$06,$8D,$0E,$0E,$A9,$02,$8D,$0F,$0E,$A9,$02
-    .byte $85,$04,$A9,$0E,$85,$05,$20,$C2,$ED,$60,$A9,$01,$8D,$03,$0E,$A9
-    .byte $70,$8D,$06,$0E,$A9,$70,$8D,$08,$0E,$20,$DE,$B6,$60,$A9,$02,$8D
-    .byte $03,$0E,$A9,$70,$8D,$06,$0E,$A9,$68,$8D,$08,$0E,$20,$DE,$B6,$60
-    .byte $BD,$A8,$08,$C9,$88,$B0,$28,$A9,$16,$8D,$DF,$0E,$20,$BB,$EA,$20
-    .byte $7F,$B7,$20,$CC,$B5,$CE,$7C,$05,$AD,$7C,$05,$D0,$12,$AC,$B3,$05
-    .byte $A9,$02,$99,$18,$08,$B9,$28,$0A,$29,$8F,$09,$80,$99,$28,$0A,$60
-    .byte $EE,$78,$05,$AD,$78,$05,$C9,$0A,$90,$17,$A9,$00,$8D,$78,$05,$EE
-    .byte $79,$05,$AD,$79,$05,$C9,$0A,$90,$08,$A9,$09,$8D,$78,$05,$8D,$79
-    .byte $05,$60,$A9,$00,$8D,$03,$0E,$A9,$C8,$8D,$06,$0E,$A9,$FF,$8D,$08
-    .byte $0E,$A9,$00,$8D,$07,$0E,$8D,$09,$0E,$A9,$15,$8D,$02,$0E,$A9,$00
-    .byte $8D,$0A,$0E,$A9,$28,$8D,$10,$0E,$A9,$00,$8D,$11,$0E,$A9,$00,$8D
-    .byte $04,$0E,$A9,$00,$8D,$05,$0E,$A9,$00,$8D,$0B,$0E,$A9,$FF,$8D,$0C
-    .byte $0E,$A9,$00,$8D,$0D,$0E,$A9,$06,$8D,$0E,$0E,$A9,$02,$8D,$0F,$0E
-    .byte $A9,$02,$85,$04,$A9,$0E,$85,$05,$20,$CE,$ED,$60
+B063_B6CF:
+    LDA #$00                    ; B6CF
+    STA $0E03                   ; B6D1
+    LDA #$60                    ; B6D4
+    STA $0E06                   ; B6D6
+    LDA #$80                    ; B6D9
+    STA $0E08                   ; B6DB
+B063_B6DE:
+    LDA #$00                    ; B6DE
+    STA $0E07                   ; B6E0
+    STA $0E09                   ; B6E3
+    LDA #$14                    ; B6E6
+    STA $0E02                   ; B6E8
+    LDA #$00                    ; B6EB
+    STA $0E0A                   ; B6ED
+    LDA #$28                    ; B6F0
+    STA $0E10                   ; B6F2
+    LDA #$00                    ; B6F5
+    STA $0E11                   ; B6F7
+    LDA #$00                    ; B6FA
+    STA $0E04                   ; B6FC
+    LDA #$00                    ; B6FF
+    STA $0E05                   ; B701
+    LDA #$00                    ; B704
+    STA $0E0B                   ; B706
+    LDA #$FF                    ; B709
+    STA $0E0C                   ; B70B
+    LDA #$00                    ; B70E
+    STA $0E0D                   ; B710
+    LDA #$06                    ; B713
+    STA $0E0E                   ; B715
+    LDA #$02                    ; B718
+    STA $0E0F                   ; B71A
+    LDA #$02                    ; B71D
+    STA $04                     ; B71F
+    LDA #$0E                    ; B721
+    STA $05                     ; B723
+    JSR SpawnObjectSlots1to7    ; B725
+    RTS                         ; B728
+B063_B729:
+    LDA #$01                    ; B729
+    STA $0E03                   ; B72B
+    LDA #$70                    ; B72E
+    STA $0E06                   ; B730
+    LDA #$70                    ; B733
+    STA $0E08                   ; B735
+    JSR B063_B6DE               ; B738
+    RTS                         ; B73B
+B063_B73C:
+    LDA #$02                    ; B73C
+    STA $0E03                   ; B73E
+    LDA #$70                    ; B741
+    STA $0E06                   ; B743
+    LDA #$68                    ; B746
+    STA $0E08                   ; B748
+    JSR B063_B6DE               ; B74B
+    RTS                         ; B74E
+B063_B74F:
+    LDA $08A8,X                 ; B74F
+    CMP #$88                    ; B752
+    BCS B063_B77E               ; B754
+    LDA #$16                    ; B756
+    STA $0EDF                   ; B758
+    JSR ClearObject             ; B75B
+    JSR B063_B77F               ; B75E
+    JSR AddScorePoints10        ; B761
+    DEC $057C                   ; B764
+    LDA $057C                   ; B767
+    BNE B063_B77E               ; B76A
+    LDY $05B3                   ; B76C
+    LDA #$02                    ; B76F
+    STA $0818,Y                 ; B771
+    LDA $0A28,Y                 ; B774
+    AND #$8F                    ; B777
+    ORA #$80                    ; B779
+    STA $0A28,Y                 ; B77B
+B063_B77E:
+    RTS                         ; B77E
+B063_B77F:
+    INC $0578                   ; B77F
+    LDA $0578                   ; B782
+    CMP #$0A                    ; B785
+    BCC B063_B7A0               ; B787
+    LDA #$00                    ; B789
+    STA $0578                   ; B78B
+    INC $0579                   ; B78E
+    LDA $0579                   ; B791
+    CMP #$0A                    ; B794
+    BCC B063_B7A0               ; B796
+    LDA #$09                    ; B798
+    STA $0578                   ; B79A
+    STA $0579                   ; B79D
+B063_B7A0:
+    RTS                         ; B7A0
+B063_B7A1:
+    LDA #$00                    ; B7A1
+    STA $0E03                   ; B7A3
+    LDA #$C8                    ; B7A6
+    STA $0E06                   ; B7A8
+    LDA #$FF                    ; B7AB
+    STA $0E08                   ; B7AD
+    LDA #$00                    ; B7B0
+    STA $0E07                   ; B7B2
+    STA $0E09                   ; B7B5
+    LDA #$15                    ; B7B8
+    STA $0E02                   ; B7BA
+    LDA #$00                    ; B7BD
+    STA $0E0A                   ; B7BF
+    LDA #$28                    ; B7C2
+    STA $0E10                   ; B7C4
+    LDA #$00                    ; B7C7
+    STA $0E11                   ; B7C9
+    LDA #$00                    ; B7CC
+    STA $0E04                   ; B7CE
+    LDA #$00                    ; B7D1
+    STA $0E05                   ; B7D3
+    LDA #$00                    ; B7D6
+    STA $0E0B                   ; B7D8
+    LDA #$FF                    ; B7DB
+    STA $0E0C                   ; B7DD
+    LDA #$00                    ; B7E0
+    STA $0E0D                   ; B7E2
+    LDA #$06                    ; B7E5
+    STA $0E0E                   ; B7E7
+    LDA #$02                    ; B7EA
+    STA $0E0F                   ; B7EC
+    LDA #$02                    ; B7EF
+    STA $04                     ; B7F1
+    LDA #$0E                    ; B7F3
+    STA $05                     ; B7F5
+    JSR SpawnObjectSlots8to23   ; B7F7
+    RTS                         ; B7FA
 RestartType7FromSide:
 ; when property $08C0 is set (type 7 handlers at $A442/$A453): clears it, Y = random $30-$6F, X $FF with action 4 or (random) X 0 with action 5, conversion requested
     LDA $08C0,X                 ; B7FB
@@ -2329,9 +2517,29 @@ B063_B9FF:
     RTS                         ; BA01
 SumState4UpWindowCounts:
 ; $057B = the sum of $0682 over the windows with state 4 or more
-    .byte $A0,$00,$84,$00,$B9,$7F,$06,$F0,$10,$C9,$FF,$F0,$14,$C9,$04,$90
-    .byte $08,$B9,$82,$06,$18,$65,$00,$85,$00,$98,$18,$69,$10,$A8,$4C,$06
-    .byte $BA,$A5,$00,$8D,$7B,$05,$60
+    LDY #$00                    ; BA02
+    STY $00                     ; BA04
+B063_BA06:
+    LDA $067F,Y                 ; BA06
+    BEQ B063_BA1B               ; BA09
+    CMP #$FF                    ; BA0B
+    BEQ B063_BA23               ; BA0D
+    CMP #$04                    ; BA0F
+    BCC B063_BA1B               ; BA11
+    LDA $0682,Y                 ; BA13
+    CLC                         ; BA16
+    ADC $00                     ; BA17
+    STA $00                     ; BA19
+B063_BA1B:
+    TYA                         ; BA1B
+    CLC                         ; BA1C
+    ADC #$10                    ; BA1D
+    TAY                         ; BA1F
+    JMP B063_BA06               ; BA20
+B063_BA23:
+    LDA $00                     ; BA23
+    STA $057B                   ; BA25
+    RTS                         ; BA28
 EndStageIfNoState4UpWindows:
 ; returns 0 while a window has state 4 or more; otherwise state $4A, $057B = 0, returns $FF
     LDY #$00                    ; BA29
@@ -2358,8 +2566,18 @@ B063_BA40:
 B063_BA4D:
     LDA #$00                    ; BA4D
     RTS                         ; BA4F
-    .byte $EE,$AF,$05,$AD,$AF,$05,$C9,$0A,$90,$06,$A9,$4C,$20,$FE,$E1,$60
-    .byte $A9,$44,$20,$FE,$E1,$60
+B063_BA50:
+    INC $05AF                   ; BA50
+    LDA $05AF                   ; BA53
+    CMP #$0A                    ; BA56
+    BCC B063_BA60               ; BA58
+    LDA #$4C                    ; BA5A
+    JSR SetStateMajor           ; BA5C
+    RTS                         ; BA5F
+B063_BA60:
+    LDA #$44                    ; BA60
+    JSR SetStateMajor           ; BA62
+    RTS                         ; BA65
 StartWindowToggleA:
 ; marks the window pending ($0686 = $FF), then QueueWindowToggleA
     LDY $0C38,X                 ; BA66
