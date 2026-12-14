@@ -413,6 +413,12 @@ address anywhere in the game's ROM window.
   play no shots were on screen when the ring fired. Also, the loop that clears the shots when a
   boss dies ($AC65-$AC78) never steps its index, so it clears slot 0 thirty-two times; the
   leftover shots freeze and are gone at the next stage.
+* **Sky Fighter: aimed enemy shots test the wrong speed bytes.** When an enemy fires at the
+  player (`FireEnemyShots`, bank $0AD), the shot's X speed is copied to $0830/$0831 and its Y speed
+  to $0836/$0837 ($A7DC-$A7EE). The shot is then slowed by half while both speeds are 3 or more,
+  but the Y test at $A7FB-$A80F reads $0834/$0835, bytes the enemy kind $90 code writes ($D29E,
+  $D2A4), not the Y speed just stored. Probably a typo for $0836/$0837. How often it changes a
+  shot's speed in play has not been measured.
 * **Drop and Stock: a loop with the wrong registers.** `CheckThrownCrateHitsItem` ($D244, bank $18E)
   begins its loop with `LDA #$00` where `LDX #$00` is needed, indexes `$0AE0,X` with an X it never
   sets, and ends with `INX / CMP #$02`, comparing A instead of X. This code was not seen running.

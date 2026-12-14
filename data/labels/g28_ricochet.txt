@@ -144,3 +144,9 @@
 155 AE3E DrawVictoryWord ; RevealBlockRows: 6 x 2 tile steps from screen offset $04C0 to $018A; the game-complete text routine at $AC18 runs it 24 times
 155 AE77 EraseVictoryWord ; RevealBlockRows of screen offset $018A onto itself, 6 x 2 tile steps; run 12 times by $AC18
 157 E869 GetScrolledTileAddress ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
+; round 7
+155 A753 FindHitBrickEnd ; the tail of FindHitBrick that every side test jumps to (JMPs from $A0C7, $A183, $A247, $A311, $A418): SetBallDirectionFromHit, RTS
+155 ABC4 ShowPassText ; level cleared (RunLevelClearText): DrawPassWord $06BC (24) times, then ErasePassWord $06BD (12) times; resets both counts and $06C9
+155 AC18 ShowVictoryText ; game complete (RunGameCompleteText, level 10): DrawVictoryWord 24 times, then EraseVictoryWord 12 times
+155 B24D BounceBallOffPaddleDone ; the RTS that ends BounceBallOffPaddle; each zone branch jumps here after setting the speeds, latch $06C4 and sound $11
+156 CE55 CheckBallHitsBrickEnd ; the tail of CheckBallHitsBrick that the brick-type handlers jump to (HitEmptyCell $D428 and others): CheckItemSpawn, RTS

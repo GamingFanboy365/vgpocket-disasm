@@ -1054,7 +1054,8 @@ SpawnPlayerDeathObject:
     STA $05                     ; A993
     JSR SpawnObjectSlot0        ; A995
     RTS                         ; A998
-B081_A999:
+DispatchGameState:
+; called by StateMajor4 ($C481): JumpTableA on the low nibble of StateMajor to State40-State49
     LDA StateMajor              ; A999
     AND #$0F                    ; A99B
     JSR JumpTableA              ; A99D

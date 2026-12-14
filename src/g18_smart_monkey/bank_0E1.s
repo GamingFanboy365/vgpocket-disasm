@@ -225,7 +225,8 @@ B0E1_A1E2:
     STA $0766,X                 ; A1E4
 B0E1_A1E7:
     RTS                         ; A1E7
-B0E1_A1E8:
+CheckLadderFoxesCatchPlayer:
+; monkey Y $0709 in the band of a ladder fox ($43-$4F, $60-$6F, $80-$8F, $A0-$AF) that is there ($0605 >= 4..1) and active ($0765/$0761/$075D/$0759 = 0): hit ($070B = 1, timer $070C = $40, sprite 2, sound $1A)
     LDA $0709                   ; A1E8
     CMP #$43                    ; A1EB
     BCC B0E1_A26C               ; A1ED
@@ -287,7 +288,8 @@ B0E1_A24D:
     STA $05CD                   ; A269
 B0E1_A26C:
     RTS                         ; A26C
-B0E1_A26D:
+CheckFoxThrowHitsPlayer:
+; throw X (UpdateFoxThrows): within 8 px of the monkey X; at throw Y + $0A = monkey Y it bounces (Y speed $07CE = -2, sound $1F, writes $0722); else within 8 px of monkey Y + 6 the monkey is hit and the throw ends
     LDA $07B5,X                 ; A26D
     STA $BA                     ; A270
     LDA $0708                   ; A272
@@ -339,7 +341,8 @@ B0E1_A29E:
     STA $05CD                   ; A2E0
 B0E1_A2E3:
     RTS                         ; A2E3
-B0E1_A2E4:
+UpdateFallingRock:
+; MoveFallingRock, then rock sprite $0776 at $0777/$0778
     JSR MoveFallingRock         ; A2E4
     LDA #$00                    ; A2E7
     STA Addr8000Bank            ; A2E9
@@ -377,7 +380,8 @@ B0E1_A318:
     STA $07F6                   ; A32F
 B0E1_A332:
     RTS                         ; A332
-B0E1_A333:
+CheckRockHitsPlayer:
+; monkey Y - rock Y $0778 below $18: $07F5 = $FF and the monkey is hit (as CheckLadderFoxesCatchPlayer)
     LDA $0709                   ; A333
     SEC                         ; A336
     SBC $0778                   ; A337
@@ -528,7 +532,8 @@ RestoreRopeColumn:
     STA $0715                   ; A48F
     JSR QueueScreenBlockVars    ; A492
     RTS                         ; A495
-B0E1_A496:
+UpdateItem:
+; monkey near the top (Y < $3C) with the item waiting ($078B) and $0705 set: takes it ($07A7 = 1); then DrawWaitingItem, DrawCarriedItem, MoveDroppedItem
     LDA $0709                   ; A496
     CMP #$3C                    ; A499
     BCS B0E1_A4B1               ; A49B
@@ -637,7 +642,8 @@ B0E1_A54E:
     STA $07D3                   ; A583
 B0E1_A586:
     RTS                         ; A586
-B0E1_A587:
+UpdateRisingObject:
+; object $074F/$0750 after the delay $0751: CheckShotsHitRisingObject, Y - 1 every 3 frames until below $20 (then Y $C0), sprite $0754 $32-$33 every 16 frames
     LDA $0751                   ; A587
     BEQ B0E1_A592               ; A58A
     DEC $0751                   ; A58C
@@ -679,7 +685,8 @@ B0E1_A5DE:
     STA $0750                   ; A5E0
 B0E1_A5E3:
     RTS                         ; A5E3
-B0E1_A5E4:
+UpdateRisingObjectB:
+; object $0781/$0782: Y - 1 every $07F4 frames until below $20 (then Y $C0), sprite $0786 $34-$35
     LDA $0782                   ; A5E4
     CMP #$20                    ; A5E7
     BCC B0E1_A62E               ; A5E9
@@ -715,7 +722,8 @@ B0E1_A62E:
     STA $0782                   ; A630
 B0E1_A633:
     RTS                         ; A633
-B0E1_A634:
+UpdateRisingObjectC:
+; object $07F7/$07F8 after the delay $07F9: as UpdateRisingObjectB, sprite $07FC $34-$35
     LDA $07F9                   ; A634
     BEQ B0E1_A63F               ; A637
     DEC $07F9                   ; A639
@@ -756,7 +764,8 @@ B0E1_A689:
     STA $07F8                   ; A68B
 B0E1_A68E:
     RTS                         ; A68E
-B0E1_A68F:
+UpdateComboPoints:
+; the 4 points displays: while $076A,X counts down, AddComboPoints and sprite $0766,X at $076E/$0772; else sprite $2D
     LDX #$00                    ; A68F
 B0E1_A691:
     LDA $076A,X                 ; A691
@@ -824,7 +833,8 @@ B0E1_A705:
     STA $07D7                   ; A712
 B0E1_A715:
     RTS                         ; A715
-B0E1_A716:
+UpdateFoxesBottomBranch:
+; bottom-branch levels: for each active fox slot ($072E,X): WalkFoxOnBottomBranch, AscendFox, WalkFoxToRock, PushRock, WalkFoxBack, the shot and item hit tests; then UpdateHitFoxBottomBranch
     LDX #$00                    ; A716
 B0E1_A718:
     LDA $072E,X                 ; A718
@@ -849,7 +859,7 @@ WalkFoxOnBottomBranch:
 ; bottom-branch levels: walking fox ($0732,X): X + 1 every 2 frames (one fox leaves X $10 at a time, $07DD/$07DE), sprite $14-$15; at X $AE45,X it starts going up ($0736,X); variant of WalkFox
     LDA $0732,X                 ; A742
     BNE B0E1_A74A               ; A745
-    JMP LCF43                   ; A747
+    JMP WalkFoxExit             ; A747
 B0E1_A74A:
     LDA $071A,X                 ; A74A
     CMP B0E1_AE45,X             ; A74D
@@ -880,7 +890,7 @@ B0E1_A75C:
 B0E1_A788:
     TXA                         ; A788
     STA $07DE                   ; A789
-    JMP LCF43                   ; A78C
+    JMP WalkFoxExit             ; A78C
 B0E1_A78F:
     DEC $072A,X                 ; A78F
     LDA $072A,X                 ; A792
@@ -1207,7 +1217,7 @@ UpdateHitFoxBottomBranch:
 ; as UpdateHitFox for the bottom-branch levels: waits $073E,X (sprite $12), then falls 1 px a frame (sprite $13) to Y $C4; foxes left $07AA - 1, sound $18, the slot restarts at X $10, Y $C2
     LDA $0742,X                 ; AA50
     BNE B0E1_AA58               ; AA53
-    JMP LD0ED                   ; AA55
+    JMP UpdateHitFoxExit        ; AA55
 B0E1_AA58:
     LDA $073E,X                 ; AA58
     BEQ B0E1_AA92               ; AA5B
@@ -1334,7 +1344,8 @@ B0E1_AB4B:
     STA $071D                   ; AB56
 B0E1_AB59:
     RTS                         ; AB59
-B0E1_AB5A:
+UpdateTopBranchWalker:
+; walker $078C/$078D: right one px every 2 frames (sprites $51-$52, SpawnFallingApple) to X $AE45/$AE79[$0793], then left (sprites $3A-$3B) to X $10, and again
     LDA $0792                   ; AB5A
     BEQ B0E1_ABD4               ; AB5D
     JSR SpawnFallingApple       ; AB5F
@@ -1459,7 +1470,8 @@ B0E1_AC48:
     STA $07A4                   ; AC6C
 B0E1_AC6F:
     RTS                         ; AC6F
-B0E1_AC70:
+UpdateFallingApples:
+; the 4 slots $0795: sprite $1B at $079A/$079F, Y + 1 every 3 frames ($07C6) until $C4
     LDX #$00                    ; AC70
 B0E1_AC72:
     LDA $0795,X                 ; AC72
@@ -1496,7 +1508,8 @@ B0E1_ACB2:
     CMP #$04                    ; ACB4
     BNE B0E1_AC72               ; ACB6
     RTS                         ; ACB8
-B0E1_ACB9:
+CheckShotsHitApples:
+; each apple within 5 px of shot 1 ($0746/$0747) or shot 2 ($0748/$0749): points display $076A,X = $50 at the apple, $060F - 1, apple and shot removed
     LDX #$00                    ; ACB9
 B0E1_ACBB:
     LDA $079A,X                 ; ACBB
@@ -1567,7 +1580,8 @@ B0E1_AD56:
     JMP B0E1_ACBB               ; AD5C
 B0E1_AD5F:
     RTS                         ; AD5F
-B0E1_AD60:
+ShowGameOverScreen:
+; LoadPlayfield; with no lives ($0755 = 0) sprites $54/$55 at ($60/$88,$70) and the status until A is pressed (JMP $D772); with lives left ScreenOff and RTS
     JSR LoadPlayfield           ; AD60
 B0E1_AD63:
     JSR DrawPlayerNumber        ; AD63
@@ -1594,14 +1608,15 @@ B0E1_AD63:
     LDA PadPressed              ; AD97
     AND #$80                    ; AD99
     BEQ B0E1_ADA0               ; AD9B
-    JMP LD772                   ; AD9D
+    JMP PauseGameExit           ; AD9D
 B0E1_ADA0:
     JSR EndFrame                ; ADA0
     JMP B0E1_AD63               ; ADA3
 B0E1_ADA6:
     JSR ScreenOff               ; ADA6
     RTS                         ; ADA9
-B0E1_ADAA:
+ShowVictoryScreen:
+; LoadPlayfield; with lives left sprite $56-$57 (every $18 frames) at ($80,$70) and the status until A is pressed (JMP $D772); else ScreenOff and RTS
 ; data region $1C2DAA-$1C2E0A (code): code that decoded code at $C234 (bank 0E1) branches, falls or calls into; not decoded by disasm.py; bank 0E1 is the only bank of the module placed at $A000-$BFFF
     LDA #$56                    ; ADAA
     STA $0602                   ; ADAC
@@ -1638,7 +1653,7 @@ B0E1_ADE4:
     LDA PadPressed              ; ADF8
     AND #$80                    ; ADFA
     BEQ B0E1_AE01               ; ADFC
-    JMP LD772                   ; ADFE
+    JMP PauseGameExit           ; ADFE
 B0E1_AE01:
     JSR EndFrame                ; AE01
     JMP B0E1_ADB7               ; AE04

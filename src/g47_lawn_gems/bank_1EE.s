@@ -1189,7 +1189,7 @@ StartLevel0:
     LDA #$00                    ; C94D
     STA $0C09                   ; C94F
     STA $0C07                   ; C952
-    JSR B1ED_B83D               ; C955
+    JSR SpawnType3Slots2to8     ; C955
     LDA #$20                    ; C958
     JSR SetStateMajor           ; C95A
     RTS                         ; C95D
@@ -1222,7 +1222,7 @@ StartLevel1:
     LDA #$00                    ; C99B
     STA $0C09                   ; C99D
     STA $0C07                   ; C9A0
-    JSR B1ED_B83D               ; C9A3
+    JSR SpawnType3Slots2to8     ; C9A3
     LDA #$20                    ; C9A6
     JSR SetStateMajor           ; C9A8
     RTS                         ; C9AB
@@ -1255,7 +1255,7 @@ StartLevel2:
     LDA #$00                    ; C9E9
     STA $0C09                   ; C9EB
     STA $0C07                   ; C9EE
-    JSR B1ED_B83D               ; C9F1
+    JSR SpawnType3Slots2to8     ; C9F1
     LDA #$20                    ; C9F4
     JSR SetStateMajor           ; C9F6
     RTS                         ; C9F9
@@ -1288,7 +1288,7 @@ StartLevel3:
     LDA #$00                    ; CA37
     STA $0C09                   ; CA39
     STA $0C07                   ; CA3C
-    JSR B1ED_B83D               ; CA3F
+    JSR SpawnType3Slots2to8     ; CA3F
     LDA #$20                    ; CA42
     JSR SetStateMajor           ; CA44
     RTS                         ; CA47
@@ -1321,7 +1321,7 @@ StartLevel4:
     LDA #$00                    ; CA85
     STA $0C09                   ; CA87
     STA $0C07                   ; CA8A
-    JSR B1ED_B83D               ; CA8D
+    JSR SpawnType3Slots2to8     ; CA8D
     LDA #$20                    ; CA90
     JSR SetStateMajor           ; CA92
     RTS                         ; CA95
@@ -1962,7 +1962,7 @@ MowCellBelow:
     STA $0C09                   ; D2C4
     LDA #$03                    ; D2C7
     STA $0C03                   ; D2C9
-    JSR B1ED_B8E1               ; D2CC
+    JSR SpawnType6Slots2to8     ; D2CC
     LDA $05CB                   ; D2CF
     SEC                         ; D2D2
     SBC #$08                    ; D2D3
@@ -2004,7 +2004,7 @@ MowCellLeft:
     STA $0C09                   ; D31D
     LDA #$00                    ; D320
     STA $0C03                   ; D322
-    JSR B1ED_B8E1               ; D325
+    JSR SpawnType6Slots2to8     ; D325
     LDA $05CB                   ; D328
     SEC                         ; D32B
     SBC #$18                    ; D32C
@@ -2045,7 +2045,7 @@ MowCellRight:
     STA $0C09                   ; D378
     LDA #$01                    ; D37B
     STA $0C03                   ; D37D
-    JSR B1ED_B8E1               ; D380
+    JSR SpawnType6Slots2to8     ; D380
     LDA $05CB                   ; D383
     CLC                         ; D386
     ADC #$08                    ; D387
@@ -2090,7 +2090,7 @@ MowCellAbove:
     STA $0C09                   ; D3DB
     LDA #$02                    ; D3DE
     STA $0C03                   ; D3E0
-    JSR B1ED_B8E1               ; D3E3
+    JSR SpawnType6Slots2to8     ; D3E3
     LDA $05CB                   ; D3E6
     SEC                         ; D3E9
     SBC #$08                    ; D3EA
@@ -2601,7 +2601,7 @@ LD8A6:
     STA $05C9                   ; D8C2
     RTS                         ; D8C5
 LD8C6:
-    JSR B1ED_A789               ; D8C6
+    JSR SettleOrDropType13Object; D8C6
     RTS                         ; D8C9
 LD8CA:
     .addr LD8D3                 ; D8CA
@@ -2737,7 +2737,7 @@ LD9F2:
     RTS                         ; D9F2
 SpawnPauseObject:
 ; JSR $B876 (type 8 at X $84, Y $78, slots 9-13); called by HandlePause when Start is pressed
-    JSR B1ED_B876               ; D9F3
+    JSR SpawnType8Slots9to13    ; D9F3
     RTS                         ; D9F6
 LD9F7:
     .addr LDA03                 ; D9F7

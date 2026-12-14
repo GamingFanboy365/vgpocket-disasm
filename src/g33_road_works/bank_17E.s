@@ -2513,7 +2513,7 @@ StateMajor2:
     STA AddrA000Bank            ; D935
     JSR MapRomA000              ; D937
     LDA $1000                   ; D93A
-    JSR B17C_A423               ; D93D
+    JSR ResetGameVars           ; D93D
     LDA #$00                    ; D940
     STA $55                     ; D942
     LDA #$00                    ; D944
@@ -2523,7 +2523,7 @@ StateMajor2:
     STA $52                     ; D94C
     JSR LoadStage               ; D94E
 LD951:
-    JSR B17C_BD26               ; D951
+    JSR CountDemoTimer          ; D951
     LDA $0626                   ; D954
     BNE LD962                   ; D957
     JSR BiosKeyFun              ; D959
@@ -2623,10 +2623,10 @@ StateMajor4:
     STA $06B5                   ; DA10
 StartLevelPlay:
 ; inside StateMajor4: JSR $A900, $B5B9, $A900, $AA3A (bank 17C), $060C = 1, $04CD = 1, then the frame loop; also the target after a finished level (17C:B5B5) and after HandleAButton's reset ($DAB7)
-    JSR B17C_A900               ; DA13
-    JSR B17C_B5B9               ; DA16
-    JSR B17C_A900               ; DA19
-    JSR B17C_AA3A               ; DA1C
+    JSR SetUpLevelField         ; DA13
+    JSR RedrawFieldPieces       ; DA16
+    JSR SetUpLevelField         ; DA19
+    JSR InitPlayState           ; DA1C
     LDA #$01                    ; DA1F
     STA $060C                   ; DA21
     LDA #$01                    ; DA24
@@ -2636,7 +2636,7 @@ FinishUndoPlacement:
 ; tail of UndoLastPlacement inside StateMajor4: JSR $A7A1 with the held piece $0642 kept, pulls $061C/$061D pushed by UndoLastPlacement, then the frame loop
     LDA $0642                   ; DA2C
     PHA                         ; DA2F
-    JSR B17C_A7A1               ; DA30
+    JSR RedrawGridSquareFromCell; DA30
     PLA                         ; DA33
     STA $0642                   ; DA34
     PLA                         ; DA37
@@ -2644,25 +2644,25 @@ FinishUndoPlacement:
     PLA                         ; DA3B
     STA $061D                   ; DA3C
 LDA3F:
-    JSR B17C_B1D9               ; DA3F
+    JSR UpdateFieldScreen       ; DA3F
     LDA $0626                   ; DA42
     BEQ LDA54                   ; DA45
     LDA PadHeld                 ; DA47
     BEQ LDA4E                   ; DA49
     JMP LDABA                   ; DA4B
 LDA4E:
-    JSR B17C_B9E7               ; DA4E
+    JSR RunDemoScript           ; DA4E
     JMP LDA57                   ; DA51
 LDA54:
-    JSR B17C_AED6               ; DA54
+    JSR ReadPlayerPad           ; DA54
 LDA57:
     JSR DrawSprites             ; DA57
-    JSR B17C_AE83               ; DA5A
-    JSR B17C_B2E5               ; DA5D
-    JSR B17C_AC88               ; DA60
-    JSR B17C_AC55               ; DA63
-    JSR B17C_B34C               ; DA66
-    JSR B17C_B474               ; DA69
+    JSR CheckCursorInField      ; DA5A
+    JSR CheckCursorOnResetExit  ; DA5D
+    JSR CheckCursorOnPieceBar   ; DA60
+    JSR TickTimeCounter         ; DA63
+    JSR CheckRoadConnected      ; DA66
+    JSR MoveVanAlongRoad        ; DA69
     LDA #$01                    ; DA6C
     STA $0637                   ; DA6E
     LDA $0615                   ; DA71
@@ -2696,7 +2696,7 @@ LDA83:
     STA $061A                   ; DAAC
     LDA #$00                    ; DAAF
     STA $061B                   ; DAB1
-    JSR B17C_A9A6               ; DAB4
+    JSR ResetPlacedRange        ; DAB4
     JMP StartLevelPlay          ; DAB7
 LDABA:
     LDA #$01                    ; DABA
@@ -2862,14 +2862,14 @@ LDC08:
     LDA $0700,X                 ; DC0B
     BNE LDC5D                   ; DC0E
 LDC10:
-    JSR B17C_A877               ; DC10
+    JSR PushPlacementUndo       ; DC10
     LDX $0642                   ; DC13
     LDA B17C_A06B,X             ; DC16
     LDX $0601                   ; DC19
     STA $0700,X                 ; DC1C
     LDA #$15                    ; DC1F
     STA $04CD                   ; DC21
-    JSR B17C_A178               ; DC24
+    JSR Subtract100FromScore    ; DC24
     LDA #$01                    ; DC27
     STA $061A                   ; DC29
     LDA #$00                    ; DC2C
@@ -2907,7 +2907,7 @@ UndoLastPlacement:
     PHA                         ; DC6E
     LDA $061C                   ; DC6F
     PHA                         ; DC72
-    JSR B17C_A899               ; DC73
+    JSR PopPlacementUndo        ; DC73
     LDA #$00                    ; DC76
     STA $061B                   ; DC78
     JSR BiosKeyFun              ; DC7B

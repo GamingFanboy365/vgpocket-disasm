@@ -125,3 +125,5 @@
 196 C598 ParseCommandsFormat1 ; channel data with flags bit 0 set: $F0-$FA notes, $FB-$FF flow commands (RunChannelFlowCommand), high nibble 0 sets length/duty/sweep
 196 C72C StartChannelNote ; note command: SetNoteLengthFromStream, envelopes reset, then the period; channel 2 goes to the triangle path
 196 CB94 RunChannelFlowCommand ; commands $FB-$FF of the channel data: loop start/repeat, call/return, end
+; round 7
+195 AF93 SpawnPauseObject ; called by HandlePause ($ED1A) when Start pauses: record $0F82 type $0E at object 0's position ($0878/$0896, $08D2/$08F0), SpawnObjectSlots1to19

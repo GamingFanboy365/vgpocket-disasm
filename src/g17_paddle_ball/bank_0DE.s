@@ -349,7 +349,8 @@ RunGame:
     JSR ShowTaskBanner          ; C687
     LDA #$02                    ; C68A
     STA $05CD                   ; C68C
-LC68F:
+RunGameFrameLoop:
+; top of RunGame's frame loop (JMP from its end at $C8FD): JmpClrACTFun, paddles, balls, pause test
     JSR JmpClrACTFun            ; C68F
     LDA $0605                   ; C692
     CMP #$01                    ; C695
@@ -608,7 +609,7 @@ LC8E3:
     BEQ LC8FD                   ; C8F8
     JSR WaitWhilePaused         ; C8FA
 LC8FD:
-    JMP LC68F                   ; C8FD
+    JMP RunGameFrameLoop        ; C8FD
     .byte $AD,$02,$06,$C9,$08,$F0,$03,$20,$5C,$D5,$20,$86,$D8,$4C,$8F,$C6
     .byte $20,$F6,$E4,$A9,$00,$85,$47,$60
 WaitWhilePaused:
@@ -1438,7 +1439,7 @@ CheckBallLanding:
     BCS LD039                   ; D034
     JMP LD03C                   ; D036
 LD039:
-    JMP LD4DF                   ; D039
+    JMP CheckBallLandingDone    ; D039
 LD03C:
     INC $063D                   ; D03C
     LDA $0602                   ; D03F
@@ -1515,17 +1516,17 @@ LD0EB:
     LDA $0602                   ; D0EB
     CMP #$01                    ; D0EE
     BNE LD0F5                   ; D0F0
-    JMP LD37B                   ; D0F2
+    JMP CheckBallLandingLevel7  ; D0F2
 LD0F5:
     LDA $0602                   ; D0F5
     CMP #$08                    ; D0F8
     BNE LD0FF                   ; D0FA
-    JMP LD37B                   ; D0FC
+    JMP CheckBallLandingLevel7  ; D0FC
 LD0FF:
     LDA $0602                   ; D0FF
     CMP #$07                    ; D102
     BNE LD109                   ; D104
-    JMP LD37B                   ; D106
+    JMP CheckBallLandingLevel7  ; D106
 LD109:
     LDA $060A                   ; D109
     CMP #$17                    ; D10C
@@ -1711,7 +1712,7 @@ LD2B2:
     BCS LD2C3                   ; D2BE
     JMP LD2C6                   ; D2C0
 LD2C3:
-    JMP LD37B                   ; D2C3
+    JMP CheckBallLandingLevel7  ; D2C3
 LD2C6:
     LDA $0602                   ; D2C6
     CMP #$02                    ; D2C9
@@ -1772,7 +1773,7 @@ LD324:
 LD353:
     LDA $0652                   ; D353
     CMP #$01                    ; D356
-    BNE LD37B                   ; D358
+    BNE CheckBallLandingLevel7  ; D358
     INC $064D                   ; D35A
     LDA #$00                    ; D35D
     STA Addr8000Bank            ; D35F
@@ -1785,7 +1786,8 @@ LD353:
     LDA #$10                    ; D373
     STA $05CD                   ; D375
     JSR DrawThreeSpritesAtBall  ; D378
-LD37B:
+CheckBallLandingLevel7:
+; part of CheckBallLanding (JMPs from $D0F2, $D2C3): the bin X ranges for levels 7 and 8 ($0602), each adding to its count $064B-$064F
     LDA $0602                   ; D37B
     CMP #$07                    ; D37E
     BEQ LD38C                   ; D380
@@ -1929,10 +1931,11 @@ LD4D0:
     INC $0616                   ; D4D0
     LDA $0616                   ; D4D3
     CMP #$03                    ; D4D6
-    BNE LD4DF                   ; D4D8
+    BNE CheckBallLandingDone    ; D4D8
     LDA #$00                    ; D4DA
     STA $0616                   ; D4DC
-LD4DF:
+CheckBallLandingDone:
+; the RTS that ends CheckBallLanding (JMP from $D039 when the ball is not at Y $D4)
     RTS                         ; D4DF
 DrawThreeSpritesAtBall:
 ; sprite records 1, 2 and 3 of the table at $DA64 at the current ball position $060A/$060B

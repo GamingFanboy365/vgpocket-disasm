@@ -2841,7 +2841,8 @@ ClearAirPose:
     .byte $E8,$A9,$01,$A8,$B9,$C6,$B8,$9D,$00,$03,$A9,$01,$A8,$E8,$B9,$C6
     .byte $B8,$9D,$00,$03,$A9,$01,$A8,$E8,$B9,$C6,$B8,$9D,$00,$03,$E8,$86
     .byte $2D,$60,$00,$13
-B097_B8C8:
+SpawnPauseObject:
+; called by HandlePause ($E8F6) when Start pauses: record $0C02 type 1 at object 0's position ($0840/$0850, $0870/$0880), SpawnObjectSlots1to11
     LDY #$00                    ; B8C8
     LDA #$01                    ; B8CA
     STA $0C02                   ; B8CC

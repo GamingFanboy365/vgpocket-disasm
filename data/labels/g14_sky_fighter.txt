@@ -102,3 +102,40 @@
 0AE CE0E ResumeMoveEnemies ; MoveEnemies after the Start test: X = 0, $0602 = $80, into MoveEnemySlot; the pause loop at $A1D8 (bank 0AD) jumps back here
 0AE CE15 MoveEnemySlot ; MoveEnemies loop body for slot X by kind $0650,X; StepToNextEnemy (bank 0AD) jumps back here for the next slot
 0AF E368 GetScrolledTileAddress ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
+; round 7: banked JSR/JMP targets
+0AD A001 MoveEnemyKindsC0Up ; MoveEnemySlot's kind chain continued from $D46B: kinds $C0, $D0, $D2, $D4, $D5 and $E0 move by their own rules, each ends in StepToNextEnemy
+0AD A1D8 PauseUntilStart ; MoveEnemies on Start: each frame sprite $DF78 at ($7A,$60) until Start is pressed again, then ResumeMoveEnemies
+0AD A20B CheckEnemiesTouchPlayer ; player box X/Y +-8; each enemy slot (32) not in its cool-down $0BA0,X inside it: DamagePlayerByEnemy
+0AD A2B8 FireAndMovePlayerShots ; A held and no explosion ($0840): sound $14 every 2nd call, kind $10 shot at the player X/Y in the first free of 15 slots ($0900); then each shot Y - $0F, freed after 15 steps or outside Y $10-$F7
+0AD A369 CheckShotsHitEnemies ; each enemy slot (32) box +-6 against the 16 shots $0900: HandleShotHitEnemy with $0845/$0846
+0AD A4F8 StepEnemy30Path ; enemy $0845 (kind $30): X/Y from the path tables $DB7B/$DBBA at step EVTAction,X, frame from $DA67 ($DA27 in stages 1 and 3); step + 1
+0AD A528 StepEnemy40Path ; enemy $0845 (kind $40): as StepEnemy30Path with the tables $DBF9/$DC38 and frames $DAE7/$DAA7
+0AD A558 AimEnemy90AtPlayer ; kind $90 enemy at Y $50: kind $90 with X/Y distance to the player when the player is right of it, else kind $A0 with mirrored distances
+0AD A5B2 CheckEnergyPickup ; energy pickup at $0886/$0887 (box +-$10) touching the player: $0885 = 0, sound $11, energy tens $0868 + 2 (at most 9)
+0AD A610 CheckWeaponPickup ; pickup at $0897/$0898 (box +-$10) touching the player: $0896 = 0, shot level $0D07 + 1 (shot sprite table $DB4B), sound $11
+0AD A65C FireEnemyShots ; unless $087F = $FF: each enemy whose timer $0B40 is 8 fires into a free slot of $0A20 (32): kind $E0 FireEnemyE0Ring, $D1 straight down, $D0/$B0/$D5/$C0 FireEnemySpreadShot, others aimed at the player
+0AD A669 FireEnemyShotsSlotLoop ; FireEnemyShots' loop over enemy $0845 (JMP back from $A88E)
+0AD A884 FireEnemyShotsNextSlot ; FireEnemyShots: enemy $0845 + 1, loop until 32 (target of the per-kind branches)
+0AD A8AE FireEnemySpreadShot ; three shots from enemy $0845 in slots Y, Y+1, Y+2: Y speed 3 each, X speed 0, -1 and +1
+0AD A946 MoveEnemyShots ; unless $087F = $FF: each shot of $0A20 (kind $10+): $0BC0 = 0 moves by its 8.8 velocity and signs, $20 MoveRingShot, other values 4 px down; freed outside $08-$F7
+0AD AA37 MoveEnemyShotsNextSlot ; MoveEnemyShots: shot $0846 + 1, loop until 32 (MoveRingShot jumps back here)
+0AD AA60 CheckEnemyShotsHitPlayer ; each enemy shot within 8 px of the player: shot removed, $0866 = 6, sound $10, energy tens $0868 - 1, or at 0 energy explosion ($0840 = $20, sound $15)
+0AD AB11 SpawnLargeEnemy ; large enemy at ($80,0), HP $086D = $C0, sprite $089E by stage ($DF46-$DF49), $087F = $0895 = $FF
+0AD AB62 MoveLargeEnemySway50ToB0 ; stage 0: comes down to Y $40, then aimed fire every $30 frames and X swings between $50 and $B0; CheckLargeEnemyCollisions
+0AD AC85 LargeEnemyAttackStage0 ; at $0881 = $10: $0882 = $FF and at X $80 UpdateShotStream; at X $60/$A0 ($087A 0/$FF) every 6 counts 15 shots (slots 0-14) at (X, $4A)
+0AD ACFF MoveFanShots ; slots 0-14 of kind $FF: 8.8 velocity from the per-slot tables ($DE1F/$DE2F, or $DDDF/$DDEF when $087A is set) times 8 with sign tables; freed outside $08-$F7
+0AD AE31 ShowGameOver ; player explosion over (from DrawAllSprites, $C76B): sprites $DF4B/$DF4C at ($80,$68)/($80,$78) until A, clears $0D00-$0D08, BlackOutAndEndFrame, JMP RunGame
+0AD AF99 FinishStage ; after the large enemy's end ($0892): stage $0D01 + 1, score digit $0D05 + 1, $0D20 list cleared; below stage 4 StartStage, else sprite $DF77 at ($80,$68) until A and a full reset (RunGame)
+0AD B04D LargeEnemyAttackStage2 ; at $0881 = 8 UpdateShotStream at X $80; at X $90 every 4 counts 7 shots at X -$18/+$18, Y $4A into free slots of $0A20
+0AD B0F0 MoveBurstShotsA ; kind $FF shots: every $30 frames (while $088D < 3) another burst ($B08D); 8.8 velocity from tables $DE5F/$DE74 times 16, X sign $DE89; freed outside $08-$F7
+0AD B20A MoveLargeEnemySway68To98 ; stages 1 and 2: comes down to Y $40, then aimed fire every $20 frames and X swings between $68 and $98; CheckLargeEnemyCollisions
+0AD B264 LargeEnemyAttackStage1 ; at $0881 = $0A UpdateShotStream at X $80; at X $81 every 6 counts 2 shots at ($80,$4A) ($B2AC)
+0AD B2F0 MoveBurstShotsB ; kind $FF shots: every 4 frames (while $088D < $0C) 2 more ($B2AC); 8.8 velocity from tables $DE9E/$DEB6 times 8, signs $DECE/$DEE6; freed outside $08-$F7
+0AD B40E FireLargeEnemyPair ; stage 3: 2 shots at ($80,$52) into free slots of $0A20, $088D + 1
+0AD B46A FireLargeEnemyFan ; stage 3: $087A = 0 (player X >= $80) or $FF; 15 shots in slots 0-14 at ($80,$50)
+0AD B4B5 SpawnEnemyE0Left ; first free enemy slot: kind $E0 at X 0, Y $50, HP $09B0 = 5, sprite $DB48 (wave type $0C)
+0AD B4E5 FireEnemyE0Ring ; kind $E0 at X $87-$88: clears the velocity of all 32 shots, then 18 shots from it with speeds $DEFE/$DF10 times 8, signs $DF22/$DF34, $0BC0 = $20
+0AD B5B3 MoveRingShot ; shot Y with $0BC0 = $20: 8.8 move with fraction bytes $0CA0/$0CC0 and signs $0CE0/$08E0; freed outside $08-$F7; back to MoveEnemyShotsNextSlot
+0AD B79B MoveAimedShots ; the 16 shots of $0D20 (LargeEnemyFireAimed): 8.8 move with signs $0DB0/$0DC0, freed outside $08-$F7, CheckAimedShotHitsPlayer
+0AE CA10 RunWaveType0D ; UpdateEnemyWaves for wave type $0D: SpawnEnemyD5Center at count $10, NextEnemyWave at the count from $DCBC
+0AE CA33 UpdateEnemyWavesDone ; the RTS that ends UpdateEnemyWaves (shared by all wave types)

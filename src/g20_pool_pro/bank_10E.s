@@ -94,7 +94,8 @@ StartGameBank:
     STA AddrA000Bank            ; C35B
     JSR MapRomA000              ; C35D
     JMP RunGame                 ; C360
-LC363:
+SelectCollisionAngleSteep:
+; ResolveBallCollision with |dy| >= |dx|: angle $0692 from a table row picked by |dx| ($06B8), then TurnCollidingBalls
     LDA $06B8                   ; C363
     CMP #$00                    ; C366
     BNE LC376                   ; C368
@@ -139,7 +140,8 @@ LC3BF:
     SEC                         ; C3C1
     SBC $0692                   ; C3C2
     STA $0692                   ; C3C5
-LC3C8:
+TurnCollidingBalls:
+; by the relative position of the two balls adds or subtracts angle $0692 to both directions $06E0/$06E8 (wrapping), $0699 = side; then the new velocities; ends at $BDB9 for the next pair or $B644
     LDA $06E2                   ; C3C8
     CMP $06EA                   ; C3CB
     BCC LC442                   ; C3CE
@@ -1053,7 +1055,7 @@ LCB8C:
     LDA $06B5                   ; CB95
     CMP #$01                    ; CB98
     BCC LCB9F                   ; CB9A
-    JMP B10D_BDB9               ; CB9C
+    JMP ResolveBallCollision    ; CB9C
 LCB9F:
     LDA $0807                   ; CB9F
     CMP #$02                    ; CBA2
@@ -1070,7 +1072,7 @@ LCBAB:
     STA $0650,Y                 ; CBBC
     LDA $080E                   ; CBBF
     BNE LCBAB                   ; CBC2
-    JMP B10D_B644               ; CBC4
+    JMP SetBallVelocities       ; CBC4
 ShowRoundTally:
 ; JMP from PlayGame ($AB5F, $ACE5): stage 4, sprite CHR banks and palettes, then sprites for the pocketed balls ($08F0 list) and their 1 x 1 blocks, run bonus into the digits $0922/$0923
     JSR JmpClrACTFun            ; CBC7

@@ -112,3 +112,6 @@
 124 850D PlayDrumNote ; sound driver: noise-channel note: high nibble $F stops the DMC (SND_CHN $0F), $C is a rest, other values through a drum table to a sound number: $37 and up PlayDmcSample, lower ones PlayDrumSound; with the drum-kit flag (bit 7) nibble + kit offset picks the DMC sample directly
 124 8567 PlayDmcSample ; sound driver: A = sound number $37+: minus $35, times 4 indexes the DMC table: SND_CHN $0F, then DMC_FREQ/RAW/START/LEN, SND_CHN $1F; X = 3
 124 80F6 ApplySoundMute ; sound driver, called when the mute request differs from the mute flag (CMP at $815B): A nonzero -> JMP $8013 (silence the APU); zero -> RestoreChannelVolume-style rewrite of channel 0 (JSR $811C, X = Y = 0) if channel 0 has a sound and channel 4 none; stores A in the channel register-offset byte, not in the mute flag
+; round 7: far JMP targets inside UpdateOpponentAI
+126 CC30 UpdateOpponentAIBusy ; UpdateOpponentAI with the opponent busy ($062C not 0 or 4): for actions 5/6 with $066C clear and $0624 >= 1 scans the 10 balls for a rolling one ($0748,X) within $28 of Y $3F to aim at; actions 2/3 set $0664 = $FF
+126 CDE0 UpdateOpponentAIDone ; the end of UpdateOpponentAI: $0668 = 0, RTS (JMP target of every decision branch)

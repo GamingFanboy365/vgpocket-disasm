@@ -201,3 +201,8 @@
 1EF F3A7 ClearStepXUnlessScrolling ; X step $0B20,X kept only when the screen can scroll that way ($80 bit 0 right / bit 1 left) and the object is past X $80; else cleared (its caller then uses it as the scroll speed $7F)
 1EF F3DD NudgeScrollSpeedsToObject ; scroll speeds $7E/$7F +1 or -1 while the object minus the speed is past Y $78 / X $80 and $80 allows that direction; the X increase tests $80 bit 2 (down) where bit 0 would be expected
 1EF F7F7 LoadPaletteBlock3 ; same code as LoadPaletteBlock3 in other kernel games: CopyPaletteBlock with Y = $30, X = $0C
+; round 7
+1ED A789 SettleOrDropType13Object ; released type-$0D object (ReleaseType4AsType13Object) after a fall: as SettleOrDropType1Object with cells $05BD/$05BB/$05BC, list entry $05BE and $05B9; when it falls on, action 1
+1ED B83D SpawnType3Slots2to8 ; type 3, hit class 0, $0C03 = 0 (SpawnFromRecordSlots2to8); called by StartLevel0-3
+1ED B876 SpawnType8Slots9to13 ; type 8, hit class 0 at X $84, Y $78 (SpawnFromRecordSlots9to13); the pause object of SpawnPauseObject
+1ED B8E1 SpawnType6Slots2to8 ; type 6, hit class 4 (SpawnFromRecordSlots2to8); code in a data region, called by MowCellBelow and the other MowCell routines

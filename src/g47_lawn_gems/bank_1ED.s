@@ -928,7 +928,8 @@ B1ED_A765:
     ORA #$80                    ; A783
     STA EVTConvert,X            ; A785
     RTS                         ; A788
-B1ED_A789:
+SettleOrDropType13Object:
+; released type-$0D object (ReleaseType4AsType13Object) after a fall: as SettleOrDropType1Object with cells $05BD/$05BB/$05BC, list entry $05BE and $05B9; when it falls on, action 1
     LDA $05BD                   ; A789
     CLC                         ; A78C
     ADC #$0E                    ; A78D
@@ -2730,7 +2731,8 @@ SpawnType15Slots2to8:
     STA $0C0A                   ; B836
     JSR SpawnFromRecordSlots2to8; B839
     RTS                         ; B83C
-B1ED_B83D:
+SpawnType3Slots2to8:
+; type 3, hit class 0, $0C03 = 0 (SpawnFromRecordSlots2to8); called by StartLevel0-3
     LDA #$03                    ; B83D
     STA $0C02                   ; B83F
     LDA #$00                    ; B842
@@ -2759,7 +2761,8 @@ SpawnType12Slots9to13:
     STA $0C03                   ; B86F
     JSR SpawnFromRecordSlots9to13; B872
     RTS                         ; B875
-B1ED_B876:
+SpawnType8Slots9to13:
+; type 8, hit class 0 at X $84, Y $78 (SpawnFromRecordSlots9to13); the pause object of SpawnPauseObject
     LDA #$08                    ; B876
     STA $0C02                   ; B878
     LDA #$00                    ; B87B
@@ -2805,7 +2808,8 @@ SpawnType2AheadOfObject:
     STA $0C0A                   ; B8DA
     JSR SpawnFromRecordSlots2to8; B8DD
     RTS                         ; B8E0
-B1ED_B8E1:
+SpawnType6Slots2to8:
+; type 6, hit class 4 (SpawnFromRecordSlots2to8); code in a data region, called by MowCellBelow and the other MowCell routines
 ; data region $3DB8E1-$3DB8EE (code): code that decoded code at $D2CC (bank 1ED) branches, falls or calls into; not decoded by disasm.py; bank 1ED is the only bank of the module placed at $A000-$BFFF
     .byte $A9,$06,$8D,$02,$0C,$A9,$04,$8D,$0A,$0C,$20,$36,$B9,$60
 SpawnType7Slots2to8:

@@ -216,7 +216,8 @@ B1BD_A1A8:
     ORA #$20                    ; A1B0
     STA $0920,X                 ; A1B2
     RTS                         ; A1B5
-B1BD_A1B6:
+DispatchGameState:
+; called by StateMajor4 ($D5F2): JumpTableA on the low nibble of StateMajor ($2F) to the State4x handlers
     LDA StateMajor              ; A1B6
     AND #$0F                    ; A1B8
     JSR JumpTableA              ; A1BA

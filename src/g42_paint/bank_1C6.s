@@ -173,17 +173,17 @@ LC4F7:
     CLC                         ; C4FA
     ADC $05BE                   ; C4FB
     STA $05C6                   ; C4FE
-    JSR B1C1_BEBC               ; C501
+    JSR SetScoreCarryBit1       ; C501
     LDA $05C5                   ; C504
     CLC                         ; C507
     ADC $05BD                   ; C508
     STA $05C5                   ; C50B
-    JSR B1C1_BECD               ; C50E
+    JSR SetScoreCarryBit2       ; C50E
     LDA $05C4                   ; C511
     CLC                         ; C514
     ADC $05BC                   ; C515
     STA $05C4                   ; C518
-    JSR B1C1_BEDE               ; C51B
+    JSR SetScoreCarryBit3       ; C51B
     LDA $05C0                   ; C51E
     AND #$01                    ; C521
     BEQ LC53B                   ; C523
@@ -195,7 +195,7 @@ LC4F7:
     LDA $05C6                   ; C531
     CMP #$0A                    ; C534
     BNE LC53B                   ; C536
-    JSR B1C1_BEBC               ; C538
+    JSR SetScoreCarryBit1       ; C538
 LC53B:
     LDA $05C0                   ; C53B
     AND #$02                    ; C53E
@@ -209,7 +209,7 @@ LC53B:
     LDA $05C5                   ; C54F
     CMP #$0A                    ; C552
     BNE LC559                   ; C554
-    JSR B1C1_BECD               ; C556
+    JSR SetScoreCarryBit2       ; C556
 LC559:
     LDA $05C0                   ; C559
     AND #$04                    ; C55C
@@ -224,7 +224,7 @@ LC559:
     LDA $05C4                   ; C56E
     CMP #$0A                    ; C571
     BNE LC578                   ; C573
-    JSR B1C1_BEDE               ; C575
+    JSR SetScoreCarryBit3       ; C575
 LC578:
     LDA $05C0                   ; C578
     AND #$08                    ; C57B

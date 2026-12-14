@@ -207,3 +207,5 @@
 083 8567 PlayDmcSample ; sound driver: A = sound number $37+: minus $35, times 4 indexes the DMC table: SND_CHN $0F, then DMC_FREQ/RAW/START/LEN, SND_CHN $1F; X = 3
 08F E36A GetScrolledTileAddress ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
 08F F7F7 LoadPaletteBlock3 ; same code as LoadPaletteBlock3 in other kernel games: CopyPaletteBlock with Y = $30, X = $0C
+; round 7
+081 A999 DispatchGameState ; called by StateMajor4 ($C481): JumpTableA on the low nibble of StateMajor to State40-State49

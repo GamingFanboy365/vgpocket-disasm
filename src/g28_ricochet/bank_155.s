@@ -82,7 +82,7 @@ B155_A08A:
     LDA #$01                    ; A0C2
     STA $0643                   ; A0C4
 B155_A0C7:
-    JMP B155_A753               ; A0C7
+    JMP FindHitBrickEnd         ; A0C7
 B155_A0CA:
     LDA $06A0                   ; A0CA
     STA $063E                   ; A0CD
@@ -156,7 +156,7 @@ B155_A146:
     LDA #$01                    ; A17E
     STA $0643                   ; A180
 B155_A183:
-    JMP B155_A753               ; A183
+    JMP FindHitBrickEnd         ; A183
 B155_A186:
     LDA $06A0                   ; A186
     STA $063E                   ; A189
@@ -234,7 +234,7 @@ B155_A20A:
     LDA #$01                    ; A242
     STA $0643                   ; A244
 B155_A247:
-    JMP B155_A753               ; A247
+    JMP FindHitBrickEnd         ; A247
 B155_A24A:
     LDA $06A0                   ; A24A
     STA $063E                   ; A24D
@@ -315,7 +315,7 @@ B155_A2D4:
     LDA #$01                    ; A30C
     STA $0643                   ; A30E
 B155_A311:
-    JMP B155_A753               ; A311
+    JMP FindHitBrickEnd         ; A311
 B155_A314:
     LDA $06A0                   ; A314
     STA $063E                   ; A317
@@ -425,7 +425,7 @@ B155_A413:
     LDA #$01                    ; A413
     STA $0643                   ; A415
 B155_A418:
-    JMP B155_A753               ; A418
+    JMP FindHitBrickEnd         ; A418
 B155_A41B:
     LDA $06A0                   ; A41B
     STA $063E                   ; A41E
@@ -539,7 +539,7 @@ B155_A524:
     LDA #$01                    ; A524
     STA $0643                   ; A526
 B155_A529:
-    JMP B155_A753               ; A529
+    JMP FindHitBrickEnd         ; A529
 B155_A52C:
     LDA $06A0                   ; A52C
     STA $063E                   ; A52F
@@ -653,7 +653,7 @@ B155_A634:
     LDA #$01                    ; A634
     STA $0643                   ; A636
 B155_A639:
-    JMP B155_A753               ; A639
+    JMP FindHitBrickEnd         ; A639
 B155_A63C:
     LDA $06A0                   ; A63C
     STA $063E                   ; A63F
@@ -675,7 +675,7 @@ B155_A63C:
     LDA $063E                   ; A66D
     CMP #$F8                    ; A670
     BCC B155_A677               ; A672
-    JMP B155_A753               ; A674
+    JMP FindHitBrickEnd         ; A674
 B155_A677:
     LDA $063E                   ; A677
     AND #$F0                    ; A67A
@@ -685,7 +685,7 @@ B155_A677:
     AND #$F0                    ; A683
     CMP #$A0                    ; A685
     BCC B155_A68C               ; A687
-    JMP B155_A753               ; A689
+    JMP FindHitBrickEnd         ; A689
 B155_A68C:
     LDA $063E                   ; A68C
     CLC                         ; A68F
@@ -695,7 +695,7 @@ B155_A68C:
     LDA EVTType,Y               ; A698
     CMP #$00                    ; A69B
     BNE B155_A6A2               ; A69D
-    JMP B155_A753               ; A69F
+    JMP FindHitBrickEnd         ; A69F
 B155_A6A2:
     LDA $064E                   ; A6A2
     CLC                         ; A6A5
@@ -726,7 +726,7 @@ B155_A6A2:
     LDA $06D9                   ; A6E3
     CMP $0626                   ; A6E6
     BCC B155_A6EE               ; A6E9
-    JMP B155_A753               ; A6EB
+    JMP FindHitBrickEnd         ; A6EB
 B155_A6EE:
     LDA $063E                   ; A6EE
     STA $064F                   ; A6F1
@@ -746,7 +746,7 @@ B155_A6EE:
     STA $0607                   ; A717
     LDA $069C                   ; A71A
     CMP #$01                    ; A71D
-    BEQ B155_A753               ; A71F
+    BEQ FindHitBrickEnd         ; A71F
     LDA $061E                   ; A721
     CMP #$02                    ; A724
     BNE B155_A730               ; A726
@@ -763,14 +763,15 @@ B155_A730:
 B155_A73F:
     LDA $061E                   ; A73F
     CMP #$00                    ; A742
-    BNE B155_A753               ; A744
+    BNE FindHitBrickEnd         ; A744
     LDA #$01                    ; A746
     STA $0641                   ; A748
 B155_A74B:
     LDA #$01                    ; A74B
     STA $0643                   ; A74D
-    JMP B155_A753               ; A750
-B155_A753:
+    JMP FindHitBrickEnd         ; A750
+FindHitBrickEnd:
+; the tail of FindHitBrick that every side test jumps to (JMPs from $A0C7, $A183, $A247, $A311, $A418): SetBallDirectionFromHit, RTS
     JSR SetBallDirectionFromHit ; A753
     RTS                         ; A756
 MoveBall:
@@ -1252,12 +1253,13 @@ B155_ABAC:
     LDA #$00                    ; ABBE
     STA $06C9                   ; ABC0
     RTS                         ; ABC3
-B155_ABC4:
+ShowPassText:
+; level cleared (RunLevelClearText): DrawPassWord $06BC (24) times, then ErasePassWord $06BD (12) times; resets both counts and $06C9
     JSR DrawPassWord            ; ABC4
     DEC $06BC                   ; ABC7
     LDA $06BC                   ; ABCA
     CMP #$00                    ; ABCD
-    BNE B155_ABC4               ; ABCF
+    BNE ShowPassText            ; ABCF
     LDA #$18                    ; ABD1
     STA $06BC                   ; ABD3
 B155_ABD6:
@@ -1291,12 +1293,13 @@ B155_AC00:
     LDA #$00                    ; AC12
     STA $06C9                   ; AC14
     RTS                         ; AC17
-B155_AC18:
+ShowVictoryText:
+; game complete (RunGameCompleteText, level 10): DrawVictoryWord 24 times, then EraseVictoryWord 12 times
     JSR DrawVictoryWord         ; AC18
     DEC $06BC                   ; AC1B
     LDA $06BC                   ; AC1E
     CMP #$00                    ; AC21
-    BNE B155_AC18               ; AC23
+    BNE ShowVictoryText         ; AC23
     LDA #$18                    ; AC25
     STA $06BC                   ; AC27
 B155_AC2A:
@@ -1780,7 +1783,7 @@ BounceBallOffPaddle:
 ; unless latched ($06C4): splits the paddle into zones $0700-$0709 ($06CC wide), sets the ball speeds $06DE/$06E0 by the zone the ball X is in, direction $061E = 1, latch, sound $11
     LDA $06C4                   ; B038
     BEQ B155_B040               ; B03B
-    JMP B155_B24D               ; B03D
+    JMP BounceBallOffPaddleDone ; B03D
 B155_B040:
     JSR SetPaddleBox            ; B040
     LDA $06E4                   ; B043
@@ -1821,7 +1824,7 @@ B155_B058:
     STA $06C4                   ; B096
     LDA #$11                    ; B099
     STA $05CD                   ; B09B
-    JMP B155_B24D               ; B09E
+    JMP BounceBallOffPaddleDone ; B09E
 B155_B0A1:
     LDA $06E5                   ; B0A1
     LSR A                       ; B0A4
@@ -1846,7 +1849,7 @@ B155_B0A1:
     STA $06C4                   ; B0D3
     LDA #$11                    ; B0D6
     STA $05CD                   ; B0D8
-    JMP B155_B24D               ; B0DB
+    JMP BounceBallOffPaddleDone ; B0DB
 B155_B0DE:
     LDA $06E5                   ; B0DE
     LSR A                       ; B0E1
@@ -1871,7 +1874,7 @@ B155_B0DE:
     STA $06C4                   ; B110
     LDA #$11                    ; B113
     STA $05CD                   ; B115
-    JMP B155_B24D               ; B118
+    JMP BounceBallOffPaddleDone ; B118
 B155_B11B:
     LDA $06E5                   ; B11B
     LSR A                       ; B11E
@@ -1896,7 +1899,7 @@ B155_B11B:
     STA $06C4                   ; B14D
     LDA #$11                    ; B150
     STA $05CD                   ; B152
-    JMP B155_B24D               ; B155
+    JMP BounceBallOffPaddleDone ; B155
 B155_B158:
     LDA $061A                   ; B158
     CMP $0704                   ; B15B
@@ -1918,7 +1921,7 @@ B155_B158:
     STA $06C4                   ; B183
     LDA #$11                    ; B186
     STA $05CD                   ; B188
-    JMP B155_B24D               ; B18B
+    JMP BounceBallOffPaddleDone ; B18B
 B155_B18E:
     LDA $06E5                   ; B18E
     ASL A                       ; B191
@@ -1943,7 +1946,7 @@ B155_B18E:
     STA $06C4                   ; B1C0
     LDA #$11                    ; B1C3
     STA $05CD                   ; B1C5
-    JMP B155_B24D               ; B1C8
+    JMP BounceBallOffPaddleDone ; B1C8
 B155_B1CB:
     LDA $06E5                   ; B1CB
     ASL A                       ; B1CE
@@ -1968,20 +1971,20 @@ B155_B1CB:
     STA $06C4                   ; B1FD
     LDA #$11                    ; B200
     STA $05CD                   ; B202
-    JMP B155_B24D               ; B205
+    JMP BounceBallOffPaddleDone ; B205
 B155_B208:
     LDA $06E5                   ; B208
     ASL A                       ; B20B
     STA $06E5                   ; B20C
     LDA $061A                   ; B20F
     CMP $0708                   ; B212
-    BCC B155_B24D               ; B215
+    BCC BounceBallOffPaddleDone ; B215
     LDA $061A                   ; B217
     CMP $0709                   ; B21A
     BEQ B155_B227               ; B21D
     LDA $061A                   ; B21F
     CMP $0709                   ; B222
-    BCS B155_B24D               ; B225
+    BCS BounceBallOffPaddleDone ; B225
 B155_B227:
     LDA $06E2                   ; B227
     CLC                         ; B22A
@@ -1997,8 +2000,9 @@ B155_B227:
     STA $06C4                   ; B242
     LDA #$11                    ; B245
     STA $05CD                   ; B247
-    JMP B155_B24D               ; B24A
-B155_B24D:
+    JMP BounceBallOffPaddleDone ; B24A
+BounceBallOffPaddleDone:
+; the RTS that ends BounceBallOffPaddle; each zone branch jumps here after setting the speeds, latch $06C4 and sound $11
     RTS                         ; B24D
 RearmPaddleBounce:
 ; clears the latch $06C4 once ball Y + 6 is above the paddle Y $0614

@@ -740,7 +740,7 @@ LE733:
     LDA PadPressed              ; E733
     AND #$10                    ; E735
     BEQ LE763                   ; E737
-    JSR B1C1_BD8D               ; E739
+    JSR SpawnPauseObject        ; E739
     LDA #$FF                    ; E73C
     STA $3F                     ; E73E
     RTS                         ; E740
@@ -803,9 +803,9 @@ EVTCVTFun:
     LDA B1C1_A001+1,Y           ; E882
     STA $03                     ; E885
     BCC LE893                   ; E887
-    LDA B1C1_A100+1,Y           ; E889
+    LDA TryPlayerMoveDown+1,Y   ; E889
     STA $02                     ; E88C
-    LDA B1C1_A100+2,Y           ; E88E
+    LDA TryPlayerMoveDown+2,Y   ; E88E
     STA $03                     ; E891
 LE893:
     LDA $0820,X                 ; E893

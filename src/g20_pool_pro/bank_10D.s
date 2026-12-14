@@ -513,7 +513,7 @@ B10D_A434:
     STA $09C4                   ; A47C
     LDA #$FF                    ; A47F
     STA $0A10                   ; A481
-    JMP B10D_AAA4               ; A484
+    JMP EvaluateShot            ; A484
 B10D_A487:
     LDA #$00                    ; A487
     STA $58                     ; A489
@@ -630,8 +630,9 @@ B10D_A53C:
     STA $09C4                   ; A584
     LDA #$FF                    ; A587
     STA $0A10                   ; A589
-    JMP B10D_AAA4               ; A58C
-B10D_A58F:
+    JMP EvaluateShot            ; A58C
+RespotBallsAndPlaceCue:
+; phase after a shot that needs it (JMPs from EvaluateShot, $B0C6): balls queued in $0A32/$0A33/$0A35 go back on the table at a free spot near ($B4,$60), the panel is redrawn, the cue ball is put at ($4B,$60) or a free spot, then PlaceCueBallLoop
     JSR EndFrame                ; A58F
     LDA $0A32                   ; A592
     CMP #$00                    ; A595
@@ -881,7 +882,7 @@ B10D_A7AC:
     LDA $06B7                   ; A7B0
     CMP $06A1                   ; A7B3
     BCC B10D_A789               ; A7B6
-    JMP B10D_A7E9               ; A7B8
+    JMP PlaceCueBallLoop        ; A7B8
 B10D_A7BB:
     LDX #$01                    ; A7BB
 B10D_A7BD:
@@ -905,7 +906,8 @@ B10D_A7DD:
     LDA $06B7                   ; A7E1
     CMP $06A1                   ; A7E4
     BCC B10D_A7BD               ; A7E7
-B10D_A7E9:
+PlaceCueBallLoop:
+; per frame: the D-pad moves the cue ball ($0630/$0650) inside the cushions without touching another ball, the panel and balls are drawn; A ends it (StartAiming)
     JSR JmpReadPadsTwice        ; A7E9
     LDA PadPressed              ; A7EC
     AND #$80                    ; A7EE
@@ -913,7 +915,7 @@ B10D_A7E9:
     LDA #$00                    ; A7F2
     STA $0600                   ; A7F4
     STA $06A2                   ; A7F7
-    JMP B10D_ACDE               ; A7FA
+    JMP StartAiming             ; A7FA
 B10D_A7FD:
     LDA $0630                   ; A7FD
     CLC                         ; A800
@@ -1215,8 +1217,9 @@ B10D_AA93:
     CMP $06A1                   ; AA99
     BCC B10D_AA46               ; AA9C
     JSR EndFrame                ; AA9E
-    JMP B10D_A7E9               ; AAA1
-B10D_AAA4:
+    JMP PlaceCueBallLoop        ; AAA1
+EvaluateShot:
+; after the balls stop (and at the start of a game): cue ball ($080F) and last ball ($08E9) pocketed tests, player change $09E3, score digits, foul count $0A10 (12: ShowGameOverScreen), ShowRoundTally, ShowVictoryBlock0400/0440, RespotBallsAndPlaceCue or the next aim
     JSR EndFrame                ; AAA4
     LDA $09E0                   ; AAA7
     CMP #$01                    ; AAAA
@@ -1284,7 +1287,7 @@ B10D_AB18:
     LDA #$00                    ; AB2E
     STA $09E3                   ; AB30
 B10D_AB33:
-    JMP B10D_A58F               ; AB33
+    JMP RespotBallsAndPlaceCue  ; AB33
 B10D_AB36:
     LDX #$00                    ; AB36
     LDA $080F                   ; AB38
@@ -1321,7 +1324,7 @@ B10D_AB6C:
     LDA #$00                    ; AB7D
     STA $09E3                   ; AB7F
 B10D_AB82:
-    JMP B10D_A58F               ; AB82
+    JMP RespotBallsAndPlaceCue  ; AB82
 B10D_AB85:
     LDA $06DF                   ; AB85
     CMP $06C7                   ; AB88
@@ -1454,7 +1457,7 @@ B10D_AC8C:
 B10D_AC97:
     LDA $080F                   ; AC97
     CMP #$70                    ; AC9A
-    BCC B10D_ACDE               ; AC9C
+    BCC StartAiming             ; AC9C
     LDA #$4B                    ; AC9E
     STA $06DC                   ; ACA0
     LDA #$60                    ; ACA3
@@ -1481,8 +1484,9 @@ B10D_ACD1:
     BCC B10D_ACDB               ; ACD6
     JMP ShowGameOverScreen      ; ACD8
 B10D_ACDB:
-    JMP B10D_A58F               ; ACDB
-B10D_ACDE:
+    JMP RespotBallsAndPlaceCue  ; ACDB
+StartAiming:
+; $06DF below 2: ShowRoundTally; else the next ball $09C2 = lowest ball still on the table, $08B0 cleared, aim origin $06A4/$06A6 = cue ball, then AimLoop
     LDA $06DF                   ; ACDE
     CMP #$02                    ; ACE1
     BCS B10D_ACE8               ; ACE3
@@ -1518,7 +1522,8 @@ B10D_AD01:
     LDA #$00                    ; AD24
     STA $06F6                   ; AD26
     STA $06F5                   ; AD29
-B10D_AD2C:
+AimLoop:
+; per frame: Left/Right (pressed) and Up/Down (held) turn the aim angle $06A2; the dotted aim line (sprite $3F) is traced from the cue ball until a ball or cushion; two-player clock $09E4-$09E6; B shows the ball numbers; A goes to the power meter
     LDA $06F6                   ; AD2C
     STA $06F4                   ; AD2F
     LDA $06F5                   ; AD32
@@ -1917,7 +1922,7 @@ B10D_B083:
     LDA #$00                    ; B0C1
     STA $09E3                   ; B0C3
 B10D_B0C6:
-    JMP B10D_A58F               ; B0C6
+    JMP RespotBallsAndPlaceCue  ; B0C6
     .byte $4C,$A4,$AA
 B10D_B0CC:
     LDA PadPressed              ; B0CC
@@ -1943,7 +1948,7 @@ B10D_B0D5:
     JSR DrawSpriteAt            ; B0F9
 B10D_B0FC:
     JSR EndFrame                ; B0FC
-    JMP B10D_AD2C               ; B0FF
+    JMP AimLoop                 ; B0FF
 B10D_B102:
     JSR JmpClrACTFun            ; B102
     LDA #$00                    ; B105
@@ -2164,7 +2169,8 @@ B10D_B2CB:
     LDX #$00                    ; B2CB
     LDA #$00                    ; B2CD
     STA $0928                   ; B2CF
-B10D_B2D2:
+PowerMeterLoop:
+; per frame: the meter ball $09C4 swings between $3C and $5C ($092A), cue frame $0928 cycles, panel blocks blink by $095E; A strikes: speed $0610 from the meter, a too weak shot is dropped (EvaluateShot), else SetBallVelocities
     JSR JmpClrACTFun            ; B2D2
     LDX $0928                   ; B2D5
     LDA LD028,X                 ; B2D8
@@ -2506,7 +2512,7 @@ B10D_B5BC:
     LDA #$00                    ; B5C0
     STA $092A                   ; B5C2
 B10D_B5C5:
-    JMP B10D_B2D2               ; B5C5
+    JMP PowerMeterLoop          ; B5C5
 B10D_B5C8:
     LDA #$00                    ; B5C8
     STA $0A32                   ; B5CA
@@ -2549,14 +2555,15 @@ B10D_B5DE:
     JSR EndFrame                ; B62A
     JSR EndFrame                ; B62D
     JSR EndFrame                ; B630
-    JMP B10D_AAA4               ; B633
+    JMP EvaluateShot            ; B633
 B10D_B636:
     LDA #$FF                    ; B636
     STA $0660                   ; B638
     STA $06F2                   ; B63B
     LDA $06A2                   ; B63E
     STA $0600                   ; B641
-B10D_B644:
+SetBallVelocities:
+; speed $0610 at least 6 (unless $080A >= 2); each ball on the table with $0660,X >= $10 gets X/Y velocity from its direction $0600,X through the tables $E001-$E302; also reached from the fixed bank ($CBC4) after a collision
     LDA $080A                   ; B644
     CMP #$02                    ; B647
     BCS B10D_B657               ; B649
@@ -2640,7 +2647,8 @@ B10D_B6E6:
 B10D_B706:
     LDA #$00                    ; B706
     STA $06FC                   ; B708
-B10D_B70B:
+MoveBallsLoop:
+; one movement step for ball $06FC (JMPs back from the per-ball code, $BC64, $BD84): count-down $09F0, speed $0610 against EVTAction, then the position, cushion and pocket tests
     LDX $06FC                   ; B70B
     LDA $08E0,X                 ; B70E
     CMP #$70                    ; B711
@@ -2707,11 +2715,11 @@ B10D_B792:
     LDA $06FC                   ; B795
     CMP $06A1                   ; B798
     BCS B10D_B7A0               ; B79B
-    JMP B10D_B70B               ; B79D
+    JMP MoveBallsLoop           ; B79D
 B10D_B7A0:
     LDA #$00                    ; B7A0
     STA $06FC                   ; B7A2
-    JMP B10D_BC23               ; B7A5
+    JMP EndBallMoveStep         ; B7A5
 B10D_B7A8:
     LDA $0620,X                 ; B7A8
     STA $06CC                   ; B7AB
@@ -2845,7 +2853,7 @@ B10D_B8AC:
     STA $0940,X                 ; B8FA
     JMP B10D_B900               ; B8FD
 B10D_B900:
-    JMP B10D_BC15               ; B900
+    JMP MoveBallsNextBall       ; B900
 B10D_B903:
     CMP #$02                    ; B903
     BNE B10D_B90C               ; B905
@@ -3198,15 +3206,17 @@ B10D_BC06:
     STX $06F2                   ; BC07
     LDA $06F2                   ; BC0A
     CMP $06A1                   ; BC0D
-    BCS B10D_BC15               ; BC10
+    BCS MoveBallsNextBall       ; BC10
     JMP B10D_BA4B               ; BC12
-B10D_BC15:
+MoveBallsNextBall:
+; ball $06FC + 1, back to MoveBallsLoop until $06A1 balls are done
     INC $06FC                   ; BC15
     LDA $06FC                   ; BC18
     CMP $06A1                   ; BC1B
-    BCS B10D_BC23               ; BC1E
-    JMP B10D_B70B               ; BC20
-B10D_BC23:
+    BCS EndBallMoveStep         ; BC1E
+    JMP MoveBallsLoop           ; BC20
+EndBallMoveStep:
+; all balls stepped: with collisions listed ($06B5) keeps the positions and goes to ResolveBallCollision; else repeats the step $06DF times, then draws everything and, when every ball has stopped, clears the speeds and goes to EvaluateShot
     LDA $06B5                   ; BC23
     CMP #$01                    ; BC26
     BCC B10D_BC52               ; BC28
@@ -3226,7 +3236,7 @@ B10D_BC40:
     STA EVTDispY                ; BC46
     LDA $0600                   ; BC49
     STA EVTDispX                ; BC4C
-    JMP B10D_BDB9               ; BC4F
+    JMP ResolveBallCollision    ; BC4F
 B10D_BC52:
     LDA #$00                    ; BC52
     STA $06FC                   ; BC54
@@ -3235,7 +3245,7 @@ B10D_BC52:
     BCS B10D_BC67               ; BC5D
     LDA #$00                    ; BC5F
     STA $06B4                   ; BC61
-    JMP B10D_B70B               ; BC64
+    JMP MoveBallsLoop           ; BC64
 B10D_BC67:
     JSR JmpClrACTFun            ; BC67
     LDA #$00                    ; BC6A
@@ -3354,7 +3364,7 @@ B10D_BD73:
     LDA $06F2                   ; BD7C
     CMP $06A1                   ; BD7F
     BCC B10D_BD73               ; BD82
-    JMP B10D_B70B               ; BD84
+    JMP MoveBallsLoop           ; BD84
 B10D_BD87:
     LDY #$00                    ; BD87
     LDA #$00                    ; BD89
@@ -3375,8 +3385,9 @@ B10D_BD8E:
     LDA $0650                   ; BDAD
     STA $06A6                   ; BDB0
     STA $06AD                   ; BDB3
-    JMP B10D_AAA4               ; BDB6
-B10D_BDB9:
+    JMP EvaluateShot            ; BDB6
+ResolveBallCollision:
+; sound $11; takes the last two balls of the list $0850 ($06B5 - 2), their positions and directions to $06E0-$06EE, |dx| and |dy|; |dy| >= |dx| goes to SelectCollisionAngleSteep, else angle $0692 from the tables $D21E-$D24B and TurnCollidingBalls
     LDA #$00                    ; BDB9
     STA $09E7                   ; BDBB
     LDA #$11                    ; BDBE
@@ -3438,7 +3449,7 @@ B10D_BE4F:
     LDA $06BA                   ; BE4F
     CMP $06B8                   ; BE52
     BCC B10D_BE5A               ; BE55
-    JMP LC363                   ; BE57
+    JMP SelectCollisionAngleSteep; BE57
 B10D_BE5A:
     LDA $06BA                   ; BE5A
     CMP #$00                    ; BE5D
@@ -3446,40 +3457,40 @@ B10D_BE5A:
     LDY $06B8                   ; BE61
     LDA LD21E,Y                 ; BE64
     STA $0692                   ; BE67
-    JMP LC3C8                   ; BE6A
+    JMP TurnCollidingBalls      ; BE6A
 B10D_BE6D:
     CMP #$01                    ; BE6D
     BNE B10D_BE7D               ; BE6F
     LDY $06B8                   ; BE71
     LDA LD227,Y                 ; BE74
     STA $0692                   ; BE77
-    JMP LC3C8                   ; BE7A
+    JMP TurnCollidingBalls      ; BE7A
 B10D_BE7D:
     CMP #$02                    ; BE7D
     BNE B10D_BE8D               ; BE7F
     LDY $06B8                   ; BE81
     LDA LD230,Y                 ; BE84
     STA $0692                   ; BE87
-    JMP LC3C8                   ; BE8A
+    JMP TurnCollidingBalls      ; BE8A
 B10D_BE8D:
     CMP #$03                    ; BE8D
     BNE B10D_BE9D               ; BE8F
     LDY $06B8                   ; BE91
     LDA LD239,Y                 ; BE94
     STA $0692                   ; BE97
-    JMP LC3C8                   ; BE9A
+    JMP TurnCollidingBalls      ; BE9A
 B10D_BE9D:
     CMP #$04                    ; BE9D
     BNE B10D_BEAD               ; BE9F
     LDY $06B8                   ; BEA1
     LDA LD242,Y                 ; BEA4
     STA $0692                   ; BEA7
-    JMP LC3C8                   ; BEAA
+    JMP TurnCollidingBalls      ; BEAA
 B10D_BEAD:
     LDY $06B8                   ; BEAD
     LDA LD24B,Y                 ; BEB0
     STA $0692                   ; BEB3
-    JMP LC3C8                   ; BEB6
+    JMP TurnCollidingBalls      ; BEB6
     .byte $60,$60,$A9,$00,$85,$7E,$A9,$00,$85,$7F,$A9,$80,$85,$87,$A5,$36
     .byte $29,$01,$F0,$04,$A9,$02,$85,$7F,$A5,$36,$29,$02,$F0,$04,$A9,$FE
     .byte $85,$7F,$A5,$36,$29,$04,$F0,$04,$A9,$02,$85,$7E,$A5,$36,$29,$08

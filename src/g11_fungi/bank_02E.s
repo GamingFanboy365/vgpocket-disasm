@@ -378,11 +378,11 @@ LCBE8:
     LDA $06D0                   ; CC06
     CMP #$0F                    ; CC09
     BEQ LCC16                   ; CC0B
-    JSR B02D_A241               ; CC0D
+    JSR ShowLevelClear          ; CC0D
     JSR ScreenOff               ; CC10
     JMP LCBAB                   ; CC13
 LCC16:
-    JSR B02D_A29B               ; CC16
+    JSR ShowAllLevelsClear      ; CC16
     JSR ScreenOff               ; CC19
     RTS                         ; CC1C
 LCC1D:
@@ -401,7 +401,7 @@ LCC37:
     JSR ScreenOff               ; CC3A
     RTS                         ; CC3D
 LCC3E:
-    JSR B02D_A49D               ; CC3E
+    JSR AwardLifeForThreeItems  ; CC3E
     JSR DrawScore               ; CC41
     JSR UpdateTimerDigits       ; CC44
     JSR DrawLevelNumber         ; CC47

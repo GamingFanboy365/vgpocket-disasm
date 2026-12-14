@@ -107,3 +107,15 @@
 1DC 8E19 PlayDrumNote ; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
 1DC 8E73 PlayDmcSample ; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3
 1DE C411 AdvanceToNextStage ; JMP from CheckStageClear: below stage 10 ScreenOff, stage $0606 + 1, $0698 = 2 (RunGame plays the next stage); from stage 10 sprite $45 at ($80,$5A) each frame until A or Start, then $0698 = 1
+; round 7
+1DD A141 RemoveType16Entry ; A = index: shifts the type-$16 tables $0D52/$0D58 down over it ($0D7C = index), then RemoveNthEntryOfType $16; called by CheckPlayerContacts and CheckShotHits
+1DD A16A RemoveType15Entry ; A = index: shifts the type-$15 tables $0D46/$0D4C down over it ($0D7B = index), then RemoveNthEntryOfType $15; code in a data region, called by CheckPlayerContacts and CheckShotHits
+1DD A79A DrawSpriteEntriesLoop ; DrawSpriteEntries: next 3-byte entry of the $0800 list; $FF ends the list (DrawSpriteEntriesDone)
+1DD A9E9 DrawSpriteEntriesNext ; DrawSpriteEntries: JMP back to DrawSpriteEntriesLoop after each entry
+1DD A9EC DrawSpriteEntriesDone ; DrawSpriteEntries end: ClearTable0D74, RTS
+1DD AE21 PixelToScreenOffset ; X/Y = pixel position: X:A = (Y + $20) * 4 + X / 8 (shift-add multiply in $0686-$068B), passed to QueueScreenBlockBoth in $02/$03 by CheckShotHits; code in a data region
+1DE C78D CheckShotHitsLoop ; CheckShotHits: next shot $0648, FindOverlappingEntry type $17
+1DE CBD2 CheckShotHitsNext ; CheckShotHits: loops back to CheckShotHitsLoop while $0648 < $064A (shot count + 1)
+1DE CE05 UpdateMovingEntriesLoop ; UpdateMovingEntries: next 3-byte entry of the $0800 list; $FF ends it (UpdateMovingEntriesDone)
+1DE D48C UpdateMovingEntriesNext ; UpdateMovingEntries: JMP back to UpdateMovingEntriesLoop after each entry
+1DE D48F UpdateMovingEntriesDone ; UpdateMovingEntries end: ClearTable0D74, RTS

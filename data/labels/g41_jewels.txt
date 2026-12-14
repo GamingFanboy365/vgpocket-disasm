@@ -144,3 +144,5 @@
 1BC 8F97 ParseCommandsFormat1 ; sound driver: channel data in format 1: $F0-$FA note lengths, $FB-$FF flow commands (RunStreamControl), high nibble 0 sets length/duty/sweep (same code as ParseCommandsFormat1 in other games); Smart Monkey bank 0EC $8598
 1BC 912B StartNote ; sound driver: note byte: SetNoteLengthFromStream; the triangle channel (2) goes to its own path, else SelectNoteVolumeFlags and the envelopes restart; then the period (same code as StartNote in other games); Smart Monkey bank 0EC $872C
 1BC 9593 RunStreamControl ; sound driver: control commands $xB set loop point, $xC clear call flag, $xD call/return, $xE repeat or jump, $xF end (same code as RunStreamControl in the menu and other games); Smart Monkey bank 0EC $8B94
+; round 7
+1BD A1B6 DispatchGameState ; called by StateMajor4 ($D5F2): JumpTableA on the low nibble of StateMajor ($2F) to the State4x handlers

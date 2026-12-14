@@ -192,7 +192,7 @@ StateMajor4:
     LDA #$18                    ; C360
     STA AddrA000Bank            ; C362
     JSR MapRomA000              ; C364
-    JSR B0FC_AEEF               ; C367
+    JSR DispatchGameState       ; C367
     RTS                         ; C36A
 StateMajor5:
     RTS                         ; C36B

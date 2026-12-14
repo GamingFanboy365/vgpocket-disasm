@@ -1736,7 +1736,8 @@ EndSwapMove:
     ORA #$80                    ; AEE9
     STA EVTConvert,X            ; AEEB
     RTS                         ; AEEE
-B0FC_AEEF:
+DispatchGameState:
+; called by StateMajor4 ($C367): JumpTableA on the low nibble of StateMajor to State40-State49
     LDA StateMajor              ; AEEF
     AND #$0F                    ; AEF1
     JSR JumpTableA              ; AEF3
@@ -2854,7 +2855,8 @@ EraseTimeBarSegment:
     LDA #$00                    ; B8C7
     STA $059A                   ; B8C9
     RTS                         ; B8CC
-B0FC_B8CD:
+SpawnPauseObject:
+; called by HandlePause ($E8F6) when Start pauses: record $0C02 type 7 at $0C06 = $88, $0C08 = $98, SpawnObjectSlots1to13
     .byte $A0
 ; data region $1F98CE-$1F992D (code): code that decoded code at $E8F6 (bank 0FC) branches, falls or calls into; not decoded by disasm.py; bank 0FC is the only bank of the module placed at $A000-$BFFF
     .byte $00,$A9,$07,$8D,$02,$0C,$A9,$00,$8D,$03,$0C,$A9,$00,$8D,$04,$0C

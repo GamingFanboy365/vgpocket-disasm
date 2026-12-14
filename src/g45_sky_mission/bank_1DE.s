@@ -624,7 +624,7 @@ LC617:
     LDX $0674                   ; C620
     LDY $0676                   ; C623
     JSR FindEntryOfTypeAt       ; C626
-    JSR B1DD_A16A               ; C629
+    JSR RemoveType15Entry       ; C629
     LDA #$3C                    ; C62C
     JSR AddEnergy               ; C62E
     .byte $A9
@@ -638,7 +638,7 @@ LC63E:
     LDX $0674                   ; C647
     LDY $0676                   ; C64A
     JSR FindEntryOfTypeAt       ; C64D
-    JSR B1DD_A141               ; C650
+    JSR RemoveType16Entry       ; C650
     LDA $0678                   ; C653
     CMP #$00                    ; C656
     BNE LC66D                   ; C658
@@ -784,7 +784,8 @@ LC787:
     CLC                         ; C787
     ADC #$01                    ; C788
     STA $064A                   ; C78A
-LC78D:
+CheckShotHitsLoop:
+; CheckShotHits: next shot $0648, FindOverlappingEntry type $17
     CLC                         ; C78D
     INC $0648                   ; C78E
     LDA #$17                    ; C791
@@ -795,7 +796,7 @@ LC78D:
     LDA $0604                   ; C79F
     CMP #$00                    ; C7A2
     BNE LC7A9                   ; C7A4
-    JMP LCBD2                   ; C7A6
+    JMP CheckShotHitsNext       ; C7A6
 LC7A9:
     LDA $0604                   ; C7A9
     CMP #$04                    ; C7AC
@@ -813,7 +814,7 @@ LC7B6:
     LDA $0D64,X                 ; C7C5
     CMP #$00                    ; C7C8
     BNE LC7CF                   ; C7CA
-    JMP LCBD2                   ; C7CC
+    JMP CheckShotHitsNext       ; C7CC
 LC7CF:
     LDA #$16                    ; C7CF
     STA $05CD                   ; C7D1
@@ -831,7 +832,7 @@ LC7CF:
     STA $05                     ; C7ED
     LDX $0674                   ; C7EF
     LDY $0676                   ; C7F2
-    JSR B1DD_AE21               ; C7F5
+    JSR PixelToScreenOffset     ; C7F5
     STA $02                     ; C7F8
     STX $03                     ; C7FA
     LDA #$02                    ; C7FC
@@ -857,7 +858,7 @@ LC81A:
     STA $05                     ; C827
     LDX $0674                   ; C829
     LDY $0676                   ; C82C
-    JSR B1DD_AE21               ; C82F
+    JSR PixelToScreenOffset     ; C82F
     STA $02                     ; C832
     STX $03                     ; C834
     LDA #$02                    ; C836
@@ -872,7 +873,7 @@ LC842:
     STA $05                     ; C848
     LDX $0674                   ; C84A
     LDY $0676                   ; C84D
-    JSR B1DD_AE21               ; C850
+    JSR PixelToScreenOffset     ; C850
     STA $02                     ; C853
     STX $03                     ; C855
     LDA #$02                    ; C857
@@ -884,7 +885,7 @@ LC860:
     JSR RemoveShotEntry         ; C863
     CLC                         ; C866
     DEC $0648                   ; C867
-    JMP LCBD2                   ; C86A
+    JMP CheckShotHitsNext       ; C86A
 LC86D:
     LDA $0604                   ; C86D
     CMP #$07                    ; C870
@@ -902,7 +903,7 @@ LC87A:
     LDA $0D6C,X                 ; C889
     CMP #$00                    ; C88C
     BNE LC893                   ; C88E
-    JMP LCBD2                   ; C890
+    JMP CheckShotHitsNext       ; C890
 LC893:
     LDA #$16                    ; C893
     STA $05CD                   ; C895
@@ -920,7 +921,7 @@ LC893:
     STA $05                     ; C8B1
     LDX $0674                   ; C8B3
     LDY $0676                   ; C8B6
-    JSR B1DD_AE21               ; C8B9
+    JSR PixelToScreenOffset     ; C8B9
     STA $02                     ; C8BC
     STX $03                     ; C8BE
     LDA #$02                    ; C8C0
@@ -946,7 +947,7 @@ LC8DE:
     STA $05                     ; C8EB
     LDX $0674                   ; C8ED
     LDY $0676                   ; C8F0
-    JSR B1DD_AE21               ; C8F3
+    JSR PixelToScreenOffset     ; C8F3
     STA $02                     ; C8F6
     STX $03                     ; C8F8
     LDA #$02                    ; C8FA
@@ -961,7 +962,7 @@ LC906:
     STA $05                     ; C90C
     LDX $0674                   ; C90E
     LDY $0676                   ; C911
-    JSR B1DD_AE21               ; C914
+    JSR PixelToScreenOffset     ; C914
     STA $02                     ; C917
     STX $03                     ; C919
     LDA #$02                    ; C91B
@@ -973,7 +974,7 @@ LC924:
     JSR RemoveShotEntry         ; C927
     CLC                         ; C92A
     DEC $0648                   ; C92B
-    JMP LCBD2                   ; C92E
+    JMP CheckShotHitsNext       ; C92E
 LC931:
     LDA $0604                   ; C931
     CMP #$0D                    ; C934
@@ -984,7 +985,7 @@ LC931:
     JSR RemoveShotEntry         ; C940
     CLC                         ; C943
     DEC $0648                   ; C944
-    JMP LCBD2                   ; C947
+    JMP CheckShotHitsNext       ; C947
 LC94A:
     LDA $0604                   ; C94A
     CMP #$0E                    ; C94D
@@ -1063,7 +1064,7 @@ LC9B1:
 LC9FF:
     CLC                         ; C9FF
     DEC $0648                   ; CA00
-    JMP LCBD2                   ; CA03
+    JMP CheckShotHitsNext       ; CA03
 LCA06:
     LDA $0604                   ; CA06
     CMP #$0F                    ; CA09
@@ -1088,7 +1089,7 @@ LCA06:
     STA $05CD                   ; CA3B
     CLC                         ; CA3E
     DEC $0648                   ; CA3F
-    JMP LCBD2                   ; CA42
+    JMP CheckShotHitsNext       ; CA42
 LCA45:
     LDA $0604                   ; CA45
     CMP #$10                    ; CA48
@@ -1108,7 +1109,7 @@ LCA45:
     STA $0D1A,X                 ; CA6A
     CLC                         ; CA6D
     DEC $0648                   ; CA6E
-    JMP LCBD2                   ; CA71
+    JMP CheckShotHitsNext       ; CA71
 LCA74:
     LDA $0604                   ; CA74
     CMP #$11                    ; CA77
@@ -1119,7 +1120,7 @@ LCA74:
     JSR RemoveShotEntry         ; CA83
     CLC                         ; CA86
     DEC $0648                   ; CA87
-    JMP LCBD2                   ; CA8A
+    JMP CheckShotHitsNext       ; CA8A
 LCA8D:
     LDA $0604                   ; CA8D
     CMP #$12                    ; CA90
@@ -1130,7 +1131,7 @@ LCA8D:
     JSR RemoveShotEntry         ; CA9C
     CLC                         ; CA9F
     DEC $0648                   ; CAA0
-    JMP LCBD2                   ; CAA3
+    JMP CheckShotHitsNext       ; CAA3
 LCAA6:
     LDA $0604                   ; CAA6
     CMP #$13                    ; CAA9
@@ -1143,7 +1144,7 @@ LCAA6:
     LDA $0D2D,X                 ; CAB9
     CMP #$00                    ; CABC
     BEQ LCAC3                   ; CABE
-    JMP LCBD2                   ; CAC0
+    JMP CheckShotHitsNext       ; CAC0
 LCAC3:
     LDA #$F0                    ; CAC3
     STA $0D32,X                 ; CAC5
@@ -1166,7 +1167,7 @@ LCAC3:
     JSR AddScore                ; CAF2
     CLC                         ; CAF5
     DEC $0648                   ; CAF6
-    JMP LCBD2                   ; CAF9
+    JMP CheckShotHitsNext       ; CAF9
 LCAFC:
     LDA $0604                   ; CAFC
     CMP #$14                    ; CAFF
@@ -1183,7 +1184,7 @@ LCAFC:
     JSR RemoveShotEntry         ; CB48
     CLC                         ; CB4B
     DEC $0648                   ; CB4C
-    JMP LCBD2                   ; CB4F
+    JMP CheckShotHitsNext       ; CB4F
 LCB52:
     LDA $0604                   ; CB52
     CMP #$15                    ; CB55
@@ -1192,7 +1193,7 @@ LCB52:
     LDX $0674                   ; CB5B
     LDY $0676                   ; CB5E
     JSR FindEntryOfTypeAt       ; CB61
-    JSR B1DD_A16A               ; CB64
+    JSR RemoveType15Entry       ; CB64
     LDX $0D80                   ; CB67
     LDA #$06                    ; CB6A
     STA $0D81,X                 ; CB6C
@@ -1208,18 +1209,18 @@ LCB52:
     STA $05CD                   ; CB87
     CLC                         ; CB8A
     DEC $0648                   ; CB8B
-    JMP LCBD2                   ; CB8E
+    JMP CheckShotHitsNext       ; CB8E
 LCB91:
     LDA $0604                   ; CB91
     CMP #$16                    ; CB94
-    BNE LCBD2                   ; CB96
+    BNE CheckShotHitsNext       ; CB96
     LDA #$64                    ; CB98
     JSR AddScore                ; CB9A
     LDA #$16                    ; CB9D
     LDX $0674                   ; CB9F
     LDY $0676                   ; CBA2
     JSR FindEntryOfTypeAt       ; CBA5
-    JSR B1DD_A141               ; CBA8
+    JSR RemoveType16Entry       ; CBA8
     LDX $0D80                   ; CBAB
     LDA #$01                    ; CBAE
     STA $0D81,X                 ; CBB0
@@ -1235,11 +1236,12 @@ LCB91:
     JSR RemoveShotEntry         ; CBCB
     CLC                         ; CBCE
     DEC $0648                   ; CBCF
-LCBD2:
+CheckShotHitsNext:
+; CheckShotHits: loops back to CheckShotHitsLoop while $0648 < $064A (shot count + 1)
     LDA $0648                   ; CBD2
     CMP $064A                   ; CBD5
     BCS LCBDD                   ; CBD8
-    JMP LC78D                   ; CBDA
+    JMP CheckShotHitsLoop       ; CBDA
 LCBDD:
     RTS                         ; CBDD
 FindOverlappingEntry:
@@ -1497,7 +1499,8 @@ UpdateMovingEntries:
 ; per entry of type $0E and up: type $0E/$0F bob up and down around a base Y (phase $0D06/$0D12), shots ($17) move 7 pixels by direction $0D5E up to distance $32 and are removed
     LDA #$FF                    ; CE00
     STA $0602                   ; CE02
-LCE05:
+UpdateMovingEntriesLoop:
+; UpdateMovingEntries: next 3-byte entry of the $0800 list; $FF ends it (UpdateMovingEntriesDone)
     CLC                         ; CE05
     INC $0602                   ; CE06
     LDA $0602                   ; CE09
@@ -1508,11 +1511,11 @@ LCE05:
     LDA EVTType,X               ; CE14
     CMP #$FF                    ; CE17
     BNE LCE1E                   ; CE19
-    JMP LD48F                   ; CE1B
+    JMP UpdateMovingEntriesDone ; CE1B
 LCE1E:
     CMP #$0E                    ; CE1E
     BCS LCE25                   ; CE20
-    JMP LD48C                   ; CE22
+    JMP UpdateMovingEntriesNext ; CE22
 LCE25:
     STA $0604                   ; CE25
     INX                         ; CE28
@@ -1563,7 +1566,7 @@ LCE89:
     LDY $0625                   ; CE8D
     JSR SetNthEntryPosition     ; CE90
     INC $0D74                   ; CE93
-    JMP LD48C                   ; CE96
+    JMP UpdateMovingEntriesNext ; CE96
 LCE99:
     LDA $0604                   ; CE99
     CMP #$0F                    ; CE9C
@@ -1607,7 +1610,7 @@ LCEEC:
     LDY $0625                   ; CEF0
     JSR SetNthEntryPosition     ; CEF3
     INC $0D75                   ; CEF6
-    JMP LD48C                   ; CEF9
+    JMP UpdateMovingEntriesNext ; CEF9
 LCEFC:
     LDA $0604                   ; CEFC
     CMP #$10                    ; CEFF
@@ -1739,7 +1742,7 @@ LD00E:
     LDY #$00                    ; D013
     JSR SetNthEntryPosition     ; D015
     INC $0D76                   ; D018
-    JMP LD48C                   ; D01B
+    JMP UpdateMovingEntriesNext ; D01B
 LD01E:
     LDA $0604                   ; D01E
     CMP #$11                    ; D021
@@ -1782,7 +1785,7 @@ LD066:
     LDY #$00                    ; D06B
     JSR SetNthEntryPosition     ; D06D
     INC $0D77                   ; D070
-    JMP LD48C                   ; D073
+    JMP UpdateMovingEntriesNext ; D073
 LD076:
     LDA $0604                   ; D076
     CMP #$12                    ; D079
@@ -1818,7 +1821,7 @@ LD0B3:
     LDY #$00                    ; D0B8
     JSR SetNthEntryPosition     ; D0BA
     INC $0D78                   ; D0BD
-    JMP LD48C                   ; D0C0
+    JMP UpdateMovingEntriesNext ; D0C0
 LD0C3:
     LDA $0604                   ; D0C3
     CMP #$13                    ; D0C6
@@ -1839,7 +1842,7 @@ LD0D0:
     SBC #$01                    ; D0E5
     STA $0D32,X                 ; D0E7
     INC $0D79                   ; D0EA
-    JMP LD48C                   ; D0ED
+    JMP UpdateMovingEntriesNext ; D0ED
 LD0F0:
     LDA #$00                    ; D0F0
     STA $0D2D,X                 ; D0F2
@@ -1895,7 +1898,7 @@ LD157:
     LDY #$00                    ; D15C
     JSR SetNthEntryPosition     ; D15E
     INC $0D79                   ; D161
-    JMP LD48C                   ; D164
+    JMP UpdateMovingEntriesNext ; D164
 LD167:
     LDA $0604                   ; D167
     CMP #$14                    ; D16A
@@ -2030,7 +2033,7 @@ LD274:
     LDY #$00                    ; D279
     JSR SetNthEntryPosition     ; D27B
     INC $0D7A                   ; D27E
-    JMP LD48C                   ; D281
+    JMP UpdateMovingEntriesNext ; D281
 LD284:
     LDA $0604                   ; D284
     CMP #$15                    ; D287
@@ -2097,7 +2100,7 @@ LD309:
     JSR SetNthEntryPosition     ; D310
     INC $0D7B                   ; D313
 LD316:
-    JMP LD48C                   ; D316
+    JMP UpdateMovingEntriesNext ; D316
 LD319:
     LDA $0604                   ; D319
     CMP #$16                    ; D31C
@@ -2183,14 +2186,14 @@ LD3BC:
     JSR SetNthEntryPosition     ; D3C4
     INC $0D7C                   ; D3C7
 LD3CA:
-    JMP LD48C                   ; D3CA
+    JMP UpdateMovingEntriesNext ; D3CA
 LD3CD:
     LDA $0604                   ; D3CD
     CMP #$17                    ; D3D0
     BNE LD3D7                   ; D3D2
     JMP LD3DA                   ; D3D4
 LD3D7:
-    JMP LD48C                   ; D3D7
+    JMP UpdateMovingEntriesNext ; D3D7
 LD3DA:
     LDX $0D7D                   ; D3DA
     LDA $0D61,X                 ; D3DD
@@ -2265,7 +2268,7 @@ LD454:
     JSR RemoveNthEntryOfType    ; D473
     CLC                         ; D476
     DEC $0602                   ; D477
-    JMP LD48C                   ; D47A
+    JMP UpdateMovingEntriesNext ; D47A
 LD47D:
     LDA #$17                    ; D47D
     LDX $0623                   ; D47F
@@ -2273,9 +2276,11 @@ LD47D:
     JSR SetNthEntryPosition     ; D485
     CLC                         ; D488
     INC $0D7D                   ; D489
-LD48C:
-    JMP LCE05                   ; D48C
-LD48F:
+UpdateMovingEntriesNext:
+; UpdateMovingEntries: JMP back to UpdateMovingEntriesLoop after each entry
+    JMP UpdateMovingEntriesLoop ; D48C
+UpdateMovingEntriesDone:
+; UpdateMovingEntries end: ClearTable0D74, RTS
     JSR ClearTable0D74          ; D48F
     RTS                         ; D492
 UpdateHitEffects:

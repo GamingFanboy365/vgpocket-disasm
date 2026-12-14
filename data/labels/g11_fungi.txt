@@ -94,3 +94,7 @@
 02C 850D PlayDrumNote ; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
 02C 8567 PlayDmcSample ; A = sound $37 and up (from StartSound or PlayDrumNote): sound number = A - $35; DMC_FREQ/RAW/START/LEN from the 4-byte entry of that number, SND_CHN $0F then $1F (DMC restarted), X = 3
 02C 80F6 ApplySoundMute ; sound driver, called when the mute request differs from the mute flag (CMP at $815B): A nonzero -> JMP $8013 (silence the APU); zero -> RestoreChannelVolume-style rewrite of channel 0 (JSR $811C, X = Y = 0) if channel 0 has a sound and channel 4 none; stores A in the channel register-offset byte, not in the mute flag
+; round 7: banked JSR targets
+02D A241 ShowLevelClear ; level done below level $0F: sound $12, time bonus (JSR $A515 counts the timer digits $06CB-$06CD into the score), then $30 frames of the score and sprite $30 at ($78,$27)
+02D A29B ShowAllLevelsClear ; after level $0E: sound $15, time bonus ($A515), then the score and sprite $31 at ($78,$27) every frame until PadPressed bit 7 (A)
+02D A49D AwardLifeForThreeItems ; while the type-8 cell count $06DE (TryEnterCell, $D73A) is 3 or more: takes 3 off it and, below 4 lives, adds a life ($06C7) and DrawLifeIcons

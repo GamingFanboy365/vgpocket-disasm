@@ -1134,7 +1134,7 @@ UpdateOpponentAI:
     BEQ LCA2A                   ; CA21
     CMP #$04                    ; CA23
     BEQ LCA2A                   ; CA25
-    JMP LCC30                   ; CA27
+    JMP UpdateOpponentAIBusy    ; CA27
 LCA2A:
     LDA #$00                    ; CA2A
     STA $066C                   ; CA2C
@@ -1292,7 +1292,7 @@ LCB6A:
     STA $0664                   ; CB72
     LDA #$01                    ; CB75
     STA $066C                   ; CB77
-    JMP LCDE0                   ; CB7A
+    JMP UpdateOpponentAIDone    ; CB7A
 LCB7D:
     LDA $0612                   ; CB7D
     CLC                         ; CB80
@@ -1313,7 +1313,7 @@ LCB98:
     STA $0664                   ; CBA0
     LDA #$01                    ; CBA3
     STA $066C                   ; CBA5
-    JMP LCDE0                   ; CBA8
+    JMP UpdateOpponentAIDone    ; CBA8
 LCBAB:
     LDA $062C                   ; CBAB
     BEQ LCBFF                   ; CBAE
@@ -1348,11 +1348,11 @@ LCBE9:
     STA $0666                   ; CBEC
     LDA #$05                    ; CBEF
     STA $0664                   ; CBF1
-    JMP LCDE0                   ; CBF4
+    JMP UpdateOpponentAIDone    ; CBF4
 LCBF7:
     LDA #$03                    ; CBF7
     STA $0664                   ; CBF9
-    JMP LCDE0                   ; CBFC
+    JMP UpdateOpponentAIDone    ; CBFC
 LCBFF:
     LDA $0668                   ; CBFF
     BEQ LCC1E                   ; CC02
@@ -1362,11 +1362,11 @@ LCBFF:
     BNE LCC16                   ; CC0C
     LDA #$FF                    ; CC0E
     STA $0664                   ; CC10
-    JMP LCDE0                   ; CC13
+    JMP UpdateOpponentAIDone    ; CC13
 LCC16:
     LDA #$02                    ; CC16
     STA $0664                   ; CC18
-    JMP LCDE0                   ; CC1B
+    JMP UpdateOpponentAIDone    ; CC1B
 LCC1E:
     JSR FindFarBallNearOpponent ; CC1E
     BNE LCC25                   ; CC21
@@ -1375,8 +1375,9 @@ LCC25:
     STA $0666                   ; CC25
     LDA #$05                    ; CC28
     STA $0664                   ; CC2A
-    JMP LCDE0                   ; CC2D
-LCC30:
+    JMP UpdateOpponentAIDone    ; CC2D
+UpdateOpponentAIBusy:
+; UpdateOpponentAI with the opponent busy ($062C not 0 or 4): for actions 5/6 with $066C clear and $0624 >= 1 scans the 10 balls for a rolling one ($0748,X) within $28 of Y $3F to aim at; actions 2/3 set $0664 = $FF
     CMP #$05                    ; CC30
     BEQ LCC3B                   ; CC32
     CMP #$06                    ; CC34
@@ -1565,7 +1566,7 @@ LCDAE:
 LCDB8:
     LDA #$00                    ; CDB8
     STA $0664                   ; CDBA
-    JMP LCDE0                   ; CDBD
+    JMP UpdateOpponentAIDone    ; CDBD
 LCDC0:
     LDA #$05                    ; CDC0
     STA $0664                   ; CDC2
@@ -1575,14 +1576,15 @@ LCDC8:
     BNE LCDD4                   ; CDCA
     LDA #$FF                    ; CDCC
     STA $0664                   ; CDCE
-    JMP LCDE0                   ; CDD1
+    JMP UpdateOpponentAIDone    ; CDD1
 LCDD4:
     CMP #$03                    ; CDD4
-    BNE LCDE0                   ; CDD6
+    BNE UpdateOpponentAIDone    ; CDD6
     LDA #$FF                    ; CDD8
     STA $0664                   ; CDDA
-    JMP LCDE0                   ; CDDD
-LCDE0:
+    JMP UpdateOpponentAIDone    ; CDDD
+UpdateOpponentAIDone:
+; the end of UpdateOpponentAI: $0668 = 0, RTS (JMP target of every decision branch)
     LDA #$00                    ; CDE0
     STA $0668                   ; CDE2
     RTS                         ; CDE5

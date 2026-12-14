@@ -3,7 +3,8 @@
 .segment "BANK_0AD"
 
     .byte $0D
-B0AD_A001:
+MoveEnemyKindsC0Up:
+; MoveEnemySlot's kind chain continued from $D46B: kinds $C0, $D0, $D2, $D4, $D5 and $E0 move by their own rules, each ends in StepToNextEnemy
     CMP #$C0                    ; A001
     BEQ B0AD_A008               ; A003
     JMP B0AD_A070               ; A005
@@ -226,7 +227,8 @@ StepToNextEnemy:
     JMP MoveEnemySlot           ; A1D4
 B0AD_A1D7:
     RTS                         ; A1D7
-B0AD_A1D8:
+PauseUntilStart:
+; MoveEnemies on Start: each frame sprite $DF78 at ($7A,$60) until Start is pressed again, then ResumeMoveEnemies
     LDA #$00                    ; A1D8
     STA $0602                   ; A1DA
 B0AD_A1DD:
@@ -249,7 +251,8 @@ B0AD_A1FF:
     CMP #$10                    ; A204
     BNE B0AD_A1DD               ; A206
     JMP ResumeMoveEnemies       ; A208
-B0AD_A20B:
+CheckEnemiesTouchPlayer:
+; player box X/Y +-8; each enemy slot (32) not in its cool-down $0BA0,X inside it: DamagePlayerByEnemy
     LDA $0600                   ; A20B
     CLC                         ; A20E
     ADC #$08                    ; A20F
@@ -328,7 +331,8 @@ B0AD_A2A0:
     STA $05CD                   ; A2B4
 B0AD_A2B7:
     RTS                         ; A2B7
-B0AD_A2B8:
+FireAndMovePlayerShots:
+; A held and no explosion ($0840): sound $14 every 2nd call, kind $10 shot at the player X/Y in the first free of 15 slots ($0900); then each shot Y - $0F, freed after 15 steps or outside Y $10-$F7
     LDA PadHeld                 ; A2B8
     AND #$80                    ; A2BA
     BEQ B0AD_A31C               ; A2BC
@@ -411,7 +415,8 @@ B0AD_A35E:
     CMP #$0F                    ; A364
     BCC B0AD_A325               ; A366
     RTS                         ; A368
-B0AD_A369:
+CheckShotsHitEnemies:
+; each enemy slot (32) box +-6 against the 16 shots $0900: HandleShotHitEnemy with $0845/$0846
     LDA #$00                    ; A369
     STA $083F                   ; A36B
     STA $0844                   ; A36E
@@ -587,7 +592,8 @@ B0AD_A4EC:
     STA $0900,Y                 ; A4F1
     STA $0930,Y                 ; A4F4
     RTS                         ; A4F7
-B0AD_A4F8:
+StepEnemy30Path:
+; enemy $0845 (kind $30): X/Y from the path tables $DB7B/$DBBA at step EVTAction,X, frame from $DA67 ($DA27 in stages 1 and 3); step + 1
     LDX $0845                   ; A4F8
     LDY EVTAction,X             ; A4FB
     LDA LDB7B,Y                 ; A4FE
@@ -608,7 +614,8 @@ B0AD_A51E:
 B0AD_A524:
     INC EVTAction,X             ; A524
     RTS                         ; A527
-B0AD_A528:
+StepEnemy40Path:
+; enemy $0845 (kind $40): as StepEnemy30Path with the tables $DBF9/$DC38 and frames $DAE7/$DAA7
     LDX $0845                   ; A528
     LDY EVTAction,X             ; A52B
     LDA LDBF9,Y                 ; A52E
@@ -629,7 +636,8 @@ B0AD_A54E:
 B0AD_A554:
     INC EVTAction,X             ; A554
     RTS                         ; A557
-B0AD_A558:
+AimEnemy90AtPlayer:
+; kind $90 enemy at Y $50: kind $90 with X/Y distance to the player when the player is right of it, else kind $A0 with mirrored distances
     LDX $0845                   ; A558
     LDA $0600                   ; A55B
     CMP $0610,X                 ; A55E
@@ -670,7 +678,8 @@ B0AD_A582:
     STA $0940,X                 ; A5AE
 B0AD_A5B1:
     RTS                         ; A5B1
-B0AD_A5B2:
+CheckEnergyPickup:
+; energy pickup at $0886/$0887 (box +-$10) touching the player: $0885 = 0, sound $11, energy tens $0868 + 2 (at most 9)
     .byte $AD
 ; data region $15A5B3-$15A65B (code): bank 0AD $A5B2-$A65B pickup routines: JSR $A5B2 at $C29F (while $0885 = $FF, energy pickup: +2 to $0868, cap 9) and JSR $A610 at $C286 (while $0896 = $FF: INC $0D07); recursive descent from both entries covers $A5B2-$A65B, every path ends in RTS
     .byte $86,$08,$38,$E9,$10,$8D,$88,$08,$AD,$86,$08,$18,$69,$10,$8D,$89
@@ -679,13 +688,15 @@ B0AD_A5B2:
     .byte $AD,$01,$06,$CD,$8A,$08,$90,$24,$CD,$8B,$08,$B0,$1F,$A9,$00,$8D
     .byte $85,$08,$A9,$11,$8D,$CD,$05,$AD,$68,$08,$18,$69,$02,$8D,$68,$08
     .byte $AD,$68,$08,$C9,$0A,$90,$05,$A9,$09,$8D,$68,$08,$60
-B0AD_A610:
+CheckWeaponPickup:
+; pickup at $0897/$0898 (box +-$10) touching the player: $0896 = 0, shot level $0D07 + 1 (shot sprite table $DB4B), sound $11
     .byte $AD,$97,$08,$38,$E9,$10,$8D,$88,$08,$AD,$97,$08,$18,$69,$10,$8D
     .byte $89,$08,$AD,$98,$08,$38,$E9,$10,$8D,$8A,$08,$AD,$98,$08,$18,$69
     .byte $10,$8D,$8B,$08,$AD,$00,$06,$CD,$88,$08,$90,$1F,$CD,$89,$08,$B0
     .byte $1A,$AD,$01,$06,$CD,$8A,$08,$90,$12,$CD,$8B,$08,$B0,$0D,$A9,$00
     .byte $8D,$96,$08,$EE,$07,$0D,$A9,$11,$8D,$CD,$05,$60
-B0AD_A65C:
+FireEnemyShots:
+; unless $087F = $FF: each enemy whose timer $0B40 is 8 fires into a free slot of $0A20 (32): kind $E0 FireEnemyE0Ring, $D1 straight down, $D0/$B0/$D5/$C0 FireEnemySpreadShot, others aimed at the player
     LDA $087F                   ; A65C
     CMP #$FF                    ; A65F
     BNE B0AD_A664               ; A661
@@ -693,17 +704,18 @@ B0AD_A65C:
 B0AD_A664:
     LDA #$00                    ; A664
     STA $0845                   ; A666
-B0AD_A669:
+FireEnemyShotsSlotLoop:
+; FireEnemyShots' loop over enemy $0845 (JMP back from $A88E)
     LDX $0845                   ; A669
     LDA $0650,X                 ; A66C
     CMP #$00                    ; A66F
     BNE B0AD_A676               ; A671
-    JMP B0AD_A884               ; A673
+    JMP FireEnemyShotsNextSlot  ; A673
 B0AD_A676:
     LDA $0B40,X                 ; A676
     CMP #$08                    ; A679
     BEQ B0AD_A680               ; A67B
-    JMP B0AD_A884               ; A67D
+    JMP FireEnemyShotsNextSlot  ; A67D
 B0AD_A680:
     LDY #$00                    ; A680
 B0AD_A682:
@@ -715,7 +727,7 @@ B0AD_A68C:
     LDA $0650,X                 ; A68C
     CMP #$E0                    ; A68F
     BNE B0AD_A696               ; A691
-    JMP B0AD_B4E5               ; A693
+    JMP FireEnemyE0Ring         ; A693
 B0AD_A696:
     CMP #$D1                    ; A696
     BNE B0AD_A69D               ; A698
@@ -723,19 +735,19 @@ B0AD_A696:
 B0AD_A69D:
     CMP #$D0                    ; A69D
     BNE B0AD_A6A4               ; A69F
-    JMP B0AD_A8AE               ; A6A1
+    JMP FireEnemySpreadShot     ; A6A1
 B0AD_A6A4:
     CMP #$B0                    ; A6A4
     BNE B0AD_A6AB               ; A6A6
-    JMP B0AD_A8AE               ; A6A8
+    JMP FireEnemySpreadShot     ; A6A8
 B0AD_A6AB:
     CMP #$D5                    ; A6AB
     BNE B0AD_A6B2               ; A6AD
-    JMP B0AD_A8AE               ; A6AF
+    JMP FireEnemySpreadShot     ; A6AF
 B0AD_A6B2:
     CMP #$C0                    ; A6B2
     BNE B0AD_A6B9               ; A6B4
-    JMP B0AD_A8AE               ; A6B6
+    JMP FireEnemySpreadShot     ; A6B6
 B0AD_A6B9:
     LDA $0670,X                 ; A6B9
     CMP $0872                   ; A6BC
@@ -764,7 +776,7 @@ B0AD_A6B9:
     STA $0B20,Y                 ; A6FE
     LDA $0670,X                 ; A701
     STA $0872                   ; A704
-    JMP B0AD_A884               ; A707
+    JMP FireEnemyShotsNextSlot  ; A707
 B0AD_A70A:
     LDX $0845                   ; A70A
     LDA $0610,X                 ; A70D
@@ -908,7 +920,7 @@ B0AD_A81F:
     STA $0877                   ; A863
     LDA $0B20,Y                 ; A866
     STA $0878                   ; A869
-    JMP B0AD_A884               ; A86C
+    JMP FireEnemyShotsNextSlot  ; A86C
 B0AD_A86F:
     INY                         ; A86F
     STY $0602                   ; A870
@@ -920,12 +932,13 @@ B0AD_A86F:
     STA $0A20,Y                 ; A87E
 B0AD_A881:
     JMP B0AD_A682               ; A881
-B0AD_A884:
+FireEnemyShotsNextSlot:
+; FireEnemyShots: enemy $0845 + 1, loop until 32 (target of the per-kind branches)
     INC $0845                   ; A884
     LDA $0845                   ; A887
     CMP #$20                    ; A88A
     BCS B0AD_A891               ; A88C
-    JMP B0AD_A669               ; A88E
+    JMP FireEnemyShotsSlotLoop  ; A88E
 B0AD_A891:
     RTS                         ; A891
 B0AD_A892:
@@ -938,8 +951,9 @@ B0AD_A892:
     STA $0A20,Y                 ; A8A3
     LDA #$10                    ; A8A6
     STA $0BC0,Y                 ; A8A8
-    JMP B0AD_A884               ; A8AB
-B0AD_A8AE:
+    JMP FireEnemyShotsNextSlot  ; A8AB
+FireEnemySpreadShot:
+; three shots from enemy $0845 in slots Y, Y+1, Y+2: Y speed 3 each, X speed 0, -1 and +1
     LDX $0845                   ; A8AE
     LDA $0610,X                 ; A8B1
     STA $0A40,Y                 ; A8B4
@@ -997,8 +1011,9 @@ B0AD_A8AE:
     STA $0A80,Y                 ; A93B
     LDA #$03                    ; A93E
     STA $0AC0,Y                 ; A940
-    JMP B0AD_A884               ; A943
-B0AD_A946:
+    JMP FireEnemyShotsNextSlot  ; A943
+MoveEnemyShots:
+; unless $087F = $FF: each shot of $0A20 (kind $10+): $0BC0 = 0 moves by its 8.8 velocity and signs, $20 MoveRingShot, other values 4 px down; freed outside $08-$F7
     LDA $087F                   ; A946
     CMP #$FF                    ; A949
     BNE B0AD_A94E               ; A94B
@@ -1011,7 +1026,7 @@ B0AD_A953:
     LDA $0A20,Y                 ; A956
     CMP #$10                    ; A959
     BCS B0AD_A960               ; A95B
-    JMP B0AD_AA37               ; A95D
+    JMP MoveEnemyShotsNextSlot  ; A95D
 B0AD_A960:
     LDA $0BC0,Y                 ; A960
     CMP #$00                    ; A963
@@ -1020,7 +1035,7 @@ B0AD_A960:
     BEQ B0AD_A96E               ; A969
     JMP B0AD_AA45               ; A96B
 B0AD_A96E:
-    JMP B0AD_B5B3               ; A96E
+    JMP MoveRingShot            ; A96E
 B0AD_A971:
     LDA $0A40,Y                 ; A971
     STA $0831                   ; A974
@@ -1096,11 +1111,12 @@ B0AD_AA0D:
     BCS B0AD_AA32               ; AA29
     CMP #$08                    ; AA2B
     BCC B0AD_AA32               ; AA2D
-    JMP B0AD_AA37               ; AA2F
+    JMP MoveEnemyShotsNextSlot  ; AA2F
 B0AD_AA32:
     LDA #$00                    ; AA32
     STA $0A20,Y                 ; AA34
-B0AD_AA37:
+MoveEnemyShotsNextSlot:
+; MoveEnemyShots: shot $0846 + 1, loop until 32 (MoveRingShot jumps back here)
     INC $0846                   ; AA37
     LDA $0846                   ; AA3A
     CMP #$20                    ; AA3D
@@ -1120,8 +1136,9 @@ B0AD_AA45:
     STA $0A20,Y                 ; AA57
     STA $0BC0,Y                 ; AA5A
 B0AD_AA5D:
-    JMP B0AD_AA37               ; AA5D
-B0AD_AA60:
+    JMP MoveEnemyShotsNextSlot  ; AA5D
+CheckEnemyShotsHitPlayer:
+; each enemy shot within 8 px of the player: shot removed, $0866 = 6, sound $10, energy tens $0868 - 1, or at 0 energy explosion ($0840 = $20, sound $15)
     LDA #$00                    ; AA60
     STA $0846                   ; AA62
 B0AD_AA65:
@@ -1206,7 +1223,8 @@ B0AD_AB03:
     JMP B0AD_AA65               ; AB0D
 B0AD_AB10:
     RTS                         ; AB10
-B0AD_AB11:
+SpawnLargeEnemy:
+; large enemy at ($80,0), HP $086D = $C0, sprite $089E by stage ($DF46-$DF49), $087F = $0895 = $FF
     .byte $A9,$80
     STA $086B                   ; AB13
     LDA #$00                    ; AB16
@@ -1244,7 +1262,8 @@ B0AD_AB54:
     STA $087F                   ; AB5B
     STA $0895                   ; AB5E
     RTS                         ; AB61
-B0AD_AB62:
+MoveLargeEnemySway50ToB0:
+; stage 0: comes down to Y $40, then aimed fire every $30 frames and X swings between $50 and $B0; CheckLargeEnemyCollisions
     LDA $086C                   ; AB62
     CMP #$40                    ; AB65
     BCS B0AD_AB6F               ; AB67
@@ -1375,7 +1394,8 @@ B0AD_AC7A:
     CMP #$0F                    ; AC80
     BCC B0AD_AC04               ; AC82
     RTS                         ; AC84
-B0AD_AC85:
+LargeEnemyAttackStage0:
+; at $0881 = $10: $0882 = $FF and at X $80 UpdateShotStream; at X $60/$A0 ($087A 0/$FF) every 6 counts 15 shots (slots 0-14) at (X, $4A)
     LDA $0881                   ; AC85
     CMP #$10                    ; AC88
     BNE B0AD_AC9E               ; AC8A
@@ -1430,7 +1450,8 @@ B0AD_ACD1:
     STA $08A1                   ; ACFB
 B0AD_ACFE:
     RTS                         ; ACFE
-B0AD_ACFF:
+MoveFanShots:
+; slots 0-14 of kind $FF: 8.8 velocity from the per-slot tables ($DE1F/$DE2F, or $DDDF/$DDEF when $087A is set) times 8 with sign tables; freed outside $08-$F7
     LDA #$00                    ; ACFF
     STA $0602                   ; AD01
 B0AD_AD04:
@@ -1573,7 +1594,8 @@ B0AD_AE23:
     JMP B0AD_AD04               ; AE2D
 B0AD_AE30:
     RTS                         ; AE30
-B0AD_AE31:
+ShowGameOver:
+; player explosion over (from DrawAllSprites, $C76B): sprites $DF4B/$DF4C at ($80,$68)/($80,$78) until A, clears $0D00-$0D08, BlackOutAndEndFrame, JMP RunGame
     JSR JmpClrACTFun            ; AE31
     JSR EndFrame                ; AE34
     LDA #$0C                    ; AE37
@@ -1736,7 +1758,8 @@ B0AD_AF8E:
     CMP #$20                    ; AF94
     BCC B0AD_AF3E               ; AF96
     RTS                         ; AF98
-B0AD_AF99:
+FinishStage:
+; after the large enemy's end ($0892): stage $0D01 + 1, score digit $0D05 + 1, $0D20 list cleared; below stage 4 StartStage, else sprite $DF77 at ($80,$68) until A and a full reset (RunGame)
 ; data region $15AF99-$15B4B4 (code): bank 0AD map-top code: JMP $AF99 at $C461 (stage clear: INC $0D01, after stage 4 (CMP #$04) the all-clear wait and JMP $C0AD, else JMP $C0D4 StartStage) and the per-stage JSR $B04D/$B0F0/$B20A/$B264/$B2F0/$B40E/$B46A in GameFrameLoop ($C1E2-$C252) and $C40B-$C41B; recursive descent from these entries covers $AEA1-$B4E4 with no undefined opcode, leaving the bank only to $C0AD/$C0D4 and kernel $E496-$E523
     .byte $20,$1D,$E5,$20,$23,$E5,$EE,$01,$0D,$AD,$05,$0D,$C9,$09,$B0,$06
     .byte $EE,$05,$0D,$4C,$B7,$AF,$EE,$06,$0D,$A9,$00,$8D,$05,$0D,$A9,$00
@@ -1750,7 +1773,8 @@ B0AD_AF99:
     .byte $C0,$A9,$00,$8D,$00,$0D,$8D,$01,$0D,$8D,$02,$0D,$8D,$03,$0D,$8D
     .byte $04,$0D,$8D,$05,$0D,$8D,$06,$0D,$8D,$07,$0D,$8D,$08,$0D,$20,$F6
     .byte $E4,$4C,$AD,$C0
-B0AD_B04D:
+LargeEnemyAttackStage2:
+; at $0881 = 8 UpdateShotStream at X $80; at X $90 every 4 counts 7 shots at X -$18/+$18, Y $4A into free slots of $0A20
     .byte $AD,$81,$08,$C9,$08,$D0,$12,$A9,$FF,$8D,$82,$08,$AD,$6B,$08,$C9
     .byte $80,$D0,$06,$20,$A1,$AE,$4C,$EF,$B0,$AD,$6B,$08,$C9,$90,$F0,$03
     .byte $4C,$EF,$B0,$A9,$00,$8D,$7A,$08,$8D,$02,$06,$EE,$80,$08,$EE,$81
@@ -1762,7 +1786,8 @@ B0AD_B04D:
     .byte $99,$60,$0A,$A9,$00,$99,$80,$0A,$99,$C0,$0A,$A9,$FF,$99,$20,$0A
     .byte $EE,$02,$06,$AD,$02,$06,$C9,$07,$90,$AE,$A9,$00,$8D,$80,$08,$EE
     .byte $8D,$08,$60
-B0AD_B0F0:
+MoveBurstShotsA:
+; kind $FF shots: every $30 frames (while $088D < 3) another burst ($B08D); 8.8 velocity from tables $DE5F/$DE74 times 16, X sign $DE89; freed outside $08-$F7
     .byte $A9,$00,$8D,$02,$06,$AE,$02,$06,$BD,$20,$0A,$C9,$FF,$F0,$03,$4C
     .byte $FC,$B1,$AD,$8D,$08,$C9,$03,$B0,$12,$EE,$8C,$08,$AD,$8C,$08,$C9
     .byte $30,$90,$08,$A9,$00,$8D,$8C,$08,$20,$8D,$B0,$AD,$7A,$08,$C9,$00
@@ -1781,14 +1806,16 @@ B0AD_B0F0:
     .byte $40,$0A,$C9,$F8,$B0,$11,$BD,$60,$0A,$C9,$08,$90,$0A,$BD,$60,$0A
     .byte $C9,$F8,$B0,$03,$4C,$FC,$B1,$A9,$00,$9D,$20,$0A,$EE,$02,$06,$AD
     .byte $02,$06,$C9,$20,$B0,$03,$4C,$F5,$B0,$60
-B0AD_B20A:
+MoveLargeEnemySway68To98:
+; stages 1 and 2: comes down to Y $40, then aimed fire every $20 frames and X swings between $68 and $98; CheckLargeEnemyCollisions
     .byte $AD,$6C,$08,$C9,$40,$B0,$06,$EE,$6C,$08,$4C,$60,$B2,$AD,$82,$08
     .byte $C9,$FF,$D0,$0A,$AD,$6B,$08,$C9,$80,$D0,$03,$4C,$60,$B2,$EE,$A1
     .byte $08,$AD,$A1,$08,$C9,$20,$90,$03,$20,$67,$B6,$AD,$6E,$08,$C9,$00
     .byte $F0,$03,$4C,$51,$B2,$CE,$6B,$08,$AD,$6B,$08,$C9,$68,$B0,$05,$A9
     .byte $10,$8D,$6E,$08,$4C,$60,$B2,$EE,$6B,$08,$AD,$6B,$08,$C9,$98,$90
     .byte $05,$A9,$00,$8D,$6E,$08,$20,$BC,$AB,$60
-B0AD_B264:
+LargeEnemyAttackStage1:
+; at $0881 = $0A UpdateShotStream at X $80; at X $81 every 6 counts 2 shots at ($80,$4A) ($B2AC)
     .byte $AD,$81,$08,$C9,$0A,$D0,$12,$A9,$FF,$8D,$82,$08,$AD,$6B,$08,$C9
     .byte $80,$D0,$06,$20,$A1,$AE,$4C,$EF,$B2,$AD,$6B,$08,$C9,$81,$F0,$03
     .byte $4C,$EF,$B2,$A9,$00,$8D,$7A,$08,$8D,$02,$06,$EE,$80,$08,$EE,$81
@@ -1798,7 +1825,8 @@ B0AD_B264:
     .byte $02,$06,$A9,$80,$99,$40,$0A,$A9,$4A,$99,$60,$0A,$A9,$00,$99,$80
     .byte $0A,$99,$C0,$0A,$A9,$FF,$99,$20,$0A,$EE,$02,$06,$AD,$02,$06,$C9
     .byte $02,$90,$C5,$A9,$00,$8D,$80,$08,$EE,$8D,$08,$60
-B0AD_B2F0:
+MoveBurstShotsB:
+; kind $FF shots: every 4 frames (while $088D < $0C) 2 more ($B2AC); 8.8 velocity from tables $DE9E/$DEB6 times 8, signs $DECE/$DEE6; freed outside $08-$F7
     .byte $A9,$00,$8D,$02,$06,$AD,$8D,$08,$C9,$0C,$B0,$12,$EE,$8C,$08,$AD
     .byte $8C,$08,$C9,$04,$90,$08,$A9,$00,$8D,$8C,$08,$20,$AC,$B2,$A9,$00
     .byte $8D,$02,$06,$AE,$02,$06,$BD,$20,$0A,$C9,$FF,$F0,$03,$4C,$00,$B4
@@ -1817,20 +1845,23 @@ B0AD_B2F0:
     .byte $08,$90,$18,$BD,$40,$0A,$C9,$F8,$B0,$11,$BD,$60,$0A,$C9,$08,$90
     .byte $0A,$BD,$60,$0A,$C9,$F8,$B0,$03,$4C,$00,$B4,$A9,$00,$9D,$20,$0A
     .byte $EE,$02,$06,$AD,$02,$06,$C9,$20,$B0,$03,$4C,$13,$B3,$60
-B0AD_B40E:
+FireLargeEnemyPair:
+; stage 3: 2 shots at ($80,$52) into free slots of $0A20, $088D + 1
     .byte $A9,$00,$8D,$7A,$08,$8D,$90,$08,$8D,$02,$06,$A9,$00,$8D,$8D,$08
     .byte $A9,$00,$8D,$8E,$08,$8D,$02,$06,$AC,$8E,$08,$B9,$20,$0A,$C9,$00
     .byte $F0,$0D,$EE,$8E,$08,$AD,$8E,$08,$C9,$20,$B0,$E4,$4C,$26,$B4,$AE
     .byte $02,$06,$A9,$80,$99,$40,$0A,$A9,$52,$99,$60,$0A,$A9,$00,$99,$80
     .byte $0A,$99,$C0,$0A,$A9,$FF,$99,$20,$0A,$EE,$02,$06,$AD,$02,$06,$C9
     .byte $02,$90,$C5,$A9,$00,$8D,$80,$08,$EE,$8D,$08,$60
-B0AD_B46A:
+FireLargeEnemyFan:
+; stage 3: $087A = 0 (player X >= $80) or $FF; 15 shots in slots 0-14 at ($80,$50)
     .byte $A9,$00,$8D,$9B,$08,$AD,$00,$06,$C9,$80,$B0,$03,$4C,$81,$B4,$A9
     .byte $00,$8D,$7A,$08,$4C,$86,$B4,$A9,$FF,$8D,$7A,$08,$A9,$00,$8D,$02
     .byte $06,$AE,$02,$06,$A9,$80,$9D,$40,$0A,$A9,$50,$9D,$60,$0A,$A9,$00
     .byte $9D,$80,$0A,$9D,$C0,$0A,$A9,$FF,$9D,$20,$0A,$EE,$02,$06,$AD,$02
     .byte $06,$C9,$0F,$90,$DC,$A9,$00,$8D,$80,$08,$60
-B0AD_B4B5:
+SpawnEnemyE0Left:
+; first free enemy slot: kind $E0 at X 0, Y $50, HP $09B0 = 5, sprite $DB48 (wave type $0C)
     LDA #$00                    ; B4B5
     STA $0602                   ; B4B7
 B0AD_B4BA:
@@ -1852,7 +1883,8 @@ B0AD_B4BA:
 B0AD_B4DF:
     INC $0602                   ; B4DF
     JMP B0AD_B4BA               ; B4E2
-B0AD_B4E5:
+FireEnemyE0Ring:
+; kind $E0 at X $87-$88: clears the velocity of all 32 shots, then 18 shots from it with speeds $DEFE/$DF10 times 8, signs $DF22/$DF34, $0BC0 = $20
     LDA $0610,X                 ; B4E5
     CMP #$87                    ; B4E8
     BCC B0AD_B4F3               ; B4EA
@@ -1937,8 +1969,9 @@ B0AD_B5A7:
     JMP B0AD_B526               ; B5AA
 B0AD_B5AD:
     LDX $0845                   ; B5AD
-    JMP B0AD_A884               ; B5B0
-B0AD_B5B3:
+    JMP FireEnemyShotsNextSlot  ; B5B0
+MoveRingShot:
+; shot Y with $0BC0 = $20: 8.8 move with fraction bytes $0CA0/$0CC0 and signs $0CE0/$08E0; freed outside $08-$F7; back to MoveEnemyShotsNextSlot
     LDA $0CE0,Y                 ; B5B3
     CMP #$FF                    ; B5B6
     BEQ B0AD_B5DC               ; B5B8
@@ -2023,7 +2056,7 @@ B0AD_B65C:
     STA $0A20,Y                 ; B65E
     STA $0BC0,Y                 ; B661
 B0AD_B664:
-    JMP B0AD_AA37               ; B664
+    JMP MoveEnemyShotsNextSlot  ; B664
 LargeEnemyFireAimed:
 ; $08A1 = 0; first free slot of $0D20 (16): shot at X $086B, Y $4A with the signs and distances to the player ($0DB0/$0DC0, $0845/$0846) for its direction
     LDA #$00                    ; B667
@@ -2160,7 +2193,8 @@ B0AD_B78B:
     STA $0DA0,X                 ; B797
 B0AD_B79A:
     RTS                         ; B79A
-B0AD_B79B:
+MoveAimedShots:
+; the 16 shots of $0D20 (LargeEnemyFireAimed): 8.8 move with signs $0DB0/$0DC0, freed outside $08-$F7, CheckAimedShotHitsPlayer
     LDA #$00                    ; B79B
     STA $0602                   ; B79D
 B0AD_B7A0:

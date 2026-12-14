@@ -205,7 +205,7 @@ LC34E:
 LC378:
     JSR JmpClrACTFun            ; C378
     JSR DrawCursor              ; C37B
-    JSR B0CD_A2B9               ; C37E
+    JSR StartTileFallAndDrops   ; C37E
     JSR UpdateLift              ; C381
     JSR DrawLift                ; C384
     JSR ReadCursorPad           ; C387
@@ -213,7 +213,7 @@ LC378:
     JSR DropTile                ; C38D
     JSR SaveUndoState           ; C390
     JSR UndoLastMove            ; C393
-    JSR B0CD_A460               ; C396
+    JSR MoveHeldTile            ; C396
     JSR FindMatches             ; C399
     JSR CheckCursorOnButtons    ; C39C
     JSR AnimateMatchedTiles     ; C39F
@@ -266,11 +266,11 @@ LC3D3:
     LDA #$86                    ; C406
     STA $05                     ; C408
     JSR LoadPaletteBlocks       ; C40A
-    JSR B0CD_A9A3               ; C40D
+    JSR AddBonusToScore         ; C40D
 LC410:
     JSR JmpBiosKeyFun           ; C410
     JSR JmpClrACTFun            ; C413
-    JSR B0CD_A8E2               ; C416
+    JSR DrawLevelEndDigits      ; C416
     JSR EndFrame                ; C419
     LDA PadPressed              ; C41C
     AND #$80                    ; C41E
@@ -849,13 +849,13 @@ ReadCursorPad:
     LDA PadHeld                 ; C926
     AND #$02                    ; C928
     BEQ LC932                   ; C92A
-    JSR B0CD_A0ED               ; C92C
+    JSR StartTileMoveLeft       ; C92C
     JMP LC988                   ; C92F
 LC932:
     LDA PadHeld                 ; C932
     AND #$01                    ; C934
     BEQ LC988                   ; C936
-    JSR B0CD_A1D8               ; C938
+    JSR StartTileMoveRight      ; C938
     JMP LC988                   ; C93B
 LC93E:
     LDA PadHeld                 ; C93E
@@ -1076,7 +1076,7 @@ LCB25:
     LDA $0659                   ; CB25
     CMP #$03                    ; CB28
     BCC LCB2F                   ; CB2A
-    JSR B0CD_A8B2               ; CB2C
+    JSR AddMultiMatchScore      ; CB2C
 LCB2F:
     LDA #$00                    ; CB2F
     STA $060D                   ; CB31

@@ -188,7 +188,7 @@ StateMajor4:
     LDA #$06                    ; D240
     STA AddrA000Bank            ; D242
     JSR MapRomA000              ; D244
-    JSR B143_A001               ; D247
+    JSR DispatchGameState       ; D247
     RTS                         ; D24A
 StateMajor5:
     RTS                         ; D24B

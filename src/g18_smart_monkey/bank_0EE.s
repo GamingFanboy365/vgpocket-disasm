@@ -145,10 +145,10 @@ LC21C:
     STA $0624                   ; C225
     LDA $07D4                   ; C228
     STA $0626                   ; C22B
-    JSR B0E1_AD60               ; C22E
+    JSR ShowGameOverScreen      ; C22E
     JMP LC23C                   ; C231
 LC234:
-    JSR B0E1_ADAA               ; C234
+    JSR ShowVictoryScreen       ; C234
     LDA #$00                    ; C237
     STA $0628                   ; C239
 LC23C:
@@ -206,10 +206,10 @@ LC29C:
     STA $0625                   ; C2B1
     LDA $07D4                   ; C2B4
     STA $0627                   ; C2B7
-    JSR B0E1_AD60               ; C2BA
+    JSR ShowGameOverScreen      ; C2BA
     JMP LC2C8                   ; C2BD
 LC2C0:
-    JSR B0E1_ADAA               ; C2C0
+    JSR ShowVictoryScreen       ; C2C0
     LDA #$00                    ; C2C3
     STA $0629                   ; C2C5
 LC2C8:
@@ -477,14 +477,14 @@ LC53A:
     JSR DrawPlayer              ; C54F
     JSR DrawRopeHolders         ; C552
     JSR UpdateFoxes             ; C555
-    JSR B0E1_A68F               ; C558
+    JSR UpdateComboPoints       ; C558
     JSR DrawLadderFox1          ; C55B
     JSR DrawLadderFox2          ; C55E
     JSR DrawLadderFox3          ; C561
     JSR DrawLadderFox4          ; C564
     JSR ReadPlayerInput         ; C567
     JSR MoveShots               ; C56A
-    JSR B0E1_A496               ; C56D
+    JSR UpdateItem              ; C56D
     JSR DrawLives               ; C570
     JSR RestoreRopeTile         ; C573
     JSR DrawFoxCount            ; C576
@@ -544,13 +544,13 @@ LC5E4:
     JSR DrawPlayerNumber        ; C5F6
     JSR DrawPlayer              ; C5F9
     JSR DrawRopeHolders         ; C5FC
-    JSR B0E1_A716               ; C5FF
-    JSR B0E1_A68F               ; C602
-    JSR B0E1_A2E4               ; C605
-    JSR B0E1_A496               ; C608
-    JSR B0E1_A587               ; C60B
+    JSR UpdateFoxesBottomBranch ; C5FF
+    JSR UpdateComboPoints       ; C602
+    JSR UpdateFallingRock       ; C605
+    JSR UpdateItem              ; C608
+    JSR UpdateRisingObject      ; C60B
     JSR DrawShotHitPoints       ; C60E
-    JSR B0E1_A5E4               ; C611
+    JSR UpdateRisingObjectB     ; C611
     JSR CheckShotsHitObjects    ; C614
     JSR ReadPlayerInput         ; C617
     JSR MoveShots               ; C61A
@@ -643,9 +643,9 @@ LC6D8:
     JSR DrawPlayerNumber        ; C6EA
     JSR DrawPlayer              ; C6ED
     JSR DrawRopeHolders         ; C6F0
-    JSR B0E1_A716               ; C6F3
-    JSR B0E1_A68F               ; C6F6
-    JSR B0E1_A496               ; C6F9
+    JSR UpdateFoxesBottomBranch ; C6F3
+    JSR UpdateComboPoints       ; C6F6
+    JSR UpdateItem              ; C6F9
     JSR ReadPlayerInput         ; C6FC
     JSR MoveShots               ; C6FF
     JSR RestoreRopeTile         ; C702
@@ -734,18 +734,18 @@ LC7B4:
     JSR DrawPlayer              ; C7C9
     JSR DrawRopeHolders         ; C7CC
     JSR UpdateFoxes             ; C7CF
-    JSR B0E1_A68F               ; C7D2
+    JSR UpdateComboPoints       ; C7D2
     JSR DrawLadderFox1          ; C7D5
     JSR DrawLadderFox2          ; C7D8
     JSR DrawLadderFox3          ; C7DB
     JSR DrawLadderFox4          ; C7DE
     JSR ReadPlayerInput         ; C7E1
     JSR MoveShots               ; C7E4
-    JSR B0E1_A496               ; C7E7
-    JSR B0E1_AB5A               ; C7EA
-    JSR B0E1_AC70               ; C7ED
+    JSR UpdateItem              ; C7E7
+    JSR UpdateTopBranchWalker   ; C7EA
+    JSR UpdateFallingApples     ; C7ED
     JSR RestoreRopeTile         ; C7F0
-    JSR B0E1_ACB9               ; C7F3
+    JSR CheckShotsHitApples     ; C7F3
     JSR DrawFoxCount            ; C7F6
     JSR DrawScore               ; C7F9
     JSR DrawLives               ; C7FC
@@ -779,13 +779,13 @@ LC829:
     JSR DrawPlayerNumber        ; C83B
     JSR DrawPlayer              ; C83E
     JSR DrawRopeHolders         ; C841
-    JSR B0E1_A716               ; C844
-    JSR B0E1_A68F               ; C847
-    JSR B0E1_A2E4               ; C84A
-    JSR B0E1_A496               ; C84D
-    JSR B0E1_A587               ; C850
+    JSR UpdateFoxesBottomBranch ; C844
+    JSR UpdateComboPoints       ; C847
+    JSR UpdateFallingRock       ; C84A
+    JSR UpdateItem              ; C84D
+    JSR UpdateRisingObject      ; C850
     JSR DrawShotHitPoints       ; C853
-    JSR B0E1_A5E4               ; C856
+    JSR UpdateRisingObjectB     ; C856
     JSR CheckShotsHitObjects    ; C859
     JSR ReadPlayerInput         ; C85C
     JSR MoveShots               ; C85F
@@ -828,11 +828,11 @@ LC898:
     JSR ReadPlayerInput         ; C8B9
     JSR MoveShots               ; C8BC
     JSR DrawLives               ; C8BF
-    JSR B0E1_AB5A               ; C8C2
-    JSR B0E1_AC70               ; C8C5
+    JSR UpdateTopBranchWalker   ; C8C2
+    JSR UpdateFallingApples     ; C8C5
     JSR RestoreRopeTile         ; C8C8
-    JSR B0E1_ACB9               ; C8CB
-    JSR B0E1_A68F               ; C8CE
+    JSR CheckShotsHitApples     ; C8CB
+    JSR UpdateComboPoints       ; C8CE
     JSR DrawFoxCount            ; C8D1
     JSR DrawScore               ; C8D4
     JSR CheckExtraLifeScores    ; C8D7
@@ -899,7 +899,7 @@ LC951:
     JSR DrawPlayer              ; C966
     JSR DrawRopeHolders         ; C969
     JSR UpdateFoxes             ; C96C
-    JSR B0E1_A68F               ; C96F
+    JSR UpdateComboPoints       ; C96F
     JSR UpdateFoxThrows         ; C972
     JSR DrawLadderFox1          ; C975
     JSR DrawLadderFox2          ; C978
@@ -907,12 +907,12 @@ LC951:
     JSR DrawLadderFox4          ; C97E
     JSR ReadPlayerInput         ; C981
     JSR MoveShots               ; C984
-    JSR B0E1_A496               ; C987
+    JSR UpdateItem              ; C987
     JSR DrawLives               ; C98A
-    JSR B0E1_AB5A               ; C98D
-    JSR B0E1_AC70               ; C990
+    JSR UpdateTopBranchWalker   ; C98D
+    JSR UpdateFallingApples     ; C990
     JSR RestoreRopeTile         ; C993
-    JSR B0E1_ACB9               ; C996
+    JSR CheckShotsHitApples     ; C996
     JSR DrawFoxCount            ; C999
     JSR DrawScore               ; C99C
     JSR CheckExtraLifeScores    ; C99F
@@ -944,14 +944,14 @@ LC9C6:
     JSR DrawPlayerNumber        ; C9D8
     JSR DrawPlayer              ; C9DB
     JSR DrawRopeHolders         ; C9DE
-    JSR B0E1_A716               ; C9E1
-    JSR B0E1_A68F               ; C9E4
-    JSR B0E1_A2E4               ; C9E7
-    JSR B0E1_A496               ; C9EA
-    JSR B0E1_A587               ; C9ED
+    JSR UpdateFoxesBottomBranch ; C9E1
+    JSR UpdateComboPoints       ; C9E4
+    JSR UpdateFallingRock       ; C9E7
+    JSR UpdateItem              ; C9EA
+    JSR UpdateRisingObject      ; C9ED
     JSR DrawShotHitPoints       ; C9F0
-    JSR B0E1_A5E4               ; C9F3
-    JSR B0E1_A634               ; C9F6
+    JSR UpdateRisingObjectB     ; C9F3
+    JSR UpdateRisingObjectC     ; C9F6
     JSR CheckShotsHitObjects    ; C9F9
     JSR ReadPlayerInput         ; C9FC
     JSR MoveShots               ; C9FF
@@ -1059,19 +1059,19 @@ LCAE5:
     JSR DrawPlayer              ; CAFA
     JSR DrawRopeHolders         ; CAFD
     JSR UpdateFoxes             ; CB00
-    JSR B0E1_A68F               ; CB03
+    JSR UpdateComboPoints       ; CB03
     JSR DrawLadderFox1          ; CB06
     JSR DrawLadderFox2          ; CB09
     JSR DrawLadderFox3          ; CB0C
     JSR DrawLadderFox4          ; CB0F
     JSR ReadPlayerInput         ; CB12
     JSR MoveShots               ; CB15
-    JSR B0E1_A496               ; CB18
+    JSR UpdateItem              ; CB18
     JSR DrawLives               ; CB1B
-    JSR B0E1_AB5A               ; CB1E
-    JSR B0E1_AC70               ; CB21
+    JSR UpdateTopBranchWalker   ; CB1E
+    JSR UpdateFallingApples     ; CB21
     JSR RestoreRopeTile         ; CB24
-    JSR B0E1_ACB9               ; CB27
+    JSR CheckShotsHitApples     ; CB27
     JSR UpdateFoxThrows         ; CB2A
     JSR DrawFoxCount            ; CB2D
     JSR DrawScore               ; CB30
@@ -1103,14 +1103,14 @@ LCB58:
     JSR DrawPlayerNumber        ; CB6A
     JSR DrawPlayer              ; CB6D
     JSR DrawRopeHolders         ; CB70
-    JSR B0E1_A716               ; CB73
-    JSR B0E1_A68F               ; CB76
-    JSR B0E1_A2E4               ; CB79
-    JSR B0E1_A496               ; CB7C
-    JSR B0E1_A587               ; CB7F
+    JSR UpdateFoxesBottomBranch ; CB73
+    JSR UpdateComboPoints       ; CB76
+    JSR UpdateFallingRock       ; CB79
+    JSR UpdateItem              ; CB7C
+    JSR UpdateRisingObject      ; CB7F
     JSR DrawShotHitPoints       ; CB82
-    JSR B0E1_A5E4               ; CB85
-    JSR B0E1_A634               ; CB88
+    JSR UpdateRisingObjectB     ; CB85
+    JSR UpdateRisingObjectC     ; CB88
     JSR CheckShotsHitObjects    ; CB8B
     JSR ReadPlayerInput         ; CB8E
     JSR MoveShots               ; CB91
@@ -1208,8 +1208,8 @@ DrawPlayer:
     LDX $0708                   ; CC73
     LDY $0709                   ; CC76
     JSR DrawSpriteAt            ; CC79
-    JSR B0E1_A1E8               ; CC7C
-    JSR B0E1_A333               ; CC7F
+    JSR CheckLadderFoxesCatchPlayer; CC7C
+    JSR CheckRockHitsPlayer     ; CC7F
 LCC82:
     JSR UpdatePlayerFall        ; CC82
     RTS                         ; CC85
@@ -1476,7 +1476,7 @@ WalkFox:
 LCEB9:
     LDA $0732,X                 ; CEB9
     BNE LCEC1                   ; CEBC
-    JMP LCF43                   ; CEBE
+    JMP WalkFoxExit             ; CEBE
 LCEC1:
     LDA $071A,X                 ; CEC1
     CMP #$10                    ; CEC4
@@ -1486,10 +1486,10 @@ LCEC1:
     BEQ LCEED                   ; CECD
     TXA                         ; CECF
     CMP $07DE                   ; CED0
-    BNE LCF43                   ; CED3
+    BNE WalkFoxExit             ; CED3
     DEC $07DD                   ; CED5
     LDA $07DD                   ; CED8
-    BNE LCF43                   ; CEDB
+    BNE WalkFoxExit             ; CEDB
     LDA #$60                    ; CEDD
     STA $07DD                   ; CEDF
     LDA #$05                    ; CEE2
@@ -1499,7 +1499,7 @@ LCEC1:
 LCEED:
     TXA                         ; CEED
     STA $07DE                   ; CEEE
-    JMP LCF43                   ; CEF1
+    JMP WalkFoxExit             ; CEF1
 LCEF4:
     DEC $072A,X                 ; CEF4
     LDA $072A,X                 ; CEF7
@@ -1535,7 +1535,8 @@ LCF20:
     JSR DrawSpriteAt            ; CF3C
     LDA $07A5                   ; CF3F
     TAX                         ; CF42
-LCF43:
+WalkFoxExit:
+; the RTS that ends WalkFox; WalkFoxOnBottomBranch jumps to it to return
     RTS                         ; CF43
 DescendFox:
 ; descending fox: Y += 1 every 2 frames; at $AE4D,X starts a throw (sets $07B1,X, sound $14); at Y $BC it has landed
@@ -1666,7 +1667,7 @@ UpdateHitFox:
 ; hit fox: waits $073E, then falls 1 px a frame to Y $B4; then foxes left $07AA -= 1, the slot restarts, sound $18
     LDA $0742,X                 ; D058
     BNE LD060                   ; D05B
-    JMP LD0ED                   ; D05D
+    JMP UpdateHitFoxExit        ; D05D
 LD060:
     LDA $073E,X                 ; D060
     BEQ LD09A                   ; D063
@@ -1692,7 +1693,7 @@ LD074:
     JSR DrawSpriteAt            ; D090
     LDA $07A5                   ; D093
     TAX                         ; D096
-    JMP LD0ED                   ; D097
+    JMP UpdateHitFoxExit        ; D097
 LD09A:
     LDA #$13                    ; D09A
     STA $0722,X                 ; D09C
@@ -1714,7 +1715,7 @@ LD09A:
     INC $071E,X                 ; D0C2
     LDA $071E,X                 ; D0C5
     CMP #$B4                    ; D0C8
-    BCC LD0ED                   ; D0CA
+    BCC UpdateHitFoxExit        ; D0CA
     DEC $07AA                   ; D0CC
     LDA #$10                    ; D0CF
     STA $071A,X                 ; D0D1
@@ -1728,7 +1729,8 @@ LD09A:
     STA $0742,X                 ; D0E5
     LDA #$18                    ; D0E8
     STA $05CD                   ; D0EA
-LD0ED:
+UpdateHitFoxExit:
+; the RTS that ends UpdateHitFox; UpdateHitFoxBottomBranch jumps to it to return
     RTS                         ; D0ED
 DrawLadderFox1:
 ; when $0605 >= 1: animated sprite at X $DF, Y $AD (frames $1C-$1D) after a $96-frame wait with sprite $16 at X $E8
@@ -2210,7 +2212,7 @@ LD4D6:
     TAX                         ; D4FC
     JSR CheckThrowHitByShot     ; D4FD
     JSR ApplyThrowGravity       ; D500
-    JSR B0E1_A26D               ; D503
+    JSR CheckFoxThrowHitsPlayer ; D503
     INC $07B5,X                 ; D506
     INC $07B5,X                 ; D509
     LDA $07B5,X                 ; D50C
@@ -2475,11 +2477,12 @@ LD760:
     LDA PadPressed              ; D763
     AND #$10                    ; D765
     BEQ LD76C                   ; D767
-    JMP LD772                   ; D769
+    JMP PauseGameExit           ; D769
 LD76C:
     JSR EndFrame                ; D76C
     JMP PauseGame               ; D76F
-LD772:
+PauseGameExit:
+; the RTS that ends PauseGame; ShowGameOverScreen and ShowVictoryScreen jump to it when A is pressed
     RTS                         ; D772
 ResetFoxStartY:
 ; fox Y = $1A (top branch) if $060B, else $C2 (bottom)

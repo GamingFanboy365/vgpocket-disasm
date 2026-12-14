@@ -138,7 +138,8 @@ LC18F:
     STA $05                     ; C19A
     JSR LoadPaletteBlocks       ; C19C
     JSR ScreenOn                ; C19F
-LC1A2:
+RunGameFrameLoop:
+; top of RunGame's frame loop (JMPs from $C3CC after a new round and $C3E4 after a lost ball): JmpClrACTFun, pads, CopyTopRowBlocks when $0649 is 1, then the frame's work
     JSR JmpClrACTFun            ; C1A2
     JSR JmpReadPadsTwice        ; C1A5
     LDA $0649                   ; C1A8
@@ -377,7 +378,7 @@ LC3C3:
     INC $0650                   ; C3C3
     INC $067C                   ; C3C6
     JSR EndFrame                ; C3C9
-    JMP LC1A2                   ; C3CC
+    JMP RunGameFrameLoop        ; C3CC
 LC3CF:
     LDA $061D                   ; C3CF
     CMP #$00                    ; C3D2
@@ -387,7 +388,7 @@ LC3CF:
     JSR PlayFailSequence        ; C3DB
     JSR ResetRound              ; C3DE
     JSR EndFrame                ; C3E1
-    JMP LC1A2                   ; C3E4
+    JMP RunGameFrameLoop        ; C3E4
 LC3E7:
     LDA #$01                    ; C3E7
     STA $066B                   ; C3E9

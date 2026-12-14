@@ -3060,11 +3060,11 @@ GetDirectionVelocity:
 ; direction A, speed Y: $E0/$E1 = Y * table $DAF1[A], $E2/$E3 = Y * table $DB31[A] (shift-and-add)
     CPY #$04                    ; D9E1
     BNE LD9E8                   ; D9E3
-    JMP LDA49                   ; D9E5
+    JMP GetDirectionVelocitySpeed4; D9E5
 LD9E8:
     CPY #$08                    ; D9E8
     BNE LD9EF                   ; D9EA
-    JMP LDA70                   ; D9EC
+    JMP GetDirectionVelocitySpeed8; D9EC
 LD9EF:
     STX $D1                     ; D9EF
     STY $D0                     ; D9F1
@@ -3118,7 +3118,8 @@ AddDirectionStep:
     ADC $E7                     ; DA44
     STA $E3                     ; DA46
     RTS                         ; DA48
-LDA49:
+GetDirectionVelocitySpeed4:
+; GetDirectionVelocity with Y = 4: table words $DAF1/$DB31[A] shifted left twice into $E0/$E1, $E2/$E3 (saves Y in $D1 but reloads it from $D0)
     STY $D1                     ; DA49
     ASL A                       ; DA4B
     TAY                         ; DA4C
@@ -3140,7 +3141,8 @@ LDA49:
     STA $E2                     ; DA6B
     LDY $D0                     ; DA6D
     RTS                         ; DA6F
-LDA70:
+GetDirectionVelocitySpeed8:
+; GetDirectionVelocity with Y = 8: table words $DAF1/$DB31[A] shifted left three times into $E0/$E1, $E2/$E3 (saves Y in $D0 but reloads it from $D1)
     .byte $84,$D0,$0A,$A8,$B9,$F2,$DA,$85,$E1,$B9,$F1,$DA,$0A,$26,$E1,$0A
     .byte $26,$E1,$0A,$26,$E1,$85,$E0,$B9,$32,$DB,$85,$E3,$B9,$31,$DB,$0A
     .byte $26,$E3,$0A,$26,$E3,$0A,$26,$E3,$85,$E2,$A4,$D1,$60

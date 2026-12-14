@@ -70,7 +70,8 @@ B1C1_A070:
     LDA PadHeld                 ; A078
     AND #$08                    ; A07A
     BEQ B1C1_A0FA               ; A07C
-B1C1_A07E:
+TryPlayerMoveUp:
+; the two maze cells above the player (CheckPlayerCell at $0583/$0584); both open: StepPlayerUp and SetPlayerVelocityUp; else direction $0588 cleared, position kept, StopObjectY
     DEC $0584                   ; A07E
     DEC $0584                   ; A081
     JSR CheckPlayerCell         ; A084
@@ -85,7 +86,8 @@ B1C1_A07E:
     LDA $0585                   ; A09B
     BEQ B1C1_A0DC               ; A09E
     JSR StepPlayerUp            ; A0A0
-B1C1_A0A3:
+SetPlayerVelocityUp:
+; animation pointer $A027 in $0A00/$0A10,X, StopObjectX, Y speed -1 ($0920/$0930), -2 while pushed up ($05CC, $059B = 8)
     LDA #<B1C1_A027             ; A0A3
     STA $0A00,X                 ; A0A5
     LDA #>B1C1_A027             ; A0A8
@@ -128,7 +130,8 @@ B1C1_A0FA:
     LDA PadHeld                 ; A0FA
     AND #$04                    ; A0FC
     BEQ B1C1_A174               ; A0FE
-B1C1_A100:
+TryPlayerMoveDown:
+; as TryPlayerMoveUp for the cells below, StepPlayerDown
     INC $0584                   ; A100
     JSR CheckPlayerCell         ; A103
     LDA $0585                   ; A106
@@ -141,7 +144,8 @@ B1C1_A100:
     LDA $0585                   ; A11A
     BEQ B1C1_A156               ; A11D
     JSR StepPlayerDown          ; A11F
-B1C1_A122:
+SetPlayerVelocityDown:
+; animation $A029, StopObjectX, Y speed +1 (+2 while pushed down)
     LDA #<B1C1_A029             ; A122
     STA $0A00,X                 ; A124
     LDA #>B1C1_A029             ; A127
@@ -181,7 +185,8 @@ B1C1_A174:
     LDA PadHeld                 ; A174
     AND #$02                    ; A176
     BEQ B1C1_A1E9               ; A178
-B1C1_A17A:
+TryPlayerMoveLeft:
+; as TryPlayerMoveUp for the cells to the left, StepPlayerLeft
     DEC $0583                   ; A17A
     DEC $0583                   ; A17D
     JSR CheckPlayerCell         ; A180
@@ -194,7 +199,8 @@ B1C1_A17A:
     LDA $0585                   ; A194
     BEQ B1C1_A1CB               ; A197
     JSR StepPlayerLeft          ; A199
-B1C1_A19C:
+SetPlayerVelocityLeft:
+; animation $A02B, StopObjectY, X speed -1 ($0950/$0960), -2 while pushed left
     LDA #<B1C1_A02B             ; A19C
     STA $0A00,X                 ; A19E
     LDA #>B1C1_A02B             ; A1A1
@@ -233,7 +239,8 @@ B1C1_A1E9:
     LDA PadHeld                 ; A1E9
     AND #$01                    ; A1EB
     BEQ B1C1_A25B               ; A1ED
-B1C1_A1EF:
+TryPlayerMoveRight:
+; as TryPlayerMoveUp for the cells to the right, StepPlayerRight
     INC $0583                   ; A1EF
     JSR CheckPlayerCell         ; A1F2
     LDA $0585                   ; A1F5
@@ -245,7 +252,8 @@ B1C1_A1EF:
     LDA $0585                   ; A206
     BEQ B1C1_A23D               ; A209
     JSR StepPlayerRight         ; A20B
-B1C1_A20E:
+SetPlayerVelocityRight:
+; animation $A02D, StopObjectY, X speed +1 (+2 while pushed right)
     LDA #<B1C1_A02D             ; A20E
     STA $0A00,X                 ; A210
     LDA #>B1C1_A02D             ; A213
@@ -386,7 +394,8 @@ B1C1_A31E:
     STA $059A                   ; A323
 B1C1_A326:
     JMP TryNextEnemy1Direction  ; A326
-B1C1_A329:
+TryEnemy1MoveUp:
+; the two cells above enemy 1 ($0590/$0591) with ReadEnemy1TestCell; both open: StepEnemy1Up and SetEnemy1VelocityUp; a blocked cell goes to TryNextEnemy1Direction
     LDA $0591                   ; A329
     SEC                         ; A32C
     SBC #$02                    ; A32D
@@ -403,7 +412,8 @@ B1C1_A329:
     LDA $0585                   ; A349
     BEQ B1C1_A326               ; A34C
     JSR StepEnemy1Up            ; A34E
-B1C1_A351:
+SetEnemy1VelocityUp:
+; animation $A2A7, StopObjectX, Y speed -1
     LDA #<B1C1_A2A7             ; A351
     STA $0A00,X                 ; A353
     LDA #>B1C1_A2A7             ; A356
@@ -416,7 +426,8 @@ B1C1_A351:
     LDA #$FF                    ; A368
     STA $0930,X                 ; A36A
     RTS                         ; A36D
-B1C1_A36E:
+TryEnemy1MoveDown:
+; as TryEnemy1MoveUp for the cells below, StepEnemy1Down
     LDA $0591                   ; A36E
     STA $0593                   ; A371
     LDA $0590                   ; A374
@@ -433,7 +444,8 @@ B1C1_A36E:
     LDA $0585                   ; A394
     BEQ B1C1_A326               ; A397
     JSR StepEnemy1Down          ; A399
-B1C1_A39C:
+SetEnemy1VelocityDown:
+; animation $A2A9, StopObjectX, Y speed +1 ($0910 is not cleared here)
     LDA #<B1C1_A2A9             ; A39C
     STA $0A00,X                 ; A39E
     LDA #>B1C1_A2A9             ; A3A1
@@ -444,7 +456,8 @@ B1C1_A39C:
     LDA #$00                    ; A3AE
     STA $0930,X                 ; A3B0
     RTS                         ; A3B3
-B1C1_A3B4:
+TryEnemy1MoveLeft:
+; as TryEnemy1MoveUp for the cells to the left, StepEnemy1Left
     LDA $0591                   ; A3B4
     STA $0593                   ; A3B7
     LDA $0590                   ; A3BA
@@ -461,7 +474,8 @@ B1C1_A3B4:
     LDA $0585                   ; A3D7
     BEQ B1C1_A3F7               ; A3DA
     JSR StepEnemy1Left          ; A3DC
-B1C1_A3DF:
+SetEnemy1VelocityLeft:
+; animation pointer, StopObjectY, X speed -1
     LDA #<B1C1_A2AB             ; A3DF
     STA $0A00,X                 ; A3E1
     LDA #>B1C1_A2AB             ; A3E4
@@ -474,7 +488,8 @@ B1C1_A3DF:
     RTS                         ; A3F6
 B1C1_A3F7:
     JMP TryNextEnemy1Direction  ; A3F7
-B1C1_A3FA:
+TryEnemy1MoveRight:
+; as TryEnemy1MoveUp for the cells to the right, StepEnemy1Right
     LDA $0591                   ; A3FA
     STA $0593                   ; A3FD
     LDA $0590                   ; A400
@@ -490,7 +505,8 @@ B1C1_A3FA:
     LDA $0585                   ; A41D
     BEQ B1C1_A3F7               ; A420
     JSR StepEnemy1Right         ; A422
-B1C1_A425:
+SetEnemy1VelocityRight:
+; animation pointer, StopObjectY, X speed +1
     LDA #<B1C1_A2AD             ; A425
     STA $0A00,X                 ; A427
     LDA #>B1C1_A2AD             ; A42A
@@ -598,7 +614,8 @@ B1C1_A534:
     STA $05A2                   ; A539
 B1C1_A53C:
     JMP TryNextEnemy2Direction  ; A53C
-B1C1_A53F:
+TryEnemy2MoveUp:
+; the two cells above enemy 2 ($05A0/$05A1) with ReadEnemy2TestCell; both open: StepEnemy2Up and SetEnemy2VelocityUp; a blocked cell goes to TryNextEnemy2Direction
     LDA $05A1                   ; A53F
     SEC                         ; A542
     SBC #$02                    ; A543
@@ -615,7 +632,8 @@ B1C1_A53F:
     LDA $0585                   ; A55F
     BEQ B1C1_A53C               ; A562
     JSR StepEnemy2Up            ; A564
-B1C1_A567:
+SetEnemy2VelocityUp:
+; animation $A4BD, StopObjectX, Y speed -1
     LDA #<B1C1_A4BD             ; A567
     STA $0A00,X                 ; A569
     LDA #>B1C1_A4BD             ; A56C
@@ -628,7 +646,8 @@ B1C1_A567:
     LDA #$FF                    ; A57E
     STA $0930,X                 ; A580
     RTS                         ; A583
-B1C1_A584:
+TryEnemy2MoveDown:
+; as TryEnemy2MoveUp for the cells below, StepEnemy2Down
     LDA $05A1                   ; A584
     STA $05A4                   ; A587
     LDA $05A0                   ; A58A
@@ -645,7 +664,8 @@ B1C1_A584:
     LDA $0585                   ; A5AA
     BEQ B1C1_A53C               ; A5AD
     JSR StepEnemy2Down          ; A5AF
-B1C1_A5B2:
+SetEnemy2VelocityDown:
+; animation pointer, StopObjectX, Y speed +1
     LDA #<B1C1_A4BF             ; A5B2
     STA $0A00,X                 ; A5B4
     LDA #>B1C1_A4BF             ; A5B7
@@ -656,7 +676,8 @@ B1C1_A5B2:
     LDA #$00                    ; A5C4
     STA $0930,X                 ; A5C6
     RTS                         ; A5C9
-B1C1_A5CA:
+TryEnemy2MoveLeft:
+; as TryEnemy2MoveUp for the cells to the left, StepEnemy2Left
     LDA $05A1                   ; A5CA
     STA $05A4                   ; A5CD
     LDA $05A0                   ; A5D0
@@ -673,7 +694,8 @@ B1C1_A5CA:
     LDA $0585                   ; A5ED
     BEQ B1C1_A60D               ; A5F0
     JSR StepEnemy2Left          ; A5F2
-B1C1_A5F5:
+SetEnemy2VelocityLeft:
+; animation pointer, StopObjectY, X speed -1
     LDA #<B1C1_A4C1             ; A5F5
     STA $0A00,X                 ; A5F7
     LDA #>B1C1_A4C1             ; A5FA
@@ -686,7 +708,8 @@ B1C1_A5F5:
     RTS                         ; A60C
 B1C1_A60D:
     JMP TryNextEnemy2Direction  ; A60D
-B1C1_A610:
+TryEnemy2MoveRight:
+; as TryEnemy2MoveUp for the cells to the right, StepEnemy2Right
     LDA $05A1                   ; A610
     STA $05A4                   ; A613
     LDA $05A0                   ; A616
@@ -702,7 +725,8 @@ B1C1_A610:
     LDA $0585                   ; A633
     BEQ B1C1_A60D               ; A636
     JSR StepEnemy2Right         ; A638
-B1C1_A63B:
+SetEnemy2VelocityRight:
+; animation pointer, StopObjectY, X speed +1
     LDA #<B1C1_A4C3             ; A63B
     STA $0A00,X                 ; A63D
     LDA #>B1C1_A4C3             ; A640
@@ -1566,25 +1590,25 @@ B1C1_AE2B:
     AND #$08                    ; AE2E
     BEQ B1C1_AE38               ; AE30
     INC $0580                   ; AE32
-    JMP B1C1_A0A3               ; AE35
+    JMP SetPlayerVelocityUp     ; AE35
 B1C1_AE38:
     LDA $0588                   ; AE38
     AND #$04                    ; AE3B
     BEQ B1C1_AE45               ; AE3D
     INC $0580                   ; AE3F
-    JMP B1C1_A122               ; AE42
+    JMP SetPlayerVelocityDown   ; AE42
 B1C1_AE45:
     LDA $0588                   ; AE45
     AND #$02                    ; AE48
     BEQ B1C1_AE52               ; AE4A
     INC $0580                   ; AE4C
-    JMP B1C1_A19C               ; AE4F
+    JMP SetPlayerVelocityLeft   ; AE4F
 B1C1_AE52:
     LDA $0588                   ; AE52
     AND #$01                    ; AE55
     BEQ B1C1_AE5F               ; AE57
     INC $0580                   ; AE59
-    JMP B1C1_A20E               ; AE5C
+    JMP SetPlayerVelocityRight  ; AE5C
 B1C1_AE5F:
     RTS                         ; AE5F
 ContinueEnemy1Move:
@@ -1593,25 +1617,25 @@ ContinueEnemy1Move:
     AND #$08                    ; AE63
     BEQ B1C1_AE6D               ; AE65
     INC $0596                   ; AE67
-    JMP B1C1_A351               ; AE6A
+    JMP SetEnemy1VelocityUp     ; AE6A
 B1C1_AE6D:
     LDA $0597                   ; AE6D
     AND #$04                    ; AE70
     BEQ B1C1_AE7A               ; AE72
     INC $0596                   ; AE74
-    JMP B1C1_A39C               ; AE77
+    JMP SetEnemy1VelocityDown   ; AE77
 B1C1_AE7A:
     LDA $0597                   ; AE7A
     AND #$02                    ; AE7D
     BEQ B1C1_AE87               ; AE7F
     INC $0596                   ; AE81
-    JMP B1C1_A3DF               ; AE84
+    JMP SetEnemy1VelocityLeft   ; AE84
 B1C1_AE87:
     LDA $0597                   ; AE87
     AND #$01                    ; AE8A
     BEQ B1C1_AE94               ; AE8C
     INC $0596                   ; AE8E
-    JMP B1C1_A425               ; AE91
+    JMP SetEnemy1VelocityRight  ; AE91
 B1C1_AE94:
     RTS                         ; AE94
 ContinueEnemy2Move:
@@ -1620,25 +1644,25 @@ ContinueEnemy2Move:
     AND #$08                    ; AE98
     BEQ B1C1_AEA2               ; AE9A
     INC $059C                   ; AE9C
-    JMP B1C1_A567               ; AE9F
+    JMP SetEnemy2VelocityUp     ; AE9F
 B1C1_AEA2:
     LDA $059D                   ; AEA2
     AND #$04                    ; AEA5
     BEQ B1C1_AEAF               ; AEA7
     INC $059C                   ; AEA9
-    JMP B1C1_A5B2               ; AEAC
+    JMP SetEnemy2VelocityDown   ; AEAC
 B1C1_AEAF:
     LDA $059D                   ; AEAF
     AND #$02                    ; AEB2
     BEQ B1C1_AEBC               ; AEB4
     INC $059C                   ; AEB6
-    JMP B1C1_A5F5               ; AEB9
+    JMP SetEnemy2VelocityLeft   ; AEB9
 B1C1_AEBC:
     LDA $059D                   ; AEBC
     AND #$01                    ; AEBF
     BEQ B1C1_AEC9               ; AEC1
     INC $059C                   ; AEC3
-    JMP B1C1_A63B               ; AEC6
+    JMP SetEnemy2VelocityRight  ; AEC6
 B1C1_AEC9:
     RTS                         ; AEC9
 DispatchPlayerDirection:
@@ -1646,22 +1670,22 @@ DispatchPlayerDirection:
     LDA $0588                   ; AECA
     AND #$08                    ; AECD
     BEQ B1C1_AED4               ; AECF
-    JMP B1C1_A07E               ; AED1
+    JMP TryPlayerMoveUp         ; AED1
 B1C1_AED4:
     LDA $0588                   ; AED4
     AND #$04                    ; AED7
     BEQ B1C1_AEDE               ; AED9
-    JMP B1C1_A100               ; AEDB
+    JMP TryPlayerMoveDown       ; AEDB
 B1C1_AEDE:
     LDA $0588                   ; AEDE
     AND #$02                    ; AEE1
     BEQ B1C1_AEE8               ; AEE3
-    JMP B1C1_A17A               ; AEE5
+    JMP TryPlayerMoveLeft       ; AEE5
 B1C1_AEE8:
     LDA $0588                   ; AEE8
     AND #$01                    ; AEEB
     BEQ B1C1_AEF2               ; AEED
-    JMP B1C1_A1EF               ; AEEF
+    JMP TryPlayerMoveRight      ; AEEF
 B1C1_AEF2:
     RTS                         ; AEF2
 B1C1_AEF3:
@@ -1882,21 +1906,21 @@ TryNextEnemy1Direction:
     LDA $05E2,Y                 ; B0BA
     CMP #$08                    ; B0BD
     BNE B1C1_B0C4               ; B0BF
-    JMP B1C1_A329               ; B0C1
+    JMP TryEnemy1MoveUp         ; B0C1
 B1C1_B0C4:
     CMP #$04                    ; B0C4
     BNE B1C1_B0CB               ; B0C6
-    JMP B1C1_A36E               ; B0C8
+    JMP TryEnemy1MoveDown       ; B0C8
 B1C1_B0CB:
     CMP #$02                    ; B0CB
     BNE B1C1_B0D2               ; B0CD
-    JMP B1C1_A3B4               ; B0CF
+    JMP TryEnemy1MoveLeft       ; B0CF
 B1C1_B0D2:
     CMP #$01                    ; B0D2
     BNE B1C1_B0D9               ; B0D4
-    JMP B1C1_A3FA               ; B0D6
+    JMP TryEnemy1MoveRight      ; B0D6
 B1C1_B0D9:
-    JMP B1C1_A329               ; B0D9
+    JMP TryEnemy1MoveUp         ; B0D9
 TryNextEnemy2Direction:
 ; next entry of the direction list $05EC (index $05A2 + 1): jumps to the cell test path for 8 ($A53F), 4 ($A584), 2 ($A5CA) or 1 ($A610), any other value to $A53F; a blocked path jumps back here
     LDY $05A2                   ; B0DC
@@ -1904,21 +1928,21 @@ TryNextEnemy2Direction:
     LDA $05EC,Y                 ; B0E2
     CMP #$08                    ; B0E5
     BNE B1C1_B0EC               ; B0E7
-    JMP B1C1_A53F               ; B0E9
+    JMP TryEnemy2MoveUp         ; B0E9
 B1C1_B0EC:
     CMP #$04                    ; B0EC
     BNE B1C1_B0F3               ; B0EE
-    JMP B1C1_A584               ; B0F0
+    JMP TryEnemy2MoveDown       ; B0F0
 B1C1_B0F3:
     CMP #$02                    ; B0F3
     BNE B1C1_B0FA               ; B0F5
-    JMP B1C1_A5CA               ; B0F7
+    JMP TryEnemy2MoveLeft       ; B0F7
 B1C1_B0FA:
     CMP #$01                    ; B0FA
     BNE B1C1_B101               ; B0FC
-    JMP B1C1_A610               ; B0FE
+    JMP TryEnemy2MoveRight      ; B0FE
 B1C1_B101:
-    JMP B1C1_A53F               ; B101
+    JMP TryEnemy2MoveUp         ; B101
 CheckPlayerContacts:
 ; player hit (bit 6 of $09E0) by a hit-class-3 object at Y $40 (moving down) / $90 (up) or a class-4 object at X $B8 (left) / $68 (right): that object's $0AD0 = 1 and $059B = the direction; class 5: $05B8 = 2, $05D8 = 1
     LDA $059B                   ; B104
@@ -3339,7 +3363,8 @@ LoadMazeGrid:
     STA $07                     ; BD87
     JSR CopyMemory              ; BD89
     RTS                         ; BD8C
-B1C1_BD8D:
+SpawnPauseObject:
+; called by HandlePause ($E739) when Start pauses: record $0502 type 6 at object 0's position, SpawnObjectSlots1to11
     LDY #$00                    ; BD8D
     LDA #$06                    ; BD8F
     STA $0502                   ; BD91
@@ -3478,14 +3503,17 @@ FillScoreDigits:
     STA $05C6                   ; BEB5
     STA $05C7                   ; BEB8
     RTS                         ; BEBB
-B1C1_BEBC:
+SetScoreCarryBit1:
+; AddBonusToScore: when score digit $05C6 is $0A or more, $05C0 += 2
     .byte $AD
 ; data region $383EBD-$383EEE (code): bank 1C1 $BEBD-$BEEE: three score-carry routines at $BEBC, $BECD and $BEDE (LDA digit / CMP #$0A / BCC to the RTS at $BECC / ADC a carry bit into $05C0); called by JSR $BEBC ($C501, $C538), JSR $BECD ($C50E, $C556) and JSR $BEDE ($C51B, $C575) in AddBonusToScore (bank 1C6), which AwardCatchBonus calls from $B832 in this bank, so bank 1C1 is at $A000 when they run
     .byte $C6,$05,$C9,$0A,$90,$09,$A9,$02,$18,$6D,$C0,$05,$8D,$C0,$05,$60
-B1C1_BECD:
+SetScoreCarryBit2:
+; when score digit $05C5 is $0A or more, $05C0 += 4
     .byte $AD,$C5,$05,$C9,$0A,$90,$F8,$A9,$04,$18,$6D,$C0,$05,$8D,$C0,$05
     .byte $60
-B1C1_BEDE:
+SetScoreCarryBit3:
+; when score digit $05C4 is $0A or more, $05C0 += 8
     .byte $AD,$C4,$05,$C9,$0A,$90,$E7,$A9,$08,$18,$6D,$C0,$05,$8D,$C0,$05
     .byte $60
 SpawnFromRecord:

@@ -133,8 +133,8 @@ GameFrameLoop:
     JSR MovePlayer              ; C16E
     JSR UpdateEnemyWaves        ; C171
     JSR MoveEnemies             ; C174
-    JSR B0AD_A65C               ; C177
-    JSR B0AD_A946               ; C17A
+    JSR FireEnemyShots          ; C177
+    JSR MoveEnemyShots          ; C17A
     LDA $0851                   ; C17D
     CMP #$02                    ; C180
     BEQ LC18A                   ; C182
@@ -144,11 +144,11 @@ LC18A:
     LDA #$00                    ; C18A
     STA $0851                   ; C18C
 LC18F:
-    JSR B0AD_A2B8               ; C18F
+    JSR FireAndMovePlayerShots  ; C18F
 LC192:
-    JSR B0AD_A20B               ; C192
-    JSR B0AD_A369               ; C195
-    JSR B0AD_AA60               ; C198
+    JSR CheckEnemiesTouchPlayer ; C192
+    JSR CheckShotsHitEnemies    ; C195
+    JSR CheckEnemyShotsHitPlayer; C198
     JSR DrawAllSprites          ; C19B
     LDA $8D                     ; C19E
     CMP #$00                    ; C1A0
@@ -171,28 +171,28 @@ LC1B7:
     BNE LC1C8                   ; C1C3
     JMP LC258                   ; C1C5
 LC1C8:
-    JSR B0AD_AB11               ; C1C8
+    JSR SpawnLargeEnemy         ; C1C8
 LC1CB:
     LDA $0D01                   ; C1CB
     CMP #$00                    ; C1CE
     BNE LC1DE                   ; C1D0
-    JSR B0AD_AB62               ; C1D2
-    JSR B0AD_AC85               ; C1D5
-    JSR B0AD_ACFF               ; C1D8
+    JSR MoveLargeEnemySway50ToB0; C1D2
+    JSR LargeEnemyAttackStage0  ; C1D5
+    JSR MoveFanShots            ; C1D8
     JMP LC258                   ; C1DB
 LC1DE:
     CMP #$01                    ; C1DE
     BNE LC1EE                   ; C1E0
-    JSR B0AD_B20A               ; C1E2
-    JSR B0AD_B264               ; C1E5
-    JSR B0AD_B2F0               ; C1E8
+    JSR MoveLargeEnemySway68To98; C1E2
+    JSR LargeEnemyAttackStage1  ; C1E5
+    JSR MoveBurstShotsB         ; C1E8
     JMP LC258                   ; C1EB
 LC1EE:
     CMP #$02                    ; C1EE
     BNE LC1FE                   ; C1F0
-    JSR B0AD_B20A               ; C1F2
-    JSR B0AD_B04D               ; C1F5
-    JSR B0AD_B0F0               ; C1F8
+    JSR MoveLargeEnemySway68To98; C1F2
+    JSR LargeEnemyAttackStage2  ; C1F5
+    JSR MoveBurstShotsA         ; C1F8
     JMP LC258                   ; C1FB
 LC1FE:
     INC $08A1                   ; C1FE
@@ -211,10 +211,10 @@ LC21B:
     LDA $089A                   ; C21B
     CMP #$00                    ; C21E
     BNE LC228                   ; C220
-    JSR B0AD_B2F0               ; C222
+    JSR MoveBurstShotsB         ; C222
     JMP LC258                   ; C225
 LC228:
-    JSR B0AD_ACFF               ; C228
+    JSR MoveFanShots            ; C228
     JMP LC258                   ; C22B
 LC22E:
     LDA #$00                    ; C22E
@@ -229,12 +229,12 @@ LC242:
     LDA $089A                   ; C242
     CMP #$00                    ; C245
     BNE LC252                   ; C247
-    JSR B0AD_B40E               ; C249
-    JSR B0AD_B2F0               ; C24C
+    JSR FireLargeEnemyPair      ; C249
+    JSR MoveBurstShotsB         ; C24C
     JMP LC258                   ; C24F
 LC252:
-    JSR B0AD_B46A               ; C252
-    JSR B0AD_ACFF               ; C255
+    JSR FireLargeEnemyFan       ; C252
+    JSR MoveFanShots            ; C255
 LC258:
     JSR JmpBiosKeyFun           ; C258
     INC $0847                   ; C25B
@@ -255,7 +255,7 @@ LC276:
     CMP #$FF                    ; C27F
     BNE LC295                   ; C281
     INC $0898                   ; C283
-    JSR B0AD_A610               ; C286
+    JSR CheckWeaponPickup       ; C286
     LDA $0898                   ; C289
     CMP #$F8                    ; C28C
     BCC LC295                   ; C28E
@@ -266,7 +266,7 @@ LC295:
     CMP #$FF                    ; C298
     BNE LC2AE                   ; C29A
     INC $0887                   ; C29C
-    JSR B0AD_A5B2               ; C29F
+    JSR CheckEnergyPickup       ; C29F
     LDA $0887                   ; C2A2
     CMP #$F8                    ; C2A5
     BCC LC2AE                   ; C2A7
@@ -415,15 +415,15 @@ LC3F3:
 LC407:
     CMP #$01                    ; C407
     BNE LC411                   ; C409
-    JSR B0AD_B2F0               ; C40B
+    JSR MoveBurstShotsB         ; C40B
     JMP LC41E                   ; C40E
 LC411:
     CMP #$02                    ; C411
     BNE LC41B                   ; C413
-    JSR B0AD_B0F0               ; C415
+    JSR MoveBurstShotsA         ; C415
     JMP LC41E                   ; C418
 LC41B:
-    JSR B0AD_B2F0               ; C41B
+    JSR MoveBurstShotsB         ; C41B
 LC41E:
     LDA $0894                   ; C41E
     CMP #$25                    ; C421
@@ -453,7 +453,7 @@ LC457:
     LDA $0892                   ; C45A
     CMP #$02                    ; C45D
     BCS LC464                   ; C45F
-    JMP B0AD_AF99               ; C461
+    JMP FinishStage             ; C461
 LC464:
     LDA LDDD5                   ; C464
     LDX #$90                    ; C467
@@ -604,7 +604,7 @@ LC5C9:
     LDA $0602                   ; C5CC
     CMP #$10                    ; C5CF
     BCC LC5A7                   ; C5D1
-    JSR B0AD_B79B               ; C5D3
+    JSR MoveAimedShots          ; C5D3
 LC5D6:
     LDA $060E                   ; C5D6
     CMP #$00                    ; C5D9
@@ -776,7 +776,7 @@ LC71D:
     JSR DrawSpriteAt            ; C765
     JMP LC76E                   ; C768
 LC76B:
-    JMP B0AD_AE31               ; C76B
+    JMP ShowGameOver            ; C76B
 LC76E:
     RTS                         ; C76E
 UpdateEnemyWaves:
@@ -863,9 +863,9 @@ LC805:
 LC80C:
     CMP #$0D                    ; C80C
     BNE LC813                   ; C80E
-    JMP LCA10                   ; C810
+    JMP RunWaveType0D           ; C810
 LC813:
-    JMP LCA33                   ; C813
+    JMP UpdateEnemyWavesDone    ; C813
 LC816:
     LDA $0608                   ; C816
     CMP #$10                    ; C819
@@ -879,10 +879,10 @@ LC816:
     BNE LC830                   ; C82B
     JMP NextEnemyWave           ; C82D
 LC830:
-    JMP LCA33                   ; C830
+    JMP UpdateEnemyWavesDone    ; C830
 LC833:
     JSR SpawnEnemy10Left        ; C833
-    JMP LCA33                   ; C836
+    JMP UpdateEnemyWavesDone    ; C836
 LC839:
     LDA $0608                   ; C839
     CMP #$10                    ; C83C
@@ -896,10 +896,10 @@ LC839:
     BNE LC853                   ; C84E
     JMP NextEnemyWave           ; C850
 LC853:
-    JMP LCA33                   ; C853
+    JMP UpdateEnemyWavesDone    ; C853
 LC856:
     JSR SpawnEnemy20Right       ; C856
-    JMP LCA33                   ; C859
+    JMP UpdateEnemyWavesDone    ; C859
 LC85C:
     LDA $0608                   ; C85C
     CMP #$10                    ; C85F
@@ -915,10 +915,10 @@ LC85C:
     BNE LC87A                   ; C875
     JMP NextEnemyWave           ; C877
 LC87A:
-    JMP LCA33                   ; C87A
+    JMP UpdateEnemyWavesDone    ; C87A
 LC87D:
     JSR SpawnEnemy30Left        ; C87D
-    JMP LCA33                   ; C880
+    JMP UpdateEnemyWavesDone    ; C880
 LC883:
     LDA $0608                   ; C883
     CMP #$10                    ; C886
@@ -934,10 +934,10 @@ LC883:
     BNE LC8A1                   ; C89C
     JMP NextEnemyWave           ; C89E
 LC8A1:
-    JMP LCA33                   ; C8A1
+    JMP UpdateEnemyWavesDone    ; C8A1
 LC8A4:
     JSR SpawnEnemy40Right       ; C8A4
-    JMP LCA33                   ; C8A7
+    JMP UpdateEnemyWavesDone    ; C8A7
 LC8AA:
     LDA $0608                   ; C8AA
     CMP #$10                    ; C8AD
@@ -953,10 +953,10 @@ LC8AA:
     BNE LC8C8                   ; C8C3
     JMP NextEnemyWave           ; C8C5
 LC8C8:
-    JMP LCA33                   ; C8C8
+    JMP UpdateEnemyWavesDone    ; C8C8
 LC8CB:
     JSR SpawnEnemy50Or60Left    ; C8CB
-    JMP LCA33                   ; C8CE
+    JMP UpdateEnemyWavesDone    ; C8CE
 LC8D1:
     LDA $0608                   ; C8D1
     CMP #$10                    ; C8D4
@@ -972,10 +972,10 @@ LC8D1:
     BNE LC8EF                   ; C8EA
     JMP NextEnemyWave           ; C8EC
 LC8EF:
-    JMP LCA33                   ; C8EF
+    JMP UpdateEnemyWavesDone    ; C8EF
 LC8F2:
     JSR SpawnEnemy50Or60Right   ; C8F2
-    JMP LCA33                   ; C8F5
+    JMP UpdateEnemyWavesDone    ; C8F5
 LC8F8:
     LDA $0608                   ; C8F8
     CMP #$10                    ; C8FB
@@ -991,10 +991,10 @@ LC8F8:
     BNE LC916                   ; C911
     JMP NextEnemyWave           ; C913
 LC916:
-    JMP LCA33                   ; C916
+    JMP UpdateEnemyWavesDone    ; C916
 LC919:
     JSR SpawnEnemy70Left        ; C919
-    JMP LCA33                   ; C91C
+    JMP UpdateEnemyWavesDone    ; C91C
 LC91F:
     LDA $0608                   ; C91F
     CMP #$10                    ; C922
@@ -1010,10 +1010,10 @@ LC91F:
     BNE LC93D                   ; C938
     JMP NextEnemyWave           ; C93A
 LC93D:
-    JMP LCA33                   ; C93D
+    JMP UpdateEnemyWavesDone    ; C93D
 LC940:
     JSR SpawnEnemy80Right       ; C940
-    JMP LCA33                   ; C943
+    JMP UpdateEnemyWavesDone    ; C943
 LC946:
     LDA $0608                   ; C946
     CMP #$10                    ; C949
@@ -1027,10 +1027,10 @@ LC946:
     BNE LC960                   ; C95B
     JMP NextEnemyWave           ; C95D
 LC960:
-    JMP LCA33                   ; C960
+    JMP UpdateEnemyWavesDone    ; C960
 LC963:
     JSR SpawnEnemy90Left        ; C963
-    JMP LCA33                   ; C966
+    JMP UpdateEnemyWavesDone    ; C966
 LC969:
     LDA $0608                   ; C969
     CMP #$10                    ; C96C
@@ -1044,10 +1044,10 @@ LC969:
     BNE LC983                   ; C97E
     JMP NextEnemyWave           ; C980
 LC983:
-    JMP LCA33                   ; C983
+    JMP UpdateEnemyWavesDone    ; C983
 LC986:
     JSR SpawnEnemy90Right       ; C986
-    JMP LCA33                   ; C989
+    JMP UpdateEnemyWavesDone    ; C989
 LC98C:
     LDA $0608                   ; C98C
     CMP #$10                    ; C98F
@@ -1057,11 +1057,11 @@ LC98C:
     BNE LC99E                   ; C999
     JMP NextEnemyWave           ; C99B
 LC99E:
-    JMP LCA33                   ; C99E
+    JMP UpdateEnemyWavesDone    ; C99E
 LC9A1:
     JSR SpawnEnemyB0Left        ; C9A1
     JSR SpawnEnemyC0Right       ; C9A4
-    JMP LCA33                   ; C9A7
+    JMP UpdateEnemyWavesDone    ; C9A7
 LC9AA:
     LDA $0608                   ; C9AA
     CMP #$10                    ; C9AD
@@ -1071,11 +1071,11 @@ LC9AA:
     BNE LC9BC                   ; C9B7
     JMP NextEnemyWave           ; C9B9
 LC9BC:
-    JMP LCA33                   ; C9BC
+    JMP UpdateEnemyWavesDone    ; C9BC
 LC9BF:
     JSR SpawnEnemyD0Left        ; C9BF
     JSR SpawnEnemyD0Right       ; C9C2
-    JMP LCA33                   ; C9C5
+    JMP UpdateEnemyWavesDone    ; C9C5
 LC9C8:
     LDA $0D01                   ; C9C8
     CMP #$02                    ; C9CB
@@ -1088,10 +1088,10 @@ LC9C8:
     BNE LC9E1                   ; C9DC
     JMP NextEnemyWave           ; C9DE
 LC9E1:
-    JMP LCA33                   ; C9E1
+    JMP UpdateEnemyWavesDone    ; C9E1
 LC9E4:
-    JSR B0AD_B4B5               ; C9E4
-    JMP LCA33                   ; C9E7
+    JSR SpawnEnemyE0Left        ; C9E4
+    JMP UpdateEnemyWavesDone    ; C9E7
 LC9EA:
     LDA $0608                   ; C9EA
     CMP #$10                    ; C9ED
@@ -1105,12 +1105,13 @@ LC9EA:
     BNE LCA04                   ; C9FF
     JMP NextEnemyWave           ; CA01
 LCA04:
-    JMP LCA33                   ; CA04
+    JMP UpdateEnemyWavesDone    ; CA04
 LCA07:
     JSR SpawnEnemyD2Left        ; CA07
     JSR SpawnEnemyD4Right       ; CA0A
-    JMP LCA33                   ; CA0D
-LCA10:
+    JMP UpdateEnemyWavesDone    ; CA0D
+RunWaveType0D:
+; UpdateEnemyWaves for wave type $0D: SpawnEnemyD5Center at count $10, NextEnemyWave at the count from $DCBC
     LDA $0608                   ; CA10
     CMP #$10                    ; CA13
     BEQ LCA25                   ; CA15
@@ -1119,16 +1120,17 @@ LCA10:
     BNE LCA22                   ; CA1D
     JMP NextEnemyWave           ; CA1F
 LCA22:
-    JMP LCA33                   ; CA22
+    JMP UpdateEnemyWavesDone    ; CA22
 LCA25:
     JSR SpawnEnemyD5Center      ; CA25
-    JMP LCA33                   ; CA28
+    JMP UpdateEnemyWavesDone    ; CA28
 NextEnemyWave:
 ; $0608 = 0, $0864 + 1
     LDA #$00                    ; CA2B
     STA $0608                   ; CA2D
     INC $0864                   ; CA30
-LCA33:
+UpdateEnemyWavesDone:
+; the RTS that ends UpdateEnemyWaves (shared by all wave types)
     RTS                         ; CA33
 SpawnEnemy10Left:
 ; first free slot ($0650,X = 0): kind $10, X $18, Y 0, HP $09B0 = 1, $0603 + 1
@@ -1622,7 +1624,7 @@ MoveEnemies:
     LDA PadPressed              ; CE05
     CMP #$10                    ; CE07
     BNE ResumeMoveEnemies       ; CE09
-    JMP B0AD_A1D8               ; CE0B
+    JMP PauseUntilStart         ; CE0B
 ResumeMoveEnemies:
 ; MoveEnemies after the Start test: X = 0, $0602 = $80, into MoveEnemySlot; the pause loop at $A1D8 (bank 0AD) jumps back here
     LDX #$00                    ; CE0E
@@ -1740,7 +1742,7 @@ LCEEC:
     JMP LCF51                   ; CF17
 LCF1A:
     STX $0845                   ; CF1A
-    JSR B0AD_A4F8               ; CF1D
+    JSR StepEnemy30Path         ; CF1D
     LDA EVTAction,X             ; CF20
     CMP #$3F                    ; CF23
     BCC LCF51                   ; CF25
@@ -1794,7 +1796,7 @@ LCF6B:
     JMP LCFD0                   ; CF96
 LCF99:
     STX $0845                   ; CF99
-    JSR B0AD_A528               ; CF9C
+    JSR StepEnemy40Path         ; CF9C
     LDA EVTAction,X             ; CF9F
     CMP #$3F                    ; CFA2
     BCC LCFD0                   ; CFA4
@@ -2059,7 +2061,7 @@ LD223:
     LDA #$80                    ; D223
     STA $0690,X                 ; D225
     STX $0845                   ; D228
-    JSR B0AD_A558               ; D22B
+    JSR AimEnemy90AtPlayer      ; D22B
     JMP LD343                   ; D22E
 LD231:
     INC $0960,X                 ; D231
@@ -2297,7 +2299,7 @@ LD464:
 LD467:
     CMP #$B0                    ; D467
     BEQ LD46E                   ; D469
-    JMP B0AD_A001               ; D46B
+    JMP MoveEnemyKindsC0Up      ; D46B
 LD46E:
     INC $0B40,X                 ; D46E
     LDA $0690,X                 ; D471

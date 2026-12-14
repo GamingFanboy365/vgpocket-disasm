@@ -619,7 +619,8 @@ LCE2D:
     .word HitBrickType9         ; CE4F
     .word HitBrickType10        ; CE51
     .word HitBrickType11        ; CE53
-LCE55:
+CheckBallHitsBrickEnd:
+; the tail of CheckBallHitsBrick that the brick-type handlers jump to (HitEmptyCell $D428 and others): CheckItemSpawn, RTS
     JSR CheckItemSpawn          ; CE55
 LCE58:
     RTS                         ; CE58
@@ -1310,7 +1311,7 @@ DrawItem:
     RTS                         ; D427
 HitEmptyCell:
 ; brick type 0: no change, only the item spawn check
-    JMP LCE55                   ; D428
+    JMP CheckBallHitsBrickEnd   ; D428
 BreakBrickType1:
 ; brick type 1: as BreakBrick (redraw, clear EVTType, sound $12, score +$32)
     LDA $0606                   ; D42B
@@ -1335,7 +1336,7 @@ BreakBrickType1:
     STA $06A6                   ; D45E
     LDA #$01                    ; D461
     STA $06AC                   ; D463
-    JMP LCE55                   ; D466
+    JMP CheckBallHitsBrickEnd   ; D466
 BreakBrickType2:
 ; brick type 2: as BreakBrick
     LDA $0606                   ; D469
@@ -1360,7 +1361,7 @@ BreakBrickType2:
     STA $06A6                   ; D49C
     LDA #$01                    ; D49F
     STA $06AC                   ; D4A1
-    JMP LCE55                   ; D4A4
+    JMP CheckBallHitsBrickEnd   ; D4A4
 BreakBrickType3:
 ; brick type 3: as BreakBrick
     LDA $0606                   ; D4A7
@@ -1385,7 +1386,7 @@ BreakBrickType3:
     STA $06A6                   ; D4DA
     LDA #$01                    ; D4DD
     STA $06AC                   ; D4DF
-    JMP LCE55                   ; D4E2
+    JMP CheckBallHitsBrickEnd   ; D4E2
 BreakBrickType4:
 ; brick type 4: as BreakBrick, with QueueScreenBlock called directly
     LDA $0606                   ; D4E5
@@ -1418,7 +1419,7 @@ BreakBrickType4:
     STA $06A6                   ; D52A
     LDA #$01                    ; D52D
     STA $06AC                   ; D52F
-    JMP LCE55                   ; D532
+    JMP CheckBallHitsBrickEnd   ; D532
 HitBrickType5:
 ; brick type 5: breaks with the strong ball ($0699 = 2), else becomes type 6 drawn from screen offset $0014
     LDA $0699                   ; D535
@@ -1434,7 +1435,7 @@ LD53F:
     LDA #$00                    ; D54C
     STA $0603                   ; D54E
     JSR QueueScreenBlockVars    ; D551
-    JMP LCE55                   ; D554
+    JMP CheckBallHitsBrickEnd   ; D554
 HitBrickType6:
 ; brick type 6: breaks with the strong ball, else becomes type 7 drawn from screen offset $0016
     LDA $0699                   ; D557
@@ -1450,7 +1451,7 @@ LD561:
     LDA #$00                    ; D56E
     STA $0603                   ; D570
     JSR QueueScreenBlockVars    ; D573
-    JMP LCE55                   ; D576
+    JMP CheckBallHitsBrickEnd   ; D576
 BreakBrick:
 ; brick-type handler: redraws the cell, clears EVTType, sound $12, counts the brick, score +$32
     LDA $0606                   ; D579
@@ -1475,7 +1476,7 @@ BreakBrick:
     STA $06A6                   ; D5AC
     LDA #$01                    ; D5AF
     STA $06AC                   ; D5B1
-    JMP LCE55                   ; D5B4
+    JMP CheckBallHitsBrickEnd   ; D5B4
 HitBrickType8:
 ; brick type 8: becomes type 9 (not counted by CheckBricksLeft), drawn from screen offset $001A
     LDY $063E                   ; D5B7
@@ -1486,7 +1487,7 @@ HitBrickType8:
     LDA #$00                    ; D5C4
     STA $0603                   ; D5C6
     JSR QueueScreenBlockVars    ; D5C9
-    JMP LCE55                   ; D5CC
+    JMP CheckBallHitsBrickEnd   ; D5CC
 HitBrickType9:
 ; brick type 9: breaks only with the strong ball ($0699 = 2)
     LDA $0699                   ; D5CF
@@ -1515,15 +1516,15 @@ HitBrickType9:
     LDA #$01                    ; D60C
     .byte $8D,$AC,$06
 LD611:
-    JMP LCE55                   ; D611
+    JMP CheckBallHitsBrickEnd   ; D611
 HitBrickType10:
 ; brick type 10: no effect
-    JMP LCE55                   ; D614
+    JMP CheckBallHitsBrickEnd   ; D614
 HitBrickType11:
 ; brick type 11: sets $0643 = 1
     LDA #$01                    ; D617
     STA $0643                   ; D619
-    JMP LCE55                   ; D61C
+    JMP CheckBallHitsBrickEnd   ; D61C
 SetItemBox:
 ; box $068D-$0690 from item X/Y $068A/$068B (+$10)
     LDA $068A                   ; D61F
@@ -1799,7 +1800,7 @@ RunGameOverText:
     RTS                         ; D854
 RunLevelClearText:
 ; the text routine at $ABC4 (not decoded), then ShowLevelText
-    JSR B155_ABC4               ; D855
+    JSR ShowPassText            ; D855
     JSR ShowLevelText           ; D858
     RTS                         ; D85B
 RunBallLostText:
@@ -1812,7 +1813,7 @@ RunGameCompleteText:
     LDA $0600                   ; D863
     CMP #$0A                    ; D866
     BCC LD86D                   ; D868
-    JSR B155_AC18               ; D86A
+    JSR ShowVictoryText         ; D86A
 LD86D:
     RTS                         ; D86D
 ResetGameVars:

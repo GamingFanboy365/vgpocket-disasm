@@ -123,3 +123,23 @@
 17E DA13 StartLevelPlay ; inside StateMajor4: JSR $A900, $B5B9, $A900, $AA3A (bank 17C), $060C = 1, $04CD = 1, then the frame loop; also the target after a finished level (17C:B5B5) and after HandleAButton's reset ($DAB7)
 17E DA2C FinishUndoPlacement ; tail of UndoLastPlacement inside StateMajor4: JSR $A7A1 with the held piece $0642 kept, pulls $061C/$061D pushed by UndoLastPlacement, then the frame loop
 17F E368 GetScrolledTileAddress ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
+; round 7: banked JSR targets from the fixed bank
+17C A178 Subtract100FromScore ; placing a piece (HandleAButton): takes 1 from score digit $06A3 with borrow from $06A4-$06A6 (digits stay at 0 when all are 0)
+17C A423 ResetGameVars ; title (StateMajor2): clears flags, time $06B9-$06BC, score $06A1-$06A6 and level $06B5, score 5000 ($06A4 = 5), placed range $061C/$061D = $62/1, demo timing $0631/$0632, $0626 = 0
+17C A7A1 RedrawGridSquareFromCell ; grid square $061D: its cell code in $0700 picks the piece $0642 (9,5,$0A,6,3,$0C,0 -> 0-6) or the $E0/$F0 block, DrawGridSquare; clears $0612/$061B
+17C A877 PushPlacementUndo ; GetGridIndex, then the old cell content, the grid index and piece $0642 with PushUndoByte
+17C A899 PopPlacementUndo ; when the undo stack $0769 is not empty: the piece's count $0683,X + 1, the cell restored from the popped bytes, placed range $061C/$061D set around it
+17C A900 SetUpLevelField ; ClearFieldGrid, then SetUpField0-SetUpField9 by level $06B5
+17C A9A6 ResetPlacedRange ; unless $061F is set: placed range $061C = 2, $061D = 1
+17C AA3A InitPlayState ; cursor at ($80,$80) with no piece held ($0642 = $0B), cursor speeds, button and slot flags, undo stack, demo step $0630, time counter $0611 = $3C, van sprite $0658/$065A = ($58,$1D) frame 7, range $061C/$061D = 1/$62
+17C AC55 TickTimeCounter ; every $3C frames ($0611) CountUpTime
+17C AC88 CheckCursorOnPieceBar ; with no piece held: cursor Y $C4-$D7 and X inside one of the seven slots ($0D-$23 ... $CD-$E3) sets that slot's flag $0674-$0680
+17C AE83 CheckCursorInField ; cursor X $50-$EF, Y $18-$B7: $060E = 1, column $060F and row $0610 (16-pixel squares); leaving the field clears $060E and ReturnHeldPiece
+17C AED6 ReadPlayerPad ; unless the road is done ($0614) or paused ($0623): D-pad MoveCursorLeft/Right/Up/Down, A alone HandleAButton, B ReturnHeldPiece; Start and Select only reach NOPs; speeds cleared when no move ($0609)
+17C B1D9 UpdateFieldScreen ; with no placement pending ($0612): corner square, score and time digits, Reset/EXIT and piece-slot marks, piece counts; else DrawPieceAtCursorSquare
+17C B2E5 CheckCursorOnResetExit ; cursor X $16-$3F: Y $84-$97 sets $060A (Reset), Y $A4-$B7 sets $060B (EXIT)
+17C B34C CheckRoadConnected ; when squares 1/$0A and $59/$62 hold road: follows the connection bits of the cells in $0700 from square 0; reaching square $63 sets $0614 = 1 and hides the cursor ($064F = 0)
+17C B474 MoveVanAlongRoad ; when $0614: every 7 frames moves the van sprite $0658/$065A one square along the road (frame $0656 by direction); at square $63 Add5000ToScore, AdvanceLevel and StartLevelPlay
+17C B5B9 RedrawFieldPieces ; unless $0617: redraws grid squares $061D to $061C from their cell codes (DrawPlacedPiece or the $E0/$F0 blocks), WaitNMI every second square
+17C B9E7 RunDemoScript ; demo step $0630 (0-$1F): target ($062B,$062C) of the step for RunDemoMove
+17C BD26 CountDemoTimer ; 16-bit $0627/$0628 + 1; at $2000 frames $0626 = 1 (the title then starts the demonstration)

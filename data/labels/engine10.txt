@@ -686,3 +686,6 @@
 01F FE95 StepWaveScript ; wave script pointer $CD/$CE + 1
 01F FE9C AddEnemySpeedX ; $04C0/$04D0,X += A
 01F FEA9 SubEnemySpeedX ; $04C0/$04D0,X -= A
+; round 7
+01E DA49 GetDirectionVelocitySpeed4 ; GetDirectionVelocity with Y = 4: table words $DAF1/$DB31[A] shifted left twice into $E0/$E1, $E2/$E3 (saves Y in $D1 but reloads it from $D0)
+01E DA70 GetDirectionVelocitySpeed8 ; GetDirectionVelocity with Y = 8: table words $DAF1/$DB31[A] shifted left three times into $E0/$E1, $E2/$E3 (saves Y in $D0 but reloads it from $D1)

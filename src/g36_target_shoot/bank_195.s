@@ -1894,7 +1894,8 @@ SpawnTypeCInSlot26:
     STA $05                     ; AF8D
     JSR SpawnObjectSlot26       ; AF8F
     RTS                         ; AF92
-B195_AF93:
+SpawnPauseObject:
+; called by HandlePause ($ED1A) when Start pauses: record $0F82 type $0E at object 0's position ($0878/$0896, $08D2/$08F0), SpawnObjectSlots1to19
     LDY #$00                    ; AF93
     LDA #$0E                    ; AF95
     STA $0F82                   ; AF97

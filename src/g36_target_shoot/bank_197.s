@@ -1013,7 +1013,7 @@ LED14:
     LDA PadPressed              ; ED14
     AND #$10                    ; ED16
     BEQ LED47                   ; ED18
-    JSR B195_AF93               ; ED1A
+    JSR SpawnPauseObject        ; ED1A
     LDA #$FF                    ; ED1D
     STA $3F                     ; ED1F
     RTS                         ; ED21

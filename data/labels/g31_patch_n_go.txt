@@ -90,3 +90,5 @@
 16F F688 UpdateScreenScrollFlags ; camera $62-$6B -> map position $64-$6D; unless $84 bit 7: on a screen row/column boundary (scroll & 7 = 0) the scroll bits of GetMapScreenInfo into $84 (bits 2-3 / 0-1)
 16F F6E5 CheckMapRightEdge ; $00/$01 = screen column $63 * 16 + metatile $67 + $0F, minus the map width limit $94/$95; result in carry (LimitMapScrollX passes $0F = $10)
 16F F721 CheckMapBottomEdge ; $00/$01 = screen row $62 * 16 + metatile $66 + $0F, minus the map height limit $74/$75; result in carry
+; round 7
+16E CC49 StepFigureOnTileDone ; the RTS that ends StepFigureOnTile; its per-tile-type branches jump here (JMPs from $C9BA, $C9D4, $C9F4, $CA0E, $CA20)

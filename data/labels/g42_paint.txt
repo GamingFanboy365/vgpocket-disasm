@@ -125,3 +125,33 @@
 1C1 B0DC TryNextEnemy2Direction ; next entry of the direction list $05EC (index $05A2 + 1): jumps to the cell test path for 8 ($A53F), 4 ($A584), 2 ($A5CA) or 1 ($A610), any other value to $A53F; a blocked path jumps back here
 1C7 E40A GetScrolledTileAddress ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
 1C7 E146 WaitVBlankEnd ; same code as the kernel's WaitVBlankEnd: waits for PPUSTATUS bit 7 set, then for it clear
+; round 7: the move paths that DispatchPlayerDirection, ContinuePlayerMove, ContinueEnemy1/2Move and TryNextEnemy1/2Direction jump to
+1C1 A07E TryPlayerMoveUp ; the two maze cells above the player (CheckPlayerCell at $0583/$0584); both open: StepPlayerUp and SetPlayerVelocityUp; else direction $0588 cleared, position kept, StopObjectY
+1C1 A0A3 SetPlayerVelocityUp ; animation pointer $A027 in $0A00/$0A10,X, StopObjectX, Y speed -1 ($0920/$0930), -2 while pushed up ($05CC, $059B = 8)
+1C1 A100 TryPlayerMoveDown ; as TryPlayerMoveUp for the cells below, StepPlayerDown
+1C1 A122 SetPlayerVelocityDown ; animation $A029, StopObjectX, Y speed +1 (+2 while pushed down)
+1C1 A17A TryPlayerMoveLeft ; as TryPlayerMoveUp for the cells to the left, StepPlayerLeft
+1C1 A19C SetPlayerVelocityLeft ; animation $A02B, StopObjectY, X speed -1 ($0950/$0960), -2 while pushed left
+1C1 A1EF TryPlayerMoveRight ; as TryPlayerMoveUp for the cells to the right, StepPlayerRight
+1C1 A20E SetPlayerVelocityRight ; animation $A02D, StopObjectY, X speed +1 (+2 while pushed right)
+1C1 A329 TryEnemy1MoveUp ; the two cells above enemy 1 ($0590/$0591) with ReadEnemy1TestCell; both open: StepEnemy1Up and SetEnemy1VelocityUp; a blocked cell goes to TryNextEnemy1Direction
+1C1 A351 SetEnemy1VelocityUp ; animation $A2A7, StopObjectX, Y speed -1
+1C1 A36E TryEnemy1MoveDown ; as TryEnemy1MoveUp for the cells below, StepEnemy1Down
+1C1 A39C SetEnemy1VelocityDown ; animation $A2A9, StopObjectX, Y speed +1 ($0910 is not cleared here)
+1C1 A3B4 TryEnemy1MoveLeft ; as TryEnemy1MoveUp for the cells to the left, StepEnemy1Left
+1C1 A3DF SetEnemy1VelocityLeft ; animation pointer, StopObjectY, X speed -1
+1C1 A3FA TryEnemy1MoveRight ; as TryEnemy1MoveUp for the cells to the right, StepEnemy1Right
+1C1 A425 SetEnemy1VelocityRight ; animation pointer, StopObjectY, X speed +1
+1C1 A53F TryEnemy2MoveUp ; the two cells above enemy 2 ($05A0/$05A1) with ReadEnemy2TestCell; both open: StepEnemy2Up and SetEnemy2VelocityUp; a blocked cell goes to TryNextEnemy2Direction
+1C1 A567 SetEnemy2VelocityUp ; animation $A4BD, StopObjectX, Y speed -1
+1C1 A584 TryEnemy2MoveDown ; as TryEnemy2MoveUp for the cells below, StepEnemy2Down
+1C1 A5B2 SetEnemy2VelocityDown ; animation pointer, StopObjectX, Y speed +1
+1C1 A5CA TryEnemy2MoveLeft ; as TryEnemy2MoveUp for the cells to the left, StepEnemy2Left
+1C1 A5F5 SetEnemy2VelocityLeft ; animation pointer, StopObjectY, X speed -1
+1C1 A610 TryEnemy2MoveRight ; as TryEnemy2MoveUp for the cells to the right, StepEnemy2Right
+1C1 A63B SetEnemy2VelocityRight ; animation pointer, StopObjectY, X speed +1
+; round 7: banked JSR targets
+1C1 BD8D SpawnPauseObject ; called by HandlePause ($E739) when Start pauses: record $0502 type 6 at object 0's position, SpawnObjectSlots1to11
+1C1 BEBC SetScoreCarryBit1 ; AddBonusToScore: when score digit $05C6 is $0A or more, $05C0 += 2
+1C1 BECD SetScoreCarryBit2 ; when score digit $05C5 is $0A or more, $05C0 += 4
+1C1 BEDE SetScoreCarryBit3 ; when score digit $05C4 is $0A or more, $05C0 += 8

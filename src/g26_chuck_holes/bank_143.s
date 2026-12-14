@@ -3,7 +3,8 @@
 .segment "BANK_143"
 
     .byte $06
-B143_A001:
+DispatchGameState:
+; called by StateMajor4 ($D247): JumpTableA on the low nibble of StateMajor ($2F) to the State4x handlers
     LDA StateMajor              ; A001
     AND #$0F                    ; A003
     JSR JumpTableA              ; A005

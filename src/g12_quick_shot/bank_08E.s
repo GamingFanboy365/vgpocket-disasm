@@ -241,7 +241,7 @@ StateMajor4:
     LDA #$02                    ; C47A
     STA AddrA000Bank            ; C47C
     JSR MapRomA000              ; C47E
-    JSR B081_A999               ; C481
+    JSR DispatchGameState       ; C481
     RTS                         ; C484
 StateMajor5:
     RTS                         ; C485

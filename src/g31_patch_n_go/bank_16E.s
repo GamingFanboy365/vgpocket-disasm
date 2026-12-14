@@ -920,7 +920,7 @@ LC995:
     STA $082B                   ; C9B2
     LDA #$03                    ; C9B5
     STA $082D                   ; C9B7
-    JMP LCC49                   ; C9BA
+    JMP StepFigureOnTileDone    ; C9BA
 LC9BD:
     DEC $081F                   ; C9BD
     LDA #$03                    ; C9C0
@@ -931,7 +931,7 @@ LC9BD:
     STA $082B                   ; C9CC
     LDA #$02                    ; C9CF
     STA $082D                   ; C9D1
-    JMP LCC49                   ; C9D4
+    JMP StepFigureOnTileDone    ; C9D4
 LC9D7:
     LDA $081E                   ; C9D7
     CMP #$02                    ; C9DA
@@ -945,7 +945,7 @@ LC9D7:
     DEC $081F                   ; C9EC
     LDA #$03                    ; C9EF
     STA $0824                   ; C9F1
-    JMP LCC49                   ; C9F4
+    JMP StepFigureOnTileDone    ; C9F4
 LC9F7:
     LDA #$02                    ; C9F7
     STA $0824                   ; C9F9
@@ -956,7 +956,7 @@ LC9F7:
     STA $082B                   ; CA06
     LDA #$01                    ; CA09
     STA $082D                   ; CA0B
-    JMP LCC49                   ; CA0E
+    JMP StepFigureOnTileDone    ; CA0E
 LCA11:
     LDA $0823                   ; CA11
     CMP #$00                    ; CA14
@@ -964,7 +964,7 @@ LCA11:
     LDA #$01                    ; CA18
     STA $0824                   ; CA1A
     DEC $0820                   ; CA1D
-    JMP LCC49                   ; CA20
+    JMP StepFigureOnTileDone    ; CA20
 LCA23:
     LDA #$04                    ; CA23
     STA $0824                   ; CA25
@@ -975,7 +975,7 @@ LCA23:
     STA $082B                   ; CA32
     LDA #$03                    ; CA35
     STA $082D                   ; CA37
-    JMP LCC49                   ; CA3A
+    JMP StepFigureOnTileDone    ; CA3A
 LCA3D:
     LDA $081E                   ; CA3D
     CMP #$03                    ; CA40
@@ -989,7 +989,7 @@ LCA3D:
     INC $0820                   ; CA52
     LDA #$02                    ; CA55
     STA $0824                   ; CA57
-    JMP LCC49                   ; CA5A
+    JMP StepFigureOnTileDone    ; CA5A
 LCA5D:
     INC $081F                   ; CA5D
     LDA #$04                    ; CA60
@@ -1000,7 +1000,7 @@ LCA5D:
     STA $082B                   ; CA6C
     LDA #$03                    ; CA6F
     STA $082D                   ; CA71
-    JMP LCC49                   ; CA74
+    JMP StepFigureOnTileDone    ; CA74
 LCA77:
     LDA $0823                   ; CA77
     CMP #$00                    ; CA7A
@@ -1008,7 +1008,7 @@ LCA77:
     DEC $081F                   ; CA7E
     LDA #$03                    ; CA81
     STA $0824                   ; CA83
-    JMP LCC49                   ; CA86
+    JMP StepFigureOnTileDone    ; CA86
 LCA89:
     DEC $0820                   ; CA89
     LDA #$01                    ; CA8C
@@ -1019,7 +1019,7 @@ LCA89:
     STA $082B                   ; CA98
     LDA #$00                    ; CA9B
     STA $082D                   ; CA9D
-    JMP LCC49                   ; CAA0
+    JMP StepFigureOnTileDone    ; CAA0
 LCAA3:
     LDA $081E                   ; CAA3
     CMP #$04                    ; CAA6
@@ -1033,7 +1033,7 @@ LCAA3:
     INC $081F                   ; CAB8
     LDA #$04                    ; CABB
     STA $0824                   ; CABD
-    JMP LCC49                   ; CAC0
+    JMP StepFigureOnTileDone    ; CAC0
 LCAC3:
     INC $0820                   ; CAC3
     LDA #$02                    ; CAC6
@@ -1044,7 +1044,7 @@ LCAC3:
     STA $082B                   ; CAD2
     LDA #$01                    ; CAD5
     STA $082D                   ; CAD7
-    JMP LCC49                   ; CADA
+    JMP StepFigureOnTileDone    ; CADA
 LCADD:
     LDA $0823                   ; CADD
     CMP #$00                    ; CAE0
@@ -1052,7 +1052,7 @@ LCADD:
     DEC $0820                   ; CAE4
     LDA #$01                    ; CAE7
     STA $0824                   ; CAE9
-    JMP LCC49                   ; CAEC
+    JMP StepFigureOnTileDone    ; CAEC
 LCAEF:
     DEC $081F                   ; CAEF
     LDA #$03                    ; CAF2
@@ -1063,12 +1063,12 @@ LCAEF:
     STA $082B                   ; CAFE
     LDA #$02                    ; CB01
     STA $082D                   ; CB03
-    JMP LCC49                   ; CB06
+    JMP StepFigureOnTileDone    ; CB06
 LCB09:
     LDA $081E                   ; CB09
     CMP #$05                    ; CB0C
     BNE LCB13                   ; CB0E
-    JMP LCC49                   ; CB10
+    JMP StepFigureOnTileDone    ; CB10
 LCB13:
     LDA $081E                   ; CB13
     CMP #$06                    ; CB16
@@ -1085,7 +1085,7 @@ LCB13:
     STA $082B                   ; CB30
     LDA #$01                    ; CB33
     STA $082D                   ; CB35
-    JMP LCC49                   ; CB38
+    JMP StepFigureOnTileDone    ; CB38
 LCB3B:
     DEC $0820                   ; CB3B
     LDA #$01                    ; CB3E
@@ -1096,7 +1096,7 @@ LCB3B:
     STA $082B                   ; CB4A
     LDA #$00                    ; CB4D
     STA $082D                   ; CB4F
-    JMP LCC49                   ; CB52
+    JMP StepFigureOnTileDone    ; CB52
 LCB55:
     LDA $081E                   ; CB55
     CMP #$07                    ; CB58
@@ -1110,7 +1110,7 @@ LCB55:
     INC $0820                   ; CB6A
     LDA #$02                    ; CB6D
     STA $0824                   ; CB6F
-    JMP LCC49                   ; CB72
+    JMP StepFigureOnTileDone    ; CB72
 LCB75:
     DEC $081F                   ; CB75
     LDA #$03                    ; CB78
@@ -1121,7 +1121,7 @@ LCB75:
     STA $082B                   ; CB84
     LDA #$02                    ; CB87
     STA $082D                   ; CB89
-    JMP LCC49                   ; CB8C
+    JMP StepFigureOnTileDone    ; CB8C
 LCB8F:
     LDA $0823                   ; CB8F
     CMP #$00                    ; CB92
@@ -1129,7 +1129,7 @@ LCB8F:
     INC $081F                   ; CB96
     LDA #$04                    ; CB99
     STA $0824                   ; CB9B
-    JMP LCC49                   ; CB9E
+    JMP StepFigureOnTileDone    ; CB9E
 LCBA1:
     DEC $0820                   ; CBA1
     LDA #$01                    ; CBA4
@@ -1140,7 +1140,7 @@ LCBA1:
     STA $082B                   ; CBB0
     LDA #$00                    ; CBB3
     STA $082D                   ; CBB5
-    JMP LCC49                   ; CBB8
+    JMP StepFigureOnTileDone    ; CBB8
 LCBBB:
     LDA $081E                   ; CBBB
     CMP #$08                    ; CBBE
@@ -1151,7 +1151,7 @@ LCBBB:
     DEC $081F                   ; CBC9
     LDA #$03                    ; CBCC
     STA $0824                   ; CBCE
-    JMP LCC49                   ; CBD1
+    JMP StepFigureOnTileDone    ; CBD1
 LCBD4:
     INC $081F                   ; CBD4
     LDA #$04                    ; CBD7
@@ -1178,14 +1178,14 @@ LCBFF:
 LCC02:
     LDA $081E                   ; CC02
     CMP #$09                    ; CC05
-    BNE LCC49                   ; CC07
+    BNE StepFigureOnTileDone    ; CC07
     LDA $0823                   ; CC09
     CMP #$00                    ; CC0C
     BNE LCC1B                   ; CC0E
     INC $081F                   ; CC10
     LDA #$04                    ; CC13
     STA $0824                   ; CC15
-    JMP LCC49                   ; CC18
+    JMP StepFigureOnTileDone    ; CC18
 LCC1B:
     DEC $081F                   ; CC1B
     LDA #$03                    ; CC1E
@@ -1205,8 +1205,9 @@ LCC1B:
     STA $05CD                   ; CC40
     INC $0864                   ; CC43
 LCC46:
-    JMP LCC49                   ; CC46
-LCC49:
+    JMP StepFigureOnTileDone    ; CC46
+StepFigureOnTileDone:
+; the RTS that ends StepFigureOnTile; its per-tile-type branches jump here (JMPs from $C9BA, $C9D4, $C9F4, $CA0E, $CA20)
     RTS                         ; CC49
 DrawWalker:
 ; animation frame $0844 (0-3, every 10 frames) and sprite by direction $084B at $0817/$0818; a different two-frame animation once $0868 is set

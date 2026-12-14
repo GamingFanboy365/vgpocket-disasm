@@ -148,3 +148,22 @@
 0EE D342 CheckShotsHitRisingObject ; object $074F/$0750 within 4 px X / 8 px Y of shot 1 (AbsDiffBA): shot 1 ends, points display $07AE = $20 at the object, score digit $07D7 + 2, object back to $50/$C0, sound $13; the shot 2 test is never reached (BCS at $D37C with carry always set)
 0EF E869 GetScrolledTileAddress ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
 0EC 80F6 ApplySoundMute ; sound driver, called when the mute request differs from the mute flag (CMP at $815B): A nonzero -> JMP $8013 (silence the APU); zero -> RestoreChannelVolume-style rewrite of channel 0 (JSR $811C, X = Y = 0) if channel 0 has a sound and channel 4 none; stores A in the channel register-offset byte, not in the mute flag
+; round 7: banked JSR targets and shared RTS targets
+0E1 A1E8 CheckLadderFoxesCatchPlayer ; monkey Y $0709 in the band of a ladder fox ($43-$4F, $60-$6F, $80-$8F, $A0-$AF) that is there ($0605 >= 4..1) and active ($0765/$0761/$075D/$0759 = 0): hit ($070B = 1, timer $070C = $40, sprite 2, sound $1A)
+0E1 A26D CheckFoxThrowHitsPlayer ; throw X (UpdateFoxThrows): within 8 px of the monkey X; at throw Y + $0A = monkey Y it bounces (Y speed $07CE = -2, sound $1F, writes $0722); else within 8 px of monkey Y + 6 the monkey is hit and the throw ends
+0E1 A2E4 UpdateFallingRock ; MoveFallingRock, then rock sprite $0776 at $0777/$0778
+0E1 A333 CheckRockHitsPlayer ; monkey Y - rock Y $0778 below $18: $07F5 = $FF and the monkey is hit (as CheckLadderFoxesCatchPlayer)
+0E1 A496 UpdateItem ; monkey near the top (Y < $3C) with the item waiting ($078B) and $0705 set: takes it ($07A7 = 1); then DrawWaitingItem, DrawCarriedItem, MoveDroppedItem
+0E1 A587 UpdateRisingObject ; object $074F/$0750 after the delay $0751: CheckShotsHitRisingObject, Y - 1 every 3 frames until below $20 (then Y $C0), sprite $0754 $32-$33 every 16 frames
+0E1 A5E4 UpdateRisingObjectB ; object $0781/$0782: Y - 1 every $07F4 frames until below $20 (then Y $C0), sprite $0786 $34-$35
+0E1 A634 UpdateRisingObjectC ; object $07F7/$07F8 after the delay $07F9: as UpdateRisingObjectB, sprite $07FC $34-$35
+0E1 A68F UpdateComboPoints ; the 4 points displays: while $076A,X counts down, AddComboPoints and sprite $0766,X at $076E/$0772; else sprite $2D
+0E1 A716 UpdateFoxesBottomBranch ; bottom-branch levels: for each active fox slot ($072E,X): WalkFoxOnBottomBranch, AscendFox, WalkFoxToRock, PushRock, WalkFoxBack, the shot and item hit tests; then UpdateHitFoxBottomBranch
+0E1 AB5A UpdateTopBranchWalker ; walker $078C/$078D: right one px every 2 frames (sprites $51-$52, SpawnFallingApple) to X $AE45/$AE79[$0793], then left (sprites $3A-$3B) to X $10, and again
+0E1 AC70 UpdateFallingApples ; the 4 slots $0795: sprite $1B at $079A/$079F, Y + 1 every 3 frames ($07C6) until $C4
+0E1 ACB9 CheckShotsHitApples ; each apple within 5 px of shot 1 ($0746/$0747) or shot 2 ($0748/$0749): points display $076A,X = $50 at the apple, $060F - 1, apple and shot removed
+0E1 AD60 ShowGameOverScreen ; LoadPlayfield; with no lives ($0755 = 0) sprites $54/$55 at ($60/$88,$70) and the status until A is pressed (JMP $D772); with lives left ScreenOff and RTS
+0E1 ADAA ShowVictoryScreen ; LoadPlayfield; with lives left sprite $56-$57 (every $18 frames) at ($80,$70) and the status until A is pressed (JMP $D772); else ScreenOff and RTS
+0EE CF43 WalkFoxExit ; the RTS that ends WalkFox; WalkFoxOnBottomBranch jumps to it to return
+0EE D0ED UpdateHitFoxExit ; the RTS that ends UpdateHitFox; UpdateHitFoxBottomBranch jumps to it to return
+0EE D772 PauseGameExit ; the RTS that ends PauseGame; ShowGameOverScreen and ShowVictoryScreen jump to it when A is pressed

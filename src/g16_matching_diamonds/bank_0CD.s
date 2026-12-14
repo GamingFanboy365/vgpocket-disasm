@@ -127,7 +127,8 @@ B0CD_A0BD:
     STA $0620                   ; A0E6
     STA $063A                   ; A0E9
     RTS                         ; A0EC
-B0CD_A0ED:
+StartTileMoveLeft:
+; Left held with a tile (ReadCursorPad): unless the lift is in the way or a move/match runs, sound $16 and, if the cell left of the cursor is empty, target pixel $0696/$0697 and $063C = 1
     LDY $068A                   ; A0ED
     LDA LD533,Y                 ; A0F0
     CMP #$00                    ; A0F3
@@ -221,7 +222,8 @@ B0CD_A16D:
     STA $063C                   ; A1D4
 B0CD_A1D7:
     RTS                         ; A1D7
-B0CD_A1D8:
+StartTileMoveRight:
+; Right held with a tile: as StartTileMoveLeft for the cell right of the cursor, $063D = 2
     LDY $068A                   ; A1D8
     LDA LD533,Y                 ; A1DB
     CMP #$00                    ; A1DE
@@ -322,7 +324,8 @@ B0CD_A24E:
     STA $063D                   ; A2B5
 B0CD_A2B8:
     RTS                         ; A2B8
-B0CD_A2B9:
+StartTileFallAndDrops:
+; holding a tile, no move running: if the cell below (cell + 11) is empty, target $0696/$0697 and $063E = 3; then DropTilesAboveCell for the vacated cell $0631 and each listed cell $06D0 ($065B), and $0656 = 1 (FindMatches)
     LDA $0600                   ; A2B9
     CMP #$25                    ; A2BC
     BNE B0CD_A2C3               ; A2BE
@@ -498,7 +501,8 @@ B0CD_A44C:
     RTS                         ; A44C
     .byte $A9,$0C,$85,$30,$20,$8A,$E1,$A9,$09,$AE,$28,$06,$AC,$27,$06,$20
     .byte $96,$E4,$60
-B0CD_A460:
+MoveHeldTile:
+; steps the held tile sprite left ($063C), right ($063D) or down ($063E) by $0645/$0646 to $0696/$0697; on arrival writes tile $0621 to the board, clears the old cell and sets $0656
     LDA $0600                   ; A460
     CMP #$25                    ; A463
     BNE B0CD_A46A               ; A465
@@ -950,7 +954,8 @@ AddMatchScore:
     STA $0662                   ; A8AE
 B0CD_A8B1:
     RTS                         ; A8B1
-B0CD_A8B2:
+AddMultiMatchScore:
+; three or more matched tiles ($0659 >= 3, RemoveMatchedTiles): adds 3 to score digit $0664 with decimal carry into $0663 and $0662
     LDA $0664                   ; A8B2
     CLC                         ; A8B5
     ADC #$03                    ; A8B6
@@ -973,7 +978,8 @@ B0CD_A8B2:
     STA $0662                   ; A8DE
 B0CD_A8E1:
     RTS                         ; A8E1
-B0CD_A8E2:
+DrawLevelEndDigits:
+; level end screen: digit sprites of the bonus $0667-$066A at Y $B0, the score $0662-$0665 at Y $96 and the total $068E-$0691 at Y $C6
     LDA #$00                    ; A8E2
     STA $0615                   ; A8E4
     LDA #$A0                    ; A8E7
@@ -1053,7 +1059,8 @@ B0CD_A976:
     CMP #$04                    ; A99E
     BCC B0CD_A976               ; A9A0
     RTS                         ; A9A2
-B0CD_A9A3:
+AddBonusToScore:
+; total $068E-$0692 = bonus digits $0667-$066A added to score digits $0663-$0666 column by column with decimal carry; $068E = $0662 + carry
     LDA #$04                    ; A9A3
     STA $060D                   ; A9A5
     LDA #$04                    ; A9A8

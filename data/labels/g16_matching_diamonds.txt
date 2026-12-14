@@ -88,3 +88,11 @@
 0CF E368 GetScrolledTileAddress ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
 0CF E5A2 ReadBankedWordTableSigned ; ROM bank $20 + ($06/$07 >> 7) at $8000; word at $8000 + 2 * (((($06/$07) >> 3) & $0F) * 256 + ($00/$01 / 4 & $FF)) -> $02/$03, then sign-applied with $04/$05 (EOR mask) and $0F (+1); its caller passes the absolute value of $14/$15 and $12/$13 and adds $80 + $59 to the result
 0CF E602 ReadBankedWordTable ; ROM bank $20 + $07 / 2 at $8000; word at $8000 + 2 * (((($06/$07) & $1FF) >> 3) * 64 OR ($00/$01 / 4 & $FF)) -> $02/$03; its caller passes $00/$01 = 0 and $12/$13 and adds $58 to the result
+; round 7: banked JSR targets
+0CD A0ED StartTileMoveLeft ; Left held with a tile (ReadCursorPad): unless the lift is in the way or a move/match runs, sound $16 and, if the cell left of the cursor is empty, target pixel $0696/$0697 and $063C = 1
+0CD A1D8 StartTileMoveRight ; Right held with a tile: as StartTileMoveLeft for the cell right of the cursor, $063D = 2
+0CD A2B9 StartTileFallAndDrops ; holding a tile, no move running: if the cell below (cell + 11) is empty, target $0696/$0697 and $063E = 3; then DropTilesAboveCell for the vacated cell $0631 and each listed cell $06D0 ($065B), and $0656 = 1 (FindMatches)
+0CD A460 MoveHeldTile ; steps the held tile sprite left ($063C), right ($063D) or down ($063E) by $0645/$0646 to $0696/$0697; on arrival writes tile $0621 to the board, clears the old cell and sets $0656
+0CD A8B2 AddMultiMatchScore ; three or more matched tiles ($0659 >= 3, RemoveMatchedTiles): adds 3 to score digit $0664 with decimal carry into $0663 and $0662
+0CD A8E2 DrawLevelEndDigits ; level end screen: digit sprites of the bonus $0667-$066A at Y $B0, the score $0662-$0665 at Y $96 and the total $068E-$0691 at Y $C6
+0CD A9A3 AddBonusToScore ; total $068E-$0692 = bonus digits $0667-$066A added to score digits $0663-$0666 column by column with decimal carry; $068E = $0662 + carry

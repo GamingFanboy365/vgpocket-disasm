@@ -189,7 +189,8 @@ B17C_A15C:
     RTS                         ; A15C
     .byte $AD,$A1,$06,$F0,$06,$CE,$A1,$06,$4C,$B9,$A1,$AD,$A2,$06,$F0,$0B
     .byte $CE,$A2,$06,$A9,$09,$8D,$A1,$06,$4C,$B9,$A1
-B17C_A178:
+Subtract100FromScore:
+; placing a piece (HandleAButton): takes 1 from score digit $06A3 with borrow from $06A4-$06A6 (digits stay at 0 when all are 0)
     LDA $06A3                   ; A178
     BEQ B17C_A183               ; A17B
     DEC $06A3                   ; A17D
@@ -282,7 +283,8 @@ CountUpTime:
     STA $06BC                   ; A41F
 B17C_A422:
     RTS                         ; A422
-B17C_A423:
+ResetGameVars:
+; title (StateMajor2): clears flags, time $06B9-$06BC, score $06A1-$06A6 and level $06B5, score 5000 ($06A4 = 5), placed range $061C/$061D = $62/1, demo timing $0631/$0632, $0626 = 0
     LDA #$00                    ; A423
     STA $0622                   ; A425
     STA $0637                   ; A428
@@ -650,7 +652,8 @@ SetUpField9:
     STA $0756                   ; A79A
     STA $075E                   ; A79D
     RTS                         ; A7A0
-B17C_A7A1:
+RedrawGridSquareFromCell:
+; grid square $061D: its cell code in $0700 picks the piece $0642 (9,5,$0A,6,3,$0C,0 -> 0-6) or the $E0/$F0 block, DrawGridSquare; clears $0612/$061B
     LDA $061D                   ; A7A1
     STA $0765                   ; A7A4
     LDA $0765                   ; A7A7
@@ -745,7 +748,8 @@ B17C_A855:
     STA $061B                   ; A873
 B17C_A876:
     RTS                         ; A876
-B17C_A877:
+PushPlacementUndo:
+; GetGridIndex, then the old cell content, the grid index and piece $0642 with PushUndoByte
     JSR GetGridIndex            ; A877
     LDX $061E                   ; A87A
     LDA $0700,X                 ; A87D
@@ -758,7 +762,8 @@ B17C_A877:
     STA $076A                   ; A892
     JSR PushUndoByte            ; A895
     RTS                         ; A898
-B17C_A899:
+PopPlacementUndo:
+; when the undo stack $0769 is not empty: the piece's count $0683,X + 1, the cell restored from the popped bytes, placed range $061C/$061D set around it
     LDA $0769                   ; A899
     BEQ B17C_A8C8               ; A89C
     JSR PopUndoByte             ; A89E
@@ -820,7 +825,8 @@ PopUndoByte:
     PLA                         ; A8FD
     PLP                         ; A8FE
     RTS                         ; A8FF
-B17C_A900:
+SetUpLevelField:
+; ClearFieldGrid, then SetUpField0-SetUpField9 by level $06B5
     JSR ClearFieldGrid          ; A900
     LDA $06B5                   ; A903
     BEQ B17C_A94A               ; A906
@@ -902,7 +908,8 @@ GetGridIndex:
     ADC $061E                   ; A99F
     STA $061E                   ; A9A2
     RTS                         ; A9A5
-B17C_A9A6:
+ResetPlacedRange:
+; unless $061F is set: placed range $061C = 2, $061D = 1
     LDA $061F                   ; A9A6
     BNE B17C_A9B5               ; A9A9
     LDA #$02                    ; A9AB
@@ -972,7 +979,8 @@ B17C_AA30:
     AND $062F                   ; AA33
     STA $062D                   ; AA36
     RTS                         ; AA39
-B17C_AA3A:
+InitPlayState:
+; cursor at ($80,$80) with no piece held ($0642 = $0B), cursor speeds, button and slot flags, undo stack, demo step $0630, time counter $0611 = $3C, van sprite $0658/$065A = ($58,$1D) frame 7, range $061C/$061D = 1/$62
     LDA #$01                    ; AA3A
     STA $061A                   ; AA3C
     LDA #$0A                    ; AA3F
@@ -1198,7 +1206,8 @@ DrawTimeDigits:
     STA $07                     ; AC4F
     JSR QueueScreenBlock        ; AC51
     RTS                         ; AC54
-B17C_AC55:
+TickTimeCounter:
+; every $3C frames ($0611) CountUpTime
     DEC $0611                   ; AC55
     LDA $0611                   ; AC58
     BNE B17C_AC65               ; AC5B
@@ -1223,7 +1232,8 @@ DrawCornerSquareOnce:
     STA $0613                   ; AC84
 B17C_AC87:
     RTS                         ; AC87
-B17C_AC88:
+CheckCursorOnPieceBar:
+; with no piece held: cursor Y $C4-$D7 and X inside one of the seven slots ($0D-$23 ... $CD-$E3) sets that slot's flag $0674-$0680
     LDA #$00                    ; AC88
     STA $0674                   ; AC8A
     STA $0676                   ; AC8D
@@ -1484,7 +1494,8 @@ B17C_AE7D:
     STA $0642                   ; AE7F
 B17C_AE82:
     RTS                         ; AE82
-B17C_AE83:
+CheckCursorInField:
+; cursor X $50-$EF, Y $18-$B7: $060E = 1, column $060F and row $0610 (16-pixel squares); leaving the field clears $060E and ReturnHeldPiece
     LDA $0644                   ; AE83
     SEC                         ; AE86
     SBC #$50                    ; AE87
@@ -1530,7 +1541,8 @@ B17C_AEB6:
     STA $0610                   ; AED2
 B17C_AED5:
     RTS                         ; AED5
-B17C_AED6:
+ReadPlayerPad:
+; unless the road is done ($0614) or paused ($0623): D-pad MoveCursorLeft/Right/Up/Down, A alone HandleAButton, B ReturnHeldPiece; Start and Select only reach NOPs; speeds cleared when no move ($0609)
     LDA $0614                   ; AED6
     BEQ B17C_AEDE               ; AED9
     JMP B17C_AF44               ; AEDB
@@ -1867,7 +1879,8 @@ DrawRouteSprite:
     LDA $0656                   ; B1D2
     JSR DrawSpriteByIndex       ; B1D5
     RTS                         ; B1D8
-B17C_B1D9:
+UpdateFieldScreen:
+; with no placement pending ($0612): corner square, score and time digits, Reset/EXIT and piece-slot marks, piece counts; else DrawPieceAtCursorSquare
     LDA $0612                   ; B1D9
     BNE B17C_B223               ; B1DC
     JSR DrawCornerSquareOnce    ; B1DE
@@ -1989,7 +2002,8 @@ UnmarkExitButton:
     STA $060D                   ; B2E1
 B17C_B2E4:
     RTS                         ; B2E4
-B17C_B2E5:
+CheckCursorOnResetExit:
+; cursor X $16-$3F: Y $84-$97 sets $060A (Reset), Y $A4-$B7 sets $060B (EXIT)
     LDA #$00                    ; B2E5
     STA $060A                   ; B2E7
     STA $060B                   ; B2EA
@@ -2045,7 +2059,8 @@ B17C_B33A:
     STA $0700                   ; B345
     STA $0763                   ; B348
     RTS                         ; B34B
-B17C_B34C:
+CheckRoadConnected:
+; when squares 1/$0A and $59/$62 hold road: follows the connection bits of the cells in $0700 from square 0; reaching square $63 sets $0614 = 1 and hides the cursor ($064F = 0)
     LDA $0614                   ; B34C
     BEQ B17C_B354               ; B34F
     JMP B17C_B44B               ; B351
@@ -2183,7 +2198,8 @@ B17C_B46D:
     LDA $0606                   ; B46D
     STA $0767                   ; B470
     RTS                         ; B473
-B17C_B474:
+MoveVanAlongRoad:
+; when $0614: every 7 frames moves the van sprite $0658/$065A one square along the road (frame $0656 by direction); at square $63 Add5000ToScore, AdvanceLevel and StartLevelPlay
     LDA $0614                   ; B474
     BNE B17C_B486               ; B477
     JMP B17C_B5B8               ; B479
@@ -2278,7 +2294,8 @@ B17C_B58C:
     JMP StartLevelPlay          ; B5B5
 B17C_B5B8:
     RTS                         ; B5B8
-B17C_B5B9:
+RedrawFieldPieces:
+; unless $0617: redraws grid squares $061D to $061C from their cell codes (DrawPlacedPiece or the $E0/$F0 blocks), WaitNMI every second square
     LDA $0617                   ; B5B9
     BEQ B17C_B5C1               ; B5BC
     JMP B17C_B6A6               ; B5BE
@@ -2750,7 +2767,8 @@ UnmarkPieceSlot6:
     STA $067F                   ; B9E3
 B17C_B9E6:
     RTS                         ; B9E6
-B17C_B9E7:
+RunDemoScript:
+; demo step $0630 (0-$1F): target ($062B,$062C) of the step for RunDemoMove
     LDA $0630                   ; B9E7
     BNE B17C_B9EF               ; B9EA
     JMP B17C_BB28               ; B9EC
@@ -3143,7 +3161,8 @@ B17C_BD14:
     STA $062D                   ; BD22
 B17C_BD25:
     RTS                         ; BD25
-B17C_BD26:
+CountDemoTimer:
+; 16-bit $0627/$0628 + 1; at $2000 frames $0626 = 1 (the title then starts the demonstration)
     LDA $0627                   ; BD26
     CLC                         ; BD29
     ADC #$01                    ; BD2A

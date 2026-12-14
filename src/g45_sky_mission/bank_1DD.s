@@ -157,7 +157,8 @@ B1DD_A131:
     JSR DrawEnergyCounter       ; A13D
 B1DD_A140:
     RTS                         ; A140
-B1DD_A141:
+RemoveType16Entry:
+; A = index: shifts the type-$16 tables $0D52/$0D58 down over it ($0D7C = index), then RemoveNthEntryOfType $16; called by CheckPlayerContacts and CheckShotHits
     STA $062E                   ; A141
     STA $0D7C                   ; A144
 B1DD_A147:
@@ -177,7 +178,8 @@ B1DD_A147:
     LDA #$16                    ; A164
     JSR RemoveNthEntryOfType    ; A166
     RTS                         ; A169
-B1DD_A16A:
+RemoveType15Entry:
+; A = index: shifts the type-$15 tables $0D46/$0D4C down over it ($0D7B = index), then RemoveNthEntryOfType $15; code in a data region, called by CheckPlayerContacts and CheckShotHits
     .byte $8D
 ; data region $3BA16B-$3BA192 (code): code reached by the JSR at $C629 (bank 1DE) (decoded code) at $A16A; not decoded by disasm.py; bank 1DD is the only bank of the module at $A000-$BFFF
     .byte $2E,$06,$8D,$7B,$0D,$18,$EE,$2E,$06,$AE,$2E,$06,$BD,$46,$0D,$CA
@@ -922,7 +924,8 @@ DrawSpriteEntries:
 ; DrawSpriteAt for every entry of the $0800 list of type 0 or $0E and up (player frame from $061C, $0636, $0682 and $0678)
     LDA #$FF                    ; A795
     STA $0602                   ; A797
-B1DD_A79A:
+DrawSpriteEntriesLoop:
+; DrawSpriteEntries: next 3-byte entry of the $0800 list; $FF ends the list (DrawSpriteEntriesDone)
     CLC                         ; A79A
     INC $0602                   ; A79B
     LDA $0602                   ; A79E
@@ -933,13 +936,13 @@ B1DD_A79A:
     LDA EVTType,X               ; A7A9
     CMP #$FF                    ; A7AC
     BNE B1DD_A7B3               ; A7AE
-    JMP B1DD_A9EC               ; A7B0
+    JMP DrawSpriteEntriesDone   ; A7B0
 B1DD_A7B3:
     CMP #$00                    ; A7B3
     BEQ B1DD_A7BE               ; A7B5
     CMP #$0E                    ; A7B7
     BCS B1DD_A7BE               ; A7B9
-    JMP B1DD_A9E9               ; A7BB
+    JMP DrawSpriteEntriesNext   ; A7BB
 B1DD_A7BE:
     STA $0604                   ; A7BE
     INX                         ; A7C1
@@ -956,7 +959,7 @@ B1DD_A7BE:
     LDA B1DD_B28B,X             ; A7DB
     LDX $0623                   ; A7DE
     JSR DrawSpriteAt            ; A7E1
-    JMP B1DD_A9E9               ; A7E4
+    JMP DrawSpriteEntriesNext   ; A7E4
 B1DD_A7E7:
     LDA $0604                   ; A7E7
     CMP #$0F                    ; A7EA
@@ -973,7 +976,7 @@ B1DD_A7E7:
     LDX $0623                   ; A7FD
     LDY $0625                   ; A800
     JSR DrawSpriteAt            ; A803
-    JMP B1DD_A9E9               ; A806
+    JMP DrawSpriteEntriesNext   ; A806
 B1DD_A809:
     LDA $0604                   ; A809
     CMP #$10                    ; A80C
@@ -999,7 +1002,7 @@ B1DD_A809:
     JSR DrawSpriteAt            ; A838
     CLC                         ; A83B
     INC $0D76                   ; A83C
-    JMP B1DD_A9E9               ; A83F
+    JMP DrawSpriteEntriesNext   ; A83F
 B1DD_A842:
     LDA $0604                   ; A842
     CMP #$11                    ; A845
@@ -1021,7 +1024,7 @@ B1DD_A842:
     LDY $0625                   ; A866
     JSR DrawSpriteAt            ; A869
     INC $0D77                   ; A86C
-    JMP B1DD_A9E9               ; A86F
+    JMP DrawSpriteEntriesNext   ; A86F
 B1DD_A872:
     LDA $0604                   ; A872
     CMP #$12                    ; A875
@@ -1039,7 +1042,7 @@ B1DD_A872:
     LDX $0623                   ; A88D
     LDY $0625                   ; A890
     JSR DrawSpriteAt            ; A893
-    JMP B1DD_A9E9               ; A896
+    JMP DrawSpriteEntriesNext   ; A896
 B1DD_A899:
     LDA $0604                   ; A899
     CMP #$13                    ; A89C
@@ -1066,7 +1069,7 @@ B1DD_A899:
 B1DD_A8CC:
     CLC                         ; A8CC
     INC $0D79                   ; A8CD
-    JMP B1DD_A9E9               ; A8D0
+    JMP DrawSpriteEntriesNext   ; A8D0
 B1DD_A8D3:
     LDA $0604                   ; A8D3
     CMP #$14                    ; A8D6
@@ -1098,7 +1101,7 @@ B1DD_A8FC:
 B1DD_A90E:
     CLC                         ; A90E
     INC $0D7A                   ; A90F
-    JMP B1DD_A9E9               ; A912
+    JMP DrawSpriteEntriesNext   ; A912
 B1DD_A915:
     LDA $0604                   ; A915
     CMP #$15                    ; A918
@@ -1108,7 +1111,7 @@ B1DD_A915:
     LDX $0623                   ; A921
     LDY $0625                   ; A924
     JSR DrawSpriteAt            ; A927
-    JMP B1DD_A9E9               ; A92A
+    JMP DrawSpriteEntriesNext   ; A92A
 B1DD_A92D:
     LDA $0604                   ; A92D
     CMP #$16                    ; A930
@@ -1118,7 +1121,7 @@ B1DD_A92D:
     LDX $0623                   ; A939
     LDY $0625                   ; A93C
     JSR DrawSpriteAt            ; A93F
-    JMP B1DD_A9E9               ; A942
+    JMP DrawSpriteEntriesNext   ; A942
 B1DD_A945:
     LDA $0604                   ; A945
     CMP #$17                    ; A948
@@ -1134,7 +1137,7 @@ B1DD_A95A:
     BNE B1DD_A964               ; A95F
     JMP B1DD_A967               ; A961
 B1DD_A964:
-    JMP B1DD_A9E9               ; A964
+    JMP DrawSpriteEntriesNext   ; A964
 B1DD_A967:
     LDA $0682                   ; A967
     CMP #$A0                    ; A96A
@@ -1146,7 +1149,7 @@ B1DD_A967:
     LDX $0623                   ; A977
     LDY $0625                   ; A97A
     JSR DrawSpriteAt            ; A97D
-    JMP B1DD_A9E9               ; A980
+    JMP DrawSpriteEntriesNext   ; A980
 B1DD_A983:
     LDA $061C                   ; A983
     ASL A                       ; A986
@@ -1199,9 +1202,11 @@ B1DD_A9DD:
     LDX $0623                   ; A9E0
     LDY $0625                   ; A9E3
     JSR DrawSpriteAt            ; A9E6
-B1DD_A9E9:
-    JMP B1DD_A79A               ; A9E9
-B1DD_A9EC:
+DrawSpriteEntriesNext:
+; DrawSpriteEntries: JMP back to DrawSpriteEntriesLoop after each entry
+    JMP DrawSpriteEntriesLoop   ; A9E9
+DrawSpriteEntriesDone:
+; DrawSpriteEntries end: ClearTable0D74, RTS
     JSR ClearTable0D74          ; A9EC
     RTS                         ; A9EF
 RemoveNthEntryOfType:
@@ -1719,7 +1724,8 @@ CellToPixel:
     ASL A                       ; AE1E
     TAY                         ; AE1F
     RTS                         ; AE20
-B1DD_AE21:
+PixelToScreenOffset:
+; X/Y = pixel position: X:A = (Y + $20) * 4 + X / 8 (shift-add multiply in $0686-$068B), passed to QueueScreenBlockBoth in $02/$03 by CheckShotHits; code in a data region
     .byte $8C
 ; data region $3BAE22-$3BAE60 (code): code reached by the JSR at $C7F5 (bank 1DE) (decoded code) at $AE21; not decoded by disasm.py; bank 1DD is the only bank of the module at $A000-$BFFF
     .byte $86,$06,$AD,$86,$06,$18,$69,$20,$8D,$86,$06,$A9,$04,$8D,$88,$06

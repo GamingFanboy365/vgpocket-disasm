@@ -283,7 +283,8 @@ QueueCellBlock:
     .byte $A9,$06,$85,$06,$A9,$04,$85,$07,$20,$8D,$E9,$A9,$D8,$85,$04,$A9
     .byte $00,$85,$05,$A9,$9A,$85,$02,$A9,$00,$85,$03,$A9,$06,$85,$06,$A9
     .byte $04,$85,$07,$20,$20,$EA,$20,$BA,$E5,$60
-B02D_A241:
+ShowLevelClear:
+; level done below level $0F: sound $12, time bonus (JSR $A515 counts the timer digits $06CB-$06CD into the score), then $30 frames of the score and sprite $30 at ($78,$27)
 ; data region $05A241-$05A270 (code): code that decoded code at $CC0D (bank 02D) branches, falls or calls into; not decoded by disasm.py; bank 02D is the only bank of the module placed at $A000-$BFFF
     .byte $A9,$12,$8D,$CD,$05,$20,$BA,$E5,$20,$15,$A5,$A9,$30,$8D,$C6,$06
     .byte $20,$BA,$E5,$20,$B4,$E5,$AD,$C6,$06,$C9,$00,$F0,$12,$20,$E4,$A3
@@ -309,7 +310,8 @@ B02D_A27B:
     JMP B02D_A27B               ; A297
 B02D_A29A:
     RTS                         ; A29A
-B02D_A29B:
+ShowAllLevelsClear:
+; after level $0E: sound $15, time bonus ($A515), then the score and sprite $31 at ($78,$27) every frame until PadPressed bit 7 (A)
     .byte $A9
 ; data region $05A29C-$05A2C1 (code): code that decoded code at $CC16 (bank 02D) branches, falls or calls into; not decoded by disasm.py; bank 02D is the only bank of the module placed at $A000-$BFFF
     .byte $15,$8D,$CD,$05,$20,$BA,$E5,$20,$15,$A5,$20,$B7,$E5,$20,$BA,$E5
@@ -472,7 +474,8 @@ B02D_A456:
     JMP B02D_A456               ; A499
 B02D_A49C:
     RTS                         ; A49C
-B02D_A49D:
+AwardLifeForThreeItems:
+; while the type-8 cell count $06DE (TryEnterCell, $D73A) is 3 or more: takes 3 off it and, below 4 lives, adds a life ($06C7) and DrawLifeIcons
     LDA $06DE                   ; A49D
     CMP #$03                    ; A4A0
     BCC B02D_A4BA               ; A4A2

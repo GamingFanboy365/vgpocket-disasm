@@ -606,7 +606,8 @@ B13B_A890:
     .byte $CD,$97,$05,$D0,$06,$A9,$00,$8D,$98,$05,$60,$AD,$96,$05,$38,$E9
     .byte $01,$8D,$96,$05,$AD,$97,$05,$E9,$00,$8D,$97,$05,$A9,$01,$8D,$98
     .byte $05,$60
-B13B_A8D9:
+SpawnPauseObject:
+; called by HandlePause ($E8F6) when Start pauses: record $0C02 type 4 at object 0's position ($0840/$0850, $0870/$0880), SpawnObjectSlots1to3
     .byte $A0,$00,$A9,$04,$8D,$02,$0C,$A9,$00,$8D,$03,$0C,$A9,$00,$8D,$04
     .byte $0C,$A9,$00,$8D,$05,$0C,$B9,$40,$08,$8D,$06,$0C,$B9,$50,$08,$8D
     .byte $07,$0C,$B9,$70,$08,$8D,$08,$0C,$B9,$80,$08,$8D,$09,$0C,$A9,$00
