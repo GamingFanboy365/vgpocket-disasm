@@ -297,7 +297,7 @@ SetUpwardScrollSpeed:
     .byte $A5,$40,$29,$03,$20,$49,$E1,$07,$C3,$08,$C3,$09,$C3,$0A,$C3,$60
     .byte $60,$60,$60
 ResetObjectRam:
-; zeroes $0600-$06FE, $0700, $0900, $0A00, $0B00, $0C00 pages; player X $0600 = $80, Y $0601 = $D0; energy digits $0867 = 9, $0868 = 6
+; zeroes $0600-$06FE, $0800 (EVTType), $0900, $0A00, $0B00, $0C00 pages; player X $0600 = $80, Y $0601 = $D0; energy digits $0867 = 9, $0868 = 6
     LDY #$00                    ; C30B
 LC30D:
     LDA #$00                    ; C30D

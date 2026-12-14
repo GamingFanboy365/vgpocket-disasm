@@ -36,7 +36,7 @@
 0AE C0D4 StartStage ; loads the map for stage $0D01 (LoadMapAtCamera with map 2/1/0/0), sprite CHR, palettes, ScreenOn, ResetObjectRam, draws the player, then falls into GameFrameLoop
 0AE C16E GameFrameLoop ; per frame: MovePlayer, UpdateEnemyWaves, MoveEnemies, the $A000-bank updates, DrawAllSprites, scroll every second frame, EndFrame, JMP back
 0AE C2E7 SetUpwardScrollSpeed ; $7F = 0, $7E = $FF, $87 = $80 (map scroll speeds, see ApplyMapScroll); called every second frame
-0AE C30B ResetObjectRam ; zeroes $0600-$06FE, $0700, $0900, $0A00, $0B00, $0C00 pages; player X $0600 = $80, Y $0601 = $D0; energy digits $0867 = 9, $0868 = 6
+0AE C30B ResetObjectRam ; zeroes $0600-$06FE, $0800 (EVTType), $0900, $0A00, $0B00, $0C00 pages; player X $0600 = $80, Y $0601 = $D0; energy digits $0867 = 9, $0868 = 6
 0AE C343 MovePlayer ; skipped while $089F = $FF; Up/Down/Left/Right (PadHeld bits 3-0) move $0601/$0600 by 2 within limits; frame $0854 by direction
 0AE C3CC DrawAllSprites ; score digits $0D03-$0D06 plus a fixed 0 at Y $20, enemy slots, shots, player, energy digits $0868/$0867 at Y $D8; also counts energy down every $60 frames and starts the player explosion at 0
 0AE C76F UpdateEnemyWaves ; counts $0608; wave type $0848 from the stage table (DC7A/DCFD/DD3F/DD81 by $0D01) at index $0864; calls a spawner at set counts

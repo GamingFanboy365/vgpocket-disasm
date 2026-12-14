@@ -368,6 +368,18 @@ address anywhere in the game's ROM window.
   `CMP #$78 / BCC` to the very next instruction, so the upward speed is never capped at $78 as in
   its three sibling routines. At $C3D2 the B button test branches to the instruction after it
   either way, so B does nothing in play.
+* **Sky Mission: hit checks that run past the end of the list and slow the game down.**
+  `CheckShotHits` ($C778) and `CheckType11Contacts` ($C66E, bank $1DE) set their limit to the
+  number of entries plus one ($C788, $C688) and test it after each entry, so they also look up two
+  entries that do not exist. `FindOverlappingEntry` ($CBDE) does not stop at the $FF end of the
+  list: its index runs round the whole 256-byte page and finds the first entry of that type again,
+  which takes about 75 scanlines per lookup. The frame overruns: in a stage 1 run the game's frame
+  counter `$0600` stood still on 24 of 51 frames with a shot in flight, and in stage 3 without
+  shooting on 41 of 199 frames; with `ADC #$01` changed to `ADC #$FF` at both places in a copy of
+  the ROM, no frames (stage 1) or one (stage 3) were lost. In all ten stages the extra lookups only
+  repeated the result of the real test. Because a stage is loaded over the old list without
+  clearing it, a shot entry left past the end could be tested too: forced in the emulator with such
+  an entry at a balloon, firing popped that balloon and removed the real shot. Not seen in play.
 * **Ricochet: duplicate item handlers.** In the item jump table (bank $155, $AEB6) several items
   share identical code: items 2, 5, 12 and 15 (lose a ball), 3, 10 and 13 (one more ball), 1 and 11
   (strong ball), 4 and 14 (wider paddle).
@@ -430,6 +442,14 @@ address anywhere in the game's ROM window.
   but the Y test at $A7FB-$A80F reads $0834/$0835, bytes the enemy kind $90 code writes ($D29E,
   $D2A4), not the Y speed just stored. Probably a typo for $0836/$0837. How often it changes a
   shot's speed in play has not been measured.
+* **Sky Fighter: spread shots replace shots already in flight.** When an enemy of kind $B0, $C0,
+  $D0 or $D5 fires its three shots (`FireEnemySpreadShot`, $A8AE, bank $0AD), only the first goes
+  into a free slot of the shot table at $0A20; the other two take the next two slots whether they
+  are free or not ($A8EE, $A921), so a shot already on screen there disappears. Checked in the
+  emulator: in a stage 0 run two shots of a falling row vanished when a kind $D5 enemy fired, and
+  runs to the boss of each stage showed it 1 to 3 times per stage (with a copy of the ROM in which
+  the player cannot explode, so the runs could go on). With 30 or more shots on screen the spread
+  would be written past the 32-slot table; at most 24 slots were seen in use.
 * **Drop and Stock: a loop with the wrong registers.** `CheckThrownCrateHitsItem` ($D244, bank $18E)
   begins its loop with `LDA #$00` where `LDX #$00` is needed, indexes `$0AE0,X` with an X it never
   sets, and ends with `INX / CMP #$02`, comparing A instead of X. This code was not seen running.
