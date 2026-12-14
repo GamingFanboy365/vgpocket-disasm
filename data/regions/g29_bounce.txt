@@ -38,7 +38,7 @@
 2BB5B7 2BB781 table ; envelope pointer table ($95B7, 49 words, up to the first record) and the envelope records they point at, read through ($F2),Y by the volume envelope code at $89BB and the pitch envelope code at $8B4F; each record ends with $FF or $FE count
 2BB781 2BB7F1 table ; DMC sample table, 4 bytes ($4010-$4013) per entry, read at $8CEA with index sound - $35 (sounds $37 and up) or note + $0584; 28 entries up to the stream data that follows
 2BB80E 2BB83E table ; sound request table: request $05CD (or the game's own request byte) -> sound number, read by LDA $980E,Y at $9465; 48 entries up to the sound pointer table
-2BB83E 2BB890 table ; sound pointer table, 42 words up to the first sound header (StartSound takes sounds below $37; LDA $983E,Y at $87D4)
+2BB83E 2BB892 table ; sound pointer table, 42 words up to the first sound header (StartSound takes sounds below $37; LDA $983E,Y at $87D4)
 2BB892 2BB89C sound ; sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $983E and read by StartSound $87B7
 2BBB5C 2BBB60 sound ; sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $983E and read by StartSound $87B7
 2BBB66 2BBB6A sound ; sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $983E and read by StartSound $87B7

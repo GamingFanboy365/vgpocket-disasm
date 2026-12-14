@@ -2281,7 +2281,7 @@ B15D_980E:
     .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
     .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B15D_983E:
-; data region $2BB83E-$2BB88F (table): sound pointer table, 42 words up to the first sound header (StartSound takes sounds below $37; LDA $983E,Y at $87D4)
+; data region $2BB83E-$2BB891 (table): sound pointer table, 42 words up to the first sound header (StartSound takes sounds below $37; LDA $983E,Y at $87D4)
     .byte $00,$00
     .addr B15D_95A3             ; 9840
     .addr B15D_95A7             ; 9842
