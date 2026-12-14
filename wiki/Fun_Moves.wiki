@@ -71,6 +71,7 @@ Program <code>g19_fun_moves</code>, ROM $1E0000-$1FFFFF. Built on the [[JungleTa
 
 * A free-scroll routine at $C239, which would scroll the map with the d-pad, is never called.
 * Four hit-test loops of the kernel's collision library ($D622, $D654, $D686 and $D6B8) are linked in without a caller. The loop at $D654 starts its index at 15 and stops when it reaches 15 again after <code>INY</code>, so it would run through all 256 values if it were ever called.
+* '''A new record replaces the one below it.''' At game over <code>EnterScoreInRecordTable</code> ($B98C, bank $0FC) writes the score over the first lower record of the eight at $0654 without moving the lower ones down: with the starting table, a score of 43690 gives 50000, 43690, 30000 … 5000, and the 40000 record is lost. The new record's LEVEL column gets the COUNT value instead of the level. Checked in the emulator, with the score set by patching a copy of the ROM.
 
 == References ==
 <references/>

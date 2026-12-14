@@ -373,6 +373,38 @@ address anywhere in the game's ROM window.
   with the carry set, and the `BCS $D3C5` at $D37C (meant, it seems, to follow the `CMP #$04` at
   $D384, which has no branch after it) is reached before anything changes the carry, so it is
   always taken: $D37E-$D39C never run and only shot 1 can hit the object.
+* **Matching Diamonds: hangs after 27 returns to the title.** `PlayLevel` ($C2F5) is called with
+  `JSR` at $C24A but never returns: the MENU button ($C4A0) and the end of the last level ($C4D0)
+  jump straight back to the title at $C247, so each return to the title leaves the return address
+  $C24C on the stack, and nothing resets the stack pointer. Every level start copies the 64
+  attribute bytes of nametable $2C00 to $0180-$01BF, in the stack page (`DrawNametable`, $E841).
+  After 27 returns the stack has grown down into that range: when the 28th game starts the copy
+  overwrites the return address of the call at $E80E, which then returns to $E801 and draws the
+  same screen again for ever with the display off. Checked in the emulator (quitting with MENU 28
+  times leaves a black screen).
+* **Paddle Ball: crashes after 19 completed games.** When all eight tasks are done,
+  `ShowTaskBanner` ($D886) starts a new game with `JSR GameMain` ($D8B6) and never returns, so each
+  completed game leaves 6 bytes on the stack (the return addresses of `RunGame`, `ShowTaskBanner`
+  and `GameMain`) and nothing resets the stack pointer. Every level start copies 64 attribute bytes
+  to $0140-$017F, in the stack page (`DrawNametable`). When the 20th game starts, the copy
+  overwrites `DrawNametable`'s own return address; the program runs into `BRK` and the screen stays
+  black. Checked in the emulator with a copy of the ROM patched so that each task ends after one
+  ball and always counts as done ($CA07, $CAB9).
+* **Fun Moves: a new record replaces the one below it.** At game over `EnterScoreInRecordTable`
+  ($B98C, bank $0FC) writes the score over the first of the eight records at $0654 that is lower,
+  without moving the lower records down, so the record it replaces is lost while the lowest one
+  stays. With the starting table, a score of 43690 gives 50000, 43690, 30000 ... 5000: the 40000
+  record is gone. The new record's LEVEL column also gets the COUNT value (`$05A5`) instead of the
+  level (`$05A4`). Checked in the emulator, with the score set by patching the score reset at
+  $B04F in a copy of the ROM.
+* **Sky Fighter: a shot ring with no slot limit (not reached in play).** The 18-shot ring of the
+  stage 2-3 enemy kind $E0 ($B4F6-$B5AA) first stops every shot in flight (it clears the speeds of
+  all 32 slots) and then looks for a free shot slot for each shot, starting from slot 0 with no
+  upper limit. With 15 or more shots already on screen it would write past the 32-slot shot table
+  at $0A20 (forced in the emulator, it overwrote $0940-$0951, $0A80-$0A91 and $0D40-$0D51). In
+  play no shots were on screen when the ring fired. Also, the loop that clears the shots when a
+  boss dies ($AC65-$AC78) never steps its index, so it clears slot 0 thirty-two times; the
+  leftover shots freeze and are gone at the next stage.
 * **Drop and Stock: a loop with the wrong registers.** `CheckThrownCrateHitsItem` ($D244, bank $18E)
   begins its loop with `LDA #$00` where `LDX #$00` is needed, indexes `$0AE0,X` with an X it never
   sets, and ends with `INX / CMP #$02`, comparing A instead of X. This code was not seen running.

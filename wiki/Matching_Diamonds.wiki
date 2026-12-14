@@ -88,6 +88,7 @@ Program <code>g16_matching_diamonds</code>, ROM $180000-$19FFFF. Built on the [[
 * The board pointer table at $D5D1 lists 17 boards, one per level. The 329 bytes after the last board (file $19DEB7-$19DFFF) have no pointer to them and are never read.
 * In a test run with the score set to '''99900''' in RAM, a 300-point match left the display at '''00200''': the score has five digits and starts again from 0 after 99999.
 * <code>MoveIntroLetterLeft</code> ($AD6D) subtracts the low bytes and throws the result away (<code>LDA $0675 / SEC / SBC $0672 / LDA $0676</code> ...), so only the borrow is used.
+* '''The game hangs after 27 returns to the title.''' <code>PlayLevel</code> ($C2F5) is called with JSR but never returns: MENU ($C4A0) and the end of the last level ($C4D0) jump straight back to the title ($C247), so each return leaves 2 bytes on the stack. Every level start copies attribute bytes into the stack page ($0180-$01BF, <code>DrawNametable</code> $E841); after 27 returns that copy overwrites a return address when the 28th game starts, and the screen stays black. Checked in the emulator by quitting with MENU 28 times.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]
