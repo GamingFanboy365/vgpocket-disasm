@@ -22,15 +22,15 @@ State40:
     LDA #$40                    ; A01C
     STA Reg2010_Shadow          ; A01E
     LDA #$00                    ; A020
-    STA $52                     ; A022
+    STA StageNumber             ; A022
     JSR LoadStage               ; A024
     LDA #$00                    ; A027
-    STA $0F5F                   ; A029
+    STA SndRequest              ; A029
     LDA #$00                    ; A02C
-    STA $05A1                   ; A02E
-    STA $05A2                   ; A031
+    STA BlinkTimer              ; A02E
+    STA BlinkState              ; A031
     LDA #$03                    ; A034
-    STA $0581                   ; A036
+    STA LivesLeft               ; A036
     LDA #$41                    ; A039
     JSR SetStateMajor           ; A03B
     RTS                         ; A03E
@@ -42,10 +42,10 @@ State41:
     LDA #$00                    ; A048
     JSR SetAllScoreDigits       ; A04A
     LDA #$00                    ; A04D
-    STA $05CE                   ; A04F
+    STA LevelTens               ; A04F
     LDA #$01                    ; A052
-    STA $057C                   ; A054
-    STA $05CF                   ; A057
+    STA LevelIndex              ; A054
+    STA LevelOnes               ; A057
     JSR ClearAllObjects         ; A05A
     LDA #$42                    ; A05D
     JSR SetStateMajor           ; A05F
@@ -54,23 +54,23 @@ B143_A063:
     JSR DrawBlinkingTitleText   ; A063
     RTS                         ; A066
 State42:
-    LDA $057C                   ; A067
+    LDA LevelIndex              ; A067
     TAY                         ; A06A
     LDA B143_A5DA,Y             ; A06B
-    STA $05CD                   ; A06E
+    STA LevelNoExitCheck        ; A06E
     LDA #$01                    ; A071
-    STA $52                     ; A073
+    STA StageNumber             ; A073
     JSR LoadStage               ; A075
     LDA #$01                    ; A078
-    STA $0F5F                   ; A07A
+    STA SndRequest              ; A07A
     JSR DrawLevelNumber         ; A07D
     LDA #$00                    ; A080
-    STA $056F                   ; A082
-    STA $0570                   ; A085
-    LDA $057C                   ; A088
+    STA ClockOnes               ; A082
+    STA ClockFrames             ; A085
+    LDA LevelIndex              ; A088
     TAY                         ; A08B
     LDA B143_A5E5,Y             ; A08C
-    STA $0582                   ; A08F
+    STA ClockTens               ; A08F
     JSR LoadLevelGrid           ; A092
     JSR DrawLevelGridSlowly     ; A095
     JSR InitLevelFlags          ; A098
@@ -98,25 +98,25 @@ State42:
     JSR SetStateMajor           ; A0D9
     RTS                         ; A0DC
 B143_A0DD:
-    LDA $05D3                   ; A0DD
+    LDA PauseBlocked            ; A0DD
     BNE B143_A0E5               ; A0E0
     JSR HandlePause             ; A0E2
 B143_A0E5:
     RTS                         ; A0E5
 State43:
-    LDA $0585                   ; A0E6
+    LDA LevelRunning            ; A0E6
     BEQ B143_A0E5               ; A0E9
     JSR UpdateClock             ; A0EB
-    LDA $05B4                   ; A0EE
+    LDA LifeLost                ; A0EE
     CMP #$01                    ; A0F1
     BEQ B143_A11D               ; A0F3
-    LDA $05A7                   ; A0F5
+    LDA LevelDone               ; A0F5
     BEQ B143_A0DD               ; A0F8
-    LDA $05A7                   ; A0FA
+    LDA LevelDone               ; A0FA
     CMP #$02                    ; A0FD
     BNE B143_A0E5               ; A0FF
     JSR AdvanceLevelNumber      ; A101
-    LDA $057C                   ; A104
+    LDA LevelIndex              ; A104
     CMP #$0B                    ; A107
     BCC B143_A114               ; A109
     JSR DrawGameEndBlock        ; A10B
@@ -130,8 +130,8 @@ B143_A114:
     RTS                         ; A11C
 B143_A11D:
     JSR ClearAllObjects         ; A11D
-    DEC $0581                   ; A120
-    LDA $0581                   ; A123
+    DEC LivesLeft               ; A120
+    LDA LivesLeft               ; A123
     BEQ B143_A12E               ; A126
     LDA #$42                    ; A128
     JSR SetStateMajor           ; A12A
@@ -144,8 +144,8 @@ B143_A12E:
 B143_A137:
     RTS                         ; A137
 State44:
-    INC $05A1                   ; A138
-    LDA $05A1                   ; A13B
+    INC BlinkTimer              ; A138
+    LDA BlinkTimer              ; A13B
     CMP #$60                    ; A13E
     BNE B143_A137               ; A140
     LDA #$40                    ; A142
@@ -154,318 +154,318 @@ State44:
 SpawnPlayerObject:
 ; type 0 in slot 0 (hit class 1) at the level's start (table $A676 by $057C): position, grid row $057A/$0571, column $057B/$0572
     LDA #$00                    ; A148
-    STA $0E82                   ; A14A
-    LDA $057C                   ; A14D
+    STA SpawnType               ; A14A
+    LDA LevelIndex              ; A14D
     ASL A                       ; A150
     ASL A                       ; A151
     TAY                         ; A152
     LDA B143_A676,Y             ; A153
-    STA $0E88                   ; A156
+    STA SpawnX                  ; A156
     LDA B143_A677,Y             ; A159
-    STA $0E86                   ; A15C
+    STA SpawnY                  ; A15C
     LDA B143_A678,Y             ; A15F
-    STA $057B                   ; A162
-    STA $0572                   ; A165
+    STA PlayerColumn            ; A162
+    STA ProbeColumn             ; A165
     LDA B143_A679,Y             ; A168
-    STA $057A                   ; A16B
-    STA $0571                   ; A16E
+    STA PlayerRow               ; A16B
+    STA ProbeRow                ; A16E
     LDA #$00                    ; A171
-    STA $0E87                   ; A173
-    STA $0E89                   ; A176
+    STA SpawnYHi                ; A173
+    STA SpawnXHi                ; A176
     LDA #$0A                    ; A179
-    STA $0E90                   ; A17B
+    STA SpawnSpriteAttr         ; A17B
     LDA #$01                    ; A17E
-    STA $0E8A                   ; A180
+    STA SpawnHitClass           ; A180
     JSR FillSpawnRecordDefaults ; A183
     JSR SpawnObjectSlot0        ; A186
     RTS                         ; A189
 SpawnObjectType1:
 ; type 1 in slots 1-13 from the level's entry in table $A6A2 ($057C * 16): position, grid column $057F, row $0580
     LDA #$01                    ; A18A
-    STA $0E82                   ; A18C
-    LDA $057C                   ; A18F
+    STA SpawnType               ; A18C
+    LDA LevelIndex              ; A18F
     ASL A                       ; A192
     ASL A                       ; A193
     ASL A                       ; A194
     ASL A                       ; A195
     TAY                         ; A196
     LDA B143_A6A2,Y             ; A197
-    STA $0E88                   ; A19A
+    STA SpawnX                  ; A19A
     LDA B143_A6A3,Y             ; A19D
-    STA $0E86                   ; A1A0
+    STA SpawnY                  ; A1A0
     LDA B143_A6A4,Y             ; A1A3
-    STA $057F                   ; A1A6
+    STA Type1Column             ; A1A6
     LDA B143_A6A5,Y             ; A1A9
-    STA $0580                   ; A1AC
+    STA Type1Row                ; A1AC
     LDA #$00                    ; A1AF
-    STA $0E87                   ; A1B1
+    STA SpawnYHi                ; A1B1
     LDA #$00                    ; A1B4
-    STA $0E89                   ; A1B6
+    STA SpawnXHi                ; A1B6
     LDA #$2A                    ; A1B9
-    STA $0E90                   ; A1BB
+    STA SpawnSpriteAttr         ; A1BB
     JSR FillSpawnRecordDefaults ; A1BE
     JSR SpawnObjectSlots1to13   ; A1C1
     RTS                         ; A1C4
 SpawnObjectType2:
 ; type 2 the same way (table $A6A6), grid $0595/$0596
     LDA #$02                    ; A1C5
-    STA $0E82                   ; A1C7
-    LDA $057C                   ; A1CA
+    STA SpawnType               ; A1C7
+    LDA LevelIndex              ; A1CA
     ASL A                       ; A1CD
     ASL A                       ; A1CE
     ASL A                       ; A1CF
     ASL A                       ; A1D0
     TAY                         ; A1D1
     LDA B143_A6A6,Y             ; A1D2
-    STA $0E88                   ; A1D5
+    STA SpawnX                  ; A1D5
     LDA B143_A6A7,Y             ; A1D8
-    STA $0E86                   ; A1DB
+    STA SpawnY                  ; A1DB
     LDA B143_A6A8,Y             ; A1DE
-    STA $0595                   ; A1E1
+    STA Type2Column             ; A1E1
     LDA B143_A6A9,Y             ; A1E4
-    STA $0596                   ; A1E7
+    STA Type2Row                ; A1E7
     LDA #$00                    ; A1EA
-    STA $0E87                   ; A1EC
+    STA SpawnYHi                ; A1EC
     LDA #$00                    ; A1EF
-    STA $0E89                   ; A1F1
+    STA SpawnXHi                ; A1F1
     LDA #$2A                    ; A1F4
-    STA $0E90                   ; A1F6
+    STA SpawnSpriteAttr         ; A1F6
     JSR FillSpawnRecordDefaults ; A1F9
     JSR SpawnObjectSlots1to13   ; A1FC
     RTS                         ; A1FF
 SpawnObjectType3:
 ; type 3 (table $A6AA), grid $0597/$0598
     LDA #$03                    ; A200
-    STA $0E82                   ; A202
-    LDA $057C                   ; A205
+    STA SpawnType               ; A202
+    LDA LevelIndex              ; A205
     ASL A                       ; A208
     ASL A                       ; A209
     ASL A                       ; A20A
     ASL A                       ; A20B
     TAY                         ; A20C
     LDA B143_A6AA,Y             ; A20D
-    STA $0E88                   ; A210
+    STA SpawnX                  ; A210
     LDA B143_A6AB,Y             ; A213
-    STA $0E86                   ; A216
+    STA SpawnY                  ; A216
     LDA B143_A6AC,Y             ; A219
-    STA $0597                   ; A21C
+    STA Type3Column             ; A21C
     LDA B143_A6AD,Y             ; A21F
-    STA $0598                   ; A222
+    STA Type3Row                ; A222
     LDA #$00                    ; A225
-    STA $0E87                   ; A227
+    STA SpawnYHi                ; A227
     LDA #$00                    ; A22A
-    STA $0E89                   ; A22C
+    STA SpawnXHi                ; A22C
     LDA #$2A                    ; A22F
-    STA $0E90                   ; A231
+    STA SpawnSpriteAttr         ; A231
     JSR FillSpawnRecordDefaults ; A234
     JSR SpawnObjectSlots1to13   ; A237
     RTS                         ; A23A
 SpawnObjectType4:
 ; type 4 (table $A6AE), grid $0599/$059A
     LDA #$04                    ; A23B
-    STA $0E82                   ; A23D
-    LDA $057C                   ; A240
+    STA SpawnType               ; A23D
+    LDA LevelIndex              ; A240
     ASL A                       ; A243
     ASL A                       ; A244
     ASL A                       ; A245
     ASL A                       ; A246
     TAY                         ; A247
     LDA B143_A6AE,Y             ; A248
-    STA $0E88                   ; A24B
+    STA SpawnX                  ; A24B
     LDA B143_A6AF,Y             ; A24E
-    STA $0E86                   ; A251
+    STA SpawnY                  ; A251
     LDA B143_A6B0,Y             ; A254
-    STA $0599                   ; A257
+    STA Type4Column             ; A257
     LDA B143_A6B1,Y             ; A25A
-    STA $059A                   ; A25D
+    STA Type4Row                ; A25D
     LDA #$00                    ; A260
-    STA $0E87                   ; A262
+    STA SpawnYHi                ; A262
     LDA #$00                    ; A265
-    STA $0E89                   ; A267
+    STA SpawnXHi                ; A267
     LDA #$2A                    ; A26A
-    STA $0E90                   ; A26C
+    STA SpawnSpriteAttr         ; A26C
     JSR FillSpawnRecordDefaults ; A26F
     JSR SpawnObjectSlots1to13   ; A272
     RTS                         ; A275
 SpawnObjectType5:
 ; type 5 (table $A752), grid $058C/$058D
     LDA #$05                    ; A276
-    STA $0E82                   ; A278
-    LDA $057C                   ; A27B
+    STA SpawnType               ; A278
+    LDA LevelIndex              ; A27B
     ASL A                       ; A27E
     ASL A                       ; A27F
     ASL A                       ; A280
     ASL A                       ; A281
     TAY                         ; A282
     LDA B143_A752,Y             ; A283
-    STA $0E88                   ; A286
+    STA SpawnX                  ; A286
     LDA B143_A753,Y             ; A289
-    STA $0E86                   ; A28C
+    STA SpawnY                  ; A28C
     LDA B143_A754,Y             ; A28F
-    STA $058C                   ; A292
+    STA Type5Column             ; A292
     LDA B143_A755,Y             ; A295
-    STA $058D                   ; A298
+    STA Type5Row                ; A298
     LDA #$00                    ; A29B
-    STA $0E89                   ; A29D
-    STA $0E87                   ; A2A0
+    STA SpawnXHi                ; A29D
+    STA SpawnYHi                ; A2A0
     LDA #$4A                    ; A2A3
-    STA $0E90                   ; A2A5
+    STA SpawnSpriteAttr         ; A2A5
     JSR FillSpawnRecordDefaults ; A2A8
     JSR SpawnObjectSlots1to13   ; A2AB
     RTS                         ; A2AE
 SpawnObjectType6:
 ; type 6 (table $A756), grid $05A8/$05A9
     LDA #$06                    ; A2AF
-    STA $0E82                   ; A2B1
-    LDA $057C                   ; A2B4
+    STA SpawnType               ; A2B1
+    LDA LevelIndex              ; A2B4
     ASL A                       ; A2B7
     ASL A                       ; A2B8
     ASL A                       ; A2B9
     ASL A                       ; A2BA
     TAY                         ; A2BB
     LDA B143_A756,Y             ; A2BC
-    STA $0E88                   ; A2BF
+    STA SpawnX                  ; A2BF
     LDA B143_A757,Y             ; A2C2
-    STA $0E86                   ; A2C5
+    STA SpawnY                  ; A2C5
     LDA B143_A758,Y             ; A2C8
-    STA $05A8                   ; A2CB
+    STA Type6Column             ; A2CB
     LDA B143_A759,Y             ; A2CE
-    STA $05A9                   ; A2D1
+    STA Type6Row                ; A2D1
     LDA #$00                    ; A2D4
-    STA $0E89                   ; A2D6
-    STA $0E87                   ; A2D9
+    STA SpawnXHi                ; A2D6
+    STA SpawnYHi                ; A2D9
     LDA #$4A                    ; A2DC
-    STA $0E90                   ; A2DE
+    STA SpawnSpriteAttr         ; A2DE
     JSR FillSpawnRecordDefaults ; A2E1
     JSR SpawnObjectSlots1to13   ; A2E4
     RTS                         ; A2E7
 SpawnObjectType7:
 ; type 7 (table $A75A), grid $05AC/$05AD
     LDA #$07                    ; A2E8
-    STA $0E82                   ; A2EA
-    LDA $057C                   ; A2ED
+    STA SpawnType               ; A2EA
+    LDA LevelIndex              ; A2ED
     ASL A                       ; A2F0
     ASL A                       ; A2F1
     ASL A                       ; A2F2
     ASL A                       ; A2F3
     TAY                         ; A2F4
     LDA B143_A75A,Y             ; A2F5
-    STA $0E88                   ; A2F8
+    STA SpawnX                  ; A2F8
     LDA B143_A75B,Y             ; A2FB
-    STA $0E86                   ; A2FE
+    STA SpawnY                  ; A2FE
     LDA B143_A75C,Y             ; A301
-    STA $05AC                   ; A304
+    STA Type7Column             ; A304
     LDA B143_A75D,Y             ; A307
-    STA $05AD                   ; A30A
+    STA Type7Row                ; A30A
     LDA #$00                    ; A30D
-    STA $0E89                   ; A30F
-    STA $0E87                   ; A312
+    STA SpawnXHi                ; A30F
+    STA SpawnYHi                ; A312
     LDA #$4A                    ; A315
-    STA $0E90                   ; A317
+    STA SpawnSpriteAttr         ; A317
     JSR FillSpawnRecordDefaults ; A31A
     JSR SpawnObjectSlots1to13   ; A31D
     RTS                         ; A320
 SpawnObjectType8:
 ; type 8 (table $A75E), grid $05B0/$05B1
     LDA #$08                    ; A321
-    STA $0E82                   ; A323
-    LDA $057C                   ; A326
+    STA SpawnType               ; A323
+    LDA LevelIndex              ; A326
     ASL A                       ; A329
     ASL A                       ; A32A
     ASL A                       ; A32B
     ASL A                       ; A32C
     TAY                         ; A32D
     LDA B143_A75E,Y             ; A32E
-    STA $0E88                   ; A331
+    STA SpawnX                  ; A331
     LDA B143_A75F,Y             ; A334
-    STA $0E86                   ; A337
+    STA SpawnY                  ; A337
     LDA B143_A760,Y             ; A33A
-    STA $05B0                   ; A33D
+    STA Type8Column             ; A33D
     LDA B143_A761,Y             ; A340
-    STA $05B1                   ; A343
+    STA Type8Row                ; A343
     LDA #$00                    ; A346
-    STA $0E89                   ; A348
-    STA $0E87                   ; A34B
+    STA SpawnXHi                ; A348
+    STA SpawnYHi                ; A34B
     LDA #$4A                    ; A34E
-    STA $0E90                   ; A350
+    STA SpawnSpriteAttr         ; A350
     JSR FillSpawnRecordDefaults ; A353
     JSR SpawnObjectSlots1to13   ; A356
     RTS                         ; A359
 SpawnObjectTypeD:
 ; type $0D (table $A802), grid $05B7/$05B8
     LDA #$0D                    ; A35A
-    STA $0E82                   ; A35C
-    LDA $057C                   ; A35F
+    STA SpawnType               ; A35C
+    LDA LevelIndex              ; A35F
     ASL A                       ; A362
     ASL A                       ; A363
     ASL A                       ; A364
     ASL A                       ; A365
     TAY                         ; A366
     LDA B143_A802,Y             ; A367
-    STA $0E88                   ; A36A
+    STA SpawnX                  ; A36A
     LDA B143_A803,Y             ; A36D
-    STA $0E86                   ; A370
+    STA SpawnY                  ; A370
     LDA B143_A804,Y             ; A373
-    STA $05B7                   ; A376
+    STA TypeDColumn             ; A376
     LDA B143_A805,Y             ; A379
-    STA $05B8                   ; A37C
+    STA TypeDRow                ; A37C
     LDA #$00                    ; A37F
-    STA $0E89                   ; A381
-    STA $0E87                   ; A384
+    STA SpawnXHi                ; A381
+    STA SpawnYHi                ; A384
     LDA #$4A                    ; A387
-    STA $0E90                   ; A389
+    STA SpawnSpriteAttr         ; A389
     JSR FillSpawnRecordDefaults ; A38C
     JSR SpawnObjectSlots1to13   ; A38F
     RTS                         ; A392
 SpawnObjectTypeE:
 ; type $0E (table $A806), grid $05BB/$05BC
     LDA #$0E                    ; A393
-    STA $0E82                   ; A395
-    LDA $057C                   ; A398
+    STA SpawnType               ; A395
+    LDA LevelIndex              ; A398
     ASL A                       ; A39B
     ASL A                       ; A39C
     ASL A                       ; A39D
     ASL A                       ; A39E
     TAY                         ; A39F
     LDA B143_A806,Y             ; A3A0
-    STA $0E88                   ; A3A3
+    STA SpawnX                  ; A3A3
     LDA B143_A807,Y             ; A3A6
-    STA $0E86                   ; A3A9
+    STA SpawnY                  ; A3A9
     LDA B143_A808,Y             ; A3AC
-    STA $05BB                   ; A3AF
+    STA TypeEColumn             ; A3AF
     LDA B143_A809,Y             ; A3B2
-    STA $05BC                   ; A3B5
+    STA TypeERow                ; A3B5
     LDA #$00                    ; A3B8
-    STA $0E89                   ; A3BA
-    STA $0E87                   ; A3BD
+    STA SpawnXHi                ; A3BA
+    STA SpawnYHi                ; A3BD
     LDA #$4A                    ; A3C0
-    STA $0E90                   ; A3C2
+    STA SpawnSpriteAttr         ; A3C2
     JSR FillSpawnRecordDefaults ; A3C5
     JSR SpawnObjectSlots1to13   ; A3C8
     RTS                         ; A3CB
 SpawnObjectTypeF:
 ; type $0F (table $A80A), grid $05BF/$05C0
     LDA #$0F                    ; A3CC
-    STA $0E82                   ; A3CE
-    LDA $057C                   ; A3D1
+    STA SpawnType               ; A3CE
+    LDA LevelIndex              ; A3D1
     ASL A                       ; A3D4
     ASL A                       ; A3D5
     ASL A                       ; A3D6
     ASL A                       ; A3D7
     TAY                         ; A3D8
     LDA B143_A80A,Y             ; A3D9
-    STA $0E88                   ; A3DC
+    STA SpawnX                  ; A3DC
     LDA B143_A80B,Y             ; A3DF
-    STA $0E86                   ; A3E2
+    STA SpawnY                  ; A3E2
     LDA B143_A80C,Y             ; A3E5
-    STA $05BF                   ; A3E8
+    STA TypeFColumn             ; A3E8
     LDA B143_A80D,Y             ; A3EB
-    STA $05C0                   ; A3EE
+    STA TypeFRow                ; A3EE
     LDA #$00                    ; A3F1
-    STA $0E89                   ; A3F3
-    STA $0E87                   ; A3F6
+    STA SpawnXHi                ; A3F3
+    STA SpawnYHi                ; A3F6
     LDA #$4A                    ; A3F9
-    STA $0E90                   ; A3FB
+    STA SpawnSpriteAttr         ; A3FB
     JSR FillSpawnRecordDefaults ; A3FE
     JSR SpawnObjectSlots1to13   ; A401
     RTS                         ; A404
@@ -474,28 +474,28 @@ B143_A405:
 SpawnObjectTypeB:
 ; only if the level's entry in $A5F2 is not 0: type $0B, hit class 4, slots 14-19, grid $057D/$057E
     LDA #$0B                    ; A406
-    STA $0E82                   ; A408
-    LDA $057C                   ; A40B
+    STA SpawnType               ; A408
+    LDA LevelIndex              ; A40B
     ASL A                       ; A40E
     ASL A                       ; A40F
     TAY                         ; A410
     LDA B143_A5F2,Y             ; A411
     CMP #$00                    ; A414
     BEQ B143_A405               ; A416
-    STA $0E88                   ; A418
+    STA SpawnX                  ; A418
     LDA B143_A5F3,Y             ; A41B
-    STA $0E86                   ; A41E
+    STA SpawnY                  ; A41E
     LDA B143_A5F4,Y             ; A421
-    STA $057D                   ; A424
+    STA TypeBGridColumn         ; A424
     LDA B143_A5F5,Y             ; A427
-    STA $057E                   ; A42A
+    STA TypeBGridRow            ; A42A
     LDA #$00                    ; A42D
-    STA $0E89                   ; A42F
-    STA $0E87                   ; A432
+    STA SpawnXHi                ; A42F
+    STA SpawnYHi                ; A432
     LDA #$2A                    ; A435
-    STA $0E90                   ; A437
+    STA SpawnSpriteAttr         ; A437
     LDA #$04                    ; A43A
-    STA $0E8A                   ; A43C
+    STA SpawnHitClass           ; A43C
     JSR FillSpawnRecordDefaults ; A43F
     JSR SpawnObjectSlots14to19  ; A442
     RTS                         ; A445
@@ -504,28 +504,28 @@ B143_A446:
 SpawnObjectTypeC:
 ; only if the level's entry in $A61E is not 0: type $0C, hit class 6, slots 14-19, grid $05C6/$05C7
     LDA #$0C                    ; A447
-    STA $0E82                   ; A449
-    LDA $057C                   ; A44C
+    STA SpawnType               ; A449
+    LDA LevelIndex              ; A44C
     ASL A                       ; A44F
     ASL A                       ; A450
     TAY                         ; A451
     LDA B143_A61E,Y             ; A452
     CMP #$00                    ; A455
     BEQ B143_A446               ; A457
-    STA $0E88                   ; A459
+    STA SpawnX                  ; A459
     LDA B143_A61F,Y             ; A45C
-    STA $0E86                   ; A45F
+    STA SpawnY                  ; A45F
     LDA B143_A620,Y             ; A462
-    STA $05C6                   ; A465
+    STA TypeCColumn             ; A465
     LDA B143_A621,Y             ; A468
-    STA $05C7                   ; A46B
+    STA TypeCRow                ; A46B
     LDA #$00                    ; A46E
-    STA $0E87                   ; A470
-    STA $0E89                   ; A473
+    STA SpawnYHi                ; A470
+    STA SpawnXHi                ; A473
     LDA #$4A                    ; A476
-    STA $0E90                   ; A478
+    STA SpawnSpriteAttr         ; A478
     LDA #$06                    ; A47B
-    STA $0E8A                   ; A47D
+    STA SpawnHitClass           ; A47D
     JSR FillSpawnRecordDefaults ; A480
     JSR SpawnObjectSlots14to19  ; A483
     RTS                         ; A486
@@ -534,67 +534,67 @@ B143_A487:
 SpawnObjectType10:
 ; only if the level's entry in $A64A is not 0: type $10, hit class 8, slots 14-19
     LDA #$10                    ; A488
-    STA $0E82                   ; A48A
-    LDA $057C                   ; A48D
+    STA SpawnType               ; A48A
+    LDA LevelIndex              ; A48D
     ASL A                       ; A490
     TAY                         ; A491
     LDA B143_A64A,Y             ; A492
     CMP #$00                    ; A495
     BEQ B143_A487               ; A497
-    STA $0E88                   ; A499
+    STA SpawnX                  ; A499
     LDA B143_A64B,Y             ; A49C
-    STA $0E86                   ; A49F
+    STA SpawnY                  ; A49F
     LDA #$00                    ; A4A2
-    STA $0E89                   ; A4A4
-    STA $0E87                   ; A4A7
+    STA SpawnXHi                ; A4A4
+    STA SpawnYHi                ; A4A7
     LDA #$0A                    ; A4AA
-    STA $0E90                   ; A4AC
+    STA SpawnSpriteAttr         ; A4AC
     LDA #$08                    ; A4AF
-    STA $0E8A                   ; A4B1
+    STA SpawnHitClass           ; A4B1
     JSR FillSpawnRecordDefaults ; A4B4
     JSR SpawnObjectSlots14to19  ; A4B7
     RTS                         ; A4BA
 SpawnObjectType11:
 ; type $11, hit class 5 (the class that ends the level in CheckPlayerHitObject), slots 14-19, position from $A660
     LDA #$11                    ; A4BB
-    STA $0E82                   ; A4BD
-    LDA $057C                   ; A4C0
+    STA SpawnType               ; A4BD
+    LDA LevelIndex              ; A4C0
     ASL A                       ; A4C3
     TAY                         ; A4C4
     LDA B143_A660,Y             ; A4C5
-    STA $0E88                   ; A4C8
+    STA SpawnX                  ; A4C8
     LDA B143_A661,Y             ; A4CB
-    STA $0E86                   ; A4CE
+    STA SpawnY                  ; A4CE
     LDA #$00                    ; A4D1
-    STA $0E89                   ; A4D3
-    STA $0E87                   ; A4D6
+    STA SpawnXHi                ; A4D3
+    STA SpawnYHi                ; A4D6
     LDA #$0A                    ; A4D9
-    STA $0E90                   ; A4DB
+    STA SpawnSpriteAttr         ; A4DB
     JSR FillSpawnRecordDefaults ; A4DE
     LDA #$05                    ; A4E1
-    STA $0E8A                   ; A4E3
+    STA SpawnHitClass           ; A4E3
     JSR SpawnObjectSlots14to19  ; A4E6
     RTS                         ; A4E9
 FillSpawnRecordDefaults:
 ; the default fields of the spawn record at $0E82
     LDA #$00                    ; A4EA
-    STA $0E83                   ; A4EC
+    STA SpawnAction             ; A4EC
     LDA #$00                    ; A4EF
-    STA $0E84                   ; A4F1
+    STA SpawnAnimSet            ; A4F1
     LDA #$00                    ; A4F4
-    STA $0E85                   ; A4F6
+    STA SpawnAngle              ; A4F6
     LDA #$00                    ; A4F9
-    STA $0E8B                   ; A4FB
+    STA SpawnFlags              ; A4FB
     LDA #$FF                    ; A4FE
-    STA $0E8C                   ; A500
+    STA SpawnHealth             ; A500
     LDA #$00                    ; A503
-    STA $0E8D                   ; A505
+    STA SpawnDamage             ; A505
     LDA #$02                    ; A508
-    STA $0E8E                   ; A50A
+    STA SpawnProBank            ; A50A
     LDA #$00                    ; A50D
-    STA $0E8F                   ; A50F
+    STA SpawnFrameBank          ; A50F
     LDA #$00                    ; A512
-    STA $0E91                   ; A514
+    STA SpawnByte15             ; A514
     LDA #$82                    ; A517
     STA $04                     ; A519
     LDA #$0E                    ; A51B
@@ -604,37 +604,37 @@ SpawnPauseObject:
 ; called by HandlePause when Start pauses ($E8F6): type $0A at X $80, Y $88 in slots 20-23 (never run in testing)
     LDY #$00                    ; A520
     LDA #$0A                    ; A522
-    STA $0E82                   ; A524
+    STA SpawnType               ; A524
     LDA #$00                    ; A527
-    STA $0E83                   ; A529
+    STA SpawnAction             ; A529
     LDA #$00                    ; A52C
-    STA $0E84                   ; A52E
+    STA SpawnAnimSet            ; A52E
     LDA #$00                    ; A531
-    STA $0E85                   ; A533
+    STA SpawnAngle              ; A533
     LDA #$88                    ; A536
-    STA $0E86                   ; A538
+    STA SpawnY                  ; A538
     LDA #$00                    ; A53B
-    STA $0E87                   ; A53D
+    STA SpawnYHi                ; A53D
     LDA #$80                    ; A540
-    STA $0E88                   ; A542
+    STA SpawnX                  ; A542
     LDA #$00                    ; A545
-    STA $0E89                   ; A547
+    STA SpawnXHi                ; A547
     LDA #$00                    ; A54A
-    STA $0E8A                   ; A54C
+    STA SpawnHitClass           ; A54C
     LDA #$00                    ; A54F
-    STA $0E8B                   ; A551
+    STA SpawnFlags              ; A551
     LDA #$FF                    ; A554
-    STA $0E8C                   ; A556
+    STA SpawnHealth             ; A556
     LDA #$00                    ; A559
-    STA $0E8D                   ; A55B
+    STA SpawnDamage             ; A55B
     LDA #$02                    ; A55E
-    STA $0E8E                   ; A560
+    STA SpawnProBank            ; A560
     LDA #$00                    ; A563
-    STA $0E8F                   ; A565
+    STA SpawnFrameBank          ; A565
     LDA #$2A                    ; A568
-    STA $0E90                   ; A56A
+    STA SpawnSpriteAttr         ; A56A
     LDA #$00                    ; A56D
-    STA $0E91                   ; A56F
+    STA SpawnByte15             ; A56F
     LDA #$82                    ; A572
     STA $04                     ; A574
     LDA #$0E                    ; A576
@@ -644,7 +644,7 @@ SpawnPauseObject:
     RTS                         ; A580
 DrawClock:
 ; the digit blocks of $056F at nametable $00BA and $0582 at $00B8 (1 x 2, table $A5C6)
-    LDA $056F                   ; A581
+    LDA ClockOnes               ; A581
     ASL A                       ; A584
     TAY                         ; A585
     LDA B143_A5C6,Y             ; A586
@@ -660,7 +660,7 @@ DrawClock:
     LDA #$02                    ; A59C
     STA $07                     ; A59E
     JSR QueueScreenBlockX2      ; A5A0
-    LDA $0582                   ; A5A3
+    LDA ClockTens               ; A5A3
     ASL A                       ; A5A6
     TAY                         ; A5A7
     LDA B143_A5C6,Y             ; A5A8
@@ -862,14 +862,14 @@ B143_A80D:
 LoadLevelGrid:
 ; CopyMemory of $E8 bytes from the level's entry (pointer table $A8DC by $057C) to the grid at $0600
     LDA #<B143_A8DC             ; A8B2
-    STA $14                     ; A8B4
+    STA HitCenterX              ; A8B4
     LDA #>B143_A8DC             ; A8B6
-    STA $15                     ; A8B8
-    LDA $057C                   ; A8BA
+    STA HitCenterX+1            ; A8B8
+    LDA LevelIndex              ; A8BA
     JSR LoadWordFromTable       ; A8BD
-    LDA $14                     ; A8C0
+    LDA HitCenterX              ; A8C0
     STA $04                     ; A8C2
-    LDA $15                     ; A8C4
+    LDA HitCenterX+1            ; A8C4
     STA $05                     ; A8C6
     LDA #$00                    ; A8C8
     STA $02                     ; A8CA
@@ -906,17 +906,17 @@ LoadWordFromTable:
 ; ($14) = word A of the pointer table at ($14)
     ASL A                       ; B252
     TAY                         ; B253
-    LDA ($14),Y                 ; B254
+    LDA (HitCenterX),Y          ; B254
     PHA                         ; B256
     INY                         ; B257
-    LDA ($14),Y                 ; B258
-    STA $15                     ; B25A
+    LDA (HitCenterX),Y          ; B258
+    STA HitCenterX+1            ; B25A
     PLA                         ; B25C
-    STA $14                     ; B25D
+    STA HitCenterX              ; B25D
     RTS                         ; B25F
 DrawLives:
 ; 6 x 2 block for lives $0581 (table $B28C) at screen offset $0082, then ends the frame (NMIFlag bit 7 off, WaitNMI)
-    LDA $0581                   ; B260
+    LDA LivesLeft               ; B260
     ASL A                       ; B263
     TAY                         ; B264
     LDA B143_B28C,Y             ; B265
@@ -943,7 +943,7 @@ B143_B28D:
     .byte $80,$09,$00,$08,$80,$08,$00
 DrawScore:
 ; score digits $05A3-$05A6 with QueueDigit1x2 at $00A6, $00A8, $00AA, $00AC
-    LDA $05A3                   ; B294
+    LDA ScoreDigits             ; B294
     ASL A                       ; B297
     TAY                         ; B298
     LDA #$A6                    ; B299
@@ -951,7 +951,7 @@ DrawScore:
     LDA #$00                    ; B29D
     STA $03                     ; B29F
     JSR QueueDigit1x2           ; B2A1
-    LDA $05A4                   ; B2A4
+    LDA ScoreDigits+1           ; B2A4
     ASL A                       ; B2A7
     TAY                         ; B2A8
     LDA #$A8                    ; B2A9
@@ -959,7 +959,7 @@ DrawScore:
     LDA #$00                    ; B2AD
     STA $03                     ; B2AF
     JSR QueueDigit1x2           ; B2B1
-    LDA $05A5                   ; B2B4
+    LDA ScoreDigits+2           ; B2B4
     ASL A                       ; B2B7
     TAY                         ; B2B8
     LDA #$AA                    ; B2B9
@@ -967,7 +967,7 @@ DrawScore:
     LDA #$00                    ; B2BD
     STA $03                     ; B2BF
     JSR QueueDigit1x2           ; B2C1
-    LDA $05A6                   ; B2C4
+    LDA ScoreDigits+3           ; B2C4
     ASL A                       ; B2C7
     TAY                         ; B2C8
     LDA #$AC                    ; B2C9
@@ -978,7 +978,7 @@ DrawScore:
     RTS                         ; B2D4
 DrawLevelNumber:
 ; level digits $05CF (at $009E) and $05CE (at $009C) with QueueDigit1x2
-    LDA $05CF                   ; B2D5
+    LDA LevelOnes               ; B2D5
     ASL A                       ; B2D8
     TAY                         ; B2D9
     LDA #$9E                    ; B2DA
@@ -986,7 +986,7 @@ DrawLevelNumber:
     LDA #$00                    ; B2DE
     STA $03                     ; B2E0
     JSR QueueDigit1x2           ; B2E2
-    LDA $05CE                   ; B2E5
+    LDA LevelTens               ; B2E5
     ASL A                       ; B2E8
     TAY                         ; B2E9
     LDA #$9C                    ; B2EA
@@ -1010,67 +1010,67 @@ QueueDigit1x2:
 SpawnObjectType9:
 ; type 9 at a fixed position in slots 20-23
     LDA #$09                    ; B30C
-    STA $0E82                   ; B30E
+    STA SpawnType               ; B30E
     LDA #$68                    ; B311
-    STA $0E86                   ; B313
+    STA SpawnY                  ; B313
     LDA #$00                    ; B316
-    STA $0E87                   ; B318
+    STA SpawnYHi                ; B318
     LDA #$88                    ; B31B
-    STA $0E88                   ; B31D
+    STA SpawnX                  ; B31D
     LDA #$00                    ; B320
-    STA $0E89                   ; B322
+    STA SpawnXHi                ; B322
     LDA #$2A                    ; B325
-    STA $0E90                   ; B327
+    STA SpawnSpriteAttr         ; B327
     JSR FillSpawnRecordDefaults ; B32A
     JSR SpawnObjectSlots20to23  ; B32D
     RTS                         ; B330
 UpdateBlinkToggle:
 ; $05A1 counts 16 frames, then $05A2 toggles between 0 and 1
-    INC $05A1                   ; B331
-    LDA $05A1                   ; B334
+    INC BlinkTimer              ; B331
+    LDA BlinkTimer              ; B334
     CMP #$10                    ; B337
     BCC B143_B353               ; B339
     LDA #$00                    ; B33B
-    STA $05A1                   ; B33D
-    LDA $05A2                   ; B340
+    STA BlinkTimer              ; B33D
+    LDA BlinkState              ; B340
     CMP #$00                    ; B343
     BEQ B143_B34D               ; B345
     LDA #$00                    ; B347
-    STA $05A2                   ; B349
+    STA BlinkState              ; B349
     RTS                         ; B34C
 B143_B34D:
     LDA #$01                    ; B34D
-    STA $05A2                   ; B34F
+    STA BlinkState              ; B34F
     RTS                         ; B352
 B143_B353:
     RTS                         ; B353
 InitLevelFlags:
 ; clears $0585, $05A7, $05B4, $0579 and other level flags; step counter $0578 = $0F
     LDA #$00                    ; B354
-    STA $0585                   ; B356
+    STA LevelRunning            ; B356
     LDA #$00                    ; B359
-    STA $05A7                   ; B35B
-    STA $05B4                   ; B35E
-    STA $0584                   ; B361
-    STA $0579                   ; B364
-    STA $058A                   ; B367
-    STA $058E                   ; B36A
-    STA $05C5                   ; B36D
-    STA $05CC                   ; B370
-    STA $05D0                   ; B373
-    STA $05D3                   ; B376
-    STA $05D4                   ; B379
-    STA $05D2                   ; B37C
+    STA LevelDone               ; B35B
+    STA LifeLost                ; B35E
+    STA TypeBBlinkTimer         ; B361
+    STA PlayerStepDir           ; B364
+    STA Type1FallCells          ; B367
+    STA Type5FallCells          ; B36A
+    STA TypeDtoFBelow           ; B36D
+    STA CellTypeFound6          ; B370
+    STA HitCause                ; B373
+    STA PauseBlocked            ; B376
+    STA CellTypeFound4          ; B379
+    STA CellTypeFound3          ; B37C
     LDA #$0F                    ; B37F
-    STA $0578                   ; B381
+    STA PlayerStepCount         ; B381
     LDA #$1F                    ; B384
-    STA $05CA                   ; B386
+    STA TypeCStepCount          ; B386
     LDA #$02                    ; B389
-    STA $05CB                   ; B38B
+    STA TypeCStepDir            ; B38B
     RTS                         ; B38E
 DrawBlinkingTitleText:
 ; title state: 9 x 1 block at $0558 from screen offset $0800 or $0840 by $05A2
-    LDA $05A2                   ; B38F
+    LDA BlinkState              ; B38F
     CMP #$01                    ; B392
     BEQ B143_B3B2               ; B394
     LDA #$00                    ; B396
@@ -1119,43 +1119,43 @@ DrawGameOverBox:
     JSR QueueScreenBlockX2      ; B3E6
     RTS                         ; B3E9
 B143_B3EA:
-    LDA $05A7                   ; B3EA
+    LDA LevelDone               ; B3EA
     CMP #$01                    ; B3ED
     BEQ B143_B3F7               ; B3EF
     LDA #$01                    ; B3F1
-    STA $05B4                   ; B3F3
+    STA LifeLost                ; B3F3
     RTS                         ; B3F6
 B143_B3F7:
     LDA #$02                    ; B3F7
-    STA $05A7                   ; B3F9
+    STA LevelDone               ; B3F9
     RTS                         ; B3FC
 UpdateClock:
 ; frame counter $0570 to $60 (6 while $05A7 = 1, adding score) steps the clock $0582/$056F down and DrawClock; at 0 sets $05B4 or $05A7 = 2
-    LDA $0582                   ; B3FD
+    LDA ClockTens               ; B3FD
     BNE B143_B407               ; B400
-    LDA $056F                   ; B402
+    LDA ClockOnes               ; B402
     BEQ B143_B3EA               ; B405
 B143_B407:
-    INC $0570                   ; B407
-    LDA $05A7                   ; B40A
+    INC ClockFrames             ; B407
+    LDA LevelDone               ; B40A
     CMP #$01                    ; B40D
     BEQ B143_B41B               ; B40F
-    LDA $0570                   ; B411
+    LDA ClockFrames             ; B411
     CMP #$60                    ; B414
     BCC B143_B440               ; B416
     JMP B143_B422               ; B418
 B143_B41B:
-    LDA $0570                   ; B41B
+    LDA ClockFrames             ; B41B
     CMP #$06                    ; B41E
     BCC B143_B440               ; B420
 B143_B422:
     LDA #$00                    ; B422
-    STA $0570                   ; B424
-    LDA $056F                   ; B427
+    STA ClockFrames             ; B424
+    LDA ClockOnes               ; B427
     BEQ B143_B441               ; B42A
-    DEC $056F                   ; B42C
+    DEC ClockOnes               ; B42C
     JSR DrawClock               ; B42F
-    LDA $05A7                   ; B432
+    LDA LevelDone               ; B432
     CMP #$01                    ; B435
     BNE B143_B440               ; B437
     JSR AddScoreOneWithSound    ; B439
@@ -1164,13 +1164,13 @@ B143_B422:
 B143_B440:
     RTS                         ; B440
 B143_B441:
-    LDA $0582                   ; B441
+    LDA ClockTens               ; B441
     BEQ B143_B440               ; B444
-    DEC $0582                   ; B446
+    DEC ClockTens               ; B446
     LDA #$09                    ; B449
-    STA $056F                   ; B44B
+    STA ClockOnes               ; B44B
     JSR DrawClock               ; B44E
-    LDA $05A7                   ; B451
+    LDA LevelDone               ; B451
     CMP #$01                    ; B454
     BNE B143_B440               ; B456
     JSR AddScoreOneWithSound    ; B458
@@ -1179,35 +1179,35 @@ B143_B441:
 AddScoreOneWithSound:
 ; sound $10, score digit $05A6 + 1 with carry up to $05A3; at 9999 SetAllScoreDigits 9 (UpdateClock's bonus count after a level)
     LDA #$10                    ; B45F
-    STA $0F5F                   ; B461
-    LDA $05A6                   ; B464
+    STA SndRequest              ; B461
+    LDA ScoreDigits+3           ; B464
     CMP #$09                    ; B467
     BEQ B143_B46F               ; B469
-    INC $05A6                   ; B46B
+    INC ScoreDigits+3           ; B46B
     RTS                         ; B46E
 B143_B46F:
-    LDA $05A5                   ; B46F
+    LDA ScoreDigits+2           ; B46F
     CMP #$09                    ; B472
     BEQ B143_B47F               ; B474
-    INC $05A5                   ; B476
+    INC ScoreDigits+2           ; B476
     LDA #$00                    ; B479
-    STA $05A6                   ; B47B
+    STA ScoreDigits+3           ; B47B
     RTS                         ; B47E
 B143_B47F:
-    LDA $05A4                   ; B47F
+    LDA ScoreDigits+1           ; B47F
     CMP #$09                    ; B482
     BEQ B143_B48F               ; B484
-    INC $05A4                   ; B486
+    INC ScoreDigits+1           ; B486
     LDA #$00                    ; B489
-    STA $05A5                   ; B48B
+    STA ScoreDigits+2           ; B48B
     RTS                         ; B48E
 B143_B48F:
-    LDA $05A3                   ; B48F
+    LDA ScoreDigits             ; B48F
     CMP #$09                    ; B492
     BEQ B143_B49F               ; B494
-    INC $05A3                   ; B496
+    INC ScoreDigits             ; B496
     LDA #$00                    ; B499
-    STA $05A4                   ; B49B
+    STA ScoreDigits+1           ; B49B
     RTS                         ; B49E
 B143_B49F:
     LDA #$09                    ; B49F
@@ -1215,51 +1215,51 @@ B143_B49F:
     RTS                         ; B4A4
 SetAllScoreDigits:
 ; A into the four score digits $05A3-$05A6
-    STA $05A3                   ; B4A5
-    STA $05A4                   ; B4A8
-    STA $05A5                   ; B4AB
-    STA $05A6                   ; B4AE
+    STA ScoreDigits             ; B4A5
+    STA ScoreDigits+1           ; B4A8
+    STA ScoreDigits+2           ; B4AB
+    STA ScoreDigits+3           ; B4AE
     RTS                         ; B4B1
 AdvanceLevelNumber:
 ; level $057C + 1 and the shown level digits $05CF (ones) / $05CE (tens) + 1
-    INC $057C                   ; B4B2
-    LDA $05CF                   ; B4B5
+    INC LevelIndex              ; B4B2
+    LDA LevelOnes               ; B4B5
     CMP #$09                    ; B4B8
     BEQ B143_B4C0               ; B4BA
-    INC $05CF                   ; B4BC
+    INC LevelOnes               ; B4BC
     RTS                         ; B4BF
 B143_B4C0:
-    INC $05CE                   ; B4C0
+    INC LevelTens               ; B4C0
     LDA #$00                    ; B4C3
-    STA $05CF                   ; B4C5
+    STA LevelOnes               ; B4C5
     RTS                         ; B4C8
 DrawLevelGridSlowly:
 ; grid cells $0630-$06DE one per frame: GetCellBlockSource, QueueScreenBlockX2 (2 x 2), WaitNMI
     LDA $5000                   ; B4C9
     LDA #$30                    ; B4CC
-    STA $0575                   ; B4CE
+    STA GridOffset              ; B4CE
     LDA #$00                    ; B4D1
-    STA $0576                   ; B4D3
+    STA GridOffset+1            ; B4D3
     LDA #$80                    ; B4D6
-    STA $05D6                   ; B4D8
+    STA GridCellPpuAddr         ; B4D8
     LDA #$01                    ; B4DB
-    STA $05D7                   ; B4DD
+    STA GridCellPpuAddr+1       ; B4DD
 B143_B4E0:
-    LDA $0575                   ; B4E0
+    LDA GridOffset              ; B4E0
     CMP #$DF                    ; B4E3
     BCC B143_B4E8               ; B4E5
     RTS                         ; B4E7
 B143_B4E8:
-    LDA $0575                   ; B4E8
+    LDA GridOffset              ; B4E8
     CLC                         ; B4EB
     ADC #$00                    ; B4EC
     STA $00                     ; B4EE
-    LDA $0576                   ; B4F0
+    LDA GridOffset+1            ; B4F0
     ADC #$06                    ; B4F3
     STA $01                     ; B4F5
     LDY #$00                    ; B4F7
     LDA ($00),Y                 ; B4F9
-    STA $0577                   ; B4FB
+    STA CellValue               ; B4FB
     JSR GetCellBlockSource      ; B4FE
     LDA #$02                    ; B501
     STA $06                     ; B503
@@ -1270,40 +1270,40 @@ B143_B4E8:
     AND #$7F                    ; B50E
     STA NMIFlag                 ; B510
     JSR WaitNMI                 ; B512
-    LDA $0575                   ; B515
+    LDA GridOffset              ; B515
     CLC                         ; B518
     ADC #$01                    ; B519
-    STA $0575                   ; B51B
-    LDA $0576                   ; B51E
+    STA GridOffset              ; B51B
+    LDA GridOffset+1            ; B51E
     ADC #$00                    ; B521
-    STA $0576                   ; B523
-    LDA $0575                   ; B526
+    STA GridOffset+1            ; B523
+    LDA GridOffset              ; B526
     AND #$0F                    ; B529
     BNE B143_B53E               ; B52B
-    LDA $05D6                   ; B52D
+    LDA GridCellPpuAddr         ; B52D
     CLC                         ; B530
     ADC #$40                    ; B531
-    STA $05D6                   ; B533
-    LDA $05D7                   ; B536
+    STA GridCellPpuAddr         ; B533
+    LDA GridCellPpuAddr+1       ; B536
     ADC #$00                    ; B539
-    STA $05D7                   ; B53B
+    STA GridCellPpuAddr+1       ; B53B
 B143_B53E:
-    LDA $05D6                   ; B53E
+    LDA GridCellPpuAddr         ; B53E
     CLC                         ; B541
     ADC #$04                    ; B542
-    STA $05D6                   ; B544
-    LDA $05D7                   ; B547
+    STA GridCellPpuAddr         ; B544
+    LDA GridCellPpuAddr+1       ; B547
     ADC #$00                    ; B54A
-    STA $05D7                   ; B54C
+    STA GridCellPpuAddr+1       ; B54C
     JMP B143_B4E0               ; B54F
     .byte $60
 GetCellBlockSource:
 ; ($02) = PPU position $05D6/$05D7; ($04) = screen offset of cell $0577 ($11 and $15 fixed, else table $B58F by low nibble)
-    LDA $05D6                   ; B553
+    LDA GridCellPpuAddr         ; B553
     STA $02                     ; B556
-    LDA $05D7                   ; B558
+    LDA GridCellPpuAddr+1       ; B558
     STA $03                     ; B55B
-    LDA $0577                   ; B55D
+    LDA CellValue               ; B55D
     CMP #$11                    ; B560
     BNE B143_B56D               ; B562
     LDA #$08                    ; B564
@@ -1312,7 +1312,7 @@ GetCellBlockSource:
     STA $04                     ; B56A
     RTS                         ; B56C
 B143_B56D:
-    LDA $0577                   ; B56D
+    LDA CellValue               ; B56D
     CMP #$15                    ; B570
     BNE B143_B57D               ; B572
     LDA #$08                    ; B574
@@ -1321,7 +1321,7 @@ B143_B56D:
     STA $04                     ; B57A
     RTS                         ; B57C
 B143_B57D:
-    LDA $0577                   ; B57D
+    LDA CellValue               ; B57D
     AND #$0F                    ; B580
     ASL A                       ; B582
     TAX                         ; B583

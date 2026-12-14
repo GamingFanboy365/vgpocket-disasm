@@ -190,34 +190,34 @@ LD4AB:
     .byte $00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20
     .byte $00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
     LDA #$00                    ; D4C6
-    STA $7E                     ; D4C8
+    STA MapSpeedY               ; D4C8
     LDA #$00                    ; D4CA
-    STA $7F                     ; D4CC
+    STA MapSpeedX               ; D4CC
     LDA #$80                    ; D4CE
-    STA $87                     ; D4D0
+    STA MapScrollRequest        ; D4D0
     LDA PadHeld                 ; D4D2
     AND #$01                    ; D4D4
     BEQ LD4DC                   ; D4D6
     LDA #$02                    ; D4D8
-    STA $7F                     ; D4DA
+    STA MapSpeedX               ; D4DA
 LD4DC:
     LDA PadHeld                 ; D4DC
     AND #$02                    ; D4DE
     BEQ LD4E6                   ; D4E0
     LDA #$FE                    ; D4E2
-    STA $7F                     ; D4E4
+    STA MapSpeedX               ; D4E4
 LD4E6:
     LDA PadHeld                 ; D4E6
     AND #$04                    ; D4E8
     BEQ LD4F0                   ; D4EA
     LDA #$02                    ; D4EC
-    STA $7E                     ; D4EE
+    STA MapSpeedY               ; D4EE
 LD4F0:
     LDA PadHeld                 ; D4F0
     AND #$08                    ; D4F2
     BEQ LD4FA                   ; D4F4
     LDA #$FE                    ; D4F6
-    STA $7E                     ; D4F8
+    STA MapSpeedY               ; D4F8
 LD4FA:
     RTS                         ; D4FA
 RunStateMachine:
@@ -251,7 +251,7 @@ StateMajor0:
     LDA #$10                    ; D52D
     JSR SetStateMajor           ; D52F
     LDA #$FE                    ; D532
-    STA $0EDF                   ; D534
+    STA SndRequest              ; D534
     RTS                         ; D537
 StateMajor1:
     LDA #$20                    ; D538
@@ -271,11 +271,11 @@ State30:
     LDA #$A0                    ; D54F
     STA PPUCTRL_Shadow          ; D551
     LDA #$00                    ; D553
-    STA $55                     ; D555
+    STA StageStartNametable     ; D555
     LDA #$00                    ; D557
-    STA $58                     ; D559
-    STA $59                     ; D55B
-    STA $52                     ; D55D
+    STA StageStartScrollY       ; D559
+    STA StageStartScrollX       ; D55B
+    STA StageNumber             ; D55D
     JSR LoadStage               ; D55F
     LDA #$00                    ; D562
     STA $00                     ; D564
@@ -295,37 +295,37 @@ State30:
     JSR SetStateMajor           ; D580
     LDA #$00                    ; D583
     STA $0500                   ; D585
-    STA $0E02                   ; D588
+    STA SpawnType               ; D588
     LDA #$00                    ; D58B
-    STA $0E03                   ; D58D
+    STA SpawnAction             ; D58D
     LDA #$00                    ; D590
-    STA $0E04                   ; D592
+    STA SpawnAnimSet            ; D592
     LDA #$00                    ; D595
-    STA $0E05                   ; D597
+    STA SpawnAngle              ; D597
     LDA #$8A                    ; D59A
-    STA $0E06                   ; D59C
+    STA SpawnY                  ; D59C
     LDA #$00                    ; D59F
-    STA $0E07                   ; D5A1
+    STA SpawnYHi                ; D5A1
     LDA #$30                    ; D5A4
-    STA $0E08                   ; D5A6
+    STA SpawnX                  ; D5A6
     LDA #$00                    ; D5A9
-    STA $0E09                   ; D5AB
+    STA SpawnXHi                ; D5AB
     LDA #$00                    ; D5AE
-    STA $0E0A                   ; D5B0
+    STA SpawnHitClass           ; D5B0
     LDA #$00                    ; D5B3
-    STA $0E0B                   ; D5B5
+    STA SpawnFlags              ; D5B5
     LDA #$FF                    ; D5B8
-    STA $0E0C                   ; D5BA
+    STA SpawnHealth             ; D5BA
     LDA #$00                    ; D5BD
-    STA $0E0D                   ; D5BF
+    STA SpawnDamage             ; D5BF
     LDA #$02                    ; D5C2
-    STA $0E0E                   ; D5C4
+    STA SpawnProBank            ; D5C4
     LDA #$00                    ; D5C7
-    STA $0E0F                   ; D5C9
+    STA SpawnFrameBank          ; D5C9
     LDA #$22                    ; D5CC
-    STA $0E10                   ; D5CE
+    STA SpawnSpriteAttr         ; D5CE
     LDA #$00                    ; D5D1
-    STA $0E11                   ; D5D3
+    STA SpawnByte15             ; D5D3
     LDA #$02                    ; D5D6
     STA $04                     ; D5D8
     LDA #$0E                    ; D5DA
@@ -333,7 +333,7 @@ State30:
     JSR EmptyHook               ; D5DE
     JSR SpawnObjectSlots1to10   ; D5E1
     LDA #$04                    ; D5E4
-    STA $0EDF                   ; D5E6
+    STA SndRequest              ; D5E6
     RTS                         ; D5E9
 State31:
     RTS                         ; D5EA
@@ -349,7 +349,7 @@ StateMajor6:
     RTS                         ; D5F7
 LoadStage:
     LDA #$00                    ; D5F8
-    STA $87                     ; D5FA
+    STA MapScrollRequest        ; D5FA
     LDA PPUCTRL_Shadow          ; D5FC
     AND #$7F                    ; D5FE
     STA PPUCTRL                 ; D600
@@ -362,7 +362,7 @@ LoadStage:
     JSR UploadPalette           ; D612
     LDA Reg4106_Shadow          ; D615
     STA VT_4106                 ; D617
-    LDA $52                     ; D61A
+    LDA StageNumber             ; D61A
     ASL A                       ; D61C
     TAY                         ; D61D
     LDA LD3AA,Y                 ; D61E
@@ -377,44 +377,44 @@ LoadStage:
 LD634:
     LDY #$00                    ; D634
     LDA ($04),Y                 ; D636
-    STA $4A                     ; D638
+    STA StageLayout             ; D638
     INY                         ; D63A
     LDA ($04),Y                 ; D63B
-    STA $4B                     ; D63D
+    STA StageGfxBits            ; D63D
     INY                         ; D63F
     LDA ($04),Y                 ; D640
-    STA $57                     ; D642
+    STA StageRecordByte2        ; D642
     INY                         ; D644
     LDA ($04),Y                 ; D645
-    STA $56                     ; D647
+    STA StageRecordByte3        ; D647
     INY                         ; D649
     LDA ($04),Y                 ; D64A
-    STA $4C                     ; D64C
+    STA StageChrBank0           ; D64C
     INY                         ; D64E
     LDA ($04),Y                 ; D64F
-    STA $4D                     ; D651
+    STA StageChrBank1           ; D651
     INY                         ; D653
     LDA ($04),Y                 ; D654
-    STA $53                     ; D656
+    STA StageChrHiBits          ; D656
     INY                         ; D658
     LDA ($04),Y                 ; D659
-    STA $54                     ; D65B
+    STA StageRecordByte7        ; D65B
     INY                         ; D65D
     LDA ($04),Y                 ; D65E
-    STA $4E                     ; D660
+    STA StageFirstScreen        ; D660
     INY                         ; D662
     LDA ($04),Y                 ; D663
-    STA $4F                     ; D665
+    STA StageFirstScreen+1      ; D665
     INY                         ; D667
     LDA ($04),Y                 ; D668
-    STA $50                     ; D66A
+    STA StagePalettePtr         ; D66A
     INY                         ; D66C
     LDA ($04),Y                 ; D66D
-    STA $51                     ; D66F
+    STA StagePalettePtr+1       ; D66F
     LDA Reg2010_Shadow          ; D671
     AND #$6D                    ; D673
     ORA #$04                    ; D675
-    ORA $4B                     ; D677
+    ORA StageGfxBits            ; D677
     STA Reg2010_Shadow          ; D679
     STA VT_GFXCTRL1             ; D67B
     LDA Reg2010_Shadow          ; D67E
@@ -425,15 +425,15 @@ LD634:
     ADC #$00                    ; D687
     ASL A                       ; D689
     CLC                         ; D68A
-    ADC $4C                     ; D68B
-    STA $4C                     ; D68D
+    ADC StageChrBank0           ; D68B
+    STA StageChrBank0           ; D68D
     LDA LaunchChrBase           ; D68F
     CLC                         ; D691
     ADC #$00                    ; D692
     ASL A                       ; D694
     CLC                         ; D695
-    ADC $4D                     ; D696
-    STA $4D                     ; D698
+    ADC StageChrBank1           ; D696
+    STA StageChrBank1           ; D698
 LD69A:
     LDA Reg2010_Shadow          ; D69A
     AND #$10                    ; D69C
@@ -446,8 +446,8 @@ LD69A:
     ASL A                       ; D6A7
     ASL A                       ; D6A8
     CLC                         ; D6A9
-    ADC $4C                     ; D6AA
-    STA $4C                     ; D6AC
+    ADC StageChrBank0           ; D6AA
+    STA StageChrBank0           ; D6AC
     LDA LaunchChrBase           ; D6AE
     CLC                         ; D6B0
     ADC #$00                    ; D6B1
@@ -456,23 +456,23 @@ LD69A:
     ASL A                       ; D6B5
     ASL A                       ; D6B6
     CLC                         ; D6B7
-    ADC $4D                     ; D6B8
-    STA $4D                     ; D6BA
+    ADC StageChrBank1           ; D6B8
+    STA StageChrBank1           ; D6BA
 LD6BC:
-    LDA $4C                     ; D6BC
+    LDA StageChrBank0           ; D6BC
     STA ChrBank0000             ; D6BE
-    LDA $4D                     ; D6C0
+    LDA StageChrBank1           ; D6C0
     STA ChrBank0800             ; D6C2
     JSR WriteChrBanks           ; D6C4
     LDA Reg2018_Shadow          ; D6C7
     AND #$F7                    ; D6C9
-    ORA $53                     ; D6CB
+    ORA StageChrHiBits          ; D6CB
     STA Reg2018_Shadow          ; D6CD
     STA VT_CHR_VA18             ; D6CF
     JSR DrawStageNametables     ; D6D2
-    LDA $50                     ; D6D5
+    LDA StagePalettePtr         ; D6D5
     STA $04                     ; D6D7
-    LDA $51                     ; D6D9
+    LDA StagePalettePtr+1       ; D6D9
     STA $05                     ; D6DB
     LDY #$00                    ; D6DD
     LDX #$00                    ; D6DF
@@ -481,7 +481,7 @@ LD6E1:
     STA PaletteBuffer,X         ; D6E3
     INY                         ; D6E6
     LDA ($04),Y                 ; D6E7
-    STA $0480,X                 ; D6E9
+    STA PaletteBytes+128,X      ; D6E9
     INY                         ; D6EC
     INX                         ; D6ED
     CPX #$10                    ; D6EE
@@ -489,10 +489,10 @@ LD6E1:
     LDX #$00                    ; D6F2
 LD6F4:
     LDA ($04),Y                 ; D6F4
-    STA $0420,X                 ; D6F6
+    STA PaletteBytes+32,X       ; D6F6
     INY                         ; D6F9
     LDA ($04),Y                 ; D6FA
-    STA $04A0,X                 ; D6FC
+    STA PaletteBytes+160,X      ; D6FC
     INY                         ; D6FF
     INX                         ; D700
     CPX #$10                    ; D701
@@ -500,10 +500,10 @@ LD6F4:
     LDX #$00                    ; D705
 LD707:
     LDA ($04),Y                 ; D707
-    STA $0440,X                 ; D709
+    STA PaletteBytes+64,X       ; D709
     INY                         ; D70C
     LDA ($04),Y                 ; D70D
-    STA $04C0,X                 ; D70F
+    STA PaletteBytes+192,X      ; D70F
     INY                         ; D712
     INX                         ; D713
     CPX #$10                    ; D714
@@ -511,46 +511,46 @@ LD707:
     LDX #$00                    ; D718
 LD71A:
     LDA ($04),Y                 ; D71A
-    STA $0460,X                 ; D71C
+    STA PaletteBytes+96,X       ; D71C
     INY                         ; D71F
     LDA ($04),Y                 ; D720
-    STA $04E0,X                 ; D722
+    STA PaletteBytes+224,X      ; D722
     INY                         ; D725
     INX                         ; D726
     CPX #$10                    ; D727
     BNE LD71A                   ; D729
     LDA PaletteBuffer           ; D72B
-    STA $0408                   ; D72E
-    STA $0410                   ; D731
-    STA $0418                   ; D734
-    LDA $55                     ; D737
+    STA PaletteBytes+8          ; D72E
+    STA PaletteBytes+16         ; D731
+    STA PaletteBytes+24         ; D734
+    LDA StageStartNametable     ; D737
     AND #$03                    ; D739
     STA $0F                     ; D73B
     LDA PPUCTRL_Shadow          ; D73D
     AND #$FC                    ; D73F
     ORA $0F                     ; D741
     STA PPUCTRL_Shadow          ; D743
-    LDA $58                     ; D745
+    LDA StageStartScrollY       ; D745
     AND #$0F                    ; D747
     ASL A                       ; D749
     ASL A                       ; D74A
     ASL A                       ; D74B
     ASL A                       ; D74C
     STA ScrollY                 ; D74D
-    LDA $59                     ; D74F
+    LDA StageStartScrollX       ; D74F
     AND #$0F                    ; D751
     ASL A                       ; D753
     ASL A                       ; D754
     ASL A                       ; D755
     ASL A                       ; D756
     STA ScrollX                 ; D757
-    LDA $58                     ; D759
+    LDA StageStartScrollY       ; D759
     AND #$10                    ; D75B
     LSR A                       ; D75D
     LSR A                       ; D75E
     LSR A                       ; D75F
     STA $0F                     ; D760
-    LDA $59                     ; D762
+    LDA StageStartScrollX       ; D762
     AND #$10                    ; D764
     LSR A                       ; D766
     LSR A                       ; D767
@@ -579,7 +579,7 @@ LD71A:
     STA PPUMASK                 ; D797
     RTS                         ; D79A
 DrawStageNametables:
-    LDA $4A                     ; D79B
+    LDA StageLayout             ; D79B
     AND #$03                    ; D79D
     JSR JumpTableA              ; D79F
     .word DrawNametablesLayout0 ; D7A2
@@ -588,7 +588,7 @@ DrawStageNametables:
     .word DrawNametablesLayout3 ; D7A8
 DrawNametablesLayout0:
     LDA #$00                    ; D7AA
-    STA $17                     ; D7AC
+    STA ScreenOffset            ; D7AC
     LDA #$00                    ; D7AE
     STA $00                     ; D7B0
     LDA #$20                    ; D7B2
@@ -597,14 +597,14 @@ DrawNametablesLayout0:
     RTS                         ; D7B9
 DrawNametablesLayout1:
     LDA #$00                    ; D7BA
-    STA $17                     ; D7BC
+    STA ScreenOffset            ; D7BC
     LDA #$00                    ; D7BE
     STA $00                     ; D7C0
     LDA #$20                    ; D7C2
     STA $01                     ; D7C4
     JSR DrawNametable           ; D7C6
     LDA #$01                    ; D7C9
-    STA $17                     ; D7CB
+    STA ScreenOffset            ; D7CB
     LDA #$00                    ; D7CD
     STA $00                     ; D7CF
     LDA #$2C                    ; D7D1
@@ -613,14 +613,14 @@ DrawNametablesLayout1:
     RTS                         ; D7D8
 DrawNametablesLayout2:
     LDA #$00                    ; D7D9
-    STA $17                     ; D7DB
+    STA ScreenOffset            ; D7DB
     LDA #$00                    ; D7DD
     STA $00                     ; D7DF
     LDA #$20                    ; D7E1
     STA $01                     ; D7E3
     JSR DrawNametable           ; D7E5
     LDA #$01                    ; D7E8
-    STA $17                     ; D7EA
+    STA ScreenOffset            ; D7EA
     LDA #$00                    ; D7EC
     STA $00                     ; D7EE
     LDA #$2C                    ; D7F0
@@ -628,7 +628,7 @@ DrawNametablesLayout2:
     .byte $20,$08,$D8,$60
 DrawNametablesLayout3:
     LDA #$00                    ; D7F8
-    STA $17                     ; D7FA
+    STA ScreenOffset            ; D7FA
     LDA #$00                    ; D7FC
     STA $00                     ; D7FE
     LDA #$20                    ; D800
@@ -636,11 +636,11 @@ DrawNametablesLayout3:
     JSR DrawNametable           ; D804
     RTS                         ; D807
 DrawNametable:
-    LDA $4E                     ; D808
+    LDA StageFirstScreen        ; D808
     CLC                         ; D80A
-    ADC $17                     ; D80B
+    ADC ScreenOffset            ; D80B
     STA $06                     ; D80D
-    LDA $4F                     ; D80F
+    LDA StageFirstScreen+1      ; D80F
     ADC #$00                    ; D811
     STA $07                     ; D813
     LSR $06                     ; D815
@@ -661,12 +661,12 @@ DrawNametable:
     ASL A                       ; D831
     STA Addr8000Bank            ; D832
     JSR MapRom8000              ; D834
-    LDA $4E                     ; D837
+    LDA StageFirstScreen        ; D837
     CLC                         ; D839
-    ADC $17                     ; D83A
+    ADC ScreenOffset            ; D83A
     AND #$07                    ; D83C
     STA $07                     ; D83E
-    LDA $4F                     ; D840
+    LDA StageFirstScreen+1      ; D840
     ADC #$00                    ; D842
     STA $06                     ; D844
     ASL $07                     ; D846
@@ -728,7 +728,7 @@ LD869:
     LDY #$00                    ; D8AD
 LD8AF:
     LDA ($04),Y                 ; D8AF
-    STA $0140,X                 ; D8B1
+    STA AttrTableCopy,X         ; D8B1
     INX                         ; D8B4
     INY                         ; D8B5
     CPY #$40                    ; D8B6
@@ -747,7 +747,7 @@ QueueScreenBlockX2:
     LSR A                       ; D8C9
     LSR A                       ; D8CA
     CLC                         ; D8CB
-    ADC $4E                     ; D8CC
+    ADC StageFirstScreen        ; D8CC
     LSR A                       ; D8CE
     LSR A                       ; D8CF
     LSR A                       ; D8D0
@@ -763,7 +763,7 @@ QueueScreenBlockX2:
     LSR A                       ; D8E2
     LSR A                       ; D8E3
     CLC                         ; D8E4
-    ADC $4E                     ; D8E5
+    ADC StageFirstScreen        ; D8E5
     AND #$07                    ; D8E7
     ASL A                       ; D8E9
     ASL A                       ; D8EA
@@ -840,7 +840,7 @@ QueueScreenBlockX2_2:
     LSR A                       ; D95C
     LSR A                       ; D95D
     CLC                         ; D95E
-    ADC $4E                     ; D95F
+    ADC StageFirstScreen        ; D95F
     LSR A                       ; D961
     LSR A                       ; D962
     LSR A                       ; D963
@@ -855,7 +855,7 @@ CopyScreenAttributeRow:
 CopyScreenAttribute:
     TYA                         ; D971
     PHA                         ; D972
-    STA $17                     ; D973
+    STA ScreenOffset            ; D973
     CLC                         ; D975
     ADC $04                     ; D976
     STA $00                     ; D978
@@ -882,7 +882,7 @@ CopyScreenAttribute:
     ASL $00                     ; D9A2
     LDA $04                     ; D9A4
     CLC                         ; D9A6
-    ADC $17                     ; D9A7
+    ADC ScreenOffset            ; D9A7
     AND #$1F                    ; D9A9
     LSR A                       ; D9AB
     LSR A                       ; D9AC
@@ -897,7 +897,7 @@ CopyScreenAttribute:
     LSR A                       ; D9BB
     LSR A                       ; D9BC
     CLC                         ; D9BD
-    ADC $4E                     ; D9BE
+    ADC StageFirstScreen        ; D9BE
     AND #$07                    ; D9C0
     ASL A                       ; D9C2
     ASL A                       ; D9C3
@@ -911,7 +911,7 @@ CopyScreenAttribute:
     STA $0E                     ; D9D0
     LDA $04                     ; D9D2
     CLC                         ; D9D4
-    ADC $17                     ; D9D5
+    ADC ScreenOffset            ; D9D5
     AND #$40                    ; D9D7
     LSR A                       ; D9D9
     LSR A                       ; D9DA
@@ -921,7 +921,7 @@ CopyScreenAttribute:
     STA $0F                     ; D9DE
     LDA $04                     ; D9E0
     CLC                         ; D9E2
-    ADC $17                     ; D9E3
+    ADC ScreenOffset            ; D9E3
     AND #$02                    ; D9E5
     LSR A                       ; D9E7
     CLC                         ; D9E8
@@ -970,7 +970,7 @@ LD9FB:
     ASL $00                     ; DA30
     LDA $02                     ; DA32
     CLC                         ; DA34
-    ADC $17                     ; DA35
+    ADC ScreenOffset            ; DA35
     AND #$1F                    ; DA37
     LSR A                       ; DA39
     LSR A                       ; DA3A
@@ -999,7 +999,7 @@ LD9FB:
     STA $00                     ; DA5D
     LDA $02                     ; DA5F
     CLC                         ; DA61
-    ADC $17                     ; DA62
+    ADC ScreenOffset            ; DA62
     AND #$40                    ; DA64
     LSR A                       ; DA66
     LSR A                       ; DA67
@@ -1009,7 +1009,7 @@ LD9FB:
     STA $0E                     ; DA6B
     LDA $02                     ; DA6D
     CLC                         ; DA6F
-    ADC $17                     ; DA70
+    ADC ScreenOffset            ; DA70
     AND #$02                    ; DA72
     LSR A                       ; DA74
     CLC                         ; DA75
@@ -1019,11 +1019,11 @@ LD9FB:
     CLC                         ; DA7A
     ADC $0F                     ; DA7B
     TAY                         ; DA7D
-    LDA $0140,X                 ; DA7E
+    LDA AttrTableCopy,X         ; DA7E
     AND LDAF4,Y                 ; DA81
     ORA LDAE4,Y                 ; DA84
-    STA $0140,X                 ; DA87
-    LDA $0140,X                 ; DA8A
+    STA AttrTableCopy,X         ; DA87
+    LDA AttrTableCopy,X         ; DA8A
     STA $0E                     ; DA8D
     LDX VramQueueWrite          ; DA8F
     LDA $01                     ; DA91
@@ -1084,14 +1084,14 @@ LDB04:
     RTS                         ; DB04
 SpawnMapListObjects:
 ; when $87 = $80: spawns the objects of the map's object list whose position equals the camera (as in Fire Fight; never run in testing)
-    LDA $87                     ; DB05
+    LDA MapScrollRequest        ; DB05
     CMP #$80                    ; DB07
     BNE LDB04                   ; DB09
-    LDA $81                     ; DB0B
+    LDA MapBank                 ; DB0B
     STA Addr8000Bank            ; DB0D
     JSR MapRom8000              ; DB0F
 LDB12:
-    LDA $5C                     ; DB12
+    LDA MapNumber               ; DB12
     ASL A                       ; DB14
     TAY                         ; DB15
     STA $02                     ; DB16
@@ -1106,7 +1106,7 @@ LDB20:
     INY                         ; DB26
     LDA ($02),Y                 ; DB27
     STA $05                     ; DB29
-    LDA $0E00                   ; DB2B
+    LDA MapObjectIndex          ; DB2B
     STA $00                     ; DB2E
     LDA #$00                    ; DB30
     STA $01                     ; DB32
@@ -1131,75 +1131,75 @@ LDB20:
     BNE LDB5A                   ; DB57
     RTS                         ; DB59
 LDB5A:
-    STA $0E02                   ; DB5A
+    STA SpawnType               ; DB5A
     INY                         ; DB5D
     LDA ($02),Y                 ; DB5E
-    STA $0E03                   ; DB60
+    STA SpawnAction             ; DB60
     INY                         ; DB63
     LDA ($02),Y                 ; DB64
-    STA $0E04                   ; DB66
+    STA SpawnAnimSet            ; DB66
     INY                         ; DB69
     LDA ($02),Y                 ; DB6A
-    STA $0E05                   ; DB6C
+    STA SpawnAngle              ; DB6C
     INY                         ; DB6F
     LDA ($02),Y                 ; DB70
-    STA $0E06                   ; DB72
+    STA SpawnY                  ; DB72
     INY                         ; DB75
     LDA ($02),Y                 ; DB76
-    STA $0E07                   ; DB78
+    STA SpawnYHi                ; DB78
     INY                         ; DB7B
     LDA ($02),Y                 ; DB7C
-    STA $0E08                   ; DB7E
+    STA SpawnX                  ; DB7E
     INY                         ; DB81
     LDA ($02),Y                 ; DB82
-    STA $0E09                   ; DB84
+    STA SpawnXHi                ; DB84
     INY                         ; DB87
     LDA ($02),Y                 ; DB88
-    STA $0E0A                   ; DB8A
+    STA SpawnHitClass           ; DB8A
     INY                         ; DB8D
     LDA ($02),Y                 ; DB8E
-    STA $0E0B                   ; DB90
+    STA SpawnFlags              ; DB90
     INY                         ; DB93
     LDA ($02),Y                 ; DB94
-    STA $0E0C                   ; DB96
+    STA SpawnHealth             ; DB96
     INY                         ; DB99
     LDA ($02),Y                 ; DB9A
-    STA $0E0D                   ; DB9C
+    STA SpawnDamage             ; DB9C
     INY                         ; DB9F
     LDA ($02),Y                 ; DBA0
-    STA $0E0E                   ; DBA2
+    STA SpawnProBank            ; DBA2
     INY                         ; DBA5
     LDA ($02),Y                 ; DBA6
-    STA $0E0F                   ; DBA8
+    STA SpawnFrameBank          ; DBA8
     INY                         ; DBAB
     LDA ($02),Y                 ; DBAC
-    STA $0E10                   ; DBAE
+    STA SpawnSpriteAttr         ; DBAE
     INY                         ; DBB1
     LDA ($02),Y                 ; DBB2
-    STA $0E11                   ; DBB4
-    LDA $0E06                   ; DBB7
+    STA SpawnByte15             ; DBB4
+    LDA SpawnY                  ; DBB7
     SEC                         ; DBBA
-    SBC $8C                     ; DBBB
-    LDA $0E07                   ; DBBD
-    SBC $8D                     ; DBC0
+    SBC CameraY                 ; DBBB
+    LDA SpawnYHi                ; DBBD
+    SBC CameraY+1               ; DBC0
     BNE LDBE2                   ; DBC2
-    LDA $0E08                   ; DBC4
+    LDA SpawnX                  ; DBC4
     SEC                         ; DBC7
-    SBC $8E                     ; DBC8
-    LDA $0E09                   ; DBCA
-    SBC $8F                     ; DBCD
+    SBC CameraX                 ; DBC8
+    LDA SpawnXHi                ; DBCA
+    SBC CameraX+1               ; DBCD
     BNE LDBE2                   ; DBCF
-    LDA $0E0A                   ; DBD1
+    LDA SpawnHitClass           ; DBD1
     AND #$3F                    ; DBD4
-    STA $0E0A                   ; DBD6
+    STA SpawnHitClass           ; DBD6
     JSR SpawnMapListEntry       ; DBD9
-    INC $0E00                   ; DBDC
+    INC MapObjectIndex          ; DBDC
     JMP LDB12                   ; DBDF
 LDBE2:
     RTS                         ; DBE2
 SpawnMapListEntry:
 ; SpawnMapListObjects: bits 4-5 of the entry's $0E0A pick the slot range (JumpTableA)
-    LDA $0E0A                   ; DBE3
+    LDA SpawnHitClass           ; DBE3
     AND #$30                    ; DBE6
     LSR A                       ; DBE8
     LSR A                       ; DBE9
@@ -1212,9 +1212,9 @@ SpawnMapListEntry:
     .word SpawnMapEntrySlots11to12; DBF5
 SpawnMapEntrySlots1to10:
 ; $0E0A & $0F, then the record at $0E02 with SpawnObjectSlots1to10
-    LDA $0E0A                   ; DBF7
+    LDA SpawnHitClass           ; DBF7
     AND #$0F                    ; DBFA
-    STA $0E0A                   ; DBFC
+    STA SpawnHitClass           ; DBFC
     LDA #$02                    ; DBFF
     STA $04                     ; DC01
     LDA #$0E                    ; DC03
@@ -1224,9 +1224,9 @@ SpawnMapEntrySlots1to10:
     RTS                         ; DC0D
 SpawnMapEntrySlots18to23:
 ; $0E0A & $3F, SpawnObjectSlots18to23 (bit codes 1 and 2)
-    LDA $0E0A                   ; DC0E
+    LDA SpawnHitClass           ; DC0E
     AND #$3F                    ; DC11
-    STA $0E0A                   ; DC13
+    STA SpawnHitClass           ; DC13
     LDA #$02                    ; DC16
     STA $04                     ; DC18
     LDA #$0E                    ; DC1A
@@ -1236,9 +1236,9 @@ SpawnMapEntrySlots18to23:
     RTS                         ; DC24
 SpawnMapEntrySlots11to12:
 ; $0E0A & $0F, SpawnObjectSlots11to12
-    LDA $0E0A                   ; DC25
+    LDA SpawnHitClass           ; DC25
     AND #$0F                    ; DC28
-    STA $0E0A                   ; DC2A
+    STA SpawnHitClass           ; DC2A
     LDA #$02                    ; DC2D
     STA $04                     ; DC2F
     LDA #$0E                    ; DC31
@@ -1251,62 +1251,62 @@ HitCenterOfX:
     JSR HitCenterXOfX           ; DC3F
     RTS                         ; DC42
 HitCenterYOfX:
-    LDA $0BC0,X                 ; DC43
+    LDA ObjHitBottom,X          ; DC43
     CLC                         ; DC46
-    ADC $0B90,X                 ; DC47
+    ADC ObjHitTop,X             ; DC47
     LSR A                       ; DC4A
     STA $0E                     ; DC4B
-    LDA $0860,X                 ; DC4D
+    LDA ObjYLo,X                ; DC4D
     SEC                         ; DC50
-    SBC $0B90,X                 ; DC51
-    STA $12                     ; DC54
-    LDA $0878,X                 ; DC56
+    SBC ObjHitTop,X             ; DC51
+    STA HitCenterY              ; DC54
+    LDA ObjYHi,X                ; DC56
     SBC #$00                    ; DC59
-    STA $13                     ; DC5B
-    LDA $12                     ; DC5D
+    STA HitCenterY+1            ; DC5B
+    LDA HitCenterY              ; DC5D
     CLC                         ; DC5F
     ADC $0E                     ; DC60
-    STA $12                     ; DC62
-    LDA $13                     ; DC64
+    STA HitCenterY              ; DC62
+    LDA HitCenterY+1            ; DC64
     ADC #$00                    ; DC66
-    STA $13                     ; DC68
+    STA HitCenterY+1            ; DC68
     RTS                         ; DC6A
 HitCenterXOfX:
-    LDA $0BD8,X                 ; DC6B
+    LDA ObjHitRight,X           ; DC6B
     CLC                         ; DC6E
-    ADC $0BA8,X                 ; DC6F
+    ADC ObjHitLeft,X            ; DC6F
     LSR A                       ; DC72
-    STA $10                     ; DC73
-    LDA $08A8,X                 ; DC75
+    STA HitHalfWidth            ; DC73
+    LDA ObjXLo,X                ; DC75
     SEC                         ; DC78
-    SBC $0BA8,X                 ; DC79
-    STA $14                     ; DC7C
-    LDA $08C0,X                 ; DC7E
+    SBC ObjHitLeft,X            ; DC79
+    STA HitCenterX              ; DC7C
+    LDA ObjXHi,X                ; DC7E
     SBC #$00                    ; DC81
-    STA $15                     ; DC83
-    LDA $14                     ; DC85
+    STA HitCenterX+1            ; DC83
+    LDA HitCenterX              ; DC85
     CLC                         ; DC87
-    ADC $10                     ; DC88
-    STA $14                     ; DC8A
-    LDA $15                     ; DC8C
+    ADC HitHalfWidth            ; DC88
+    STA HitCenterX              ; DC8A
+    LDA HitCenterX+1            ; DC8C
     ADC #$00                    ; DC8E
-    STA $15                     ; DC90
+    STA HitCenterX+1            ; DC90
     RTS                         ; DC92
 HitCenterOfY:
     JSR HitCenterYOfY           ; DC93
     JSR HitCenterXOfY           ; DC96
     RTS                         ; DC99
 HitCenterYOfY:
-    LDA $0BC0,Y                 ; DC9A
+    LDA ObjHitBottom,Y          ; DC9A
     CLC                         ; DC9D
-    ADC $0B90,Y                 ; DC9E
+    ADC ObjHitTop,Y             ; DC9E
     LSR A                       ; DCA1
     STA $00                     ; DCA2
-    LDA $0860,Y                 ; DCA4
+    LDA ObjYLo,Y                ; DCA4
     SEC                         ; DCA7
-    SBC $0B90,Y                 ; DCA8
+    SBC ObjHitTop,Y             ; DCA8
     STA $06                     ; DCAB
-    LDA $0878,Y                 ; DCAD
+    LDA ObjYHi,Y                ; DCAD
     SBC #$00                    ; DCB0
     STA $07                     ; DCB2
     LDA $06                     ; DCB4
@@ -1318,16 +1318,16 @@ HitCenterYOfY:
     STA $07                     ; DCBF
     RTS                         ; DCC1
 HitCenterXOfY:
-    LDA $0BD8,Y                 ; DCC2
+    LDA ObjHitRight,Y           ; DCC2
     CLC                         ; DCC5
-    ADC $0BA8,Y                 ; DCC6
+    ADC ObjHitLeft,Y            ; DCC6
     LSR A                       ; DCC9
     STA $04                     ; DCCA
-    LDA $08A8,Y                 ; DCCC
+    LDA ObjXLo,Y                ; DCCC
     SEC                         ; DCCF
-    SBC $0BA8,Y                 ; DCD0
+    SBC ObjHitLeft,Y            ; DCD0
     STA $02                     ; DCD3
-    LDA $08C0,Y                 ; DCD5
+    LDA ObjXHi,Y                ; DCD5
     SBC #$00                    ; DCD8
     STA $03                     ; DCDA
     LDA $02                     ; DCDC
@@ -1343,15 +1343,15 @@ TestHitOverlap:
     CLC                         ; DCEC
     ADC $00                     ; DCED
     STA $00                     ; DCEF
-    LDA $10                     ; DCF1
+    LDA HitHalfWidth            ; DCF1
     CLC                         ; DCF3
     ADC $04                     ; DCF4
     STA $04                     ; DCF6
-    LDA $12                     ; DCF8
+    LDA HitCenterY              ; DCF8
     SEC                         ; DCFA
     SBC $06                     ; DCFB
     STA $06                     ; DCFD
-    LDA $13                     ; DCFF
+    LDA HitCenterY+1            ; DCFF
     SBC $07                     ; DD01
     STA $07                     ; DD03
     BPL LDD18                   ; DD05
@@ -1361,11 +1361,11 @@ TestHitOverlap:
     ADC #$01                    ; DD0C
     .byte $85,$06,$A5,$07,$49,$FF,$69,$00,$85,$07
 LDD18:
-    LDA $14                     ; DD18
+    LDA HitCenterX              ; DD18
     SEC                         ; DD1A
     SBC $02                     ; DD1B
     STA $02                     ; DD1D
-    LDA $15                     ; DD1F
+    LDA HitCenterX+1            ; DD1F
     SBC $03                     ; DD21
     STA $03                     ; DD23
     BPL LDD38                   ; DD25
@@ -1397,34 +1397,34 @@ RecordHit:
 ; 24-slot RecordHit: partner + bit 6 into $0AD0 of both objects, damage $0AA0 subtracted from HP $0A88
     TXA                         ; DD4D
     ORA #$40                    ; DD4E
-    STA $0AD0,Y                 ; DD50
+    STA ObjHitBy,Y              ; DD50
     TYA                         ; DD53
     ORA #$40                    ; DD54
-    STA $0AD0,X                 ; DD56
-    LDA $0A88,X                 ; DD59
+    STA ObjHitBy,X              ; DD56
+    LDA ObjHealth,X             ; DD59
     CMP #$FF                    ; DD5C
     BEQ LDD6B                   ; DD5E
     SEC                         ; DD60
-    SBC $0AA0,Y                 ; DD61
+    SBC ObjDamage,Y             ; DD61
     BCS LDD68                   ; DD64
     LDA #$00                    ; DD66
 LDD68:
-    STA $0A88,X                 ; DD68
+    STA ObjHealth,X             ; DD68
 LDD6B:
-    LDA $0A88,Y                 ; DD6B
+    LDA ObjHealth,Y             ; DD6B
     CMP #$FF                    ; DD6E
     BEQ LDD7D                   ; DD70
     SEC                         ; DD72
-    SBC $0AA0,X                 ; DD73
+    SBC ObjDamage,X             ; DD73
     BCS LDD7A                   ; DD76
     LDA #$00                    ; DD78
 LDD7A:
-    STA $0A88,Y                 ; DD7A
+    STA ObjHealth,Y             ; DD7A
 LDD7D:
     RTS                         ; DD7D
     LDX #$00                    ; DD7E
 LDD80:
-    LDA $0AB8,X                 ; DD80
+    LDA ObjHitClass,X           ; DD80
     AND #$0F                    ; DD83
     BEQ LDDAA                   ; DD85
     JSR HitCenterOfX            ; DD87
@@ -1434,7 +1434,7 @@ LDD8C:
     EOR FrameCounter            ; DD8D
     AND #$01                    ; DD8F
     BNE LDDA5                   ; DD91
-    LDA $0AB8,Y                 ; DD93
+    LDA ObjHitClass,Y           ; DD93
     AND #$0F                    ; DD96
     BEQ LDDA5                   ; DD98
     JSR HitCenterOfY            ; DD9A
@@ -1454,7 +1454,7 @@ CheckHitsSlot0vs1to10:
 ; object 0 (if it has a hit class $0AB8) against objects 1-10 on alternate frames
     LDX #$00                    ; DDB0
 LDDB2:
-    LDA $0AB8,X                 ; DDB2
+    LDA ObjHitClass,X           ; DDB2
     AND #$0F                    ; DDB5
     BEQ LDDDC                   ; DDB7
     JSR HitCenterOfX            ; DDB9
@@ -1464,7 +1464,7 @@ LDDBE:
     EOR FrameCounter            ; DDBF
     AND #$01                    ; DDC1
     BNE LDDD7                   ; DDC3
-    LDA $0AB8,Y                 ; DDC5
+    LDA ObjHitClass,Y           ; DDC5
     AND #$0F                    ; DDC8
     BEQ LDDD7                   ; DDCA
     JSR HitCenterOfY            ; DDCC
@@ -1484,7 +1484,7 @@ CheckHitsSlot0vs11to12:
 ; object 0 against objects 11-12
     LDX #$00                    ; DDE2
 LDDE4:
-    LDA $0AB8,X                 ; DDE4
+    LDA ObjHitClass,X           ; DDE4
     AND #$0F                    ; DDE7
     BEQ LDE0E                   ; DDE9
     JSR HitCenterOfX            ; DDEB
@@ -1494,7 +1494,7 @@ LDDF0:
     EOR FrameCounter            ; DDF1
     AND #$01                    ; DDF3
     BNE LDE09                   ; DDF5
-    LDA $0AB8,Y                 ; DDF7
+    LDA ObjHitClass,Y           ; DDF7
     AND #$0F                    ; DDFA
     BEQ LDE09                   ; DDFC
     JSR HitCenterOfY            ; DDFE
@@ -1512,7 +1512,7 @@ LDE0E:
     RTS                         ; DE13
     LDX #$01                    ; DE14
 LDE16:
-    LDA $0AB8,X                 ; DE16
+    LDA ObjHitClass,X           ; DE16
     AND #$0F                    ; DE19
     BEQ LDE40                   ; DE1B
     JSR HitCenterOfX            ; DE1D
@@ -1522,7 +1522,7 @@ LDE22:
     EOR FrameCounter            ; DE23
     AND #$01                    ; DE25
     BNE LDE3B                   ; DE27
-    LDA $0AB8,Y                 ; DE29
+    LDA ObjHitClass,Y           ; DE29
     AND #$0F                    ; DE2C
     BEQ LDE3B                   ; DE2E
     JSR HitCenterOfY            ; DE30
@@ -1542,7 +1542,7 @@ CheckHitsSlots1to10vs11to12:
 ; objects 1-10 against objects 11-12
     LDX #$01                    ; DE46
 LDE48:
-    LDA $0AB8,X                 ; DE48
+    LDA ObjHitClass,X           ; DE48
     AND #$0F                    ; DE4B
     BEQ LDE72                   ; DE4D
     JSR HitCenterOfX            ; DE4F
@@ -1552,7 +1552,7 @@ LDE54:
     EOR FrameCounter            ; DE55
     AND #$01                    ; DE57
     BNE LDE6D                   ; DE59
-    LDA $0AB8,Y                 ; DE5B
+    LDA ObjHitClass,Y           ; DE5B
     AND #$0F                    ; DE5E
     BEQ LDE6D                   ; DE60
     JSR HitCenterOfY            ; DE62
@@ -1576,12 +1576,12 @@ ClearHitFlags:
 ; clears bit 6 of $0AD0 for all 24 objects
     LDX #$00                    ; DEB5
 LDEB7:
-    LDA $0AD0,X                 ; DEB7
+    LDA ObjHitBy,X              ; DEB7
     AND #$40                    ; DEBA
     BEQ LDEC6                   ; DEBC
-    LDA $0AD0,X                 ; DEBE
+    LDA ObjHitBy,X              ; DEBE
     AND #$BF                    ; DEC1
-    STA $0AD0,X                 ; DEC3
+    STA ObjHitBy,X              ; DEC3
 LDEC6:
     INX                         ; DEC6
     CPX #$18                    ; DEC7
@@ -1648,14 +1648,14 @@ LDF0A:
     LDX #$00                    ; DF2C
 LDF2E:
     LDA LDF40,X                 ; DF2E
-    STA $0100,X                 ; DF31
+    STA ReturnStub,X            ; DF31
     INX                         ; DF34
     TXA                         ; DF35
     CLC                         ; DF36
     ADC #$40                    ; DF37
     CMP #$6C                    ; DF39
     BNE LDF2E                   ; DF3B
-    JMP $0100                   ; DF3D
+    JMP ReturnStub              ; DF3D
 LDF40:
     .byte $68,$8D,$00,$41,$68,$8D,$0B,$41,$68,$8D,$0A,$41,$38,$E9,$02,$8D
     .byte $09,$41,$38,$E9,$01,$8D,$08,$41,$38,$E9,$01,$8D,$07,$41,$68,$8D
