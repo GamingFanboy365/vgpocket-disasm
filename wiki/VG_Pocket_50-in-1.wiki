@@ -40,6 +40,7 @@ In menu order. The number in brackets is how many games the category has.
 
 === Wits (31) ===
 [[Bird Craze]], [[Bird Droppings]], [[Bounce]], [[Butterfly Catch]], [[Chuck Holes]], [[Dragons Tail|Dragon's Tail]], [[Drop and Stock]], [[Egg Catcher]], [[Fire Fight]], [[Flying Fish]], [[Fungi]], [[Globs]], [[Go Ball]], [[Go Bang]], [[Grow and Mow]], [[Jewels]], [[Matching Diamonds]], [[Fun Moves]], [[Paddle Ball]], [[Paint]], [[Patchn Go|Patch'n Go]], [[Pipelines]], [[Pool Pro]], [[Rainbows]], [[Ricochet]], [[River Racing]], [[Sea Destroyer]], [[Sky Mission]], [[Smart Monkey]], [[Spin Ball]], [[Wake the Baby]]
+
 == Hidden and unused content ==
 * [[Hardware test mode]]: a factory test screen reached by holding A and B at power-on.
 * [[Aero Engine]]: a complete space shooter inside the shared engine that no menu entry launches.

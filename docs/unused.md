@@ -376,8 +376,6 @@ address anywhere in the game's ROM window.
 * **Drop and Stock: a loop with the wrong registers.** `CheckThrownCrateHitsItem` ($D244, bank $18E)
   begins its loop with `LDA #$00` where `LDX #$00` is needed, indexes `$0AE0,X` with an X it never
   sets, and ends with `INX / CMP #$02`, comparing A instead of X. This code was not seen running.
-* **Chuck Holes:** the pause handler ($E8F6) calls a routine at $A520 that spawns a sprite (object
-  type $0A); neither was seen running.
 * **Ricochet: an eleventh brick layout.** The layout pointer table ($C11D, bank $156) has eleven
   entries, but the level counter `$0600` only reaches 9: on clearing level index 9, `$D82F` sets the
   game-complete flag `$06EE` instead of loading a next level, and the "next level" item ($AED6) does

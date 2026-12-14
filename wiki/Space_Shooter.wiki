@@ -55,6 +55,7 @@ File:Space_Shooter_stage_1.png|Stage 1
 
 == Technical ==
 Program <code>g27_space_shooter</code>, ROM $290000-$29FFFF; built on the [[JungleTac kernel]].
+* The kernel's trig-like tables (bank $14E, $D048-$D58A) are linked into the game, but nothing calls the code that uses them.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Shooting games]]

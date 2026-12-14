@@ -48,10 +48,10 @@ The later levels use the same lawn and border with new mazes:
 * Level 5: a T of brick walls between two columns of stone slabs, with orange boxes and the black creature.
 '''GAME OVER''' was seen in levels 2 and 4.
 <gallery>
-Lawn_Gems_level_2.png|Level 2
-Lawn_Gems_level_3.png|Level 3
-Lawn_Gems_level_4.png|Level 4
-Lawn_Gems_level_5.png|Level 5
+File:Lawn_Gems_level_2.png|Level 2
+File:Lawn_Gems_level_3.png|Level 3
+File:Lawn_Gems_level_4.png|Level 4
+File:Lawn_Gems_level_5.png|Level 5
 </gallery>
 
 == Graphics not seen in testing ==
@@ -69,6 +69,7 @@ File:Lawn_Gems_stage_1.png|Stage 1
 
 == Technical ==
 Program <code>g47_lawn_gems</code>, ROM $3D0000-$3DFFFF; built on the [[JungleTac kernel]].
+* A free-scroll routine at $C11D, which would scroll the map with the d-pad, and two hit-test loops of the kernel's collision library ($C841 and $C8A5) are never called.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Action games]]

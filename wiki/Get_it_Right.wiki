@@ -40,9 +40,9 @@ Seen in later recordings:
 * '''Victory:''' after the twentieth board '''VICTORY''' appears on the board in the same serif letters. Solving twenty boards by random input was not practical, so this screen was reached in a copy of the ROM in which every board counts as solved at once (file offset $23C883, $C7 to $93, which points the first entry of the board-state jump table at the entry for a solved board).
 The game has twenty boards (the level counter $0618 runs from 0 to 19, <code>CMP #$14</code>); all of them were drawn by changing the starting level in a copy of the ROM.
 <gallery>
-Get_it_Right_fail.png|FAIL
-Get_it_Right_game_over.png|GAME OVER
-Get_it_Right_victory.png|VICTORY (patched ROM)
+File:Get_it_Right_fail.png|FAIL
+File:Get_it_Right_game_over.png|GAME OVER
+File:Get_it_Right_victory.png|VICTORY (patched ROM)
 </gallery>
 
 == Graphics not seen in testing ==
@@ -62,6 +62,7 @@ File:Get_it_Right_stage_2.png|Stage 2
 
 == Technical ==
 Program <code>g21_get_it_right</code>, ROM $220000-$23FFFF; built on the [[JungleTac kernel]].
+* Two routines have no reference in the game's banks: $C7B7, which stops the sound, and $C7BD, a complete title loop.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Action games]]

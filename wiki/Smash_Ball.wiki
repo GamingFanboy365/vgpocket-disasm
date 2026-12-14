@@ -51,6 +51,7 @@ File:Smash_Ball_stage_1.png|Stage 1
 
 == Technical ==
 Program <code>g22_smash_ball</code>, ROM $240000-$24FFFF; built on the [[JungleTac kernel]].
+* The kernel's trig-like tables ($E000-$E529) are linked into the game, but nothing calls the code that uses them.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Action games]]

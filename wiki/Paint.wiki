@@ -67,6 +67,7 @@ File:Paint_stage_12.png|Stage 12
 
 == Technical ==
 Program <code>g42_paint</code>, ROM $380000-$38FFFF; built on the [[JungleTac kernel]].
+* A free-scroll routine at $D0F4, which would scroll the map with the d-pad, is never called.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

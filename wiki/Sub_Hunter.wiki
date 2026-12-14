@@ -53,6 +53,9 @@ File:Sub_Hunter_stage_1.png|Stage 1
 
 == Technical ==
 Program <code>g49_sub_hunter</code>, ROM $3F0000-$3FFFFF; built on the [[JungleTac kernel]].
+* '''Random cells 16-31 never chosen.''' <code>PlaceComSubsRandomly</code> ($B5FB) and <code>MarkRandomComCells</code> (bank $1FD) take a random cell as <code>RandomSeed AND #$2F</code> and retry while it is $31 or more. The mask clears bit 4, so cells 16-31 can never be the random cell, and the retry can never trigger; <code>AND #$3F</code> (0-63, retried above 48) fits the test.
+* '''Code with no caller.''' A free-scroll routine ($C11D), three hit-test loops of the kernel's collision library ($C7AB, $C841 and $C8A5) and a decimal conversion routine with its 10000/1000/100/10/1 table ($E450-$E8FE) are never called. The loop at $C7AB starts its index at 15 and stops when it reaches 15 again after <code>INY</code>, so it would run through all 256 values if it were ever called.
+* '''"Clear both" routines that clear one axis twice.''' Next to <code>StopObjectY</code>/<code>StopObjectX</code> and <code>ClearObjectAccelY</code>/<code>ClearObjectAccelX</code> there are two three-instruction routines ($EC5D and $EC7C) that call the Y routine twice. Neither is called.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Shooting games]]

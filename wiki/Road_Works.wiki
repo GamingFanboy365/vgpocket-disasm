@@ -50,6 +50,9 @@ File:Road_Works_stage_1.png|Stage 1
 == Technical ==
 Program <code>g33_road_works</code>, ROM $2F0000-$2FFFFF; built on the [[JungleTac kernel]].
 * The code has a pause on Select that is never used: the routine that would switch it on and off (bank $17C, $B750) is never called, so the blinking pause sprite never shows.
+* The map-object spawner at $D4E6 (bank $17E), which reads the 16-byte object records of the map like Quick Shot's <code>SpawnMapObjects</code>, has no reference, so the record handlers at $D5B8-$D5F5 cannot run either.
+* The spawn wrapper at $E8AE sets both the first and the end slot of its search to 8, the slot just past the table, so <code>SpawnObject</code> starts its search past the table and stops only when the index wraps round, after 256 tries.
+* A free-scroll routine at $D8B8, which would scroll the map with the d-pad, is never called.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Action games]]

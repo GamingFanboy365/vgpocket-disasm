@@ -47,6 +47,8 @@ File:Sky_Fighter_stage_0.png|Stage 0
 == Technical ==
 Program <code>g14_sky_fighter</code>, ROM $140000-$15FFFF; built on the [[JungleTac kernel]].
 * A second restart routine ($C2BC) and two sound helpers ($E513, $E519) are never called.
+* The stub at $C2FA is a four-entry jump table whose entries all point at <code>RTS</code>; it has no reference either.
+* In <code>DrawAllSprites</code>, the <code>BCC</code> after <code>INC $0853 / LDA #$02</code> ($C4C5, $C4D4) tests the carry left by the earlier <code>CMP $0853</code>; on the equal path the carry is always set, so the <code>INC</code> is always undone at once.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Shooting games]]

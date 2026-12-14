@@ -55,6 +55,8 @@ File:Pool_Pro_stage_5.png|Stage 5
 
 == Technical ==
 Program <code>g20_pool_pro</code>, ROM $200000-$21FFFF; built on the [[JungleTac kernel]].
+* A free-scroll routine in a switchable bank (file $21BEBB), which would scroll the map with the d-pad, is never called.
+* In the shared sound driver (bank $10C, $8550-$855F) the <code>BNE</code> at $8557 is reached either from the <code>BNE</code> at $8550 or after <code>LDA #$0F</code>, so the zero flag is always clear and it always branches; the following <code>LDA #$1B / STA $0584</code> never runs. The same bytes are in every copy of the driver.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

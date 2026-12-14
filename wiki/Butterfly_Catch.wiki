@@ -32,7 +32,7 @@ A row of cream-coloured labels along the top edge:
 == Hidden stage select ==
 While '''READY''' is shown at the start of the game, each press of Select raises the stage number by one (after 5 it goes back to 1). The game then starts on that stage, with more butterflies flying about.
 <gallery>
-Butterfly_Catch_stage3.png|Stage 3, chosen with Select during READY
+File:Butterfly_Catch_stage3.png|Stage 3, chosen with Select during READY
 </gallery>
 
 == Notes ==
@@ -40,7 +40,7 @@ Butterfly_Catch_stage3.png|Stage 3, chosen with Select during READY
 
 == Technical ==
 Runs in the [[shared engine]] as sub-game 5 (module <code>engine10</code>, ROM $020000-$03FFFF).
-* The delay loop at $B970 (engine bank $18) saves A, P, X and Y on the stack but takes them back in the wrong order, so P, X and Y end up with each other's values.
+* The delay loop at $B970 (engine bank $18) saves A, P, X and Y on the stack but takes them back in the wrong order, so P gets the saved X, X the saved P and Y the saved A.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

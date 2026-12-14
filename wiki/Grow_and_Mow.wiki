@@ -44,10 +44,10 @@ The clock starts at '''100''' in stages 1-3, '''070''' in stages 4-6 and '''050'
 * Stages 4 and 7: a large bush at the top left, the fountain on the right and a clump of large bushes at the lower left.
 The rain cloud was seen in stage 3.
 <gallery>
-Grow_and_Mow_level_2.png|Stage 2
-Grow_and_Mow_level_3.png|Stage 3, with the rain cloud
-Grow_and_Mow_level_4.png|Stage 4
-Grow_and_Mow_level_9.png|Stage 9
+File:Grow_and_Mow_level_2.png|Stage 2
+File:Grow_and_Mow_level_3.png|Stage 3, with the rain cloud
+File:Grow_and_Mow_level_4.png|Stage 4
+File:Grow_and_Mow_level_9.png|Stage 9
 </gallery>
 
 == Graphics not seen in testing ==
@@ -68,6 +68,7 @@ File:Grow_and_Mow_stage_1.png|Stage 1
 
 == Technical ==
 Program <code>g40_grow_and_mow</code>, ROM $360000-$36FFFF; built on the [[JungleTac kernel]].
+* A free-scroll routine at $D11C, which would scroll the map with the d-pad, is never called.
 
 == References ==
 <references/>

@@ -53,10 +53,10 @@ Each stage takes place at a different building, as in the stage pictures in the 
 * Stage 10: a building overgrown with green plants at night, with a crescent moon, bare trees and gravestones.
 Play works as in stage 1: the figures in the windows, the fires, the bird and the fire engine appear, and '''GAME OVER''' was seen in stage 7. In stage 6 a round white bag with a red mark on it and a red tie at the top appears in front of a window.
 <gallery>
-Fire_Fight_stage_4_play.png|Stage 4 during play
-Fire_Fight_stage_6_play.png|Stage 6, with a white bag in front of a window
-Fire_Fight_stage_7_game_over.png|Game over in stage 7
-Fire_Fight_stage_10_start.png|The start of stage 10
+File:Fire_Fight_stage_4_play.png|Stage 4 during play
+File:Fire_Fight_stage_6_play.png|Stage 6, with a white bag in front of a window
+File:Fire_Fight_stage_7_game_over.png|Game over in stage 7
+File:Fire_Fight_stage_10_start.png|The start of stage 10
 </gallery>
 
 == Unused content ==

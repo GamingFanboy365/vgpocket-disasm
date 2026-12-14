@@ -1,4 +1,4 @@
-This page lists content in the [[VG Pocket 50-in-1]] that normal play does not show. Each item was found in the disassembly and checked in an emulator.
+This page lists content in the [[VG Pocket 50-in-1]] that normal play does not show. Each item was found in the disassembly and checked in an emulator, unless it says otherwise.
 
 == Hidden features ==
 * '''[[Hardware test mode]]''': hold A and B while switching on. A button test with a version number and a RAM test that always reports FAIL, followed by a full-screen colour test.
@@ -38,17 +38,51 @@ Each of these was checked for readers: no jump, call, jump-table entry or pointe
 * '''[[Leftover development files]]''': source code of the [[JungleTac kernel]] and of a music and palette data file, Sunplus u'nSP assembler and C compiler listings, the MS-DOS error message table and a piece of x86 machine code (in [[Leap]]), left in unused ROM space.
 
 == Unused code ==
-The disassembly marks as data every byte that was not seen running in the emulator, so code that never runs in normal play shows up there. Examples:
-* The [[boot menu]]'s hardware test (above).
-* The menu's power-off code, which the emulator cannot trigger.
+The disassembly marks as data every byte that was not seen running in the emulator, so code that never runs in normal play shows up there. Details are in the linked articles.
+
+=== Shared code ===
 * A free-scroll routine, which moves the map with the d-pad, is linked into twenty games but never called.
-* Hit-test loops from the kernel's collision library with no caller, in Sub Hunter, Lawn Gems, Sea Destroyer and Fun Moves.
-* See also the notes on [[Leap]] (A button ignored), [[Road Ace]], [[Globs]] and [[Butterfly Catch]].
-* [[Butterfly Catch]] has a hidden stage select: press Select while READY is shown.
+* Hit-test loops from the kernel's collision library with no caller, in [[Sub Hunter]], [[Lawn Gems]], [[Sea Destroyer]] and [[Fun Moves]].
+* Two "clear both axes" routines that call the Y routine twice and are never called, in the kernel ([[Sub Hunter]]) and in the [[shared engine]].
+* In the shared sound driver, a store after a branch that is always taken can never run. The same bytes are in every copy of the driver (see [[Pool Pro]]).
+* Spawn wrappers whose slot range is empty, so the search starts past the object table: in the [[shared engine]], [[Road Works]] and [[Fire Fight]].
+* Library code with no caller: the kernel's trig-like tables (e.g. in [[Smash Ball]], [[Ricochet]], [[Paddle Ball]] and [[Space Shooter]]) and a decimal conversion routine (e.g. in [[Chuck Holes]] and [[Sub Hunter]]).
+* Sounds that cannot be requested: the sound headers 1-5 in [[Earthsstarfighter|Earth'sstarfighter]], [[Free Throws]], [[Jewels]] and [[Sky Mission]]. Some songs with valid headers are never requested either (e.g. Free Throws songs $29-$2C, Sky Mission songs $28-$2A).
+* Duplicated banks that no recording reads: [[Sky Mission]] bank $1DB and [[Jewels]] bank $1BB are copies of other banks.
+
+=== Boot menu ===
+* The [[boot menu]]'s hardware test (above).
+* The menu's power-button code, which the emulator cannot trigger. Its short-press path, which would return to the menu, can never run.
+
+=== Games ===
 * [[Bandit Racer]] has data for a fifth stage that is never played.
-* [[Ricochet]] has an eleventh brick layout that is never loaded.
-* [[Road Works]] has a pause on Select whose code is never called.
+* [[Butterfly Catch]] has a hidden stage select: press Select while READY is shown. Its delay loop restores the registers in the wrong order.
+* [[Chuck Holes]]: the last 8 bytes of every level-grid slot are never read.
+* [[Drop and Stock]]: a loop that checks a thrown crate against the items uses the wrong registers.
+* [[Flying Fish]], [[Target Shoot]] and [[Get it Right]] have hit checks or title code with no caller.
+* [[Globs]]: one of the neighbour cells is never checked.
+* [[Leap]]: the A button is ignored.
+* [[Matching Diamonds]]: Start does nothing, and the intro letter routine throws a result away.
+* [[Motor Rally]]: the steering routine rewrites Left as Right.
+* [[Patchn Go|Patch'n Go]]: a store into ROM slows the walker's animation, and the time bonus carries wrongly.
+* [[Pipelines]]: the code for diagonal pad presses can never run.
 * [[Quick Shot]] has an object type (9) that only a routine with no caller spawns.
+* [[Ricochet]] has an eleventh brick layout that is never loaded, and several items share identical code.
+* [[Road Ace]]: the jump code reads the first byte of a routine as data.
+* [[Road Works]] has a pause on Select whose code is never called, and a map-object spawner with no caller.
+* [[Sky Fighter]] has a restart routine, a stub and two sound helpers with no reference, and a branch that always undoes an <code>INC</code>.
+* [[Sky Mission]]: the upward speed is never capped, and the B button does nothing.
+* [[Smart Monkey]]: a display timer is given the wrong value, and the second shot can never hit the rising object.
+* [[Sub Hunter]]: random cells 16-31 are never chosen.
+* [[Target Shoot]]: a spawn test compares with the wrong byte.
+
+== Screens that are used after all ==
+Some stage records were never read in random play, but the game does use them:
+* [[Matching Diamonds]]: the level-complete screen (stage 3) and the ending (stage 0).
+* [[Pool Pro]]: the round tally and the VICTORY picture (stages 4 and 5).
+* [[Patchn Go|Patch'n Go]]: the STAGE CLEAR tally (stage 1).
+* Later levels and other play areas, by record number: [[Fire Fight]] 2-10, [[Quick Shot]] 2-3, [[Get it Right]] 1 (a second board), [[Paddle Ball]] 1-7 (other backgrounds) and [[Paint]] 1-12 (the maze in other colours).
+* [[Sky Fighter]]'s single record is its play area, which play does show.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Unused content]]

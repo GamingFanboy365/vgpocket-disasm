@@ -27,8 +27,8 @@ The game is apparently the same as ''Motor Rally'' on the ''25 Games'' plug-and-
 
 In a later test run the bike was ridden until the time ran out. The distance number fell from '''04118''' to '''01431''', so the course was not finished. At '''TIME OVER''' the bike stood still ('''000KM/H''') with the rider's foot on the road.
 <gallery>
-Motor_Rally_race.png|Racing at 160 km/h, with a street lamp beside the road
-Motor_Rally_time_over.png|TIME OVER with 01431 left
+File:Motor_Rally_race.png|Racing at 160 km/h, with a street lamp beside the road
+File:Motor_Rally_time_over.png|TIME OVER with 01431 left
 </gallery>
 
 == Status bar ==

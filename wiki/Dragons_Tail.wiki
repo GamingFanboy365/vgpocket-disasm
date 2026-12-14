@@ -44,6 +44,8 @@ The normal opening screen, '''STAGE: 01''', is stage 2 of the same table, loaded
 
 To restore it, change the byte at file offset $33D949 (ROM without header) from <code>40</code> to <code>30</code>. The title then appears when the game is chosen, and stays on screen, because pressing buttons does nothing.
 
+The same unreached major state 3 exists in most games built on this template. When forced on in the games checked (Quick Shot, Fun Moves, Chuck Holes and Grow and Mow), it does nothing useful, starts the game, or shows the title screen that normal play already shows, so among the games checked Dragon's Tail is the only one where it hides a screen not otherwise seen.
+
 '''Speculation:''' on a 50-in-1 the menu already names the game, which may be why its own title was left out. The empty wait step suggests the title was dropped before it was finished.
 
 === Title graphics ===
@@ -69,6 +71,7 @@ File:Dragons_Tail_stage_2.png|Stage 2
 
 == Technical ==
 Program <code>g37_dragon_s_tail</code>, ROM $330000-$33FFFF; built on the [[JungleTac kernel]].
+* A free-scroll routine at $D8D3, which would scroll the map with the d-pad, is never called.
 
 == References ==
 <references/>

@@ -55,6 +55,7 @@ File:Surfs_Up_stage_0.png|Stage 0
 
 == Technical ==
 Program <code>g46_surfs_up</code>, ROM $3C0000-$3CFFFF; built on the [[JungleTac kernel]].
+* A free-scroll routine at $C08F, which would scroll the map with the d-pad, is never called.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Sports games]]

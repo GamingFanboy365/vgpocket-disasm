@@ -48,6 +48,8 @@ File:Flying_Fish_stage_0.png|Stage 0
 
 == Technical ==
 Program <code>g38_flying_fish</code>, ROM $340000-$34FFFF; built on the [[JungleTac kernel]].
+* A hit check at $DBCF (slot 0 against slot 17) has no reference in the game's banks.
+* A free-scroll routine at $C88E, which would scroll the map with the d-pad, is never called.
 
 == References ==
 <references/>

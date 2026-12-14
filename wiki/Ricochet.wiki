@@ -51,7 +51,8 @@ File:Ricochet_victory.png|VICTORY after level 10
 </gallery>
 
 == Unused content ==
-* '''Apparently a title screen.''' The tiles at $2A4500-$2A4FFF hold '''START''' in large letters, in two versions, together with picture tiles (rounded shapes and hill-like shapes), and the tiles at $2A2EA0-$2A37FF hold parts of large cartoon faces with eyes, smiles and frowning eyebrows. None of these was displayed in any run. The game starts directly in level 1 when chosen from the menu and starts a new game straight after '''GAME OVER''', so a title screen with a '''START''' prompt is apparently never shown on the VG Pocket.
+=== Probable title screen ===
+The tiles at $2A4500-$2A4FFF hold '''START''' in large letters, in two versions, together with picture tiles (rounded shapes and hill-like shapes), and the tiles at $2A2EA0-$2A37FF hold parts of large cartoon faces with eyes, smiles and frowning eyebrows. None of these was displayed in any run. The game starts directly in level 1 when chosen from the menu and starts a new game straight after '''GAME OVER''', so a title screen with a '''START''' prompt is apparently never shown on the VG Pocket.
 
 === Eleventh brick layout ===
 [[File:Ricochet_unused_level_11.png|thumb|The eleventh layout, loaded by patching the starting level in a copy of the ROM. The status bar's level number is not updated by that patch.]]
@@ -73,6 +74,7 @@ File:Ricochet_stage_1.png|Stage 1
 == Technical ==
 Program <code>g28_ricochet</code>, ROM $2A0000-$2AFFFF; built on the [[JungleTac kernel]].
 * Several items share the same code: there are four copies of "lose a ball", three of "one more ball" and two each of "strong ball" and "wider paddle".
+* The kernel's trig-like tables ($E000-$E529) are linked into the game, but nothing calls the code that uses them.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

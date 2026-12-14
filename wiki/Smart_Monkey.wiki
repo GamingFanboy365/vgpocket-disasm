@@ -22,7 +22,7 @@ The game takes place between two large tree trunks, with a branch along the top 
 As the score went up, the number next to the fox icon in the status bar went down (36, 34, 33), apparently the foxes left to deal with. The monkey count went from 3 to 1 in one recording, and the game then started again with 3.
 
 == Screens ==
-* '''Play:''' the trees with the monkey, foxes and balloons. Every recording started on the playfield; the game has a title screen that is never shown (see [[#Unused title screen|below]]).
+* '''Play:''' the trees with the monkey, foxes and balloons. Every recording started on the playfield; the game has a title screen that is never shown (see [[#Unused content|below]]).
 * '''Pause:''' '''PAUSE''' in red letters in the middle of the screen. One recording was paused for almost its whole length.
 * '''Game over:''' when the last monkey is lost, '''GAME OVER''' appears in red letters in the middle of the screen and the fox count in the status bar is blank.
 * '''Victory:''' after the last level, '''VICTORY''' in large orange letters in the middle of the empty playfield.
@@ -47,22 +47,16 @@ The fox count at the start of the level was 40 in levels 2 and 3, 44 in level 4,
 
 In the victory picture the status bar shows '''PL 0''' and no fox count, because the game was started straight at the end and the code that sets the player number ($C1C3) did not run.
 <gallery>
-Smart_Monkey_level_3.png|Level 3: foxes under balloons
-Smart_Monkey_level_4.png|Level 4: falling apples and a fox in light blue
-Smart_Monkey_level_6.png|Level 6
-Smart_Monkey_level_10.png|Level 10: the rock on the top branch
-Smart_Monkey_game_over.png|Game over
-Smart_Monkey_victory.png|Victory screen
+File:Smart_Monkey_level_3.png|Level 3: foxes under balloons
+File:Smart_Monkey_level_4.png|Level 4: falling apples and a fox in light blue
+File:Smart_Monkey_level_6.png|Level 6
+File:Smart_Monkey_level_10.png|Level 10: the rock on the top branch
+File:Smart_Monkey_game_over.png|Game over
+File:Smart_Monkey_victory.png|Victory screen
 </gallery>
 
-== Graphics not seen in testing ==
-''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
-Most of these belong to the unused title screen described below.
-* '''Large picture''': about 100 tiles of picture graphics at $1D3000 (99 tiles), with more at $1D1540 and $1D3CE0. They look like parts of a large drawing, apparently a title or ending picture.
-* '''Player-count text''': tiles at $1D6000 (131 tiles) include another picture and lettering that apparently reads '''1 PLAYER''' and '''2 PLAYERS'''. Together with '''PL 1''' in the status bar, this suggests a two-player mode chosen on a title screen that random play skipped.
-* '''More sprites''': runs at $1C54C0 and $1C5C80 (162 tiles) hold further character poses and large and small digits.
-
-== Unused title screen ==
+== Unused content ==
+=== Title screen and two-player mode ===
 [[File:Smart_Monkey_unused_title.png|thumb|The unused title screen, shown by calling the routine at $C2C9 from the game's main loop]]
 Stage 1 of the stage table is a title screen: the two monkeys from the game, one light brown and one dark green with a long tail, standing on a fallen log in a meadow under a tree, with hills behind and '''1PLAYER''' and '''2PLAYERS''' in red letters below.
 
@@ -71,6 +65,13 @@ The routine that shows it starts at $C2C9, right after an RTS. It loads stage 1,
 The choice is still read by the game. The main loop at $C139 compares $0703 with $C0 (the 2PLAYERS line), and if it matches it sets $0629, apparently the second player's lives, to 3 before play starts. The routine at $C23D plays a turn with $0629 when it is not zero. Because only the title routine sets $0703 to $C0, the two-player mode can't be reached in the game as shipped, although '''PL 1''' is still shown in the status bar.
 
 To see the title, change the <code>JSR $E9E7</code> (SetSprites8x16) at file offset $1DC145 (bytes <code>20 E7 E9</code>) to <code>JSR $C2C9</code> (<code>20 C9 C2</code>). The title then appears whenever a game begins; pressing A starts play, which looked normal in testing.
+
+== Graphics not seen in testing ==
+''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
+Most of these belong to the unused title screen described above.
+* '''Large picture''': about 100 tiles of picture graphics at $1D3000 (99 tiles), with more at $1D1540 and $1D3CE0. They look like parts of a large drawing, apparently a title or ending picture.
+* '''Player-count text''': tiles at $1D6000 (131 tiles) include another picture and lettering that apparently reads '''1 PLAYER''' and '''2 PLAYERS'''. Together with '''PL 1''' in the status bar, this suggests a two-player mode chosen on a title screen that random play skipped.
+* '''More sprites''': runs at $1C54C0 and $1C5C80 (162 tiles) hold further character poses and large and small digits.
 
 == Stages ==
 The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.

@@ -44,9 +44,9 @@ Random play never left level 1, so the pictures below were made with a copy of t
 * '''Speed.''' The fall delay comes from a table at $B398 for levels 1-9 and is 2 from level 10 on, so the pieces fall faster up to level 10.
 In one of the runs, some frames at higher levels show broken tiles over the sky and the score panel.
 <gallery>
-Jewels_level_11.png|Level 11, orange sky, with the points for a match
-Jewels_level_36.png|Level 36, red sky
-Jewels_bomb_piece.png|A bomb piece falling at level 58, green sky
+File:Jewels_level_11.png|Level 11, orange sky, with the points for a match
+File:Jewels_level_36.png|Level 36, red sky
+File:Jewels_bomb_piece.png|A bomb piece falling at level 58, green sky
 </gallery>
 
 == Graphics not seen in testing ==

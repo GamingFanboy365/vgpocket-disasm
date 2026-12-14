@@ -17,7 +17,7 @@ The road is seen from above and scrolls down the screen. The player's small oran
 
 On the road there are small red traffic cones and small grey squares. A speed reading in the top left corner went from '''000''' up to '''173''' in the recordings. In some frames the small car is missing and a larger orange car, with a blue windscreen, is drawn in the middle of the road instead; what causes this was not seen.
 
-Each attempt starts with a black '''SCENE 1''' screen showing the score and a car icon with a count. The count was seen as 03, 02 and 01, apparently the cars left. After some attempts the game went back to the title screen, apparently after a game over. Random play never got past Scene 1, and the score stayed at 000000.
+Each attempt starts with a black '''SCENE 1''' screen showing the score and a car icon with a count. The count was seen as 03, 02 and 01, apparently the cars left. After some attempts the game went back to the title screen, apparently after a game over. Random play never got past Scene 1, and its score stayed at 000000; a later play-through reached the end (see [[#Later scenes and ending|Later scenes and ending]]).
 
 == Screens ==
 * '''Title:''' a picture of a red sports car parked in front of a white windmill on grass, under a blue sky with pink clouds. There is no text. A starts the game with the '''SCENE 1''' screen; Start, B and Select do nothing on this screen.
@@ -31,11 +31,11 @@ During play the only display is the speed in the top left corner: three yellow d
 == Later scenes and ending ==
 A recorded play-through (without any change to the game) went through all four scenes, about 20,300 frames, and reached the end. Later scenes use other roadside scenery: a grey road between rock walls (with a red '''DANGER''' sign), a sandy canyon, and a city with trees, blue office blocks and fuel tanks. After the last scene the screen shows '''VICTORY''' in orange on black, followed by a picture of a red sports car in front of a windmill under a blue sky.
 <gallery>
-Road_Race_later_scenery_1.png|Rock walls and a DANGER sign
-Road_Race_later_scenery_2.png|Canyon
-Road_Race_later_scenery_3.png|City
-Road_Race_victory.png|VICTORY
-Road_Race_ending.png|Ending picture
+File:Road_Race_later_scenery_1.png|Rock walls and a DANGER sign
+File:Road_Race_later_scenery_2.png|Canyon
+File:Road_Race_later_scenery_3.png|City
+File:Road_Race_victory.png|VICTORY
+File:Road_Race_ending.png|Ending picture
 </gallery>
 
 == Graphics not seen in testing ==

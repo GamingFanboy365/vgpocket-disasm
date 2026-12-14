@@ -72,6 +72,7 @@ File:Bulls-eye_stage_0.png|Stage 0
 
 == Technical ==
 Program <code>g39_bulls_eye</code>, ROM $350000-$35FFFF; built on the [[JungleTac kernel]].
+* A free-scroll routine at $C88E, which would scroll the map with the d-pad, is never called.
 
 == References ==
 <references/>

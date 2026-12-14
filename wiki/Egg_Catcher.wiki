@@ -50,7 +50,7 @@ File:Egg_Catcher_game_over.png|GAMEOVER
 </gallery>
 
 == Notes ==
-* The label '''ROLE''' is apparently a misspelling; its meaning is not clear from the recordings.
+* The label '''ROLE''' is apparently a misspelling; it apparently gives the number of eggs needed (see [[#Status bar|Status bar]]).
 
 == Stages ==
 The game's stage table has 1 entry. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
@@ -62,6 +62,7 @@ File:Egg_Catcher_stage_0.png|Stage 0
 Program <code>g34_egg_catcher</code>, ROM $300000-$30FFFF; built on the [[JungleTac kernel]].
 * The '''Level''' / '''READY''' message at the start of a level is object type 6, spawned by <code>SpawnStartMessage</code>. Its record has a second action ($30B434-$30B44C) that is never used, because the action number <code>$0580</code> is always 0 when the message is spawned.
 * Unused ROM space in this program holds pieces of the kernel's source code; see [[Leftover development files]].
+* A free-scroll routine at $C88E, which would scroll the map with the d-pad, is never called.
 
 == References ==
 <references/>
