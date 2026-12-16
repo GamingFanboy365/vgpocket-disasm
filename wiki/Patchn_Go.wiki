@@ -64,7 +64,7 @@ Program <code>g31_patch_n_go</code>, ROM $2D0000-$2DFFFF; built on the [[JungleT
 
 A bug slows the walking figure's animation: the code that should reset its frame counter after 16 frames (at $CCF5) writes the 0 to an address in the game's own ROM instead, so the counter keeps running and the figure changes frame only every 256 frames. The second figure's counter is reset correctly.
 
-The time bonus can come out too high: <code>AddClockToScore</code> ($D331, bank $16E) adds each clock digit (plus a bonus) to a score digit. When the sum is 10-17 it subtracts 10 and carries 1, but from 18 on it subtracts 18 and carries 2 (<code>CMP #$12 / SBC #$12</code>), which is worth 20, so the score comes out 2 points too high in that digit.
+The time bonus can come out too high: <code>AddClockToScore</code> ($D331, bank $16E) adds each clock digit (plus a bonus) to a score digit. When the sum is 10-17 it subtracts 10 and carries 1, but from 18 on it subtracts 18 and carries 2 (<code>CMP #$12 / SBC #$12</code>), which is worth 20, so the score comes out 2 points too high in that digit. In the digit the screen shows as ten-thousands the code subtracts 9 instead of 10 ($D3EA), so the total also comes out 10,000 too high when that digit carries: with 90000 points and a time bonus of 13200, '''STAGE CLEAR''' showed a total of '''113200'''.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

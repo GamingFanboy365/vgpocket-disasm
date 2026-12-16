@@ -67,6 +67,8 @@ File:Fun_Moves_stage_3.png|Stage 3
 </gallery>
 
 == Technical ==
+* '''A column match changes the high-score table.''' The list the game keeps while it removes a column match ($A8A5, bank $0FC) runs into the record table, so every column match overwrites part of the first record. After one column match on the starting board, the SCORE screen showed '''1ST 011600''' instead of '''050000'''. The table is only set up at power-on, so the change stays.
+* '''A big cascade freezes the game.''' The list of row matches has room for five. When one refill makes six row matches, the game writes over its own lists, sparkles appear over the status panel and the board stops taking moves until time runs out, leaving a garbage high-score table. Seen in the emulator with a starting board patched to make such a cascade; not seen in play.
 Program <code>g19_fun_moves</code>, ROM $1E0000-$1FFFFF. Built on the [[JungleTac kernel]].
 
 * A free-scroll routine at $C239, which would scroll the map with the d-pad, is never called.

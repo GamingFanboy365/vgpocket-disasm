@@ -76,6 +76,7 @@ File:Paint_stage_12.png|Stage 12
 </gallery>
 
 == Technical ==
+* '''The second creature can hang the game.''' When the second creature is boxed in by a wall and the first creature in one particular spot, its search for a free direction ($B0DC, bank $1C1) has no end and runs on through memory, and the game freezes. This was shown in the emulator by setting the two creatures' positions; it was not seen in random play.
 Program <code>g42_paint</code>, ROM $380000-$38FFFF; built on the [[JungleTac kernel]].
 * A free-scroll routine at $D0F4, which would scroll the map with the d-pad, is never called.
 

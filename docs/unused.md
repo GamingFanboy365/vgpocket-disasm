@@ -428,6 +428,20 @@ address anywhere in the game's ROM window.
   record is gone. The new record's LEVEL column also gets the COUNT value (`$05A5`) instead of the
   level (`$05A4`). Checked in the emulator, with the score set by patching the score reset at
   $B04F in a copy of the ROM.
+* **Fun Moves: a column match changes the high-score table.** `ListCellsAboveMatches` ($A8A5,
+  bank $0FC) keeps the start of each column match's cell list at `$0652 + 2 × n`, which runs into
+  the record table at `$0654`: every column match overwrites the first record's high byte, and two
+  to four matches overwrite more. The table is set up only at power-on, so the damage stays.
+  Checked in the emulator: after one column match on the starting board the SCORE screen showed
+  1ST 011600 instead of 050000.
+* **Fun Moves: a big cascade freezes the game.** The row match list at `$0636` has room for five
+  matches before the column list at `$0640`. When one refill makes six row matches, the sixth is
+  overwritten by the column list's $FF end marker and read back as a cell number;
+  `ListCellsAboveMatches` ($A7FD) then writes over the match lists and the record table, sparkles
+  are drawn over the status panel, and the match flash never ends, so the board takes no more
+  moves until time runs out. The SCORE screen is then full of garbage records. Checked in the
+  emulator with a copy of the ROM whose starting board ($B628) gives such a cascade after one
+  swap; not seen in play.
 * **Sky Fighter: a shot ring with no slot limit (not reached in play).** The 18-shot ring of the
   stage 2-3 enemy kind $E0 ($B4F6-$B5AA) first stops every shot in flight (it clears the speeds of
   all 32 slots) and then looks for a free shot slot for each shot, starting from slot 0 with no
@@ -468,6 +482,17 @@ address anywhere in the game's ROM window.
   before adding 1 to the next digit. With a hundreds digit of 6 to 9, a 500-point wreck therefore
   loses 100 to 400 points (700 + 500 gives 1000, not 1200). The top digit `$0753` is never
   carried. Read from the code; not reproduced in the emulator.
+* **Paint: the second creature can hang the game.** `TryNextEnemy2Direction` ($B0DC, bank $1C1)
+  steps through the direction list at `$05EC` with no end check. `TryEnemy2MoveUp` ($A53F) tests
+  whatever column the previous test left in `$05A4`, and enemy 1's cell counts as blocked, so with
+  enemy 2 coming down the centre column to row 15 while enemy 1 steps into row 16, column 16,
+  every direction fails; the index then runs on through RAM for ever and the game freezes. Checked
+  in the emulator with the two creatures' positions set to that moment; not seen in random play.
+  Enemy 1's list cannot run out this way.
+* **Bird Craze: birds start facing the wrong way.** `InitGame` (bank $166) chooses every bird's
+  first frame from bird 0's direction (`LDA $0630` at $C202 without `,Y`). Birds 1 and 3, which
+  fly right, start on the left-facing frames $20/$21 and turn round after about a quarter of a
+  second. Checked in the emulator.
 * **Drop and Stock: a loop with the wrong registers.** `CheckThrownCrateHitsItem` ($D244, bank $18E)
   begins its loop with `LDA #$00` where `LDX #$00` is needed, indexes `$0AE0,X` with an X it never
   sets, and ends with `INX / CMP #$02`, comparing A instead of X. This code was not seen running.
@@ -506,3 +531,7 @@ address anywhere in the game's ROM window.
   digit (plus a bonus) to a score digit. When the sum is 10-17 it subtracts 10 and carries 1, but
   from 18 on it subtracts 18 and carries 2 (`CMP #$12 / SBC #$12`), which is worth 20, so the
   score comes out 2 points too high in that digit.
+  In the digit that the screen shows as ten-thousands (`ScoreHundreds`, $083A), a sum of 10-17
+  subtracts 9 instead of 10 (`SBC #$09` at $D3EA), so the bonus also comes out 10,000 too high on
+  screen whenever that digit carries. Checked in the emulator with the score set to 90000: a time
+  bonus of 13200 gave a total of 113200.

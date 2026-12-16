@@ -54,6 +54,7 @@ File:Bird_Craze_stage_0.png|Stage 0
 </gallery>
 
 == Technical ==
+* '''Birds start facing the wrong way.''' The start-up code ($C202) picks every bird's first picture from the first bird's direction, so the second and fourth birds, which fly right, face left for about a quarter of a second at the start of each game. Seen in the emulator.
 Program <code>g30_bird_craze</code>, ROM $2C0000-$2CFFFF; built on the [[JungleTac kernel]].
 
 [[Category:VG Pocket 50-in-1]]

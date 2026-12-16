@@ -89,11 +89,11 @@
 0571 Unused0571 ; set 1 by the released-block handlers ($A69A, $D8D3), cleared by StateMajor2; never read
 0572 MowerCell ; cell of the first mower object (type 5): SetUpLevelCells0-4 start cell ($60/$61/$62/$53/$70); its handler ($D188...) moves it a row (14) up/down; LookupCellXY0572, MowAroundCell0572
 0573 MowerStepTimer ; first mower: INC per frame, a cell every $11 frames; StepCell0572 moves the cell only below 8; StateMajor2 0
-0574 PushDropCellB ; PlacePushedBlock (second slot): cell below the pushed block; never read (only slot A, $0623, is used by the fall handler)
+0574 PushDropCellB ; PlacePushedBlock (second slot): cell below the pushed block; read by slot B's own fall handler ($AAD1, reached from action record $A8AA via $A8B6; not decoded as code because no recording ran it)
 0575 PushSlotToggle ; PlacePushedBlock alternates the two drop slots (1 / 0); StateMajor2 1
-0576 PushFallTimerB ; PlacePushedBlock (second slot) 0; never read
+0576 PushFallTimerB ; PlacePushedBlock (second slot) 0; stepped by slot B's fall handler ($A8B6 INC, then $AAD1)
 0577 FallingBlockListIndex ; PlacePushedBlock: type-4 list index of the falling pushed block ($05C6); SettleOrDropFallingBlock stores its final X/Y there
-0578 PushListIndexB ; PlacePushedBlock (second slot): $05C6; never read
+0578 PushListIndexB ; PlacePushedBlock (second slot): $05C6; read by slot B's fall handler ($AAD1)
 0579 CellLoopIndex ; loop index: StateMajor2 cell clear (0-$8C), the Draw/MarkCellsType* position loops (StoreCellType INC), DrawCellsType5 start
 057A PlayerStepDir ; player step in progress: 1 left, 2 right, 3 up, 4 down (StepPlayer*), 0 none (step end, StateMajor2); the player handler ($A041) and the pushed-block handler ($A836) branch on it
 057B CellIndex ; cell index found by MarkCellAtPosition (INC from $FF over the coordinate tables), used by StoreCellType; also the end position for DrawCellsType5 (SetUpLevelCells $06/$0A)

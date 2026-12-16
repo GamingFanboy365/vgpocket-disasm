@@ -160,7 +160,7 @@
 0636-063F RowMatches ; row match list: (first cell, length - 1) pairs ended by $FF (RecordRowMatch, FindRowMatches); room for 5 pairs before ColMatches
 0640-0649 ColMatches ; column match list: (first cell, length - 1) pairs ended by $FF (FindColumnMatches)
 064A-0651 RowAboveCounts ; ListCellsAboveMatches: cells listed for each row match (written at +2i for the previous entry), read at $064C,X by $A8FE and RefillMatchedCells
-0652-0653 ColListStart ; ListCellsAboveMatches: start of each column match's cells in ColAboveCells (+2i); TakeColumnMatch reads the next start at $0654,X, i.e. inside RecordTable
+0652-0653 ColListStart ; ListCellsAboveMatches ($A8A5): start of each column match's cells in ColAboveCells, stored at $0652 + 2n, so from the second entry on it writes into RecordTable (docs/unused.md); TakeColumnMatch reads the next start at $0654,X
 0654-066B RecordTable ; eight 3-byte records (points high, low, MatchedMoves): InitRecordTable from $B973, EnterScoreInRecordTable, DrawRecordTable
 0679 PacedCount ; QueueBlockPaced: calls since the last WaitFrameRunObjects (every fifth)
 067A FirstPieceMoving ; SwapBoardCells 1; while set $A1E2 draws the first moving piece; $A24E clears it
