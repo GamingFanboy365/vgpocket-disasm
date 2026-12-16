@@ -229,7 +229,7 @@
 0852 PlaySeconds ; CountDownTimerDigits INC every second, CarryPlayTime carries at $3C into PlayMinutes
 0851 PlayMinutes ; CarryPlayTime: carries at $3C into PlayHours
 0850 PlayHours ; CarryPlayTime INC, never read
-0853-0856 UnusedCounter ; CarryCounter0853: a 4-digit decimal carry chain, but nothing adds to the first digit
+0853-0856 UnusedCounter ; CarryCounter0853 ($D06D, every frame from GameFrameLoop): a 4-digit decimal carry chain, but nothing adds to the first digit and nothing reads or draws the digits
 0863 PortraitMood ; SelectPortraitMood: 4 while HappyTimer runs, 2 when crates sit in rows 3, else 0
 0864 PortraitShown ; mood whose face is on screen; UpdatePortrait redraws it in 3 steps when PortraitMood differs, blinks it otherwise
 0865 PortraitStep ; UpdatePortrait: 3, DEC per redraw step of the portrait block

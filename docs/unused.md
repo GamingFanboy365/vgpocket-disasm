@@ -368,6 +368,15 @@ address anywhere in the game's ROM window.
   `CMP #$78 / BCC` to the very next instruction, so the upward speed is never capped at $78 as in
   its three sibling routines. At $C3D2 the B button test branches to the instruction after it
   either way, so B does nothing in play.
+* **Sky Mission: a second explosion cuts the first one short.** When a shot hits the box under a
+  balloon, `CheckShotHits` (bank $1DE) stores the box's explosion in the hit-effect table at index
+  `$0D9F`, the number of balloon-burst effects ($C9E0), but counts it in `$0D80`, the number of hit
+  effects ($C9F7); the other hit effects use `$0D80` ($CACD, $CB23). If a second box is shot while
+  the first box's explosion is still playing, the new explosion takes the first one's slot and the
+  first vanishes half-way; a box shot just after a balloon has burst gets its explosion written
+  past the count, where it is not drawn. Checked in the emulator: in stage 1, shooting two boxes
+  24 frames apart removed the first explosion at once; with `LDX $0D9F` changed to `LDX $0D80` in
+  a copy of the ROM, both explosions played to the end.
 * **Sky Mission: hit checks that run past the end of the list and slow the game down.**
   `CheckShotHits` ($C778) and `CheckType11Contacts` ($C66E, bank $1DE) set their limit to the
   number of entries plus one ($C788, $C688) and test it after each entry, so they also look up two
