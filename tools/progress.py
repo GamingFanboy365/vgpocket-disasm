@@ -41,13 +41,15 @@ LEFTOVERS = [
 last_copies = []
 last_libcode = []
 last_ctx = None
+SKIP_REGION_FILES = set()   # tools/tablegaps.py leaves out its own output while it recomputes it
 
 def read_regions():
     """data/regions/*.txt: lines 'START END KIND ; note' (file offsets, hex, END exclusive)"""
     out = []
     d = os.path.join(ROOT, 'data', 'regions')
     if not os.path.isdir(d): return out
-    for line in (l for f in sorted(os.listdir(d)) if f.endswith('.txt') for l in open(os.path.join(d, f))):
+    for line in (l for f in sorted(os.listdir(d)) if f.endswith('.txt') and f not in SKIP_REGION_FILES
+                 for l in open(os.path.join(d, f))):
         line = line.split(';', 1)[0].strip()
         if not line or line.startswith('#'): continue
         a, b, kind = line.split()[:3]

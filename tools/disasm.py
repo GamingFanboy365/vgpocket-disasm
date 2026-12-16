@@ -1519,6 +1519,7 @@ def _read_region_notes():
             body, _, note = line.partition(';')
             w = body.split()
             if len(w) < 3 or w[0].startswith('#'): continue
+            if w[2] == 'gap': continue      # tools/tablegaps.py: too many to print, all alike
             out[int(w[0], 16)] = (int(w[1], 16), w[2], note.strip())
     return out
 
