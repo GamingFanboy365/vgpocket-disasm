@@ -450,6 +450,24 @@ address anywhere in the game's ROM window.
   runs to the boss of each stage showed it 1 to 3 times per stage (with a copy of the ROM in which
   the player cannot explode, so the runs could go on). With 30 or more shots on screen the spread
   would be written past the 32-slot table; at most 24 slots were seen in use.
+* **Bounce: the game cannot get past level 5.** `RunGameFrameLoop` ($C37A, bank $15E) compares
+  the level target from the table at $D44B (15, 30, 50, 80, 120, then 1, 2, 4, 8) with the score
+  in hundreds (`$062C`) for levels 1-6 and with the ten-thousands count `$0630` from level 7 on.
+  But `AddScore` ($C7D1) never lets the score itself reach 10,000: once its high byte reaches $27
+  (9,984) it clears that byte, takes 1 from the low byte and adds 1 to `$0630` ($C7FD-$C807). So
+  the score in hundreds never exceeds 99, level 5's target of 120 (12,000 points) is never met,
+  and levels 6-10 and the end sequence after level 10 (`PlayAllLevelsSequence`, $C3AA) cannot be
+  reached; this is why the VICTORY lettering is never seen. The wrap also takes away 9,985 points
+  and adds 10,000 on the display, so the score shown is 15 too high from then on. Checked in the
+  emulator with a copy of the ROM patched to start at level 4 with 9,980 points: level 5 began at
+  once, the next paddle return showed 10010, and the game stayed at level 5.
+* **Road Race: a 500-point wreck can lose points.** When a wrecked car is removed,
+  `UpdateWreckedObjects` (bank $0BE) adds the slot's value from $CD26 to the hundreds digit
+  `$0750` ($C9AE-$C9B5): 5 (500 points) for slots 0, 1, 18 and 19, 1 for the others.
+  `CarryScoreDigits` ($C9CA) then sets any digit of 10 or more to 0 instead of taking 10 from it,
+  before adding 1 to the next digit. With a hundreds digit of 6 to 9, a 500-point wreck therefore
+  loses 100 to 400 points (700 + 500 gives 1000, not 1200). The top digit `$0753` is never
+  carried. Read from the code; not reproduced in the emulator.
 * **Drop and Stock: a loop with the wrong registers.** `CheckThrownCrateHitsItem` ($D244, bank $18E)
   begins its loop with `LDA #$00` where `LDX #$00` is needed, indexes `$0AE0,X` with an X it never
   sets, and ends with `INX / CMP #$02`, comparing A instead of X. This code was not seen running.

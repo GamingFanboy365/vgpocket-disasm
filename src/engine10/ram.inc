@@ -93,7 +93,7 @@ MapObjectIndex = $8E        ; SpawnMapObjects: index of the next object record o
 MapObjectIndexHi = $8F      ; cleared by LoadMap next to MapObjectIndex, not read
 SubGameNumber = $90         ; ProMain copies the menu's byte $01FF here; low nibble = sub-game (StartSubGame, StateMajor3/4 pick bank, entry and hooks; PlaySubGameMusic requests it as song); ClearGameRAM keeps it
 MotorRallyPlayer = $92      ; Motor Rally: index into MotorRallyCourse (LDY $92 / LDA $0093,Y); MotorRallyState0 stores 0, nothing else writes it
-MotorRallyCourse = $93      ; Motor Rally: course number (only entry 0 is used since MotorRallyPlayer is always 0): MotorRallyInitCourse indexes the per-course table at $B6B9 with it; State3 adds 1 when bit 6 is held, at 4 SetStateMajor $30
+MotorRallyCourse = $93      ; Motor Rally: course number (MotorRallyPlayer is always 0, so the LDY $92 / LDA $0093,Y read is this byte itself): MotorRallyInitCourse indexes the per-course table at $B6B9 with it; State3 adds 1 when bit 6 is held, at 4 SetStateMajor $30
 ShooterPlayerFlags = $98    ; Air War/Aero Engine player record $98-$9D (InitShooterPlayer: flags $8A, type 0, frame 5, X=$80, Y=$80): bit 7 alive (AirWarCheckPause), bit 0 blink (AirWarUpdateInvincibility)
 ShooterPlayerType = $99     ; AirWarRunPlayer: jump table at $AA07 by this (0 flying, 1 exploding); AirWarKillPlayer sets it
 ShooterPlayerFrame = $9A    ; AirWarDrawPlayer/AeroEngineDrawPlayer: frame number of the frame table ($A523 / $A839); INC/DEC by the movement code

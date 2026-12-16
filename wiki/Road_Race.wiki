@@ -53,6 +53,7 @@ File:Road_Race_stage_1.png|Stage 1
 </gallery>
 
 == Technical ==
+* '''Big wrecks can lose points.''' Wrecking a 500-point car adds 5 to the hundreds digit, but the carry routine ($C9CA, bank $0BE) sets a digit of 10 or more to 0 instead of taking 10 from it, so with 600-900 in the hundreds the wreck loses 100-400 points. Read from the code, not reproduced in play.
 Program <code>g15_road_race</code>, ROM $160000-$17FFFF. Built on the [[JungleTac kernel]].
 
 [[Category:VG Pocket 50-in-1]]

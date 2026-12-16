@@ -186,9 +186,9 @@ ScoreTens = $062B           ; DrawScore: tens digit
 ScoreHundreds = $062C       ; DrawScore: score / 100 (low byte), divided by 10 for the next digits; RunGameFrameLoop compares the low byte with LevelTarget below level 6 (2 bytes, to $062D)
 ScoreHundredsDigit = $062E  ; DrawScore: remainder of ScoreHundreds / 10
 ScoreThousands = $062F      ; DrawScore: quotient of ScoreHundreds / 10
-ScoreHighWork = $0630       ; DrawScore divides it by 10 into $0632/$0633 but only saves and restores it, nothing else writes it; RunGameFrameLoop compares $0630 with LevelTarget from level 6 on (2 bytes, to $0631)
-ScoreHighDigit = $0632      ; DrawScore: remainder of ScoreHighWork / 10
-ScoreHighQuotient = $0633   ; DrawScore: quotient of ScoreHighWork / 10
+ScoreTenThousands = $0630   ; ten-thousands count: AddScore adds 1 when the score passes $2700 (undecoded bytes $C803-$C807, INC $0630); DrawScore divides it by 10 into $0632/$0633 (saving and restoring it); RunGameFrameLoop compares $0630 with LevelTarget from level 7 on (LevelIndex 6) (2 bytes, to $0631)
+ScoreHighDigit = $0632      ; DrawScore: remainder of ScoreTenThousands / 10
+ScoreHighQuotient = $0633   ; DrawScore: quotient of ScoreTenThousands / 10
 Score = $0634               ; 32-bit score (InitGameVars 0): AddScore adds PointsPerHit and keeps byte 1 below $27; DrawScore divides it into digits (4 bytes, to $0637)
 PointsPerHit = $063A        ; 32-bit points added by AddScore (20 = $14 at InitGameVars); CheckBallBackInField also tests and clears $063D as the flag of a fourth side (4 bytes, to $063D)
 SideBehindFlags = $063E     ; flags set by CheckBallBehindPaddles when a paddle side turns the ball behind its line (right, bottom, top); CheckBallBackInField clears the one whose side the ball re-enters (3 bytes, to $0640)

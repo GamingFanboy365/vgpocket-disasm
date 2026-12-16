@@ -350,7 +350,7 @@ LC36E:
     LDA LevelIndex              ; C383
     CMP #$06                    ; C386
     BCC LC390                   ; C388
-    LDA ScoreHighWork           ; C38A
+    LDA ScoreTenThousands       ; C38A
     JMP LC393                   ; C38D
 LC390:
     LDA ScoreHundreds           ; C390
@@ -1191,14 +1191,14 @@ LCBB3:
     STA ScoreThousands          ; CBBF
     PLA                         ; CBC2
     STA ScoreHundreds           ; CBC3
-    LDA ScoreHighWork           ; CBC6
+    LDA ScoreTenThousands       ; CBC6
     PHA                         ; CBC9
     LDA #$00                    ; CBCA
     STA ScoreHighDigit          ; CBCC
     LDY #$10                    ; CBCF
     CLC                         ; CBD1
-    ROL ScoreHighWork           ; CBD2
-    ROL ScoreHighWork+1         ; CBD5
+    ROL ScoreTenThousands       ; CBD2
+    ROL ScoreTenThousands+1     ; CBD5
 LCBD8:
     ROL ScoreHighDigit          ; CBD8
     BCS LCBE5                   ; CBDB
@@ -1211,14 +1211,14 @@ LCBE5:
     STA ScoreHighDigit          ; CBEB
     SEC                         ; CBEE
 LCBEF:
-    ROL ScoreHighWork           ; CBEF
-    ROL ScoreHighWork+1         ; CBF2
+    ROL ScoreTenThousands       ; CBEF
+    ROL ScoreTenThousands+1     ; CBF2
     DEY                         ; CBF5
     BNE LCBD8                   ; CBF6
-    LDA ScoreHighWork           ; CBF8
+    LDA ScoreTenThousands       ; CBF8
     STA ScoreHighQuotient       ; CBFB
     PLA                         ; CBFE
-    STA ScoreHighWork           ; CBFF
+    STA ScoreTenThousands       ; CBFF
     LDY ScoreTens               ; CC02
     LDA LD42A,Y                 ; CC05
     LDX #$5C                    ; CC08
