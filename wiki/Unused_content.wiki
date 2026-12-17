@@ -10,8 +10,8 @@ No other unused game exists as a separate program: every part of the ROM belongs
 
 == Unused content in games ==
 * '''[[Fire Fight]]''': a complete title screen reading "FIRE FIGHTER", cut by pointing the game's first state past it. A one-byte patch restores it.
-* '''[[Dragon's Tail]]''': a complete title screen reading "DRAGON FIRE / PRESS START", the game's name on the ''25 Games'' unit. No code ever enters the kernel state that draws it, and the step that should wait for Start is empty. A one-byte patch shows it.
-* '''[[Patch'n Go]]''': a complete title screen reading "BUY DRUG" with a blinking START, kept as stage 2 of the stage table. The routine that loads it ($D504) is never called or referred to anywhere in the game. A three-byte patch shows it.
+* '''[[Dragons Tail|Dragon's Tail]]''': a complete title screen reading "DRAGON FIRE / PRESS START", the game's name on the ''25 Games'' unit. No code ever enters the kernel state that draws it, and the step that should wait for Start is empty. A one-byte patch shows it.
+* '''[[Patchn Go|Patch'n Go]]''': a complete title screen reading "BUY DRUG" with a blinking START, kept as stage 2 of the stage table. The routine that loads it ($D504) is never called or referred to anywhere in the game. A three-byte patch shows it.
 * '''[[Drop and Stock]]''': a title routine ($C16B) that nothing calls, with its tables. A crate title picture and a "◄ START ►" sprite that were never displayed are probably its graphics.
 * '''[[Boot menu]]''': a 51st game name, "Seaworld", that no pointer leads to. Later VG Pocket models, the VG Pocket Mini and VG Pocket Max, use the name Sea World for a puzzle game that is not in the 50-in-1.
 * '''[[Smart Monkey]]''': a title screen with the two monkeys and a '''1PLAYER''' / '''2PLAYERS''' choice, kept as stage 1. The routine that shows it ($C2C9) is never called, so the game's two-player mode, which the main loop still checks for, can't be reached. A three-byte patch shows it.
