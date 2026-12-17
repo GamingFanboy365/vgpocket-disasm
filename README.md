@@ -258,6 +258,10 @@ The tools and documentation are released under CC0 (see `LICENSE`). The games, t
 their graphics belong to their copyright holders. The ROM image is not included, and graphics,
 music and other large data blocks are pulled from your own `baserom.bin` at build time.
 
-The images in this repository (the screenshots and graphics in `wiki/images/`) are not covered by
-CC0: they show copyrighted game content and are included under fair use, for documentation and
-commentary.
+Two kinds of material in this repository are not covered by CC0 and are included under fair use,
+for documentation and commentary:
+
+* the images (the screenshots and graphics in `wiki/images/`), which show copyrighted game content;
+* short quotations of text found in the ROM, in `docs/unused.md` and the wiki: the excerpt of the
+  developers' kernel source, and strings quoted from the leftover development files and from the
+  games (such as error messages, labels and on-screen text).
