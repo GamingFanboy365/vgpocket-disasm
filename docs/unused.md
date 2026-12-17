@@ -52,7 +52,8 @@ The engine has exactly ten sub-games: two ten-entry tables at CPU $C25E and $C27
 its NMI and IRQ handlers, and sub-game 4 has its own pair ($F84E and $F930). Launching it
 (`tools/playgame.py FURB ROM 0 OUT --sub 4`) gives a complete horizontally scrolling space shooter: a blue fighter flies
 right over a star field, with a status bar showing a row of orange markers, an `LV` counter and
-`TOP SCORE`. It has a working pause screen. It has no title in the menu's name list. The game is known as *Aero Engine*, the name it has on
+`TOP SCORE`. It has a working pause screen. It has no title in the menu's name list, but the engine's unused TV TILT BOY menu (stage 2, see
+below) lists *Aero Engine* in the place that matches sub-game 4. The same name is used on
 other plug-and-play systems such as a DreamGEAR 25-in-1 unit
 ([Plug & Play TV Games Wiki](https://plugplaytvgames.fandom.com/wiki/25_Games)) ([wiki article](../wiki/Aero_Engine.wiki)).
 
