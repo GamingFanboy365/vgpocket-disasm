@@ -72,6 +72,7 @@ ReturnToTitleScreen:
     JSR ShowTitleScreen         ; C247
     JSR PlayLevel               ; C24A
     JMP RunGame                 ; C24D
+; data region $19C250-$19C250 (unused): bank 0CE $C250: RTS after JMP RunGame at $C24D; no branch or jump reaches it
     .byte $60
 ShowTitleScreen:
 ; stage 2, sound 1; blinks two sprites $30/$31 once a second ($3C frames) until A is pressed
@@ -347,6 +348,7 @@ LC4BC:
     LDA #$00                    ; C4CB
     STA LevelNumber             ; C4CD
     JMP ReturnToTitleScreen     ; C4D0
+; data region $19C4D3-$19C4D6 (unused): bank 0CE $C4D3-$C4D6: JSR ScreenOff / RTS after JMP ReturnToTitleScreen at $C4D0; no branch, jump or word reaches $C4D3
     .byte $20,$F6,$E4,$60
 InitLevelState:
 ; cursor $25 at ($80,$C0), clears the move/match flags, bonus digits $0667=1, intro letter positions $0679-$067D = $FF
@@ -1491,7 +1493,95 @@ LCEBD:
     CMP #$84                    ; CEC3
     BCC LCE6C                   ; CEC5
     RTS                         ; CEC7
-    .incbin "baserom.bin", $19CEC8, $0541   ; 0% read by CPU
+    .byte $00,$00,$FA,$FF,$F4,$FF,$EE,$FF,$E7,$FF,$E1,$FF,$DB,$FF,$D5,$FF
+    .byte $CF,$FF,$C8,$FF,$C2,$FF,$BC,$FF,$B6,$FF,$B0,$FF,$AA,$FF,$A4,$FF
+    .byte $9F,$FF,$99,$FF,$93,$FF,$8D,$FF,$88,$FF,$82,$FF,$7D,$FF,$78,$FF
+    .byte $72,$FF,$6D,$FF,$68,$FF,$63,$FF,$5E,$FF,$59,$FF,$55,$FF,$50,$FF
+    .byte $4B,$FF,$47,$FF,$43,$FF,$3F,$FF,$3B,$FF,$37,$FF,$33,$FF,$2F,$FF
+    .byte $2C,$FF,$28,$FF,$25,$FF,$22,$FF,$1F,$FF,$1C,$FF,$19,$FF,$16,$FF
+    .byte $14,$FF,$12,$FF,$0F,$FF,$0D,$FF,$0C,$FF,$0A,$FF,$08,$FF,$07,$FF
+    .byte $05,$FF,$04,$FF,$03,$FF,$02,$FF,$02,$FF,$01,$FF,$01,$FF,$01,$FF
+    .byte $00,$FF,$01,$FF,$01,$FF,$01,$FF,$02,$FF,$02,$FF,$03,$FF,$04,$FF
+    .byte $05,$FF,$07,$FF,$08,$FF,$0A,$FF,$0C,$FF,$0D,$FF,$0F,$FF,$12,$FF
+    .byte $14,$FF,$16,$FF,$19,$FF,$1C,$FF,$1F,$FF,$22,$FF,$25,$FF,$28,$FF
+    .byte $2C,$FF,$2F,$FF,$33,$FF,$37,$FF,$3B,$FF,$3F,$FF,$43,$FF,$47,$FF
+    .byte $4B,$FF,$50,$FF,$55,$FF,$59,$FF,$5E,$FF,$63,$FF,$68,$FF,$6D,$FF
+    .byte $72,$FF,$78,$FF,$7D,$FF,$82,$FF,$88,$FF,$8D,$FF,$93,$FF,$99,$FF
+    .byte $9F,$FF,$A4,$FF,$AA,$FF,$B0,$FF,$B6,$FF,$BC,$FF,$C2,$FF,$C8,$FF
+    .byte $CF,$FF,$D5,$FF,$DB,$FF,$E1,$FF,$E7,$FF,$EE,$FF,$F4,$FF,$FA,$FF
+    .byte $00,$00,$06,$00,$0C,$00,$12,$00,$19,$00,$1F,$00,$25,$00,$2B,$00
+    .byte $31,$00,$38,$00,$3E,$00,$44,$00,$4A,$00,$50,$00,$56,$00,$5C,$00
+    .byte $61,$00,$67,$00,$6D,$00,$73,$00,$78,$00,$7E,$00,$83,$00,$88,$00
+    .byte $8E,$00,$93,$00,$98,$00,$9D,$00,$A2,$00,$A7,$00,$AB,$00,$B0,$00
+    .byte $B5,$00,$B9,$00,$BD,$00,$C1,$00,$C5,$00,$C9,$00,$CD,$00,$D1,$00
+    .byte $D4,$00,$D8,$00,$DB,$00,$DE,$00,$E1,$00,$E4,$00,$E7,$00,$EA,$00
+    .byte $EC,$00,$EE,$00,$F1,$00,$F3,$00,$F4,$00,$F6,$00,$F8,$00,$F9,$00
+    .byte $FB,$00,$FC,$00,$FD,$00,$FE,$00,$FE,$00,$FF,$00,$FF,$00,$FF,$00
+; data region $19D048-$19D049 (unused): bank 0CE: the word $0100 at entry 192 of the 256-word sine table at $CEC8 (library data, as in Go Bang at $D1CC); nothing in Matching Diamonds reads it; the rest of the table is counted as a copy
+    .byte $00,$01,$FF,$00,$FF,$00,$FF,$00,$FE,$00,$FE,$00,$FD,$00,$FC,$00
+    .byte $FB,$00,$F9,$00,$F8,$00,$F6,$00,$F4,$00,$F3,$00,$F1,$00,$EE,$00
+    .byte $EC,$00,$EA,$00,$E7,$00,$E4,$00,$E1,$00,$DE,$00,$DB,$00,$D8,$00
+    .byte $D4,$00,$D1,$00,$CD,$00,$C9,$00,$C5,$00,$C1,$00,$BD,$00,$B9,$00
+    .byte $B5,$00,$B0,$00,$AB,$00,$A7,$00,$A2,$00,$9D,$00,$98,$00,$93,$00
+    .byte $8E,$00,$88,$00,$83,$00,$7E,$00,$78,$00,$73,$00,$6D,$00,$67,$00
+    .byte $61,$00,$5C,$00,$56,$00,$50,$00,$4A,$00,$44,$00,$3E,$00,$38,$00
+    .byte $31,$00,$2B,$00,$25,$00,$1F,$00,$19,$00,$12,$00,$0C,$00,$06,$00
+; data region $19D0C8-$19D0C9 (unused): bank 0CE: the first word ($0100) of the 16-bit cosine-shaped table at $D0C8 (library data, as in Go Bang at $D3CC); nothing in Matching Diamonds reads it; the rest is counted as a copy
+    .byte $00,$01,$FF,$00,$FF,$00,$FF,$00,$FE,$00,$FE,$00,$FD,$00,$FC,$00
+    .byte $FB,$00,$F9,$00,$F8,$00,$F6,$00,$F4,$00,$F3,$00,$F1,$00,$EE,$00
+    .byte $EC,$00,$EA,$00,$E7,$00,$E4,$00,$E1,$00,$DE,$00,$DB,$00,$D8,$00
+    .byte $D4,$00,$D1,$00,$CD,$00,$C9,$00,$C5,$00,$C1,$00,$BD,$00,$B9,$00
+    .byte $B5,$00,$B0,$00,$AB,$00,$A7,$00,$A2,$00,$9D,$00,$98,$00,$93,$00
+    .byte $8E,$00,$88,$00,$83,$00,$7E,$00,$78,$00,$73,$00,$6D,$00,$67,$00
+    .byte $61,$00,$5C,$00,$56,$00,$50,$00,$4A,$00,$44,$00,$3E,$00,$38,$00
+    .byte $31,$00,$2B,$00,$25,$00,$1F,$00,$19,$00,$12,$00,$0C,$00,$06,$00
+    .byte $00,$00,$FA,$FF,$F4,$FF,$EE,$FF,$E7,$FF,$E1,$FF,$DB,$FF,$D5,$FF
+    .byte $CF,$FF,$C8,$FF,$C2,$FF,$BC,$FF,$B6,$FF,$B0,$FF,$AA,$FF,$A4,$FF
+    .byte $9F,$FF,$99,$FF,$93,$FF,$8D,$FF,$88,$FF,$82,$FF,$7D,$FF,$78,$FF
+    .byte $72,$FF,$6D,$FF,$68,$FF,$63,$FF,$5E,$FF,$59,$FF,$55,$FF,$50,$FF
+    .byte $4B,$FF,$47,$FF,$43,$FF,$3F,$FF,$3B,$FF,$37,$FF,$33,$FF,$2F,$FF
+    .byte $2C,$FF,$28,$FF,$25,$FF,$22,$FF,$1F,$FF,$1C,$FF,$19,$FF,$16,$FF
+    .byte $14,$FF,$12,$FF,$0F,$FF,$0D,$FF,$0C,$FF,$0A,$FF,$08,$FF,$07,$FF
+    .byte $05,$FF,$04,$FF,$03,$FF,$02,$FF,$02,$FF,$01,$FF,$01,$FF,$01,$FF
+    .byte $00,$FF,$01,$FF,$01,$FF,$01,$FF,$02,$FF,$02,$FF,$03,$FF,$04,$FF
+    .byte $05,$FF,$07,$FF,$08,$FF,$0A,$FF,$0C,$FF,$0D,$FF,$0F,$FF,$12,$FF
+    .byte $14,$FF,$16,$FF,$19,$FF,$1C,$FF,$1F,$FF,$22,$FF,$25,$FF,$28,$FF
+    .byte $2C,$FF,$2F,$FF,$33,$FF,$37,$FF,$3B,$FF,$3F,$FF,$43,$FF,$47,$FF
+    .byte $4B,$FF,$50,$FF,$55,$FF,$59,$FF,$5E,$FF,$63,$FF,$68,$FF,$6D,$FF
+    .byte $72,$FF,$78,$FF,$7D,$FF,$82,$FF,$88,$FF,$8D,$FF,$93,$FF,$99,$FF
+    .byte $9F,$FF,$A4,$FF,$AA,$FF,$B0,$FF,$B6,$FF,$BC,$FF,$C2,$FF,$C8,$FF
+    .byte $CF,$FF,$D5,$FF,$DB,$FF,$E1,$FF,$E7,$FF,$EE,$FF,$F4,$FF,$FA,$FF
+    .byte $00,$00,$06,$00,$0C,$00,$12,$00,$19,$00,$1F,$00,$25,$00,$2B,$00
+    .byte $31,$00,$38,$00,$3E,$00,$44,$00,$4A,$00,$50,$00,$56,$00,$5C,$00
+    .byte $61,$00,$67,$00,$6D,$00,$73,$00,$78,$00,$7E,$00,$83,$00,$88,$00
+    .byte $8E,$00,$93,$00,$98,$00,$9D,$00,$A2,$00,$A7,$00,$AB,$00,$B0,$00
+    .byte $B5,$00,$B9,$00,$BD,$00,$C1,$00,$C5,$00,$C9,$00,$CD,$00,$D1,$00
+    .byte $D4,$00,$D8,$00,$DB,$00,$DE,$00,$E1,$00,$E4,$00,$E7,$00,$EA,$00
+    .byte $EC,$00,$EE,$00,$F1,$00,$F3,$00,$F4,$00,$F6,$00,$F8,$00,$F9,$00
+    .byte $FB,$00,$FC,$00,$FD,$00,$FE,$00,$FE,$00,$FF,$00,$FF,$00,$FF,$00
+; data region $19D2C8-$19D3C8 (unused): bank 0CE $D2C8-$D3C8: arctangent table, 257 bytes rising from 0 to $20 for the ratio smaller/larger x 256; the same bytes are Earth'sstarfighter's aim-angle table at $8E28 (bank 040, read by GetAimAngle, LDA $8E28,Y at $D929); nothing in Matching Diamonds points to it
+    .byte $00,$00,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$02,$02,$02
+    .byte $02,$02,$02,$03,$03,$03,$03,$03,$03,$03,$04,$04,$04,$04,$04,$04
+    .byte $05,$05,$05,$05,$05,$05,$06,$06,$06,$06,$06,$06,$06,$07,$07,$07
+    .byte $07,$07,$07,$08,$08,$08,$08,$08,$08,$08,$09,$09,$09,$09,$09,$09
+    .byte $09,$0A,$0A,$0A,$0A,$0A,$0A,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0C,$0C
+    .byte $0C,$0C,$0C,$0C,$0C,$0D,$0D,$0D,$0D,$0D,$0D,$0D,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$10,$10,$10,$10,$10
+    .byte $10,$10,$11,$11,$11,$11,$11,$11,$11,$11,$12,$12,$12,$12,$12,$12
+    .byte $12,$13,$13,$13,$13,$13,$13,$13,$13,$14,$14,$14,$14,$14,$14,$14
+    .byte $14,$14,$15,$15,$15,$15,$15,$15,$15,$15,$16,$16,$16,$16,$16,$16
+    .byte $16,$16,$16,$17,$17,$17,$17,$17,$17,$17,$17,$17,$18,$18,$18,$18
+    .byte $18,$18,$18,$18,$18,$19,$19,$19,$19,$19,$19,$19,$19,$19,$1A,$1A
+    .byte $1A,$1A,$1A,$1A,$1A,$1A,$1A,$1A,$1B,$1B,$1B,$1B,$1B,$1B,$1B,$1B
+    .byte $1B,$1B,$1B,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1D,$1D,$1D
+    .byte $1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1E,$1E,$1E,$1E,$1E,$1E,$1E
+    .byte $1E,$1E,$1E,$1E,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F
+    .byte $20
+; data region $19D3C9-$19D3FF (unused): bank 0CE $D3C9-$D3FF: 64-byte table that follows the arctangent table in the library data (as in Go Bang at $D6CD, same bytes), the first 55 bytes; nothing in Matching Diamonds points to it
+    .byte $BC,$B4,$AC,$A4,$9C,$94,$8C,$84,$7C,$74,$6C,$64,$5C,$54,$4C,$44
+    .byte $3C,$04,$2C,$24,$1C,$14,$0C,$04,$FC,$F4,$EC,$E4,$DC,$D4,$CC,$C4
+    .byte $44,$4C,$54,$5C,$64,$6C,$74,$7C,$84,$8C,$94,$9C,$A4,$AC,$B4,$BC
+    .byte $C4,$CC,$D4,$DC,$E4,$EC,$F4,$FC,$04,$0C,$14,$1C,$24,$2C,$34,$3C
 LD409:
 ; data region $19D409-$19D4FF (table): bank 0CE: cell position tables $D409 (low) and $D48D (high), 132 bytes each, read with Y = cell number 0-$83 by RestoreBoard ($CE97/$CE9D, loop ends at CMP #$84 $CEC3) and at $CE06-$CE18 (loop CMP #$84 $CE3E)
     .byte $88,$8A,$8C,$8E,$90,$92,$94,$96,$98,$9A,$9C,$C8,$CA,$CC,$CE,$D0
@@ -1528,14 +1618,18 @@ LD553:
 LD563:
     .byte $00,$00,$00,$A8,$B8,$00,$00,$00,$A8,$00,$00,$00,$00,$00,$00,$00
 LD573:
-    .byte $00,$00,$02,$04,$06,$08,$0A,$0C,$0E,$10,$12,$14
+    .byte $00,$00,$02,$04,$06,$08,$0A,$0C,$0E
+; data region $19D57C-$19D57E (table): bank 0CE: entries 9-11 of the tile-offset table $D573 read with X = board cell value by LDA $D573,X at $CE8C (values 1-9, CMP #$0A at $CE7C) and at $CD35 (any non-zero value of the undo board); the step-2 offsets continue up to $D57F
+    .byte $10,$12,$14
 LD57F:
-    .byte $00,$22,$23,$24,$23,$22,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $19D57F-$19D57F (unused): bank 0CE $D57F: entry 0 ($00) of the level-intro sprite table $D57F; AnimateLevelIntro reads it only with Y = 1-5 (INC $060D before each LDA $D57F,Y, $AA15-$ACCF)
+    .byte $00,$22,$23,$24,$23,$22
+; data region $19D585-$19D5D0 (other): bank 0CE $D585-$D5D0: $00 fill after the five level-intro sprite numbers, up to the board pointer table $D5D1
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 LD5D1:
     .addr LD5F3                 ; D5D1
 ; data region $19D5D3-$19D5F2 (table): bank 0CE: board pointer table $D5D1 read by LoadBoard ($C598) and at $CE4D with level $068A * 2; levels 0-16 ($C44B: INC $068A, CMP #$11 ends the game)
@@ -1740,15 +1834,18 @@ LDE33:
     .byte $00,$04,$0B,$08,$00,$0B,$0B,$0B,$0B,$06,$00,$00,$02,$00,$06,$00
     .byte $00,$08,$0B,$0B,$01,$0B,$00,$06,$0B,$03,$00,$0B,$06,$0B,$0B,$04
     .byte $0B,$0B,$0B,$0B,$0B,$0B,$0B,$07,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B
-    .byte $0B,$0B,$0B,$0B,$00,$00,$00,$00,$0B,$0B,$0B,$00,$00,$00,$00,$00
-    .byte $00,$00,$0B,$0B,$0B,$0B,$0B,$00,$00,$00,$00,$00,$00,$0B,$00,$00
-    .byte $00,$0B,$00,$00,$00,$00,$00,$0B,$0B,$00,$0B,$00,$0B,$0B,$00,$00
-    .byte $00,$00,$0B,$00,$06,$00,$00,$00,$0B,$00,$00,$00,$00,$0B,$00,$00
-    .byte $0B,$00,$00,$0B,$00,$00,$00,$00,$0B,$00,$05,$00,$00,$00,$04,$00
-    .byte $00,$0B,$0B,$0B,$00,$00,$0B,$00,$00,$03,$0B,$0B,$0B,$06,$00,$00
-    .byte $00,$00,$00,$00,$06,$08,$0B,$0B,$01,$0B,$00,$00,$00,$00,$00,$03
-    .byte $06,$0B,$0B,$04,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$07,$0B,$0B,$0B,$0B
-    .byte $0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $0B,$0B,$0B,$0B
+; data region $19DEB7-$19DF22 (unused): bank 0CE $DEB7-$DF22: an 18th board after the 17 that the pointer table $D5D1 lists (132 cells, $DEB7-$DF3A, like the others): the walls of the level-16 board at $DE33 with fewer pieces (19 cells differ); no pointer leads to it; docs/unused.md; $DF23-$DF3A is already counted
+    .byte $00,$00,$00,$00,$0B,$0B,$0B,$00,$00,$00,$00,$00,$00,$00,$0B,$0B
+    .byte $0B,$0B,$0B,$00,$00,$00,$00,$00,$00,$0B,$00,$00,$00,$0B,$00,$00
+    .byte $00,$00,$00,$0B,$0B,$00,$0B,$00,$0B,$0B,$00,$00,$00,$00,$0B,$00
+    .byte $06,$00,$00,$00,$0B,$00,$00,$00,$00,$0B,$00,$00,$0B,$00,$00,$0B
+    .byte $00,$00,$00,$00,$0B,$00,$05,$00,$00,$00,$04,$00,$00,$0B,$0B,$0B
+    .byte $00,$00,$0B,$00,$00,$03,$0B,$0B,$0B,$06,$00,$00,$00,$00,$00,$00
+    .byte $06,$08,$0B,$0B,$01,$0B,$00,$00,$00,$00,$00,$03,$06,$0B,$0B,$04
+    .byte $0B,$0B,$0B,$0B,$0B,$0B,$0B,$07,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B
+    .byte $0B,$0B,$0B,$0B,$00,$00,$00,$00
+; data region $19DF3F-$19DFFF (other): bank 0CE $DF3F-$DFFF: $00 fill to the end of the bank after the boards
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -1760,4 +1857,5 @@ LDE33:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00

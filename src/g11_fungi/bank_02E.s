@@ -2,6 +2,7 @@
 ; code 3608 bytes, CPU data 477, graphics 64, untouched 5806
 .segment "BANK_02E"
 
+; data region $05C000-$05C000 (unused): bank 02E $C000: bank ID byte ($0E, bank 14 in the game's numbering; the fixed bank at $C000); nothing reads it
     .byte $0E
 LC001:
     .addr LC003                 ; C001
@@ -18,8 +19,10 @@ LC00F:
     .byte $2A,$00,$1A,$00,$23,$00,$0A,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
     .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
 LC08F:
+; data region $05C08F-$05C090 (unused): bank 02E $C08F: the map pointer table of LoadMap (LDA $C08F,Y / $C090,Y at $ED86/$ED8B with map number * 2), entry 0 = $C091; Fungi never runs LoadMap: its only caller is JSR $ED64 at $E572 in the routine at $E555, which nothing calls
     .addr LC091                 ; C08F
 LC091:
+; data region $05C091-$05C092 (unused): bank 02E $C091-$C092: the two bytes the map pointer at $C08F points to ($01, $1B), followed by the digit-sprite table at $C093; read only through that pointer by LoadMap, which Fungi never runs
     .byte $01,$1B
 LC093:
     .byte $0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
@@ -33,12 +36,19 @@ LC0A7:
     .byte $29
 LC0B1:
 ; data region $05C0B1-$05C0BF (table): bank 02E $C0B1: row 0 (direction $0628 = 0, 0-3) of the 4 x 16 table read at $D975 with $0628*16 + step $06EC; the step stops at $0F (CMP at $D951), so entries 0-14 of each row are read
-    .byte $02,$06,$08,$0A,$0C,$0A,$0C,$0A,$0C,$0A,$0C,$0A,$0C,$0A,$0C,$0A
+    .byte $02,$06,$08,$0A,$0C,$0A,$0C,$0A,$0C,$0A,$0C,$0A,$0C,$0A,$0C
+; data region $05C0C0-$05C0C0 (unused): bank 02E $C0C0: entry 15 ($0A) of row 0 of the 4 x 16 table at $C0B1 read at $D975 with $0628*16 + step $06EC; the step stops at $0F (CMP #$0F at $D951) before it is used, so entry 15 of no row is read
+    .byte $0A
 ; data region $05C0C1-$05C0CF (table): bank 02E $C0B1: row 1 (direction $0628 = 1, 0-3) of the 4 x 16 table read at $D975 with $0628*16 + step $06EC; the step stops at $0F (CMP at $D951), so entries 0-14 of each row are read
-    .byte $82,$86,$88,$8A,$8C,$8A,$8C,$8A,$8C,$8A,$8C,$8A,$8C,$8A,$8C,$8A
+    .byte $82,$86,$88,$8A,$8C,$8A,$8C,$8A,$8C,$8A,$8C,$8A,$8C,$8A,$8C
+; data region $05C0D0-$05C0D0 (unused): bank 02E $C0D0: entry 15 ($8A) of row 1 of the 4 x 16 table at $C0B1 read at $D975 with $0628*16 + step $06EC; the step stops at $0F (CMP #$0F at $D951) before it is used, so entry 15 of no row is read
+    .byte $8A
 ; data region $05C0D1-$05C0DF (table): bank 02E $C0B1: row 2 (direction $0628 = 2, 0-3) of the 4 x 16 table read at $D975 with $0628*16 + step $06EC; the step stops at $0F (CMP at $D951), so entries 0-14 of each row are read
-    .byte $CC,$C0,$C4,$C8,$C4,$C8,$C4,$C8,$C4,$C8,$C4,$C8,$C4,$C8,$C4,$C8
-    .byte $8C,$80,$84,$88,$84,$88,$84,$88,$84,$88,$84,$88,$84,$88,$84,$88
+    .byte $CC,$C0,$C4,$C8,$C4,$C8,$C4,$C8,$C4,$C8,$C4,$C8,$C4,$C8,$C4
+; data region $05C0E0-$05C0E0 (unused): bank 02E $C0E0: entry 15 ($C8) of row 2 of the 4 x 16 table at $C0B1 read at $D975 with $0628*16 + step $06EC; the step stops at $0F (CMP #$0F at $D951) before it is used, so entry 15 of no row is read
+    .byte $C8,$8C,$80,$84,$88,$84,$88,$84,$88,$84,$88,$84,$88,$84,$88,$84
+; data region $05C0F0-$05C0F0 (unused): bank 02E $C0F0: entry 15 ($88) of row 3 of the 4 x 16 table at $C0B1 read at $D975 with $0628*16 + step $06EC; the step stops at $0F (CMP #$0F at $D951) before it is used, so entry 15 of no row is read
+    .byte $88
 LC0F1:
     .byte $00
 ; data region $05C0F2-$05C0FF (table): bank 02E $C0F1: per-level byte (15 levels), read by InitLevelState $CCDF into $0642 with level $06D0 (0-14, CMP #$0F at $CC09)
@@ -311,13 +321,16 @@ RunGame:
     JSR TitleScreenStub         ; CB50
     JSR PlayGame                ; CB53
     JMP RunGame                 ; CB56
+; data region $05CB59-$05CB59 (unused): bank 02E $CB59: RTS after JMP RunGame at $CB56; no branch or jump reaches it
     .byte $60
 TitleScreenStub:
 ; a lone RTS; the bytes after it are never run (a loop that waits for Start, PadPressed bit 4)
     RTS                         ; CB5A
-    .byte $A9,$00,$8D,$CD,$05,$A9,$00,$85,$58,$A9,$00,$85,$59,$20,$42,$E5
-    .byte $20,$89,$E5,$20,$E6,$A2,$20,$B7,$E5,$A5,$34,$29,$10,$D0,$06,$20
-    .byte $BA,$E5,$4C,$6E,$CB,$20,$90,$E5,$60
+    .byte $A9
+; data region $05CB5C-$05CB83 (unused): bank 02E $CB5C-$CB83: the title loop after the lone RTS of TitleScreenStub ($CB5A): request 0, $58/$59 = 0, LoadStageNumber, ScreenOn, then each frame JSR $A2E6, JmpBiosKeyFun and EndFrame until Start ($34 bit 4), ScreenOff, RTS; the RTS at $CB5A means it never runs, and nothing points to $CB5B
+    .byte $00,$8D,$CD,$05,$A9,$00,$85,$58,$A9,$00,$85,$59,$20,$42,$E5,$20
+    .byte $89,$E5,$20,$E6,$A2,$20,$B7,$E5,$A5,$34,$29,$10,$D0,$06,$20,$BA
+    .byte $E5,$4C,$6E,$CB,$20,$90,$E5,$60
 PlayGame:
 ; lives $06C7=3, level $06D0=0, score $06DA-$06DD=0; per level loads stage 0, draws the cells, then runs the frame loop until $06D1 says level done (1) or life lost (2)
     LDA #$01                    ; CB84
@@ -432,6 +445,7 @@ LCC80:
 LCC89:
     JSR EndFrame                ; CC89
     JMP LCBE8                   ; CC8C
+; data region $05CC8F-$05CC92 (unused): bank 02E $CC8F-$CC92: JSR ScreenOff / RTS after JMP $CBE8 at $CC8C; no branch, jump or word reaches $CC8F
     .byte $20,$90,$E5,$60
 InitLevelState:
 ; clears the level flags, timer digits $06CB-$06CD, 8 timed-cell slots $0600-$0627, player cell $06D5 and position $06D2/$06D3 from tables indexed by level $06D0
@@ -2053,4 +2067,109 @@ LD9B0:
     DEC CellAnimDelay           ; D9B0
 LD9B3:
     RTS                         ; D9B3
-    .incbin "baserom.bin", $05D9B4, $064C   ; 0% read by CPU
+    .byte $00,$00,$FA,$FF,$F4,$FF,$EE,$FF,$E7,$FF,$E1,$FF,$DB,$FF,$D5,$FF
+    .byte $CF,$FF,$C8,$FF,$C2,$FF,$BC,$FF,$B6,$FF,$B0,$FF,$AA,$FF,$A4,$FF
+    .byte $9F,$FF,$99,$FF,$93,$FF,$8D,$FF,$88,$FF,$82,$FF,$7D,$FF,$78,$FF
+    .byte $72,$FF,$6D,$FF,$68,$FF,$63,$FF,$5E,$FF,$59,$FF,$55,$FF,$50,$FF
+    .byte $4B,$FF,$47,$FF,$43,$FF,$3F,$FF,$3B,$FF,$37,$FF,$33,$FF,$2F,$FF
+    .byte $2C,$FF,$28,$FF,$25,$FF,$22,$FF,$1F,$FF,$1C,$FF,$19,$FF,$16,$FF
+    .byte $14,$FF,$12,$FF,$0F,$FF,$0D,$FF,$0C,$FF,$0A,$FF,$08,$FF,$07,$FF
+    .byte $05,$FF,$04,$FF,$03,$FF,$02,$FF,$02,$FF,$01,$FF,$01,$FF,$01,$FF
+    .byte $00,$FF,$01,$FF,$01,$FF,$01,$FF,$02,$FF,$02,$FF,$03,$FF,$04,$FF
+    .byte $05,$FF,$07,$FF,$08,$FF,$0A,$FF,$0C,$FF,$0D,$FF,$0F,$FF,$12,$FF
+    .byte $14,$FF,$16,$FF,$19,$FF,$1C,$FF,$1F,$FF,$22,$FF,$25,$FF,$28,$FF
+    .byte $2C,$FF,$2F,$FF,$33,$FF,$37,$FF,$3B,$FF,$3F,$FF,$43,$FF,$47,$FF
+    .byte $4B,$FF,$50,$FF,$55,$FF,$59,$FF,$5E,$FF,$63,$FF,$68,$FF,$6D,$FF
+    .byte $72,$FF,$78,$FF,$7D,$FF,$82,$FF,$88,$FF,$8D,$FF,$93,$FF,$99,$FF
+    .byte $9F,$FF,$A4,$FF,$AA,$FF,$B0,$FF,$B6,$FF,$BC,$FF,$C2,$FF,$C8,$FF
+    .byte $CF,$FF,$D5,$FF,$DB,$FF,$E1,$FF,$E7,$FF,$EE,$FF,$F4,$FF,$FA,$FF
+    .byte $00,$00,$06,$00,$0C,$00,$12,$00,$19,$00,$1F,$00,$25,$00,$2B,$00
+    .byte $31,$00,$38,$00,$3E,$00,$44,$00,$4A,$00,$50,$00,$56,$00,$5C,$00
+    .byte $61,$00,$67,$00,$6D,$00,$73,$00,$78,$00,$7E,$00,$83,$00,$88,$00
+    .byte $8E,$00,$93,$00,$98,$00,$9D,$00,$A2,$00,$A7,$00,$AB,$00,$B0,$00
+    .byte $B5,$00,$B9,$00,$BD,$00,$C1,$00,$C5,$00,$C9,$00,$CD,$00,$D1,$00
+    .byte $D4,$00,$D8,$00,$DB,$00,$DE,$00,$E1,$00,$E4,$00,$E7,$00,$EA,$00
+    .byte $EC,$00,$EE,$00,$F1,$00,$F3,$00,$F4,$00,$F6,$00,$F8,$00,$F9,$00
+    .byte $FB,$00,$FC,$00,$FD,$00,$FE,$00,$FE,$00,$FF,$00,$FF,$00,$FF,$00
+; data region $05DB34-$05DB35 (unused): bank 02E: the word $0100 at entry 192 of the 256-word sine table at $D9B4 (library data, as in Go Bang at $D1CC); nothing in Fungi reads it; the rest of the table is counted as a copy
+    .byte $00,$01,$FF,$00,$FF,$00,$FF,$00,$FE,$00,$FE,$00,$FD,$00,$FC,$00
+    .byte $FB,$00,$F9,$00,$F8,$00,$F6,$00,$F4,$00,$F3,$00,$F1,$00,$EE,$00
+    .byte $EC,$00,$EA,$00,$E7,$00,$E4,$00,$E1,$00,$DE,$00,$DB,$00,$D8,$00
+    .byte $D4,$00,$D1,$00,$CD,$00,$C9,$00,$C5,$00,$C1,$00,$BD,$00,$B9,$00
+    .byte $B5,$00,$B0,$00,$AB,$00,$A7,$00,$A2,$00,$9D,$00,$98,$00,$93,$00
+    .byte $8E,$00,$88,$00,$83,$00,$7E,$00,$78,$00,$73,$00,$6D,$00,$67,$00
+    .byte $61,$00,$5C,$00,$56,$00,$50,$00,$4A,$00,$44,$00,$3E,$00,$38,$00
+    .byte $31,$00,$2B,$00,$25,$00,$1F,$00,$19,$00,$12,$00,$0C,$00,$06,$00
+; data region $05DBB4-$05DBB5 (unused): bank 02E: the first word ($0100) of the 16-bit cosine-shaped table at $DBB4 (library data, as in Go Bang at $D3CC); nothing in Fungi reads it; the rest is counted as a copy
+    .byte $00,$01,$FF,$00,$FF,$00,$FF,$00,$FE,$00,$FE,$00,$FD,$00,$FC,$00
+    .byte $FB,$00,$F9,$00,$F8,$00,$F6,$00,$F4,$00,$F3,$00,$F1,$00,$EE,$00
+    .byte $EC,$00,$EA,$00,$E7,$00,$E4,$00,$E1,$00,$DE,$00,$DB,$00,$D8,$00
+    .byte $D4,$00,$D1,$00,$CD,$00,$C9,$00,$C5,$00,$C1,$00,$BD,$00,$B9,$00
+    .byte $B5,$00,$B0,$00,$AB,$00,$A7,$00,$A2,$00,$9D,$00,$98,$00,$93,$00
+    .byte $8E,$00,$88,$00,$83,$00,$7E,$00,$78,$00,$73,$00,$6D,$00,$67,$00
+    .byte $61,$00,$5C,$00,$56,$00,$50,$00,$4A,$00,$44,$00,$3E,$00,$38,$00
+    .byte $31,$00,$2B,$00,$25,$00,$1F,$00,$19,$00,$12,$00,$0C,$00,$06,$00
+    .byte $00,$00,$FA,$FF,$F4,$FF,$EE,$FF,$E7,$FF,$E1,$FF,$DB,$FF,$D5,$FF
+    .byte $CF,$FF,$C8,$FF,$C2,$FF,$BC,$FF,$B6,$FF,$B0,$FF,$AA,$FF,$A4,$FF
+    .byte $9F,$FF,$99,$FF,$93,$FF,$8D,$FF,$88,$FF,$82,$FF,$7D,$FF,$78,$FF
+    .byte $72,$FF,$6D,$FF,$68,$FF,$63,$FF,$5E,$FF,$59,$FF,$55,$FF,$50,$FF
+    .byte $4B,$FF,$47,$FF,$43,$FF,$3F,$FF,$3B,$FF,$37,$FF,$33,$FF,$2F,$FF
+    .byte $2C,$FF,$28,$FF,$25,$FF,$22,$FF,$1F,$FF,$1C,$FF,$19,$FF,$16,$FF
+    .byte $14,$FF,$12,$FF,$0F,$FF,$0D,$FF,$0C,$FF,$0A,$FF,$08,$FF,$07,$FF
+    .byte $05,$FF,$04,$FF,$03,$FF,$02,$FF,$02,$FF,$01,$FF,$01,$FF,$01,$FF
+    .byte $00,$FF,$01,$FF,$01,$FF,$01,$FF,$02,$FF,$02,$FF,$03,$FF,$04,$FF
+    .byte $05,$FF,$07,$FF,$08,$FF,$0A,$FF,$0C,$FF,$0D,$FF,$0F,$FF,$12,$FF
+    .byte $14,$FF,$16,$FF,$19,$FF,$1C,$FF,$1F,$FF,$22,$FF,$25,$FF,$28,$FF
+    .byte $2C,$FF,$2F,$FF,$33,$FF,$37,$FF,$3B,$FF,$3F,$FF,$43,$FF,$47,$FF
+    .byte $4B,$FF,$50,$FF,$55,$FF,$59,$FF,$5E,$FF,$63,$FF,$68,$FF,$6D,$FF
+    .byte $72,$FF,$78,$FF,$7D,$FF,$82,$FF,$88,$FF,$8D,$FF,$93,$FF,$99,$FF
+    .byte $9F,$FF,$A4,$FF,$AA,$FF,$B0,$FF,$B6,$FF,$BC,$FF,$C2,$FF,$C8,$FF
+    .byte $CF,$FF,$D5,$FF,$DB,$FF,$E1,$FF,$E7,$FF,$EE,$FF,$F4,$FF,$FA,$FF
+    .byte $00,$00,$06,$00,$0C,$00,$12,$00,$19,$00,$1F,$00,$25,$00,$2B,$00
+    .byte $31,$00,$38,$00,$3E,$00,$44,$00,$4A,$00,$50,$00,$56,$00,$5C,$00
+    .byte $61,$00,$67,$00,$6D,$00,$73,$00,$78,$00,$7E,$00,$83,$00,$88,$00
+    .byte $8E,$00,$93,$00,$98,$00,$9D,$00,$A2,$00,$A7,$00,$AB,$00,$B0,$00
+    .byte $B5,$00,$B9,$00,$BD,$00,$C1,$00,$C5,$00,$C9,$00,$CD,$00,$D1,$00
+    .byte $D4,$00,$D8,$00,$DB,$00,$DE,$00,$E1,$00,$E4,$00,$E7,$00,$EA,$00
+    .byte $EC,$00,$EE,$00,$F1,$00,$F3,$00,$F4,$00,$F6,$00,$F8,$00,$F9,$00
+    .byte $FB,$00,$FC,$00,$FD,$00,$FE,$00,$FE,$00,$FF,$00,$FF,$00,$FF,$00
+; data region $05DDB4-$05DEB4 (unused): bank 02E $DDB4-$DEB4: arctangent table, 257 bytes rising from 0 to $20 for the ratio smaller/larger x 256; the same bytes are Earth'sstarfighter's aim-angle table at $8E28 (bank 040, read by GetAimAngle, LDA $8E28,Y at $D929); nothing in Fungi points to it
+    .byte $00,$00,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$02,$02,$02
+    .byte $02,$02,$02,$03,$03,$03,$03,$03,$03,$03,$04,$04,$04,$04,$04,$04
+    .byte $05,$05,$05,$05,$05,$05,$06,$06,$06,$06,$06,$06,$06,$07,$07,$07
+    .byte $07,$07,$07,$08,$08,$08,$08,$08,$08,$08,$09,$09,$09,$09,$09,$09
+    .byte $09,$0A,$0A,$0A,$0A,$0A,$0A,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0C,$0C
+    .byte $0C,$0C,$0C,$0C,$0C,$0D,$0D,$0D,$0D,$0D,$0D,$0D,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$10,$10,$10,$10,$10
+    .byte $10,$10,$11,$11,$11,$11,$11,$11,$11,$11,$12,$12,$12,$12,$12,$12
+    .byte $12,$13,$13,$13,$13,$13,$13,$13,$13,$14,$14,$14,$14,$14,$14,$14
+    .byte $14,$14,$15,$15,$15,$15,$15,$15,$15,$15,$16,$16,$16,$16,$16,$16
+    .byte $16,$16,$16,$17,$17,$17,$17,$17,$17,$17,$17,$17,$18,$18,$18,$18
+    .byte $18,$18,$18,$18,$18,$19,$19,$19,$19,$19,$19,$19,$19,$19,$1A,$1A
+    .byte $1A,$1A,$1A,$1A,$1A,$1A,$1A,$1A,$1B,$1B,$1B,$1B,$1B,$1B,$1B,$1B
+    .byte $1B,$1B,$1B,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1D,$1D,$1D
+    .byte $1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1E,$1E,$1E,$1E,$1E,$1E,$1E
+    .byte $1E,$1E,$1E,$1E,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F
+    .byte $20
+; data region $05DEB5-$05DEF4 (unused): bank 02E $DEB5-$DEF4: 64-byte table that follows the arctangent table in the library data (two runs of 32 values stepping by 8, $BC down to $C4 and $44 up to $3C); nothing in Fungi points to it
+    .byte $BC,$B4,$AC,$A4,$9C,$94,$8C,$84,$7C,$74,$6C,$64,$5C,$54,$4C,$44
+    .byte $3C,$34,$2C,$24,$1C,$14,$0C,$04,$FC,$F4,$EC,$E4,$DC,$D4,$CC,$C4
+    .byte $44,$4C,$54,$5C,$64,$6C,$74,$7C,$84,$8C,$94,$9C,$A4,$AC,$B4,$BC
+    .byte $C4,$CC,$D4,$DC,$E4,$EC,$F4,$FC,$04,$0C,$14,$1C,$24,$2C,$34,$3C
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

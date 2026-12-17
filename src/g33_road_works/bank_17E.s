@@ -2,6 +2,7 @@
 ; code 5057 bytes, CPU data 314, graphics 2, untouched 6316
 .segment "BANK_17E"
 
+; data region $2FC000-$2FC000 (unused): bank 17E $C000: bank number byte $06 (Road Works numbers its banks 0-7; this is the fixed $C000 bank); nothing reads the byte
     .incbin "baserom.bin", $2FC000, $0401   ; 0% read by CPU
 LC401:
     .addr LC405                 ; C401
@@ -1386,16 +1387,20 @@ GetMapMetatile:
     INY                         ; CE9C
 LCE9D:
     RTS                         ; CE9D
+; data region $2FCE9E-$2FCEAB (unused): code: start of routine $CE9E (map word from ($78),Y at row $17 / column $16, times 4 plus $7C/$7D, then the 2-byte entry picked by bits 0 of $68/$69 stored into the $7C00 buffer at row $68 / column $69); nothing calls it (no JSR/JMP/JMP() or absolute operand, word or LDA #</LDA #> pair for them in banks 178-17F outside these routines; the only byte matches are inside graphics banks 178-179, sound data or other instructions' operands)
     .byte $A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05,$A4,$16,$B1,$04
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
-    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5,$68,$29,$01,$0A
-    .byte $A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8,$B1,$04,$48,$A5
-    .byte $68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06
-    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$69
-    .byte $85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00,$91,$04,$68,$A0
-    .byte $01,$91,$04,$60,$A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05
-    .byte $A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04
-    .byte $26,$05,$A5,$04,$18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+; data region $2FCECA-$2FCF1F (unused): code: rest of the uncalled routine $CE9E (from the operand of LDA $68 at $CEC9; RTS at $CF11) and start of the twin routine $CF12 (same lookup, stores two entries 32 bytes apart), which nothing calls (no JSR/JMP/JMP() or absolute operand, word or LDA #</LDA #> pair for them in banks 178-17F outside these routines; the only byte matches are inside graphics banks 178-179, sound data or other instructions' operands)
+    .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
+    .byte $B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06
+    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5
+    .byte $04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00
+    .byte $91,$04,$68,$A0,$01,$91,$04,$60,$A5,$17,$A8,$B1,$78,$85,$04,$C8
+    .byte $B1,$78,$85,$05,$A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04
+    .byte $26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$7C,$85,$04,$A5,$05,$65
+    .byte $7D,$85,$05,$A5
+; data region $2FCF3E-$2FCF86 (unused): code: rest of the uncalled routine $CF12 (RTS at $CF86)
     .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
     .byte $C8,$B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
@@ -2340,6 +2345,7 @@ SpawnRecordInSlots6to7:
     JSR DoNothing               ; D603
     JSR SpawnObjectSlots6to7    ; D606
     RTS                         ; D609
+; data region $2FD60A-$2FD6A5 (unused): code: hitbox helpers $D60A (JSR $D611 / JSR $D639), $D611, $D639, $D661 (JSR $D668 / JSR $D690), $D668 and $D690 for objects in the kernel object tables at $6000-$61FF (see $2FE4AF) (centre and half-size from $6020/$6028/$6038/$6040 and $6130-$6148,X), called only from the uncalled collision loops at $D74C-$D8A0
     .byte $20,$11,$D6,$20,$39,$D6,$60,$BD,$40,$61,$18,$7D,$30,$61,$4A,$85
     .byte $0E,$BD,$20,$60,$38,$FD,$30,$61,$85,$12,$BD,$28,$60,$E9,$00,$85
     .byte $13,$A5,$12,$18,$65,$0E,$85,$12,$A5,$13,$69,$00,$85,$13,$60,$BD
@@ -2410,6 +2416,7 @@ LD719:
     CLC                         ; D719
 LD71A:
     RTS                         ; D71A
+; data region $2FD71B-$2FD7FF (unused): code: routine $D71B (marks two objects as touching in $60F0,X/$60F0,Y and lowers $60D8 by $60E0) and the collision loops $D74C, $D77E, $D7CE (each pairs object slots of the kernel object tables at $6000 with JSR $D60A/$D661/$D6B8/$D71B); nothing calls the loops (no JSR/JMP/JMP() or absolute operand, word or LDA #</LDA #> pair for them in banks 178-17F outside these routines; the only byte matches are inside graphics banks 178-179, sound data or other instructions' operands); $D71B is called only from them
     .byte $8A,$09,$40,$99,$F0,$60,$98,$09,$40,$9D,$F0,$60,$BD,$D8,$60,$C9
     .byte $FF,$F0,$0B,$38,$F9,$E0,$60,$B0,$02,$A9,$00,$9D,$D8,$60,$B9,$D8
     .byte $60,$C9,$FF,$F0,$0B,$38,$FD,$E0,$60,$B0,$02,$A9,$00,$99,$D8,$60
@@ -2424,18 +2431,20 @@ LD71A:
     .byte $D0,$B3,$60,$A2,$00,$BD,$E8,$60,$29,$0F,$F0,$23,$20,$0A,$D6,$A0
     .byte $06,$98,$45,$26,$29,$01,$D0,$12,$B9,$E8,$60,$29,$0F,$F0,$0B,$20
     .byte $61,$D6,$20,$B8,$D6,$90,$03,$20,$1B,$D7,$C8,$C0,$08,$D0,$E2,$E8
-    .byte $E0,$01,$D0,$D1,$60,$A2,$01,$BD,$E8,$60,$29,$0F,$F0,$23,$20,$0A
-    .byte $D6,$A0,$08,$98,$45,$26,$29,$01,$D0,$12,$B9,$E8,$60,$29,$0F,$F0
-    .byte $0B,$20,$61,$D6,$20,$B8,$D6,$90,$03,$20,$1B,$D7,$C8,$C0,$08,$D0
-    .byte $E2,$E8,$E0,$06,$D0,$D1,$60,$A2,$01,$BD,$E8,$60,$29,$0F,$F0,$23
-    .byte $20,$0A,$D6,$A0,$06,$98,$45,$26,$29,$01,$D0,$12,$B9,$E8,$60,$29
-    .byte $0F,$F0,$0B,$20,$61,$D6,$20,$B8,$D6,$90,$03,$20,$1B,$D7,$C8,$C0
-    .byte $08,$D0,$E2,$E8,$E0,$06,$D0,$D1,$60,$A2,$00,$BD,$E8,$60,$29,$0F
-    .byte $F0,$2E,$A9,$FF,$9D,$F0,$61,$20,$0A,$D6,$A0,$08,$B9,$E8,$60,$29
-    .byte $0F,$F0,$18,$A9,$FF,$99,$F0,$61,$20,$61,$D6,$20,$B8,$D6,$90,$0B
-    .byte $20,$1B,$D7,$98,$9D,$F0,$61,$8A,$99,$F0,$61,$C8,$C0,$08,$D0,$DC
-    .byte $E8,$E0,$01,$D0,$C6,$60,$A2,$00,$BD,$F0,$60,$29,$40,$F0,$08,$BD
-    .byte $F0,$60,$29,$BF,$9D,$F0,$60,$E8,$E0,$08,$D0,$EC,$60
+    .byte $E0,$01,$D0,$D1,$60,$A2,$01,$BD,$E8,$60,$29,$0F
+; data region $2FD807-$2FD8B7 (unused): code: three more collision loops of the same kind ($D807, $D832, $D864) and $D8A1 (clears bit 6 of $60F0,X for 8 slots); nothing calls them (no JSR/JMP/JMP() or absolute operand, word or LDA #</LDA #> pair for them in banks 178-17F outside these routines; the only byte matches are inside graphics banks 178-179, sound data or other instructions' operands) (the bytes $D800-$D806 between them were read as data in the recordings and are left out)
+    .byte $F0,$23,$20,$0A,$D6,$A0,$08,$98,$45,$26,$29,$01,$D0,$12,$B9,$E8
+    .byte $60,$29,$0F,$F0,$0B,$20,$61,$D6,$20,$B8,$D6,$90,$03,$20,$1B,$D7
+    .byte $C8,$C0,$08,$D0,$E2,$E8,$E0,$06,$D0,$D1,$60,$A2,$01,$BD,$E8,$60
+    .byte $29,$0F,$F0,$23,$20,$0A,$D6,$A0,$06,$98,$45,$26,$29,$01,$D0,$12
+    .byte $B9,$E8,$60,$29,$0F,$F0,$0B,$20,$61,$D6,$20,$B8,$D6,$90,$03,$20
+    .byte $1B,$D7,$C8,$C0,$08,$D0,$E2,$E8,$E0,$06,$D0,$D1,$60,$A2,$00,$BD
+    .byte $E8,$60,$29,$0F,$F0,$2E,$A9,$FF,$9D,$F0,$61,$20,$0A,$D6,$A0,$08
+    .byte $B9,$E8,$60,$29,$0F,$F0,$18,$A9,$FF,$99,$F0,$61,$20,$61,$D6,$20
+    .byte $B8,$D6,$90,$0B,$20,$1B,$D7,$98,$9D,$F0,$61,$8A,$99,$F0,$61,$C8
+    .byte $C0,$08,$D0,$DC,$E8,$E0,$01,$D0,$C6,$60,$A2,$00,$BD,$F0,$60,$29
+    .byte $40,$F0,$08,$BD,$F0,$60,$29,$BF,$9D,$F0,$60,$E8,$E0,$08,$D0,$EC
+    .byte $60
     LDA #$00                    ; D8B8
     STA MapSpeedY               ; D8BA
     LDA #$00                    ; D8BC

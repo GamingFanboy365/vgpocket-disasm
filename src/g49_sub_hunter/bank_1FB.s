@@ -2,6 +2,7 @@
 ; code 3044 bytes, CPU data 870, graphics 0, untouched 5396
 .segment "BANK_1FB"
 
+; data region $3F6000-$3F6000 (unused): bank 1FB $8000: bank ID byte, the bank's own number as the game stores it in Addr8000Bank ($06: LDA #$06 / STA Addr8000Bank at $F9EC maps this sound bank; bank 1FD starts with $0A, mapped by LDA #$0A at $C152, 1FC with $01, 1FE $0C, 1FF $0E); nothing reads it
     .incbin "baserom.bin", $3F6000, $0800   ; never accessed in recorded play
 StopAllSounds:
 ; clear the six channel sound numbers $0C19-$0C1E and $0C7C, then SilenceApu
@@ -132,16 +133,20 @@ B1FB_88F0:
     LDY SndScratch+1            ; 88F2
     RTS                         ; 88F4
     .byte $8D,$6F,$0C,$C9,$00,$F0,$03,$4C,$12,$88,$AD,$1D,$0C,$D0,$0C,$AD
-    .byte $19,$0C,$F0,$07,$A2,$00,$A0,$00,$20,$1B,$89,$60
+    .byte $19,$0C,$F0,$07,$A2,$00,$A0
+; data region $3F690C-$3F6910 (unused): bank 1FB $890C-$8910: end of the sound-driver routine at $88F5 (... LDY #$00 / JSR RestoreChannelVolume / RTS); its only caller is the unused routine at $8957 (JSR $88F5 at $895F)
+    .byte $00,$20,$1B,$89,$60
 ; data region $3F6911-$3F6940 (code): bank 1FB $8911-$8941: reached from the not-taken side of BEQ $9478
     .byte $A9,$30,$9D,$00,$40,$20,$AA,$94,$D0,$12
 RestoreChannelVolume:
 ; called but left as data bytes: volume $30 if the channel is resting or muted ($0C25,X & $41, $0C7B), else $0C6D,X through $8A85; then the saved period $0CBB/$0C67 to SQ1_LO/HI,Y
     .byte $BD,$25,$0C,$29,$41,$0D,$7B,$0C,$D0,$EC,$BD,$6D,$0C,$20,$85,$8A
     .byte $A2,$00,$BD,$BB,$0C,$99,$02,$40,$20,$AA,$94,$BD,$67,$0C,$09,$08
-    .byte $99,$03,$40,$4C,$AA,$94,$AD,$7C,$0C,$F0,$11,$EE,$82,$0C,$AD,$82
-    .byte $0C,$CD,$7C,$0C,$D0,$06,$A9,$00,$8D,$82,$0C,$60,$AD,$12,$0C,$CD
-    .byte $7B,$0C,$F0,$03,$20,$F5,$88
+    .byte $99,$03,$40,$4C,$AA,$94
+; data region $3F6941-$3F6961 (unused): bank 1FB $8941-$8961: two sound-driver routines nothing calls: $8941 counts $0C82 up to $0C7C and wraps it to 0 (RTS); $8957 calls $88F5 when $0C12 != $0C7B and falls into UpdateSoundChannels; decode cleanly; the same bytes sit in Leap, Fun Moves, Free Throws, Egg Catcher, Bulls-eye, Grow and Mow, Surf's Up and Lawn Gems, never run in any of them
+    .byte $AD,$7C,$0C,$F0,$11,$EE,$82,$0C,$AD,$82,$0C,$CD,$7C,$0C,$D0,$06
+    .byte $A9,$00,$8D,$82,$0C,$60,$AD,$12,$0C,$CD,$7B,$0C,$F0,$03,$20,$F5
+    .byte $88
 UpdateSoundChannels:
 ; X = 0-5: UpdateSoundChannel for each channel with a sound ($0C19,X)
     LDX #$00                    ; 8962
@@ -1956,19 +1961,20 @@ B1FB_9925:
 B1FB_992F:
     .byte $FF
 B1FB_9930:
-    .byte $E9,$30,$EA,$04,$D5,$70,$02,$12,$E3,$01,$C1,$C1,$01,$E4,$41,$71
-    .byte $91,$C1,$E3,$01,$C1,$C1,$01,$E4,$41,$81,$91,$C1,$E3,$01,$C1,$C1
-    .byte $01,$E4,$41,$71,$91,$C1,$E3,$01,$C1,$C1,$01,$E4,$41,$81,$91,$C1
-    .byte $E3,$01,$C1,$C1,$01,$E4,$41,$71,$91,$C1,$E3,$01,$C1,$C1,$01,$E4
-    .byte $41,$81,$91,$C1,$E3,$01,$C1,$C1,$01,$E4,$41,$71,$91,$C1,$E3,$01
-    .byte $C1,$C1,$01,$E4,$41,$81,$91,$C1,$E3,$21,$C1,$C1,$21,$E4,$51,$91
-    .byte $E3,$21,$C1,$21,$C1,$C1,$21,$E4,$51,$91,$E3,$21,$C1,$21,$C1,$C1
-    .byte $21,$E4,$51,$91,$E3,$21,$C1,$21,$C1,$C1,$21,$E4,$51,$91,$E3,$21
-    .byte $C1,$E4,$B1,$C1,$20,$52,$C1,$71,$C1,$71,$B1,$C1,$20,$51,$C1,$71
-    .byte $C1,$71,$B1,$C1,$20,$52,$C1,$71,$C1,$71,$B1,$C1,$20,$51,$C1,$71
-    .byte $C1,$71,$B1,$C1,$20,$52,$C1,$71,$C1,$71,$B1,$C1,$20,$51,$C1,$71
-    .byte $C1,$71,$B1,$C1,$20,$52,$C1,$71,$C1,$71,$B1,$C1,$20,$51,$C1,$71
-    .byte $C1,$71,$FE,$FF
+    .byte $E9,$30,$EA,$04,$D5,$70,$02,$12,$E3
+; data region $3F7939-$3F79F6 (unused): bank 1FB $9939-$99F6: rest of a square-1 music stream at $9930 in the driver's format (octave/note bytes, ending with the loop command $FE $FF $9930 and the $FD that closes every stream); the header of sounds $28-$2C ($9925) points channel 0 at $992F, the $FF just before it, so the stream never plays; with that pointer patched to $9930 the driver (run in tools/musiclist.py's interpreter) reads exactly $9930-$99F5 and loops
+    .byte $01,$C1,$C1,$01,$E4,$41,$71,$91,$C1,$E3,$01,$C1,$C1,$01,$E4,$41
+    .byte $81,$91,$C1,$E3,$01,$C1,$C1,$01,$E4,$41,$71,$91,$C1,$E3,$01,$C1
+    .byte $C1,$01,$E4,$41,$81,$91,$C1,$E3,$01,$C1,$C1,$01,$E4,$41,$71,$91
+    .byte $C1,$E3,$01,$C1,$C1,$01,$E4,$41,$81,$91,$C1,$E3,$01,$C1,$C1,$01
+    .byte $E4,$41,$71,$91,$C1,$E3,$01,$C1,$C1,$01,$E4,$41,$81,$91,$C1,$E3
+    .byte $21,$C1,$C1,$21,$E4,$51,$91,$E3,$21,$C1,$21,$C1,$C1,$21,$E4,$51
+    .byte $91,$E3,$21,$C1,$21,$C1,$C1,$21,$E4,$51,$91,$E3,$21,$C1,$21,$C1
+    .byte $C1,$21,$E4,$51,$91,$E3,$21,$C1,$E4,$B1,$C1,$20,$52,$C1,$71,$C1
+    .byte $71,$B1,$C1,$20,$51,$C1,$71,$C1,$71,$B1,$C1,$20,$52,$C1,$71,$C1
+    .byte $71,$B1,$C1,$20,$51,$C1,$71,$C1,$71,$B1,$C1,$20,$52,$C1,$71,$C1
+    .byte $71,$B1,$C1,$20,$51,$C1,$71,$C1,$71,$B1,$C1,$20,$52,$C1,$71,$C1
+    .byte $71,$B1,$C1,$20,$51,$C1,$71,$C1,$71,$FE,$FF
     .addr B1FB_9930             ; 99F4
     .byte $FD
 B1FB_99F7:
@@ -1986,6 +1992,7 @@ B1FB_99F7:
     .byte $71,$E3,$21,$E4,$71,$B1,$E3,$01,$E4,$20,$51,$E3,$20,$00,$E4,$71
     .byte $E3,$21,$E4,$71,$FE,$FF
     .addr B1FB_99F7             ; 9ABD
+; data region $3F7ABF-$3F7ABF (unused): bank 1FB $9ABF: $FD after the loop command ($FE $FF $99F7) of the square-2 stream at $99F7; every stream in this bank ends with $FD after its $FF or $FE $FF jump, which the driver never reaches
     .byte $FD
 B1FB_9AC0:
     .byte $EA,$04,$D5,$02,$E3,$01,$C1,$01,$C1,$41,$C1,$C1,$41,$01,$01,$C1
@@ -2000,6 +2007,7 @@ B1FB_9AC0:
     .byte $C1,$21,$C1,$C1,$71,$21,$C1,$21,$C1,$71,$C1,$21,$C1,$21,$C1,$C1
     .byte $21,$21,$C1,$C1,$21,$FE,$FF
     .addr B1FB_9AC0             ; 9B67
+; data region $3F7B69-$3F7B69 (unused): bank 1FB $9B69: $FD after the loop command ($FE $FF $9AC0) of the triangle stream at $9AC0; the driver never reaches it
     .byte $FD
 B1FB_9B6A:
     .byte $00,$04
@@ -2057,13 +2065,17 @@ B1FB_9C96:
     .addr B1FB_9C9A             ; 9C98
 B1FB_9C9A:
     .byte $09,$4E,$6E,$9E,$CE,$EE,$EE,$DE,$CE,$BE,$AE,$9E,$8E,$7E,$7E,$6E
-    .byte $5E,$4E,$3E,$2E,$2E,$2E,$0E,$FF,$FD
+    .byte $5E,$4E,$3E,$2E,$2E,$2E,$0E,$FF
+; data region $3F7CB2-$3F7CB2 (unused): bank 1FB $9CB2: $FD after the $FF that ends the stream at $9C9A; the driver never reaches it
+    .byte $FD
 B1FB_9CB3:
     .byte $00,$05
     .addr B1FB_9CB7             ; 9CB5
 B1FB_9CB7:
     .byte $08,$43,$63,$93,$C3,$E3,$E3,$D3,$C3,$B3,$A3,$93,$83,$73,$73,$63
-    .byte $53,$43,$33,$23,$23,$23,$03,$FF,$FD,$00,$00,$00,$00,$00,$00,$00
+    .byte $53,$43,$33,$23,$23,$23,$03,$FF
+; data region $3F7CCF-$3F7CCF (unused): bank 1FB $9CCF: $FD after the $FF that ends the stream at $9CB7; the driver never reaches it
+    .byte $FD,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -2114,4 +2126,4 @@ B1FB_9CB7:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00

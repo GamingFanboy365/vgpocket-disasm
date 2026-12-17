@@ -2,6 +2,7 @@
 ; code 3142 bytes, CPU data 1656, graphics 0, untouched 4506
 .segment "BANK_17D"
 
+; data region $2FA000-$2FA000 (unused): bank 17D $8000: bank number byte $05 (LDA #$05 / STA Addr8000Bank at $B167 and $D9DD map this sound bank); nothing reads the byte
     .byte $05
 B17D_8001:
     .addr B17D_8021             ; 8001
@@ -275,7 +276,9 @@ B17D_83F1:
     LDY SndScratch+1            ; 83F3
     RTS                         ; 83F5
     .byte $8D,$5D,$04,$C9,$00,$F0,$03,$4C,$13,$83,$AD,$0B,$04,$D0,$0C,$AD
-    .byte $07,$04,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$84,$60
+    .byte $07,$04,$F0,$07,$A2,$00,$A0
+; data region $2FA40D-$2FA411 (unused): code: the operand of LDY #0 at $840C, JSR $841C, RTS: the end of the sound-driver routine $83F6 (ApplySoundMute in other games); its only caller is the JSR $83F6 at $8460 inside the uncalled driver entry $8442
+    .byte $00,$20,$1C,$84,$60
 B17D_8412:
     LDA #$30                    ; 8412
     STA SQ1_VOL,X               ; 8414
@@ -298,6 +301,7 @@ B17D_842E:
     ORA #$08                    ; 843A
     STA SQ1_HI,Y                ; 843C
     JMP DelayAfterApuWrite      ; 843F
+; data region $2FA442-$2FA462 (unused): code: sound-driver entry $8442 (frame-skip counter $04BC/$04C2 and JSR $83F6 when $0452 differs from $04BB) that falls into UpdateSoundChannels $8463; nothing calls or jumps to $8442 (no JSR/JMP operand, word or immediate pair in banks 178-17F); the game calls $8463 directly (the same code as Quick Shot's $8142)
     .byte $AD,$6A,$04,$F0,$11,$EE,$70,$04,$AD,$70,$04,$CD,$6A,$04,$D0,$06
     .byte $A9,$00,$8D,$70,$04,$60,$AD,$00,$04,$CD,$69,$04,$F0,$03,$20,$F6
     .byte $83
@@ -2144,6 +2148,7 @@ B17D_9430:
     .byte $41,$21,$51,$91,$C1,$01,$51,$91,$C1,$E4,$B1,$E3,$21,$73,$07,$FE
     .byte $FF
     .addr B17D_9430             ; 94A1
+; data region $2FB4A3-$2FB4A3 (unused): bank 17D $94A3: $FD after the loop command ($FE $FF $9430) of the channel-0 stream of song $29 (header $9426); every stream in this bank ends with $FD after its $FF or $FE $FF jump, which the driver never reads (checked by running the driver in tools/musiclist.py's interpreter for 4000 frames)
     .byte $FD
 B17D_94A4:
     .byte $EA,$03,$D5,$B1,$17,$72,$E3,$01,$C1,$41,$C1,$51,$C1,$91,$C1,$21
@@ -2155,6 +2160,7 @@ B17D_94A4:
     .byte $C1,$C1,$51,$01,$C1,$C1,$51,$21,$C1,$71,$71,$01,$C1,$41,$71,$FE
     .byte $FF
     .addr B17D_94A4             ; 9515
+; data region $2FB517-$2FB517 (unused): bank 17D $9517: $FD after the loop command ($FE $FF $94A4) of the channel-1 stream of song $29, never read by the driver
     .byte $FD
 B17D_9518:
     .byte $EA,$03,$D5,$02,$E3,$01,$C1,$41,$C1,$51,$C1,$91,$C1,$21,$C1,$21
@@ -2166,6 +2172,7 @@ B17D_9518:
     .byte $71,$21,$91,$51,$91,$01,$91,$51,$91,$21,$21,$71,$71,$01,$71,$41
     .byte $71,$FE,$FF
     .addr B17D_9518             ; 958B
+; data region $2FB58D-$2FB58D (unused): bank 17D $958D: $FD after the loop command ($FE $FF $9518) of the channel-2 stream of song $29, never read by the driver
     .byte $FD
 B17D_958E:
     .byte $02,$00
@@ -2184,6 +2191,7 @@ B17D_9598:
     .byte $0F,$FE,$FF
 ; data region $2FB5FB-$2FB5FC (sound): sound data of the drum sounds 1-5 and of the music sounds $28/$29 (requests 0 and 1, stored to $04CD by the game), read by the sound driver; found by running the driver's own code (StartSound, then UpdateSoundChannels once per frame) on each
     .addr B17D_9598             ; 95FB
+; data region $2FB5FD-$2FB5FD (unused): bank 17D $95FD: $FD after the loop command ($FE $FF $9598) of the channel-0 stream of song $28 (header $958E), never read by the driver
     .byte $FD
 B17D_95FE:
     .byte $EA,$02,$D6,$B1,$17,$72,$E4,$71,$71,$E3,$00,$20,$41,$E4,$71,$71
@@ -2195,6 +2203,7 @@ B17D_95FE:
     .byte $01,$71,$41,$71,$FE,$FF
 ; data region $2FB664-$2FB665 (sound): sound data of the drum sounds 1-5 and of the music sounds $28/$29 (requests 0 and 1, stored to $04CD by the game), read by the sound driver; found by running the driver's own code (StartSound, then UpdateSoundChannels once per frame) on each
     .addr B17D_95FE             ; 9664
+; data region $2FB666-$2FB666 (unused): bank 17D $9666: $FD after the loop command ($FE $FF $95FE) of the channel-1 stream of song $28, never read by the driver
     .byte $FD
 B17D_9667:
     .byte $EA,$02,$D6,$02,$E3,$01,$C1,$C1,$01,$01,$C1,$C1,$21,$01,$C1,$01
@@ -2204,6 +2213,7 @@ B17D_9667:
     .byte $C1,$01,$C1,$71,$71,$FE,$FF
 ; data region $2FB6AE-$2FB6AF (sound): sound data of the drum sounds 1-5 and of the music sounds $28/$29 (requests 0 and 1, stored to $04CD by the game), read by the sound driver; found by running the driver's own code (StartSound, then UpdateSoundChannels once per frame) on each
     .addr B17D_9667             ; 96AE
+; data region $2FB6B0-$2FB6B0 (unused): bank 17D $96B0: $FD after the loop command ($FE $FF $9667) of the channel-2 stream of song $28, never read by the driver
     .byte $FD
 B17D_96B1:
     .byte $02,$00
@@ -2219,7 +2229,9 @@ B17D_96BB:
     .byte $90,$52,$51,$C1,$01,$C1,$E4,$70,$E3,$42,$40,$02,$21,$C1,$E4,$71
     .byte $C1,$E3,$00,$92,$90,$52,$50,$22,$73,$E4,$70,$E3,$42,$40,$02,$23
     .byte $03,$FE,$FF
+; data region $2FB70E-$2FB70F (sound): bank 17D $970E-$970F: loop address $96BB of the $FE $FF loop command that ends the channel-0 stream of song $2C (header $96B1, sound pointer table $93CC entry $2C); read by the stream parser when the song loops, which no recording reached; the driver run in tools/musiclist.py reads $96B1-$970F for this song
     .addr B17D_96BB             ; 970E
+; data region $2FB710-$2FB710 (unused): bank 17D $9710: $FD after the loop command of the channel-0 stream of song $2C, never read by the driver
     .byte $FD
 B17D_9711:
     .byte $EA,$03,$D6,$B1,$17,$72,$E4,$00,$70,$40,$70,$00,$90,$50,$90,$00
@@ -2229,7 +2241,9 @@ B17D_9711:
     .byte $20,$70,$70,$01,$41,$71,$41,$01,$91,$51,$91,$01,$91,$51,$91,$01
     .byte $71,$41,$71,$71,$41,$01,$71,$01,$91,$51,$91,$21,$51,$21,$71,$01
     .byte $71,$41,$71,$71,$41,$01,$41,$FE,$FF
+; data region $2FB77A-$2FB77B (sound): bank 17D $977A-$977B: loop address $9711 of the loop command ending the channel-1 stream of song $2C; read by the stream parser when the song loops (the driver run in tools/musiclist.py reads $9711-$977B)
     .addr B17D_9711             ; 977A
+; data region $2FB77C-$2FB77C (unused): bank 17D $977C: $FD after the loop command of the channel-1 stream of song $2C, never read by the driver
     .byte $FD
 B17D_977D:
     .byte $EA,$03,$D6,$02,$E3,$01,$C1,$91,$C1,$01,$C1,$51,$C1,$91,$51,$41
@@ -2237,7 +2251,9 @@ B17D_977D:
     .byte $C1,$01,$C1,$01,$01,$01,$C1,$91,$C1,$51,$C1,$91,$C1,$41,$C1,$01
     .byte $C1,$71,$C1,$01,$C1,$01,$91,$51,$91,$51,$C1,$21,$C1,$01,$C1,$71
     .byte $C1,$01,$C1,$01,$01,$FE,$FF
+; data region $2FB7C4-$2FB7C5 (sound): bank 17D $97C4-$97C5: loop address $977D of the loop command ending the channel-2 stream of song $2C; read by the stream parser when the song loops (the driver run in tools/musiclist.py reads $977D-$97C5)
     .addr B17D_977D             ; 97C4
+; data region $2FB7C6-$2FB7C6 (unused): bank 17D $97C6: $FD after the loop command of the channel-2 stream of song $2C, never read by the driver
     .byte $FD
 B17D_97C7:
     .byte $02,$00
@@ -2258,7 +2274,9 @@ B17D_97D1:
     .byte $42,$40,$41,$01,$E4,$B3,$93,$E3,$52,$50,$51,$21,$E4,$B7,$E3,$92
     .byte $90,$91,$71,$51,$41,$21,$01,$E4,$70,$90,$B0,$E3,$00,$E4,$B0,$E3
     .byte $00,$20,$40,$20,$40,$50,$70,$50,$70,$90,$B0,$E2,$0F,$FE,$FF
+; data region $2FB880-$2FB881 (sound): bank 17D $9880-$9881: loop address $97D1 of the loop command ending the channel-0 stream of song $2A (header $97C7); read by the stream parser when the song loops, which no recording reached (the driver run in tools/musiclist.py reads $97C7-$9881)
     .addr B17D_97D1             ; 9880
+; data region $2FB882-$2FB882 (unused): bank 17D $9882: $FD after the loop command of the channel-0 stream of song $2A, never read by the driver
     .byte $FD
 B17D_9883:
     .byte $EA,$03,$D5,$B1,$17,$72,$E4,$01,$71,$41,$71,$01,$71,$41,$71,$01
@@ -2271,7 +2289,9 @@ B17D_9883:
     .byte $41,$91,$41,$E3,$52,$50,$51,$21,$E4,$21,$71,$B1,$71,$E3,$92,$90
     .byte $91,$71,$51,$41,$21,$01,$E4,$21,$71,$21,$71,$71,$21,$21,$71,$01
     .byte $41,$71,$E3,$01,$E4,$01,$41,$71,$E3,$01,$FE,$FF
+; data region $2FB91F-$2FB920 (sound): bank 17D $991F-$9920: loop address $9883 of the loop command ending the channel-1 stream of song $2A; read by the stream parser when the song loops (driver run reads $9883-$9920)
     .addr B17D_9883             ; 991F
+; data region $2FB921-$2FB921 (unused): bank 17D $9921: $FD after the loop command of the channel-1 stream of song $2A, never read by the driver
     .byte $FD
 B17D_9922:
     .byte $EA,$03,$D5,$02,$E3,$01,$C1,$01,$C1,$41,$C1,$01,$C1,$01,$01,$41
@@ -2283,7 +2303,9 @@ B17D_9922:
     .byte $C1,$01,$01,$01,$C1,$01,$01,$01,$C1,$41,$C1,$41,$41,$51,$51,$21
     .byte $C1,$21,$C1,$21,$21,$51,$C1,$51,$41,$51,$C1,$21,$C1,$21,$C1,$41
     .byte $C1,$21,$C1,$71,$C1,$01,$C1,$01,$C1,$01,$01,$01,$01,$FE,$FF
+; data region $2FB9B1-$2FB9B2 (sound): bank 17D $99B1-$99B2: loop address $9922 of the loop command ending the channel-2 stream of song $2A; read by the stream parser when the song loops (driver run reads $9922-$99B2)
     .addr B17D_9922             ; 99B1
+; data region $2FB9B3-$2FB9B3 (unused): bank 17D $99B3: $FD after the loop command of the channel-2 stream of song $2A, never read by the driver
     .byte $FD
 B17D_99B4:
     .byte $02,$00
@@ -2304,6 +2326,7 @@ B17D_99BE:
     .byte $00,$E3,$B0,$90,$B0,$E2,$00,$E3,$B0,$E2,$00,$20,$41,$E3,$41,$61
     .byte $81,$91,$81,$91,$FE,$FF
     .addr B17D_99BE             ; 9A54
+; data region $2FBA56-$2FBA56 (unused): bank 17D $9A56: $FD after the loop command of the channel-0 stream of song $2B, never read by the driver
     .byte $FD
 B17D_9A57:
     .byte $EA,$05,$D5,$B1,$17,$72,$C1,$E4,$91,$E3,$41,$E4,$41,$E3,$41,$E4
@@ -2315,6 +2338,7 @@ B17D_9A57:
     .byte $91,$E3,$41,$01,$41,$E4,$91,$E3,$41,$01,$41,$E4,$91,$C1,$41,$C1
     .byte $41,$C1,$41,$C1,$41,$C1,$41,$FE,$FF
     .addr B17D_9A57             ; 9AD0
+; data region $2FBAD2-$2FBAD2 (unused): bank 17D $9AD2: $FD after the loop command of the channel-1 stream of song $2B, never read by the driver
     .byte $FD
 B17D_9AD3:
     .byte $EA,$05,$D5,$02,$C1,$E4,$91,$E3,$41,$E4,$41,$E3,$41,$E4,$91,$E3
@@ -2325,7 +2349,9 @@ B17D_9AD3:
     .byte $01,$E4,$51,$E3,$01,$E4,$01,$E3,$01,$E4,$91,$C1,$91,$C1,$91,$E3
     .byte $41,$01,$41,$E4,$91,$E3,$41,$01,$41,$E4,$91,$C1,$41,$C1,$41,$C1
     .byte $41,$C1,$41,$C1,$41,$FE,$FF
+; data region $2FBB4A-$2FBB4B (sound): bank 17D $9B4A-$9B4B: loop address $9AD3 ending the channel-2 stream of song $2B; read by the stream parser when the song loops (driver run reads $9AD3-$9B4B)
     .addr B17D_9AD3             ; 9B4A
+; data region $2FBB4C-$2FBB4C (unused): bank 17D $9B4C: $FD after the loop command of the channel-2 stream of song $2B, never read by the driver
     .byte $FD
 B17D_9B4D:
     .byte $00,$04
@@ -2371,4 +2397,7 @@ B17D_9BDD:
     .byte $00,$05
     .addr B17D_9BE1             ; 9BDF
 B17D_9BE1:
-    .incbin "baserom.bin", $2FBBE1, $041F   ; 2% read by CPU
+    .byte $01,$4E,$6E,$9E,$CE,$EE,$EE,$DE,$CE,$BE,$AE,$9E,$8E,$7E,$7E,$6E
+    .byte $5E,$4E,$3E,$2E,$2E,$2E,$06,$FF
+; data region $2FBBF9-$2FBBF9 (unused): bank 17D $9BF9: $FD after the $FF that ends the last sound-effect stream (sound 13, header $9BDD, stream $9BE1), never read by the driver
+    .incbin "baserom.bin", $2FBBF9, $0407   ; never accessed in recorded play

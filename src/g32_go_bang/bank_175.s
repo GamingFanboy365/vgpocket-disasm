@@ -2,6 +2,7 @@
 ; code 2842 bytes, CPU data 862, graphics 0, untouched 6281
 .segment "BANK_175"
 
+; data region $2EA000-$2EA000 (unused): bank 175 $8000: bank ID byte, the bank's number in the game's numbering ($05; the code maps this bank with LDA #$05 / STA Addr8000Bank, e.g. at $C15F and $FC10); nothing reads it
     .byte $05
 B175_8001:
 ; data region $2EA001-$2EA042 (table): sprite frame pointer table at $8001 of this bank, 33 words up to the first frame record, read by DrawSpriteRecord $F96E callers with the frame number
@@ -39,6 +40,7 @@ B175_8001:
     .addr B175_860B             ; 803F
     .addr B175_8647             ; 8041
 B175_8043:
+; data region $2EA043-$2EA055 (unused): bank 175 $8043-$8055: header bytes +$0..+$12 of frame record 0 at $8043 (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 8045
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$8F
@@ -46,6 +48,7 @@ B175_8043:
     .byte $04,$F8,$F8,$00,$00,$F8,$00,$01,$00,$00,$F8,$02,$00,$00,$00,$03
     .byte $00
 B175_8067:
+; data region $2EA067-$2EA079 (unused): bank 175 $8067-$8079: header bytes +$0..+$12 of frame record 1 at $8067 (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 8069
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$8F
@@ -53,6 +56,7 @@ B175_8067:
     .byte $04,$F8,$F8,$04,$00,$F8,$00,$05,$00,$00,$F8,$06,$00,$00,$00,$07
     .byte $00
 B175_808B:
+; data region $2EA08B-$2EA09D (unused): bank 175 $808B-$809D: header bytes +$0..+$12 of frame record 2 at $808B (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 808D
     .byte $00,$00,$00,$00,$00,$00,$08,$10,$08,$10,$08,$10,$08,$10,$8F
@@ -61,6 +65,7 @@ B175_808B:
     .byte $00,$00,$F0,$0C,$00,$00,$F8,$0D,$00,$00,$00,$0E,$00,$00,$08,$0F
     .byte $00
 B175_80BF:
+; data region $2EA0BF-$2EA0D1 (unused): bank 175 $80BF-$80D1: header bytes +$0..+$12 of frame record 3 at $80BF (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 80C1
     .byte $00,$00,$00,$00,$00,$00,$08,$10,$08,$10,$08,$10,$08,$10,$8F
@@ -69,6 +74,7 @@ B175_80BF:
     .byte $00,$00,$F0,$14,$00,$00,$F8,$15,$00,$00,$00,$16,$00,$00,$08,$17
     .byte $00
 B175_80F3:
+; data region $2EA0F3-$2EA105 (unused): bank 175 $80F3-$8105: header bytes +$0..+$12 of frame record 4 at $80F3 (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 80F5
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08
@@ -79,72 +85,86 @@ B175_8102:
 ; data region $2EA106-$2EA112 (sprite): frame 4 (pointer $80F3): sprite count at +$13 and 3 four-byte sprite entries, read by DrawSpriteRecord $F96E (LDY #$13)
     .byte $03,$F8,$F8,$18,$00,$F8,$00,$19,$00,$00,$00,$1A,$00
 B175_8113:
+; data region $2EA113-$2EA125 (unused): bank 175 $8113-$8125: header bytes +$0..+$12 of frame record 5 at $8113 (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 8115
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$8F,$04
     .byte $F8,$F8,$1B,$00,$F8,$00,$1B,$40,$00,$F8,$1B,$80,$00,$00,$1B,$C0
 B175_8137:
+; data region $2EA137-$2EA149 (unused): bank 175 $8137-$8149: header bytes +$0..+$12 of frame record 6 at $8137 (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 8139
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$8F,$01
     .byte $FC,$FC,$1C,$00
 B175_814F:
+; data region $2EA14F-$2EA161 (unused): bank 175 $814F-$8161: header bytes +$0..+$12 of frame record 7 at $814F (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 8151
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$8F,$01
     .byte $FC,$FC,$1D,$00
 B175_8167:
+; data region $2EA167-$2EA179 (unused): bank 175 $8167-$8179: header bytes +$0..+$12 of frame record 8 at $8167 (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 8169
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$8F,$01
     .byte $FC,$FC,$1E,$00
 B175_817F:
+; data region $2EA17F-$2EA191 (unused): bank 175 $817F-$8191: header bytes +$0..+$12 of frame record 9 at $817F (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 8181
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$8F,$01
     .byte $FC,$FC,$1F,$00
 B175_8197:
+; data region $2EA197-$2EA1A9 (unused): bank 175 $8197-$81A9: header bytes +$0..+$12 of frame record 10 at $8197 (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 8199
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$8F,$01
     .byte $FC,$FC,$20,$00
 B175_81AF:
+; data region $2EA1AF-$2EA1C1 (unused): bank 175 $81AF-$81C1: header bytes +$0..+$12 of frame record 11 at $81AF (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 81B1
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$8F,$01
     .byte $FC,$FC,$21,$00
 B175_81C7:
+; data region $2EA1C7-$2EA1D9 (unused): bank 175 $81C7-$81D9: header bytes +$0..+$12 of frame record 12 at $81C7 (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 81C9
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$8F,$01
     .byte $FC,$FC,$22,$00
 B175_81DF:
+; data region $2EA1DF-$2EA1F1 (unused): bank 175 $81DF-$81F1: header bytes +$0..+$12 of frame record 13 at $81DF (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 81E1
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$8F,$01
     .byte $FC,$FC,$23,$00
 B175_81F7:
+; data region $2EA1F7-$2EA1FF (unused): bank 175 $81F7-$81FF: header bytes +$0..+$8 of frame record 14 at $81F7 (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 81F9
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$8F,$01
     .byte $FC,$FC,$24,$00
 B175_820F:
+; data region $2EA20F-$2EA221 (unused): bank 175 $820F-$8221: header bytes +$0..+$12 of frame record 15 at $820F (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 8211
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$8F,$01
     .byte $FC,$FC,$25,$00
 B175_8227:
+; data region $2EA227-$2EA239 (unused): bank 175 $8227-$8239: header bytes +$0..+$12 of frame record 16 at $8227 (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 8229
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$8F,$02
     .byte $F8,$FC,$26,$00,$00,$FC,$27,$00
 B175_8243:
+; data region $2EA243-$2EA255 (unused): bank 175 $8243-$8255: header bytes +$0..+$12 of frame record 17 at $8243 (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 8245
     .byte $00,$00,$00,$00,$00,$00,$08,$10,$08,$10,$08,$10,$08,$10,$8F,$08
     .byte $F8,$F0,$28,$00,$F8,$F8,$29,$00,$F8,$00,$2A,$00,$F8,$08,$2B,$00
     .byte $00,$F0,$2C,$00,$00,$F8,$2D,$00,$00,$00,$2E,$00,$00,$08,$2F,$00
 B175_8277:
+; data region $2EA277-$2EA289 (unused): bank 175 $8277-$8289: header bytes +$0..+$12 of frame record 18 at $8277 (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 8279
     .addr B175_8683             ; 827B
@@ -153,6 +173,7 @@ B175_8277:
     .byte $06,$F8,$F4,$30,$00,$F8,$FC,$31,$00,$F8,$04,$32,$00,$00,$F4,$33
     .byte $01,$00,$FC,$34,$00,$00,$04,$35,$01
 B175_82A3:
+; data region $2EA2A3-$2EA2B5 (unused): bank 175 $82A3-$82B5: header bytes +$0..+$12 of frame record 19 at $82A3 (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 82A5
     .byte $00,$00,$00,$00,$00,$00,$08,$10,$08,$10,$08,$10,$08,$10,$8F
@@ -161,6 +182,7 @@ B175_82A3:
     .byte $00,$00,$F0,$38,$00,$00,$F8,$34,$00,$00,$00,$39,$00,$00,$08,$2F
     .byte $00
 B175_82D7:
+; data region $2EA2D7-$2EA2E9 (unused): bank 175 $82D7-$82E9: header bytes +$0..+$12 of frame record 20 at $82D7 (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 82D9
     .addr B175_8683             ; 82DB
@@ -168,6 +190,7 @@ B175_82D7:
     .byte $29,$00,$F8,$F8,$3A,$00,$F8,$00,$2B,$00,$F8,$08,$3B,$00,$00,$F0
     .byte $2D,$00,$00,$F8,$3C,$01,$00,$00,$2F,$00,$00,$08,$3D,$00
 B175_830B:
+; data region $2EA30B-$2EA31D (unused): bank 175 $830B-$831D: header bytes +$0..+$12 of frame record 21 at $830B (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 830D
     .byte $00,$00,$00,$00,$00,$00,$08,$14,$08,$14,$08,$14,$08,$14,$8F
@@ -176,6 +199,7 @@ B175_830B:
     .byte $04,$F8,$0C,$2B,$00,$00,$EC,$01,$04,$00,$F4,$2F,$00,$00,$FC,$02
     .byte $04,$00,$04,$03,$04,$00,$0C,$2F,$00
 B175_8347:
+; data region $2EA347-$2EA359 (unused): bank 175 $8347-$8359: header bytes +$0..+$12 of frame record 22 at $8347 (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 8349
     .addr B175_8683             ; 834B
@@ -187,6 +211,7 @@ B175_8347:
     .byte $00,$00,$00,$34,$00,$00,$08,$35,$01,$00,$10,$02,$04,$00,$18,$2F
     .byte $00
 B175_839B:
+; data region $2EA39B-$2EA3AD (unused): bank 175 $839B-$83AD: header bytes +$0..+$12 of frame record 23 at $839B (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 839D
     .byte $00,$00,$00,$00,$00,$00,$08,$10,$08,$10,$08,$10,$08,$10,$8F
@@ -195,6 +220,7 @@ B175_839B:
     .byte $04,$00,$F0,$08,$04,$00,$F8,$09,$04,$00,$00,$0A,$04,$00,$08,$0B
     .byte $04
 B175_83CF:
+; data region $2EA3CF-$2EA3E1 (unused): bank 175 $83CF-$83E1: header bytes +$0..+$12 of frame record 24 at $83CF (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 83D1
     .byte $00,$00,$00,$00,$00,$00,$08,$10,$08,$10,$08,$10,$08,$10,$8F
@@ -211,12 +237,14 @@ B175_8403:
 B175_8437:
     .byte $00,$00
     .addr B175_8673             ; 8439
+; data region $2EA43B-$2EA449 (unused): bank 175 $843B-$8449: header bytes +$4..+$12 of frame record 26 at $8437 (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00,$00,$00,$00,$00,$08,$10,$08,$10,$08,$10,$08,$10,$8F
 ; data region $2EA44A-$2EA46A (sprite): frame 26 (pointer $8437): sprite count at +$13 and 8 four-byte sprite entries, read by DrawSpriteRecord $F96E (LDY #$13)
     .byte $08,$F8,$F0,$19,$04,$F8,$F8,$1A,$04,$F8,$00,$1B,$04,$F8,$08,$19
     .byte $44,$00,$F0,$19,$84,$00,$F8,$1C,$04,$00,$00,$1D,$04,$00,$08,$19
     .byte $C4
 B175_846B:
+; data region $2EA46B-$2EA47D (unused): bank 175 $846B-$847D: header bytes +$0..+$12 of frame record 27 at $846B (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00,$00,$00
     .addr B175_8683             ; 846F
     .byte $00,$00,$00,$00,$0C,$1C,$0C,$1C,$0C,$1C,$0C,$1C,$8F,$15,$F4,$E4
@@ -227,6 +255,7 @@ B175_846B:
     .byte $2B,$05,$04,$FC,$2B,$05,$04,$04,$2B,$05,$04,$0C,$2B,$05,$04,$14
     .byte $2A,$45
 B175_84D3:
+; data region $2EA4D3-$2EA4E5 (unused): bank 175 $84D3-$84E5: header bytes +$0..+$12 of frame record 28 at $84D3 (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00,$00,$00
     .addr B175_8683             ; 84D7
     .byte $00,$00,$00,$00,$0C,$1C,$0C,$1C,$0C,$1C,$0C,$1C,$8F,$15,$F4,$E4
@@ -237,6 +266,7 @@ B175_84D3:
     .byte $2B,$05,$04,$FC,$2B,$05,$04,$04,$2B,$05,$04,$0C,$2B,$05,$04,$14
     .byte $2A,$45
 B175_853B:
+; data region $2EA53B-$2EA54D (unused): bank 175 $853B-$854D: header bytes +$0..+$12 of frame record 29 at $853B (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00,$00,$00
     .addr B175_8683             ; 853F
     .addr B175_8693             ; 8541
@@ -247,6 +277,7 @@ B175_853B:
     .byte $FC,$14,$3B,$46,$04,$E4,$2A,$05,$04,$EC,$2B,$05,$04,$F4,$2B,$05
     .byte $04,$FC,$2B,$05,$04,$04,$2B,$05,$04,$0C,$2B,$05,$04,$14,$2A,$45
 B175_85A3:
+; data region $2EA5A3-$2EA5B5 (unused): bank 175 $85A3-$85B5: header bytes +$0..+$12 of frame record 30 at $85A3 (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00,$00,$00
     .addr B175_8683             ; 85A7
     .addr B175_8693             ; 85A9
@@ -257,6 +288,7 @@ B175_85A3:
     .byte $FC,$14,$3B,$46,$04,$E4,$2A,$05,$04,$EC,$2B,$05,$04,$F4,$2B,$05
     .byte $04,$FC,$2B,$05,$04,$04,$2B,$05,$04,$0C,$2B,$05,$04,$14,$2A,$45
 B175_860B:
+; data region $2EA60B-$2EA61D (unused): bank 175 $860B-$861D: header bytes +$0..+$12 of frame record 31 at $860B (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 860D
     .byte $00,$00,$00,$00,$00,$00,$08,$14,$08,$14,$08,$14,$08,$14,$8F
@@ -265,6 +297,7 @@ B175_860B:
     .byte $00,$F8,$0C,$2B,$00,$00,$EC,$0B,$08,$00,$F4,$0C,$08,$00,$FC,$02
     .byte $04,$00,$04,$2E,$00,$00,$0C,$2F,$00
 B175_8647:
+; data region $2EA647-$2EA659 (unused): bank 175 $8647-$8659: header bytes +$0..+$12 of frame record 32 at $8647 (kernel frame-record format: +0/+1 CHR bank word, +2..+9 palette pointers, +$0A..+$11 hitbox, +$12); Go Bang draws only through DrawSpriteAt/DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13, and never calls DrawObjects, the only reader of the header
     .byte $00,$00
     .addr B175_8673             ; 8649
     .byte $00,$00,$00,$00,$00,$00,$08,$0C,$08,$0C,$08,$0C,$08,$0C,$8F
@@ -405,8 +438,10 @@ B175_87A3:
     LDX SndScratch              ; 87A3
     LDY SndScratch+1            ; 87A5
     RTS                         ; 87A7
-    .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$C5,$86,$AD,$0B,$05,$D0,$0C,$AD
-    .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$CE,$87,$60
+    .byte $8D
+; data region $2EA7A9-$2EA7C3 (unused): bank 175 $87A9-$87C3: sound-driver routine at $87A8 (ApplySoundMute in Paddle Ball's copy: store the mute request, silence or rewrite channel 0, RTS); its only caller is the unused routine at $8806 (JSR $87A8 at $8812)
+    .byte $5D,$05,$C9,$00,$F0,$03,$4C,$C5,$86,$AD,$0B,$05,$D0,$0C,$AD,$07
+    .byte $05,$F0,$07,$A2,$00,$A0,$00,$20,$CE,$87,$60
 B175_87C4:
     LDA #$30                    ; 87C4
     STA SQ1_VOL,X               ; 87C6
@@ -429,6 +464,7 @@ B175_87E0:
     ORA #$08                    ; 87EC
     STA SQ1_HI,Y                ; 87EE
     JMP ApuWriteDelay           ; 87F1
+; data region $2EA7F4-$2EA814 (unused): bank 175 $87F4-$8814: two sound-driver routines nothing calls: $87F4 counts $0570 up to $056A and wraps it (RTS); $8806 calls $87A8 when $0500 != $0569 and falls into UpdateSoundChannels; the same code as Sub Hunter's $8941/$8957, never run
     .byte $AD,$6A,$05,$F0,$11,$EE,$70,$05,$AD,$70,$05,$CD,$6A,$05,$D0,$06
     .byte $A9,$00,$8D,$70,$05,$60,$AD,$00,$05,$CD,$69,$05,$F0,$03,$20,$A8
     .byte $87
@@ -2082,10 +2118,13 @@ B175_96C4:
     .byte $2C,$0D,$00,$3A,$2C,$0D,$00,$3A,$2C,$0D,$00,$45,$2C,$0D,$00,$50
     .byte $2C,$0D,$00,$5B,$2C,$0D,$00,$66,$2C,$0D,$00,$71,$2C
 B175_9731:
+; data region $2EB731-$2EB736 (sound): bank 175: noise stream at $9731 of sounds 1 and 2* (headers at $94E4/$94E8 in the pointer table $977E); the driver run on sound 1 (StartSound, then UpdateSoundChannels per frame) reads $9731-$9736 up to the $FF
     .byte $01,$45,$24,$21,$11,$FF
 B175_9737:
+; data region $2EB737-$2EB743 (sound): bank 175: noise stream at $9737 of sound 3* (header $94EC); the driver run on sound 3 reads $9737-$9743 up to the $FF
     .byte $01,$A2,$A1,$71,$61,$51,$50,$51,$50,$51,$50,$41,$FF
 B175_9744:
+; data region $2EB744-$2EB74D (sound): bank 175: noise stream at $9744 of sounds 4 and 5* (headers $94F0/$94F4); the driver run on sound 4 reads $9744-$974D up to the $FF
     .byte $01,$EE,$86,$34,$33,$24,$13,$12,$12,$FF
 B175_974E:
 ; data region $2EB74E-$2EB77D (table): sound request table: request $05CD (or the game's own request byte) -> sound number, read by LDA $974E,Y at $93A5; 48 entries up to the sound pointer table
@@ -2121,16 +2160,137 @@ B175_97D8:
     .byte $71,$61,$51,$E2,$21,$11,$01,$E3,$B1,$A1,$91,$81,$71,$21,$E2,$21
     .byte $21,$01,$E3,$21,$21,$B1,$91,$41,$41,$E2,$01,$E3,$41,$41,$41,$B1
     .byte $41,$21,$51,$91,$C1,$01,$51,$91,$C1,$E4,$B1,$E3,$21,$73,$07,$FE
-    .byte $FF,$D8,$97,$FD,$EA,$03,$D5,$B1,$17,$72,$E3,$01,$C1,$41,$C1,$51
-    .byte $C1,$91,$C1,$21,$C1,$21,$C1,$E4,$B1,$C1,$E3,$71,$C1,$41,$01,$41
-    .byte $01,$E4,$71,$E3,$01,$41,$01,$21,$21,$41,$21,$01,$01,$21,$01,$21
-    .byte $91,$51,$91,$21,$91,$51,$91,$E4,$B1,$E3,$71,$41,$71,$E4,$B1,$E3
-    .byte $71,$41,$71,$01,$C1,$01,$C1,$01,$C1,$01,$C1,$71,$C1,$71,$C1,$71
-    .byte $C1,$71,$C1,$21,$C1,$21,$21,$21,$C1,$C1,$41,$01,$C1,$41,$C1,$41
-    .byte $C1,$71,$C1,$21,$C1,$C1,$51,$01,$C1,$C1,$51,$21,$C1,$71,$71,$01
-    .byte $C1,$41,$71,$FE,$FF,$4C,$98,$FD
+    .byte $FF
+; data region $2EB849-$2EB84B (unused): bank 175 $9849-$984B: the loop address $97D8 of the jump command $FE $FF before it, the $FD that ends the stream; part of the five three-channel songs at $97CE, $9936, $9A59, $9B6F and $9D5C, which no pointer-table entry leads to (the table at $977E ends after sound $27; docs/unused.md); with a pointer patched to each header the driver plays all three streams and loops
+    .byte $D8,$97,$FD,$EA,$03,$D5,$B1,$17,$72,$E3,$01,$C1,$41,$C1,$51,$C1
+    .byte $91,$C1,$21,$C1,$21,$C1,$E4,$B1,$C1,$E3,$71,$C1,$41,$01,$41,$01
+    .byte $E4,$71,$E3,$01,$41,$01,$21,$21,$41,$21,$01,$01,$21,$01,$21,$91
+    .byte $51,$91,$21,$91,$51,$91,$E4,$B1,$E3,$71,$41,$71,$E4,$B1,$E3,$71
+    .byte $41,$71,$01,$C1,$01,$C1,$01,$C1,$01,$C1,$71,$C1,$71,$C1,$71,$C1
+    .byte $71,$C1,$21,$C1,$21,$21,$21,$C1,$C1,$41,$01,$C1,$41,$C1,$41,$C1
+    .byte $71,$C1,$21,$C1,$C1,$51,$01,$C1,$C1,$51,$21,$C1,$71,$71,$01,$C1
+    .byte $41,$71,$FE,$FF
+; data region $2EB8BD-$2EB8BF (unused): bank 175 $98BD-$98BF: the loop address $984C of the jump command $FE $FF before it, the $FD that ends the stream; part of the five three-channel songs at $97CE, $9936, $9A59, $9B6F and $9D5C, which no pointer-table entry leads to (the table at $977E ends after sound $27; docs/unused.md); with a pointer patched to each header the driver plays all three streams and loops
+    .byte $4C,$98,$FD
 B175_98C0:
-    .incbin "baserom.bin", $2EB8C0, $0635   ; never accessed in recorded play
+    .byte $EA,$03,$D5,$02,$E3,$01,$C1,$41,$C1,$51,$C1,$91,$C1,$21,$C1,$21
+    .byte $C1,$E4,$B1,$C1,$E3,$71,$C1,$01,$C1,$C1,$41,$01,$C1,$C1,$01,$21
+    .byte $21,$C1,$21,$01,$01,$C1,$01,$21,$C1,$51,$91,$21,$C1,$51,$91,$E4
+    .byte $B1,$C1,$E3,$41,$C1,$E4,$B1,$C1,$E3,$41,$C1,$01,$C1,$01,$C1,$01
+    .byte $C1,$C1,$01,$E4,$71,$C1,$71,$C1,$71,$C1,$71,$C1,$71,$E3,$21,$E4
+    .byte $B1,$E3,$71,$51,$21,$71,$41,$01,$71,$41,$71,$E4,$B1,$E3,$71,$41
+    .byte $71,$21,$91,$51,$91,$01,$91,$51,$91,$21,$21,$71,$71,$01,$71,$41
+    .byte $71,$FE,$FF
+; data region $2EB933-$2EB93F (unused): bank 175 $9933-$993F: the loop address $98C0 of the jump command $FE $FF before it, the $FD that ends the stream, the first 10 bytes of the next song header at $9936 (channel count - 1, then channel and stream pointer per channel); part of the five three-channel songs at $97CE, $9936, $9A59, $9B6F and $9D5C, which no pointer-table entry leads to (the table at $977E ends after sound $27; docs/unused.md); with a pointer patched to each header the driver plays all three streams and loops
+    .byte $C0,$98,$FD,$02,$00,$40,$99,$01,$A6,$99,$02,$0F,$9A,$E9,$30,$EA
+    .byte $02,$D6,$B1,$17,$72,$E3,$70,$50,$40,$20,$01,$01,$E4,$B1,$B1,$A1
+    .byte $C1,$E3,$70,$50,$40,$20,$01,$01,$E4,$B1,$B1,$A1,$C1,$E3,$90,$70
+    .byte $50,$40,$21,$21,$90,$70,$50,$40,$21,$C1,$70,$50,$40,$20,$0B,$E4
+    .byte $90,$B0,$E3,$00,$20,$40,$20,$00,$E4,$B0,$90,$B0,$E3,$00,$20,$40
+    .byte $20,$00,$E4,$B0,$E3,$20,$40,$50,$70,$90,$70,$50,$40,$20,$40,$50
+    .byte $70,$90,$70,$50,$40,$21,$01,$E4,$B1,$91,$73,$E3,$23,$0F,$FE,$FF
+; data region $2EB9A3-$2EB9A5 (unused): bank 175 $99A3-$99A5: the loop address $9940 of the jump command $FE $FF before it, the $FD that ends the stream; part of the five three-channel songs at $97CE, $9936, $9A59, $9B6F and $9D5C, which no pointer-table entry leads to (the table at $977E ends after sound $27; docs/unused.md); with a pointer patched to each header the driver plays all three streams and loops
+    .byte $40,$99,$FD,$EA,$02,$D6,$B1,$17,$72,$E4,$71,$71,$E3,$00,$20,$41
+    .byte $E4,$71,$71,$50,$40,$21,$71,$71,$E3,$00,$20,$41,$E4,$71,$71,$E3
+    .byte $50,$40,$21,$21,$51,$20,$50,$90,$50,$51,$21,$E4,$71,$E3,$21,$21
+    .byte $71,$01,$41,$71,$E2,$01,$E3,$71,$41,$E4,$91,$E3,$41,$91,$41,$E4
+    .byte $91,$E3,$41,$91,$41,$E4,$91,$E3,$21,$51,$21,$E4,$91,$E3,$21,$51
+    .byte $21,$E4,$71,$E3,$01,$41,$01,$E4,$71,$B1,$E3,$21,$E4,$B1,$E3,$01
+    .byte $71,$41,$71,$01,$71,$41,$71,$FE,$FF
+; data region $2EBA0C-$2EBA0E (unused): bank 175 $9A0C-$9A0E: the loop address $99A6 of the jump command $FE $FF before it, the $FD that ends the stream; part of the five three-channel songs at $97CE, $9936, $9A59, $9B6F and $9D5C, which no pointer-table entry leads to (the table at $977E ends after sound $27; docs/unused.md); with a pointer patched to each header the driver plays all three streams and loops
+    .byte $A6,$99,$FD,$EA,$02,$D6,$02,$E3,$01,$C1,$C1,$01,$01,$C1,$C1,$21
+    .byte $01,$C1,$01,$C1,$01,$C1,$21,$C1,$21,$C1,$51,$C1,$21,$C1,$C1,$21
+    .byte $21,$C1,$01,$C1,$41,$C1,$01,$C1,$41,$C1,$C1,$41,$41,$C1,$C1,$91
+    .byte $21,$C1,$C1,$21,$21,$C1,$51,$C1,$01,$C1,$41,$C1,$21,$C1,$C1,$71
+    .byte $01,$C1,$71,$C1,$01,$C1,$71,$71,$FE,$FF
+; data region $2EBA56-$2EBA61 (unused): bank 175 $9A56-$9A61: the loop address $9A0F of the jump command $FE $FF before it, the $FD that ends the stream, the first 9 bytes of the next song header at $9A59 (channel count - 1, then channel and stream pointer per channel); part of the five three-channel songs at $97CE, $9936, $9A59, $9B6F and $9D5C, which no pointer-table entry leads to (the table at $977E ends after sound $27; docs/unused.md); with a pointer patched to each header the driver plays all three streams and loops
+    .byte $0F,$9A,$FD,$02,$00,$63,$9A,$01,$B9,$9A,$02,$25,$9B,$E9,$30,$EA
+    .byte $03,$D6,$70,$02,$12,$E3,$40,$72,$90,$E2,$02,$E3,$40,$72,$90,$E2
+    .byte $02,$E3,$91,$51,$41,$21,$55,$21,$E4,$B0,$E3,$42,$40,$72,$E4,$B0
+    .byte $E3,$42,$40,$72,$41,$21,$01,$E4,$B1,$E3,$07,$00,$92,$90,$52,$51
+    .byte $C1,$01,$C1,$E4,$70,$E3,$42,$40,$02,$21,$C1,$E4,$71,$C1,$E3,$00
+    .byte $92,$90,$52,$50,$22,$73,$E4,$70,$E3,$42,$40,$02,$23,$03,$FE,$FF
+; data region $2EBAB6-$2EBAB6 (unused): bank 175 $9AB6: the low byte of the loop address $9A63 of the jump command $FE $FF before it; part of the five three-channel songs at $97CE, $9936, $9A59, $9B6F and $9D5C, which no pointer-table entry leads to (the table at $977E ends after sound $27; docs/unused.md); with a pointer patched to each header the driver plays all three streams and loops
+    .byte $63,$9A,$FD,$EA,$03,$D6,$B1,$17,$72,$E4,$00,$70,$40,$70,$00,$90
+    .byte $50,$90,$00,$70,$40,$70,$00,$90,$50,$90,$21,$91,$71,$51,$51,$21
+    .byte $71,$21,$70,$E3,$40,$E4,$B0,$E3,$40,$70,$40,$E4,$B0,$E3,$40,$E4
+    .byte $70,$E3,$40,$E4,$B0,$E3,$40,$70,$40,$E4,$B0,$E3,$40,$E4,$70,$70
+    .byte $70,$70,$20,$20,$70,$70,$01,$41,$71,$41,$01,$91,$51,$91,$01,$91
+    .byte $51,$91,$01,$71,$41,$71,$71,$41,$01,$71,$01,$91,$51,$91,$21,$51
+    .byte $21,$71,$01,$71,$41,$71,$71,$41,$01,$41,$FE,$FF
+; data region $2EBB22-$2EBB22 (unused): bank 175 $9B22: the low byte of the loop address $9AB9 of the jump command $FE $FF before it; part of the five three-channel songs at $97CE, $9936, $9A59, $9B6F and $9D5C, which no pointer-table entry leads to (the table at $977E ends after sound $27; docs/unused.md); with a pointer patched to each header the driver plays all three streams and loops
+    .byte $B9,$9A,$FD,$EA,$03,$D6,$02,$E3,$01,$C1,$91,$C1,$01,$C1,$51,$C1
+    .byte $91,$51,$41,$21,$21,$91,$51,$91,$41,$C1,$41,$C1,$71,$C1,$41,$C1
+    .byte $01,$C1,$41,$C1,$01,$C1,$01,$01,$01,$C1,$91,$C1,$51,$C1,$91,$C1
+    .byte $41,$C1,$01,$C1,$71,$C1,$01,$C1,$01,$91,$51,$91,$51,$C1,$21,$C1
+    .byte $01,$C1,$71,$C1,$01,$C1,$01,$01,$FE,$FF
+; data region $2EBB6C-$2EBB78 (unused): bank 175 $9B6C-$9B78: the loop address $9B25 of the jump command $FE $FF before it, the $FD that ends the stream, the first 10 bytes of the next song header at $9B6F (channel count - 1, then channel and stream pointer per channel); part of the five three-channel songs at $97CE, $9936, $9A59, $9B6F and $9D5C, which no pointer-table entry leads to (the table at $977E ends after sound $27; docs/unused.md); with a pointer patched to each header the driver plays all three streams and loops
+    .byte $25,$9B,$FD,$02,$00,$79,$9B,$01,$2B,$9C,$02,$CA,$9C,$E9,$30,$EA
+    .byte $03,$D5,$70,$02,$12,$E3,$02,$00,$01,$41,$73,$E4,$70,$90,$B1,$E3
+    .byte $02,$00,$01,$41,$77,$52,$50,$51,$91,$E2,$03,$E3,$00,$50,$91,$52
+    .byte $50,$51,$91,$E2,$07,$22,$20,$22,$E3,$B0,$B1,$71,$51,$21,$E4,$72
+    .byte $70,$E3,$71,$51,$71,$51,$21,$E4,$B1,$70,$90,$B0,$E3,$00,$E4,$90
+    .byte $B0,$E3,$00,$20,$E4,$70,$90,$B0,$E3,$00,$E4,$90,$B0,$E3,$00,$20
+    .byte $E4,$72,$70,$E3,$70,$50,$40,$20,$07,$42,$40,$41,$01,$E4,$B3,$93
+    .byte $E3,$52,$50,$51,$21,$E4,$B7,$E3,$92,$90,$91,$71,$51,$41,$21,$01
+    .byte $E4,$70,$90,$B0,$E3,$00,$E4,$B0,$E3,$00,$20,$70,$07,$42,$40,$41
+    .byte $01,$E4,$B3,$93,$E3,$52,$50,$51,$21,$E4,$B7,$E3,$92,$90,$91,$71
+    .byte $51,$41,$21,$01,$E4,$70,$90,$B0,$E3,$00,$E4,$B0,$E3,$00,$20,$40
+    .byte $20,$40,$50,$70,$50,$70,$90,$B0,$E2,$0F,$FE,$FF
+; data region $2EBC28-$2EBC2A (unused): bank 175 $9C28-$9C2A: the loop address $9B79 of the jump command $FE $FF before it, the $FD that ends the stream; part of the five three-channel songs at $97CE, $9936, $9A59, $9B6F and $9D5C, which no pointer-table entry leads to (the table at $977E ends after sound $27; docs/unused.md); with a pointer patched to each header the driver plays all three streams and loops
+    .byte $79,$9B,$FD,$EA,$03,$D5,$B1,$17,$72,$E4,$01,$71,$41,$71,$01,$71
+    .byte $41,$71,$01,$71,$41,$71,$01,$71,$41,$71,$01,$91,$51,$91,$01,$91
+    .byte $51,$91,$01,$91,$51,$91,$01,$91,$51,$91,$21,$71,$B1,$71,$21,$71
+    .byte $B1,$71,$21,$71,$B1,$71,$21,$71,$B1,$71,$21,$21,$41,$41,$71,$71
+    .byte $E3,$41,$41,$E4,$71,$71,$E3,$71,$21,$01,$71,$41,$71,$E4,$01,$91
+    .byte $41,$91,$01,$91,$41,$91,$51,$51,$21,$21,$71,$71,$21,$21,$01,$91
+    .byte $51,$41,$91,$71,$51,$41,$71,$71,$71,$71,$01,$71,$41,$71,$01,$41
+    .byte $91,$41,$01,$41,$91,$41,$E3,$52,$50,$51,$21,$E4,$21,$71,$B1,$71
+    .byte $E3,$92,$90,$91,$71,$51,$41,$21,$01,$E4,$21,$71,$21,$71,$71,$21
+    .byte $21,$71,$01,$41,$71,$E3,$01,$E4,$01,$41,$71,$E3,$01,$FE,$FF
+; data region $2EBCC7-$2EBCC9 (unused): bank 175 $9CC7-$9CC9: the loop address $9C2B of the jump command $FE $FF before it, the $FD that ends the stream; part of the five three-channel songs at $97CE, $9936, $9A59, $9B6F and $9D5C, which no pointer-table entry leads to (the table at $977E ends after sound $27; docs/unused.md); with a pointer patched to each header the driver plays all three streams and loops
+    .byte $2B,$9C,$FD,$EA,$03,$D5,$02,$E3,$01,$C1,$01,$C1,$41,$C1,$01,$C1
+    .byte $01,$01,$41,$C1,$71,$C1,$41,$C1,$51,$51,$51,$C1,$01,$C1,$91,$C1
+    .byte $01,$C1,$91,$C1,$51,$C1,$91,$C1,$21,$C1,$71,$C1,$21,$C1,$71,$C1
+    .byte $21,$21,$71,$C1,$71,$C1,$71,$C1,$21,$C1,$41,$C1,$21,$C1,$41,$C1
+    .byte $21,$21,$21,$71,$01,$C1,$71,$C1,$41,$C1,$41,$C1,$41,$C1,$C1,$41
+    .byte $21,$C1,$21,$C1,$21,$C1,$C1,$21,$41,$41,$41,$C1,$21,$C1,$21,$C1
+    .byte $21,$C1,$71,$C1,$01,$01,$01,$C1,$01,$01,$01,$C1,$41,$C1,$41,$41
+    .byte $51,$51,$21,$C1,$21,$C1,$21,$21,$51,$C1,$51,$41,$51,$C1,$21,$C1
+    .byte $21,$C1,$41,$C1,$21,$C1,$71,$C1,$01,$C1,$01,$C1,$01,$01,$01,$01
+    .byte $FE,$FF
+; data region $2EBD59-$2EBD65 (unused): bank 175 $9D59-$9D65: the loop address $9CCA of the jump command $FE $FF before it, the $FD that ends the stream, the first 10 bytes of the next song header at $9D5C (channel count - 1, then channel and stream pointer per channel); part of the five three-channel songs at $97CE, $9936, $9A59, $9B6F and $9D5C, which no pointer-table entry leads to (the table at $977E ends after sound $27; docs/unused.md); with a pointer patched to each header the driver plays all three streams and loops
+    .byte $CA,$9C,$FD,$02,$00,$66,$9D,$01,$FF,$9D,$02,$7B,$9E,$E9,$30,$EA
+    .byte $05,$D5,$70,$02,$12,$E3,$90,$B0,$E2,$11,$E3,$90,$B0,$E2,$01,$E3
+    .byte $90,$B0,$E2,$10,$E3,$B0,$90,$B0,$E2,$01,$E3,$90,$B0,$E2,$10,$E3
+    .byte $B0,$90,$B0,$E2,$01,$41,$15,$40,$20,$11,$41,$E3,$81,$E2,$40,$20
+    .byte $11,$41,$E3,$71,$E2,$40,$20,$11,$41,$E3,$81,$E2,$41,$E3,$93,$C1
+    .byte $E2,$00,$E3,$A0,$91,$E2,$00,$E3,$A0,$81,$E2,$00,$E3,$A0,$90,$A0
+    .byte $E2,$00,$E3,$A0,$81,$E2,$00,$E3,$B0,$90,$A0,$E2,$00,$E3,$A0,$81
+    .byte $E2,$51,$E3,$95,$90,$B0,$E2,$00,$E3,$B0,$E2,$00,$20,$41,$E3,$90
+    .byte $B0,$E2,$00,$E3,$B0,$E2,$00,$20,$41,$E3,$90,$B0,$E2,$00,$E3,$B0
+    .byte $90,$B0,$E2,$00,$E3,$B0,$E2,$00,$20,$41,$E3,$41,$61,$81,$91,$81
+    .byte $91,$FE,$FF
+; data region $2EBDFC-$2EBDFE (unused): bank 175 $9DFC-$9DFE: the loop address $9D66 of the jump command $FE $FF before it, the $FD that ends the stream; part of the five three-channel songs at $97CE, $9936, $9A59, $9B6F and $9D5C, which no pointer-table entry leads to (the table at $977E ends after sound $27; docs/unused.md); with a pointer patched to each header the driver plays all three streams and loops
+    .byte $66,$9D,$FD,$EA,$05,$D5,$B1,$17,$72,$C1,$E4,$91,$E3,$41,$E4,$41
+    .byte $E3,$41,$E4,$91,$E3,$41,$E4,$41,$E3,$41,$E4,$91,$E3,$41,$E4,$41
+    .byte $E3,$41,$E4,$91,$E3,$41,$E4,$41,$E3,$41,$E4,$91,$E3,$41,$E4,$41
+    .byte $E3,$41,$E4,$91,$E3,$41,$E4,$41,$E3,$41,$E4,$91,$E3,$41,$E4,$41
+    .byte $E3,$41,$E4,$91,$C1,$41,$C1,$51,$E3,$01,$E4,$01,$E3,$01,$E4,$51
+    .byte $E3,$01,$E4,$01,$E3,$01,$E4,$51,$E3,$01,$E4,$01,$E3,$01,$E4,$91
+    .byte $C1,$91,$C1,$91,$E3,$41,$01,$41,$E4,$91,$E3,$41,$01,$41,$E4,$91
+    .byte $C1,$41,$C1,$41,$C1,$41,$C1,$41,$C1,$41,$FE,$FF
+; data region $2EBE78-$2EBE7A (unused): bank 175 $9E78-$9E7A: the loop address $9DFF of the jump command $FE $FF before it, the $FD that ends the stream; part of the five three-channel songs at $97CE, $9936, $9A59, $9B6F and $9D5C, which no pointer-table entry leads to (the table at $977E ends after sound $27; docs/unused.md); with a pointer patched to each header the driver plays all three streams and loops
+    .byte $FF,$9D,$FD,$EA,$05,$D5,$02,$C1,$E4,$91,$E3,$41,$E4,$41,$E3,$41
+    .byte $E4,$91,$E3,$41,$E4,$41,$E3,$41,$E4,$91,$E3,$41,$E4,$41,$E3,$41
+    .byte $E4,$91,$E3,$41,$E4,$41,$E3,$41,$E4,$91,$E3,$41,$E4,$41,$E3,$41
+    .byte $E4,$91,$E3,$41,$E4,$41,$E3,$41,$E4,$91,$E3,$41,$E4,$41,$E3,$41
+    .byte $E4,$91,$C1,$41,$C1,$51,$E3,$01,$E4,$01,$E3,$01,$E4,$51,$E3,$01
+    .byte $E4,$01,$E3,$01,$E4,$51,$E3,$01,$E4,$01,$E3,$01,$E4,$91,$C1,$91
+    .byte $C1,$91,$E3,$41,$01,$41,$E4,$91,$E3,$41,$01,$41,$E4,$91,$C1,$41
+    .byte $C1,$41,$C1,$41,$C1,$41,$C1,$41,$FE,$FF
+; data region $2EBEF2-$2EBEF4 (unused): bank 175 $9EF2-$9EF4: the loop address $9E7B of the jump command $FE $FF before it, the $FD that ends the stream; part of the five three-channel songs at $97CE, $9936, $9A59, $9B6F and $9D5C, which no pointer-table entry leads to (the table at $977E ends after sound $27; docs/unused.md); with a pointer patched to each header the driver plays all three streams and loops
+    .byte $7B,$9E,$FD
 B175_9EF5:
     .byte $00,$04
     .addr B175_9EF9             ; 9EF7
@@ -2168,7 +2328,8 @@ B175_9F3C:
     .byte $01,$70,$88,$B0,$64,$B0,$15,$B0,$59,$B0,$15,$FB,$B0,$50,$FE,$04
     .byte $FB,$B0,$15,$FE,$03,$FB,$B0,$64,$FE,$04,$FB,$B0,$15,$FE,$03,$FB
     .byte $B0,$59,$FE,$04,$FB,$B0,$15,$FE,$03,$03,$70,$88,$B0,$43,$B0,$15
-    .byte $50,$43,$50,$15,$30,$43,$30,$15,$10,$43,$10,$15,$FF,$00,$00,$00
+    .byte $50,$43,$50,$15,$30,$43,$30,$15,$10,$43,$10,$15,$FF
+; data region $2EBF79-$2EBFFF (other): bank 175 $9F79-$9FFF: $00 fill to the end of the bank after the last sound stream (ends $FF at $9F78)
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -2177,4 +2338,4 @@ B175_9F3C:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00

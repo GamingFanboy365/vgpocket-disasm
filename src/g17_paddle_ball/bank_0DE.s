@@ -113,6 +113,7 @@ LC3F1:
     .byte $14,$00,$28,$00,$0C,$00,$24,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
     .byte $20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
 LC471:
+; data region $1BC471-$1BC47A (table): bank 0DE: map table at $C471 (one word, to the record $C473: bank $00, $2010 bits $12, header $8001, then $00 $90 $01 $90), read by LoadMap (LDA $C471,Y / $C472,Y at $EB5E, Y = 2 x MapNumber); LoadMap's only caller, $E4BB, is never called
     .addr LC473                 ; C471
 LC473:
     .byte $00,$12
@@ -132,6 +133,7 @@ GameMain:
     JSR EmptyRoutine            ; C490
     JSR RunGame                 ; C493
     JMP GameMain                ; C496
+; data region $1BC499-$1BC499 (unused): bank 0DE $C499: RTS after JMP GameMain at $C496; no branch or jump reaches it
     .byte $60
 InitGameVars:
 ; level $0602 = 0, flags cleared, the five ball positions ($0623/$0624 ...) at ($48,$23)
@@ -610,8 +612,11 @@ LC8E3:
     JSR WaitWhilePaused         ; C8FA
 LC8FD:
     JMP RunGameFrameLoop        ; C8FD
-    .byte $AD,$02,$06,$C9,$08,$F0,$03,$20,$5C,$D5,$20,$86,$D8,$4C,$8F,$C6
-    .byte $20,$F6,$E4,$A9,$00,$85,$47,$60
+; data region $1BC900-$1BC902 (unused): bank 0DE $C900-$C902: start of a routine nothing calls (LDA $0602 / CMP #$08 / BEQ / JSR $D55C / JSR $D886 / JMP $C68F); no JSR/JMP or word in the game's code points to $C900
+    .byte $AD,$02,$06,$C9
+; data region $1BC904-$1BC917 (unused): bank 0DE $C904-$C917: rest of the uncalled routine at $C900 and the routine $C910 (JSR $E4F6 / LDA #$00 / STA $47 / RTS), which nothing calls either
+    .byte $08,$F0,$03,$20,$5C,$D5,$20,$86,$D8,$4C,$8F,$C6,$20,$F6,$E4,$A9
+    .byte $00,$85,$47,$60
 WaitWhilePaused:
 ; JmpClrACTFun, sprite record $DA85 at ($85,$70), then read the pads each frame until Start is pressed
     JSR JmpClrACTFun            ; C918
@@ -2491,11 +2496,13 @@ DrawPaddlesLayout3:
     RTS                         ; D9B4
 LD9B5:
     .addr LD9C5                 ; D9B5
+; data region $1BD9B7-$1BD9BC (unused): bank 0DE: entries 1-3 ($D9D9, $DA03, $DA23) of the ball path table at $D9B5, indexed by $0617, which is only ever set to 0 ($C53E; docs/unused.md)
     .addr LD9D9                 ; D9B7
     .addr LDA03                 ; D9B9
     .addr LDA23                 ; D9BB
 LD9BD:
     .addr LD9CF                 ; D9BD
+; data region $1BD9BF-$1BD9C4 (unused): bank 0DE: entries 1-3 ($D9EE, $DA13, $DA39) of the ball path table at $D9BD, indexed by $0617 (only ever 0)
     .addr LD9EE                 ; D9BF
     .addr LDA13                 ; D9C1
     .addr LDA39                 ; D9C3
@@ -2504,6 +2511,7 @@ LD9C5:
 LD9CF:
     .byte $87,$57,$00,$03,$04,$04,$2F,$DF,$D7,$DF
 LD9D9:
+; data region $1BD9D9-$1BDA4E (unused): bank 0DE $D9D9-$DA4E: the six path records of ball paths 1-3 that the unused entries at $D9B7 and $D9BF point to, in the format of path 0's records at $D9C5 and $D9CF (docs/unused.md)
     .byte $00,$10,$FF,$88,$88,$88,$80,$10,$FF,$80,$10,$08,$10,$08,$00,$10
     .byte $FF,$80,$10,$08,$10
 LD9EE:
@@ -2520,15 +2528,27 @@ LDA39:
     .byte $80,$57,$00,$03,$09,$0E,$37,$8F,$03,$1F,$DF,$4F,$DF,$C7,$8F,$03
     .byte $AF,$DF,$DF,$DF,$DF,$DF
 LDA4F:
-    .byte $00,$01,$02,$03
+    .byte $00,$01,$02
+; data region $1BDA52-$1BDA52 (unused): bank 0DE $DA52: fourth entry of the ball sprite table at $DA4F (colour 0); the index BallAnimFrame runs 0-2 (CMP #$03 at $C8B5), so it is never read
+    .byte $03
 LDA53:
-    .byte $04,$05,$06,$07
+    .byte $04,$05,$06
+; data region $1BDA56-$1BDA56 (unused): bank 0DE $DA56: fourth entry of the ball sprite table at $DA53 (colour 1); BallAnimFrame runs 0-2
+    .byte $07
 LDA57:
-    .byte $08,$09,$0A,$0B
+; data region $1BDA57-$1BDA59 (table): bank 0DE: ball sprite table for colour 2 at $DA57, frames 0-2, read by LDA $DA57,Y at $CE6E with Y = BallAnimFrame (0-2)
+    .byte $08,$09,$0A
+; data region $1BDA5A-$1BDA5A (unused): bank 0DE $DA5A: fourth entry of the ball sprite table at $DA57; BallAnimFrame runs 0-2
+    .byte $0B
 LDA5B:
-    .byte $0C,$0D,$0E,$0F
+    .byte $0C,$0D,$0E
+; data region $1BDA5E-$1BDA5E (unused): bank 0DE $DA5E: fourth entry of the ball sprite table at $DA5B (colour 3); BallAnimFrame runs 0-2
+    .byte $0F
 LDA5F:
-    .byte $10,$11,$12,$13
+; data region $1BDA5F-$1BDA61 (table): bank 0DE: ball sprite table for colour 4 at $DA5F, frames 0-2, read by LDA $DA5F,Y at $CEB2 with Y = BallAnimFrame (0-2)
+    .byte $10,$11,$12
+; data region $1BDA62-$1BDA62 (unused): bank 0DE $DA62: fourth entry of the ball sprite table at $DA5F; BallAnimFrame runs 0-2
+    .byte $13
 LDA63:
     .byte $14
 LDA64:
@@ -2536,10 +2556,14 @@ LDA64:
 LDA68:
     .byte $22,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21
 LDA72:
+; data region $1BDA72-$1BDA72 (table): bank 0DE: sprite number read by LDA $DA72 at $D897
     .byte $2F
 LDA73:
-    .byte $23,$24,$25,$26,$27,$28,$29,$2A
+    .byte $23
+; data region $1BDA74-$1BDA7A (table): bank 0DE: entries 1-7 of the banner sprite table at $DA73, read by LDA $DA73,Y at $D8D7 with Y = TaskBannerNumber (table up to $DA7B)
+    .byte $24,$25,$26,$27,$28,$29,$2A
 LDA7B:
+; data region $1BDA7B-$1BDA7C (table): bank 0DE: paddle sprite table at $DA7B, read by LDA $DA7B,Y at $D91C/$D930/$D944/$D96D with Y = PaddlePosition
     .byte $2C,$2D
 LDA7D:
     .byte $31,$32,$33
@@ -2548,6 +2572,39 @@ LDA80:
 LDA81:
     .byte $2E
 LDA82:
-    .byte $2B,$30,$36
+    .byte $2B,$30
+; data region $1BDA84-$1BDA84 (table): bank 0DE: entry 2 of the sprite table at $DA82, read by LDY #$02 / LDA $DA82,Y at $C97F
+    .byte $36
 LDA85:
-    .incbin "baserom.bin", $1BDA85, $057B   ; 0% drawn as graphics, 0% read by CPU
+    .incbin "baserom.bin", $1BDA85, $0401   ; 0% read by CPU
+; data region $1BDE86-$1BDF86 (unused): bank 0DE $DE86-$DF86: arctangent table, 257 bytes rising from 0 to $20 (an eighth of a turn) for the ratio smaller/larger x 256; the same bytes are Earth'sstarfighter's aim-angle table at $8E28 (bank 040, read by GetAimAngle, LDA $8E28,Y at $D929); nothing in Paddle Ball points to it
+    .byte $00,$00,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$02,$02,$02
+    .byte $02,$02,$02,$03,$03,$03,$03,$03,$03,$03,$04,$04,$04,$04,$04,$04
+    .byte $05,$05,$05,$05,$05,$05,$06,$06,$06,$06,$06,$06,$06,$07,$07,$07
+    .byte $07,$07,$07,$08,$08,$08,$08,$08,$08,$08,$09,$09,$09,$09,$09,$09
+    .byte $09,$0A,$0A,$0A,$0A,$0A,$0A,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0C,$0C
+    .byte $0C,$0C,$0C,$0C,$0C,$0D,$0D,$0D,$0D,$0D,$0D,$0D,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$10,$10,$10,$10,$10
+    .byte $10,$10,$11,$11,$11,$11,$11,$11,$11,$11,$12,$12,$12,$12,$12,$12
+    .byte $12,$13,$13,$13,$13,$13,$13,$13,$13,$14,$14,$14,$14,$14,$14,$14
+    .byte $14,$14,$15,$15,$15,$15,$15,$15,$15,$15,$16,$16,$16,$16,$16,$16
+    .byte $16,$16,$16,$17,$17,$17,$17,$17,$17,$17,$17,$17,$18,$18,$18,$18
+    .byte $18,$18,$18,$18,$18,$19,$19,$19,$19,$19,$19,$19,$19,$19,$1A,$1A
+    .byte $1A,$1A,$1A,$1A,$1A,$1A,$1A,$1A,$1B,$1B,$1B,$1B,$1B,$1B,$1B,$1B
+    .byte $1B,$1B,$1B,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1D,$1D,$1D
+    .byte $1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1E,$1E,$1E,$1E,$1E,$1E,$1E
+    .byte $1E,$1E,$1E,$1E,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F
+    .byte $20
+; data region $1BDF87-$1BDFC6 (unused): bank 0DE $DF87-$DFC6: 64-byte table that follows the arctangent table in the library data (two runs of 32 values stepping by 8, $BC down to $C4 and $44 up to $3C); the same bytes sit after the same table in Road Race, Matching Diamonds, Globs, Space Shooter, Bird Craze and Go Bang; nothing in Paddle Ball points to it
+    .byte $BC,$B4,$AC,$A4,$9C,$94,$8C,$84,$7C,$74,$6C,$64,$5C,$54,$4C,$44
+    .byte $3C,$04,$2C,$24,$1C,$14,$0C,$04,$FC,$F4,$EC,$E4,$DC,$D4,$CC,$C4
+    .byte $44,$4C,$54,$5C,$64,$6C,$74,$7C,$84,$8C,$94,$9C,$A4,$AC,$B4,$BC
+    .byte $C4,$CC,$D4,$DC,$E4,$EC,$F4,$FC,$04,$0C,$14,$1C,$24,$2C,$34,$3C
+; data region $1BDFC7-$1BDFE7 (other): bank 0DE $DFC7-$DFE7: $00 fill to the end of the bank after the last table
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00
+; data region $1BDFEA-$1BDFED (other): bank 0DE $DFEA-$DFED: $00 fill to the end of the bank
+    .byte $00,$00,$00,$00,$00,$00
+; data region $1BDFF0-$1BDFFD (other): bank 0DE $DFF0-$DFFD: $00 fill to the end of the bank
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

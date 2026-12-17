@@ -2,6 +2,7 @@
 ; code 5880 bytes, CPU data 899, graphics 0, untouched 2177
 .segment "BANK_081"
 
+; data region $102000-$102000 (unused): bank 081 $A000: bank number byte $02 (twice the bank's place in the module, the value the game stores in Addr8000Bank for MapRom8000, which halves it); never read in the recordings and no absolute operand for it in the module's code
     .byte $02
 B081_A001:
     .addr B081_A019             ; A001
@@ -15,6 +16,7 @@ B081_A001:
     .addr B081_A1BF             ; A00F
 ; data region $102011-$102012 (table): bank 081 $A001: object type pointer 8 (dropped by kind-4 creatures: $B4B9[4] = 8 in DropFromColumn), read by EVTCVTFun ($E94A)
     .addr B081_A1DD             ; A011
+; data region $102013-$102014 (table): bank 081 $A013: entry 9 of the object type pointer table at $A001 (word $A1FB, the record of object type 9), read by the object spawner with SpawnType; type 9 is stored only at $B4DA inside the uncalled routine $B4C4 (the other SpawnType stores give $0A, 3, 4, $0B and the tables $A3CB, $AD58 and $B4B9, which hold 0-8 and $0A-$0B)
     .addr B081_A1FB             ; A013
     .addr B081_A257             ; A015
     .addr B081_A27F             ; A017
@@ -102,6 +104,7 @@ B081_A0AB:
     AND #$80                    ; A0AD
     BEQ B081_A0B5               ; A0AF
     JMP ReturnToMenu            ; A0B1
+; data region $1020B4-$1020B4 (unused): bank 081 $A0B4: RTS byte after JMP ReturnToMenu at $A0B1; no branch, jump or call reaches it
     .byte $60
 B081_A0B5:
     LDA PadPressed              ; A0B5
@@ -263,6 +266,7 @@ B081_A1DD:
 ; data region $1021EC-$1021FA (code): bank 081 $A1EC: handler of object type 8, reached through EVTRunFun ($EA08) from the type 8 record; frees it at Y $E0, else JSR $A6E5
     .byte $BD,$44,$08,$C9,$E0,$90,$04,$20,$16,$EA,$60,$20,$E5,$A6,$60
 B081_A1FB:
+; data region $1021FB-$102209 (unused): bank 081 $A1FB-$A209: object record of type 9 (word chain $A1FD/$A1FF/$A201, the handler pointer $A20A, then the tick count $10 and frame bytes), named only by entry 9 of the type pointer table $A001; type 9 is spawned only by the uncalled routine $B4C4, so no object ever uses it
     .addr B081_A1FD             ; A1FB
 B081_A1FD:
     .addr B081_A1FF             ; A1FD
@@ -272,6 +276,7 @@ B081_A201:
     .addr B081_A20A             ; A201
     .byte $10,$01,$00,$00,$00,$01,$01
 B081_A20A:
+; data region $10220A-$102256 (unused): code: handler $A20A of object type 9 (frees the object when $0888,X is 0; when hit (bit 6 of $09FE,X) by an object whose kind $09ED,Y AND $0F is 1 or 2: $0D1F = $11, frees both objects, $059C = 0, DEC $0588, JSR $A91E), named only by the type-9 record at $A1FB; type 9 is spawned only by the uncalled routine $B4C4
     .byte $BD,$88,$08,$F0,$09,$20,$16,$EA,$A9,$00,$8D,$9C,$05,$60,$BD,$FE
     .byte $09,$29,$40,$F0,$16,$8E,$A0,$05,$BD,$FE,$09,$29,$3F,$A8,$B9,$ED
     .byte $09,$29,$0F,$C9,$01,$F0,$05,$C9,$02,$F0,$01,$60,$A9,$11,$8D,$1F
@@ -1013,8 +1018,10 @@ AddScoreAndDraw:
     PLA                         ; A91B
     TAX                         ; A91C
     RTS                         ; A91D
-    .byte $20,$25,$A9,$20,$73,$B5,$60,$EE,$A2,$05,$AD,$A2,$05,$C9,$0A,$B0
-    .byte $01,$60,$AD,$A2,$05,$38,$E9,$0A,$8D,$A2,$05,$EE,$A3,$05,$60
+    .byte $20
+; data region $10291F-$10293C (unused): code: routine $A91E (from its second byte): JSR $A925 (counter $05A2 wraps at 10 into $05A3) and JSR $B573; its only caller is the JSR $A91E in the type-9 object handler $A20A, which never runs (no other JSR/JMP operand, pointer or immediate pair for $A91E/$A925 in banks 080-08F)
+    .byte $25,$A9,$20,$73,$B5,$60,$EE,$A2,$05,$AD,$A2,$05,$C9,$0A,$B0,$01
+    .byte $60,$AD,$A2,$05,$38,$E9,$0A,$8D,$A2,$05,$EE,$A3,$05,$60
 SpawnPlayerDeathObject:
 ; object type $0A at the X/Y of object X in slot 0
     LDA #$0A                    ; A93D
@@ -2156,15 +2163,22 @@ B081_B4B9:
 B081_B4BE:
     .byte $03,$03,$03,$03
 ; data region $1034C2-$1034C2 (table): bank 081 $B4BE: drop object $0C4A by kind 1-4, read by DropFromColumn ($B448)
-    .byte $04,$60,$20,$38,$B5,$AD,$9E,$05,$CD,$9F,$05,$90,$F4,$A9,$00,$8D
-    .byte $9E,$05,$AD,$9C,$05,$D0,$EA,$A9,$09,$8D,$42,$0C,$A9,$00,$8D,$43
-    .byte $0C,$A9,$00,$8D,$44,$0C,$A9,$00,$8D,$45,$0C,$A9,$00,$8D,$48,$0C
-    .byte $A9,$20,$8D,$46,$0C,$A9,$00,$8D,$47,$0C,$8D,$49,$0C,$A9,$05,$8D
-    .byte $4A,$0C,$A9,$00,$8D,$4B,$0C,$A9,$FF,$8D,$4C,$0C,$A9,$00,$8D,$4D
-    .byte $0C,$A9,$02,$8D,$4E,$0C,$A9,$00,$8D,$4F,$0C,$A9,$0A,$8D,$50,$0C
-    .byte $A9,$00,$8D,$51,$0C,$A9,$42,$85,$04,$A9,$0C,$85,$05,$20,$19,$ED
-    .byte $A9,$01,$8D,$9C,$05,$60,$AD,$9D,$05,$C9,$40,$F0,$04,$EE,$9D,$05
-    .byte $60,$A9,$00,$8D,$9D,$05,$EE,$9E,$05,$60
+    .byte $04
+; data region $1034C3-$1034C3 (unused): bank 081 $B4C3: RTS that is the early exit of the uncalled routine $B4C4 (its BCC $B4C3 and BNE $B4C3 branch back to it); the table at $B4B9-$B4C2 ends just before it, so nothing else reaches it
+    .byte $60
+; data region $1034C4-$1034EB (unused): code: routine $B4C4 (JSR $B538; when $059E >= $059F and $059C = 0 fills the spawn record $0C42 with type 9 and JSR SpawnObjectSlots1to2 $ED19, $059C = 1), the only place that spawns object type 9; nothing calls it (no JSR/JMP operand, pointer or immediate pair for it in banks 080-08F)
+    .byte $20,$38,$B5,$AD,$9E,$05,$CD,$9F,$05,$90,$F4,$A9,$00,$8D,$9E,$05
+    .byte $AD,$9C,$05,$D0,$EA,$A9,$09,$8D,$42,$0C,$A9,$00,$8D,$43,$0C,$A9
+    .byte $00,$8D,$44,$0C,$A9,$00,$8D,$45,$0C
+; data region $1034ED-$103500 (unused): code: middle of the uncalled routine $B4C4 (stores of the type-9 spawn record $0C42-$0C51)
+    .byte $A9,$00,$8D,$48,$0C,$A9,$20,$8D,$46,$0C,$A9,$00,$8D,$47,$0C,$8D
+    .byte $49,$0C,$A9,$05,$8D,$4A,$0C,$A9,$00,$8D,$4B,$0C,$A9,$FF,$8D,$4C
+    .byte $0C,$A9,$00,$8D,$4D,$0C,$A9,$02,$8D,$4E,$0C,$A9,$00,$8D,$4F,$0C
+    .byte $A9,$0A,$8D,$50,$0C,$A9,$00,$8D,$51,$0C,$A9,$42,$85,$04,$A9,$0C
+    .byte $85,$05,$20
+; data region $103530-$10354B (unused): code: end of the uncalled routine $B4C4 (JSR $ED19 with $04/$05 = $0C42, $059C = 1, RTS) and its helpers $B538/$B543 (count $059D up to $40, then $059D = 0 and INC $059E), called only from it (JSR $B538 at $B4C4)
+    .byte $19,$ED,$A9,$01,$8D,$9C,$05,$60,$AD,$9D,$05,$C9,$40,$F0,$04,$EE
+    .byte $9D,$05,$60,$A9,$00,$8D,$9D,$05,$EE,$9E,$05,$60
 DrawLevelNumber:
 ; level $057E as a digit tile at offset $A8
     LDA LevelNumber             ; B54C
@@ -3392,6 +3406,8 @@ SpawnPauseMessage:
     STA $05                     ; BF18
     JSR SpawnObjectSlots1to2    ; BF1A
     RTS                         ; BF1D
+    .byte $00
+; data region $103F1F-$103FFF (other): bank 081 $BF1F-$BFFF: $00 fill after the last code of the bank up to the end of the 8 KB bank
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -3406,4 +3422,4 @@ SpawnPauseMessage:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00
+    .byte $00

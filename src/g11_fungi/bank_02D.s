@@ -2,6 +2,7 @@
 ; code 954 bytes, CPU data 25, graphics 0, untouched 7355
 .segment "BANK_02D"
 
+; data region $05A000-$05A000 (unused): bank 02D $A000: bank ID byte, the bank's number in the game's numbering ($0D; the code maps this bank with LDA #$0D / STA AddrA000Bank at $CB1F); nothing reads it
     .byte $0D
 QueueStageBlockPair:
 ; QueueScreenBlock and QueueScreenBlock_2 with offset $06E9/$06EA, PPU address $06C2/$06C3, size $06ED x $06EE; then EndFrame
@@ -279,10 +280,12 @@ QueueCellBlock:
     STA $07                     ; A201
     JSR QueueScreenBlock_2      ; A203
     RTS                         ; A206
-    .byte $A9,$D8,$85,$04,$A9,$00,$85,$05,$A9,$9A,$85,$02,$A9,$00,$85,$03
-    .byte $A9,$06,$85,$06,$A9,$04,$85,$07,$20,$8D,$E9,$A9,$D8,$85,$04,$A9
-    .byte $00,$85,$05,$A9,$9A,$85,$02,$A9,$00,$85,$03,$A9,$06,$85,$06,$A9
-    .byte $04,$85,$07,$20,$20,$EA,$20,$BA,$E5,$60
+    .byte $A9
+; data region $05A208-$05A240 (unused): bank 02D $A208-$A240: rest of a routine at $A207 that nothing calls: queues the same block twice ($04/$05 = $00D8, $02/$03 = $009A, $06 = 6, $07 = 4) with QueueScreenBlock ($E98D) and QueueScreenBlock_2 ($EA20), then EndFrame, RTS; no JSR/JMP, word or pair points to $A207
+    .byte $D8,$85,$04,$A9,$00,$85,$05,$A9,$9A,$85,$02,$A9,$00,$85,$03,$A9
+    .byte $06,$85,$06,$A9,$04,$85,$07,$20,$8D,$E9,$A9,$D8,$85,$04,$A9,$00
+    .byte $85,$05,$A9,$9A,$85,$02,$A9,$00,$85,$03,$A9,$06,$85,$06,$A9,$04
+    .byte $85,$07,$20,$20,$EA,$20,$BA,$E5,$60
 ShowLevelClear:
 ; level done below level $0F: sound $12, time bonus (JSR $A515 counts the timer digits $06CB-$06CD into the score), then $30 frames of the score and sprite $30 at ($78,$27)
 ; data region $05A241-$05A270 (code): code that decoded code at $CC0D (bank 02D) branches, falls or calls into; not decoded by disasm.py; bank 02D is the only bank of the module placed at $A000-$BFFF
@@ -337,16 +340,17 @@ B02D_A2C7:
 B02D_A2E5:
     RTS                         ; A2E5
     .byte $AD,$C6,$06,$C9,$00,$F0,$03,$4C,$8B,$A3,$A9,$18,$8D,$C6,$06,$EE
-    .byte $C7,$06,$AD,$C7,$06,$29,$01,$D0,$08,$A9,$0A,$8D,$C4,$06,$4C,$0C
-    .byte $A3,$A9,$8A,$8D,$C4,$06,$AD,$C4,$06,$85,$04,$A9,$02,$85,$05,$A9
-    .byte $8A,$85,$02,$A9,$02,$85,$03,$A9,$06,$85,$06,$A9,$02,$85,$07,$20
-    .byte $8D,$E9,$AD,$C4,$06,$85,$04,$A9,$02,$85,$05,$A9,$8A,$85,$02,$A9
-    .byte $02,$85,$03,$A9,$06,$85,$06,$A9,$02,$85,$07,$20,$20,$EA,$20,$BA
-    .byte $E5,$AD,$C4,$06,$18,$69,$06,$85,$04,$A9,$02,$85,$05,$A9,$8A,$18
-    .byte $69,$06,$85,$02,$A9,$02,$85,$03,$A9,$06,$85,$06,$A9,$02,$85,$07
-    .byte $20,$8D,$E9,$AD,$C4,$06,$18,$69,$06,$85,$04,$A9,$02,$85,$05,$A9
-    .byte $8A,$18,$69,$06,$85,$02,$A9,$02,$85,$03,$A9,$06,$85,$06,$A9,$02
-    .byte $85,$07,$20,$20,$EA,$CE,$C6,$06,$60
+    .byte $C7,$06,$AD,$C7,$06,$29,$01,$D0,$08,$A9,$0A,$8D,$C4,$06,$4C
+; data region $05A305-$05A38E (unused): bank 02D $A305-$A38E: rest of the routine at $A2E6 (when the counter $06C6 is 0 it reloads $18, flips $06C7 and queues two 6 x 2 blocks from $020A or $028A ($06C4) with QueueScreenBlock and QueueScreenBlock_2, with EndFrame between; DEC $06C6 / RTS at $A38B); its only caller is JSR $A2E6 at $CB6E in the title loop after the lone RTS of TitleScreenStub, which never runs
+    .byte $0C,$A3,$A9,$8A,$8D,$C4,$06,$AD,$C4,$06,$85,$04,$A9,$02,$85,$05
+    .byte $A9,$8A,$85,$02,$A9,$02,$85,$03,$A9,$06,$85,$06,$A9,$02,$85,$07
+    .byte $20,$8D,$E9,$AD,$C4,$06,$85,$04,$A9,$02,$85,$05,$A9,$8A,$85,$02
+    .byte $A9,$02,$85,$03,$A9,$06,$85,$06,$A9,$02,$85,$07,$20,$20,$EA,$20
+    .byte $BA,$E5,$AD,$C4,$06,$18,$69,$06,$85,$04,$A9,$02,$85,$05,$A9,$8A
+    .byte $18,$69,$06,$85,$02,$A9,$02,$85,$03,$A9,$06,$85,$06,$A9,$02,$85
+    .byte $07,$20,$8D,$E9,$AD,$C4,$06,$18,$69,$06,$85,$04,$A9,$02,$85,$05
+    .byte $A9,$8A,$18,$69,$06,$85,$02,$A9,$02,$85,$03,$A9,$06,$85,$06,$A9
+    .byte $02,$85,$07,$20,$20,$EA,$CE,$C6,$06,$60
 UpdateTimerDigits:
 ; draws the 3 timer digits $06CB-$06CD and counts them down once every $3C frames
     LDX TimerDigits             ; A38F

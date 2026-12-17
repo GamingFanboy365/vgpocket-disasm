@@ -1136,7 +1136,9 @@ LC89F:
     .byte $A2,$00,$BD,$D0,$09,$29,$0F,$F0,$2E,$A9,$FF,$9D,$E0,$0B,$20,$69
     .byte $C6,$A0,$0F,$B9,$D0,$09,$29,$0F,$F0,$18,$A9,$FF,$99,$E0,$0B,$20
     .byte $C0,$C6,$20,$17,$C7,$90,$0B,$20,$7A,$C7,$98,$9D,$E0,$0B,$8A,$99
-    .byte $E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$02,$D0,$C6,$60
+    .byte $E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$02,$D0
+; data region $3FC8E0-$3FC8E1 (unused): bank 1FE $C8E0-$C8E1: end (BNE operand and RTS) of the collision loop at $C8A5, which nothing calls (docs/unused.md)
+    .byte $C6,$60
 ClearHitFlags:
 ; clear bit 6 of $09E0 for all 16 objects (main loop, after AllEVTActFun)
     LDX #$00                    ; C8E2

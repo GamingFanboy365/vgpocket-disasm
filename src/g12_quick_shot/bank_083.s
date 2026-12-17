@@ -2,6 +2,7 @@
 ; code 3044 bytes, CPU data 1111, graphics 0, untouched 5128
 .segment "BANK_083"
 
+; data region $106000-$106000 (unused): bank 083 $8000: bank number byte $06, the value stored in Addr8000Bank to map this sound bank (LDA #$06 / STA Addr8000Bank at $F9FA); nothing reads the byte itself
     .byte $06
 StopAllChannels:
 ; clears the sound number of the six channels ($0C59-$0C5E) and $0CBC, then falls into SilenceApu
@@ -131,16 +132,20 @@ B083_80F1:
     LDY SndScratch+1            ; 80F3
     RTS                         ; 80F5
     .byte $8D,$AF,$0C,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$5D,$0C,$D0,$0C,$AD
-    .byte $59,$0C,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$81,$60
+    .byte $59,$0C,$F0,$07,$A2,$00,$A0
+; data region $10610D-$106111 (unused): code: the operand of LDY #0 at $810C, JSR $811C, RTS: the end of the driver routine $80F6 (ApplySoundMute in other games); its only caller is the JSR $80F6 at $8160 inside the uncalled driver entry $8142 (no JSR/JMP operand, word or immediate pair for $8142 in banks 080-08F; the word $80F6 occurs only as that operand)
+    .byte $00,$20,$1C,$81,$60
 ; data region $106112-$106141 (code): code that decoded code at $8C7E (bank 083) branches, falls or calls into; not decoded by disasm.py
     .byte $A9,$30,$9D,$00,$40,$20,$AB,$8C,$D0,$12
 RewriteSquareRegisters:
 ; writes a square's volume (WriteChannelVolume) and period ($0CFB, $0CA7) again, or volume $30 if the channel is muted ($0C65 & $41 or $0CBB)
     .byte $BD,$65,$0C,$29,$41,$0D,$BB,$0C,$D0,$EC,$BD,$AD,$0C,$20,$86,$82
     .byte $A2,$00,$BD,$FB,$0C,$99,$02,$40,$20,$AB,$8C,$BD,$A7,$0C,$09,$08
-    .byte $99,$03,$40,$4C,$AB,$8C,$AD,$BC,$0C,$F0,$11,$EE,$C2,$0C,$AD,$C2
-    .byte $0C,$CD,$BC,$0C,$D0,$06,$A9,$00,$8D,$C2,$0C,$60,$AD,$52,$0C,$CD
-    .byte $BB,$0C,$F0,$03,$20,$F6,$80
+    .byte $99,$03,$40,$4C,$AB,$8C
+; data region $106142-$106162 (unused): code: driver entry $8142 (if $0CBC is not 0: count $0CC2 up to $0CBC and RTS until it wraps; JSR $80F6 when $0C52 differs from $0CBB), which falls into UpdateSoundChannels at $8163; nothing calls or jumps to $8142 (no JSR/JMP operand, word or immediate pair in banks 080-08F); the game calls $8163 directly
+    .byte $AD,$BC,$0C,$F0,$11,$EE,$C2,$0C,$AD,$C2,$0C,$CD,$BC,$0C,$D0,$06
+    .byte $A9,$00,$8D,$C2,$0C,$60,$AD,$52,$0C,$CD,$BB,$0C,$F0,$03,$20,$F6
+    .byte $80
 UpdateSoundChannels:
 ; X = 0-5: UpdateSoundChannel for every channel whose sound number $0C59,X is not zero; Y = its APU register offset
     LDX #$00                    ; 8163
@@ -636,8 +641,10 @@ PlayDrumNote:
 ; sound driver: noise-channel note: high nibble $F stops the DMC (SND_CHN $0F), $C is a rest, other values through a drum table to a sound number: $37 and up PlayDmcSample, lower ones PlayDrumSound; with the drum-kit flag (bit 7) nibble + kit offset picks the DMC sample directly
     LDA (SndStreamPtr),Y        ; 850D
     LSR A                       ; 850F
-    .byte $4A,$4A,$4A,$C9,$0F,$D0,$06,$A9,$0F,$8D,$15,$40,$60,$C9,$0C,$D0
-    .byte $01,$60,$AA,$AD,$68,$0C,$30,$38,$BD,$BB,$8D,$AE,$AA,$0C
+    .byte $4A
+; data region $106511-$10652D (unused): code: rest of PlayDrumNote $850D (high nibble $F stops the DMC, $C is a rest, else a drum table lookup), reached only by the JMP at $88A1 from BEQ $889D at $88E4 when the channel is 3 (music noise); no sound header in the bank uses channel 3 (sound pointer table $90CC entries 1-16 use channels 4-5, entries $28-$2C and the unpointed header $9126 channels 0-2), and with hooks on $850D/$88A1 none of sounds 0-$2F reaches it in the driver run by tools/musiclist.py
+    .byte $4A,$4A,$C9,$0F,$D0,$06,$A9,$0F,$8D,$15,$40,$60,$C9,$0C,$D0,$01
+    .byte $60,$AA,$AD,$68,$0C,$30,$38,$BD,$BB,$8D,$AE,$AA,$0C
 ; data region $10652E-$106534 (code): code that decoded code at $852B (bank 083) branches, falls or calls into; not decoded by disasm.py
     .byte $C9,$37,$B0,$35,$4C,$FA,$8C
 B083_8535:
@@ -1949,21 +1956,23 @@ B083_90CC:
     .addr B083_970F             ; 9122
     .addr B083_995B             ; 9124
     .byte $01,$00,$30,$91,$01,$86,$91,$02,$D6,$91,$E9,$30,$EA,$04,$D7,$B6
-    .byte $17,$72,$E3,$01,$21,$41,$51,$50,$40,$30,$23,$C0,$21,$41,$51,$91
-    .byte $90,$80,$70,$53,$50,$41,$51,$71,$B7,$71,$93,$93,$93,$93,$90,$70
-    .byte $50,$40,$20,$00,$E4,$B0,$90,$E3,$90,$71,$51,$41,$20,$E4,$B0,$E3
-    .byte $40,$40,$70,$00,$40,$40,$70,$00,$50,$50,$90,$20,$70,$70,$B0,$B0
-    .byte $71,$51,$21,$E4,$B0,$71,$51,$21,$71,$E3,$0F,$FE,$FF,$30,$91,$FD
-    .byte $EA,$04,$D7,$B6,$17,$72,$E4,$01,$71,$01,$71,$21,$91,$21,$91,$21
-    .byte $91,$21,$51,$21,$91,$21,$91,$41,$51,$71,$B1,$41,$51,$71,$B1,$91
-    .byte $01,$91,$01,$91,$01,$91,$01,$01,$41,$91,$E3,$01,$E4,$01,$41,$91
-    .byte $E3,$01,$E4,$41,$41,$71,$71,$51,$51,$91,$91,$21,$21,$71,$71,$21
-    .byte $71,$21,$71,$01,$71,$41,$71,$01,$71,$41,$71,$FE,$FF,$86,$91,$FD
-    .byte $EA,$04,$D7,$03,$E3,$01,$C1,$41,$C1,$21,$C1,$91,$C1,$21,$C1,$21
-    .byte $C1,$51,$C1,$21,$C1,$41,$C1,$41,$C1,$41,$C1,$41,$C1,$41,$C1,$41
-    .byte $C1,$41,$C1,$41,$C1,$01,$C1,$41,$C1,$01,$C1,$C1,$41,$41,$C1,$41
-    .byte $C1,$21,$C1,$21,$C1,$21,$C1,$21,$C1,$21,$C1,$C1,$21,$01,$C1,$01
-    .byte $C1,$01,$C1,$C1,$01,$FE,$FF,$D6,$91,$FD
+    .byte $17,$72,$E3,$01
+; data region $10713A-$10721F (unused): bank 083 $913A-$921F: rest of the unpointed song header $9126 and its streams (no pointer to $9126 in the sound pointer table $90CC or elsewhere): ch0 stream $9130 (loop $FE $FF $9130, $FD at $9185), ch1 $9186 (loop, $FD at $91D5) and a third stream $91D6 (loop $FE $FF $91D6, $FD at $921F) that the header's count byte 1 leaves out; with ptab entry $28 patched to $9126 the driver reads $9126-$912C and $9130-$91D4, and with the channel-0 pointer of $9220 patched to $91D6 it reads $91D6-$921E
+    .byte $21,$41,$51,$50,$40,$30,$23,$C0,$21,$41,$51,$91,$90,$80,$70,$53
+    .byte $50,$41,$51,$71,$B7,$71,$93,$93,$93,$93,$90,$70,$50,$40,$20,$00
+    .byte $E4,$B0,$90,$E3,$90,$71,$51,$41,$20,$E4,$B0,$E3,$40,$40,$70,$00
+    .byte $40,$40,$70,$00,$50,$50,$90,$20,$70,$70,$B0,$B0,$71,$51,$21,$E4
+    .byte $B0,$71,$51,$21,$71,$E3,$0F,$FE,$FF,$30,$91,$FD,$EA,$04,$D7,$B6
+    .byte $17,$72,$E4,$01,$71,$01,$71,$21,$91,$21,$91,$21,$91,$21,$51,$21
+    .byte $91,$21,$91,$41,$51,$71,$B1,$41,$51,$71,$B1,$91,$01,$91,$01,$91
+    .byte $01,$91,$01,$01,$41,$91,$E3,$01,$E4,$01,$41,$91,$E3,$01,$E4,$41
+    .byte $41,$71,$71,$51,$51,$91,$91,$21,$21,$71,$71,$21,$71,$21,$71,$01
+    .byte $71,$41,$71,$01,$71,$41,$71,$FE,$FF,$86,$91,$FD,$EA,$04,$D7,$03
+    .byte $E3,$01,$C1,$41,$C1,$21,$C1,$91,$C1,$21,$C1,$21,$C1,$51,$C1,$21
+    .byte $C1,$41,$C1,$41,$C1,$41,$C1,$41,$C1,$41,$C1,$41,$C1,$41,$C1,$41
+    .byte $C1,$01,$C1,$41,$C1,$01,$C1,$C1,$41,$41,$C1,$41,$C1,$21,$C1,$21
+    .byte $C1,$21,$C1,$21,$C1,$21,$C1,$C1,$21,$01,$C1,$01,$C1,$01,$C1,$C1
+    .byte $01,$FE,$FF,$D6,$91,$FD
 B083_9220:
     .byte $02,$00
     .addr B083_922A             ; 9222
@@ -1974,6 +1983,7 @@ B083_9220:
 B083_922A:
     .byte $FF
 B083_922B:
+; data region $10722B-$1072F1 (unused): bank 083 $922B-$92F1: channel-0 (square 1) stream of sounds $28/$29 (ending with loop $FE $FF $922B and $FD); the header $9220 points channel 0 at $922A, the $FF just before it, so the stream never plays; with that pointer patched to $922B the driver reads $922B-$92F0 and loops
     .byte $E9,$30,$EA,$04,$D5,$70,$02,$12,$E3,$01,$C1,$C1,$01,$E4,$41,$71
     .byte $91,$C1,$E3,$01,$C1,$C1,$01,$E4,$41,$81,$91,$C1,$E3,$01,$C1,$C1
     .byte $01,$E4,$41,$71,$91,$C1,$E3,$01,$C1,$C1,$01,$E4,$41,$81,$91,$C1
@@ -2004,6 +2014,7 @@ B083_92F2:
     .byte $71,$E3,$21,$E4,$71,$B1,$E3,$01,$E4,$20,$51,$E3,$20,$00,$E4,$71
     .byte $E3,$21,$E4,$71,$FE,$FF
     .addr B083_92F2             ; 93B8
+; data region $1073BA-$1073BA (unused): bank 083 $93BA: $FD after the loop command ($FE $FF $92F2) of the channel-1 stream of sounds $28/$29; every stream in this bank ends with $FD after its $FF or $FE $FF jump, which the driver never reaches
     .byte $FD
 B083_93BB:
     .byte $EA,$04,$D5,$02,$E3,$01,$C1,$01,$C1,$41,$C1,$C1,$41,$01,$01,$C1
@@ -2018,6 +2029,7 @@ B083_93BB:
     .byte $C1,$21,$C1,$C1,$71,$21,$C1,$21,$C1,$71,$C1,$21,$C1,$21,$C1,$C1
     .byte $21,$21,$C1,$C1,$21,$FE,$FF
     .addr B083_93BB             ; 9462
+; data region $107464-$107464 (unused): bank 083 $9464: $FD after the loop command ($FE $FF $93BB) of the channel-2 stream of sounds $28/$29, never reached by the driver
     .byte $FD
 B083_9465:
     .byte $02,$00
@@ -2029,6 +2041,7 @@ B083_9465:
 B083_946F:
     .byte $FF
 B083_9470:
+; data region $107470-$10755C (unused): bank 083 $9470-$955C: channel-0 (square 1) stream of sound $2A (loop $FE $FF $9470, $FD at $955C); the header $9465 points channel 0 at $946F, the $FF just before it, so the stream never plays; with that pointer patched to $9470 the driver reads $9470-$955B and loops
     .byte $E9,$30,$EA,$03,$D5,$70,$02,$12,$E5,$92,$E4,$90,$E3,$01,$E4,$91
     .byte $E5,$91,$E4,$91,$91,$C1,$E5,$92,$E4,$90,$E3,$01,$E4,$91,$91,$C1
     .byte $C1,$41,$E5,$92,$E4,$90,$E3,$01,$E4,$91,$E5,$91,$E4,$91,$E3,$01
@@ -2066,6 +2079,7 @@ B083_955D:
     .byte $90,$B0,$E3,$00,$20,$41,$E4,$52,$50,$71,$81,$91,$A1,$B1,$E3,$01
     .byte $E4,$92,$90,$E3,$01,$E4,$91,$E3,$90,$71,$50,$70,$51,$40,$FE,$FF
     .addr B083_955D             ; 9662
+; data region $107664-$107664 (unused): bank 083 $9664: $FD after the loop command ($FE $FF $955D) of the channel-1 stream of sound $2A, never reached by the driver
     .byte $FD
 B083_9665:
     .byte $EA,$03,$D5,$02,$E3,$41,$41,$41,$41,$41,$C1,$01,$C1,$41,$41,$41
@@ -2081,6 +2095,7 @@ B083_9665:
     .byte $C1,$41,$C1,$41,$C1,$21,$21,$41,$41,$51,$51,$71,$71,$91,$C1,$91
     .byte $C1,$91,$C1,$C1,$41,$FE,$FF
     .addr B083_9665             ; 970C
+; data region $10770E-$10770E (unused): bank 083 $970E: $FD after the loop command ($FE $FF $9665) of the channel-2 stream of sound $2A, never reached by the driver
     .byte $FD
 B083_970F:
     .byte $02,$00
@@ -2092,6 +2107,7 @@ B083_970F:
 B083_9719:
     .byte $FF
 B083_971A:
+; data region $10771A-$107721 (unused): bank 083 $971A-$9721: start of the channel-0 (square 1) stream of sound $2B; the header $970F points channel 0 at $9719, the $FF just before it, so the stream never plays; with that pointer patched to $971A the driver reads $971A-$97F2 and loops (the bytes between are identified)
     .byte $E9,$30,$EA,$03,$D4,$70,$02,$12,$E4,$90,$C0,$90,$C0,$90,$C0,$90
     .byte $C0,$70,$C0,$90,$C0,$E3,$00,$C0,$E4,$90,$C0,$90,$C0,$90,$C0,$90
     .byte $C0,$90,$C0,$70,$C0,$90,$C0,$E3,$00,$C0,$E4,$90,$C0,$E3,$20,$C0
@@ -2100,12 +2116,13 @@ B083_971A:
     .byte $50,$C0,$50,$C0,$50,$C0,$50,$C0,$70,$C0,$80,$C0,$70,$C0,$50,$C0
     .byte $50,$C0,$50,$C0,$50,$C0,$50,$C0,$70,$C0,$80,$C0,$70,$C0,$60,$C0
     .byte $60,$C0,$60,$C0,$60,$C0,$60,$C0,$70,$C0,$90,$C0,$70,$C0,$60,$C0
-    .byte $60,$C0,$60,$C0,$60,$C0,$60,$C0,$70,$C0,$90,$C0,$70,$C0,$41,$E2
-    .byte $43,$E3,$B1,$41,$E2,$23,$01,$E3,$41,$B3,$91,$81,$51,$43,$41,$E2
-    .byte $43,$E3,$B1,$41,$E2,$23,$01,$E3,$97,$41,$41,$41,$41,$21,$01,$E4
-    .byte $91,$C1,$E3,$21,$01,$E4,$91,$C1,$E3,$21,$01,$E4,$91,$C1,$E3,$21
-    .byte $01,$E4,$91,$41,$E3,$51,$41,$21,$C1,$51,$41,$21,$C1,$71,$51,$41
-    .byte $C1,$71,$51,$41,$C1,$FE,$FF
+    .byte $60,$C0,$60,$C0,$60,$C0,$60,$C0,$70,$C0,$90,$C0,$70,$C0
+; data region $1077A8-$1077F3 (unused): bank 083 $97A8-$97F3: rest of the channel-0 stream of sound $2B (see $10771A; ends with loop $FE $FF $971A and $FD at $97F3)
+    .byte $41,$E2,$43,$E3,$B1,$41,$E2,$23,$01,$E3,$41,$B3,$91,$81,$51,$43
+    .byte $41,$E2,$43,$E3,$B1,$41,$E2,$23,$01,$E3,$97,$41,$41,$41,$41,$21
+    .byte $01,$E4,$91,$C1,$E3,$21,$01,$E4,$91,$C1,$E3,$21,$01,$E4,$91,$C1
+    .byte $E3,$21,$01,$E4,$91,$41,$E3,$51,$41,$21,$C1,$51,$41,$21,$C1,$71
+    .byte $51,$41,$C1,$71,$51,$41,$C1,$FE,$FF
     .addr B083_971A             ; 97F1
     .byte $FD
 B083_97F4:
@@ -2125,6 +2142,7 @@ B083_97F4:
     .byte $E3,$01,$21,$C1,$21,$01,$E4,$91,$41,$E3,$21,$41,$51,$C1,$21,$41
     .byte $51,$C1,$41,$51,$71,$C1,$41,$51,$71,$C1,$FE,$FF
     .addr B083_97F4             ; 98CE
+; data region $1078D0-$1078D0 (unused): bank 083 $98D0: $FD after the loop command ($FE $FF $97F4) of the channel-1 stream of sound $2B, never reached by the driver
     .byte $FD
 B083_98D1:
     .byte $EA,$03,$D4,$02,$E3,$91,$C1,$C1,$91,$41,$C1,$C1,$91,$41,$C1,$41
@@ -2139,6 +2157,7 @@ B083_98D1:
     .byte $C1,$41,$C1,$41,$C1,$41,$41,$41,$C1,$71,$C1,$41,$C1,$C1,$41,$FE
     .byte $FF
     .addr B083_98D1             ; 9958
+; data region $10795A-$10795A (unused): bank 083 $995A: $FD after the loop command ($FE $FF $98D1) of the channel-2 stream of sound $2B, never reached by the driver
     .byte $FD
 B083_995B:
     .byte $02,$00
@@ -2150,6 +2169,7 @@ B083_995B:
 B083_9965:
     .byte $FF
 B083_9966:
+; data region $107966-$1079A1 (unused): bank 083 $9966-$99A1: start of the channel-0 (square 1) stream of sound $2C; the header $995B points channel 0 at $9965, the $FF just before it, so the stream never plays; with that pointer patched to $9966 the driver reads $9966-$9A55 and loops (the bytes between are identified)
     .byte $E9,$30,$EA,$03,$D4,$70,$02,$12,$E3,$41,$93,$E2,$03,$E3,$B3,$91
     .byte $83,$43,$C3,$C3,$41,$93,$E2,$03,$E3,$B3,$91,$81,$41,$C3,$C1,$E4
     .byte $91,$C1,$41,$91,$E3,$23,$53,$93,$91,$83,$43,$C3,$C3,$E4,$91,$E3
@@ -2165,6 +2185,7 @@ B083_9966:
     .byte $41,$C1,$C1,$71,$41,$C1,$41,$C1,$41,$C1,$C1,$71,$91,$91,$91,$C1
     .byte $91,$91,$C1,$91,$91,$C1,$91,$C1,$91,$C1,$91,$91,$41,$C1,$91,$C1
     .byte $41,$C1,$C1,$91,$41,$C1,$41,$C1,$C1,$41,$C1,$91,$FE,$FF
+; data region $107A54-$107A56 (unused): bank 083 $9A54-$9A56: end of the channel-0 stream of sound $2C (the loop address of $FE $FF $9966 and the $FD after it)
     .addr B083_9966             ; 9A54
     .byte $FD
 B083_9A57:
@@ -2187,6 +2208,7 @@ B083_9A57:
     .byte $C1,$91,$C1,$41,$C1,$C1,$91,$41,$C1,$41,$C1,$C1,$41,$C1,$91,$FE
     .byte $FF
     .addr B083_9A57             ; 9B53
+; data region $107B55-$107B55 (unused): bank 083 $9B55: $FD after the loop command ($FE $FF $9A57) of the channel-1 stream of sound $2C, never reached by the driver
     .byte $FD
 B083_9B56:
     .byte $EA,$03,$D4,$02,$E3,$41,$C1,$41,$C1,$C1,$41,$C1,$41,$41,$C1,$41
@@ -2208,6 +2230,7 @@ B083_9B56:
     .byte $C1,$41,$C1,$C1,$91,$C1,$41,$41,$C1,$41,$C1,$41,$41,$41,$41,$FE
     .byte $FF
     .addr B083_9B56             ; 9C4D
+; data region $107C4F-$107C4F (unused): bank 083 $9C4F: $FD after the loop command ($FE $FF $9B56) of the channel-2 stream of sound $2C, never reached by the driver
     .byte $FD
 B083_9C50:
     .byte $00,$05

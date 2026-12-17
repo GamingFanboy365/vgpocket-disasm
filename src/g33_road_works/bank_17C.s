@@ -2,6 +2,7 @@
 ; code 6345 bytes, CPU data 106, graphics 0, untouched 3196
 .segment "BANK_17C"
 
+; data region $2F8000-$2F8000 (unused): bank 17C $A000: bank number byte $04 (Road Works numbers its banks 0-7 and stores the number itself, e.g. LDA #$04 / STA AddrA000Bank at $D933 maps this bank); nothing reads the byte
     .byte $04
 B17C_A001:
     .byte $80

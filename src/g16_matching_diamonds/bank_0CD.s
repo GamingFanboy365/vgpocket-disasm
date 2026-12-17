@@ -2,6 +2,7 @@
 ; code 3362 bytes, CPU data 18, graphics 0, untouched 5517
 .segment "BANK_0CD"
 
+; data region $19A000-$19A000 (unused): bank 0CD $A000: bank ID byte, the bank's number in the game's numbering ($0D; the code maps this bank with LDA #$0D / STA AddrA000Bank at $C23D); nothing reads it
     .byte $0D
 PixelToBoardCell:
 ; X/Y pixel -> column ($X-$40)/16 in $0614, row ($Y-$20)/16 in $0613, cell row*11+column in $060B
@@ -499,8 +500,9 @@ B0CD_A432:
     JMP B0CD_A392               ; A449
 B0CD_A44C:
     RTS                         ; A44C
-    .byte $A9,$0C,$85,$30,$20,$8A,$E1,$A9,$09,$AE,$28,$06,$AC,$27,$06,$20
-    .byte $96,$E4,$60
+    .byte $A9,$0C,$85,$30,$20,$8A,$E1,$A9,$09,$AE
+; data region $19A457-$19A45F (unused): bank 0CD $A457-$A45F: rest of a routine at $A44D that nothing calls (LDA #$0C / STA $30 / JSR MapRom8000 / LDA #$09 / LDX $0628 / LDY $0627 / JSR DrawSpriteAt / RTS: sprite 9 at $0628/$0627); no JSR/JMP, word or pair points to $A44D
+    .byte $28,$06,$AC,$27,$06,$20,$96,$E4,$60
 MoveHeldTile:
 ; steps the held tile sprite left ($063C), right ($063D) or down ($063E) by $0645/$0646 to $0696/$0697; on arrival writes tile $0621 to the board, clears the old cell and sets $0656
     LDA CursorSprite            ; A460
@@ -897,10 +899,12 @@ B0CD_A787:
     LDY DigitY                  ; A7FE
     JSR DrawSpriteAt            ; A801
     RTS                         ; A804
-    .byte $A9,$00,$8D,$0D,$06,$A9,$17,$8D,$15,$06,$A9,$61,$8D,$25,$06,$AD
-    .byte $15,$06,$8D,$49,$06,$A9,$04,$8D,$50,$06,$AD,$25,$06,$8D,$51,$06
-    .byte $A9,$01,$8D,$52,$06,$8D,$53,$06,$8D,$54,$06,$20,$EE,$C9,$EE,$15
-    .byte $06,$EE,$25,$06,$EE,$0D,$06,$AD,$0D,$06,$C9,$03,$90,$D1,$60
+    .byte $A9
+; data region $19A806-$19A843 (unused): bank 0CD $A806-$A843: rest of a routine at $A805 that nothing calls: three times (counter $060D) queues a 1x1 screen block with QueueBlockPair ($C9EE): $0649 = $17, $18, $19, $0650 = 4, $0651 = $61, $62, $63, $0652-$0654 = 1; RTS at $A843
+    .byte $00,$8D,$0D,$06,$A9,$17,$8D,$15,$06,$A9,$61,$8D,$25,$06,$AD,$15
+    .byte $06,$8D,$49,$06,$A9,$04,$8D,$50,$06,$AD,$25,$06,$8D,$51,$06,$A9
+    .byte $01,$8D,$52,$06,$8D,$53,$06,$8D,$54,$06,$20,$EE,$C9,$EE,$15,$06
+    .byte $EE,$25,$06,$EE,$0D,$06,$AD,$0D,$06,$C9,$03,$90,$D1,$60
 CountDownBonus:
 ; once every $3C frames ($0671) takes 1 from bonus digit $0669, borrowing from $0668 and $0667
     INC BonusTick               ; A844

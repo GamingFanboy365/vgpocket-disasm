@@ -2,6 +2,7 @@
 ; code 3188 bytes, CPU data 1290, graphics 0, untouched 5061
 .segment "BANK_0DC"
 
+; data region $1B8000-$1B8000 (unused): bank 0DC $8000: bank ID byte ($0C; the sound bank, mapped with LDA #$0C / STA Addr8000Bank at $FC10); nothing reads it
     .byte $0C
 StopAllSounds:
 ; clear the sound number of all six channels, then SilenceApu
@@ -134,7 +135,9 @@ B0DC_80F1:
 ApplySoundMute:
 ; sound driver, called when the mute request differs from the mute flag (CMP at $815B): A nonzero -> JMP $8013 (silence the APU); zero -> RestoreChannelVolume-style rewrite of channel 0 (JSR $811C, X = Y = 0) if channel 0 has a sound and channel 4 none; stores A in the channel register-offset byte, not in the mute flag
     .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$0B,$05,$D0,$0C,$AD
-    .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$81,$60
+    .byte $07,$05,$F0,$07,$A2,$00,$A0
+; data region $1B810D-$1B8111 (code): bank 0DC $810D-$8111: rest of LDY #$00 / JSR $811C / RTS at $810C in ApplySoundMute ($80F6, JSR from $8160), the fall-through of BEQ $8108 when channel 0 has a sound ($0507)
+    .byte $00,$20,$1C,$81,$60
 B0DC_8112:
     LDA #$30                    ; 8112
     STA SQ1_VOL,X               ; 8114
@@ -2016,6 +2019,7 @@ B0DC_912C:
     .byte $41,$21,$51,$91,$C1,$01,$51,$91,$C1,$E4,$B1,$E3,$21,$73,$07,$FE
     .byte $FF
     .addr B0DC_912C             ; 919D
+; data region $1B919F-$1B919F (unused): bank 0DC $919F: $FD after the loop command ($FE $FF $912C) of a sound stream; every stream in this bank ends with $FD after its $FF or $FE $FF jump, which the driver never reaches
     .byte $FD
 B0DC_91A0:
     .byte $EA,$03,$D5,$B1,$17,$72,$E3,$01,$C1,$41,$C1,$51,$C1,$91,$C1,$21
@@ -2027,6 +2031,7 @@ B0DC_91A0:
     .byte $C1,$C1,$51,$01,$C1,$C1,$51,$21,$C1,$71,$71,$01,$C1,$41,$71,$FE
     .byte $FF
     .addr B0DC_91A0             ; 9211
+; data region $1B9213-$1B9213 (unused): bank 0DC $9213: $FD after the loop command ($FE $FF $91A0) of a sound stream; every stream in this bank ends with $FD after its $FF or $FE $FF jump, which the driver never reaches
     .byte $FD
 B0DC_9214:
     .byte $EA,$03,$D5,$02,$E3,$01,$C1,$41,$C1,$51,$C1,$91,$C1,$21,$C1,$21
@@ -2038,6 +2043,7 @@ B0DC_9214:
     .byte $71,$21,$91,$51,$91,$01,$91,$51,$91,$21,$21,$71,$71,$01,$71,$41
     .byte $71,$FE,$FF
     .addr B0DC_9214             ; 9287
+; data region $1B9289-$1B9289 (unused): bank 0DC $9289: $FD after the loop command ($FE $FF $9214) of a sound stream; every stream in this bank ends with $FD after its $FF or $FE $FF jump, which the driver never reaches
     .byte $FD
 B0DC_928A:
     .byte $02,$00
@@ -2055,6 +2061,7 @@ B0DC_9294:
     .byte $20,$40,$50,$70,$90,$70,$50,$40,$21,$01,$E4,$B1,$91,$73,$E3,$23
     .byte $0F,$FE,$FF
     .addr B0DC_9294             ; 92F7
+; data region $1B92F9-$1B92F9 (unused): bank 0DC $92F9: $FD after the loop command ($FE $FF $9294) of a sound stream; every stream in this bank ends with $FD after its $FF or $FE $FF jump, which the driver never reaches
     .byte $FD
 B0DC_92FA:
     .byte $EA,$02,$D6,$B1,$17,$72,$E4,$71,$71,$E3,$00,$20,$41,$E4,$71,$71
@@ -2065,6 +2072,7 @@ B0DC_92FA:
     .byte $E3,$01,$41,$01,$E4,$71,$B1,$E3,$21,$E4,$B1,$E3,$01,$71,$41,$71
     .byte $01,$71,$41,$71,$FE,$FF
     .addr B0DC_92FA             ; 9360
+; data region $1B9362-$1B9362 (unused): bank 0DC $9362: $FD after the loop command ($FE $FF $92FA) of a sound stream; every stream in this bank ends with $FD after its $FF or $FE $FF jump, which the driver never reaches
     .byte $FD
 B0DC_9363:
     .byte $EA,$02,$D6,$02,$E3,$01,$C1,$C1,$01,$01,$C1,$C1,$21,$01,$C1,$01
@@ -2073,6 +2081,7 @@ B0DC_9363:
     .byte $21,$21,$C1,$51,$C1,$01,$C1,$41,$C1,$21,$C1,$C1,$71,$01,$C1,$71
     .byte $C1,$01,$C1,$71,$71,$FE,$FF
     .addr B0DC_9363             ; 93AA
+; data region $1B93AC-$1B93AC (unused): bank 0DC $93AC: $FD after the loop command ($FE $FF $9363) of a sound stream; every stream in this bank ends with $FD after its $FF or $FE $FF jump, which the driver never reaches
     .byte $FD
 B0DC_93AD:
     .byte $02,$00
@@ -2094,6 +2103,7 @@ B0DC_93B7:
     .byte $90,$91,$71,$51,$41,$21,$01,$E4,$70,$90,$B0,$E3,$00,$E4,$B0,$E3
     .byte $00,$20,$40,$20,$40,$50,$70,$50,$70,$90,$B0,$E2,$0F,$FE,$FF
     .addr B0DC_93B7             ; 9466
+; data region $1B9468-$1B9468 (unused): bank 0DC $9468: $FD after the loop command ($FE $FF $93B7) of a sound stream; every stream in this bank ends with $FD after its $FF or $FE $FF jump, which the driver never reaches
     .byte $FD
 B0DC_9469:
     .byte $EA,$03,$D5,$B1,$17,$72,$E4,$01,$71,$41,$71,$01,$71,$41,$71,$01
@@ -2107,6 +2117,7 @@ B0DC_9469:
     .byte $91,$71,$51,$41,$21,$01,$E4,$21,$71,$21,$71,$71,$21,$21,$71,$01
     .byte $41,$71,$E3,$01,$E4,$01,$41,$71,$E3,$01,$FE,$FF
     .addr B0DC_9469             ; 9505
+; data region $1B9507-$1B9507 (unused): bank 0DC $9507: $FD after the loop command ($FE $FF $9469) of a sound stream; every stream in this bank ends with $FD after its $FF or $FE $FF jump, which the driver never reaches
     .byte $FD
 B0DC_9508:
     .byte $EA,$03,$D5,$02,$E3,$01,$C1,$01,$C1,$41,$C1,$01,$C1,$01,$01,$41
@@ -2119,6 +2130,7 @@ B0DC_9508:
     .byte $C1,$21,$C1,$21,$21,$51,$C1,$51,$41,$51,$C1,$21,$C1,$21,$C1,$41
     .byte $C1,$21,$C1,$71,$C1,$01,$C1,$01,$C1,$01,$01,$01,$01,$FE,$FF
     .addr B0DC_9508             ; 9597
+; data region $1B9599-$1B9599 (unused): bank 0DC $9599: $FD after the loop command ($FE $FF $9508) of a sound stream; every stream in this bank ends with $FD after its $FF or $FE $FF jump, which the driver never reaches
     .byte $FD
 B0DC_959A:
     .byte $00,$04

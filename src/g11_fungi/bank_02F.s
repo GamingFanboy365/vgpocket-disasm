@@ -2,9 +2,12 @@
 ; code 5728 bytes, CPU data 54, graphics 32, untouched 5634
 .segment "BANK_02F"
 
-    .byte $0F,$A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6
-    .byte $0D,$BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60
-    .byte $A4,$0D,$B9,$00,$06,$E6,$0D,$60
+; data region $05E000-$05E000 (unused): bank 02F $E000: bank ID byte ($0F, bank 15 in the game's numbering); nothing reads it
+    .byte $0F
+; data region $05E001-$05E027 (unused): bank 02F $E001-$E027: five kernel routines for a software stack at $0600 with pointer $0D (init $0D = $FF; push A with X; pull with X; push with Y; pull with Y), each ending RTS; nothing calls them; the same bytes start the fixed bank of most games and never run in any
+    .byte $A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6,$0D
+    .byte $BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60,$A4
+    .byte $0D,$B9,$00,$06,$E6,$0D,$60
 RandomNext:
     LDA RandomSeed              ; E028
     ASL A                       ; E02A
@@ -196,6 +199,7 @@ IncStateMajor:
     LDA #$00                    ; E175
     STA StateMinor              ; E177
     RTS                         ; E179
+; data region $05E17A-$05E189 (unused): bank 02F $E17A-$E189: the kernel's SetStateMinor (STA $2E / RTS), NextStateMinor ($E17D) and IncStateMinor ($E187: INC $2E / RTS), names as in tools/symbols.py; nothing in Fungi calls them
     .byte $85,$2E,$60,$A5,$2E,$29,$F0,$18,$69,$10,$85,$2E,$60,$E6,$2E,$60
 MapRom8000:
     LDA Addr8000Bank            ; E18A
@@ -573,6 +577,7 @@ UploadMapColumn:
     ADC #$20                    ; E43D
     STA $05                     ; E43F
     RTS                         ; E441
+; data region $05E442-$05E467 (unused): bank 02F $E442-$E467: library routine nothing calls: JSR $E402, then appends $05, $04, 1, $00, $01 to the PPU buffer at $0300 (index $2D), RTS
     .byte $20,$02,$E4,$A4,$2D,$A5,$05,$99,$00,$03,$C8,$A5,$04,$99,$00,$03
     .byte $C8,$A9,$01,$99,$00,$03,$C8,$A5,$00,$99,$00,$03,$C8,$A5,$01,$99
     .byte $00,$03,$C8,$84,$2D,$60
@@ -644,11 +649,15 @@ LE4CA:
     DEY                         ; E4D2
     BNE LE4A7                   ; E4D3
     RTS                         ; E4D5
+; data region $05E4D6-$05E4FD (unused): bank 02F $E4D6-$E4FD: library routine nothing calls: splits the word $06/$07 into five decimal digits at $10-$14 with Divide32by16 ($E496) and the place values at $E4FE/$E503 (CPY #$05), RTS
     .byte $A0,$00,$A5,$06,$85,$00,$A5,$07,$85,$01,$A9,$00,$85,$02,$85,$03
     .byte $B9,$FE,$E4,$85,$04,$B9,$03,$E5,$85,$05,$20,$96,$E4,$A5,$00,$99
-    .byte $10,$00,$C8,$C0,$05,$D0,$DB,$60,$10,$E8,$64,$0A,$01,$27,$03,$00
-    .byte $00,$00,$A5,$9B,$0A,$A8,$B9,$A1,$00,$18,$65,$0E,$99,$A1,$00,$B9
-    .byte $A2,$00,$65,$0F,$99,$A2,$00,$60
+    .byte $10,$00,$C8,$C0,$05,$D0,$DB,$60
+; data region $05E4FE-$05E507 (unused): bank 02F $E4FE-$E507: place values 10000, 1000, 100, 10, 1 (low bytes $E4FE, high bytes $E503), read only by LDA $E4FE,Y / LDA $E503,Y at $E4E6/$E4EB in the uncalled routine at $E4D6
+    .byte $10,$E8,$64,$0A,$01,$27,$03,$00,$00,$00
+; data region $05E508-$05E51D (unused): bank 02F $E508-$E51D: library routine nothing calls (adds $0E/$0F to the word at $00A1 + 2 x $9B, RTS; Matching Diamonds' $E46E with other addresses)
+    .byte $A5,$9B,$0A,$A8,$B9,$A1,$00,$18,$65,$0E,$99,$A1,$00,$B9,$A2,$00
+    .byte $65,$0F,$99,$A2,$00,$60
 RestartIrqTimer:
 ; same code as RestartIrqTimer in other modules; writes 0 to $4103+IRQEnable (with $4101/$4102 = PortC000Val when IRQEnable is set); called by NMIAPPFun
     LDX IRQEnable               ; E51E
@@ -682,10 +691,13 @@ LoadStageNumber:
     STA Addr8000Bank            ; E54F
     JSR MapRom8000              ; E551
     RTS                         ; E554
-    .byte $85,$60,$A5,$91,$85,$62,$A5,$90,$4A,$4A,$4A,$4A,$85,$66,$A5,$93
-    .byte $85,$63,$A5,$92,$4A,$4A,$4A,$4A,$85,$67,$A5,$30,$48,$20,$64,$ED
-    .byte $68,$85,$30,$20,$8A,$E1,$60,$A5,$30,$48,$20,$AB,$F2,$68,$85,$30
-    .byte $20,$8A,$E1,$60
+    .byte $85
+; data region $05E556-$05E57B (unused): bank 02F $E556-$E57B: rest of a routine at $E555 that nothing calls (STA $60, copies the map position $91/$90 >> 4 and $93/$92 >> 4 to $62/$66 and $63/$67, JSR LoadMap with the $8000 bank saved, RTS)
+    .byte $60,$A5,$91,$85,$62,$A5,$90,$4A,$4A,$4A,$4A,$85,$66,$A5,$93,$85
+    .byte $63,$A5,$92,$4A,$4A,$4A,$4A,$85,$67,$A5,$30,$48,$20,$64,$ED,$68
+    .byte $85,$30,$20,$8A,$E1,$60
+; data region $05E57C-$05E588 (unused): bank 02F $E57C-$E588: routine nothing calls: JSR $F2AB (the map-scrolling update) with the $8000 bank saved and restored, RTS
+    .byte $A5,$30,$48,$20,$AB,$F2,$68,$85,$30,$20,$8A,$E1,$60
 ScreenOn:
     LDA PPUMASK_Shadow          ; E589
     ORA #$1E                    ; E58B
@@ -725,13 +737,17 @@ LE5C4:
     ORA #$80                    ; E5CF
     STA NMIFlag                 ; E5D1
     RTS                         ; E5D3
-    .byte $A9,$00,$85,$05,$85,$04,$A9,$00,$85,$0F,$A5,$15,$10,$0A,$A9,$FF
-    .byte $85,$05,$85,$04,$A9,$01,$85,$0F,$A5,$14,$45,$04,$18,$65,$0F,$85
-    .byte $00,$A5,$15,$45,$05,$69,$00,$85,$01,$A5,$13,$85,$07,$A5,$12,$85
-    .byte $06,$A5,$30,$48,$20,$3C,$E6,$68,$85,$30,$20,$8A,$E1,$A5,$02,$18
-    .byte $69,$80,$18,$65,$59,$60,$A9,$00,$85,$00,$A9,$00,$85,$01,$A5,$13
-    .byte $85,$07,$A5,$12,$85,$06,$A5,$30,$48,$20,$9C,$E6,$68,$85,$30,$20
-    .byte $8A,$E1,$A5,$02,$18,$65,$58,$60
+    .byte $A9
+; data region $05E5D5-$05E619 (unused): bank 02F $E5D5-$E619: rest of a library routine at $E5D4 that nothing calls (absolute value of $14/$15 to $00/$01 with the sign in $04/$05/$0F, $12/$13 to $06/$07, JSR $E63C with the bank saved, returns $02 + $80 + $59); $E63C is library code that never runs
+    .byte $00,$85,$05,$85,$04,$A9,$00,$85,$0F,$A5,$15,$10,$0A,$A9,$FF,$85
+    .byte $05,$85,$04,$A9,$01,$85,$0F,$A5,$14,$45,$04,$18,$65,$0F,$85,$00
+    .byte $A5,$15,$45,$05,$69,$00,$85,$01,$A5,$13,$85,$07,$A5,$12,$85,$06
+    .byte $A5,$30,$48,$20,$3C,$E6,$68,$85,$30,$20,$8A,$E1,$A5,$02,$18,$69
+    .byte $80,$18,$65,$59,$60
+; data region $05E61A-$05E63B (unused): bank 02F $E61A-$E63B: library routine nothing calls ($00/$01 = 0, $12/$13 to $06/$07, JSR $E69C with the bank saved, returns $02 + $58)
+    .byte $A9,$00,$85,$00,$A9,$00,$85,$01,$A5,$13,$85,$07,$A5,$12,$85,$06
+    .byte $A5,$30,$48,$20,$9C,$E6,$68,$85,$30,$20,$8A,$E1,$A5,$02,$18,$65
+    .byte $58,$60
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA $06                     ; E63C
     LSR $07                     ; E63E
@@ -1039,8 +1055,10 @@ DrawStageNametables:
     LDA StageLayout             ; E86E
     AND #$03                    ; E870
     JSR JumpTableA              ; E872
+; data region $05E875-$05E876 (table): bank 02F: entry 0 (DrawNametablesLayout0) of the jump table after JSR JumpTableA at $E872 in DrawStageNametables, indexed by StageLayout AND 3; Fungi's stage record ($C003) has layout 1, so only entry 1 was used
     .word DrawNametablesLayout0 ; E875
     .word DrawNametablesLayout1 ; E877
+; data region $05E879-$05E87C (table): bank 02F: entries 2 and 3 (DrawNametablesLayout2/3) of the jump table after JSR JumpTableA at $E872 in DrawStageNametables, indexed by StageLayout AND 3
     .word DrawNametablesLayout2 ; E879
     .word DrawNametablesLayout3 ; E87B
 DrawNametablesLayout0:
@@ -1536,7 +1554,10 @@ LEBB2:
 LEBB6:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
 LEBC6:
-    .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
+    .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F
+; data region $05EBD5-$05EBD5 (table): bank 02F: entry 15 ($3F) of the attribute mask table $EBC6, read by AND $EBC6,Y at $EB4D with Y = quadrant * 4 + palette (0-15, the same index as ORA $EBB6,Y)
+    .byte $3F
+; data region $05EBD6-$05EBDB (unused): bank 02F $EBD6-$EBDB: start of a routine (STA $52 / LDA #$00 / STA $55; then it reads a record through the stage tables $C001/$C101 and copies 128 bytes from the pointer $50/$51 into $0400-$04FF; RTS at $ECED) whose only caller is JSR $EBD6 at $ED35 in the uncalled routine at $ED25; most of its bytes are counted as a copy
     .byte $85,$52,$A9,$00,$85,$55,$A5,$52,$0A,$A8,$B9,$01,$C0,$85,$04,$B9
     .byte $02,$C0,$85,$05,$90,$0A,$B9,$01,$C1,$85,$04,$B9,$02,$C1,$85,$05
     .byte $A0,$00,$B1,$04,$85,$4A,$C8,$B1,$04,$85,$4B,$C8,$B1,$04,$85,$57
@@ -1547,21 +1568,27 @@ LEBC6:
     .byte $69,$00,$0A,$18,$65,$4C,$85,$4C,$A5,$48,$18,$69,$00,$0A,$18,$65
     .byte $4D,$85,$4D,$A5,$24,$29,$10,$D0,$1C,$A5,$48,$18,$69,$00,$0A,$0A
     .byte $0A,$0A,$18,$65,$4C,$85,$4C,$A5,$48,$18,$69,$00,$0A,$0A,$0A,$0A
-    .byte $18,$65,$4D,$85,$4D,$A5,$4C,$85,$41,$A5,$4D,$85,$42,$A5,$25,$29
-    .byte $F7,$05,$53,$85,$25,$A5,$50,$85,$04,$A5,$51,$85,$05,$A0,$00,$A2
-    .byte $00,$B1,$04,$9D,$00,$04,$C8,$B1,$04,$9D,$80,$04,$C8,$E8,$E0,$10
-    .byte $D0,$EF,$A2,$00,$B1,$04,$9D,$20,$04,$C8,$B1,$04,$9D,$A0,$04,$C8
-    .byte $E8,$E0,$10,$D0,$EF,$A2,$00,$B1,$04,$9D,$40,$04,$C8,$B1,$04,$9D
-    .byte $C0,$04,$C8,$E8,$E0,$10,$D0,$EF,$A2,$00,$B1,$04,$9D,$60,$04,$C8
-    .byte $B1,$04,$9D,$E0,$04,$C8,$E8,$E0,$10,$D0,$EF,$AD,$00,$04,$8D,$08
-    .byte $04,$8D,$10,$04,$8D,$18,$04,$60,$A9,$00,$85,$5F,$A9,$00,$85,$58
-    .byte $A9,$00,$85,$59,$A4,$5F,$B1,$5C,$20,$42,$E5,$20,$89,$E5,$E6,$5F
-    .byte $A5,$5E,$29,$0F,$A8,$98,$48,$20,$BA,$E5,$68,$A8,$88,$F0,$10,$98
-    .byte $48,$20,$B7,$E5,$68,$A8,$A5,$36,$29,$F0,$25,$5E,$F0,$E7,$60,$A4
-    .byte $5F,$B1,$5C,$C9,$FF,$F0,$36,$C9,$FE,$F0,$2B,$C9,$FD,$F0,$03,$20
-    .byte $D6,$EB,$A5,$5E,$29,$0F,$A8,$98,$48,$20,$BA,$E5,$68,$A8,$88,$F0
-    .byte $10,$98,$48,$20,$B7,$E5,$68,$A8,$A5,$36,$29,$F0,$25,$5E,$F0,$E7
-    .byte $60,$E6,$5F,$4C,$25,$ED,$A9,$00,$85,$5F,$4C,$25,$ED,$60
+    .byte $18,$65,$4D,$85,$4D,$A5,$4C,$85,$41,$A5,$4D,$85,$42
+; data region $05EC83-$05EC8A (unused): bank 02F $EC83-$EC8A: LDA $25 / AND #$F7 / ORA $53 / STA $25 inside the routine at $EBD6, which only the uncalled routine at $ED25 calls
+    .byte $A5,$25,$29,$F7,$05,$53,$85,$25,$A5,$50,$85,$04,$A5,$51,$85,$05
+    .byte $A0,$00,$A2,$00,$B1,$04,$9D,$00,$04,$C8,$B1,$04,$9D,$80,$04,$C8
+    .byte $E8,$E0,$10,$D0,$EF,$A2,$00,$B1,$04,$9D,$20,$04,$C8,$B1,$04,$9D
+    .byte $A0,$04,$C8,$E8,$E0,$10,$D0,$EF,$A2,$00,$B1,$04,$9D,$40,$04,$C8
+    .byte $B1,$04,$9D,$C0,$04,$C8,$E8,$E0,$10,$D0,$EF,$A2,$00,$B1,$04,$9D
+    .byte $60,$04,$C8,$B1,$04,$9D,$E0,$04,$C8,$E8,$E0,$10,$D0,$EF,$AD,$00
+    .byte $04,$8D,$08,$04,$8D,$10,$04,$8D,$18,$04
+; data region $05ECED-$05ECED (unused): bank 02F $ECED: the RTS that ends the routine at $EBD6 (only caller: $ED35 in the uncalled routine at $ED25)
+    .byte $60
+; data region $05ECEE-$05ED24 (unused): bank 02F $ECEE-$ED24: library routine nothing calls: from the list at ($5C) loads the first stage of the list with LoadStageNumber, ScreenOn, then waits $5E AND $0F frames (EndFrame), returning if a key in $5E's high nibble is down ($36) and going on at $ED25 when the time runs out (BEQ $ED25 at $ED13)
+    .byte $A9,$00,$85,$5F,$A9,$00,$85,$58,$A9,$00,$85,$59,$A4,$5F,$B1,$5C
+    .byte $20,$42,$E5,$20,$89,$E5,$E6,$5F,$A5,$5E,$29,$0F,$A8,$98,$48,$20
+    .byte $BA,$E5,$68,$A8,$88,$F0,$10,$98,$48,$20,$B7,$E5,$68,$A8,$A5,$36
+    .byte $29,$F0,$25,$5E,$F0,$E7,$60
+; data region $05ED25-$05ED63 (unused): bank 02F $ED25-$ED63: library routine reached only from the uncalled $ECEE (BEQ at $ED13) and its own JMP $ED25 at $ED59/$ED60: steps through the list at ($5C), $FF ends, $FE restarts, $FD skips, other values go to the routine at $EBD6, with the same frame/key wait
+    .byte $A4,$5F,$B1,$5C,$C9,$FF,$F0,$36,$C9,$FE,$F0,$2B,$C9,$FD,$F0,$03
+    .byte $20,$D6,$EB,$A5,$5E,$29,$0F,$A8,$98,$48,$20,$BA,$E5,$68,$A8,$88
+    .byte $F0,$10,$98,$48,$20,$B7,$E5,$68,$A8,$A5,$36,$29,$F0,$25,$5E,$F0
+    .byte $E7,$60,$E6,$5F,$4C,$25,$ED,$A9,$00,$85,$5F,$4C,$25,$ED,$60
 LoadMap:
     LDA PPUCTRL_Shadow          ; ED64
     AND #$7F                    ; ED66
@@ -1820,6 +1847,7 @@ LEEE2:
     JSR GetMapScreenInfo        ; EF3D
     STA MapScrollFlags          ; EF40
     RTS                         ; EF42
+; data region $05EF43-$05EF50 (unused): bank 02F $EF43-$EF50: start of a map routine at $EF43 that nothing calls (copies the map position $62-$6B to $64-$6D, then $1E times BuildMapRow, WaitVBlankStart, UploadMapRow and steps to the next row ($6C, $68, $64); RTS at $EF8B); the rest of it is counted as a copy
     .byte $A5,$62,$85,$64,$A5,$66,$85,$68,$A5,$6A,$85,$6C,$A9,$1E
 LEF51:
     PHA                         ; EF51
@@ -2309,6 +2337,7 @@ LF26E:
     LDY #$20                    ; F2A6
     STA ($04),Y                 ; F2A8
     RTS                         ; F2AA
+; data region $05F2AB-$05F314 (unused): bank 02F $F2AB-$F314: the map-scrolling update itself: if $8B is $80, maps bank $98 and calls $F6BD, $F537, $F5D2 and ApplyMapScroll, then bank $85 and $F470, $F4AF, $F4D1, $F515, $F3A1, then adds the speeds $82/$83 to $90/$91 and $92/$93; RTS; only caller JSR at $E57F in the uncalled routine at $E57C
     .byte $A5,$8B,$C9,$00,$F0,$63,$C9,$FF,$F0,$5F,$C9,$80,$D0,$5B,$A5,$98
     .byte $85,$30,$20,$8A,$E1,$20,$BD,$F6,$20,$37,$F5,$20,$D2,$F5,$20,$15
     .byte $F3,$A5,$85,$85,$30,$20,$8A,$E1,$20,$70,$F4,$20,$AF,$F4,$20,$D1
@@ -2403,6 +2432,7 @@ LF391:
     STA MapScrollRequest        ; F39E
 LF3A0:
     RTS                         ; F3A0
+; data region $05F3A1-$05F4B4 (unused): bank 02F $F3A1-$F4B4: the routines $F3A1 (steps the map counters $62/$63/$66/$67/$6A/$6B by the direction bits of $8B, wrapping at $72/$73), $F470 (bit 0: next column to $64-$6D, BuildMapColumn) and the start of $F4AF (bit 1), each called only by $F2AB; part of the map-scrolling update at $F2AB, which nothing in Fungi runs: its only caller is JSR $F2AB at $E57F in the routine at $E57C, which nothing calls
     .byte $A5,$8B,$29,$01,$F0,$2A,$E6,$6B,$A5,$6B,$29,$1F,$85,$6B,$29,$01
     .byte $D0,$1E,$E6,$67,$A5,$67,$C9,$10,$90,$16,$A9,$00,$85,$67,$E6,$63
     .byte $A5,$99,$29,$40,$F0,$0A,$A5,$63,$C5,$73,$D0,$04,$A9,$00,$85,$63
@@ -2421,22 +2451,25 @@ LF3A0:
     .byte $73,$D0,$04,$A9,$00,$85,$65,$68,$38,$E9,$10,$85,$69,$A5,$6A,$85
     .byte $6C,$A5,$6B,$18,$69,$20,$29,$1F,$85,$6D,$20,$8F,$F0,$60,$A5,$8B
     .byte $29,$02,$F0,$1B,$A5,$62,$85,$64,$A5,$63,$85,$65,$A5,$66,$85,$68
-    .byte $A5,$67,$85,$69,$A5,$6A,$85,$6C,$A5,$6B,$85,$6D,$20,$8F,$F0,$60
-    .byte $A5,$8B,$29,$04,$F0,$3D,$A5,$62,$85,$64,$A5,$63,$85,$65,$A5,$66
-    .byte $18,$69,$0F,$C9,$10,$90,$11,$E6,$64,$48,$A5,$64,$C5,$72,$D0,$04
-    .byte $A9,$00,$85,$64,$68,$38,$E9,$10,$85,$68,$A5,$67,$85,$69,$A5,$6A
-    .byte $18,$69,$1E,$C9,$1E,$90,$03,$38,$E9,$1E,$85,$6C,$A5,$6B,$85,$6D
-    .byte $20,$D4,$EF,$60,$A5,$8B,$29,$08,$F0,$1B,$A5,$62,$85,$64,$A5,$63
-    .byte $85,$65,$A5,$66,$85,$68,$A5,$67,$85,$69,$A5,$6A,$85,$6C,$A5,$6B
-    .byte $85,$6D,$20,$D4,$EF,$60,$A5,$99,$29,$40,$D0,$3D,$A5,$83,$C9,$80
-    .byte $B0,$19,$A9,$10,$85,$0F,$20,$1A,$F7,$90,$10,$A5,$1A,$29,$0F,$F0
-    .byte $06,$A5,$84,$29,$01,$D0,$04,$A9,$00,$85,$83,$A5,$83,$C9,$80,$90
-    .byte $18,$A5,$63,$D0,$14,$A5,$67,$D0,$10,$A5,$1A,$29,$0F,$F0,$06,$A5
-    .byte $84,$29,$02,$D0,$04,$A9,$00,$85,$83,$A5,$99,$29,$80,$D0,$3D,$A5
-    .byte $82,$C9,$80,$B0,$19,$A9,$0F,$85,$0F,$20,$56,$F7,$90,$10,$A5,$1B
-    .byte $29,$0F,$F0,$06,$A5,$84,$29,$04,$D0,$04,$A9,$00,$85,$82,$A5,$82
-    .byte $C9,$80,$90,$18,$A5,$62,$D0,$14,$A5,$66,$D0,$10,$A5,$1B,$29,$0F
-    .byte $F0,$06,$A5,$84,$29,$08,$D0,$04,$A9,$00,$85,$82,$60
+    .byte $A5,$67,$85,$69,$A5,$6A,$85,$6C,$A5,$6B,$85,$6D,$20
+; data region $05F4CE-$05F51A (unused): bank 02F $F4CE-$F51A: the end of $F4AF (JSR BuildMapColumn / RTS), the routine $F4D1 (bit 2: next row, BuildMapRow) and the start of $F515 (bit 3), each called only by $F2AB; part of the map-scrolling update at $F2AB, which nothing in Fungi runs: its only caller is JSR $F2AB at $E57F in the routine at $E57C, which nothing calls
+    .byte $8F,$F0,$60,$A5,$8B,$29,$04,$F0,$3D,$A5,$62,$85,$64,$A5,$63,$85
+    .byte $65,$A5,$66,$18,$69,$0F,$C9,$10,$90,$11,$E6,$64,$48,$A5,$64,$C5
+    .byte $72,$D0,$04,$A9,$00,$85,$64,$68,$38,$E9,$10,$85,$68,$A5,$67,$85
+    .byte $69,$A5,$6A,$18,$69,$1E,$C9,$1E,$90,$03,$38,$E9,$1E,$85,$6C,$A5
+    .byte $6B,$85,$6D,$20,$D4,$EF,$60,$A5,$8B,$29,$08,$F0,$1B,$A5,$62,$85
+    .byte $64,$A5,$63,$85,$65,$A5,$66,$85,$68,$A5,$67,$85,$69,$A5,$6A,$85
+    .byte $6C,$A5,$6B,$85,$6D,$20
+; data region $05F534-$05F5BD (unused): bank 02F $F534-$F5BD: the end of $F515 (JSR BuildMapRow / RTS) and the routine $F537 (with $99 bit 6 clear, zeroes the vertical speed $83 at the map's edge, using $F71A and the flags $84; with bit 7 clear the same for $82 with $F756), called only by $F2AB; part of the map-scrolling update at $F2AB, which nothing in Fungi runs: its only caller is JSR $F2AB at $E57F in the routine at $E57C, which nothing calls
+    .byte $D4,$EF,$60,$A5,$99,$29,$40,$D0,$3D,$A5,$83,$C9,$80,$B0,$19,$A9
+    .byte $10,$85,$0F,$20,$1A,$F7,$90,$10,$A5,$1A,$29,$0F,$F0,$06,$A5,$84
+    .byte $29,$01,$D0,$04,$A9,$00,$85,$83,$A5,$83,$C9,$80,$90,$18,$A5,$63
+    .byte $D0,$14,$A5,$67,$D0,$10,$A5,$1A,$29,$0F,$F0,$06,$A5,$84,$29,$02
+    .byte $D0,$04,$A9,$00,$85,$83,$A5,$99,$29,$80,$D0,$3D,$A5,$82,$C9,$80
+    .byte $B0,$19,$A9,$0F,$85,$0F,$20,$56,$F7,$90,$10,$A5,$1B,$29,$0F,$F0
+    .byte $06,$A5,$84,$29,$04,$D0,$04,$A9,$00,$85,$82,$A5,$82,$C9,$80,$90
+    .byte $18,$A5,$62,$D0,$14,$A5,$66,$D0,$10,$A5,$1B,$29,$0F,$F0,$06,$A5
+    .byte $84,$29,$08,$D0,$04,$A9,$00,$85,$82,$60
 GetMapScreenInfo:
     LDA MapScreenRow            ; F5BE
     STA $00                     ; F5C0
@@ -2449,6 +2482,7 @@ GetMapScreenInfo:
     TAY                         ; F5CE
     LDA (MapScreenInfoTable),Y  ; F5CF
     RTS                         ; F5D1
+; data region $05F5D2-$05F6BC (unused): bank 02F $F5D2-$F6BC: routine $F5D2 (edge checks with $F71A, $F756 and GetMapScreenInfo, adjusting the speeds $82/$83), called only by $F2AB; part of the map-scrolling update at $F2AB, which nothing in Fungi runs: its only caller is JSR $F2AB at $E57F in the routine at $E57C, which nothing calls
     .byte $A5,$99,$29,$40,$D0,$6F,$A5,$83,$C9,$80,$B0,$33,$A5,$6D,$29,$01
     .byte $F0,$2D,$A5,$1A,$18,$65,$83,$4A,$4A,$4A,$C5,$6D,$F0,$21,$A9,$11
     .byte $85,$0F,$20,$1A,$F7,$B0,$0F,$A5,$69,$C9,$0F,$90,$12,$E6,$65,$20
@@ -2465,18 +2499,27 @@ GetMapScreenInfo:
     .byte $F0,$0D,$A5,$68,$D0,$14,$C6,$64,$20,$BE,$F5,$29,$08,$D0,$0B,$A5
     .byte $1B,$29,$07,$49,$FF,$18,$69,$01,$85,$82,$60,$A5,$62,$85,$64,$A5
     .byte $63,$85,$65,$A5,$66,$85,$68,$A5,$67,$85,$69,$A5,$6A,$85,$6C,$A5
-    .byte $6B,$85,$6D,$A5,$84,$29,$80,$D0,$3E,$A5,$68,$D0,$1B,$A5,$6C,$29
-    .byte $01,$D0,$15,$A5,$1B,$29,$07,$D0,$0F,$A5,$84,$29,$03,$85,$84,$20
-    .byte $BE,$F5,$29,$0C,$05,$84,$85,$84,$A5,$69,$D0,$1B,$A5,$6D,$29,$01
-    .byte $D0,$15,$A5,$1A,$29,$07,$D0,$0F,$A5,$84,$29,$0C,$85,$84,$20,$BE
-    .byte $F5,$29,$03,$05,$84,$85,$84,$60,$A5,$63,$85,$00,$A9,$00,$85,$01
-    .byte $06,$00,$26,$01,$06,$00,$26,$01,$06,$00,$26,$01,$06,$00,$26,$01
-    .byte $A5,$00,$18,$65,$67,$85,$00,$A5,$01,$69,$00,$85,$01,$A5,$00,$18
-    .byte $65,$0F,$85,$00,$A5,$01,$69,$00,$85,$01,$A5,$00,$38,$E5,$94,$A5
-    .byte $01,$E5,$95,$60,$A5,$62,$85,$00,$A9,$00,$85,$01,$06,$00,$26,$01
-    .byte $06,$00,$26,$01,$06,$00,$26,$01,$06,$00,$26,$01,$A5,$00,$18,$65
+    .byte $6B,$85,$6D
+; data region $05F6D5-$05F71B (unused): bank 02F $F6D5-$F71B: the rest of routine $F6BD (copies the map position $62-$6B to $64-$6D and, on cell boundaries, sets the edge flags $84 from GetMapScreenInfo) and the start of $F71A, called only by $F2AB and by $F537/$F5D2; part of the map-scrolling update at $F2AB, which nothing in Fungi runs: its only caller is JSR $F2AB at $E57F in the routine at $E57C, which nothing calls
+    .byte $A5,$84,$29,$80,$D0,$3E,$A5,$68,$D0,$1B,$A5,$6C,$29,$01,$D0,$15
+    .byte $A5,$1B,$29,$07,$D0,$0F,$A5,$84,$29,$03,$85,$84,$20,$BE,$F5,$29
+    .byte $0C,$05,$84,$85,$84,$A5,$69,$D0,$1B,$A5,$6D,$29,$01,$D0,$15,$A5
+    .byte $1A,$29,$07,$D0,$0F,$A5,$84,$29,$0C,$85,$84,$20,$BE,$F5,$29,$03
+    .byte $05,$84,$85,$84,$60,$A5,$63,$85,$00,$A9,$00,$85,$01,$06,$00,$26
+    .byte $01,$06,$00,$26,$01,$06,$00,$26,$01,$06,$00,$26,$01,$A5,$00,$18
+    .byte $65
+; data region $05F736-$05F736 (unused): bank 02F $F736: the operand $67 of ADC $67 in the routine $F71A ($63 * 16 + $67 + $0F - $94/$95), called only by $F537/$F5D2; part of the map-scrolling update at $F2AB, which nothing in Fungi runs: its only caller is JSR $F2AB at $E57F in the routine at $E57C, which nothing calls
+    .byte $67,$85,$00,$A5,$01,$69,$00,$85,$01,$A5,$00,$18,$65,$0F,$85,$00
+    .byte $A5,$01,$69,$00,$85,$01,$A5,$00,$38,$E5
+; data region $05F750-$05F757 (unused): bank 02F $F750-$F757: the end of $F71A (SBC $94 / LDA $01 / SBC $95 / RTS) and the start of $F756 (LDA $62 / STA $00), called only by $F537/$F5D2; part of the map-scrolling update at $F2AB, which nothing in Fungi runs: its only caller is JSR $F2AB at $E57F in the routine at $E57C, which nothing calls
+    .byte $94,$A5,$01,$E5,$95,$60,$A5,$62,$85,$00,$A9,$00,$85,$01,$06,$00
+    .byte $26,$01,$06,$00,$26,$01,$06,$00,$26,$01,$06,$00,$26,$01,$A5,$00
+    .byte $18,$65
+; data region $05F772-$05F772 (unused): bank 02F $F772: the operand $66 of ADC $66 in the routine $F756 ($62 * 16 + $66 + $0F - $74/$75), called only by $F537/$F5D2; part of the map-scrolling update at $F2AB, which nothing in Fungi runs: its only caller is JSR $F2AB at $E57F in the routine at $E57C, which nothing calls
     .byte $66,$85,$00,$A5,$01,$69,$00,$85,$01,$A5,$00,$18,$65,$0F,$85,$00
-    .byte $A5,$01,$69,$00,$85,$01,$A5,$00,$38,$E5,$74,$A5,$01,$E5,$75,$60
+    .byte $A5,$01,$69,$00,$85,$01,$A5,$00,$38,$E5
+; data region $05F78C-$05F790 (unused): bank 02F $F78C-$F790: the end of $F756 (SBC $74 / LDA $01 / SBC $75 / RTS), called only by $F537/$F5D2; part of the map-scrolling update at $F2AB, which nothing in Fungi runs: its only caller is JSR $F2AB at $E57F in the routine at $E57C, which nothing calls
+    .byte $74,$A5,$01,$E5,$75,$60
 SetMetatileAttribute:
     LDA MapTileRow              ; F792
     AND #$1C                    ; F794
@@ -2543,32 +2586,40 @@ LF7F0:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
 LF800:
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
+; data region $05F810-$05F832 (unused): bank 02F $F810-$F832: start of a library map lookup nothing calls ($F810-$F87F: with bank $98, the screen of $13/$15 through ($7C), its metatile at $12/$14, and a byte of that metatile's 4-byte entry at ($80); returns it in A, bank restored)
     .byte $A5,$30,$48,$A5,$98,$85,$30,$20,$8A,$E1,$A5,$13,$85,$00,$A5,$73
     .byte $85,$01,$20,$80,$E4,$A5,$02,$18,$65,$15,$0A,$A8,$B1,$7C,$85,$04
     .byte $C8,$B1,$7C,$85,$05,$A5,$12,$29,$F0,$85,$0F,$A5,$14,$4A,$4A,$4A
     .byte $4A,$18,$65,$0F,$A8,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04,$26
-    .byte $05,$06,$04,$26,$05,$A5,$04,$18,$65,$80,$85,$04,$A5,$05,$65,$81
-    .byte $85,$05,$A5,$12,$29,$08,$4A,$4A,$85,$0F,$A5,$14,$29,$08,$4A,$4A
-    .byte $4A,$18,$65,$0F,$A8,$B1,$04,$A8,$68,$85,$30,$20,$8A,$E1,$98,$60
-    .byte $A5,$30,$48,$A5,$85,$85,$30,$20,$8A,$E1,$A5,$13,$85,$00,$A5,$73
-    .byte $85,$01,$20,$80,$E4,$A5,$02,$18,$65,$15,$0A,$A8,$B1,$76,$85,$04
-    .byte $C8,$B1,$76,$85,$05,$A5,$12,$29,$F0,$85,$0F,$A5,$14,$4A,$4A,$4A
-    .byte $4A,$18,$65,$0F,$A8,$B1,$04,$A8,$68,$85,$30,$20,$8A,$E1,$98,$60
-    .byte $A5,$30,$48,$A5,$85,$85,$30,$20,$8A,$E1,$A5,$13,$85,$00,$A5,$73
-    .byte $85,$01,$20,$80,$E4,$A5,$02,$18,$65,$15,$0A,$A8,$B1,$76,$85,$04
-    .byte $C8,$B1,$76,$85,$05,$A5,$12,$29,$F0,$85,$0F,$A5,$14,$4A,$4A,$4A
-    .byte $4A,$18,$65,$0F,$A8,$B1,$04,$85,$04,$85,$0F,$A9,$00,$85,$05,$06
-    .byte $04,$26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$0F,$85,$04,$A5,$05
-    .byte $69,$00,$85,$05,$A5,$04,$18,$65,$78,$85,$04,$A5,$05,$65,$79,$85
-    .byte $05,$A5,$12,$29,$08,$4A,$4A,$85,$0F,$A5,$14,$29,$08,$4A,$4A,$4A
-    .byte $18,$65,$0F,$A8,$B1,$04,$A8,$68,$85,$30,$20,$8A,$E1,$98,$60,$A9
-    .byte $00,$85,$0F,$A5,$12,$18,$65,$1B,$38,$E5,$90,$4A,$4A,$4A,$85,$12
-    .byte $A5,$14,$18,$65,$1A,$38,$E5,$92,$4A,$4A,$4A,$85,$14,$A9,$00,$85
-    .byte $13,$06,$12,$26,$13,$06,$12,$26,$13,$06,$12,$26,$13,$06,$12,$26
-    .byte $13,$06,$12,$26,$13,$A5,$12,$18,$65,$14,$85,$12,$A5,$13,$18,$69
-    .byte $20,$85,$13,$A6,$2D,$A5,$13,$9D,$00,$03,$E8,$A5,$12,$9D,$00,$03
-    .byte $E8,$A9,$00,$09,$40,$9D,$00,$03,$E8,$A5,$0F,$9D,$00,$03,$E8,$86
-    .byte $2D,$60
+    .byte $05,$06,$04,$26,$05,$A5,$04,$18,$65
+; data region $05F859-$05F85F (unused): bank 02F $F859-$F85F: inside the uncalled map lookup at $F810 (ADC $80 / STA $04 / LDA $05 / ADC $81)
+    .byte $80,$85,$04,$A5,$05,$65,$81,$85,$05,$A5,$12,$29,$08,$4A,$4A,$85
+    .byte $0F,$A5,$14,$29,$08,$4A,$4A,$4A,$18,$65,$0F,$A8,$B1,$04,$A8,$68
+    .byte $85,$30,$20,$8A,$E1,$98,$60,$A5,$30,$48,$A5
+; data region $05F884-$05F8A2 (unused): bank 02F $F884-$F8A2: library map lookup at $F880 that nothing calls (with bank $85, the screen of $13/$15 through ($76) and its metatile number at $12/$14, returned in A); the rest is counted as a copy
+    .byte $85,$85,$30,$20,$8A,$E1,$A5,$13,$85,$00,$A5,$73,$85,$01,$20,$80
+    .byte $E4,$A5,$02,$18,$65,$15,$0A,$A8,$B1,$76,$85,$04,$C8,$B1,$76,$85
+    .byte $05,$A5,$12,$29,$F0,$85,$0F,$A5,$14,$4A,$4A,$4A,$4A,$18,$65,$0F
+    .byte $A8,$B1,$04,$A8,$68,$85,$30,$20,$8A,$E1,$98,$60,$A5,$30,$48,$A5
+; data region $05F8C4-$05F8E2 (unused): bank 02F $F8C4-$F8E2: start of a library map lookup at $F8C0 that nothing calls (as $F880, then a byte of the metatile's 5-byte entry at ($78), returned in A); the rest is counted as a copy
+    .byte $85,$85,$30,$20,$8A,$E1,$A5,$13,$85,$00,$A5,$73,$85,$01,$20,$80
+    .byte $E4,$A5,$02,$18,$65,$15,$0A,$A8,$B1,$76,$85,$04,$C8,$B1,$76,$85
+    .byte $05,$A5,$12,$29,$F0,$85,$0F,$A5,$14,$4A,$4A,$4A,$4A,$18,$65,$0F
+    .byte $A8,$B1,$04,$85,$04,$85,$0F,$A9,$00,$85,$05,$06,$04,$26,$05,$06
+    .byte $04,$26,$05,$A5,$04,$18,$65,$0F,$85,$04,$A5,$05,$69,$00,$85,$05
+    .byte $A5,$04,$18,$65,$78,$85,$04,$A5,$05,$65,$79,$85,$05,$A5,$12,$29
+    .byte $08,$4A,$4A,$85,$0F,$A5,$14,$29,$08,$4A,$4A,$4A,$18,$65,$0F,$A8
+    .byte $B1,$04
+; data region $05F936-$05F93E (unused): bank 02F $F936-$F93E: end of the uncalled map lookup at $F8C0 (LDA ($04),Y / TAY / PLA / STA $30 / JSR MapRom8000 / TYA / RTS)
+    .byte $A8,$68,$85,$30,$20,$8A,$E1,$98,$60
+; data region $05F93F-$05F9A0 (unused): bank 02F $F93F-$F9A0: library routine nothing calls: turns the position $12/$14 (plus $1B/$1A, minus scroll $90/$92) into a nametable address and appends it with flag $40 and the byte $0F to the PPU buffer at $0300 (index $2D); RTS at $F9A1
+    .byte $A9,$00,$85,$0F,$A5,$12,$18,$65,$1B,$38,$E5,$90,$4A,$4A,$4A,$85
+    .byte $12,$A5,$14,$18,$65,$1A,$38,$E5,$92,$4A,$4A,$4A,$85,$14,$A9,$00
+    .byte $85,$13,$06,$12,$26,$13,$06,$12,$26,$13,$06,$12,$26,$13,$06,$12
+    .byte $26,$13,$06,$12,$26,$13,$A5,$12,$18,$65,$14,$85,$12,$A5,$13,$18
+    .byte $69,$20,$85,$13,$A6,$2D,$A5,$13,$9D,$00,$03,$E8,$A5,$12,$9D,$00
+    .byte $03,$E8,$A9,$00,$09,$40,$9D,$00,$03,$E8,$A5,$0F,$9D,$00,$03,$E8
+    .byte $86,$2D,$60
 DrawObjects:
     LDA NMIFlag                 ; F9A2
     ORA #$20                    ; F9A4
@@ -3192,6 +3243,7 @@ NMI:
     RTI                         ; FE58
 JmpNMIFunPtr:
     JMP (NMIFunPtr)             ; FE59
+; data region $05FE5C-$05FE5C (unused): bank 02F $FE5C: RTS after JMP (NMIFunPtr) at $FE59; no branch or jump reaches it
     .byte $60
 NMIAPPFun:
     LDA PPUSTATUS               ; FE5D

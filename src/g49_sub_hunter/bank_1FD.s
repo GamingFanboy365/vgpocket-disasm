@@ -678,15 +678,21 @@ B1FD_A5CF:
 B1FD_A5D0:
     .byte $60,$03,$80,$04,$A0,$05,$C0,$06,$E0
 B1FD_A5D9:
-    .byte $50,$00,$70,$00,$90,$00,$B0,$00,$D0,$00
+    .byte $50,$00,$70,$00,$90,$00,$B0
+; data region $3FA5E0-$3FA5E2 (table): bank 1FD: word table at $A5D9 (5 words $0050-$00D0, low bytes read by LDA $A5D9,Y at $A55F with Y = 2 x row 0-4, loop CMP #$05 at $A555): high byte of entry 3 and entry 4
+    .byte $00,$D0,$00
 B1FD_A5E3:
     .byte $08
 B1FD_A5E4:
-    .byte $02,$06,$02,$06,$02,$04,$02,$02,$08,$02,$06,$02,$06,$02,$04
+    .byte $02,$06,$02,$06,$02,$04,$02,$02,$08,$02,$06,$02,$06
+; data region $3FA5F1-$3FA5F2 (table): bank 1FD: entry 7 of the block-size pairs at $A5E3/$A5E4 (read at $A5A7/$A5AC with Y = 2 x $0587; $0587 = submarine 0-3, +4 when $058C = 0 at $A6A3-$A6B6, so 8 entries)
+    .byte $02,$04
 B1FD_A5F3:
     .byte $90
 B1FD_A5F4:
-    .byte $09,$A0,$08,$A0,$08,$90,$08,$80,$09,$AC,$08,$AC,$08,$80,$08
+    .byte $09,$A0,$08,$A0,$08,$90,$08,$80,$09,$AC,$08,$AC,$08
+; data region $3FA601-$3FA602 (table): bank 1FD: entry 7 of the source-address pairs at $A5F3/$A5F4 (read at $A5B1/$A5B6, same index as $A5E3: 8 entries)
+    .byte $80,$08
 RecordSubPlacement:
 ; JumpTableA on submarine $0585: mark it placed ($05AB+n = 1), store its row/column and orientation code (2 or 3) in $05A2+n
     LDA SelectedSub             ; A603
@@ -800,7 +806,9 @@ B1FD_A6B9:
 B1FD_A6DF:
     .byte $08
 B1FD_A6E0:
-    .byte $28,$08,$18,$08,$18,$08,$18,$28,$08,$18,$08,$18,$08,$18,$08
+    .byte $28,$08,$18,$08,$18,$08,$18,$28,$08,$18,$08,$18,$08
+; data region $3FA6ED-$3FA6EE (table): bank 1FD: entry 7 of the row/column offset pairs at $A6DF/$A6E0 (read at $A6BE/$A6CE with Y = 2 x (submarine 0-3, +4 when $058C = 0), 8 entries)
+    .byte $18,$08
 CheckSubOverlaps:
 ; for each placed submarine ($05A2+n >= 2) test it against the new one (CheckSubOverlap); $0590 = 2 when none overlaps
     LDA #$00                    ; A6EF
@@ -934,6 +942,7 @@ B1FD_A7E7:
     RTS                         ; A801
 B1FD_A802:
     JMP CheckSubCellOverlap     ; A802
+; data region $3FA805-$3FA805 (unused): bank 1FD $A805: RTS after JMP CheckSubCellOverlap at $A802; no branch or jump reaches it
     .byte $60
 B1FD_A806:
     .byte $00
@@ -1171,6 +1180,7 @@ TakeComShot:
     CMP #$04                    ; AA2E
     BEQ B1FD_AA36               ; AA30
     JMP TakeComShot             ; AA32
+; data region $3FAA35-$3FAA35 (unused): bank 1FD $AA35: RTS after JMP TakeComShot at $AA32; no branch or jump reaches it
     .byte $60
 B1FD_AA36:
     LDA #$00                    ; AA36
@@ -1286,10 +1296,12 @@ B1FD_AB1F:
     RTS                         ; AB2F
 B1FD_AB30:
     JMP B1FD_AAA1               ; AB30
+; data region $3FAB33-$3FAB33 (unused): bank 1FD $AB33: RTS after JMP $AAA1 at $AB30; no branch or jump reaches it
     .byte $60
 B1FD_AB34:
 ; data region $3FAB34-$3FAB36 (code): bank 1FD $AB34-$AB37: reached from the not-taken side of BCC $A917
     JMP B1FD_AA76               ; AB34
+; data region $3FAB37-$3FAB37 (unused): bank 1FD $AB37: RTS after JMP $AA76 at $AB34; no branch or jump reaches it
     .byte $60
 B1FD_AB38:
     .byte $00,$01,$01,$01,$00,$07,$07,$07
@@ -1305,11 +1317,13 @@ RecordHitOnPlayerSub:
     LDA PlayerBoard,Y           ; AB4F
     AND #$07                    ; AB52
     JSR JumpTableA              ; AB54
+; data region $3FAB57-$3FAB58 (table): bank 1FD: entry 0 (SkipPlayerCellHit) of the JumpTableA table after JSR at $AB54, index PlayerBoard,Y AND #$07 (cell value 0 = empty)
     .word SkipPlayerCellHit     ; AB57
     .word HitPlayerSub0         ; AB59
     .word HitPlayerSub1         ; AB5B
     .word HitPlayerSub2         ; AB5D
     .word HitPlayerSub3         ; AB5F
+; data region $3FAB61-$3FAB62 (table): bank 1FD: entry 5 (SkipPlayerCellHit) of the JumpTableA table after JSR at $AB54, index PlayerBoard,Y AND #$07
     .word SkipPlayerCellHit     ; AB61
 SkipPlayerCellHit:
 ; RTS: jump-table entries 0 and 5 of RecordHitOnPlayerSub
@@ -2195,13 +2209,18 @@ B1FD_B294:
 B1FD_B29B:
     .byte $64
 B1FD_B29C:
-    .byte $02,$6E,$02,$A4,$03,$AE,$03,$AD,$85,$05,$0A,$A8,$B9,$DE,$B2,$85
-    .byte $05,$B9,$DD,$B2,$85,$04,$AD,$85,$05,$0A,$A8,$B9,$E6,$B2,$85,$06
-    .byte $B9,$E5,$B2,$85,$07,$AD,$85,$05,$0A,$A8,$B9,$F1,$B2,$85,$02,$B9
-    .byte $F2,$B2,$85,$03,$20,$20,$C4,$A5,$3E,$29,$7F,$85,$3E,$20,$94,$E0
-    .byte $60,$40,$0C,$4A,$0C,$80,$0D,$8A,$0D,$04,$02,$02,$04,$06,$02,$02
-    .byte $06,$08,$02,$02,$08,$80,$08,$90,$08,$AC,$08,$A0,$08,$80,$09,$90
-    .byte $09
+    .byte $02,$6E,$02,$A4,$03,$AE,$03
+; data region $3FB2A3-$3FB2CC (unused): bank 1FD $B2A3-$B2CC: start of a routine that nothing calls, a twin of DrawSubListEntry ($B260): block from the tables at $B2DD (source), $B2E5 (size) and $B2F1 (PPU address) by $0585, QueueScreenBlockX2, end of frame, WaitNMI, RTS at $B2DC (its tail $B2CD-$B2DC is counted as a copy of $B286-$B292)
+    .byte $AD,$85,$05,$0A,$A8,$B9,$DE,$B2,$85,$05,$B9,$DD,$B2,$85,$04,$AD
+    .byte $85,$05,$0A,$A8,$B9,$E6,$B2,$85,$06,$B9,$E5,$B2,$85,$07,$AD,$85
+    .byte $05,$0A,$A8,$B9,$F1,$B2,$85,$02,$B9,$F2,$B2,$85,$03,$20,$20,$C4
+    .byte $A5,$3E,$29,$7F,$85,$3E,$20,$94,$E0,$60,$40,$0C,$4A,$0C,$80,$0D
+    .byte $8A,$0D
+; data region $3FB2E5-$3FB2F8 (unused): bank 1FD $B2E5-$B2F8: tables of the unused routine at $B2A3 (LDA $B2E6,Y/$B2E5,Y and $B2F1,Y/$B2F2,Y): block sizes 4x2, 2x4, 6x2, 2x6, 8x2, 2x8 and PPU addresses $0880-$0990
+    .byte $04,$02,$02,$04,$06,$02,$02,$06,$08,$02,$02,$08,$80,$08,$90,$08
+    .byte $AC,$08,$A0,$08,$80
+; data region $3FB2FA-$3FB2FC (unused): bank 1FD $B2FA-$B2FC: end of the PPU address table at $B2F1 of the unused routine at $B2A3
+    .byte $09,$90,$09
 B1FD_B2FD:
     RTS                         ; B2FD
 DrawSelectedListEntry:
@@ -2341,6 +2360,7 @@ B1FD_B3F6:
     RTS                         ; B40E
 B1FD_B40F:
     JMP B1FD_B349               ; B40F
+; data region $3FB412-$3FB412 (unused): bank 1FD $B412: RTS after JMP $B349 at $B40F; no branch or jump reaches it
     .byte $60
 PickUpPlacedSub:
 ; cursor on placed submarine $058D: EraseSubFromBoard, its row/column, placed flag and orientation code cleared, $0585 = it, PickSubFromList
@@ -2402,11 +2422,15 @@ PickUpPlacedSub:
 B1FD_B484:
     .byte $10
 B1FD_B485:
-    .byte $40,$10,$30,$10,$30,$10,$20,$40,$10,$30,$10,$30,$10,$20,$10
+    .byte $40,$10,$30,$10,$30,$10,$20,$40,$10,$30,$10,$30,$10
+; data region $3FB492-$3FB493 (table): bank 1FD: entry 7 of the cell-offset pairs at $B484/$B485 (read at $B3AB/$B3B6 with Y = 2 x $0587, submarine 0-3 + 4 by orientation, 8 entries)
+    .byte $20,$10
 B1FD_B494:
     .byte $01
 B1FD_B495:
-    .byte $01,$02,$02,$03,$03,$04,$04,$01,$01,$02,$02,$03,$03,$04,$04
+    .byte $01,$02,$02,$03,$03,$04,$04,$01,$01,$02,$02,$03,$03
+; data region $3FB4A2-$3FB4A3 (table): bank 1FD: entry 7 of the cell-offset pairs at $B494/$B495 (read at $B3C1/$B3D4/$B418 with Y = 2 x $0587, 8 entries)
+    .byte $04,$04
 B1FD_B4A4:
     .byte $01
 B1FD_B4A5:
@@ -2651,6 +2675,7 @@ B1FD_B6BB:
     LDA #$00                    ; B6BB
     STA DelayRunning            ; B6BD
     JMP B1FD_B603               ; B6C0
+; data region $3FB6C3-$3FB6C3 (unused): bank 1FD $B6C3: RTS after JMP $B603 at $B6C0; no branch or jump reaches it
     .byte $60
 B1FD_B6C4:
     .byte $40
@@ -2677,6 +2702,7 @@ B1FD_B6DC:
     LDA B1FD_B6D8,Y             ; B6F5
     STA ComSubCellMark          ; B6F8
     JMP B1FD_B61D               ; B6FB
+; data region $3FB6FE-$3FB6FE (unused): bank 1FD $B6FE: RTS after JMP $B61D at $B6FB; no branch or jump reaches it
     .byte $60
 TryPlaceComSubUpright:
 ; the upright variant for submarine $058D (cells 7 apart); on a clash a new random cell (back into PlaceComSubsRandomly's loop)
@@ -2740,6 +2766,7 @@ B1FD_B786:
     LDA #$00                    ; B786
     STA DelayRunning            ; B788
     JMP B1FD_B603               ; B78B
+; data region $3FB78E-$3FB78E (unused): bank 1FD $B78E: RTS after JMP $B603 at $B78B; no branch or jump reaches it
     .byte $60
 FirePlayerShot:
 ; cursor $0583/$0584 - 8 against the computer's cells ($B8F1, 50 entries); cell 0: $05B1 = 2, $05C3 = 1; 1-4: $05B1 = 1; 5 and up: $05B1 = 3, $05C3 = 1; ClearObject, LaunchShotFromObject
@@ -2826,12 +2853,13 @@ B1FD_B82E:
     .byte $48,$80,$58,$80,$68,$90,$08,$90,$18,$90,$28,$90,$38,$90,$48,$90
     .byte $58,$90,$68,$A0,$08,$A0,$18,$A0,$28,$A0,$38,$A0,$48,$A0,$58,$A0
     .byte $68,$50,$18,$50,$28,$50,$38,$50,$48,$50,$58,$50,$68,$50,$78,$60
-    .byte $18,$60,$28,$60,$38,$60,$48,$60,$58,$60,$68,$60,$78,$70,$18,$70
-    .byte $28,$70,$38,$70,$48,$70,$58,$70,$68,$70,$78,$80,$18,$80,$28,$80
-    .byte $38,$80,$48,$80,$58,$80,$68,$80,$78,$90,$18,$90,$28,$90,$38,$90
-    .byte $48,$90,$58,$90,$68,$90,$78,$A0,$18,$A0,$28,$A0,$38,$A0,$48,$A0
-    .byte $58,$A0,$68,$A0,$78,$B0,$18,$B0,$28,$B0,$38,$B0,$48,$B0,$58,$B0
-    .byte $68,$B0,$78
+    .byte $18,$60,$28,$60,$38,$60,$48,$60,$58
+; data region $3FB8A7-$3FB8F0 (unused): bank 1FD $B8A7-$B8F0: rest of 49 (y, x) pairs at $B88F, the 7x7 cell grid of $B82D moved 16 pixels down and right (y $50-$B0, x $18-$78); the loop to $31 at $AB2B can reach its first pair ($B88F/$B890) as entry 49 of $B82D and the recordings read $B8A6 once; nothing else reads or points to it
+    .byte $60,$68,$60,$78,$70,$18,$70,$28,$70,$38,$70,$48,$70,$58,$70,$68
+    .byte $70,$78,$80,$18,$80,$28,$80,$38,$80,$48,$80,$58,$80,$68,$80,$78
+    .byte $90,$18,$90,$28,$90,$38,$90,$48,$90,$58,$90,$68,$90,$78,$A0,$18
+    .byte $A0,$28,$A0,$38,$A0,$48,$A0,$58,$A0,$68,$A0,$78,$B0,$18,$B0,$28
+    .byte $B0,$38,$B0,$48,$B0,$58,$B0,$68,$B0,$78
 B1FD_B8F1:
     .byte $40
 B1FD_B8F2:
@@ -2840,14 +2868,17 @@ B1FD_B8F2:
     .byte $A8,$60,$B8,$60,$C8,$60,$D8,$60,$E8,$70,$88,$70,$98,$70,$A8,$70
     .byte $B8,$70,$C8,$70,$D8,$70,$E8,$80,$88,$80,$98,$80,$A8,$80,$B8,$80
     .byte $C8,$80,$D8,$80,$E8,$90,$88,$90,$98,$90,$A8,$90,$B8,$90,$C8,$90
-    .byte $D8,$90,$E8,$A0,$88,$A0,$98,$A0,$A8,$A0,$B8,$A0,$C8,$A0,$D8,$A0
-    .byte $E8,$50,$98,$50,$A8,$50,$B8,$50,$C8,$50,$D8,$50,$E8,$50,$F8,$60
-    .byte $98,$60,$A8,$60,$B8,$60,$C8,$60,$D8,$60,$E8,$60,$F8,$70,$98,$70
-    .byte $A8,$70,$B8,$70,$C8,$70,$D8,$70,$E8,$70,$F8,$80,$98,$80,$A8,$80
-    .byte $B8,$80,$C8,$80,$D8,$80,$E8,$80,$F8,$90,$98,$90,$A8,$90,$B8,$90
-    .byte $C8,$90,$D8,$90,$E8,$90,$F8,$A0,$98,$A0,$A8,$A0,$B8,$A0,$C8,$A0
-    .byte $D8,$A0,$E8,$A0,$F8,$B0,$98,$B0,$A8,$B0,$B8,$B0,$C8,$B0,$D8,$B0
-    .byte $E8,$B0,$F8
+    .byte $D8,$90,$E8,$A0,$88,$A0,$98,$A0,$A8,$A0,$B8,$A0,$C8,$A0,$D8
+; data region $3FB951-$3FB952 (table): bank 1FD: entry 48 of the computer board's cell table at $B8F1/$B8F2 (49 (y, x) pairs for cells 0-48, read at $B633/$B639, $B7AB/$B7B3 and $BDAA/$BDB0)
+    .byte $A0,$E8
+; data region $3FB953-$3FB9B4 (unused): bank 1FD $B953-$B9B4: 49 (y, x) pairs, the computer's cell grid of $B8F1 moved 16 pixels down and right (y $50-$B0, x $98-$F8); nothing reads or points to it
+    .byte $50,$98,$50,$A8,$50,$B8,$50,$C8,$50,$D8,$50,$E8,$50,$F8,$60,$98
+    .byte $60,$A8,$60,$B8,$60,$C8,$60,$D8,$60,$E8,$60,$F8,$70,$98,$70,$A8
+    .byte $70,$B8,$70,$C8,$70,$D8,$70,$E8,$70,$F8,$80,$98,$80,$A8,$80,$B8
+    .byte $80,$C8,$80,$D8,$80,$E8,$80,$F8,$90,$98,$90,$A8,$90,$B8,$90,$C8
+    .byte $90,$D8,$90,$E8,$90,$F8,$A0,$98,$A0,$A8,$A0,$B8,$A0,$C8,$A0,$D8
+    .byte $A0,$E8,$A0,$F8,$B0,$98,$B0,$A8,$B0,$B8,$B0,$C8,$B0,$D8,$B0,$E8
+    .byte $B0,$F8
 RecordComSubPlacement:
 ; JumpTableA on submarine $058D
 ; data region $3FB9B5-$3FB9BC (code): bank 1FD $B9B5-$B9BD: reached from the not-taken side of BCC $A917
@@ -2926,11 +2957,13 @@ RecordHitOnComSub:
     LDA ComBoard,Y              ; BA40
     AND #$07                    ; BA43
     JSR JumpTableA              ; BA45
+; data region $3FBA48-$3FBA49 (table): bank 1FD: entry 0 (SkipComCellHit) of the JumpTableA table after JSR at $BA45, index ComBoard,Y AND #$07
     .word SkipComCellHit        ; BA48
     .word HitComSub0            ; BA4A
     .word HitComSub1            ; BA4C
     .word HitComSub2            ; BA4E
     .word HitComSub3            ; BA50
+; data region $3FBA52-$3FBA53 (table): bank 1FD: entry 5 (SkipComCellHit) of the JumpTableA table after JSR at $BA45, index ComBoard,Y AND #$07
     .word SkipComCellHit        ; BA52
 SkipComCellHit:
 ; RTS: jump-table entries 0 and 5 of RecordHitOnComSub
@@ -3392,6 +3425,7 @@ B1FD_BE14:
     RTS                         ; BE25
 B1FD_BE26:
     JMP B1FD_BD94               ; BE26
+; data region $3FBE29-$3FBE29 (unused): bank 1FD $BE29: RTS after JMP $BD94 at $BE26; no branch or jump reaches it
     .byte $60
 DrawSunkPlayerSub:
 ; sound $16; the whole submarine $0579 drawn at its row/column $0599+n/$059E+n with the blocks of the computer's (DrawSunkSubUpright when $05A2+n = 3)

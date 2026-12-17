@@ -118,3 +118,72 @@
 3FAEE1 3FAEE5 table ; jump table of 6 words after JSR JumpTableA at $AED6 (bank 1FD), entries 4,5 not taken in recorded play; their targets $B04A, $B083 decoded as code
 3FB1D5 3FB1D7 table ; jump table of 4 words after JSR JumpTableA at $B1CC (bank 1FD), entries 3 not taken in recorded play; their targets $B23E decoded as code
 3FC30B 3FC30F table ; jump table of 4 words after JSR JumpTableA at $C304 (bank 1FE), entries 2,3 not taken in recorded play; their targets $C33E, $C35D decoded as code
+# Last pass (unread bytes). unused = nothing refers to the bytes (no JSR/JMP, instruction operand, word or LDA #</LDA #> pair in Sub Hunter's banks, checked against the generated source and the ROM) and no recording read them; the note says what they are.
+3F6000 3F6001 unused ; bank 1FB $8000: bank ID byte, the bank's own number as the game stores it in Addr8000Bank ($06: LDA #$06 / STA Addr8000Bank at $F9EC maps this sound bank; bank 1FD starts with $0A, mapped by LDA #$0A at $C152, 1FC with $01, 1FE $0C, 1FF $0E); nothing reads it
+3F690C 3F6911 unused ; bank 1FB $890C-$8910: end of the sound-driver routine at $88F5 (... LDY #$00 / JSR RestoreChannelVolume / RTS); its only caller is the unused routine at $8957 (JSR $88F5 at $895F)
+3F6941 3F6962 unused ; bank 1FB $8941-$8961: two sound-driver routines nothing calls: $8941 counts $0C82 up to $0C7C and wraps it to 0 (RTS); $8957 calls $88F5 when $0C12 != $0C7B and falls into UpdateSoundChannels; decode cleanly; the same bytes sit in Leap, Fun Moves, Free Throws, Egg Catcher, Bulls-eye, Grow and Mow, Surf's Up and Lawn Gems, never run in any of them
+3F7939 3F79F7 unused ; bank 1FB $9939-$99F6: rest of a square-1 music stream at $9930 in the driver's format (octave/note bytes, ending with the loop command $FE $FF $9930 and the $FD that closes every stream); the header of sounds $28-$2C ($9925) points channel 0 at $992F, the $FF just before it, so the stream never plays; with that pointer patched to $9930 the driver (run in tools/musiclist.py's interpreter) reads exactly $9930-$99F5 and loops
+3F7ABF 3F7AC0 unused ; bank 1FB $9ABF: $FD after the loop command ($FE $FF $99F7) of the square-2 stream at $99F7; every stream in this bank ends with $FD after its $FF or $FE $FF jump, which the driver never reaches
+3F7B69 3F7B6A unused ; bank 1FB $9B69: $FD after the loop command ($FE $FF $9AC0) of the triangle stream at $9AC0; the driver never reaches it
+3F7CB2 3F7CB3 unused ; bank 1FB $9CB2: $FD after the $FF that ends the stream at $9C9A; the driver never reaches it
+3F7CCF 3F7CD0 unused ; bank 1FB $9CCF: $FD after the $FF that ends the stream at $9CB7; the driver never reaches it
+3FA5E0 3FA5E3 table ; bank 1FD: word table at $A5D9 (5 words $0050-$00D0, low bytes read by LDA $A5D9,Y at $A55F with Y = 2 x row 0-4, loop CMP #$05 at $A555): high byte of entry 3 and entry 4
+3FA5F1 3FA5F3 table ; bank 1FD: entry 7 of the block-size pairs at $A5E3/$A5E4 (read at $A5A7/$A5AC with Y = 2 x $0587; $0587 = submarine 0-3, +4 when $058C = 0 at $A6A3-$A6B6, so 8 entries)
+3FA601 3FA603 table ; bank 1FD: entry 7 of the source-address pairs at $A5F3/$A5F4 (read at $A5B1/$A5B6, same index as $A5E3: 8 entries)
+3FA6ED 3FA6EF table ; bank 1FD: entry 7 of the row/column offset pairs at $A6DF/$A6E0 (read at $A6BE/$A6CE with Y = 2 x (submarine 0-3, +4 when $058C = 0), 8 entries)
+3FA805 3FA806 unused ; bank 1FD $A805: RTS after JMP CheckSubCellOverlap at $A802; no branch or jump reaches it
+3FAA35 3FAA36 unused ; bank 1FD $AA35: RTS after JMP TakeComShot at $AA32; no branch or jump reaches it
+3FAB33 3FAB34 unused ; bank 1FD $AB33: RTS after JMP $AAA1 at $AB30; no branch or jump reaches it
+3FAB37 3FAB38 unused ; bank 1FD $AB37: RTS after JMP $AA76 at $AB34; no branch or jump reaches it
+3FAB57 3FAB59 table ; bank 1FD: entry 0 (SkipPlayerCellHit) of the JumpTableA table after JSR at $AB54, index PlayerBoard,Y AND #$07 (cell value 0 = empty)
+3FAB61 3FAB63 table ; bank 1FD: entry 5 (SkipPlayerCellHit) of the JumpTableA table after JSR at $AB54, index PlayerBoard,Y AND #$07
+3FB2A3 3FB2CD unused ; bank 1FD $B2A3-$B2CC: start of a routine that nothing calls, a twin of DrawSubListEntry ($B260): block from the tables at $B2DD (source), $B2E5 (size) and $B2F1 (PPU address) by $0585, QueueScreenBlockX2, end of frame, WaitNMI, RTS at $B2DC (its tail $B2CD-$B2DC is counted as a copy of $B286-$B292)
+3FB2E5 3FB2F9 unused ; bank 1FD $B2E5-$B2F8: tables of the unused routine at $B2A3 (LDA $B2E6,Y/$B2E5,Y and $B2F1,Y/$B2F2,Y): block sizes 4x2, 2x4, 6x2, 2x6, 8x2, 2x8 and PPU addresses $0880-$0990
+3FB2FA 3FB2FD unused ; bank 1FD $B2FA-$B2FC: end of the PPU address table at $B2F1 of the unused routine at $B2A3
+3FB412 3FB413 unused ; bank 1FD $B412: RTS after JMP $B349 at $B40F; no branch or jump reaches it
+3FB492 3FB494 table ; bank 1FD: entry 7 of the cell-offset pairs at $B484/$B485 (read at $B3AB/$B3B6 with Y = 2 x $0587, submarine 0-3 + 4 by orientation, 8 entries)
+3FB4A2 3FB4A4 table ; bank 1FD: entry 7 of the cell-offset pairs at $B494/$B495 (read at $B3C1/$B3D4/$B418 with Y = 2 x $0587, 8 entries)
+3FB6C3 3FB6C4 unused ; bank 1FD $B6C3: RTS after JMP $B603 at $B6C0; no branch or jump reaches it
+3FB6FE 3FB6FF unused ; bank 1FD $B6FE: RTS after JMP $B61D at $B6FB; no branch or jump reaches it
+3FB78E 3FB78F unused ; bank 1FD $B78E: RTS after JMP $B603 at $B78B; no branch or jump reaches it
+3FB8A7 3FB8F1 unused ; bank 1FD $B8A7-$B8F0: rest of 49 (y, x) pairs at $B88F, the 7x7 cell grid of $B82D moved 16 pixels down and right (y $50-$B0, x $18-$78); the loop to $31 at $AB2B can reach its first pair ($B88F/$B890) as entry 49 of $B82D and the recordings read $B8A6 once; nothing else reads or points to it
+3FB951 3FB953 table ; bank 1FD: entry 48 of the computer board's cell table at $B8F1/$B8F2 (49 (y, x) pairs for cells 0-48, read at $B633/$B639, $B7AB/$B7B3 and $BDAA/$BDB0)
+3FB953 3FB9B5 unused ; bank 1FD $B953-$B9B4: 49 (y, x) pairs, the computer's cell grid of $B8F1 moved 16 pixels down and right (y $50-$B0, x $98-$F8); nothing reads or points to it
+3FBA48 3FBA4A table ; bank 1FD: entry 0 (SkipComCellHit) of the JumpTableA table after JSR at $BA45, index ComBoard,Y AND #$07
+3FBA52 3FBA54 table ; bank 1FD: entry 5 (SkipComCellHit) of the JumpTableA table after JSR at $BA45, index ComBoard,Y AND #$07
+3FBE29 3FBE2A unused ; bank 1FD $BE29: RTS after JMP $BD94 at $BE26; no branch or jump reaches it
+3FC8E0 3FC8E2 unused ; bank 1FE $C8E0-$C8E1: end (BNE operand and RTS) of the collision loop at $C8A5, which nothing calls (docs/unused.md)
+3FE000 3FE001 unused ; bank 1FF $E000: bank ID byte ($0E, the number the game would store in Addr8000Bank for this bank; see $3F6000); nothing reads it
+3FE001 3FE028 unused ; bank 1FF $E001-$E027: five kernel routines for a software stack at $0600 with pointer $0D (init $0D = $FF; push A with X; pull with X; push with Y; pull with Y), each ending RTS; nothing calls them; the same bytes start the fixed bank of most games and never run in any
+3FE17A 3FE18A unused ; bank 1FF $E17A-$E189: the kernel's SetStateMinor (STA $2E / RTS), NextStateMinor ($E17D: next multiple of $10) and IncStateMinor ($E187: INC $2E / RTS), names as in tools/symbols.py; nothing in Sub Hunter calls them
+3FE47C 3FE486 table ; bank 1FF: place values 10000, 1000, 100, 10, 1 for Divide32by16, low bytes at $E47C and high bytes at $E481, read by LDA $E47C,Y / LDA $E481,Y at $E460/$E465 with Y = 0-4 (CPY #$05 at $E477)
+3FE486 3FE659 unused ; bank 1FF $E486-$E658: four library routines nothing calls ($E486 adds $0E/$0F to the word $0514+2*$0502; $E49D inserts $00/$01 into the sorted word list $0516-$0521; $E504 updates $0528-$052B and $18 from $0543-$0546 and $0B20; $E5C5 fills $7900/$7B00 rows through the table at $E659); decode cleanly to RTS; the same bytes are in Leap, Fun Moves, Free Throws and others, never run
+3FE659 3FE679 unused ; bank 1FF $E659-$E678: 16 words $E679-$E859 read only by the unused routine at $E5C5 (LDA $E659,Y with Y = 2 x ($053B AND $0F))
+3FE679 3FE879 unused ; bank 1FF $E679-$E878: the 16 patterns of 32 bytes (values 0 and 1) that the words at $E659 point to, read only by the unused routine at $E5C5 (LDA ($02),Y)
+3FE879 3FE8E7 unused ; bank 1FF $E879-$E8E6: four library routines nothing calls ($E879, $E89D, $E8B4 and $E8CB, which maps the bank in $01's high nibble + $20 and reads ($00)); decode cleanly to RTS; the same bytes are in Leap, Fun Moves, Free Throws, Grow and Mow, Surf's Up and Lawn Gems, never run
+3FE8E7 3FE8FE unused ; bank 1FF $E8E7-$E8FD: head of the kernel's HandlePause (dummy LDA $8000, Start sets $3F = $FF; the rest from $E8FE is decoded); nothing calls $E8E7
+3FEA12 3FEA13 unused ; bank 1FF $EA12: RTS after JMP ($0004) at $EA0F; no branch or jump reaches it
+3FEC5D 3FEC64 unused ; bank 1FF $EC5D-$EC63: JSR $EC45 (ClearObjectAccelY) twice and RTS, the never-called "clear both" routine of docs/unused.md
+3FEC7D 3FEC8E unused ; bank 1FF $EC7D-$EC8D: rest of the never-called JSR StopObjectY / JSR StopObjectY / RTS at $EC7C (docs/unused.md) and the routine $EC83 (EVTYPosiL -= $0AF0,X, RTS), called only from the unused $EC99
+3FEC99 3FECA0 unused ; bank 1FF $EC99-$EC9F: JSR $EC83 / JSR $EC8E / RTS (step both axes back); nothing calls it
+3FECEE 3FED0A unused ; bank 1FF $ECEE-$ED09: rest of the routine at $ECED (A x 16 into ($04), JSR SetObjectSpeed, RTS); nothing calls $ECED
+3FED2F 3FED52 unused ; bank 1FF $ED2F-$ED51: three SpawnObject wrappers ($06/$07 = $0E/$0F, $0F/$0F (an empty range) and $0F/$10, JSR SpawnObject, RTS); nothing calls them
+3FEDFE 3FEE10 unused ; bank 1FF $EDFE-$EE0F: rest of the routine at $EDFD (OR of $0910-$0960,X, RTS); nothing calls it
+3FEE12 3FEE26 unused ; bank 1FF $EE12-$EE25: rest of the routine at $EE11 ($0840/$0850,X to $12/$13 and $0870/$0880,X to $14/$15, RTS); nothing calls it
+3FEE8F 3FEE97 unused ; bank 1FF $EE8F-$EE96: start of the hit-centre routine at $EE8F (position plus a hitbox offset by the object's flip bit into $12-$15, RTS at $EEB5); nothing calls it
+3FEEB6 3FEEBE unused ; bank 1FF $EEB6-$EEBD: start of the mirrored hit-centre routine at $EEB6 (RTS at $EEE0); nothing calls it
+3FEFD5 3FEFE0 unused ; bank 1FF $EFD5-$EFDF: routine $EFD5 ($0E = 0, JSR $EFE2, JSR $F0E0 unless carry is set, RTS), called only from the unused tile-collision routines at $F147-$F2B5
+3FF147 3FF167 unused ; bank 1FF $F147-$F166: part of the kernel's tile-collision routines $F147-$F2B5 (entries $F147 with a JumpTableA on the tile attribute $0E AND 7 to $F160/$F23F/$F249/$F24B/$F266, $F160, $F185, $F1AA, $F1CF, $F1F4, $F219, $F22B, $F281, $F29E); nothing in Sub Hunter calls any of them and they never ran; Leap runs the same code at $13F291
+3FF182 3FF18C unused ; bank 1FF $F182-$F18B: part of the unused tile-collision routines $F147-$F2B5 (see $3FF147)
+3FF1A7 3FF1B1 unused ; bank 1FF $F1A7-$F1B0: part of the unused tile-collision routines $F147-$F2B5 (see $3FF147)
+3FF1CC 3FF1D6 unused ; bank 1FF $F1CC-$F1D5: part of the unused tile-collision routines $F147-$F2B5 (see $3FF147)
+3FF1F1 3FF1FB unused ; bank 1FF $F1F1-$F1FA: part of the unused tile-collision routines $F147-$F2B5 (see $3FF147)
+3FF216 3FF23B unused ; bank 1FF $F216-$F23A: part of the unused tile-collision routines $F147-$F2B5 (see $3FF147)
+3FF281 3FF2B6 unused ; bank 1FF $F281-$F2B5: part of the unused tile-collision routines $F147-$F2B5 (see $3FF147)
+3FF31C 3FF36E unused ; bank 1FF $F31C-$F36D: three library routines nothing calls ($F31C: when $87 = $80 and the object's $0970 bit 6, JSR $F36E/$F3A4 and copy its speeds to $7E/$7F; $F340 and $F357 step the object back and stop it when $12 >= $F8 or < $08); decode cleanly to RTS; never run
+3FF43B 3FF457 unused ; bank 1FF $F43B-$F456: library routine nothing calls (JSR $EC70; on $36 bit 0 set the object's $0940-$0960 and JSR $F2E8; RTS)
+3FF480 3FF487 unused ; bank 1FF $F480-$F486: head of the library routine at $F480 (LDA $0920,X / AND #$80 / BNE); the rest from $F487 is decoded; nothing calls $F480
+3FF7CF 3FF7FB unused ; bank 1FF $F7CF-$F7FB: LoadPaletteBlocks-style routine $F7CF (JSR $F7DC/$F7E4/$F7EC/$F7F4, RTS) and its four helpers (Y/X = $00/$00, $10/$04, $20/$08, $30/$0C, JSR CopyPaletteBlock, RTS); nothing calls them; the helpers run in Fungi, Sky Fighter, Road Race and Matching Diamonds
+3FFA06 3FFA07 unused ; bank 1FF $FA06: RTS after JMP (NMIFunPtr) at $FA03; no branch or jump reaches it
+3FFA93 3FFA94 unused ; bank 1FF $FA93: RTS after JMP (IRQFunPtr) at $FA90; no branch or jump reaches it
+3FFFFE 400000 other ; bank 1FF $FFFE: the CPU's IRQ/BRK vector (.addr IRQ $FA80); read by the CPU only on an interrupt, which no recording had

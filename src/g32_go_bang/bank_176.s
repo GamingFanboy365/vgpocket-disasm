@@ -47,6 +47,7 @@ RunGame:
     JSR RunDifficultyMenu       ; C12F
     JSR PlayRound               ; C132
     JMP RunGame                 ; C135
+; data region $2EC138-$2EC138 (unused): bank 176 $C138: RTS after JMP RunGame at $C135; no branch or jump reaches it
     .byte $60
 RunDifficultyMenu:
 ; stage 0; Up/Down toggle $0884 (EASY/HARD) and move the flag sprite, A confirms (sound $11)
@@ -1660,9 +1661,11 @@ LCCFA:
     LDY #$80                    ; CCFC
     JSR DrawSpriteAt            ; CCFE
     RTS                         ; CD01
-    .byte $AD,$84,$08,$D0,$0D,$A9,$02,$8D,$88,$08,$A9,$20,$8D,$89,$08,$4C
-    .byte $1E,$CD,$A9,$03,$8D,$88,$08,$A9,$40,$8D,$89,$08,$AD,$88,$08,$A2
-    .byte $E4,$AC,$89,$08,$20,$96,$E4,$60
+    .byte $AD
+; data region $2ECD03-$2ECD29 (unused): bank 176 $CD03-$CD29: rest of a routine at $CD02 that nothing calls (by Difficulty $0884: $0888/$0889 = 2/$20 or 3/$40, then DrawSpriteAt with sprite $0888 at X $E4, Y $0889; RTS); no JSR/JMP or word points to $CD02
+    .byte $84,$08,$D0,$0D,$A9,$02,$8D,$88,$08,$A9,$20,$8D,$89,$08,$4C,$1E
+    .byte $CD,$A9,$03,$8D,$88,$08,$A9,$40,$8D,$89,$08,$AD,$88,$08,$A2,$E4
+    .byte $AC,$89,$08,$20,$96,$E4,$60
 DrawDifficultyLabel:
 ; queues the EASY or HARD tiles ($0884) next to the board
     LDA Difficulty              ; CD2A
@@ -1843,4 +1846,90 @@ LD0CA:
 LD1BA:
     .byte $02,$03,$0C,$28,$A0,$00,$00,$40
 LD1C2:
-    .incbin "baserom.bin", $2ED1C2, $0E3E   ; 0% read by CPU
+    .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$00,$00,$FA,$FF,$F4,$FF
+    .byte $EE,$FF,$E7,$FF,$E1,$FF,$DB,$FF,$D5,$FF,$CF,$FF,$C8,$FF,$C2,$FF
+    .byte $BC,$FF,$B6,$FF,$B0,$FF,$AA,$FF,$A4,$FF,$9F,$FF,$99,$FF,$93,$FF
+    .byte $8D,$FF,$88,$FF,$82,$FF,$7D,$FF,$78,$FF,$72,$FF,$6D,$FF,$68,$FF
+    .byte $63,$FF,$5E,$FF,$59,$FF,$55,$FF,$50,$FF,$4B,$FF,$47,$FF,$43,$FF
+    .byte $3F,$FF,$3B,$FF,$37,$FF,$33,$FF,$2F,$FF,$2C,$FF,$28,$FF,$25,$FF
+    .byte $22,$FF,$1F,$FF,$1C,$FF,$19,$FF,$16,$FF,$14,$FF,$12,$FF,$0F,$FF
+    .byte $0D,$FF,$0C,$FF,$0A,$FF,$08,$FF,$07,$FF,$05,$FF,$04,$FF,$03,$FF
+    .byte $02,$FF,$02,$FF,$01,$FF,$01,$FF,$01,$FF,$00,$FF,$01,$FF,$01,$FF
+    .byte $01,$FF,$02,$FF,$02,$FF,$03,$FF,$04,$FF,$05,$FF,$07,$FF,$08,$FF
+    .byte $0A,$FF,$0C,$FF,$0D,$FF,$0F,$FF,$12,$FF,$14,$FF,$16,$FF,$19,$FF
+    .byte $1C,$FF,$1F,$FF,$22,$FF,$25,$FF,$28,$FF,$2C,$FF,$2F,$FF,$33,$FF
+    .byte $37,$FF,$3B,$FF,$3F,$FF,$43,$FF,$47,$FF,$4B,$FF,$50,$FF,$55,$FF
+    .byte $59,$FF,$5E,$FF,$63,$FF,$68,$FF,$6D,$FF,$72,$FF,$78,$FF,$7D,$FF
+    .byte $82,$FF,$88,$FF,$8D,$FF,$93,$FF,$99,$FF,$9F,$FF,$A4,$FF,$AA,$FF
+    .byte $B0,$FF,$B6,$FF,$BC,$FF,$C2,$FF,$C8,$FF,$CF,$FF,$D5,$FF,$DB,$FF
+    .byte $E1,$FF,$E7,$FF,$EE,$FF,$F4,$FF,$FA,$FF,$00,$00,$06,$00,$0C,$00
+    .byte $12,$00,$19,$00,$1F,$00,$25,$00,$2B,$00,$31,$00,$38,$00,$3E,$00
+    .byte $44,$00,$4A,$00,$50,$00,$56,$00,$5C,$00,$61,$00,$67,$00,$6D,$00
+    .byte $73,$00,$78,$00,$7E,$00,$83,$00,$88,$00,$8E,$00,$93,$00,$98,$00
+    .byte $9D,$00,$A2,$00,$A7,$00,$AB,$00,$B0,$00,$B5,$00,$B9,$00,$BD,$00
+    .byte $C1,$00,$C5,$00,$C9,$00,$CD,$00,$D1,$00,$D4,$00,$D8,$00,$DB,$00
+    .byte $DE,$00,$E1,$00,$E4,$00,$E7,$00,$EA,$00,$EC,$00,$EE,$00,$F1,$00
+    .byte $F3,$00,$F4,$00,$F6,$00,$F8,$00,$F9,$00,$FB,$00,$FC,$00,$FD,$00
+    .byte $FE,$00,$FE,$00,$FF,$00,$FF,$00,$FF,$00
+; data region $2ED34C-$2ED34D (unused): bank 176: the word $0100 at entry 192 of the 256-word sine table at $D1CC (0, -6, -12, ... in 1/256 units), library data nothing in Go Bang reads; the rest of the table is counted as a copy
+    .byte $00,$01,$FF,$00,$FF,$00,$FF,$00,$FE,$00,$FE,$00,$FD,$00,$FC,$00
+    .byte $FB,$00,$F9,$00,$F8,$00,$F6,$00,$F4,$00,$F3,$00,$F1,$00,$EE,$00
+    .byte $EC,$00,$EA,$00,$E7,$00,$E4,$00,$E1,$00,$DE,$00,$DB,$00,$D8,$00
+    .byte $D4,$00,$D1,$00,$CD,$00,$C9,$00,$C5,$00,$C1,$00,$BD,$00,$B9,$00
+    .byte $B5,$00,$B0,$00,$AB,$00,$A7,$00,$A2,$00,$9D,$00,$98,$00,$93,$00
+    .byte $8E,$00,$88,$00,$83,$00,$7E,$00,$78,$00,$73,$00,$6D,$00,$67,$00
+    .byte $61,$00,$5C,$00,$56,$00,$50,$00,$4A,$00,$44,$00,$3E,$00,$38,$00
+    .byte $31,$00,$2B,$00,$25,$00,$1F,$00,$19,$00,$12,$00,$0C,$00,$06,$00
+; data region $2ED3CC-$2ED3CD (unused): bank 176: the first word ($0100) of the 16-bit cosine-shaped table at $D3CC (256, 255, 255, 255, 254, ...), library data nothing in Go Bang reads; the rest is counted as a copy
+    .byte $00,$01,$FF,$00,$FF,$00,$FF,$00,$FE,$00,$FE,$00,$FD,$00,$FC,$00
+    .byte $FB,$00,$F9,$00,$F8,$00,$F6,$00,$F4,$00,$F3,$00,$F1,$00,$EE,$00
+    .byte $EC,$00,$EA,$00,$E7,$00,$E4,$00,$E1,$00,$DE,$00,$DB,$00,$D8,$00
+    .byte $D4,$00,$D1,$00,$CD,$00,$C9,$00,$C5,$00,$C1,$00,$BD,$00,$B9,$00
+    .byte $B5,$00,$B0,$00,$AB,$00,$A7,$00,$A2,$00,$9D,$00,$98,$00,$93,$00
+    .byte $8E,$00,$88,$00,$83,$00,$7E,$00,$78,$00,$73,$00,$6D,$00,$67,$00
+    .byte $61,$00,$5C,$00,$56,$00,$50,$00,$4A,$00,$44,$00,$3E,$00,$38,$00
+    .byte $31,$00,$2B,$00,$25,$00,$1F,$00,$19,$00,$12,$00,$0C,$00,$06,$00
+    .byte $00,$00,$FA,$FF,$F4,$FF,$EE,$FF,$E7,$FF,$E1,$FF,$DB,$FF,$D5,$FF
+    .byte $CF,$FF,$C8,$FF,$C2,$FF,$BC,$FF,$B6,$FF,$B0,$FF,$AA,$FF,$A4,$FF
+    .byte $9F,$FF,$99,$FF,$93,$FF,$8D,$FF,$88,$FF,$82,$FF,$7D,$FF,$78,$FF
+    .byte $72,$FF,$6D,$FF,$68,$FF,$63,$FF,$5E,$FF,$59,$FF,$55,$FF,$50,$FF
+    .byte $4B,$FF,$47,$FF,$43,$FF,$3F,$FF,$3B,$FF,$37,$FF,$33,$FF,$2F,$FF
+    .byte $2C,$FF,$28,$FF,$25,$FF,$22,$FF,$1F,$FF,$1C,$FF,$19,$FF,$16,$FF
+    .byte $14,$FF,$12,$FF,$0F,$FF,$0D,$FF,$0C,$FF,$0A,$FF,$08,$FF,$07,$FF
+    .byte $05,$FF,$04,$FF,$03,$FF,$02,$FF,$02,$FF,$01,$FF,$01,$FF,$01,$FF
+    .byte $00,$FF,$01,$FF,$01,$FF,$01,$FF,$02,$FF,$02,$FF,$03,$FF,$04,$FF
+    .byte $05,$FF,$07,$FF,$08,$FF,$0A,$FF,$0C,$FF,$0D,$FF,$0F,$FF,$12,$FF
+    .byte $14,$FF,$16,$FF,$19,$FF,$1C,$FF,$1F,$FF,$22,$FF,$25,$FF,$28,$FF
+    .byte $2C,$FF,$2F,$FF,$33,$FF,$37,$FF,$3B,$FF,$3F,$FF,$43,$FF,$47,$FF
+    .byte $4B,$FF,$50,$FF,$55,$FF,$59,$FF,$5E,$FF,$63,$FF,$68,$FF,$6D,$FF
+    .byte $72,$FF,$78,$FF,$7D,$FF,$82,$FF,$88,$FF,$8D,$FF,$93,$FF,$99,$FF
+    .byte $9F,$FF,$A4,$FF,$AA,$FF,$B0,$FF,$B6,$FF,$BC,$FF,$C2,$FF,$C8,$FF
+    .byte $CF,$FF,$D5,$FF,$DB,$FF,$E1,$FF,$E7,$FF,$EE,$FF,$F4,$FF,$FA,$FF
+    .byte $00,$00,$06,$00,$0C,$00,$12,$00,$19,$00,$1F,$00,$25,$00,$2B,$00
+    .byte $31,$00,$38,$00,$3E,$00,$44,$00,$4A,$00,$50,$00,$56,$00,$5C,$00
+    .byte $61,$00,$67,$00,$6D,$00,$73,$00,$78,$00,$7E,$00,$83,$00,$88,$00
+    .byte $8E,$00,$93,$00,$98,$00,$9D,$00,$A2,$00,$A7,$00,$AB,$00,$B0,$00
+    .byte $B5,$00,$B9,$00,$BD,$00,$C1,$00,$C5,$00,$C9,$00,$CD,$00,$D1,$00
+    .byte $D4,$00,$D8,$00,$DB,$00,$DE,$00,$E1,$00,$E4,$00,$E7,$00,$EA,$00
+    .byte $EC,$00,$EE,$00,$F1,$00,$F3,$00,$F4,$00,$F6,$00,$F8,$00,$F9,$00
+    .byte $FB,$00,$FC,$00,$FD,$00,$FE,$00,$FE,$00,$FF,$00,$FF,$00,$FF,$00
+; data region $2ED5CC-$2ED6CC (unused): bank 176 $D5CC-$D6CC: arctangent table, 257 bytes rising from 0 to $20 (an eighth of a turn) for the ratio smaller/larger x 256; the same bytes are Earth'sstarfighter's aim-angle table at $8E28 (bank 040, read by GetAimAngle, LDA $8E28,Y at $D929); nothing in Go Bang points to it
+    .byte $00,$00,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$02,$02,$02
+    .byte $02,$02,$02,$03,$03,$03,$03,$03,$03,$03,$04,$04,$04,$04,$04,$04
+    .byte $05,$05,$05,$05,$05,$05,$06,$06,$06,$06,$06,$06,$06,$07,$07,$07
+    .byte $07,$07,$07,$08,$08,$08,$08,$08,$08,$08,$09,$09,$09,$09,$09,$09
+    .byte $09,$0A,$0A,$0A,$0A,$0A,$0A,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0C,$0C
+    .byte $0C,$0C,$0C,$0C,$0C,$0D,$0D,$0D,$0D,$0D,$0D,$0D,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$10,$10,$10,$10,$10
+    .byte $10,$10,$11,$11,$11,$11,$11,$11,$11,$11,$12,$12,$12,$12,$12,$12
+    .byte $12,$13,$13,$13,$13,$13,$13,$13,$13,$14,$14,$14,$14,$14,$14,$14
+    .byte $14,$14,$15,$15,$15,$15,$15,$15,$15,$15,$16,$16,$16,$16,$16,$16
+    .byte $16,$16,$16,$17,$17,$17,$17,$17,$17,$17,$17,$17,$18,$18,$18,$18
+    .byte $18,$18,$18,$18,$18,$19,$19,$19,$19,$19,$19,$19,$19,$19,$1A,$1A
+    .byte $1A,$1A,$1A,$1A,$1A,$1A,$1A,$1A,$1B,$1B,$1B,$1B,$1B,$1B,$1B,$1B
+    .byte $1B,$1B,$1B,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1D,$1D,$1D
+    .byte $1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1E,$1E,$1E,$1E,$1E,$1E,$1E
+    .byte $1E,$1E,$1E,$1E,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F
+    .byte $20
+; data region $2ED6CD-$2ED70C (unused): bank 176 $D6CD-$D70C: 64-byte table that follows the arctangent table in the library data (two runs of 32 values stepping by 8, $BC down to $C4 and $44 up to $3C), as in Paddle Ball at $DF87; nothing in Go Bang points to it
+    .incbin "baserom.bin", $2ED6CD, $0933   ; never accessed in recorded play
