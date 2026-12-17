@@ -30,56 +30,90 @@ LD000:
     .addr LD2AA                 ; D02E
     .addr LD326                 ; D030
 LD032:
+; data region $37D032-$37D043 (sprite): header bytes +$00-$11 of frame 0 (pointer $D032 in the frame table at $D000; +$04 holds $D2F6 but +$02 is zero, so SetObjectPalettes loads nothing): read by DrawObjectFrame ($F4DE) through SetObjectChrBanks, SetObjectPalettes and SetObjectHitbox when an object switches to frame 0; no recording drew frame 0
     .byte $00,$00,$00,$00
     .addr LD2F6                 ; D036
-    .byte $00,$00,$00,$00,$08,$14,$08,$14,$08,$14,$08,$14,$0A,$0A,$F8,$EC
-    .byte $00,$01,$F8,$F4,$01,$01,$F8,$FC,$02,$01,$F8,$04,$03,$01,$F8,$0C
-    .byte $04,$01,$00,$EC,$05,$01,$00,$F4,$06,$01,$00,$FC,$07,$01,$00,$04
-    .byte $08,$01,$00,$0C,$09,$01
+    .byte $00,$00,$00,$00,$08,$14,$08,$14,$08,$14,$08,$14
+; data region $37D044-$37D044 (unused): byte +$12 of the frame record of frame 0 ($D032): no routine of the module reads +$12 of a frame record (no LDY #$12 in its code; SetObjectHitbox stops at +$11 and the sprite count is at +$13); here it holds the CHR value of the next frame
+    .byte $0A
+; data region $37D045-$37D06D (sprite): frame 0 ($D032): sprite count 10 at +$13 and ten 4-byte sprite entries (tiles 0-9 in two rows), read by DrawObjectSprites (from DrawObjectFrame $F4DE or DrawSpriteByIndex $F789) with frame 0; no recording drew frame 0
+    .byte $0A,$F8,$EC,$00,$01,$F8,$F4,$01,$01,$F8,$FC,$02,$01,$F8,$04,$03
+    .byte $01,$F8,$0C,$04,$01,$00,$EC,$05,$01,$00,$F4,$06,$01,$00,$FC,$07
+    .byte $01,$00,$04,$08,$01,$00,$0C,$09,$01
 LD06E:
+; data region $37D06E-$37D07F (sprite): header bytes +$00-$11 of frame 1 (pointer $D06E in the frame table at $D000): read by DrawObjectFrame ($F4DE) through SetObjectChrBanks (+$00/$01), SetObjectPalettes (palette words from +$02 up to a zero word) and SetObjectHitbox (+$0A-$11) when an object switches to this frame (bit 7 of $0AB8); the recordings drew the frame only without such a switch (DrawSpriteByIndex $F789 starts at +$13)
     .byte $0A,$00,$00,$00,$00,$00
     .addr LD306                 ; D074
-    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$0B,$01,$FC,$FC,$0A,$02
+    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04
+; data region $37D080-$37D080 (unused): byte +$12 of the frame record of frame 1 ($D06E): no routine of the module reads +$12 of a frame record (no LDY #$12 in its code; SetObjectHitbox stops at +$11 and the sprite count is at +$13); here it holds the CHR value of the next frame
+    .byte $0B,$01,$FC,$FC,$0A,$02
 LD086:
+; data region $37D086-$37D097 (sprite): header bytes +$00-$11 of frame 2 (pointer $D086 in the frame table at $D000): read by DrawObjectFrame ($F4DE) through SetObjectChrBanks (+$00/$01), SetObjectPalettes (palette words from +$02 up to a zero word) and SetObjectHitbox (+$0A-$11) when an object switches to this frame (bit 7 of $0AB8); the recordings drew the frame only without such a switch (DrawSpriteByIndex $F789 starts at +$13)
     .byte $0B,$00,$00,$00,$00,$00
     .addr LD306                 ; D08C
-    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$0C,$01,$FC,$FC,$0B,$02
+    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04
+; data region $37D098-$37D098 (unused): byte +$12 of the frame record of frame 2 ($D086): no routine of the module reads +$12 of a frame record (no LDY #$12 in its code; SetObjectHitbox stops at +$11 and the sprite count is at +$13); here it holds the CHR value of the next frame
+    .byte $0C,$01,$FC,$FC,$0B,$02
 LD09E:
+; data region $37D09E-$37D0AF (sprite): header bytes +$00-$11 of frame 3 (pointer $D09E in the frame table at $D000): read by DrawObjectFrame ($F4DE) through SetObjectChrBanks (+$00/$01), SetObjectPalettes (palette words from +$02 up to a zero word) and SetObjectHitbox (+$0A-$11) when an object switches to this frame (bit 7 of $0AB8); the recordings drew the frame only without such a switch (DrawSpriteByIndex $F789 starts at +$13)
     .byte $0C,$00,$00,$00,$00,$00
     .addr LD306                 ; D0A4
-    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$0D,$01,$FC,$FC,$0C,$02
+    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04
+; data region $37D0B0-$37D0B0 (unused): byte +$12 of the frame record of frame 3 ($D09E): no routine of the module reads +$12 of a frame record (no LDY #$12 in its code; SetObjectHitbox stops at +$11 and the sprite count is at +$13); here it holds the CHR value of the next frame
+    .byte $0D,$01,$FC,$FC,$0C,$02
 LD0B6:
+; data region $37D0B6-$37D0C7 (sprite): header bytes +$00-$11 of frame 4 (pointer $D0B6 in the frame table at $D000): read by DrawObjectFrame ($F4DE) through SetObjectChrBanks (+$00/$01), SetObjectPalettes (palette words from +$02 up to a zero word) and SetObjectHitbox (+$0A-$11) when an object switches to this frame (bit 7 of $0AB8); the recordings drew the frame only without such a switch (DrawSpriteByIndex $F789 starts at +$13)
     .byte $0D,$00,$00,$00,$00,$00
     .addr LD306                 ; D0BC
-    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$0E,$01,$FC,$FC,$0D,$02
+    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04
+; data region $37D0C8-$37D0C8 (unused): byte +$12 of the frame record of frame 4 ($D0B6): no routine of the module reads +$12 of a frame record (no LDY #$12 in its code; SetObjectHitbox stops at +$11 and the sprite count is at +$13); here it holds the CHR value of the next frame
+    .byte $0E,$01,$FC,$FC,$0D,$02
 LD0CE:
+; data region $37D0CE-$37D0DF (sprite): header bytes +$00-$11 of frame 5 (pointer $D0CE in the frame table at $D000): read by DrawObjectFrame ($F4DE) through SetObjectChrBanks (+$00/$01), SetObjectPalettes (palette words from +$02 up to a zero word) and SetObjectHitbox (+$0A-$11) when an object switches to this frame (bit 7 of $0AB8); the recordings drew the frame only without such a switch (DrawSpriteByIndex $F789 starts at +$13)
     .byte $0E,$00,$00,$00,$00,$00
     .addr LD306                 ; D0D4
-    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$0F,$01,$FC,$FC,$0E,$02
+    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04
+; data region $37D0E0-$37D0E0 (unused): byte +$12 of the frame record of frame 5 ($D0CE): no routine of the module reads +$12 of a frame record (no LDY #$12 in its code; SetObjectHitbox stops at +$11 and the sprite count is at +$13); here it holds the CHR value of the next frame
+    .byte $0F,$01,$FC,$FC,$0E,$02
 LD0E6:
+; data region $37D0E6-$37D0F7 (sprite): header bytes +$00-$11 of frame 6 (pointer $D0E6 in the frame table at $D000): read by DrawObjectFrame ($F4DE) through SetObjectChrBanks (+$00/$01), SetObjectPalettes (palette words from +$02 up to a zero word) and SetObjectHitbox (+$0A-$11) when an object switches to this frame (bit 7 of $0AB8); the recordings drew the frame only without such a switch (DrawSpriteByIndex $F789 starts at +$13)
     .byte $0F,$00,$00,$00,$00,$00
     .addr LD306                 ; D0EC
-    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$10,$01,$FC,$FC,$0F,$02
+    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04
+; data region $37D0F8-$37D0F8 (unused): byte +$12 of the frame record of frame 6 ($D0E6): no routine of the module reads +$12 of a frame record (no LDY #$12 in its code; SetObjectHitbox stops at +$11 and the sprite count is at +$13); here it holds the CHR value of the next frame
+    .byte $10,$01,$FC,$FC,$0F,$02
 LD0FE:
+; data region $37D0FE-$37D10F (sprite): header bytes +$00-$11 of frame 7 (pointer $D0FE in the frame table at $D000): read by DrawObjectFrame ($F4DE) through SetObjectChrBanks (+$00/$01), SetObjectPalettes (palette words from +$02 up to a zero word) and SetObjectHitbox (+$0A-$11) when an object switches to this frame (bit 7 of $0AB8); the recordings drew the frame only without such a switch (DrawSpriteByIndex $F789 starts at +$13)
     .byte $10,$00
 LD100:
     .byte $00
 LD101:
     .byte $00,$00,$00
     .addr LD306                 ; D104
-    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$11,$01,$FC,$FC,$10,$02
+    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04
+; data region $37D110-$37D110 (unused): byte +$12 of the frame record of frame 7 ($D0FE): no routine of the module reads +$12 of a frame record (no LDY #$12 in its code; SetObjectHitbox stops at +$11 and the sprite count is at +$13); here it holds the CHR value of the next frame
+    .byte $11,$01,$FC,$FC,$10,$02
 LD116:
+; data region $37D116-$37D127 (sprite): header bytes +$00-$11 of frame 8 (pointer $D116 in the frame table at $D000): read by DrawObjectFrame ($F4DE) through SetObjectChrBanks (+$00/$01), SetObjectPalettes (palette words from +$02 up to a zero word) and SetObjectHitbox (+$0A-$11) when an object switches to this frame (bit 7 of $0AB8); the recordings drew the frame only without such a switch (DrawSpriteByIndex $F789 starts at +$13)
     .byte $11,$00,$00,$00,$00,$00
     .addr LD306                 ; D11C
-    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$12,$01,$FC,$FC,$11,$02
+    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04
+; data region $37D128-$37D128 (unused): byte +$12 of the frame record of frame 8 ($D116): no routine of the module reads +$12 of a frame record (no LDY #$12 in its code; SetObjectHitbox stops at +$11 and the sprite count is at +$13); here it holds the CHR value of the next frame
+    .byte $12,$01,$FC,$FC,$11,$02
 LD12E:
+; data region $37D12E-$37D13F (sprite): header bytes +$00-$11 of frame 9 (pointer $D12E in the frame table at $D000): read by DrawObjectFrame ($F4DE) through SetObjectChrBanks (+$00/$01), SetObjectPalettes (palette words from +$02 up to a zero word) and SetObjectHitbox (+$0A-$11) when an object switches to this frame (bit 7 of $0AB8); the recordings drew the frame only without such a switch (DrawSpriteByIndex $F789 starts at +$13)
     .byte $12,$00,$00,$00,$00,$00
     .addr LD306                 ; D134
-    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$13,$01,$FC,$FC,$12,$02
+    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04
+; data region $37D140-$37D140 (unused): byte +$12 of the frame record of frame 9 ($D12E): no routine of the module reads +$12 of a frame record (no LDY #$12 in its code; SetObjectHitbox stops at +$11 and the sprite count is at +$13); here it holds the CHR value of the next frame
+    .byte $13,$01,$FC,$FC,$12,$02
 LD146:
+; data region $37D146-$37D157 (sprite): header bytes +$00-$11 of frame 10 (pointer $D146 in the frame table at $D000): read by DrawObjectFrame ($F4DE) through SetObjectChrBanks (+$00/$01), SetObjectPalettes (palette words from +$02 up to a zero word) and SetObjectHitbox (+$0A-$11) when an object switches to this frame (bit 7 of $0AB8); the recordings drew the frame only without such a switch (DrawSpriteByIndex $F789 starts at +$13)
     .byte $13,$00,$00,$00,$00,$00
     .addr LD306                 ; D14C
-    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$14,$01,$FC,$FC,$13,$02
+    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04
+; data region $37D158-$37D158 (unused): byte +$12 of the frame record of frame 10 ($D146): no routine of the module reads +$12 of a frame record (no LDY #$12 in its code; SetObjectHitbox stops at +$11 and the sprite count is at +$13); here it holds the CHR value of the next frame
+    .byte $14,$01,$FC,$FC,$13,$02
 LD15E:
     .byte $14,$00,$00,$00,$00,$00
     .addr LD306                 ; D164
@@ -89,33 +123,51 @@ LD176:
     .addr LD306                 ; D17C
     .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$16,$01,$FC,$FC,$15,$02
 LD18E:
+; data region $37D18E-$37D19F (sprite): header bytes +$00-$11 of frame 13 (pointer $D18E in the frame table at $D000): read by DrawObjectFrame ($F4DE) through SetObjectChrBanks (+$00/$01), SetObjectPalettes (palette words from +$02 up to a zero word) and SetObjectHitbox (+$0A-$11) when an object switches to this frame (bit 7 of $0AB8); the recordings drew the frame only without such a switch (DrawSpriteByIndex $F789 starts at +$13)
     .byte $16,$00,$00,$00,$00,$00
     .addr LD306                 ; D194
-    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$17,$01,$FC,$FC,$16,$02
+    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04
+; data region $37D1A0-$37D1A0 (unused): byte +$12 of the frame record of frame 13 ($D18E): no routine of the module reads +$12 of a frame record (no LDY #$12 in its code; SetObjectHitbox stops at +$11 and the sprite count is at +$13); here it holds the CHR value of the next frame
+    .byte $17,$01,$FC,$FC,$16,$02
 LD1A6:
     .byte $17,$00,$00,$00,$00,$00
     .addr LD306                 ; D1AC
     .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$18,$01,$FC,$FC,$17,$02
 LD1BE:
+; data region $37D1BE-$37D1CF (sprite): frame 15 (pointer $D1BE in the frame table at $D000): header +$00-$11, read by DrawObjectFrame ($F4DE) through SetObjectChrBanks (+$00/$01), SetObjectPalettes (palette words from +$02 up to a zero word) and SetObjectHitbox (+$0A-$11); then the sprite count (1) at +$13 and its 4-byte sprite entry, read by DrawObjectSprites from DrawObjectFrame or DrawSpriteByIndex ($F789) with frame 15; no recording drew this frame
     .byte $18,$00,$00,$00,$00,$00
     .addr LD306                 ; D1C4
-    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$19,$01,$FC,$FC,$18,$02
+    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04
+; data region $37D1D0-$37D1D0 (unused): byte +$12 of the frame record of frame 15 ($D1BE): no routine of the module reads +$12 of a frame record (no LDY #$12 in its code; SetObjectHitbox stops at +$11 and the sprite count is at +$13); here it holds the CHR value of the next frame
+    .byte $19
+; data region $37D1D1-$37D1D5 (sprite): frame 15 ($D1BE): sprite count (1) at +$13 and one 4-byte sprite entry, read by DrawObjectSprites (from DrawObjectFrame $F4DE or DrawSpriteByIndex $F789) with frame 15; no recording drew this frame
+    .byte $01,$FC,$FC,$18,$02
 LD1D6:
     .byte $19,$00,$00,$00,$00,$00
     .addr LD306                 ; D1DC
     .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$1A,$01,$FC,$FC,$19,$02
 LD1EE:
+; data region $37D1EE-$37D1FF (sprite): frame 17 (pointer $D1EE in the frame table at $D000): header +$00-$11, read by DrawObjectFrame ($F4DE) through SetObjectChrBanks (+$00/$01), SetObjectPalettes (palette words from +$02 up to a zero word) and SetObjectHitbox (+$0A-$11); then the sprite count (1) at +$13 and its 4-byte sprite entry, read by DrawObjectSprites from DrawObjectFrame or DrawSpriteByIndex ($F789) with frame 17; no recording drew this frame
     .byte $1A,$00,$00,$00,$00,$00
     .addr LD306                 ; D1F4
-    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$1B,$01,$FC,$FC,$1A,$02
+    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04
+; data region $37D200-$37D200 (unused): byte +$12 of the frame record of frame 17 ($D1EE): no routine of the module reads +$12 of a frame record (no LDY #$12 in its code; SetObjectHitbox stops at +$11 and the sprite count is at +$13); here it holds the CHR value of the next frame
+    .byte $1B
+; data region $37D201-$37D205 (sprite): frame 17 ($D1EE): sprite count (1) at +$13 and one 4-byte sprite entry, read by DrawObjectSprites (from DrawObjectFrame $F4DE or DrawSpriteByIndex $F789) with frame 17; no recording drew this frame
+    .byte $01,$FC,$FC,$1A,$02
 LD206:
     .byte $1B,$00,$00,$00,$00,$00
     .addr LD306                 ; D20C
     .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$1C,$01,$FC,$FC,$1B,$02
 LD21E:
+; data region $37D21E-$37D22F (sprite): frame 19 (pointer $D21E in the frame table at $D000): header +$00-$11, read by DrawObjectFrame ($F4DE) through SetObjectChrBanks (+$00/$01), SetObjectPalettes (palette words from +$02 up to a zero word) and SetObjectHitbox (+$0A-$11); then the sprite count (1) at +$13 and its 4-byte sprite entry, read by DrawObjectSprites from DrawObjectFrame or DrawSpriteByIndex ($F789) with frame 19; no recording drew this frame
     .byte $1C,$00,$00,$00,$00,$00
     .addr LD306                 ; D224
-    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$1D,$01,$FC,$FC,$1C,$02
+    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04
+; data region $37D230-$37D230 (unused): byte +$12 of the frame record of frame 19 ($D21E): no routine of the module reads +$12 of a frame record (no LDY #$12 in its code; SetObjectHitbox stops at +$11 and the sprite count is at +$13); here it holds the CHR value of the next frame
+    .byte $1D
+; data region $37D231-$37D235 (sprite): frame 19 ($D21E): sprite count (1) at +$13 and one 4-byte sprite entry, read by DrawObjectSprites (from DrawObjectFrame $F4DE or DrawSpriteByIndex $F789) with frame 19; no recording drew this frame
+    .byte $01,$FC,$FC,$1C,$02
 LD236:
     .byte $1D,$00,$00,$00,$00,$00
     .addr LD306                 ; D23C
@@ -140,8 +192,10 @@ LD2AA:
     .byte $F8,$0C,$2E,$00,$00,$EC,$2F,$00,$00,$F4,$30,$00,$00,$FC,$31,$00
     .byte $00,$04,$32,$00,$00,$0C,$33,$00
 LD2E6:
+; data region $37D2E6-$37D2E6 (unused): byte 0 of the 16-byte sprite palette at $D2E6 (frames 21-23, +$02): SetObjectPalettes ($F5B3) copies bytes 1-15 only (LDY #$00 / INY before the first read), colour 0 being transparent
     .byte $3B,$22,$20,$12,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B
 LD2F6:
+; data region $37D2F6-$37D2FF (unused): start of a 16-byte sprite palette at $D2F6 ($3B fill except colours 1-3 $16 $20 $27): only frame 0 points at it, from +$04, and SetObjectPalettes stops at the zero word at +$02, so nothing loads it
     .byte $3B,$16,$20,$27,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B
 LD306:
     .byte $3B,$0E,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B
@@ -152,11 +206,13 @@ LD326:
     .byte $08,$18,$08,$18,$08,$18,$08,$18,$0C,$0C,$F8,$E8,$00,$03,$F8,$F0
     .byte $01,$03,$F8,$F8,$02,$03,$F8,$00,$03,$03,$F8,$08,$04,$03,$F8,$10
     .byte $05,$03,$00,$E8,$06,$03,$00,$F0,$07,$03,$00,$F8,$08,$03,$00,$00
-    .byte $09,$03,$00,$08,$0A,$03,$00,$10,$0B,$03,$3B,$3B,$3B,$3B,$3B,$3B
+    .byte $09,$03,$00,$08,$0A,$03,$00,$10,$0B,$03
+; data region $37D36A-$37D399 (other): $3B fill (the black that the palettes here use for unused colours) between the end of frame 24's record ($D326, 12 sprites, ends $D369) and the palette at $D39A
     .byte $3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B
     .byte $3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B
-    .byte $3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B
+    .byte $3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B
 LD39A:
+; data region $37D39A-$37D39A (unused): byte 0 (colour 0) of the 16-byte palette at $D39A that frame 24 points at from +$08: SetObjectPalettes copies bytes 1-15 only, and stops at frame 24's zero word at +$02 anyway
     .byte $3B,$3B,$20,$0E,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B
 LD3AA:
     .addr LD3AE                 ; D3AA
@@ -237,6 +293,7 @@ LD505:
     .word StateMajor2           ; D512
     .word StateMajor3           ; D514
     .word StateMajor4           ; D516
+; data region $37D518-$37D51B (table): entries 5 and 6 (StateMajor5, StateMajor6) of the jump table after JSR JumpTableA at $D50B, indexed by StateMajor / 16; the recordings never reached those major states
     .word StateMajor5           ; D518
     .word StateMajor6           ; D51A
 StateMajor0:
@@ -265,6 +322,7 @@ StateMajor3:
     LDA StateMajor              ; D544
     AND #$0F                    ; D546
     JSR JumpTableA              ; D548
+; data region $37D54B-$37D54E (table): entries 0 and 1 (State30, State31) of the jump table after JSR JumpTableA at $D548 in StateMajor3, indexed by StateMajor & $0F; the recordings never reached major state 3
     .word State30               ; D54B
     .word State31               ; D54D
 State30:
@@ -582,8 +640,10 @@ DrawStageNametables:
     LDA StageLayout             ; D79B
     AND #$03                    ; D79D
     JSR JumpTableA              ; D79F
+; data region $37D7A2-$37D7A3 (table): entry 0 (DrawNametablesLayout0) of the jump table after JSR JumpTableA at $D79F in DrawStageNametables, indexed by StageLayout & 3 (both stages use layout 1)
     .word DrawNametablesLayout0 ; D7A2
     .word DrawNametablesLayout1 ; D7A4
+; data region $37D7A6-$37D7A9 (table): entries 2 and 3 (DrawNametablesLayout2/3) of the jump table after JSR JumpTableA at $D79F in DrawStageNametables, indexed by StageLayout & 3
     .word DrawNametablesLayout2 ; D7A6
     .word DrawNametablesLayout3 ; D7A8
 DrawNametablesLayout0:
@@ -625,7 +685,9 @@ DrawNametablesLayout2:
     STA $00                     ; D7EE
     LDA #$2C                    ; D7F0
     STA $01                     ; D7F2
-    .byte $20,$08,$D8,$60
+    .byte $20
+; data region $37D7F5-$37D7F7 (code): code reachable through the jump table at $D7A2 (layout 2, DrawNametablesLayout2): JSR $D808 / RTS, the end of the routine
+    .byte $08,$D8,$60
 DrawNametablesLayout3:
     LDA #$00                    ; D7F8
     STA ScreenOffset            ; D7FA
@@ -1206,6 +1268,7 @@ SpawnMapListEntry:
     LSR A                       ; DBEA
     LSR A                       ; DBEB
     JSR JumpTableA              ; DBEC
+; data region $37DBEF-$37DBF6 (table): the four entries of the jump table after JSR JumpTableA at $DBEC in SpawnMapListObjects, indexed by bits 4-5 of the spawn entry's $0E0A; no recording spawned map list objects
     .word SpawnMapEntrySlots1to10; DBEF
     .word SpawnMapEntrySlots18to23; DBF1
     .word SpawnMapEntrySlots18to23; DBF3
@@ -1568,10 +1631,12 @@ LDE72:
     CPX #$0B                    ; DE73
     BNE LDE48                   ; DE75
     RTS                         ; DE77
-    .byte $A2,$00,$BD,$B8,$0A,$29,$0F,$F0,$2E,$A9,$FF,$9D,$D0,$0D,$20,$3C
-    .byte $DC,$A0,$12,$B9,$B8,$0A,$29,$0F,$F0,$18,$A9,$FF,$99,$D0,$0D,$20
-    .byte $93,$DC,$20,$EA,$DC,$90,$0B,$20,$4D,$DD,$98,$9D,$D0,$0D,$8A,$99
-    .byte $D0,$0D,$C8,$C0,$18,$D0,$DC,$E8,$E0,$01,$D0,$C6,$60
+    .byte $A2
+; data region $37DE79-$37DEB4 (unused): code: a hit check at $DE78 (LDX #$00: object 0 against objects 18-23, HitCenterOfX/HitCenterOfY/TestHitOverlap/RecordHit, partners into $0DD0), decoding cleanly to RTS at $DEB4; no JSR/JMP or pointer to $DE78 in the module's banks
+    .byte $00,$BD,$B8,$0A,$29,$0F,$F0,$2E,$A9,$FF,$9D,$D0,$0D,$20,$3C,$DC
+    .byte $A0,$12,$B9,$B8,$0A,$29,$0F,$F0,$18,$A9,$FF,$99,$D0,$0D,$20,$93
+    .byte $DC,$20,$EA,$DC,$90,$0B,$20,$4D,$DD,$98,$9D,$D0,$0D,$8A,$99,$D0
+    .byte $0D,$C8,$C0,$18,$D0,$DC,$E8,$E0,$01,$D0,$C6,$60
 ClearHitFlags:
 ; clears bit 6 of $0AD0 for all 24 objects
     LDX #$00                    ; DEB5
@@ -1663,9 +1728,11 @@ LDF40:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00
+; data region $37DFA1-$37DFFF (other): $00 fill to the end of bank $1BE after the return-to-menu stub ($DF40-$DF6B)
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

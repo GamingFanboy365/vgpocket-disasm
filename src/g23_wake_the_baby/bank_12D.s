@@ -2,6 +2,7 @@
 ; code 656 bytes, CPU data 334, graphics 0, untouched 7402
 .segment "BANK_12D"
 
+; data region $25A000-$25A000 (unused): bank number byte: the first byte of each of the module's last banks holds that bank's index in the module ($12C: 4, $12D: 5, $12E: 6, $12F: 7; Bird Craze and Fungi do the same); nothing reads it here; the occupancy-map pointer table follows at $A001
     .byte $05
 B12D_A001:
     .addr B12D_A02B             ; A001
@@ -290,97 +291,162 @@ B12D_AB43:
 ; data region $25AB44-$25AB45 (table): bank 12D: sprite numbers at $AB43 by baby $0803 (0-2, set by the instruction screen $AEF7/$AF43), read at $C3E0/$C3E5/$C51E/$C523/$C531/$C564
     .byte $08,$05
 B12D_AB46:
+; data region $25AB46-$25AB46 (table): entry 0 ($00) of the 6-byte piece-type table at $AB46, read with piece type 1-5 by DrawNextPiece $C3B3-$C3C2 and DrawPieceAtAnchor/DrawPieceSelected $CABA-$CAF0 (the jump table at $C979 has five types); type 0 is no piece
     .byte $00
 ; data region $25AB47-$25AB4B (table): bank 12D: piece-type table at $AB46 (6 bytes), read with piece type 1-5 (the jump table at $C979 has five types) by DrawNextPiece $C3B3-$C3C2 and DrawPieceAtAnchor/DrawPieceSelected $CABA-$CAF0
     .byte $43,$E3,$80,$E0,$89
 B12D_AB4C:
+; data region $25AB4C-$25AB4C (table): entry 0 ($00) of the 6-byte piece-type table at $AB4C, read with piece type 1-5 by DrawNextPiece $C3B3-$C3C2 and DrawPieceAtAnchor/DrawPieceSelected $CABA-$CAF0 (the jump table at $C979 has five types); type 0 is no piece
     .byte $00
 ; data region $25AB4D-$25AB51 (table): bank 12D: piece-type table at $AB4C (6 bytes), read with piece type 1-5 (the jump table at $C979 has five types) by DrawNextPiece $C3B3-$C3C2 and DrawPieceAtAnchor/DrawPieceSelected $CABA-$CAF0
     .byte $05,$04,$04,$04,$04
 B12D_AB52:
+; data region $25AB52-$25AB52 (table): entry 0 ($00) of the 6-byte piece-type table at $AB52, read with piece type 1-5 by DrawNextPiece $C3B3-$C3C2 and DrawPieceAtAnchor/DrawPieceSelected $CABA-$CAF0 (the jump table at $C979 has five types); type 0 is no piece
     .byte $00,$06,$06
 ; data region $25AB55-$25AB57 (table): bank 12D: piece-type table at $AB52 (6 bytes), read with piece type 1-5 (the jump table at $C979 has five types) by DrawNextPiece $C3B3-$C3C2 and DrawPieceAtAnchor/DrawPieceSelected $CABA-$CAF0
     .byte $09,$03,$03
 B12D_AB58:
+; data region $25AB58-$25AB58 (table): entry 0 ($00) of the 6-byte piece-type table at $AB58, read with piece type 1-5 by DrawNextPiece $C3B3-$C3C2 and DrawPieceAtAnchor/DrawPieceSelected $CABA-$CAF0 (the jump table at $C979 has five types); type 0 is no piece
     .byte $00,$03,$03
 ; data region $25AB5B-$25AB5D (table): bank 12D: piece-type table at $AB58 (6 bytes), read with piece type 1-5 (the jump table at $C979 has five types) by DrawNextPiece $C3B3-$C3C2 and DrawPieceAtAnchor/DrawPieceSelected $CABA-$CAF0
     .byte $03,$06,$09
 B12D_AB5E:
+; data region $25AB5E-$25AB66 (table): cells 0-8 of the 56-cell (8 columns x 7 rows, cell = row*8 + column) marker X table at $AB5E, read by FindAnchorType1/2 ($C9BA/$C9E4) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00
 ; data region $25AB67-$25AB6C (table): bank 12D: marker X by cell at $AB5E (56 cells), read by FindAnchorType1/2 ($C9BA/$C9E4) with the cursor cell $0812 (columns 1-6, rows 1-6 from PickPieceAtCursor $C926 bounds)
-    .byte $50,$68,$80,$98,$B0,$C8,$00,$00
+    .byte $50,$68,$80,$98,$B0,$C8
+; data region $25AB6D-$25AB6E (table): cells 15 (col 7 row 1), 16 (col 0 row 2) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) marker X table at $AB5E, read by FindAnchorType1/2 ($C9BA/$C9E4) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00,$00
 ; data region $25AB6F-$25AB70 (table): bank 12D: marker X by cell at $AB5E (56 cells), read by FindAnchorType1/2 ($C9BA/$C9E4) with the cursor cell $0812 (columns 1-6, rows 1-6 from PickPieceAtCursor $C926 bounds)
     .byte $50,$68,$80,$98,$B0,$C8,$00,$00,$50,$68,$80,$98,$B0,$C8,$00,$00
     .byte $50,$68,$80,$98,$B0,$C8,$00,$00,$50,$68,$80,$98,$B0,$C8,$00,$00
     .byte $50,$68,$80,$98,$B0,$C8,$00
 B12D_AB96:
-    .byte $00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00
+; data region $25AB97-$25AB9D (table): cells 1-7 of the 56-cell (8 columns x 7 rows, cell = row*8 + column) marker Y table at $AB96, read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00,$00,$00,$00,$00,$00,$00
 ; data region $25AB9E-$25ABA4 (table): bank 12D: marker Y by cell at $AB96 (56 cells), read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 or the cell left of it
-    .byte $00,$3B,$3B,$3B,$3B,$3B,$3B,$00
+    .byte $00,$3B,$3B,$3B,$3B,$3B,$3B
+; data region $25ABA5-$25ABA5 (table): cells 15 (col 7 row 1) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) marker Y table at $AB96, read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00
 ; data region $25ABA6-$25ABAC (table): bank 12D: marker Y by cell at $AB96 (56 cells), read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 or the cell left of it
-    .byte $00,$53,$53,$53,$53,$53,$53,$00
+    .byte $00,$53,$53,$53,$53,$53,$53
+; data region $25ABAD-$25ABAD (table): cells 23 (col 7 row 2) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) marker Y table at $AB96, read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00
 ; data region $25ABAE-$25ABB4 (table): bank 12D: marker Y by cell at $AB96 (56 cells), read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 or the cell left of it
-    .byte $00,$6B,$6B,$6B,$6B,$6B,$6B,$00
+    .byte $00,$6B,$6B,$6B,$6B,$6B,$6B
+; data region $25ABB5-$25ABB5 (table): cells 31 (col 7 row 3) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) marker Y table at $AB96, read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00
 ; data region $25ABB6-$25ABBC (table): bank 12D: marker Y by cell at $AB96 (56 cells), read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 or the cell left of it
-    .byte $00,$83,$83,$83,$83,$83,$83,$00
+    .byte $00,$83,$83,$83,$83,$83,$83
+; data region $25ABBD-$25ABBD (table): cells 39 (col 7 row 4) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) marker Y table at $AB96, read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00
 ; data region $25ABBE-$25ABC4 (table): bank 12D: marker Y by cell at $AB96 (56 cells), read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 or the cell left of it
-    .byte $00,$9B,$9B,$9B,$9B,$9B,$9B,$00
+    .byte $00,$9B,$9B,$9B,$9B,$9B,$9B
+; data region $25ABC5-$25ABC5 (table): cells 47 (col 7 row 5) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) marker Y table at $AB96, read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00
 ; data region $25ABC6-$25ABCC (table): bank 12D: marker Y by cell at $AB96 (56 cells), read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 or the cell left of it
-    .byte $00,$B3,$B3,$B3,$B3,$B3,$B3,$00
+    .byte $00,$B3,$B3,$B3,$B3,$B3,$B3
+; data region $25ABCD-$25ABCD (table): cells 55 (col 7 row 6) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) marker Y table at $AB96, read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00
 B12D_ABCE:
+; data region $25ABCE-$25ABD5 (table): cells 0-7 of the 56-cell (8 columns x 7 rows, cell = row*8 + column) long-piece marker X table at $ABCE, read by FindAnchorType3 ($CA28) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
     .byte $00,$00,$00,$00,$00,$00,$00,$00
 ; data region $25ABD6-$25ABDC (table): bank 12D: marker X for long pieces by cell at $ABCE, read by FindAnchorType3 $CA28 with the cursor cell $0812 or the cell left of it
-    .byte $00,$5C,$74,$8C,$A4,$00,$00,$00
+    .byte $00,$5C,$74,$8C,$A4,$00,$00
+; data region $25ABDD-$25ABDD (table): cells 15 (col 7 row 1) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) long-piece marker X table at $ABCE, read by FindAnchorType3 ($CA28) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00
 ; data region $25ABDE-$25ABE4 (table): bank 12D: marker X for long pieces by cell at $ABCE, read by FindAnchorType3 $CA28 with the cursor cell $0812 or the cell left of it
-    .byte $00,$5C,$74,$8C,$A4,$00,$00,$00
+    .byte $00,$5C,$74,$8C,$A4,$00,$00
+; data region $25ABE5-$25ABE5 (table): cells 23 (col 7 row 2) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) long-piece marker X table at $ABCE, read by FindAnchorType3 ($CA28) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00
 ; data region $25ABE6-$25ABEC (table): bank 12D: marker X for long pieces by cell at $ABCE, read by FindAnchorType3 $CA28 with the cursor cell $0812 or the cell left of it
-    .byte $00,$5C,$74,$8C,$A4,$00,$00,$00
+    .byte $00,$5C,$74,$8C,$A4,$00,$00
+; data region $25ABED-$25ABED (table): cells 31 (col 7 row 3) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) long-piece marker X table at $ABCE, read by FindAnchorType3 ($CA28) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00
 ; data region $25ABEE-$25ABF4 (table): bank 12D: marker X for long pieces by cell at $ABCE, read by FindAnchorType3 $CA28 with the cursor cell $0812 or the cell left of it
-    .byte $00,$5C,$74,$8C,$A4,$00,$00,$00
+    .byte $00,$5C,$74,$8C,$A4,$00,$00
+; data region $25ABF5-$25ABF5 (table): cells 39 (col 7 row 4) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) long-piece marker X table at $ABCE, read by FindAnchorType3 ($CA28) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00
 ; data region $25ABF6-$25ABFC (table): bank 12D: marker X for long pieces by cell at $ABCE, read by FindAnchorType3 $CA28 with the cursor cell $0812 or the cell left of it
-    .byte $00,$5C,$74,$8C,$A4,$00,$00,$00
+    .byte $00,$5C,$74,$8C,$A4,$00,$00
+; data region $25ABFD-$25ABFD (table): cells 47 (col 7 row 5) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) long-piece marker X table at $ABCE, read by FindAnchorType3 ($CA28) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00
 ; data region $25ABFE-$25ABFF (table): bank 12D: marker X for long pieces by cell at $ABCE, read by FindAnchorType3 $CA28 with the cursor cell $0812 or the cell left of it
     .byte $00,$5C,$74,$8C,$A4,$00,$00,$00
 B12D_AC06:
     .byte $00,$00,$00
 ; data region $25AC09-$25AC0C (table): bank 12D: marker X for upright pieces by cell at $AC06, read by FindAnchorType4/5 ($CA52/$CA9C) with the cursor cell $0812 or the cell above it
-    .byte $00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00
+; data region $25AC0D-$25AC0E (table): cells 7 (col 7 row 0), 8 (col 0 row 1) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) upright-piece marker X table at $AC06, read by FindAnchorType4/5 ($CA52/$CA9C) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00,$00
 ; data region $25AC0F-$25AC12 (table): bank 12D: marker X for upright pieces by cell at $AC06, read by FindAnchorType4/5 ($CA52/$CA9C) with the cursor cell $0812 or the cell above it
-    .byte $44,$5C,$74,$8C,$A4,$BC,$00,$00
+    .byte $44,$5C,$74,$8C,$A4,$BC
+; data region $25AC15-$25AC16 (table): cells 15 (col 7 row 1), 16 (col 0 row 2) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) upright-piece marker X table at $AC06, read by FindAnchorType4/5 ($CA52/$CA9C) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00,$00
 ; data region $25AC17-$25AC19 (table): bank 12D: marker X for upright pieces by cell at $AC06, read by FindAnchorType4/5 ($CA52/$CA9C) with the cursor cell $0812 or the cell above it
     .byte $44,$5C,$74,$8C,$A4,$BC,$00,$00,$44,$5C,$74,$8C,$A4,$BC,$00,$00
     .byte $44,$5C,$74,$8C,$A4,$BC,$00,$00,$44,$5C,$74,$8C,$A4,$BC,$00,$00
     .byte $44,$5C,$74,$8C,$A4,$BC,$00
 B12D_AC3E:
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00
+; data region $25AC3F-$25AC46 (table): cells 1-8 of the 56-cell (8 columns x 7 rows, cell = row*8 + column) upright-piece marker Y table at $AC3E, read by FindAnchorType4 ($CA58) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00,$00,$00,$00,$00,$00,$00,$00
 ; data region $25AC47-$25AC4A (table): bank 12D: marker Y for upright pieces by cell at $AC3E, read by FindAnchorType4 $CA58 with the cursor cell $0812
-    .byte $47,$47,$47,$47,$47,$47,$00,$00
+    .byte $47,$47,$47,$47,$47,$47
+; data region $25AC4D-$25AC4E (table): cells 15 (col 7 row 1), 16 (col 0 row 2) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) upright-piece marker Y table at $AC3E, read by FindAnchorType4 ($CA58) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00,$00
 ; data region $25AC4F-$25AC54 (table): bank 12D: marker Y for upright pieces by cell at $AC3E, read by FindAnchorType4 $CA58 with the cursor cell $0812
-    .byte $5F,$5F,$5F,$5F,$5F,$5F,$00,$00
+    .byte $5F,$5F,$5F,$5F,$5F,$5F
+; data region $25AC55-$25AC56 (table): cells 23 (col 7 row 2), 24 (col 0 row 3) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) upright-piece marker Y table at $AC3E, read by FindAnchorType4 ($CA58) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00,$00
 ; data region $25AC57-$25AC5B (table): bank 12D: marker Y for upright pieces by cell at $AC3E, read by FindAnchorType4 $CA58 with the cursor cell $0812
-    .byte $77,$77,$77,$77,$77,$77,$00,$00
+    .byte $77,$77,$77,$77,$77,$77
+; data region $25AC5D-$25AC5E (table): cells 31 (col 7 row 3), 32 (col 0 row 4) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) upright-piece marker Y table at $AC3E, read by FindAnchorType4 ($CA58) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00,$00
 ; data region $25AC5F-$25AC64 (table): bank 12D: marker Y for upright pieces by cell at $AC3E, read by FindAnchorType4 $CA58 with the cursor cell $0812
-    .byte $8F,$8F,$8F,$8F,$8F,$8F,$00,$00
+    .byte $8F,$8F,$8F,$8F,$8F,$8F
+; data region $25AC65-$25AC66 (table): cells 39 (col 7 row 4), 40 (col 0 row 5) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) upright-piece marker Y table at $AC3E, read by FindAnchorType4 ($CA58) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00,$00
 ; data region $25AC67-$25AC6C (table): bank 12D: marker Y for upright pieces by cell at $AC3E, read by FindAnchorType4 $CA58 with the cursor cell $0812
-    .byte $A7,$A7,$A7,$A7,$A7,$A7,$00,$00
+    .byte $A7,$A7,$A7,$A7,$A7,$A7
+; data region $25AC6D-$25AC6E (table): cells 47 (col 7 row 5), 48 (col 0 row 6) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) upright-piece marker Y table at $AC3E, read by FindAnchorType4 ($CA58) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00,$00
 ; data region $25AC6F-$25AC74 (table): bank 12D: marker Y for upright pieces by cell at $AC3E, read by FindAnchorType4 $CA58 with the cursor cell $0812
-    .byte $00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00
+; data region $25AC75-$25AC75 (table): cells 55 (col 7 row 6) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) upright-piece marker Y table at $AC3E, read by FindAnchorType4 ($CA58) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00
 B12D_AC76:
+; data region $25AC76-$25AC76 (table): cells 0 (col 0 row 0) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) tall-piece marker Y table at $AC76, read by FindAnchorType5 ($CAA2) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
     .byte $00
 ; data region $25AC77-$25AC7C (table): bank 12D: marker Y for tall pieces by cell at $AC76, read by FindAnchorType5 $CAA2 with the cursor cell $0812 or the cell above it
-    .byte $00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00
+; data region $25AC7D-$25AC7E (table): cells 7 (col 7 row 0), 8 (col 0 row 1) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) tall-piece marker Y table at $AC76, read by FindAnchorType5 ($CAA2) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00,$00
 ; data region $25AC7F-$25AC84 (table): bank 12D: marker Y for tall pieces by cell at $AC76, read by FindAnchorType5 $CAA2 with the cursor cell $0812 or the cell above it
-    .byte $53,$53,$53,$53,$53,$53,$00,$00
+    .byte $53,$53,$53,$53,$53,$53
+; data region $25AC85-$25AC86 (table): cells 15 (col 7 row 1), 16 (col 0 row 2) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) tall-piece marker Y table at $AC76, read by FindAnchorType5 ($CAA2) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00,$00
 ; data region $25AC87-$25AC8C (table): bank 12D: marker Y for tall pieces by cell at $AC76, read by FindAnchorType5 $CAA2 with the cursor cell $0812 or the cell above it
-    .byte $6B,$6B,$6B,$6B,$6B,$6B,$00,$00
+    .byte $6B,$6B,$6B,$6B,$6B,$6B
+; data region $25AC8D-$25AC8E (table): cells 23 (col 7 row 2), 24 (col 0 row 3) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) tall-piece marker Y table at $AC76, read by FindAnchorType5 ($CAA2) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00,$00
 ; data region $25AC8F-$25AC94 (table): bank 12D: marker Y for tall pieces by cell at $AC76, read by FindAnchorType5 $CAA2 with the cursor cell $0812 or the cell above it
-    .byte $83,$83,$83,$83,$83,$83,$00,$00
+    .byte $83,$83,$83,$83,$83,$83
+; data region $25AC95-$25AC96 (table): cells 31 (col 7 row 3), 32 (col 0 row 4) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) tall-piece marker Y table at $AC76, read by FindAnchorType5 ($CAA2) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00,$00
 ; data region $25AC97-$25AC9C (table): bank 12D: marker Y for tall pieces by cell at $AC76, read by FindAnchorType5 $CAA2 with the cursor cell $0812 or the cell above it
-    .byte $9B,$9B,$9B,$9B,$9B,$9B,$00,$00
+    .byte $9B,$9B,$9B,$9B,$9B,$9B
+; data region $25AC9D-$25AC9E (table): cells 39 (col 7 row 4), 40 (col 0 row 5) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) tall-piece marker Y table at $AC76, read by FindAnchorType5 ($CAA2) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00,$00
 ; data region $25AC9F-$25ACA4 (table): bank 12D: marker Y for tall pieces by cell at $AC76, read by FindAnchorType5 $CAA2 with the cursor cell $0812 or the cell above it
-    .byte $00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00
+; data region $25ACA5-$25ACA6 (table): cells 47 (col 7 row 5), 48 (col 0 row 6) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) tall-piece marker Y table at $AC76, read by FindAnchorType5 ($CAA2) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00,$00
 ; data region $25ACA7-$25ACAC (table): bank 12D: marker Y for tall pieces by cell at $AC76, read by FindAnchorType5 $CAA2 with the cursor cell $0812 or the cell above it
-    .byte $00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00
+; data region $25ACAD-$25ACAD (table): cells 55 (col 7 row 6) of the 56-cell (8 columns x 7 rows, cell = row*8 + column) tall-piece marker Y table at $AC76, read by FindAnchorType5 ($CAA2) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
+    .byte $00
 B12D_ACAE:
     .byte $8C,$8D,$8E,$8F,$90,$91,$92,$93,$94,$95
 B12D_ACB8:
@@ -627,6 +693,7 @@ AddItem4Time:
     STA TimeLeft                ; AEC6
     JSR RedrawTimeBar           ; AEC9
     RTS                         ; AECC
+; data region $25AECD-$25AECD (unused): an RTS after the routine's own RTS at $AECC (AddItem4Time); never reached, and no JSR/JMP or pointer to it in the module's banks
     .byte $60
 SelectBabyFromPad:
 ; instruction screen: Left/Right change the baby $0803 (0-2), sound $10, the frame tiles move to the new portrait

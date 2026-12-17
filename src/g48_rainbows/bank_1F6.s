@@ -2,6 +2,7 @@
 ; code 1749 bytes, CPU data 185, graphics 0, untouched 6403
 .segment "BANK_1F6"
 
+; data region $3EC000-$3EC000 (unused): bank 1F6 $C000: bank number byte ($06, the bank's index in the module); no instruction or recording reads it
     .byte $06
 LC001:
     .addr LC003                 ; C001
@@ -18,6 +19,7 @@ LC00F:
     .byte $05,$00,$06,$00,$27,$00,$07,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
     .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
 LC08F:
+; data region $3EC08F-$3EC098 (unused): map table in LoadMap's format: one pointer ($C091) and the map record it points at (map bank 1, graphics bits $12, header pointer $8001, then $9000 and $9001), read only by LoadMap ($EB3C) via LDA $C08F,Y at $EB5E; LoadMap is called only from $E4D8 in the routine at $E4BB, which nothing calls (no JSR/JMP or pointer to $E4BB)
     .addr LC091                 ; C08F
 LC091:
     .byte $01,$12
@@ -89,6 +91,7 @@ FinishRound:
     JSR EndRound                ; C121
     JSR StartNextRound          ; C124
     JMP LC0F1                   ; C127
+; data region $3EC12A-$3EC12D (unused): code: JSR ScreenOff ($E4F6) / RTS after FinishRound's JMP $C0F1 at $C127; no JSR/JMP or pointer to $C12A in the module's banks (the same leftover as Bird Craze $C11B)
     .byte $20,$F6,$E4,$60
 AdvanceScrollX:
 ; ScrollX + 1 (called every frame)
@@ -282,7 +285,9 @@ LC2BD:
 LC2C3:
     RTS                         ; C2C3
 LC2C4:
-    .byte $2A,$25,$29,$3A
+    .byte $2A,$25
+; data region $3EC2C6-$3EC2C7 (table): entries 2 and 3 of the round result sprite table at $C2C4, read by LDA $C2C4,Y at $C2B3 with Y = RoundResult (2 when no lives are left, set at $C295; 3 when level 4 is passed, set at $C2AD)
+    .byte $29,$3A
 ShowLevelIntro:
 ; for six seconds: the level sprites ($1E and $1F + level $0624 at Y $45) and the sprites $26 then $27 at X $80, Y $60
     LDA #$00                    ; C2C8
@@ -511,7 +516,9 @@ RandomizeStarX:
     RTS                         ; C481
 LC482:
     .byte $00,$01,$02,$03,$04,$05,$06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F
-    .byte $10,$11,$12,$13,$14,$15,$16,$17,$18
+    .byte $10,$11,$12,$13,$14,$15,$16,$17
+; data region $3EC49A-$3EC49A (unused): entry 24 ($18) of the rainbow trail sprite table at $C482 (25 bytes $00-$18), read by LDA $C482,Y at $C343 with Y = TrailFrame; SelectTrailFrame ($C350), called just before, always sets TrailFrame to 0-23 (its last test CMP #$00 always sets the carry), so the $18 stored at $C1D4 is overwritten before any read and entry 24 is never read
+    .byte $18
 UpdateFallingStar:
 ; unless paused ($0623): steps the star frame $060C every 8 frames, adds the level's fall speed to $060F/$0610; at the bottom picks a new X and restarts at the top, or ends the round (time 00); draws the star
     LDA Paused                  ; C49B
@@ -780,7 +787,9 @@ DrawRainbowCount:
     STA $07                     ; C6CB
     JSR QueueScreenBlock        ; C6CD
     RTS                         ; C6D0
-    .byte $30,$31,$32,$33,$34,$35,$36,$37,$38,$39
+    .byte $30
+; data region $3EC6D2-$3EC6DA (unused): bytes 1-9 of a ten-byte table at $C6D1 holding $30-$39 in order (the ASCII digit codes '0'-'9'), right after the RTS at $C6D0; nothing refers to $C6D1 (no word, immediate pair or operand in the module's banks), and the only recorded read of $C6D1 is the dummy read of the RTS before it (every executed RTS in this bank has its next byte marked read)
+    .byte $31,$32,$33,$34,$35,$36,$37,$38,$39
 DrawTargetCount:
 ; the target digits of level $0624 (two tables) at PPU $0336/$0337
     LDY Level                   ; C6DB
@@ -885,14 +894,112 @@ DrawPauseSprite:
 LC79D:
     RTS                         ; C79D
 LC79E:
-    .byte $00,$C0,$80,$40,$00
+    .byte $00
+; data region $3EC79F-$3EC7A2 (table): entries 1-4 of the star fall speed (fraction) table at $C79E, read by ADC $C79E,Y at $C4C3 with Y = Level ($0624, 0-4: StartNextRound raises it, and level 4 passed sets RoundResult 3, which resets it)
+    .byte $C0,$80,$40,$00
 LC7A3:
-    .byte $03,$03,$04,$05,$06
+    .byte $03
+; data region $3EC7A4-$3EC7A7 (table): entries 1-4 of the star fall speed (whole part) table at $C7A3, read by ADC $C7A3,Y at $C4CC with Y = Level (0-4)
+    .byte $03,$04,$05,$06
 LC7A8:
-    .byte $70,$70,$70,$70,$70
+    .byte $70
+; data region $3EC7A9-$3EC7AC (table): entries 1-4 of the pot speed (fraction) table at $C7A8, read by SBC/ADC $C7A8,Y at $C5A8/$C5CA with Y = Level (0-4)
+    .byte $70,$70,$70,$70
 LC7AD:
-    .byte $04,$04,$04,$04,$04
+    .byte $04
+; data region $3EC7AE-$3EC7B1 (table): entries 1-4 of the pot speed (whole part) table at $C7AD, read by SBC/ADC $C7AD,Y at $C5B1/$C5D3 with Y = Level (0-4)
+    .byte $04,$04,$04,$04
 LC7B2:
-    .byte $04,$05,$05,$06,$06
+    .byte $04
+; data region $3EC7B3-$3EC7B6 (table): entries 1-4 of the target tens table at $C7B2, read by CMP/LDA $C7B2,Y at $C237, $C247 and $C6DE with Y = Level (0-4)
+    .byte $05,$05,$06,$06
 LC7B7:
-    .incbin "baserom.bin", $3EC7B7, $1849   ; 0% read by CPU
+    .byte $05
+; data region $3EC7B8-$3EC7BB (table): entries 1-4 of the target units table at $C7B7, read by CMP/LDA $C7B7,Y at $C255 and $C700 with Y = Level (0-4)
+    .byte $00,$05,$00,$05,$00,$00,$FA,$FF,$F4,$FF,$EE,$FF,$E7,$FF,$E1,$FF
+    .byte $DB,$FF,$D5,$FF,$CF,$FF,$C8,$FF,$C2,$FF,$BC,$FF,$B6,$FF,$B0,$FF
+    .byte $AA,$FF,$A4,$FF,$9F,$FF,$99,$FF,$93,$FF,$8D,$FF,$88,$FF,$82,$FF
+    .byte $7D,$FF,$78,$FF,$72,$FF,$6D,$FF,$68,$FF,$63,$FF,$5E,$FF,$59,$FF
+    .byte $55,$FF,$50,$FF,$4B,$FF,$47,$FF,$43,$FF,$3F,$FF,$3B,$FF,$37,$FF
+    .byte $33,$FF,$2F,$FF,$2C,$FF,$28,$FF,$25,$FF,$22,$FF,$1F,$FF,$1C,$FF
+    .byte $19,$FF,$16,$FF,$14,$FF,$12,$FF,$0F,$FF,$0D,$FF,$0C,$FF,$0A,$FF
+    .byte $08,$FF,$07,$FF,$05,$FF,$04,$FF,$03,$FF,$02,$FF,$02,$FF,$01,$FF
+    .byte $01,$FF,$01,$FF,$00,$FF,$01,$FF,$01,$FF,$01,$FF,$02,$FF,$02,$FF
+    .byte $03,$FF,$04,$FF,$05,$FF,$07,$FF,$08,$FF,$0A,$FF,$0C,$FF,$0D,$FF
+    .byte $0F,$FF,$12,$FF,$14,$FF,$16,$FF,$19,$FF,$1C,$FF,$1F,$FF,$22,$FF
+    .byte $25,$FF,$28,$FF,$2C,$FF,$2F,$FF,$33,$FF,$37,$FF,$3B,$FF,$3F,$FF
+    .byte $43,$FF,$47,$FF,$4B,$FF,$50,$FF,$55,$FF,$59,$FF,$5E,$FF,$63,$FF
+    .byte $68,$FF,$6D,$FF,$72,$FF,$78,$FF,$7D,$FF,$82,$FF,$88,$FF,$8D,$FF
+    .byte $93,$FF,$99,$FF,$9F,$FF,$A4,$FF,$AA,$FF,$B0,$FF,$B6,$FF,$BC,$FF
+    .byte $C2,$FF,$C8,$FF,$CF,$FF,$D5,$FF,$DB,$FF,$E1,$FF,$E7,$FF,$EE,$FF
+    .byte $F4,$FF,$FA,$FF,$00,$00,$06,$00,$0C,$00,$12,$00,$19,$00,$1F,$00
+    .byte $25,$00,$2B,$00,$31,$00,$38,$00,$3E,$00,$44,$00,$4A,$00,$50,$00
+    .byte $56,$00,$5C,$00,$61,$00,$67,$00,$6D,$00,$73,$00,$78,$00,$7E,$00
+    .byte $83,$00,$88,$00,$8E,$00,$93,$00,$98,$00,$9D,$00,$A2,$00,$A7,$00
+    .byte $AB,$00,$B0,$00,$B5,$00,$B9,$00,$BD,$00,$C1,$00,$C5,$00,$C9,$00
+    .byte $CD,$00,$D1,$00,$D4,$00,$D8,$00,$DB,$00,$DE,$00,$E1,$00,$E4,$00
+    .byte $E7,$00,$EA,$00,$EC,$00,$EE,$00,$F1,$00,$F3,$00,$F4,$00,$F6,$00
+    .byte $F8,$00,$F9,$00,$FB,$00,$FC,$00,$FD,$00,$FE,$00,$FE,$00,$FF,$00
+    .byte $FF,$00,$FF,$00
+; data region $3EC93C-$3EC93D (unused): entry 192 ($0100) of the 256-word sine table at $C7BC (word k = -256*sin(k*2*pi/256), all other entries match identified copies of the table elsewhere); nothing in this game refers to $C7BC or $C9BC (no word, immediate pair or operand)
+    .byte $00,$01,$FF,$00,$FF,$00,$FF,$00,$FE,$00,$FE,$00,$FD,$00,$FC,$00
+    .byte $FB,$00,$F9,$00,$F8,$00,$F6,$00,$F4,$00,$F3,$00,$F1,$00,$EE,$00
+    .byte $EC,$00,$EA,$00,$E7,$00,$E4,$00,$E1,$00,$DE,$00,$DB,$00,$D8,$00
+    .byte $D4,$00,$D1,$00,$CD,$00,$C9,$00,$C5,$00,$C1,$00,$BD,$00,$B9,$00
+    .byte $B5,$00,$B0,$00,$AB,$00,$A7,$00,$A2,$00,$9D,$00,$98,$00,$93,$00
+    .byte $8E,$00,$88,$00,$83,$00,$7E,$00,$78,$00,$73,$00,$6D,$00,$67,$00
+    .byte $61,$00,$5C,$00,$56,$00,$50,$00,$4A,$00,$44,$00,$3E,$00,$38,$00
+    .byte $31,$00,$2B,$00,$25,$00,$1F,$00,$19,$00,$12,$00,$0C,$00,$06,$00
+; data region $3EC9BC-$3EC9BD (unused): entry 0 ($0100) of the 256-word cosine table at $C9BC (word k = 256*cos(k*2*pi/256), the rest match identified copies); nothing in this game refers to it
+    .byte $00,$01,$FF,$00,$FF,$00,$FF,$00,$FE,$00,$FE,$00,$FD,$00,$FC,$00
+    .byte $FB,$00,$F9,$00,$F8,$00,$F6,$00,$F4,$00,$F3,$00,$F1,$00,$EE,$00
+    .byte $EC,$00,$EA,$00,$E7,$00,$E4,$00,$E1,$00,$DE,$00,$DB,$00,$D8,$00
+    .byte $D4,$00,$D1,$00,$CD,$00,$C9,$00,$C5,$00,$C1,$00,$BD,$00,$B9,$00
+    .byte $B5,$00,$B0,$00,$AB,$00,$A7,$00,$A2,$00,$9D,$00,$98,$00,$93,$00
+    .byte $8E,$00,$88,$00,$83,$00,$7E,$00,$78,$00,$73,$00,$6D,$00,$67,$00
+    .byte $61,$00,$5C,$00,$56,$00,$50,$00,$4A,$00,$44,$00,$3E,$00,$38,$00
+    .byte $31,$00,$2B,$00,$25,$00,$1F,$00,$19,$00,$12,$00,$0C,$00,$06,$00
+    .byte $00,$00,$FA,$FF,$F4,$FF,$EE,$FF,$E7,$FF,$E1,$FF,$DB,$FF,$D5,$FF
+    .byte $CF,$FF,$C8,$FF,$C2,$FF,$BC,$FF,$B6,$FF,$B0,$FF,$AA,$FF,$A4,$FF
+    .byte $9F,$FF,$99,$FF,$93,$FF,$8D,$FF,$88,$FF,$82,$FF,$7D,$FF,$78,$FF
+    .byte $72,$FF,$6D,$FF,$68,$FF,$63,$FF,$5E,$FF,$59,$FF,$55,$FF,$50,$FF
+    .byte $4B,$FF,$47,$FF,$43,$FF,$3F,$FF,$3B,$FF,$37,$FF,$33,$FF,$2F,$FF
+    .byte $2C,$FF,$28,$FF,$25,$FF,$22,$FF,$1F,$FF,$1C,$FF,$19,$FF,$16,$FF
+    .byte $14,$FF,$12,$FF,$0F,$FF,$0D,$FF,$0C,$FF,$0A,$FF,$08,$FF,$07,$FF
+    .byte $05,$FF,$04,$FF,$03,$FF,$02,$FF,$02,$FF,$01,$FF,$01,$FF,$01,$FF
+    .byte $00,$FF,$01,$FF,$01,$FF,$01,$FF,$02,$FF,$02,$FF,$03,$FF,$04,$FF
+    .byte $05,$FF,$07,$FF,$08,$FF,$0A,$FF,$0C,$FF,$0D,$FF,$0F,$FF,$12,$FF
+    .byte $14,$FF,$16,$FF,$19,$FF,$1C,$FF,$1F,$FF,$22,$FF,$25,$FF,$28,$FF
+    .byte $2C,$FF,$2F,$FF,$33,$FF,$37,$FF,$3B,$FF,$3F,$FF,$43,$FF,$47,$FF
+    .byte $4B,$FF,$50,$FF,$55,$FF,$59,$FF,$5E,$FF,$63,$FF,$68,$FF,$6D,$FF
+    .byte $72,$FF,$78,$FF,$7D,$FF,$82,$FF,$88,$FF,$8D,$FF,$93,$FF,$99,$FF
+    .byte $9F,$FF,$A4,$FF,$AA,$FF,$B0,$FF,$B6,$FF,$BC,$FF,$C2,$FF,$C8,$FF
+    .byte $CF,$FF,$D5,$FF,$DB,$FF,$E1,$FF,$E7,$FF,$EE,$FF,$F4,$FF,$FA,$FF
+    .byte $00,$00,$06,$00,$0C,$00,$12,$00,$19,$00,$1F,$00,$25,$00,$2B,$00
+    .byte $31,$00,$38,$00,$3E,$00,$44,$00,$4A,$00,$50,$00,$56,$00,$5C,$00
+    .byte $61,$00,$67,$00,$6D,$00,$73,$00,$78,$00,$7E,$00,$83,$00,$88,$00
+    .byte $8E,$00,$93,$00,$98,$00,$9D,$00,$A2,$00,$A7,$00,$AB,$00,$B0,$00
+    .byte $B5,$00,$B9,$00,$BD,$00,$C1,$00,$C5,$00,$C9,$00,$CD,$00,$D1,$00
+    .byte $D4,$00,$D8,$00,$DB,$00,$DE,$00,$E1,$00,$E4,$00,$E7,$00,$EA,$00
+    .byte $EC,$00,$EE,$00,$F1,$00,$F3,$00,$F4,$00,$F6,$00,$F8,$00,$F9,$00
+    .byte $FB,$00,$FC,$00,$FD,$00,$FE,$00,$FE,$00,$FF,$00,$FF,$00,$FF,$00
+; data region $3ECBBC-$3ECCBC (unused): arctangent table, 257 bytes: entry i = floor(atan(i/256) * 128/pi), the angle in 1/256 turns ($00-$20); the same bytes as Earth'sstarfighter's table at $8E28 (file $080E28) that its GetAimAngle ($D929) reads; nothing in this game refers to $CBBC (no word, immediate pair or operand)
+    .byte $00,$00,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$02,$02,$02
+    .byte $02,$02,$02,$03,$03,$03,$03,$03,$03,$03,$04,$04,$04,$04,$04,$04
+    .byte $05,$05,$05,$05,$05,$05,$06,$06,$06,$06,$06,$06,$06,$07,$07,$07
+    .byte $07,$07,$07,$08,$08,$08,$08,$08,$08,$08,$09,$09,$09,$09,$09,$09
+    .byte $09,$0A,$0A,$0A,$0A,$0A,$0A,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0C,$0C
+    .byte $0C,$0C,$0C,$0C,$0C,$0D,$0D,$0D,$0D,$0D,$0D,$0D,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$10,$10,$10,$10,$10
+    .byte $10,$10,$11,$11,$11,$11,$11,$11,$11,$11,$12,$12,$12,$12,$12,$12
+    .byte $12,$13,$13,$13,$13,$13,$13,$13,$13,$14,$14,$14,$14,$14,$14,$14
+    .byte $14,$14,$15,$15,$15,$15,$15,$15,$15,$15,$16,$16,$16,$16,$16,$16
+    .byte $16,$16,$16,$17,$17,$17,$17,$17,$17,$17,$17,$17,$18,$18,$18,$18
+    .byte $18,$18,$18,$18,$18,$19,$19,$19,$19,$19,$19,$19,$19,$19,$1A,$1A
+    .byte $1A,$1A,$1A,$1A,$1A,$1A,$1A,$1A,$1B,$1B,$1B,$1B,$1B,$1B,$1B,$1B
+    .byte $1B,$1B,$1B,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1D,$1D,$1D
+    .byte $1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1E,$1E,$1E,$1E,$1E,$1E,$1E
+    .byte $1E,$1E,$1E,$1E,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F
+    .byte $20
+; data region $3ECCBD-$3ECCFC (unused): two 32-byte tables that follow the arctangent table in the same block of shared math tables as in Bird Craze ($2CCC71) and Fungi ($05DEB5): $BC down to $C4 in steps of 8 (with $04 at entry 17) and $44 up to $3C in steps of 8; nothing in this game refers to $CCBD or $CCDD
+    .incbin "baserom.bin", $3ECCBD, $1343   ; never accessed in recorded play

@@ -2,4 +2,109 @@
 ; code 0 bytes, CPU data 6499, graphics 132, untouched 1693
 .segment "BANK_116"
 
-    .incbin "baserom.bin", $22C000, $2000   ; 1% drawn as graphics, 79% read by CPU
+    .incbin "baserom.bin", $22C000, $19FA   ; 1% drawn as graphics, 96% read by CPU
+; data region $22D9FA-$22D9FF (unused): bank 116 $99FA-$99FF: tiles $4C at row 15, columns 26-31 of stage screen 6 (the stage-1 block sheet at $9800): for stage 1 (levels 13-19, StageFirstScreen 4) the level pictures in this screen are $0800/$0810 (rows 0-13, from the table at $C77F) and the blocks with $05 = $09 ($CDEE-$CEA1) cover row 14-15 columns 0-25 only; the stage screens are 1 KB nametables (960 tile bytes, 64 attribute bytes) in banks 116-117: DrawNametable ($E89D) draws only the first screen of a stage (stage 0: screen 0, stage 1: screen 4, stage 2: screen 8; all three records give layout 3 or 0, one screen), and the other screens are block sheets read by QueueScreenBlock/QueueScreenBlock_2 ($EA71/$EB04) at StageFirstScreen + ($05 >> 2)
+    .byte $4C,$4C,$4C,$4C,$4C,$4C,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A
+; data region $22DBA0-$22DBBF (unused): bank 116 $9BA0-$9BBF: row 29 (tiles $02) of stage screen 6: no level of stage 1 uses a picture at $0A00/$0A10 (the table at $C77F gives them only to levels 7-8 of stage 0), and screen 6 is never drawn whole; the stage screens are 1 KB nametables (960 tile bytes, 64 attribute bytes) in banks 116-117: DrawNametable ($E89D) draws only the first screen of a stage (stage 0: screen 0, stage 1: screen 4, stage 2: screen 8; all three records give layout 3 or 0, one screen), and the other screens are block sheets read by QueueScreenBlock/QueueScreenBlock_2 ($EA71/$EB04) at StageFirstScreen + ($05 >> 2)
+    .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02
+    .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02
+    .byte $E5,$BD,$E6,$B5,$A5,$6A,$9A,$A5,$73,$40,$50,$EC,$FF,$50,$50,$FC
+    .byte $44,$01,$04,$10,$00,$45,$15,$00,$55,$55,$54,$A5,$75,$95,$E5,$F5
+; data region $22DBE0-$22DBFF (unused): bank 116 $9BE0-$9BFF: attribute rows 4-7 (tile rows 16-31, $55) of stage screen 6: the blocks read from this screen (pictures $0800/$0810 and the row 14-15 blocks) only take attributes from rows 0-3 ($9BC0-$9BDF); the stage screens are 1 KB nametables (960 tile bytes, 64 attribute bytes) in banks 116-117: DrawNametable ($E89D) draws only the first screen of a stage (stage 0: screen 0, stage 1: screen 4, stage 2: screen 8; all three records give layout 3 or 0, one screen), and the other screens are block sheets read by QueueScreenBlock/QueueScreenBlock_2 ($EA71/$EB04) at StageFirstScreen + ($05 >> 2)
+    .byte $55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$55
+    .byte $55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$55
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $8E,$8F,$92,$93,$96,$97,$9A,$9B,$9E,$9F,$A2,$A3,$4C,$4C,$4C,$4C
+    .byte $4C,$4C,$4C,$4C,$4C,$4C,$4C,$4C,$4C,$4C,$4C,$4C,$4C,$4C,$4C,$4C
+    .byte $90,$91,$94,$95,$98,$99,$9C,$9D,$A0,$A1,$A4,$A5
+; data region $22DDEC-$22DDFF (unused): bank 116 $9DEC-$9DFF: tiles $4C at row 15, columns 12-31 of stage screen 7 (the stage-1 block sheet at $9C00): the only blocks read from it are those with $05 = $0D ($CEC0-$CF1D: offset $1C0, 8 wide, and $1C8, 4 wide, two rows), which cover columns 0-11 of rows 14-15; the stage screens are 1 KB nametables (960 tile bytes, 64 attribute bytes) in banks 116-117: DrawNametable ($E89D) draws only the first screen of a stage (stage 0: screen 0, stage 1: screen 4, stage 2: screen 8; all three records give layout 3 or 0, one screen), and the other screens are block sheets read by QueueScreenBlock/QueueScreenBlock_2 ($EA71/$EB04) at StageFirstScreen + ($05 >> 2)
+    .byte $4C,$4C,$4C,$4C,$4C,$4C,$4C,$4C,$4C,$4C,$4C,$4C,$4C,$4C,$4C,$4C
+    .byte $4C,$4C,$4C,$4C,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A,$3A
+    .byte $3A,$3A,$3A,$3A
+; data region $22DFA0-$22DFD7 (unused): bank 116 $9FA0-$9FD7: row 29 (tiles $02) and attribute rows 0-2 of stage screen 7: no block or level picture reads them (only rows 14-15, columns 0-11, and their attribute bytes $9FD8-$9FDA are read); the stage screens are 1 KB nametables (960 tile bytes, 64 attribute bytes) in banks 116-117: DrawNametable ($E89D) draws only the first screen of a stage (stage 0: screen 0, stage 1: screen 4, stage 2: screen 8; all three records give layout 3 or 0, one screen), and the other screens are block sheets read by QueueScreenBlock/QueueScreenBlock_2 ($EA71/$EB04) at StageFirstScreen + ($05 >> 2)
+    .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02
+    .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02
+    .byte $55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$55
+    .byte $55,$55,$55,$55,$55,$55,$55,$55,$A5,$A5,$A5
+; data region $22DFDB-$22DFFF (unused): bank 116 $9FDB-$9FFF: the rest of attribute row 3 and attribute rows 4-7 of stage screen 7, never read for the same reason (the blocks at rows 14-15, columns 0-11 use only $9FD8-$9FDA)
+    .byte $F5,$F5,$F5,$F5,$F5,$55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$55
+    .byte $55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$55,$05,$05,$05
+    .byte $05,$05,$05,$05,$05

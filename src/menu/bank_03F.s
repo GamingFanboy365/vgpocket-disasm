@@ -4,9 +4,11 @@
 
     .byte $EA
 LE001:
-    .byte $00,$0E,$05,$0E,$0A,$0C,$0E,$05,$0F,$A9,$FF,$85,$0D,$60,$A6,$0D
-    .byte $CA,$9D,$00,$06,$86,$0D,$60,$A6,$0D,$BD,$00,$06,$E6,$0D,$60,$A4
-    .byte $0D,$88,$99,$00,$06,$84,$0D,$60,$A4,$0D,$B9,$00,$06,$E6,$0D,$60
+    .byte $00,$0E,$05,$0E,$0A,$0C,$0E,$05,$0F
+; data region $07E00A-$07E02F (unused): code: five small routines for a byte stack at $0600 with pointer $0D (init $E00A: $0D = $FF; push/pop with X at $E00F/$E018, with Y at $E020/$E029), the same bytes as at $E001 in Get It Right, Rainbows and Bird Craze; no JSR/JMP or pointer to them in the code banks (word hits only in graphics and data banks and one inside AND #$0F / CPX at $866E)
+    .byte $A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6,$0D
+    .byte $BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60,$A4
+    .byte $0D,$B9,$00,$06,$E6,$0D,$60
 LoadStageHoldPalette:
     LDA #$00                    ; E031
     STA MapScrollRequest        ; E033
@@ -216,6 +218,7 @@ DrawStageNametables:
     JSR JumpTableA              ; E1AF
     .word DrawNametablesLayout0 ; E1B2
     .word DrawNametablesLayout1 ; E1B4
+; data region $07E1B6-$07E1B9 (unused): entries 2 and 3 (DrawNametablesLayout2/3) of the jump table after JSR JumpTableA at $E1AF in DrawStageNametables, indexed by StageLayout AND 3; the menu's four stage records ($C009, $C095, $C121, $C1AD; LoadStageNumber is called with 0-3 only) have layout bytes 0, 0, 0 and 1
     .word DrawNametablesLayout2 ; E1B6
     .word DrawNametablesLayout3 ; E1B8
 DrawNametablesLayout0:
@@ -864,6 +867,7 @@ LE615:
 LE625:
 ; data region $07E625-$07E634 (table): attribute AND mask table, 16 entries, read by AND $E625,Y at $E5AC with Y = attribute quadrant (0-3) * 4 + palette (0-3)
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
+; data region $07E635-$07E63A (unused): code: start of a second stage loader at $E635 (STA $52, stage record into $4A-$57; RTS at $E74C), the same code as Get It Right $ECBA; its only caller is the JSR $E635 at $E794 in the uncalled sequence player at $E74D (the menu loads its stages with LoadStageHoldPalette at $E031)
     .byte $85,$52,$A9,$00,$85,$55,$A5,$52,$0A,$A8,$B9,$01,$C0,$85,$04,$B9
     .byte $02,$C0,$85,$05,$90,$0A,$B9,$01,$C1,$85,$04,$B9,$02,$C1,$85,$05
     .byte $A0,$00,$B1,$04,$85,$4A,$C8,$B1,$04,$85,$4B,$C8,$B1,$04,$85,$57
@@ -874,52 +878,63 @@ LE625:
     .byte $69,$00,$0A,$18,$65,$4C,$85,$4C,$A5,$48,$18,$69,$00,$0A,$18,$65
     .byte $4D,$85,$4D,$A5,$24,$29,$10,$D0,$1C,$A5,$48,$18,$69,$00,$0A,$0A
     .byte $0A,$0A,$18,$65,$4C,$85,$4C,$A5,$48,$18,$69,$00,$0A,$0A,$0A,$0A
-    .byte $18,$65,$4D,$85,$4D,$A5,$4C,$85,$41,$A5,$4D,$85,$42,$A5,$25,$29
-    .byte $F7,$05,$53,$85,$25,$A5,$50,$85,$04,$A5,$51,$85,$05,$A0,$00,$A2
-    .byte $00,$B1,$04,$9D,$00,$04,$C8,$B1,$04,$9D,$80,$04,$C8,$E8,$E0,$10
-    .byte $D0,$EF,$A2,$00,$B1,$04,$9D,$20,$04,$C8,$B1,$04,$9D,$A0,$04,$C8
-    .byte $E8,$E0,$10,$D0,$EF,$A2,$00,$B1,$04,$9D,$40,$04,$C8,$B1,$04,$9D
-    .byte $C0,$04,$C8,$E8,$E0,$10,$D0,$EF,$A2,$00,$B1,$04,$9D,$60,$04,$C8
-    .byte $B1,$04,$9D,$E0,$04,$C8,$E8,$E0,$10,$D0,$EF,$AD,$00,$04,$8D,$08
-    .byte $04,$8D,$10,$04,$8D,$18,$04,$60,$A9,$00,$85,$5F,$A9,$00,$85,$58
-    .byte $A9,$00,$85,$59,$A4,$5F,$B1,$5C,$20,$C2,$D3,$20,$09,$D4,$E6,$5F
-    .byte $A5,$5E,$29,$0F,$A8,$98,$48,$20,$45,$D4,$68,$A8,$88,$F0,$10,$98
-    .byte $48,$20,$42,$D4,$68,$A8,$A5,$36,$29,$F0,$25,$5E,$F0,$E7,$60,$A4
-    .byte $5F,$B1,$5C,$C9,$FF,$F0,$36,$C9,$FE,$F0,$2B,$C9,$FD,$F0,$03,$20
-    .byte $35,$E6,$A5,$5E,$29,$0F,$A8,$98,$48,$20,$45,$D4,$68,$A8,$88,$F0
-    .byte $10,$98,$48,$20,$42,$D4,$68,$A8,$A5,$36,$29,$F0,$25,$5E,$F0,$E7
-    .byte $60,$E6,$5F,$4C,$84,$E7,$A9,$00,$85,$5F,$4C,$84,$E7,$60,$A5,$3E
-    .byte $09,$10,$85,$3E,$A5,$18,$29,$7F,$8D,$00,$20,$A5,$19,$09,$1E,$85
-    .byte $19,$20,$30,$D3,$20,$65,$CF,$20,$7B,$CF,$A5,$19,$8D,$01,$20,$A5
-    .byte $1E,$8D,$06,$41,$A5,$60,$0A,$A8,$B9,$39,$C2,$85,$04,$B9,$3A,$C2
-    .byte $85,$05,$90,$0A,$B9,$39,$C3,$85,$04,$B9,$3A,$C3,$85,$05,$A0,$00
-    .byte $B1,$04,$85,$85,$C8,$B1,$04,$85,$86,$C8,$B1,$04,$85,$00,$C8,$B1
-    .byte $04,$85,$01,$A5,$85,$85,$30,$20,$28,$D0,$A0,$00,$B1,$00,$85,$72
-    .byte $C8,$B1,$00,$85,$73,$C8,$B1,$00,$85,$74,$C8,$B1,$00,$85,$75,$C8
-    .byte $B1,$00,$85,$94,$C8,$B1,$00,$85,$95,$C8,$B1,$00,$85,$87,$C8,$B1
-    .byte $00,$85,$88,$C8,$B1,$00,$85,$89,$C8,$B1,$00,$85,$8A,$C8,$B1,$00
-    .byte $85,$76,$C8,$B1,$00,$85,$77,$C8,$B1,$00,$85,$78,$C8,$B1,$00,$85
-    .byte $79,$C8,$B1,$00,$85,$7A,$C8,$B1,$00,$85,$7B,$C8,$B1,$00,$85,$7E
-    .byte $C8,$B1,$00,$85,$7F,$C8,$B1,$00,$85,$7C,$C8,$B1,$00,$85,$7D,$C8
-    .byte $B1,$00,$85,$80,$C8,$B1,$00,$85,$81,$A9,$00,$85,$1B,$85,$1A,$85
-    .byte $6A,$85,$6B,$A9,$00,$85,$96,$85,$97,$85,$8B,$A5,$24,$29,$6D,$09
-    .byte $04,$05,$86,$85,$24,$8D,$10,$20,$A5,$24,$29,$10,$F0,$16,$A5,$48
-    .byte $18,$69,$02,$0A,$18,$65,$87,$85,$87,$A5,$48,$18,$69,$02,$0A,$18
-    .byte $65,$88,$85,$88,$A5,$24,$29,$10,$D0,$1C,$A5,$48,$18,$69,$02,$0A
-    .byte $0A,$0A,$0A,$18,$65,$87,$85,$87,$A5,$48,$18,$69,$02,$0A,$0A,$0A
-    .byte $0A,$18,$65,$88,$85,$88,$A5,$87,$85,$41,$A5,$88,$85,$42,$20,$34
-    .byte $D0,$A5,$25,$29,$F7,$05,$89,$85,$25,$8D,$18,$20,$20,$F0,$E9,$A5
-    .byte $7A,$85,$04,$A5,$7B,$85,$05,$A0,$00,$A2,$00,$B1,$04,$9D,$00,$04
-    .byte $C8,$B1,$04,$9D,$80,$04,$C8,$E8,$E0,$10,$D0,$EF,$A2,$00,$B1,$04
-    .byte $9D,$20,$04,$C8,$B1,$04,$9D,$A0,$04,$C8,$E8,$E0,$10,$D0,$EF,$A2
-    .byte $00,$B1,$04,$9D,$40,$04,$C8,$B1,$04,$9D,$C0,$04,$C8,$E8,$E0,$10
-    .byte $D0,$EF,$A2,$00,$B1,$04,$9D,$60,$04,$C8,$B1,$04,$9D,$E0,$04,$C8
-    .byte $E8,$E0,$10,$D0,$EF,$AD,$00,$04,$8D,$08,$04,$8D,$10,$04,$8D,$18
-    .byte $04,$20,$65,$CF,$A5,$1A,$8D,$05,$20,$A5,$1B,$8D,$05,$20,$A5,$24
-    .byte $8D,$10,$20,$A5,$18,$8D,$00,$20,$A5,$19,$8D,$01,$20,$A5,$98,$85
-    .byte $30,$20,$28,$D0,$A5,$62,$85,$64,$A5,$63,$85,$65,$A5,$66,$85,$68
-    .byte $A5,$67,$85,$69,$A5,$6A,$85,$6C,$A5,$6B,$85,$6D,$20,$FF,$EF,$85
-    .byte $84,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A5,$6A,$85,$6C,$A9,$1E
+    .byte $18,$65,$4D,$85,$4D,$A5,$4C,$85,$41,$A5,$4D,$85,$42
+; data region $07E6E2-$07E6E9 (unused): code: LDA $25 / AND #$F7 / ORA $53 / STA $25 inside the second stage loader at $E635, whose only caller is the uncalled sequence player at $E74D
+    .byte $A5,$25,$29,$F7,$05,$53,$85,$25,$A5,$50,$85,$04,$A5,$51,$85,$05
+    .byte $A0,$00,$A2,$00,$B1,$04,$9D,$00,$04,$C8,$B1,$04,$9D,$80,$04,$C8
+    .byte $E8,$E0,$10,$D0,$EF,$A2,$00,$B1,$04,$9D,$20,$04,$C8,$B1,$04,$9D
+    .byte $A0,$04,$C8,$E8,$E0,$10,$D0,$EF,$A2,$00,$B1,$04,$9D,$40,$04,$C8
+    .byte $B1,$04,$9D,$C0,$04,$C8,$E8,$E0,$10,$D0,$EF,$A2,$00,$B1,$04,$9D
+    .byte $60,$04,$C8,$B1,$04,$9D,$E0,$04,$C8,$E8,$E0,$10,$D0,$EF,$AD,$00
+    .byte $04,$8D,$08,$04,$8D,$10,$04,$8D,$18,$04
+; data region $07E74C-$07E74C (unused): code: the closing RTS of the second stage loader at $E635, whose only caller is the uncalled sequence player at $E74D
+    .byte $60
+; data region $07E74D-$07E7C2 (unused): code: a stage-sequence player: from the list at ($5C) it loads each stage ($D3C2) and waits ($5E & $0F frames or a button) at $E74D, then at $E784 steps through the list ($FF ends, $FE restarts, $FD keeps the picture, other values load that stage with JSR $E635), to RTS at $E7C2; the same code as Get It Right $EDD2; no JSR/JMP or pointer to $E74D in the code banks (one word hit in graphics bank 002)
+    .byte $A9,$00,$85,$5F,$A9,$00,$85,$58,$A9,$00,$85,$59,$A4,$5F,$B1,$5C
+    .byte $20,$C2,$D3,$20,$09,$D4,$E6,$5F,$A5,$5E,$29,$0F,$A8,$98,$48,$20
+    .byte $45,$D4,$68,$A8,$88,$F0,$10,$98,$48,$20,$42,$D4,$68,$A8,$A5,$36
+    .byte $29,$F0,$25,$5E,$F0,$E7,$60,$A4,$5F,$B1,$5C,$C9,$FF,$F0,$36,$C9
+    .byte $FE,$F0,$2B,$C9,$FD,$F0,$03,$20,$35,$E6,$A5,$5E,$29,$0F,$A8,$98
+    .byte $48,$20,$45,$D4,$68,$A8,$88,$F0,$10,$98,$48,$20,$42,$D4,$68,$A8
+    .byte $A5,$36,$29,$F0,$25,$5E,$F0,$E7,$60,$E6,$5F,$4C,$84,$E7,$A9,$00
+    .byte $85,$5F,$4C,$84,$E7,$60,$A5,$3E,$09,$10,$85,$3E,$A5,$18,$29,$7F
+    .byte $8D,$00,$20,$A5,$19,$09,$1E,$85,$19,$20,$30,$D3,$20,$65,$CF,$20
+    .byte $7B,$CF,$A5,$19,$8D,$01,$20,$A5,$1E,$8D,$06,$41,$A5
+; data region $07E7EA-$07E7EA (unused): code: the operand ($60, MapNumber) of LDA $60 at $E7E9 inside the map loader at $E7C3 (the same code as Get It Right's LoadMapHoldPalette $EE48), called only from $D3F2 in the uncalled routine at $D3D5
+    .byte $60,$0A,$A8,$B9,$39,$C2,$85,$04,$B9,$3A,$C2,$85,$05,$90,$0A,$B9
+    .byte $39,$C3,$85,$04,$B9,$3A,$C3,$85,$05,$A0,$00,$B1,$04,$85
+; data region $07E808-$07E81E (unused): code: the map record reads ($85, $86, header pointer into $00/$01, LDA $85 / STA $30 / JSR MapRom8000) inside the map loader at $E7C3, called only from the uncalled routine at $D3D5
+    .byte $85,$C8,$B1,$04,$85,$86,$C8,$B1,$04,$85,$00,$C8,$B1,$04,$85,$01
+    .byte $A5,$85,$85,$30,$20,$28,$D0,$A0,$00,$B1,$00,$85,$72,$C8,$B1,$00
+    .byte $85,$73,$C8,$B1,$00,$85,$74,$C8,$B1,$00,$85,$75,$C8,$B1,$00,$85
+    .byte $94,$C8,$B1,$00,$85,$95,$C8,$B1,$00,$85,$87,$C8,$B1,$00,$85,$88
+    .byte $C8,$B1,$00,$85,$89,$C8,$B1,$00,$85,$8A,$C8,$B1,$00,$85,$76,$C8
+    .byte $B1,$00,$85,$77,$C8,$B1,$00,$85,$78,$C8,$B1,$00,$85,$79,$C8,$B1
+    .byte $00,$85,$7A,$C8,$B1,$00,$85,$7B,$C8,$B1,$00,$85,$7E,$C8,$B1,$00
+    .byte $85,$7F,$C8,$B1,$00,$85,$7C,$C8,$B1,$00,$85,$7D,$C8,$B1,$00,$85
+    .byte $80,$C8,$B1,$00,$85,$81,$A9,$00,$85,$1B,$85,$1A,$85,$6A,$85,$6B
+    .byte $A9,$00,$85,$96,$85,$97,$85,$8B,$A5,$24,$29,$6D,$09,$04,$05,$86
+    .byte $85,$24,$8D,$10,$20,$A5,$24,$29,$10,$F0,$16,$A5,$48,$18,$69
+; data region $07E8B7-$07E903 (unused): code: the camera/attribute set-up (adds ($47/$48 + 2) * 2 or * 32 to $87/$88, JSR $D034, LDA $25 / AND #$F7 / ORA $89 / STA $25 / STA $2018, JSR $E9F0) inside the map loader at $E7C3, called only from the uncalled routine at $D3D5
+    .byte $02,$0A,$18,$65,$87,$85,$87,$A5,$48,$18,$69,$02,$0A,$18,$65,$88
+    .byte $85,$88,$A5,$24,$29,$10,$D0,$1C,$A5,$48,$18,$69,$02,$0A,$0A,$0A
+    .byte $0A,$18,$65,$87,$85,$87,$A5,$48,$18,$69,$02,$0A,$0A,$0A,$0A,$18
+    .byte $65,$88,$85,$88,$A5,$87,$85,$41,$A5,$88,$85,$42,$20,$34,$D0,$A5
+    .byte $25,$29,$F7,$05,$89,$85,$25,$8D,$18,$20,$20,$F0,$E9,$A5,$7A,$85
+    .byte $04,$A5,$7B,$85,$05,$A0,$00,$A2,$00,$B1,$04,$9D,$00,$04,$C8,$B1
+    .byte $04,$9D,$80,$04,$C8,$E8,$E0,$10,$D0,$EF,$A2,$00,$B1,$04,$9D,$20
+    .byte $04,$C8,$B1,$04,$9D,$A0,$04,$C8,$E8,$E0,$10,$D0,$EF,$A2,$00,$B1
+    .byte $04,$9D,$40,$04,$C8,$B1,$04,$9D,$C0,$04,$C8,$E8,$E0,$10,$D0,$EF
+    .byte $A2,$00,$B1,$04,$9D,$60,$04,$C8,$B1,$04,$9D,$E0,$04,$C8,$E8,$E0
+    .byte $10,$D0,$EF,$AD,$00,$04,$8D,$08,$04,$8D,$10,$04,$8D,$18,$04,$20
+    .byte $65,$CF,$A5,$1A,$8D,$05,$20,$A5,$1B,$8D,$05,$20,$A5,$24,$8D,$10
+    .byte $20,$A5,$18,$8D,$00,$20,$A5,$19,$8D,$01,$20
+; data region $07E982-$07E988 (unused): code: LDA $98 / STA $30 / JSR MapRom8000 (map bank to $8000) inside the map loader at $E7C3, called only from the uncalled routine at $D3D5
+    .byte $A5,$98,$85,$30,$20,$28,$D0,$A5,$62,$85,$64,$A5,$63,$85,$65,$A5
+    .byte $66,$85,$68,$A5,$67,$85,$69,$A5,$6A,$85,$6C,$A5,$6B,$85,$6D,$20
+; data region $07E9A2-$07E9A3 (unused): code: the operand of JSR GetMapScreenInfo ($EFFF) at $E9A1 inside the map loader at $E7C3, called only from the uncalled routine at $D3D5
+    .byte $FF,$EF,$85,$84,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A5,$6A,$85
+    .byte $6C,$A9,$1E
 LE9B5:
     PHA                         ; E9B5
     LDA CamScreenCol            ; E9B6
@@ -1376,6 +1391,7 @@ LEC99:
     LDY #$20                    ; ECD1
     STA ($04),Y                 ; ECD3
     RTS                         ; ECD5
+; data region $07ECD6-$07ED3F (unused): code: UpdateMapScroll ($ECD6 to RTS at $ED3F: JSR $F0FE, $EF78, $F013 and the edge drawers $EE9B, $EEE5, $EF07, $EF56), the same code as Get It Right $F35B; called only from $D3FF in the never-run wrapper at $D3FC
     .byte $A5,$8B,$C9,$00,$F0,$63,$C9,$FF,$F0,$5F,$C9,$80,$D0,$5B,$A5,$98
     .byte $85,$30,$20,$28,$D0,$20,$FE,$F0,$20,$78,$EF,$20,$13,$F0,$20,$40
     .byte $ED,$20,$CC,$ED,$A5,$85,$85,$30,$20,$28,$D0,$20,$9B,$EE,$20,$E5
@@ -1581,58 +1597,81 @@ LEE73:
     STA CamScreenRow            ; EE98
 LEE9A:
     RTS                         ; EE9A
+; data region $07EE9B-$07EEE4 (unused): code: the map edge drawer at $EE9B (to RTS at $EEE4), called only from $ED01 in UpdateMapScroll ($ECD6), which never runs
     .byte $A5,$8B,$29,$01,$F0,$43,$A5,$62,$85,$64,$A5,$63,$85,$65,$A5,$66
     .byte $85,$68,$A5,$67,$85,$69,$A5,$6A,$85,$6C,$A5,$6B,$18,$69,$1F,$29
     .byte $1F,$85,$6D,$A5,$6D,$49,$01,$29,$01,$18,$65,$69,$18,$69,$0F,$C9
     .byte $10,$90,$11,$E6,$65,$48,$A5,$65,$C5,$73,$D0,$04,$A9,$00,$85,$65
-    .byte $68,$38,$E9,$10,$85,$69,$20,$CB,$EA,$60,$A5,$8B,$29,$02,$F0,$1B
-    .byte $A5,$62,$85,$64,$A5,$63,$85,$65,$A5,$66,$85,$68,$A5,$67,$85,$69
-    .byte $A5,$6A,$85,$6C,$A5,$6B,$85,$6D,$20,$CB,$EA,$60,$A5,$8B,$29,$04
-    .byte $F0,$48,$A5,$62,$85,$64,$A5,$63,$85,$65,$A5,$66,$85,$68,$A5,$67
-    .byte $85,$69,$A5,$6A,$18,$69,$1D,$C9,$1E,$90,$03,$38,$E9,$1E,$85,$6C
-    .byte $A5,$6C,$49,$01,$29,$01,$18,$65,$68,$18,$69,$0E,$C9,$10,$90,$11
-    .byte $E6,$64,$48,$A5,$64,$C5,$72,$D0,$04,$A9,$00,$85,$64,$68,$38,$E9
-    .byte $10,$85,$68,$A5,$6B,$85,$6D,$20,$35,$EA,$60,$A5,$8B,$29,$08,$F0
-    .byte $1B,$A5,$62,$85,$64,$A5,$63,$85,$65,$A5,$66,$85,$68,$A5,$67,$85
-    .byte $69,$A5,$6A,$85,$6C,$A5,$6B,$85,$6D,$20,$35,$EA,$60,$A5,$9B,$29
-    .byte $40,$D0,$3D,$A5,$83,$C9,$80,$B0,$19,$A9,$10,$85,$0F,$20,$5B,$F1
-    .byte $90,$10,$A5,$1A,$29,$0F,$F0,$06,$A5,$84,$29,$01,$D0,$04,$A9,$00
-    .byte $85,$83,$A5,$83,$C9,$80,$90,$18,$A5,$63,$D0,$14,$A5,$67,$D0,$10
-    .byte $A5,$1A,$29,$0F,$F0,$06,$A5,$84,$29,$02,$D0,$04,$A9,$00,$85,$83
-    .byte $A5,$9B,$29,$80,$D0,$3D,$A5,$82,$C9,$80,$B0,$19,$A9,$0F,$85,$0F
-    .byte $20,$97,$F1,$90,$10,$A5,$1B,$29,$0F,$F0,$06,$A5,$84,$29,$04,$D0
-    .byte $04,$A9,$00,$85,$82,$A5,$82,$C9,$80,$90,$18,$A5,$62,$D0,$14,$A5
-    .byte $66,$D0,$10,$A5,$1B,$29,$0F,$F0,$06,$A5,$84,$29,$08,$D0,$04,$A9
-    .byte $00,$85,$82,$60,$A5,$64,$85,$00,$A5,$73,$85,$01,$20,$48,$D3,$A5
-    .byte $02,$18,$65,$65,$A8,$B1,$7E,$60,$A5,$9B,$29,$40,$D0,$6F,$A5,$83
-    .byte $C9,$80,$B0,$33,$A5,$6D,$29,$01,$F0,$2D,$A5,$1A,$18,$65,$83,$4A
-    .byte $4A,$4A,$C5,$6D,$F0,$21,$A9,$11,$85,$0F,$20,$5B,$F1,$B0,$0F,$A5
-    .byte $69,$C9,$0F,$90,$12,$E6,$65,$20,$FF,$EF,$29,$01,$D0,$09,$A9,$08
-    .byte $38,$E5,$1A,$29,$07,$85,$83,$A5,$83,$C9,$80,$90,$30,$A5,$6D,$29
-    .byte $01,$D0,$2A,$A5,$1A,$18,$65,$83,$4A,$4A,$4A,$C5,$6D,$F0,$1E,$A5
-    .byte $65,$05,$69,$F0,$0D,$A5,$69,$D0,$14,$C6,$65,$20,$FF,$EF,$29,$02
-    .byte $D0,$0B,$A5,$1A,$29,$07,$49,$FF,$18,$69,$01,$85,$83,$A5,$9B,$29
-    .byte $80,$D0,$6F,$A5,$82,$C9,$80,$B0,$33,$A5,$6C,$29,$01,$F0,$2D,$A5
-    .byte $1B,$18,$65,$82,$4A,$4A,$4A,$C5,$6C,$F0,$21,$A9,$10,$85,$0F,$20
-    .byte $97,$F1,$B0,$0F,$A5,$68,$C9,$0E,$90,$12,$E6,$64,$20,$FF,$EF,$29
-    .byte $04,$D0,$09,$A9,$08,$38,$E5,$1B,$29,$07,$85,$82,$A5,$82,$C9,$80
-    .byte $90,$30,$A5,$6C,$29,$01,$D0,$2A,$A5,$1B,$18,$65,$82,$4A,$4A,$4A
-    .byte $C5,$6C,$F0,$1E,$A5,$64,$05,$68,$F0,$0D,$A5,$68,$D0,$14,$C6,$64
-    .byte $20,$FF,$EF,$29,$08,$D0,$0B,$A5,$1B,$29,$07,$49,$FF,$18,$69,$01
-    .byte $85,$82,$60,$A5,$62,$85,$64,$A5,$63,$85,$65,$A5,$66,$85,$68,$A5
-    .byte $67,$85,$69,$A5,$6A,$85,$6C,$A5,$6B,$85,$6D,$A5,$84,$29,$80,$D0
-    .byte $3E,$A5,$68,$D0,$1B,$A5,$6C,$29,$01,$D0,$15,$A5,$1B,$29,$07,$D0
-    .byte $0F,$A5,$84,$29,$03,$85,$84,$20,$FF,$EF,$29,$0C,$05,$84,$85,$84
-    .byte $A5,$69,$D0,$1B,$A5,$6D,$29,$01,$D0,$15,$A5,$1A,$29,$07,$D0,$0F
-    .byte $A5,$84,$29,$0C,$85,$84,$20,$FF,$EF,$29,$03,$05,$84,$85,$84,$60
+    .byte $68,$38,$E9,$10,$85,$69,$20,$CB,$EA,$60
+; data region $07EEE5-$07EEEA (unused): code: start of the map edge drawer at $EEE5 (RTS at $EF06), called only from $ED04 in UpdateMapScroll, which never runs
+    .byte $A5,$8B,$29,$02,$F0,$1B,$A5,$62,$85,$64,$A5,$63,$85,$65,$A5,$66
+    .byte $85,$68,$A5,$67,$85,$69,$A5,$6A,$85,$6C,$A5,$6B,$85,$6D,$20
+; data region $07EF04-$07EF06 (unused): code: the operand of the last JSR and the RTS of the edge drawer at $EEE5, called only from the never-run UpdateMapScroll
+    .byte $CB,$EA,$60
+; data region $07EF07-$07EF55 (unused): code: the map edge drawer at $EF07 (to RTS at $EF55), called only from $ED07 in UpdateMapScroll, which never runs
+    .byte $A5,$8B,$29,$04,$F0,$48,$A5,$62,$85,$64,$A5,$63,$85,$65,$A5,$66
+    .byte $85,$68,$A5,$67,$85,$69,$A5,$6A,$18,$69,$1D,$C9,$1E,$90,$03,$38
+    .byte $E9,$1E,$85,$6C,$A5,$6C,$49,$01,$29,$01,$18,$65,$68,$18,$69,$0E
+    .byte $C9,$10,$90,$11,$E6,$64,$48,$A5,$64,$C5,$72,$D0,$04,$A9,$00,$85
+    .byte $64,$68,$38,$E9,$10,$85,$68,$A5,$6B,$85,$6D,$20,$35,$EA,$60
+; data region $07EF56-$07EF5B (unused): code: start of the map edge drawer at $EF56 (RTS at $EF77), called only from $ED0A in UpdateMapScroll, which never runs
+    .byte $A5,$8B,$29,$08,$F0,$1B,$A5,$62,$85,$64,$A5,$63,$85,$65,$A5,$66
+    .byte $85,$68,$A5,$67,$85,$69,$A5,$6A,$85,$6C,$A5,$6B,$85,$6D,$20
+; data region $07EF75-$07EF77 (unused): code: the operand of the last JSR and the RTS of the edge drawer at $EF56, called only from the never-run UpdateMapScroll
+    .byte $35,$EA,$60
+; data region $07EF78-$07EFFE (unused): code: LimitMapScrollX at $EF78 (to RTS at $EFFE; JSR CheckMapRightEdge $F15B and CheckMapBottomEdge $F197), called only from $ECEE in UpdateMapScroll, which never runs
+    .byte $A5,$9B,$29,$40,$D0,$3D,$A5,$83,$C9,$80,$B0,$19,$A9,$10,$85,$0F
+    .byte $20,$5B,$F1,$90,$10,$A5,$1A,$29,$0F,$F0,$06,$A5,$84,$29,$01,$D0
+    .byte $04,$A9,$00,$85,$83,$A5,$83,$C9,$80,$90,$18,$A5,$63,$D0,$14,$A5
+    .byte $67,$D0,$10,$A5,$1A,$29,$0F,$F0,$06,$A5,$84,$29,$02,$D0,$04,$A9
+    .byte $00,$85,$83,$A5,$9B,$29,$80,$D0,$3D,$A5,$82,$C9,$80,$B0,$19,$A9
+    .byte $0F,$85,$0F,$20,$97,$F1,$90,$10,$A5,$1B,$29,$0F,$F0,$06,$A5,$84
+    .byte $29,$04,$D0,$04,$A9,$00,$85,$82,$A5,$82,$C9,$80,$90,$18,$A5,$62
+    .byte $D0,$14,$A5,$66,$D0,$10,$A5,$1B,$29,$0F,$F0,$06,$A5,$84,$29,$08
+    .byte $D0,$04,$A9,$00,$85,$82,$60
+; data region $07EFFF-$07F012 (unused): code: GetMapScreenInfo at $EFFF (to RTS at $F012), called only from the map loader ($E9A1), LimitMapScrollX_2 ($F042, $F076, $F0B7, $F0EB) and UpdateScreenScrollFlags ($F132, $F151), none of which runs
+    .byte $A5,$64,$85,$00,$A5,$73,$85,$01,$20,$48,$D3,$A5,$02,$18,$65,$65
+    .byte $A8,$B1,$7E,$60
+; data region $07F013-$07F0FD (unused): code: LimitMapScrollX_2 at $F013 (to RTS at $F0FD; JSR $F15B, $F197 and GetMapScreenInfo $EFFF), called only from $ECF1 in UpdateMapScroll, which never runs
+    .byte $A5,$9B,$29,$40,$D0,$6F,$A5,$83,$C9,$80,$B0,$33,$A5,$6D,$29,$01
+    .byte $F0,$2D,$A5,$1A,$18,$65,$83,$4A,$4A,$4A,$C5,$6D,$F0,$21,$A9,$11
+    .byte $85,$0F,$20,$5B,$F1,$B0,$0F,$A5,$69,$C9,$0F,$90,$12,$E6,$65,$20
+    .byte $FF,$EF,$29,$01,$D0,$09,$A9,$08,$38,$E5,$1A,$29,$07,$85,$83,$A5
+    .byte $83,$C9,$80,$90,$30,$A5,$6D,$29,$01,$D0,$2A,$A5,$1A,$18,$65,$83
+    .byte $4A,$4A,$4A,$C5,$6D,$F0,$1E,$A5,$65,$05,$69,$F0,$0D,$A5,$69,$D0
+    .byte $14,$C6,$65,$20,$FF,$EF,$29,$02,$D0,$0B,$A5,$1A,$29,$07,$49,$FF
+    .byte $18,$69,$01,$85,$83,$A5,$9B,$29,$80,$D0,$6F,$A5,$82,$C9,$80,$B0
+    .byte $33,$A5,$6C,$29,$01,$F0,$2D,$A5,$1B,$18,$65,$82,$4A,$4A,$4A,$C5
+    .byte $6C,$F0,$21,$A9,$10,$85,$0F,$20,$97,$F1,$B0,$0F,$A5,$68,$C9,$0E
+    .byte $90,$12,$E6,$64,$20,$FF,$EF,$29,$04,$D0,$09,$A9,$08,$38,$E5,$1B
+    .byte $29,$07,$85,$82,$A5,$82,$C9,$80,$90,$30,$A5,$6C,$29,$01,$D0,$2A
+    .byte $A5,$1B,$18,$65,$82,$4A,$4A,$4A,$C5,$6C,$F0,$1E,$A5,$64,$05,$68
+    .byte $F0,$0D,$A5,$68,$D0,$14,$C6,$64,$20,$FF,$EF,$29,$08,$D0,$0B,$A5
+    .byte $1B,$29,$07,$49,$FF,$18,$69,$01,$85,$82,$60,$A5,$62,$85,$64,$A5
+    .byte $63,$85,$65,$A5,$66,$85,$68,$A5,$67,$85,$69,$A5,$6A,$85,$6C,$A5
+    .byte $6B,$85,$6D
+; data region $07F116-$07F15A (unused): code: most of UpdateScreenScrollFlags ($F0FE, to RTS at $F15A): its only caller is the JSR at $ECEB in UpdateMapScroll ($ECD6), which never runs
+    .byte $A5,$84,$29,$80,$D0,$3E,$A5,$68,$D0,$1B,$A5,$6C,$29,$01,$D0,$15
+    .byte $A5,$1B,$29,$07,$D0,$0F,$A5,$84,$29,$03,$85,$84,$20,$FF,$EF,$29
+    .byte $0C,$05,$84,$85,$84,$A5,$69,$D0,$1B,$A5,$6D,$29,$01,$D0,$15,$A5
+    .byte $1A,$29,$07,$D0,$0F,$A5,$84,$29,$0C,$85,$84,$20,$FF,$EF,$29,$03
+    .byte $05,$84,$85,$84,$60
+; data region $07F15B-$07F15C (unused): code: start of CheckMapRightEdge ($F15B, to RTS at $F196), called only from $EF88 and $F035 in the never-run LimitMapScrollX/LimitMapScrollX_2
     .byte $A5,$63,$85,$00,$A9,$00,$85,$01,$06,$00,$26,$01,$06,$00,$26,$01
-    .byte $06,$00,$26,$01,$06,$00,$26,$01,$A5,$00,$18,$65,$67,$85,$00,$A5
-    .byte $01,$69,$00,$85,$01,$A5,$00,$18,$65,$0F,$85,$00,$A5,$01,$69,$00
-    .byte $85,$01,$A5,$00,$38,$E5,$94,$A5,$01,$E5,$95,$60,$A5,$62,$85,$00
-    .byte $A9,$00,$85,$01,$06,$00,$26,$01,$06,$00,$26,$01,$06,$00,$26,$01
-    .byte $06,$00,$26,$01,$A5,$00,$18,$65,$66,$85,$00,$A5,$01,$69,$00,$85
-    .byte $01,$A5,$00,$18,$65,$0F,$85,$00,$A5,$01,$69,$00,$85,$01,$A5,$00
-    .byte $38,$E5,$74,$A5,$01,$E5,$75,$60
+    .byte $06,$00,$26,$01,$06,$00,$26,$01,$A5,$00,$18,$65
+; data region $07F177-$07F177 (unused): code: a byte of CheckMapRightEdge ($F15B-$F196), called only from never-run library code ($EF88, $F035)
+    .byte $67,$85,$00,$A5,$01,$69,$00,$85,$01,$A5,$00,$18,$65,$0F,$85,$00
+    .byte $A5,$01,$69,$00,$85,$01,$A5,$00,$38,$E5
+; data region $07F191-$07F196 (unused): code: the end of CheckMapRightEdge (to its RTS at $F196), called only from never-run library code ($EF88, $F035)
+    .byte $94,$A5,$01,$E5,$95,$60
+; data region $07F197-$07F198 (unused): code: start of CheckMapBottomEdge ($F197, to RTS at $F1D2), called only from never-run library code ($EFCB, $F0AA)
+    .byte $A5,$62,$85,$00,$A9,$00,$85,$01,$06,$00,$26,$01,$06,$00,$26,$01
+    .byte $06,$00,$26,$01,$06,$00,$26,$01,$A5,$00,$18,$65
+; data region $07F1B3-$07F1B3 (unused): code: a byte of CheckMapBottomEdge ($F197-$F1D2), called only from never-run library code ($EFCB, $F0AA)
+    .byte $66,$85,$00,$A5,$01,$69,$00,$85,$01,$A5,$00,$18,$65,$0F,$85,$00
+    .byte $A5,$01,$69,$00,$85,$01,$A5,$00,$38,$E5
+; data region $07F1CD-$07F1D1 (unused): code: the end of CheckMapBottomEdge (before its RTS at $F1D2), called only from never-run library code ($EFCB, $F0AA)
+    .byte $74,$A5,$01,$E5,$75,$60
 SetMetatileAttribute:
     LDA MapTileRow              ; F1D3
     AND #$1C                    ; F1D5
@@ -1701,32 +1740,38 @@ LF231:
 LF241:
 ; data region $07F241-$07F250 (table): attribute AND mask table, 16 entries, read by AND $F241,Y at $F1F8 with Y = attribute quadrant (0-3) * 4 + palette (0-3)
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
+; data region $07F251-$07F273 (unused): code: start of a map lookup routine at $F251 (map bank $98 at $8000, a screen from the screen table at ($7C), the metatile at $80/$81; RTS at $F2C0), the same code as Get It Right $F8D6; no JSR/JMP or pointer to $F251 in the module's banks
     .byte $A5,$30,$48,$A5,$98,$85,$30,$20,$28,$D0,$A5,$13,$85,$00,$A5,$73
     .byte $85,$01,$20,$48,$D3,$A5,$02,$18,$65,$15,$0A,$A8,$B1,$7C,$85,$04
     .byte $C8,$B1,$7C,$85,$05,$A5,$12,$29,$F0,$85,$0F,$A5,$14,$4A,$4A,$4A
     .byte $4A,$18,$65,$0F,$A8,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04,$26
-    .byte $05,$06,$04,$26,$05,$A5,$04,$18,$65,$80,$85,$04,$A5,$05,$65,$81
-    .byte $85,$05,$A5,$12,$29,$08,$4A,$4A,$85,$0F,$A5,$14,$29,$08,$4A,$4A
-    .byte $4A,$18,$65,$0F,$A8,$B1,$04,$A8,$68,$85,$30,$20,$28,$D0,$98,$60
-    .byte $A5,$30,$48,$A5,$85,$85,$30,$20,$28,$D0,$A5,$13,$85,$00,$A5,$73
-    .byte $85,$01,$20,$48,$D3,$A5,$02,$18,$65,$15,$0A,$A8,$B1,$76,$85,$04
-    .byte $C8,$B1,$76,$85,$05,$A5,$12,$29,$F0,$85,$0F,$A5,$14,$4A,$4A,$4A
-    .byte $4A,$18,$65,$0F,$A8,$B1,$04,$A8,$68,$85,$30,$20,$28,$D0,$98,$60
-    .byte $A5,$30,$48,$A5,$85,$85,$30,$20,$28,$D0,$A5,$13,$85,$00,$A5,$73
-    .byte $85,$01,$20,$48,$D3,$A5,$02,$18,$65,$15,$0A,$A8,$B1,$76,$85,$04
-    .byte $C8,$B1,$76,$85,$05,$A5,$12,$29,$F0,$85,$0F,$A5,$14,$4A,$4A,$4A
-    .byte $4A,$18,$65,$0F,$A8,$B1,$04,$85,$04,$85,$0F,$A9,$00,$85,$05,$06
-    .byte $04,$26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$0F,$85,$04,$A5,$05
-    .byte $69,$00,$85,$05,$A5,$04,$18,$65,$78,$85,$04,$A5,$05,$65,$79,$85
-    .byte $05,$A5,$12,$29,$08,$4A,$4A,$85,$0F,$A5,$14,$29,$08,$4A,$4A,$4A
-    .byte $18,$65,$0F,$A8,$B1,$04,$A8,$68,$85,$30,$20,$28,$D0,$98,$60,$A9
-    .byte $00,$85,$0F,$A5,$12,$18,$65,$1B,$38,$E5,$90,$4A,$4A,$4A,$85,$12
-    .byte $A5,$14,$18,$65,$1A,$38,$E5,$92,$4A,$4A,$4A,$85,$14,$A9,$00,$85
-    .byte $13,$06,$12,$26,$13,$06,$12,$26,$13,$06,$12,$26,$13,$06,$12,$26
-    .byte $13,$06,$12,$26,$13,$A5,$12,$18,$65,$14,$85,$12,$A5,$13,$18,$69
-    .byte $20,$85,$13,$A6,$2D,$A5,$13,$9D,$00,$03,$E8,$A5,$12,$9D,$00,$03
-    .byte $E8,$A9,$00,$09,$40,$9D,$00,$03,$E8,$A5,$0F,$9D,$00,$03,$E8,$86
-    .byte $2D,$60
+    .byte $05,$06,$04,$26,$05,$A5,$04,$18,$65
+; data region $07F29A-$07F2A0 (unused): code: part of the map lookup routine at $F251 (LDA $04 / ADC $80 / STA $04 / LDA $05 / ADC $81); no JSR/JMP or pointer to $F251
+    .byte $80,$85,$04,$A5,$05,$65,$81,$85,$05,$A5,$12,$29,$08,$4A,$4A,$85
+    .byte $0F,$A5,$14,$29,$08,$4A,$4A,$4A,$18,$65,$0F,$A8,$B1,$04,$A8,$68
+    .byte $85,$30,$20
+; data region $07F2BD-$07F2E3 (unused): code: end of the routine at $F251 (to RTS at $F2C0) and start of a second map lookup routine at $F2C1 (map bank $85, RTS at $F300), the same code as Get It Right $F946; no JSR/JMP or pointer to $F2C1 in the module's banks
+    .byte $28,$D0,$98,$60,$A5,$30,$48,$A5,$85,$85,$30,$20,$28,$D0,$A5,$13
+    .byte $85,$00,$A5,$73,$85,$01,$20,$48,$D3,$A5,$02,$18,$65,$15,$0A,$A8
+    .byte $B1,$76,$85,$04,$C8,$B1,$76,$85,$05,$A5,$12,$29,$F0,$85,$0F,$A5
+    .byte $14,$4A,$4A,$4A,$4A,$18,$65,$0F,$A8,$B1,$04,$A8,$68,$85,$30,$20
+; data region $07F2FD-$07F323 (unused): code: end of the routine at $F2C1 and start of a third map lookup routine at $F301 (RTS at $F37F), the same code as Get It Right $F986; no JSR/JMP or pointer to $F301 in the module's banks
+    .byte $28,$D0,$98,$60,$A5,$30,$48,$A5,$85,$85,$30,$20,$28,$D0,$A5,$13
+    .byte $85,$00,$A5,$73,$85,$01,$20,$48,$D3,$A5,$02,$18,$65,$15,$0A,$A8
+    .byte $B1,$76,$85,$04,$C8,$B1,$76,$85,$05,$A5,$12,$29,$F0,$85,$0F,$A5
+    .byte $14,$4A,$4A,$4A,$4A,$18,$65,$0F,$A8,$B1,$04,$85,$04,$85,$0F,$A9
+    .byte $00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$0F
+    .byte $85,$04,$A5,$05,$69,$00,$85,$05,$A5,$04,$18,$65,$78,$85,$04,$A5
+    .byte $05,$65,$79,$85,$05,$A5,$12,$29,$08,$4A,$4A,$85,$0F,$A5,$14,$29
+    .byte $08,$4A,$4A,$4A,$18,$65,$0F,$A8,$B1,$04
+; data region $07F377-$07F3E1 (unused): code: end of the routine at $F301 and a routine at $F380 (to RTS at $F3E2) that turns the pixel position $12/$14 plus scroll minus camera into a nametable address in $12/$13, the same code as Get It Right $FA05; no JSR/JMP or pointer to $F380 in the code banks (one word hit in graphics bank 009)
+    .byte $A8,$68,$85,$30,$20,$28,$D0,$98,$60,$A9,$00,$85,$0F,$A5,$12,$18
+    .byte $65,$1B,$38,$E5,$90,$4A,$4A,$4A,$85,$12,$A5,$14,$18,$65,$1A,$38
+    .byte $E5,$92,$4A,$4A,$4A,$85,$14,$A9,$00,$85,$13,$06,$12,$26,$13,$06
+    .byte $12,$26,$13,$06,$12,$26,$13,$06,$12,$26,$13,$06,$12,$26,$13,$A5
+    .byte $12,$18,$65,$14,$85,$12,$A5,$13,$18,$69,$20,$85,$13,$A6,$2D,$A5
+    .byte $13,$9D,$00,$03,$E8,$A5,$12,$9D,$00,$03,$E8,$A9,$00,$09,$40,$9D
+    .byte $00,$03,$E8,$A5,$0F,$9D,$00,$03,$E8,$86,$2D,$60
     LDA NMIFlag                 ; F3E3
     ORA #$20                    ; F3E5
     STA NMIFlag                 ; F3E7
@@ -2145,6 +2190,7 @@ DrawSpriteByIndex:
 LF70F:
     JSR DrawSpriteRecord        ; F70F
     RTS                         ; F712
+; data region $07F713-$07F73E (unused): code: the routine at $F713 (JSR $F720, $F728, $F730, $F738 / RTS) and the four routines it calls ($F720: Y = $00, X = $00; $F728: Y = $10, X = $04; $F730: Y = $20, X = $08; $F738: Y = $30, X = $0C; each JSR $F740 / RTS), which copy four 16-byte palette blocks from ($04) with the palette block copier at $F740, as Flying Fish $F6FD; no JSR/JMP or pointer to $F713 in the module's banks, and $F720-$F738 are called only from it (other word hits for $F720 are the bytes of JSR $F7xx/$C3F7 instructions)
     .byte $20,$20,$F7,$20,$28,$F7,$20,$30,$F7,$20,$38,$F7,$60,$A0,$00,$A2
     .byte $00,$20,$40,$F7,$60,$A0,$10,$A2,$04,$20,$40,$F7,$60,$A0,$20,$A2
     .byte $08,$20,$40,$F7,$60,$A0,$30,$A2,$0C,$20,$40,$F7,$60
@@ -2350,6 +2396,7 @@ NMI:
     RTI                         ; F8D6
 JmpNMIFunPtr:
     JMP (NMIFunPtr)             ; F8D7
+; data region $07F8DA-$07F8DA (unused): code: RTS after JMP ($003C) at $F8D7, never reached because the indirect jump always leaves
     .byte $60
 LF8DB:
     LDA PPUSTATUS               ; F8DB
@@ -2450,4 +2497,5 @@ LF970:
     .incbin "baserom.bin", $07F997, $0663   ; never accessed in recorded play
     .addr NMI                   ; FFFA
     .addr ProMain               ; FFFC
+; data region $07FFFE-$07FFFF (table): IRQ/BRK vector, pointing at IRQ $F95A: the CPU reads it on an IRQ or BRK; none happened in the recordings
     .addr IRQ                   ; FFFE

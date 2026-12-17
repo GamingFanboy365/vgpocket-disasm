@@ -2,9 +2,12 @@
 ; code 6845 bytes, CPU data 31, graphics 0, untouched 6051
 .segment "BANK_1F7"
 
-    .byte $07,$A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6
-    .byte $0D,$BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60
-    .byte $A4,$0D,$B9,$00,$06,$E6,$0D,$60
+; data region $3EE000-$3EE000 (unused): bank 1F7 $E000: bank number byte ($07, the bank's index in the module); no instruction or recording reads it
+    .byte $07
+; data region $3EE001-$3EE027 (unused): code: five small routines for a byte stack at $0600 with pointer $0D (init $E001: $0D = $FF; push/pop with X at $E006/$E00F, with Y at $E017/$E020), the same bytes as at $E001 in Bird Craze, Fungi, Quick Shot and Leap; no JSR/JMP or pointer to them in the code banks (word hits only inside sound data and graphics)
+    .byte $A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6,$0D
+    .byte $BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60,$A4
+    .byte $0D,$B9,$00,$06,$E6,$0D,$60
 RandomNext:
     LDA RandomSeed              ; E028
     ASL A                       ; E02A
@@ -196,6 +199,7 @@ IncStateMajor:
     LDA #$00                    ; E175
     STA StateMinor              ; E177
     RTS                         ; E179
+; data region $3EE17A-$3EE189 (unused): code: the kernel's SetStateMinor ($E17A), NextStateMinor ($E17D) and IncStateMinor ($E187), the same code as in Sub Hunter ($E17A-$E189); nothing calls them
     .byte $85,$2E,$60,$A5,$2E,$29,$F0,$18,$69,$10,$85,$2E,$60,$E6,$2E,$60
 MapRom8000:
     LDA Addr8000Bank            ; E18A
@@ -553,10 +557,13 @@ LE43E:
     BNE LE43E                   ; E461
     RTS                         ; E463
 LE464:
+; data region $3EE464-$3EE46D (unused): decimal place-value table 10000, 1000, 100, 10, 1 (low bytes at $E464, high bytes at $E469), read only by the never-run library routine at $E43C (LDA $E464,Y / $E469,Y, Y = 0-4), which nothing calls
     .byte $10,$E8,$64,$0A,$01
 LE469:
-    .byte $27,$03,$00,$00,$00,$A5,$97,$0A,$A8,$B9,$9D,$00,$18,$65,$0E,$99
-    .byte $9D,$00,$B9,$9E,$00,$65,$0F,$99,$9E,$00,$60
+    .byte $27,$03,$00,$00,$00
+; data region $3EE46E-$3EE483 (unused): code: LDA $97 / ASL / TAY / adds the word in $0E/$0F to the word at $009D,Y / RTS; no JSR/JMP or pointer to $E46E in the module's banks
+    .byte $A5,$97,$0A,$A8,$B9,$9D,$00,$18,$65,$0E,$99,$9D,$00,$B9,$9E,$00
+    .byte $65,$0F,$99,$9E,$00,$60
 RestartIrqTimer:
     LDX IRQEnable               ; E484
     BEQ LE490                   ; E486
@@ -613,6 +620,7 @@ LoadStageNumber:
     STA Addr8000Bank            ; E4DC
     JSR MapRom8000              ; E4DE
     RTS                         ; E4E1
+; data region $3EE4E2-$3EE4E6 (unused): code: LDA Addr8000Bank / PHA / JSR $F083 (the map scroll update) / PLA / STA / JSR MapRom8000 / RTS, the map-update wrapper next to the LoadMap wrapper at $E4BB; nothing calls it
     .byte $A5,$30,$48,$20,$83,$F0,$68,$85,$30,$20,$8A,$E1,$60
 ScreenOn:
     LDA PPUMASK_Shadow          ; E4EF
@@ -718,6 +726,7 @@ LE552:
     RTS                         ; E5A1
 ReadBankedWordTableSigned:
 ; ROM bank $20 + ($06/$07 >> 7) at $8000; word at $8000 + 2 * (((($06/$07) >> 3) & $0F) * 256 + ($00/$01 / 4 & $FF)) -> $02/$03, then sign-applied with $04/$05 (EOR mask) and $0F (+1); its caller passes the absolute value of $14/$15 and $12/$13 and adds $80 + $59 to the result
+; data region $3EE5A2-$3EE600 (unused): code: ReadBankedWordTableSigned ($E5A2-$E601, decodes cleanly to its RTS), called only by the JSR at $E56E in the never-run routine at $E53A, which nothing calls (no JSR/JMP or pointer to $E53A); the same code as Paddle Ball $1BE5A2 and Go Bang $2EE5A2
     .byte $A5,$06,$46,$07,$6A,$46,$07,$6A,$46,$07,$6A,$46,$07,$6A,$46,$07
     .byte $6A,$46,$07,$6A,$46,$07,$6A,$18,$69,$20,$85,$30,$20,$8A,$E1,$46
     .byte $01,$66,$00,$46,$01,$66,$00,$46,$07,$66,$06,$46,$07,$66,$06,$46
@@ -2089,16 +2098,21 @@ GetMapMetatile:
     INY                         ; EF98
 LEF99:
     RTS                         ; EF99
+; data region $3EEF9A-$3EEFA7 (unused): code: a map scroller routine: takes the metatile number at ($78)[$17] + $16, finds its 4-byte record from the word at $7C, and stores the record tile pair for the row/column parity of $68/$69 at $7C00 + $68*32 + $69 and +1; decodes cleanly to RTS at $F00D, the same bytes as at $EF9A in Bird Craze; no JSR/JMP or pointer to $EF9A in the module's banks (the bytes between are identified copies)
     .byte $A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05,$A4,$16,$B1,$04
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
-    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5,$68,$29,$01,$0A
-    .byte $A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8,$B1,$04,$48,$A5
-    .byte $68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06
-    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$69
-    .byte $85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00,$91,$04,$68,$A0
-    .byte $01,$91,$04,$60,$A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05
-    .byte $A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04
-    .byte $26,$05,$A5,$04,$18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+; data region $3EEFC6-$3EF00D (unused): rest of the map scroller routine at $EF9A (ends RTS at $F00D); no JSR/JMP or pointer to $EF9A in the module's banks
+    .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
+    .byte $B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06
+    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5
+    .byte $04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00
+    .byte $91,$04,$68,$A0,$01,$91,$04,$60
+; data region $3EF00E-$3EF01B (unused): code: start of the companion routine at $F00E (the same, but stores the tile and the one below it, record +Y and +Y+2, at +$00 and +$20; RTS at $F082), the same bytes as at $F00E in Bird Craze; no JSR/JMP or pointer to $F00E in the code banks (word hits only in graphics and sound data)
+    .byte $A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05,$A4,$16,$B1,$04
+    .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
+    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+; data region $3EF03A-$3EF082 (unused): code: rest of the companion routine at $F00E, ends RTS at $F082; no JSR/JMP or pointer to $F00E in the code banks
     .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
     .byte $C8,$B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
@@ -3729,6 +3743,7 @@ NMI:
     RTI                         ; FC2A
 JmpNMIFunPtr:
     JMP (NMIFunPtr)             ; FC2B
+; data region $3EFC2E-$3EFC2E (unused): RTS after JMP (NMIFunPtr) at $FC2B, never reached because the indirect jump always leaves (the same JMP/RTS pair as in Bird Craze $FC2E and Sub Hunter $FA03)
     .byte $60
 NMIAPPFun:
     LDA PPUSTATUS               ; FC2F

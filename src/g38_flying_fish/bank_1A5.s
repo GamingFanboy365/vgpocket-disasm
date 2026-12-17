@@ -210,6 +210,7 @@ B1A5_A198:
     LDA ObjInitByte15,X         ; A198
     BEQ B1A5_A1A7               ; A19B
     JMP B1A5_A20C               ; A19D
+; data region $34A1A0-$34A1A6 (unused): code: LDA CatchState ($0574) / CMP #$02 / BEQ $A20C right after the JMP $A20C at $A19D of an object handler: the JMP always leaves, the branch would go to the same place, and nothing refers to $A1A0 (no word, immediate pair or operand), so these 7 bytes never run
     .byte $AD,$74,$05,$C9,$02,$F0,$65
 B1A5_A1A7:
     LDA LaunchRecords+6         ; A1A7
@@ -275,6 +276,7 @@ B1A5_A230:
     LDA ObjInitByte15,X         ; A230
     BEQ B1A5_A23F               ; A233
     JMP B1A5_A295               ; A235
+; data region $34A238-$34A23E (unused): code: LDA CatchState ($0574) / CMP #$02 / BEQ $A295 right after the JMP $A295 at $A235 of an object handler: the JMP always leaves, the branch would go to the same place, and nothing refers to $A238 (no word, immediate pair or operand), so these 7 bytes never run
     .byte $AD,$74,$05,$C9,$02,$F0,$56
 B1A5_A23F:
     LDA LaunchRecords+14        ; A23F
@@ -334,6 +336,7 @@ B1A5_A2B9:
     LDA ObjInitByte15,X         ; A2B9
     BEQ B1A5_A2C8               ; A2BC
     JMP B1A5_A32D               ; A2BE
+; data region $34A2C1-$34A2C7 (unused): code: LDA CatchState ($0574) / CMP #$02 / BEQ $A32D right after the JMP $A32D at $A2BE of an object handler: the JMP always leaves, the branch would go to the same place, and nothing refers to $A2C1 (no word, immediate pair or operand), so these 7 bytes never run
     .byte $AD,$74,$05,$C9,$02,$F0,$65
 B1A5_A2C8:
     LDA LaunchRecords+22        ; A2C8
@@ -399,6 +402,7 @@ B1A5_A351:
     LDA ObjInitByte15,X         ; A351
     BEQ B1A5_A360               ; A354
     JMP B1A5_A3D0               ; A356
+; data region $34A359-$34A35F (unused): code: LDA CatchState ($0574) / CMP #$02 / BEQ $A3D0 right after the JMP $A3D0 at $A356 of an object handler: the JMP always leaves, the branch would go to the same place, and nothing refers to $A359 (no word, immediate pair or operand), so these 7 bytes never run
     .byte $AD,$74,$05,$C9,$02,$F0,$70
 B1A5_A360:
     LDA LaunchRecords+30        ; A360
@@ -606,7 +610,9 @@ B1A5_A519:
     RTS                         ; A519
 B1A5_A51A:
     .addr B1A5_A524             ; A51A
-    .byte $10,$01,$00,$00,$00,$00,$07,$FF
+    .byte $10,$01,$00,$00,$00,$00,$07
+; data region $34A523-$34A523 (unused): entry 1 ($FF) of the frame list of the animation record at $A51A (handler $A524, 16 ticks, 1 frame): EVTActFun ($E97E) reads the list at ObjAnimFrame, which wraps at the frame count 1 ($E9D2) and is reset to 0 by EVTCVTFun ($E914) because the handler clears ObjConvert bit 4 and never writes ObjAnimFrame, so only entry 0 ($07) is read
+    .byte $FF
 B1A5_A524:
     LDA #$68                    ; A524
     STA ObjXLo,X                ; A526
@@ -696,7 +702,9 @@ B1A5_A5D1:
     RTS                         ; A5D1
 B1A5_A5D2:
     .addr B1A5_A5DC             ; A5D2
-    .byte $20,$01,$00,$00,$00,$00,$1A,$1B
+    .byte $20,$01,$00,$00,$00,$00,$1A
+; data region $34A5DB-$34A5DB (unused): entry 1 ($1B) of the frame list of the animation record at $A5D2 (handler $A5DC, 32 ticks, 1 frame): ObjAnimFrame wraps at the frame count 1 ($E9D2) and the handler clears ObjConvert bit 4 and never writes ObjAnimFrame, so EVTActFun ($E98C/$E9B5) only reads entry 0 ($1A)
+    .byte $1B
 B1A5_A5DC:
     LDA ObjXLo,X                ; A5DC
     CMP #$74                    ; A5DF
@@ -751,7 +759,9 @@ B1A5_A641:
     RTS                         ; A641
 B1A5_A642:
     .addr B1A5_A654             ; A642
-    .byte $10,$01,$00,$00,$00,$00,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
+    .byte $10,$01,$00,$00,$00,$00,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24
+; data region $34A653-$34A653 (table): entry 9 ($25, the digit 9 sprite) of the frame list of the catch counter ones-digit object at $A642, read by EVTActFun (LDA ($04),Y at $E98C/$E9B5) with Y = ObjAnimFrame, which the handler $A654 sets from CatchDigits ($057C, 0-9: CheckPlayerCatch wraps it at 9, $A7F4)
+    .byte $25
 B1A5_A654:
     LDA ObjConvert,X            ; A654
     ORA #$10                    ; A657
@@ -788,7 +798,9 @@ B1A5_A694:
     RTS                         ; A694
 B1A5_A695:
     .addr B1A5_A6A7             ; A695
-    .byte $10,$01,$00,$00,$00,$00,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
+    .byte $10,$01,$00,$00,$00,$00,$1C,$1D
+; data region $34A69F-$34A6A6 (table): entries 2-9 ($1E-$25, the digit 2-9 sprites) of the frame list of the catch counter tens-digit object at $A695, read by EVTActFun (LDA ($04),Y at $E98C/$E9B5) with Y = ObjAnimFrame, which the handler $A6A7 sets from CatchDigits+1 ($057D, 0-9, held at 9 by $A800)
+    .byte $1E,$1F,$20,$21,$22,$23,$24,$25
 B1A5_A6A7:
     LDA ObjConvert,X            ; A6A7
     ORA #$10                    ; A6AA
@@ -825,7 +837,9 @@ B1A5_A6E7:
     RTS                         ; A6E7
 B1A5_A6E8:
     .addr B1A5_A6FA             ; A6E8
-    .byte $10,$01,$00,$00,$00,$00,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
+    .byte $10,$01,$00,$00,$00,$00,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24
+; data region $34A6F9-$34A6F9 (table): entry 9 ($25, the digit 9 sprite) of the frame list of the second catch counter ones-digit object at $A6E8, read by EVTActFun ($E98C/$E9B5) with Y = ObjAnimFrame = CatchDigits ($057C, 0-9, set by the handler at $A702)
+    .byte $25
 B1A5_A6FA:
     LDA ObjConvert,X            ; A6FA
     ORA #$10                    ; A6FD
@@ -862,7 +876,9 @@ B1A5_A73A:
     RTS                         ; A73A
 B1A5_A73B:
     .addr B1A5_A74D             ; A73B
-    .byte $10,$01,$00,$00,$00,$00,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
+    .byte $10,$01,$00,$00,$00,$00,$1C,$1D
+; data region $34A745-$34A74C (table): entries 2-9 ($1E-$25, the digit 2-9 sprites) of the frame list of the second catch counter tens-digit object at $A73B, read by EVTActFun ($E98C/$E9B5) with Y = ObjAnimFrame = CatchDigits+1 ($057D, 0-9, set by the handler at $A755)
+    .byte $1E,$1F,$20,$21,$22,$23,$24,$25
 B1A5_A74D:
     LDA ObjConvert,X            ; A74D
     ORA #$10                    ; A750
@@ -1048,7 +1064,9 @@ B1A5_A8BC:
     .byte $1C
 B1A5_A8BD:
     .byte $00,$1E,$00,$20,$00,$22,$00,$2A,$00,$2C,$00,$34,$00,$36,$00,$38
-    .byte $00,$3A,$00
+    .byte $00
+; data region $34A8CE-$34A8CF (table): entry 9 (the digit 9 tile word) of the score digit table at $A8BC, read by LDA $A8BC,Y / $A8BD,Y at $A859-$A8A2 (DrawScore) with Y = 2 * a score digit ($0579-$057B, decimal 0-9, held at 999 by $A7B9)
+    .byte $3A,$00
 EraseLifeIcon:
 ; 2x2 stage block (offset $0018) to the PPU address picked by lives lost $057E (table $A8FC), then waits for the NMI
     LDA LivesLost               ; A8D0
@@ -1075,9 +1093,36 @@ EraseLifeIcon:
 B1A5_A8FC:
     .byte $12
 B1A5_A8FD:
+; data region $34A8FD-$34A8FD (unused): high byte of entry 0 of the life icon PPU offset table at $A8FC, read by LDA $A8FC,Y / $A8FD,Y at $A8D5/$A8DA (EraseLifeIcon) with Y = 2 * LivesLost ($057E); both callers ($A0E0, $AE0F) INC LivesLost before the JSR, so Y is at least 2 and entry 0 is never read (the recorded read of $A8FC is the dummy read of the RTS at $A8FB)
     .byte $00,$12,$00,$0E,$00,$0A,$00,$06,$00
 B1A5_A906:
-    .byte $FF,$00,$FF,$00,$F0,$00,$F0,$00,$80,$00,$80,$00,$60,$00
+    .byte $FF
+; data region $34A907-$34A907 (unused): high byte ($00) of entry 0 of the word table at $A906, read only through its low bytes (LDA $A906,Y at $A372 with Y = 2 * Level, stored to LaunchRecords+28 $05A6); nothing reads $A907 + 2n (no operand or word for $A907)
+    .byte $00
+; data region $34A908-$34A908 (table): low byte of entry 1 of the word table at $A906, read by LDA $A906,Y at $A372 (type 6 object handler $A351) with Y = 2 * Level ($0586, 0-6: $AE19 raises it, State42 restarts at 0 when it reaches 7)
+    .byte $FF
+; data region $34A909-$34A909 (unused): high byte ($00) of entry 1 of the word table at $A906, read only through its low bytes (LDA $A906,Y at $A372 with Y = 2 * Level, stored to LaunchRecords+28 $05A6); nothing reads $A907 + 2n (no operand or word for $A907)
+    .byte $00
+; data region $34A90A-$34A90A (table): low byte of entry 2 of the word table at $A906, read by LDA $A906,Y at $A372 (type 6 object handler $A351) with Y = 2 * Level ($0586, 0-6: $AE19 raises it, State42 restarts at 0 when it reaches 7)
+    .byte $F0
+; data region $34A90B-$34A90B (unused): high byte ($00) of entry 2 of the word table at $A906, read only through its low bytes (LDA $A906,Y at $A372 with Y = 2 * Level, stored to LaunchRecords+28 $05A6); nothing reads $A907 + 2n (no operand or word for $A907)
+    .byte $00
+; data region $34A90C-$34A90C (table): low byte of entry 3 of the word table at $A906, read by LDA $A906,Y at $A372 (type 6 object handler $A351) with Y = 2 * Level ($0586, 0-6: $AE19 raises it, State42 restarts at 0 when it reaches 7)
+    .byte $F0
+; data region $34A90D-$34A90D (unused): high byte ($00) of entry 3 of the word table at $A906, read only through its low bytes (LDA $A906,Y at $A372 with Y = 2 * Level, stored to LaunchRecords+28 $05A6); nothing reads $A907 + 2n (no operand or word for $A907)
+    .byte $00
+; data region $34A90E-$34A90E (table): low byte of entry 4 of the word table at $A906, read by LDA $A906,Y at $A372 (type 6 object handler $A351) with Y = 2 * Level ($0586, 0-6: $AE19 raises it, State42 restarts at 0 when it reaches 7)
+    .byte $80
+; data region $34A90F-$34A90F (unused): high byte ($00) of entry 4 of the word table at $A906, read only through its low bytes (LDA $A906,Y at $A372 with Y = 2 * Level, stored to LaunchRecords+28 $05A6); nothing reads $A907 + 2n (no operand or word for $A907)
+    .byte $00
+; data region $34A910-$34A910 (table): low byte of entry 5 of the word table at $A906, read by LDA $A906,Y at $A372 (type 6 object handler $A351) with Y = 2 * Level ($0586, 0-6: $AE19 raises it, State42 restarts at 0 when it reaches 7)
+    .byte $80
+; data region $34A911-$34A911 (unused): high byte ($00) of entry 5 of the word table at $A906, read only through its low bytes (LDA $A906,Y at $A372 with Y = 2 * Level, stored to LaunchRecords+28 $05A6); nothing reads $A907 + 2n (no operand or word for $A907)
+    .byte $00
+; data region $34A912-$34A912 (table): low byte of entry 6 of the word table at $A906, read by LDA $A906,Y at $A372 (type 6 object handler $A351) with Y = 2 * Level ($0586, 0-6: $AE19 raises it, State42 restarts at 0 when it reaches 7)
+    .byte $60
+; data region $34A913-$34A913 (unused): high byte ($00) of entry 6 of the word table at $A906, read only through its low bytes (LDA $A906,Y at $A372 with Y = 2 * Level, stored to LaunchRecords+28 $05A6); nothing reads $A907 + 2n (no operand or word for $A907)
+    .byte $00
 QueueReadyEndBlock:
 ; 6x2 stage block (offset $0930) to PPU $031C on both nametables (QueueScreenBlockX2, _2), then waits for the NMI; called when an object's $60-frame count ends and $0575 (play started) is set
     LDA #$30                    ; A914
@@ -1851,11 +1896,15 @@ B1A5_AF98:
 B1A5_AFAB:
     .byte $06
 B1A5_AFAC:
-    .byte $03,$05,$04,$06,$03,$05,$04,$06,$03,$05,$04,$05,$04
+    .byte $03
+; data region $34AFAD-$34AFB8 (table): entries 1-6 (byte pairs) of the level table at $AFAB: LDA $AFAC,Y at $AF15 (catch target to $0587) and LDA $AFAB,Y at $AF20 (target digit picture) in InitLevelTime, Y = 2 * Level ($0586, 0-6)
+    .byte $05,$04,$06,$03,$05,$04,$06,$03,$05,$04,$05,$04
 B1A5_AFB9:
     .byte $03
 B1A5_AFBA:
-    .byte $09,$03,$09,$03,$09,$03,$09,$03,$09,$03,$09,$03,$09
+    .byte $09
+; data region $34AFBB-$34AFC6 (table): entries 1-6 of the level time table at $AFB9, read by LDA $AFB9,Y / $AFBA,Y at $AEF3/$AEF9 (InitLevelTime, the time digits $0581/$0580) with Y = 2 * Level (0-6)
+    .byte $03,$09,$03,$09,$03,$09,$03,$09,$03,$09,$03,$09
 GetLaunchGravity:
 ; A = Y speed high byte: $F9 -> $40, $FA -> $38, $FB -> $30, else $28 (stored as the record's Y acceleration $058F, used for $0C44)
     CMP #$F9                    ; AFC7
@@ -1992,7 +2041,9 @@ QueueLevelBlock:
 B1A5_B0D2:
     .byte $00
 B1A5_B0D3:
-    .byte $09,$0C,$09,$18,$09,$24,$09,$80,$09,$8C,$09,$98,$09
+    .byte $09
+; data region $34B0D4-$34B0DF (table): entries 1-6 of the level banner block table at $B0D2, read by LDA $B0D2,Y / $B0D3,Y at $B089/$B08E and $B0AB/$B0B0 (QueueLevelBlock) with Y = 2 * Level (0-6)
+    .byte $0C,$09,$18,$09,$24,$09,$80,$09,$8C,$09,$98,$09
 QueueAllLevelsBanner:
 ; 12x2 stage block (offset $0A00) to PPU $0294 on both nametables, waits for the NMI; called when the level counter $0586 reaches 7
     LDA #$00                    ; B0E0

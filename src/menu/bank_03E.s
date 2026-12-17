@@ -59,6 +59,7 @@ LC1B9:
     .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
     .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
     .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20,$00,$20,$00
+; data region $07C239-$07C242 (unused): map table in LoadMap's format: one pointer ($C23B) and the map record it points at (map bank 1, graphics bits $12, header pointer $8001, then $9000 and $9001), the same bytes as Rainbows' and Bird Craze's map record at $C091; read only by LDA $C239,Y / $C23A,Y at $E7ED/$E7F2 in the map loader at $E7C3, whose only caller is the JSR at $D3F2 in the routine at $D3D5, which nothing calls
     .byte $3B,$C2,$01,$12,$01,$80,$00,$90,$01,$90
 MenuMain:
     LDA #$01                    ; C243
@@ -118,6 +119,7 @@ LC2BD:
     STA ListCursor              ; C2C0
     JSR RunGameList             ; C2C2
     JMP MenuMain                ; C2C5
+; data region $07C2C8-$07C2C8 (unused): code: a lone RTS after JMP MenuMain at $C2C5; no branch, jump or pointer reaches it
     .byte $60
 HardwareTest:
     LDA #$00                    ; C2C9
@@ -182,6 +184,7 @@ LC315:
 LC347:
     JSR EndFrame                ; C347
     JMP LC315                   ; C34A
+; data region $07C34D-$07C350 (unused): code: JSR $D413 / RTS after JMP $C315 at $C34A; no branch, jump or pointer reaches it
     .byte $20,$13,$D4,$60
 LC351:
     .byte $30,$06,$2A,$02,$0D
@@ -343,7 +346,9 @@ LC478:
 LC489:
     .byte $09
 LC48A:
-    .byte $01,$69,$01,$C9,$01,$29,$02,$89,$02,$E9,$02
+    .byte $01,$69,$01,$C9,$01,$29,$02,$89,$02
+; data region $07C493-$07C494 (unused): sixth word ($02E9) of the screen-address table at $C489, which is read with Y = 0 or 2 and with Y = category * 2 for the five categories (LDA $C489,Y / $C48A,Y at $C440-$C452, X 0-4, CategoryIndex wraps at 5), so only words 0-4 are read
+    .byte $E9,$02
 CategoryFirstEntry:
     .byte $00,$05,$09,$0F,$13
 CategoryEntryCount:
@@ -482,6 +487,7 @@ LC593:
     ADC CategoryFirstGame       ; C5A4
     TAY                         ; C5A6
     JMP LaunchSelectedGame      ; C5A7
+; data region $07C5AA-$07C5AA (unused): code: a lone RTS after JMP LaunchSelectedGame at $C5A7; no branch, jump or pointer reaches it
     .byte $60
 DrawListRowSelected:
     TXA                         ; C5AB
@@ -743,11 +749,17 @@ LC772:
     LDA ListCursor              ; C779
     STA ListShownEntry          ; C77B
     RTS                         ; C77D
-    .byte $60,$60,$A9,$00,$85,$82,$A9,$00,$85,$83,$A9,$80,$85,$8B,$A5,$36
-    .byte $29,$01,$F0,$04,$A9,$02,$85,$83,$A5,$36,$29,$02,$F0,$04,$A9,$FE
-    .byte $85,$83,$A5,$36,$29,$04,$F0,$04,$A9,$02,$85,$82,$A5,$36,$29,$08
-    .byte $F0,$04,$A9,$FE,$85,$82,$60,$A5,$40,$29,$03,$20,$13,$D0,$C4,$C7
-    .byte $C5,$C7,$C6,$C7,$C7,$C7,$60,$60,$60,$60
+    .byte $60
+; data region $07C77F-$07C77F (unused): code: a second RTS after the RTS at $C77D that ends the game list drawer; nothing reaches it
+    .byte $60
+; data region $07C780-$07C7B4 (unused): code: a routine at $C780 (to RTS at $C7B4) that turns the map scroller on (MapScrollRequest $8B = $80) and sets its speeds from the held pad ($36): right/left give MapSpeedX $83 = +2/-2, down/up give MapSpeedY $82 = +2/-2, a d-pad map scroll left from the game template; no JSR/JMP or pointer to $C780 in the code banks (one word hit in graphics bank 006)
+    .byte $A9,$00,$85,$82,$A9,$00,$85,$83,$A9,$80,$85,$8B,$A5,$36,$29,$01
+    .byte $F0,$04,$A9,$02,$85,$83,$A5,$36,$29,$02,$F0,$04,$A9,$FE,$85,$83
+    .byte $A5,$36,$29,$04,$F0,$04,$A9,$02,$85,$82,$A5,$36,$29,$08,$F0,$04
+    .byte $A9,$FE,$85,$82,$60
+; data region $07C7B5-$07C7C7 (unused): code: LDA RandomSeed / AND #$03 / JSR JumpTableA ($D013) with four entries $C7C4-$C7C7, each a plain RTS (the empty template state dispatcher); no JSR/JMP or pointer to $C7B5, and the four RTS are reached only through it
+    .byte $A5,$40,$29,$03,$20,$13,$D0,$C4,$C7,$C5,$C7,$C6,$C7,$C7,$C7,$60
+    .byte $60,$60,$60
 DrawVersionDigits:
     LDY #$00                    ; C7C8
 LC7CA:
@@ -1043,8 +1055,9 @@ LCA69:
 LCA6E:
     .byte $53,$6B,$79,$20,$46,$69,$67,$68,$74,$65,$72,$00
 LCA7A:
-    .byte $52,$6F,$61,$64,$20,$52,$61,$63,$65,$00,$53,$65,$61,$77,$6F,$72
-    .byte $6C,$64,$00
+    .byte $52,$6F,$61,$64,$20,$52,$61,$63,$65,$00
+; data region $07CA84-$07CA8C (unused): text: the game name "Seaworld" with its $00 end, between "Road Race" ($CA7A) and "Matching Diamonds" ($CA8D); GameNamePointers ($C96D, 50 words) has no entry for $CA84 and no other word $CA84 or LDA/LDX/LDY pair points at it
+    .byte $53,$65,$61,$77,$6F,$72,$6C,$64,$00
 LCA8D:
     .byte $4D,$61,$74,$63,$68,$69,$6E,$67,$20,$44,$69,$61,$6D,$6F,$6E,$64
     .byte $73,$00
@@ -1125,42 +1138,58 @@ LaunchSubGame:
     .byte $01,$00,$03,$02,$06,$09,$05,$07,$08,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00
+    .byte $00
+; data region $07CC69-$07CC69 (table): entry 0 (game 0) of LaunchSubGame ($CC69), read by LDA LaunchSubGame,Y at $CE6B with Y = game number from MenuOrderToGame (game 0, Motor Rally, is at menu position 6); no recording launched game 0
+    .byte $00
 LaunchChrBase:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$10,$18,$08,$20,$24,$28,$2C
     .byte $30,$34,$38,$3C,$40,$44,$48,$4A,$4C,$4E,$50,$52,$54,$56,$58,$5A
     .byte $5C,$5E,$60,$62,$64,$66,$68,$6A,$6C,$6E,$70,$72,$74,$76,$78,$7A
-    .byte $7C,$7E
+    .byte $7C
+; data region $07CC9B-$07CC9B (table): entry 0 (game 0) of LaunchChrBase ($CC9B), read by LDA LaunchChrBase,Y at $CE6F with Y = game number (game 0 at menu position 6); no recording launched game 0
+    .byte $7E
 LaunchReg2018:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$10,$10,$00,$20,$20,$20,$20
     .byte $30,$30,$30,$30,$40,$40,$40,$40,$40,$40,$50,$50,$50,$50,$50,$50
     .byte $50,$50,$60,$60,$60,$60,$60,$60,$60,$60,$70,$70,$70,$70,$70,$70
-    .byte $70,$70
+    .byte $70
+; data region $07CCCD-$07CCCD (table): entry 0 (game 0) of LaunchReg2018 ($CCCD), read by LDA LaunchReg2018,Y at $CE73 with Y = game number; no recording launched game 0
+    .byte $70
 LaunchReg201A:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00
+    .byte $00
+; data region $07CCFF-$07CCFF (table): entry 0 (game 0) of LaunchReg201A ($CCFF), read by LDA LaunchReg201A,Y at $CE77 with Y = game number; no recording launched game 0
+    .byte $00
 LaunchReg410A:
     .byte $10,$10,$10,$10,$10,$10,$10,$10,$10,$40,$60,$20,$80,$90,$A0,$B0
     .byte $C0,$D0,$E0,$F0,$00,$10,$20,$28,$30,$38,$40,$48,$50,$58,$60,$68
     .byte $70,$78,$80,$88,$90,$98,$A0,$A8,$B0,$B8,$C0,$C8,$D0,$D8,$E0,$E8
-    .byte $F0,$F8
+    .byte $F0
+; data region $07CD31-$07CD31 (table): entry 0 (game 0) of LaunchReg410A ($CD31), read by LDA LaunchReg410A,Y at $CE7B with Y = game number; no recording launched game 0
+    .byte $F8
 LaunchReg410B:
     .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$09,$09,$0A,$0A,$0A,$0A,$0A
     .byte $0A,$0A,$0A,$0A,$0A,$0A,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B
     .byte $0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0B
-    .byte $0B,$0B
+    .byte $0B
+; data region $07CD63-$07CD63 (table): entry 0 (game 0) of LaunchReg410B ($CD63), read by LDA LaunchReg410B,Y at $CE7F with Y = game number; no recording launched game 0
+    .byte $0B
 LaunchReg4106:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00
+    .byte $00
+; data region $07CD95-$07CD95 (table): entry 0 (game 0) of LaunchReg4106 ($CD95), read by LDA LaunchReg4106,Y at $CE83 with Y = game number; no recording launched game 0
+    .byte $00
 LaunchReg4100:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10
     .byte $10,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10,$10
-    .byte $10,$10
+    .byte $10
+; data region $07CDC7-$07CDC7 (table): entry 0 (game 0) of LaunchReg4100 ($CDC7), read by LDA LaunchReg4100,Y at $CE87 with Y = game number; no recording launched game 0
+    .byte $10
 LaunchSelectedGame:
     LDA MenuOrderToGame,Y       ; CDC8
     TAY                         ; CDCB
@@ -1928,10 +1957,13 @@ LoadStageNumber:
     STA Addr8000Bank            ; D3CF
     JSR MapRom8000              ; D3D1
     RTS                         ; D3D4
-    .byte $85,$60,$A5,$91,$85,$62,$A5,$90,$4A,$4A,$4A,$4A,$85,$66,$A5,$93
-    .byte $85,$63,$A5,$92,$4A,$4A,$4A,$4A,$85,$67,$A5,$30,$48,$20,$C3,$E7
-    .byte $68,$85,$30,$20,$28,$D0,$60,$A5,$30,$48,$20,$D6,$EC,$68,$85,$30
-    .byte $20,$28,$D0,$60
+    .byte $85
+; data region $07D3D6-$07D3FB (unused): code: the library routine at $D3D5 (STA $60 map number, camera from $90-$93 into $62/$63/$66/$67, JSR $E7C3 map loader with the bank saved; RTS at $D3FB), the same code as Get It Right $E50B; no JSR/JMP or pointer to $D3D5 in the module's banks (its first byte is read only as the dummy read of the RTS at $D3D4)
+    .byte $60,$A5,$91,$85,$62,$A5,$90,$4A,$4A,$4A,$4A,$85,$66,$A5,$93,$85
+    .byte $63,$A5,$92,$4A,$4A,$4A,$4A,$85,$67,$A5,$30,$48,$20,$C3,$E7,$68
+    .byte $85,$30,$20,$28,$D0,$60
+; data region $07D3FC-$07D408 (unused): code: the map-update wrapper at $D3FC (LDA $30 / PHA / JSR $ECD6 UpdateMapScroll / PLA / STA $30 / JSR MapRom8000 / RTS); no JSR/JMP or pointer to $D3FC in the module's banks
+    .byte $A5,$30,$48,$20,$D6,$EC,$68,$85,$30,$20,$28,$D0,$60
 EndFrameWithPalette:
     LDA NMIFlag                 ; D409
     AND #$EF                    ; D40B
@@ -1945,13 +1977,19 @@ ClearScreenFrame:
     JSR ClearPaletteBuffer      ; D41A
     JSR EndFrame                ; D41D
     RTS                         ; D420
-    .byte $A5,$18,$09,$20,$85,$18,$60
+    .byte $A5
+; data region $07D422-$07D427 (unused): code: the rest of the routine at $D421 (LDA $18 / ORA #$20 / STA $18 / RTS: 8x16 sprites on); no JSR/JMP or pointer to $D421 in the module's banks
+    .byte $18,$09,$20,$85,$18,$60
 SetSprites8x8:
     LDA PPUCTRL_Shadow          ; D428
     AND #$DF                    ; D42A
     STA PPUCTRL_Shadow          ; D42C
     RTS                         ; D42E
-    .byte $A9,$FE,$8D,$CD,$05,$20,$45,$D4,$60,$8D,$CD,$05,$20,$45,$D4,$60
+    .byte $A9
+; data region $07D430-$07D437 (unused): code: the rest of LDA #$FE / STA SndRequest ($05CD) / JSR $D445 / RTS at $D42F (stop all sounds); no JSR/JMP or pointer to $D42F in the module's banks
+    .byte $FE,$8D,$CD,$05,$20,$45,$D4,$60
+; data region $07D438-$07D43E (unused): code: STA SndRequest / JSR $D445 / RTS at $D438 (request sound A); no JSR/JMP or pointer to $D438 in the module's banks
+    .byte $8D,$CD,$05,$20,$45,$D4,$60
 JmpClrACTFun:
     JMP ClrACTFun               ; D43F
 JmpBiosKeyFun:
@@ -1970,25 +2008,31 @@ LD44F:
     ORA #$80                    ; D45A
     STA NMIFlag                 ; D45C
     RTS                         ; D45E
-    .byte $A9,$00,$85,$05,$85,$04,$A9,$00,$85,$0F,$A5,$15,$10,$0A,$A9,$FF
-    .byte $85,$05,$85,$04,$A9,$01,$85,$0F,$A5,$14,$45,$04,$18,$65,$0F,$85
-    .byte $00,$A5,$15,$45,$05,$69,$00,$85,$01,$A5,$13,$85,$07,$A5,$12,$85
-    .byte $06,$A5,$30,$48,$20,$C7,$D4,$68,$85,$30,$20,$28,$D0,$A5,$02,$18
-    .byte $69,$80,$18,$65,$59,$60,$A9,$00,$85,$00,$A9,$00,$85,$01,$A5,$13
-    .byte $85,$07,$A5,$12,$85,$06,$A5,$30,$48,$20,$27,$D5,$68,$85,$30,$20
-    .byte $28,$D0,$A5,$02,$18,$65,$58,$60,$A5,$06,$46,$07,$6A,$46,$07,$6A
-    .byte $46,$07,$6A,$46,$07,$6A,$46,$07,$6A,$46,$07,$6A,$46,$07,$6A,$18
-    .byte $69,$20,$85,$30,$20,$28,$D0,$46,$01,$66,$00,$46,$01,$66,$00,$46
-    .byte $07,$66,$06,$46,$07,$66,$06,$46,$07,$66,$06,$A5,$06,$29,$0F,$85
-    .byte $01,$06,$00,$26,$01,$A5,$01,$09,$80,$85,$01,$A0,$00,$B1,$00,$85
-    .byte $02,$C8,$B1,$00,$85,$03,$A5,$02,$45,$04,$18,$65,$0F,$85,$02,$A5
-    .byte $03,$45,$05,$69,$00,$85,$03,$60,$A5,$07,$4A,$18,$69,$20,$85,$30
-    .byte $20,$28,$D0,$46,$01,$66,$00,$46,$01,$66,$00,$A5,$07,$29,$01,$85
-    .byte $07,$46,$07,$66,$06,$46,$07,$66,$06,$46,$07,$66,$06,$06,$06,$26
-    .byte $07,$06,$06,$26,$07,$06,$06,$26,$07,$06,$06,$26,$07,$06,$06,$26
-    .byte $07,$06,$06,$26,$07,$A5,$06,$05,$00,$85,$00,$A5,$07,$85,$01,$06
-    .byte $00,$26,$01,$A5,$01,$09,$80,$85,$01,$A0,$00,$B1,$00,$85,$02,$C8
-    .byte $B1,$00,$85,$03,$60
+    .byte $A9
+; data region $07D460-$07D4A4 (unused): code: the routine at $D45F (absolute value of $14/$15 into $00/$01 with its sign in $04/$05/$0F, $12/$13 into $06/$07, JSR $D4C7 with the bank saved, then $02 + $80 + $59; RTS at $D4A4), the same code as Get It Right $E595; no JSR/JMP or pointer to $D45F in the module's banks
+    .byte $00,$85,$05,$85,$04,$A9,$00,$85,$0F,$A5,$15,$10,$0A,$A9,$FF,$85
+    .byte $05,$85,$04,$A9,$01,$85,$0F,$A5,$14,$45,$04,$18,$65,$0F,$85,$00
+    .byte $A5,$15,$45,$05,$69,$00,$85,$01,$A5,$13,$85,$07,$A5,$12,$85,$06
+    .byte $A5,$30,$48,$20,$C7,$D4,$68,$85,$30,$20,$28,$D0,$A5,$02,$18,$69
+    .byte $80,$18,$65,$59,$60
+; data region $07D4A5-$07D4C6 (unused): code: the routine at $D4A5 ($00/$01 = 0, $12/$13 into $06/$07, JSR $D527 with the bank saved, then $02 + $58; RTS at $D4C6); no JSR/JMP or pointer to $D4A5 in the module's banks
+    .byte $A9,$00,$85,$00,$A9,$00,$85,$01,$A5,$13,$85,$07,$A5,$12,$85,$06
+    .byte $A5,$30,$48,$20,$27,$D5,$68,$85,$30,$20,$28,$D0,$A5,$02,$18,$65
+    .byte $58,$60
+; data region $07D4C7-$07D526 (unused): code: ReadBankedWordTableSigned ($D4C7, to RTS at $D526), called only from $D493 in the uncalled routine at $D45F
+    .byte $A5,$06,$46,$07,$6A,$46,$07,$6A,$46,$07,$6A,$46,$07,$6A,$46,$07
+    .byte $6A,$46,$07,$6A,$46,$07,$6A,$18,$69,$20,$85,$30,$20,$28,$D0,$46
+    .byte $01,$66,$00,$46,$01,$66,$00,$46,$07,$66,$06,$46,$07,$66,$06,$46
+    .byte $07,$66,$06,$A5,$06,$29,$0F,$85,$01,$06,$00,$26,$01,$A5,$01,$09
+    .byte $80,$85,$01,$A0,$00,$B1,$00,$85,$02,$C8,$B1,$00,$85,$03,$A5,$02
+    .byte $45,$04,$18,$65,$0F,$85,$02,$A5,$03,$45,$05,$69,$00,$85,$03,$60
+; data region $07D527-$07D583 (unused): code: ReadBankedWordTable ($D527, to RTS at $D583), called only from $D4B8 in the uncalled routine at $D4A5 (other word hits only in graphics banks)
+    .byte $A5,$07,$4A,$18,$69,$20,$85,$30,$20,$28,$D0,$46,$01,$66,$00,$46
+    .byte $01,$66,$00,$A5,$07,$29,$01,$85,$07,$46,$07,$66,$06,$46,$07,$66
+    .byte $06,$46,$07,$66,$06,$06,$06,$26,$07,$06,$06,$26,$07,$06,$06,$26
+    .byte $07,$06,$06,$26,$07,$06,$06,$26,$07,$06,$06,$26,$07,$A5,$06,$05
+    .byte $00,$85,$00,$A5,$07,$85,$01,$06,$00,$26,$01,$A5,$01,$09,$80,$85
+    .byte $01,$A0,$00,$B1,$00,$85,$02,$C8,$B1,$00,$85,$03,$60
 ReturnToMenu:
     LDA #$00                    ; D584
     PHA                         ; D586

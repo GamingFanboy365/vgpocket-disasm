@@ -2,6 +2,7 @@
 ; code 4975 bytes, CPU data 480, graphics 0, untouched 2749
 .segment "BANK_1BD"
 
+; data region $37A000-$37A000 (unused): bank number byte: the first byte of each of the module's last banks holds the bank's offset in the module in 4 KB units ($1BD: $0A, $1BF: $0E; $1B9 holds $00 and $1BA $FF, graphics); nothing reads it; the object type table follows at $A001
     .byte $0A
 B1BD_A001:
     .addr B1BD_A015             ; A001
@@ -40,7 +41,9 @@ B1BD_A037:
     .addr B1BD_A039             ; A037
 B1BD_A039:
     .addr B1BD_A04B             ; A039
-    .byte $20,$0A,$00,$00,$00,$04,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14
+    .byte $20,$0A,$00,$00,$00,$04,$0B,$0C
+; data region $37A043-$37A04A (unused): frames for the digits 2-9 in the frame list (at +8, 10 entries, count $0A at +3, one frame per digit) of the points-digit object action record at $A039: its handler $A04B sets bit 4 of ObjConvert and puts the digit $058B into ObjAnimFrame, and EVTActFun ($EA26) reads the frame with LDA ($04),Y at $EA34; that digit is the hundreds of the match count $0585 (AddMatchScore $B2DE-$B2E3), at most 84 (the well holds 84 cells), so it is always 0
+    .byte $0D,$0E,$0F,$10,$11,$12,$13,$14
 B1BD_A04B:
     LDA ObjConvert,X            ; A04B
     ORA #$10                    ; A04E
@@ -64,7 +67,11 @@ B1BD_A06E:
     .addr B1BD_A070             ; A06E
 B1BD_A070:
     .addr B1BD_A082             ; A070
-    .byte $20,$0A,$00,$00,$00,$04,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14
+    .byte $20,$0A,$00,$00,$00,$04,$0B,$0C,$0D
+; data region $37A07B-$37A080 (table): frames for the digits 3-8 in the frame list (at +8, 10 entries, count $0A at +3, one frame per digit) of the points-digit object action record at $A070: its handler $A082 sets bit 4 of ObjConvert and puts the digit $058C into ObjAnimFrame, and EVTActFun ($EA26) reads the frame with LDA ($04),Y at $EA34; that digit is the tens of the match count (0-8); the recordings showed only small matches
+    .byte $0E,$0F,$10,$11,$12,$13
+; data region $37A081-$37A081 (unused): the frame for the digit 9 in the frame list (at +8, 10 entries, count $0A at +3, one frame per digit) of the points-digit object action record at $A070: its handler $A082 sets bit 4 of ObjConvert and puts the digit $058C into ObjAnimFrame, and EVTActFun ($EA26) reads the frame with LDA ($04),Y at $EA34; that digit is the tens of the match count, which never reaches 90 (the well holds 84 cells)
+    .byte $14
 B1BD_A082:
     LDA ObjConvert,X            ; A082
     ORA #$10                    ; A085
@@ -108,7 +115,9 @@ B1BD_A0D2:
     .addr B1BD_A0D4             ; A0D2
 B1BD_A0D4:
     .addr B1BD_A0E6             ; A0D4
-    .byte $20,$0A,$00,$00,$00,$04,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14
+    .byte $20,$0A,$00,$00,$00,$04,$0B,$0C
+; data region $37A0DE-$37A0E5 (unused): frames for the digits 2-9 in the frame list (at +8, 10 entries, count $0A at +3, one frame per digit) of the points-digit object action record at $A0D4: its handler $A0E6 sets bit 4 of ObjConvert and puts the digit $058E into ObjAnimFrame, and EVTActFun ($EA26) reads the frame with LDA ($04),Y at $EA34; AddMatchScore always stores 0 in that digit ($B300)
+    .byte $0D,$0E,$0F,$10,$11,$12,$13,$14
 B1BD_A0E6:
     LDA ObjConvert,X            ; A0E6
     ORA #$10                    ; A0E9
@@ -130,7 +139,9 @@ B1BD_A104:
     .addr B1BD_A106             ; A104
 B1BD_A106:
     .addr B1BD_A118             ; A106
-    .byte $20,$0A,$00,$00,$00,$04,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14
+    .byte $20,$0A,$00,$00,$00,$04,$0B,$0C
+; data region $37A110-$37A117 (unused): frames for the digits 2-9 in the frame list (at +8, 10 entries, count $0A at +3, one frame per digit) of the points-digit object action record at $A106: its handler $A118 sets bit 4 of ObjConvert and puts the digit $058F into ObjAnimFrame, and EVTActFun ($EA26) reads the frame with LDA ($04),Y at $EA34; AddMatchScore always stores 0 in that digit ($B303)
+    .byte $0D,$0E,$0F,$10,$11,$12,$13,$14
 B1BD_A118:
     LDA ObjConvert,X            ; A118
     ORA #$10                    ; A11B
@@ -898,6 +909,7 @@ DrawFallingPiece:
     LDA PieceRow                ; A875
     AND #$0F                    ; A878
     JSR JumpTableA              ; A87A
+; data region $37A87D-$37A87E (table): entry 0 (DrawPieceBottomJewelOnly) of the jump table after JSR JumpTableA at $A87A in DrawFallingPiece, indexed by PieceRow ($057D) & $0F: the piece's row is 0 only when it has just appeared
     .word DrawPieceBottomJewelOnly; A87D
     .word DrawPieceLowerTwoJewels; A87F
     .word DrawPieceThreeJewels  ; A881
@@ -1492,8 +1504,10 @@ LoadPieceCursor:
     LDA PieceCell               ; AD1E
     STA CursorCell              ; AD21
     RTS                         ; AD24
-    .byte $AD,$82,$05,$8D,$7C,$05,$AD,$83,$05,$8D,$7D,$05,$AD,$84,$05,$8D
-    .byte $7E,$05,$60
+    .byte $AD
+; data region $37AD26-$37AD37 (unused): code: the routine at $AD25, LDA $0582 / STA $057C / LDA $0583 / STA $057D / LDA $0584 / STA $057E / RTS (the cursor back into the piece position, the reverse of LoadPieceCursor $AD12); no JSR/JMP or pointer to $AD25 in the module's banks
+    .byte $82,$05,$8D,$7C,$05,$AD,$83,$05,$8D,$7D,$05,$AD,$84,$05,$8D,$7E
+    .byte $05,$60
 GetWellCellIndex:
 ; $0584 = row offset of row $0583 + column $0582
     LDY CursorRow               ; AD38
@@ -2257,12 +2271,17 @@ SetLevelBackgroundColor:
 B1BD_B398:
     .byte $2C,$28
 ; data region $37B39A-$37B3A1 (table): bank 1BD $B39A-$B3A1: fall delays for levels 2-9, read by AdvanceLevel ($B347) after INC $059B (level starts at 1; level $0A and up uses 2 without the table)
-    .byte $20,$18,$10,$0C,$0A,$08,$06,$04,$02
+    .byte $20,$18,$10,$0C,$0A,$08,$06,$04
+; data region $37B3A2-$37B3A2 (unused): an eleventh byte ($02) after the fall-delay table at $B398 (levels 0-9): AdvanceLevel ($B347) reads LDA $B398,Y only for levels below $0A and loads 2 directly from level 10 on, the same value as this byte
+    .byte $02
 B1BD_B3A3:
 ; data region $37B3A3-$37B3A6 (table): bank 1BD $B3A3-$B3A6: backdrop colour by level mod 4 (TakeDecimalDigit remainder), read by SetLevelBackgroundColor ($B362) from AdvanceLevel
+    .byte $16,$11,$19,$27
+; data region $37B3A7-$37B3BA (unused): five more copies of the four backdrop colours $16 $11 $19 $27 at $B3A3: SetLevelBackgroundColor ($B362) indexes the table with the level mod 4 (0-3), so only the first four bytes are read
     .byte $16,$11,$19,$27,$16,$11,$19,$27,$16,$11,$19,$27,$16,$11,$19,$27
-    .byte $16,$11,$19,$27,$16,$11,$19,$27
+    .byte $16,$11,$19,$27
 B1BD_B3BB:
+; data region $37B3BB-$37B3BD (table): entries 0-2 of the points table at $B3BB read by AddMatchScore ($B2AE) with the matched jewel count $0585, which is at least 3 for a match
     .byte $03,$03,$03,$03,$05,$07
 ; data region $37B3C1-$37B3E1 (table): bank 1BD $B3C1-$B3E1: points per matched jewel count $0585 = 6-38 (the table $B3BB runs up to the RTS at $B3E2; the well holds 84 cells), read by AddMatchScore ($B2AE)
     .byte $09,$0B,$0D,$0F,$11,$13,$15,$17,$19,$1B,$1D,$1F,$21,$23,$25,$27

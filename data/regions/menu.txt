@@ -37,3 +37,90 @@
 07E625 07E635 table ; attribute AND mask table, 16 entries, read by AND $E625,Y at $E5AC with Y = attribute quadrant (0-3) * 4 + palette (0-3)
 07F231 07F241 table ; attribute ORA mask table, 16 entries, read by ORA $F231,Y at $F1FB with Y = attribute quadrant (0-3) * 4 + palette (0-3)
 07F241 07F251 table ; attribute AND mask table, 16 entries, read by AND $F241,Y at $F1F8 with Y = attribute quadrant (0-3) * 4 + palette (0-3)
+06A000 06A001 unused ; bank 035 $8000: bank number byte ($05, the bank's index within banks 030-03F, as $0E at bank 03E $C000); no instruction or recording reads it
+06C000 06C001 unused ; bank 036 $8000: bank number byte ($06, the bank's index within banks 030-03F); no instruction or recording reads it
+06E000 06E001 unused ; bank 037 $8000: bank number byte ($07, the bank's index within banks 030-03F); no instruction or recording reads it
+072000 072001 unused ; bank 039 $8000: bank number byte ($09, the bank's index within banks 030-03F); no instruction or recording reads it
+074000 074001 unused ; bank 03A $8000: bank number byte ($0A, the bank's index within banks 030-03F); no instruction or recording reads it
+078000 078001 unused ; bank 03C $8000: bank number byte ($0C, the bank's index within banks 030-03F); no instruction or recording reads it
+07A000 07A001 unused ; bank 03D $8000: bank number byte ($0D, the bank's index within banks 030-03F); no instruction or recording reads it
+07810D 078112 unused ; code: the end of ApplySoundMute ($80F6), whose only caller is the JSR $80F6 at $815E in the entry at $8142, which nothing calls (word hits for $8142 only in graphics banks 000-00F)
+0790A0 0790BD sound ; three channel-5 (DMC) streams at $90A0, $90A6 and $90B3, each ending $FF, pointed at by the sound headers $8E52-$8E65 (sounds 1-5), the drum sounds that PlayDrumSound ($8CFA) starts for noise-channel notes 0-4 through the drum table at $8DDC (LDA $8DDC,X at $8528); the stream parser reads them when such a drum note plays, which no recording did
+079176 079179 sound ; the last two notes and the $FF end of channel 0 ($914F) of sound $28 (header $9145), the sound of request 0 (LDA #$00 / STA SndRequest at $C366, request table $90BD); read by the stream parser when the sound plays to its end, which no recording did
+079179 07917E unused ; a loop jump ($FE $FF, back to $914F) and a $FD byte after the $FF that ends channel 0 of sound $28: the driver stops the channel at $FF, so it never reads them
+0791A5 0791A9 sound ; the last three notes and the $FF end of channel 1 ($917E) of sound $28 (request 0, at $C366); read by the stream parser when the sound plays to its end, which no recording did
+0791A9 0791AE unused ; a loop jump ($FE $FF, back to $917E) and a $FD byte after the $FF that ends channel 1 of sound $28; never read
+0791C5 0791C9 sound ; the last three notes and the $FF end of channel 2 ($91AE) of sound $28 (request 0, at $C366); read by the stream parser when the sound plays to its end, which no recording did
+0791C9 0791CE unused ; a loop jump ($FE $FF, back to $91AE) and a $FD byte after the $FF that ends channel 2 of sound $28; never read
+07923A 07923D unused ; the loop target ($91D8) of the $FE $FF jump at the end of channel 0 of sound $29 (header $91CE) and the $FD after it; sound $29 is request 1 only (request table $90BD), and the menu requests only 0, $10 and $FE ($C366, $C407, $C4D0, $C3EE, $F89D); the stream is the same as at $12B46E up to this jump
+079280 079283 unused ; the loop target ($923D) of the jump at the end of channel 1 of sound $29 (never requested, see $923A) and the $FD after it
+0792BA 0792BD unused ; the loop target ($9283) of the jump at the end of channel 2 of sound $29 (never requested) and the $FD after it
+079353 079356 unused ; the loop target ($92C7) of the jump at the end of channel 0 of sound $2A (header $92BD, request 2 only, never requested) and the $FD after it
+0793A8 0793AB unused ; the loop target ($9356) of the jump at the end of channel 1 of sound $2A (never requested) and the $FD after it
+0793F4 0793F7 unused ; the loop target ($93AB) of the jump at the end of channel 2 of sound $2A (never requested) and the $FD after it
+079466 079477 unused ; the last notes of channel 0 ($9401) of sound $2B (header $93F7, request 3 only, never requested), its loop jump back to $9401 and a $FD byte
+0794B9 0794CE unused ; the last notes of channel 1 ($9477) of sound $2B (never requested), its loop jump back to $9477 and a $FD byte
+079505 079518 unused ; the last notes of channel 2 ($94CE) of sound $2B (never requested), its loop jump back to $94CE and a $FD byte
+079518 079522 unused ; a sound header with one channel (channel 4 stream at $951C) and its stream (one note then $FF), the same bytes as Get It Right's sound 6 stream at $9DD1; not in the sound pointer table ($90ED: entry 6 is $9522, the header that follows) and no other word $9518 in the code banks (one hit in data bank 03B)
+07C239 07C243 unused ; map table in LoadMap's format: one pointer ($C23B) and the map record it points at (map bank 1, graphics bits $12, header pointer $8001, then $9000 and $9001), the same bytes as Rainbows' and Bird Craze's map record at $C091; read only by LDA $C239,Y / $C23A,Y at $E7ED/$E7F2 in the map loader at $E7C3, whose only caller is the JSR at $D3F2 in the routine at $D3D5, which nothing calls
+07C2C8 07C2C9 unused ; code: a lone RTS after JMP MenuMain at $C2C5; no branch, jump or pointer reaches it
+07C34D 07C351 unused ; code: JSR $D413 / RTS after JMP $C315 at $C34A; no branch, jump or pointer reaches it
+07C493 07C495 unused ; sixth word ($02E9) of the screen-address table at $C489, which is read with Y = 0 or 2 and with Y = category * 2 for the five categories (LDA $C489,Y / $C48A,Y at $C440-$C452, X 0-4, CategoryIndex wraps at 5), so only words 0-4 are read
+07C5AA 07C5AB unused ; code: a lone RTS after JMP LaunchSelectedGame at $C5A7; no branch, jump or pointer reaches it
+07C77F 07C780 unused ; code: a second RTS after the RTS at $C77D that ends the game list drawer; nothing reaches it
+07C780 07C7B5 unused ; code: a routine at $C780 (to RTS at $C7B4) that turns the map scroller on (MapScrollRequest $8B = $80) and sets its speeds from the held pad ($36): right/left give MapSpeedX $83 = +2/-2, down/up give MapSpeedY $82 = +2/-2, a d-pad map scroll left from the game template; no JSR/JMP or pointer to $C780 in the code banks (one word hit in graphics bank 006)
+07C7B5 07C7C8 unused ; code: LDA RandomSeed / AND #$03 / JSR JumpTableA ($D013) with four entries $C7C4-$C7C7, each a plain RTS (the empty template state dispatcher); no JSR/JMP or pointer to $C7B5, and the four RTS are reached only through it
+07CA84 07CA8D unused ; text: the game name "Seaworld" with its $00 end, between "Road Race" ($CA7A) and "Matching Diamonds" ($CA8D); GameNamePointers ($C96D, 50 words) has no entry for $CA84 and no other word $CA84 or LDA/LDX/LDY pair points at it
+07CC69 07CC6A table ; entry 0 (game 0) of LaunchSubGame ($CC69), read by LDA LaunchSubGame,Y at $CE6B with Y = game number from MenuOrderToGame (game 0, Motor Rally, is at menu position 6); no recording launched game 0
+07CC9B 07CC9C table ; entry 0 (game 0) of LaunchChrBase ($CC9B), read by LDA LaunchChrBase,Y at $CE6F with Y = game number (game 0 at menu position 6); no recording launched game 0
+07CCCD 07CCCE table ; entry 0 (game 0) of LaunchReg2018 ($CCCD), read by LDA LaunchReg2018,Y at $CE73 with Y = game number; no recording launched game 0
+07CCFF 07CD00 table ; entry 0 (game 0) of LaunchReg201A ($CCFF), read by LDA LaunchReg201A,Y at $CE77 with Y = game number; no recording launched game 0
+07CD31 07CD32 table ; entry 0 (game 0) of LaunchReg410A ($CD31), read by LDA LaunchReg410A,Y at $CE7B with Y = game number; no recording launched game 0
+07CD63 07CD64 table ; entry 0 (game 0) of LaunchReg410B ($CD63), read by LDA LaunchReg410B,Y at $CE7F with Y = game number; no recording launched game 0
+07CD95 07CD96 table ; entry 0 (game 0) of LaunchReg4106 ($CD95), read by LDA LaunchReg4106,Y at $CE83 with Y = game number; no recording launched game 0
+07CDC7 07CDC8 table ; entry 0 (game 0) of LaunchReg4100 ($CDC7), read by LDA LaunchReg4100,Y at $CE87 with Y = game number; no recording launched game 0
+07D3D6 07D3FC unused ; code: the library routine at $D3D5 (STA $60 map number, camera from $90-$93 into $62/$63/$66/$67, JSR $E7C3 map loader with the bank saved; RTS at $D3FB), the same code as Get It Right $E50B; no JSR/JMP or pointer to $D3D5 in the module's banks (its first byte is read only as the dummy read of the RTS at $D3D4)
+07D3FC 07D409 unused ; code: the map-update wrapper at $D3FC (LDA $30 / PHA / JSR $ECD6 UpdateMapScroll / PLA / STA $30 / JSR MapRom8000 / RTS); no JSR/JMP or pointer to $D3FC in the module's banks
+07D422 07D428 unused ; code: the rest of the routine at $D421 (LDA $18 / ORA #$20 / STA $18 / RTS: 8x16 sprites on); no JSR/JMP or pointer to $D421 in the module's banks
+07D430 07D438 unused ; code: the rest of LDA #$FE / STA SndRequest ($05CD) / JSR $D445 / RTS at $D42F (stop all sounds); no JSR/JMP or pointer to $D42F in the module's banks
+07D438 07D43F unused ; code: STA SndRequest / JSR $D445 / RTS at $D438 (request sound A); no JSR/JMP or pointer to $D438 in the module's banks
+07D460 07D4A5 unused ; code: the routine at $D45F (absolute value of $14/$15 into $00/$01 with its sign in $04/$05/$0F, $12/$13 into $06/$07, JSR $D4C7 with the bank saved, then $02 + $80 + $59; RTS at $D4A4), the same code as Get It Right $E595; no JSR/JMP or pointer to $D45F in the module's banks
+07D4A5 07D4C7 unused ; code: the routine at $D4A5 ($00/$01 = 0, $12/$13 into $06/$07, JSR $D527 with the bank saved, then $02 + $58; RTS at $D4C6); no JSR/JMP or pointer to $D4A5 in the module's banks
+07D4C7 07D527 unused ; code: ReadBankedWordTableSigned ($D4C7, to RTS at $D526), called only from $D493 in the uncalled routine at $D45F
+07D527 07D584 unused ; code: ReadBankedWordTable ($D527, to RTS at $D583), called only from $D4B8 in the uncalled routine at $D4A5 (other word hits only in graphics banks)
+07E00A 07E030 unused ; code: five small routines for a byte stack at $0600 with pointer $0D (init $E00A: $0D = $FF; push/pop with X at $E00F/$E018, with Y at $E020/$E029), the same bytes as at $E001 in Get It Right, Rainbows and Bird Craze; no JSR/JMP or pointer to them in the code banks (word hits only in graphics and data banks and one inside AND #$0F / CPX at $866E)
+07E1B6 07E1BA unused ; entries 2 and 3 (DrawNametablesLayout2/3) of the jump table after JSR JumpTableA at $E1AF in DrawStageNametables, indexed by StageLayout AND 3; the menu's four stage records ($C009, $C095, $C121, $C1AD; LoadStageNumber is called with 0-3 only) have layout bytes 0, 0, 0 and 1
+07E635 07E63B unused ; code: start of a second stage loader at $E635 (STA $52, stage record into $4A-$57; RTS at $E74C), the same code as Get It Right $ECBA; its only caller is the JSR $E635 at $E794 in the uncalled sequence player at $E74D (the menu loads its stages with LoadStageHoldPalette at $E031)
+07E6E2 07E6EA unused ; code: LDA $25 / AND #$F7 / ORA $53 / STA $25 inside the second stage loader at $E635, whose only caller is the uncalled sequence player at $E74D
+07E74C 07E74D unused ; code: the closing RTS of the second stage loader at $E635, whose only caller is the uncalled sequence player at $E74D
+07E74D 07E7C3 unused ; code: a stage-sequence player: from the list at ($5C) it loads each stage ($D3C2) and waits ($5E & $0F frames or a button) at $E74D, then at $E784 steps through the list ($FF ends, $FE restarts, $FD keeps the picture, other values load that stage with JSR $E635), to RTS at $E7C2; the same code as Get It Right $EDD2; no JSR/JMP or pointer to $E74D in the code banks (one word hit in graphics bank 002)
+07E7EA 07E7EB unused ; code: the operand ($60, MapNumber) of LDA $60 at $E7E9 inside the map loader at $E7C3 (the same code as Get It Right's LoadMapHoldPalette $EE48), called only from $D3F2 in the uncalled routine at $D3D5
+07E808 07E81F unused ; code: the map record reads ($85, $86, header pointer into $00/$01, LDA $85 / STA $30 / JSR MapRom8000) inside the map loader at $E7C3, called only from the uncalled routine at $D3D5
+07E8B7 07E904 unused ; code: the camera/attribute set-up (adds ($47/$48 + 2) * 2 or * 32 to $87/$88, JSR $D034, LDA $25 / AND #$F7 / ORA $89 / STA $25 / STA $2018, JSR $E9F0) inside the map loader at $E7C3, called only from the uncalled routine at $D3D5
+07E982 07E989 unused ; code: LDA $98 / STA $30 / JSR MapRom8000 (map bank to $8000) inside the map loader at $E7C3, called only from the uncalled routine at $D3D5
+07E9A2 07E9A4 unused ; code: the operand of JSR GetMapScreenInfo ($EFFF) at $E9A1 inside the map loader at $E7C3, called only from the uncalled routine at $D3D5
+07ECD6 07ED40 unused ; code: UpdateMapScroll ($ECD6 to RTS at $ED3F: JSR $F0FE, $EF78, $F013 and the edge drawers $EE9B, $EEE5, $EF07, $EF56), the same code as Get It Right $F35B; called only from $D3FF in the never-run wrapper at $D3FC
+07EE9B 07EEE5 unused ; code: the map edge drawer at $EE9B (to RTS at $EEE4), called only from $ED01 in UpdateMapScroll ($ECD6), which never runs
+07EEE5 07EEEB unused ; code: start of the map edge drawer at $EEE5 (RTS at $EF06), called only from $ED04 in UpdateMapScroll, which never runs
+07EF04 07EF07 unused ; code: the operand of the last JSR and the RTS of the edge drawer at $EEE5, called only from the never-run UpdateMapScroll
+07EF07 07EF56 unused ; code: the map edge drawer at $EF07 (to RTS at $EF55), called only from $ED07 in UpdateMapScroll, which never runs
+07EF56 07EF5C unused ; code: start of the map edge drawer at $EF56 (RTS at $EF77), called only from $ED0A in UpdateMapScroll, which never runs
+07EF75 07EF78 unused ; code: the operand of the last JSR and the RTS of the edge drawer at $EF56, called only from the never-run UpdateMapScroll
+07EF78 07EFFF unused ; code: LimitMapScrollX at $EF78 (to RTS at $EFFE; JSR CheckMapRightEdge $F15B and CheckMapBottomEdge $F197), called only from $ECEE in UpdateMapScroll, which never runs
+07EFFF 07F013 unused ; code: GetMapScreenInfo at $EFFF (to RTS at $F012), called only from the map loader ($E9A1), LimitMapScrollX_2 ($F042, $F076, $F0B7, $F0EB) and UpdateScreenScrollFlags ($F132, $F151), none of which runs
+07F013 07F0FE unused ; code: LimitMapScrollX_2 at $F013 (to RTS at $F0FD; JSR $F15B, $F197 and GetMapScreenInfo $EFFF), called only from $ECF1 in UpdateMapScroll, which never runs
+07F116 07F15B unused ; code: most of UpdateScreenScrollFlags ($F0FE, to RTS at $F15A): its only caller is the JSR at $ECEB in UpdateMapScroll ($ECD6), which never runs
+07F15B 07F15D unused ; code: start of CheckMapRightEdge ($F15B, to RTS at $F196), called only from $EF88 and $F035 in the never-run LimitMapScrollX/LimitMapScrollX_2
+07F177 07F178 unused ; code: a byte of CheckMapRightEdge ($F15B-$F196), called only from never-run library code ($EF88, $F035)
+07F191 07F197 unused ; code: the end of CheckMapRightEdge (to its RTS at $F196), called only from never-run library code ($EF88, $F035)
+07F197 07F199 unused ; code: start of CheckMapBottomEdge ($F197, to RTS at $F1D2), called only from never-run library code ($EFCB, $F0AA)
+07F1B3 07F1B4 unused ; code: a byte of CheckMapBottomEdge ($F197-$F1D2), called only from never-run library code ($EFCB, $F0AA)
+07F1CD 07F1D2 unused ; code: the end of CheckMapBottomEdge (before its RTS at $F1D2), called only from never-run library code ($EFCB, $F0AA)
+07F251 07F274 unused ; code: start of a map lookup routine at $F251 (map bank $98 at $8000, a screen from the screen table at ($7C), the metatile at $80/$81; RTS at $F2C0), the same code as Get It Right $F8D6; no JSR/JMP or pointer to $F251 in the module's banks
+07F29A 07F2A1 unused ; code: part of the map lookup routine at $F251 (LDA $04 / ADC $80 / STA $04 / LDA $05 / ADC $81); no JSR/JMP or pointer to $F251
+07F2BD 07F2E4 unused ; code: end of the routine at $F251 (to RTS at $F2C0) and start of a second map lookup routine at $F2C1 (map bank $85, RTS at $F300), the same code as Get It Right $F946; no JSR/JMP or pointer to $F2C1 in the module's banks
+07F2FD 07F324 unused ; code: end of the routine at $F2C1 and start of a third map lookup routine at $F301 (RTS at $F37F), the same code as Get It Right $F986; no JSR/JMP or pointer to $F301 in the module's banks
+07F377 07F3E2 unused ; code: end of the routine at $F301 and a routine at $F380 (to RTS at $F3E2) that turns the pixel position $12/$14 plus scroll minus camera into a nametable address in $12/$13, the same code as Get It Right $FA05; no JSR/JMP or pointer to $F380 in the code banks (one word hit in graphics bank 009)
+07F713 07F73F unused ; code: the routine at $F713 (JSR $F720, $F728, $F730, $F738 / RTS) and the four routines it calls ($F720: Y = $00, X = $00; $F728: Y = $10, X = $04; $F730: Y = $20, X = $08; $F738: Y = $30, X = $0C; each JSR $F740 / RTS), which copy four 16-byte palette blocks from ($04) with the palette block copier at $F740, as Flying Fish $F6FD; no JSR/JMP or pointer to $F713 in the module's banks, and $F720-$F738 are called only from it (other word hits for $F720 are the bytes of JSR $F7xx/$C3F7 instructions)
+07F8DA 07F8DB unused ; code: RTS after JMP ($003C) at $F8D7, never reached because the indirect jump always leaves
+07FFFE 080000 table ; IRQ/BRK vector, pointing at IRQ $F95A: the CPU reads it on an IRQ or BRK; none happened in the recordings

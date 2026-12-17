@@ -1,7 +1,8 @@
 ; Boot menu -- bank $03C, file $078000-$079FFF, CPU $8000-$9FFF
-; code 3173 bytes, CPU data 481, graphics 0, untouched 6012
+; code 3140 bytes, CPU data 481, graphics 0, untouched 6012
 .segment "BANK_03C"
 
+; data region $078000-$078000 (unused): bank 03C $8000: bank number byte ($0C, the bank's index within banks 030-03F); no instruction or recording reads it
     .byte $0C
 StopAllSounds:
 ; clears the six channels' sound numbers, then SilenceAPU
@@ -133,7 +134,9 @@ B03C_80F1:
 ApplySoundMute:
 ; sound driver, called when the mute request differs from the mute flag (CMP at $815B): A nonzero -> JMP $8013 (silence the APU); zero -> RestoreChannelVolume-style rewrite of channel 0 (JSR $811C, X = Y = 0) if channel 0 has a sound and channel 4 none; stores A in the channel register-offset byte, not in the mute flag
     .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$0B,$05,$D0,$0C,$AD
-    .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$81,$60
+    .byte $07,$05,$F0,$07,$A2,$00,$A0
+; data region $07810D-$078111 (unused): code: the end of ApplySoundMute ($80F6), whose only caller is the JSR $80F6 at $815E in the entry at $8142, which nothing calls (word hits for $8142 only in graphics banks 000-00F)
+    .byte $00,$20,$1C,$81,$60
 ; data region $078112-$07811C (code): code reachable from executed code but not decoded: BNE at $8124, reached by BEQ fall-through at $8C79
     .byte $A9,$30,$9D,$00,$40,$20,$AB,$8C,$D0,$12
 RestoreChannelVolume:
@@ -142,22 +145,9 @@ RestoreChannelVolume:
 ; data region $07811E-$078141 (code): code reachable from executed code but not decoded: JSR at $8C7E, reached by BEQ fall-through at $8C79
     .byte $05,$29,$41,$0D,$69,$05,$D0,$EC,$BD,$5B,$05,$20,$86,$82,$A2,$00
     .byte $BD,$A9,$05,$99,$02,$40,$20,$AB,$8C,$BD,$55,$05,$09,$08,$99,$03
-    .byte $40,$4C,$AB,$8C
-; library code that never runs (static decode, see tools/libcode.py)
-    LDA SndFrameDivider         ; 8142
-    BEQ B03C_8158               ; 8145
-    INC SndFrameDivCount        ; 8147
-    LDA SndFrameDivCount        ; 814A
-    CMP SndFrameDivider         ; 814D
-    BNE B03C_8158               ; 8150
-    LDA #$00                    ; 8152
-    STA SndFrameDivCount        ; 8154
-    RTS                         ; 8157
-B03C_8158:
-    LDA SndMuteRequest          ; 8158
-    CMP SndMuteFlag             ; 815B
-    BEQ UpdateSoundChannels     ; 815E
-    JSR ApplySoundMute          ; 8160
+    .byte $40,$4C,$AB,$8C,$AD,$6A,$05,$F0,$11,$EE,$70,$05,$AD,$70,$05,$CD
+    .byte $6A,$05,$D0,$06,$A9,$00,$8D,$70,$05,$60,$AD,$00,$05,$CD,$69,$05
+    .byte $F0,$03,$20,$F6,$80
 UpdateSoundChannels:
 ; UpdateSoundChannel for each of the six channels that has a sound number
     LDX #$00                    ; 8163
@@ -1980,6 +1970,7 @@ B03C_9033:
     .byte $2C,$0D,$00,$3A,$2C,$0D,$00,$3A,$2C,$0D,$00,$45,$2C,$0D,$00,$50
     .byte $2C,$0D,$00,$5B,$2C,$0D,$00,$66,$2C,$0D,$00,$71,$2C
 B03C_90A0:
+; data region $0790A0-$0790BC (sound): three channel-5 (DMC) streams at $90A0, $90A6 and $90B3, each ending $FF, pointed at by the sound headers $8E52-$8E65 (sounds 1-5), the drum sounds that PlayDrumSound ($8CFA) starts for noise-channel notes 0-4 through the drum table at $8DDC (LDA $8DDC,X at $8528); the stream parser reads them when such a drum note plays, which no recording did
     .byte $01,$45,$24,$21,$11,$FF
 B03C_90A6:
     .byte $01,$A2,$A1,$71,$61,$51,$50,$51,$50,$51,$50,$41,$FF
@@ -2019,18 +2010,30 @@ B03C_9145:
 B03C_914F:
     .byte $E9,$30,$EA,$05,$D8,$B1,$17,$72,$E4,$41,$91,$41,$91,$41,$41,$91
     .byte $41,$91,$E3,$20,$20,$C0,$00,$E4,$B0,$B0,$90,$40,$70,$B0,$C0,$40
-    .byte $E3,$50,$40,$20,$00,$E4,$43,$41,$41,$FF,$FE,$FF
+    .byte $E3,$50,$40,$20,$00,$E4,$43
+; data region $079176-$079178 (sound): the last two notes and the $FF end of channel 0 ($914F) of sound $28 (header $9145), the sound of request 0 (LDA #$00 / STA SndRequest at $C366, request table $90BD); read by the stream parser when the sound plays to its end, which no recording did
+    .byte $41,$41,$FF
+; data region $079179-$07917D (unused): a loop jump ($FE $FF, back to $914F) and a $FD byte after the $FF that ends channel 0 of sound $28: the driver stops the channel at $FF, so it never reads them
+    .byte $FE,$FF
     .addr B03C_914F             ; 917B
     .byte $FD
 B03C_917E:
     .byte $EA,$05,$D8,$B1,$17,$72,$E4,$90,$B0,$E3,$00,$20,$41,$00,$40,$C0
     .byte $00,$41,$41,$C1,$50,$50,$40,$40,$20,$20,$00,$E4,$B0,$70,$B0,$E3
-    .byte $40,$00,$20,$40,$50,$70,$93,$91,$91,$93,$FF,$FE,$FF
+    .byte $40,$00,$20,$40,$50,$70,$93
+; data region $0791A5-$0791A8 (sound): the last three notes and the $FF end of channel 1 ($917E) of sound $28 (request 0, at $C366); read by the stream parser when the sound plays to its end, which no recording did
+    .byte $91,$91,$93,$FF
+; data region $0791A9-$0791AD (unused): a loop jump ($FE $FF, back to $917E) and a $FD byte after the $FF that ends channel 1 of sound $28; never read
+    .byte $FE,$FF
     .addr B03C_917E             ; 91AB
     .byte $FD
 B03C_91AE:
     .byte $EA,$05,$D8,$02,$C1,$E4,$91,$C1,$91,$C1,$91,$C1,$91,$C1,$91,$C1
-    .byte $91,$C1,$91,$C1,$91,$91,$C1,$91,$91,$91,$FF,$FE,$FF
+    .byte $91,$C1,$91,$C1,$91,$91,$C1
+; data region $0791C5-$0791C8 (sound): the last three notes and the $FF end of channel 2 ($91AE) of sound $28 (request 0, at $C366); read by the stream parser when the sound plays to its end, which no recording did
+    .byte $91,$91,$91,$FF
+; data region $0791C9-$0791CD (unused): a loop jump ($FE $FF, back to $91AE) and a $FD byte after the $FF that ends channel 2 of sound $28; never read
+    .byte $FE,$FF
     .addr B03C_91AE             ; 91CB
     .byte $FD
 B03C_91CE:
@@ -2049,6 +2052,7 @@ B03C_91D8:
     .byte $E2,$21,$01,$E3,$20,$00,$20,$00,$E4,$B0,$E3,$20,$B0,$20,$E2,$01
     .byte $E3,$B1,$00,$E4,$B0,$E3,$00,$E4,$B0,$E3,$01,$21,$41,$71,$91,$B1
     .byte $FE,$FF
+; data region $07923A-$07923C (unused): the loop target ($91D8) of the $FE $FF jump at the end of channel 0 of sound $29 (header $91CE) and the $FD after it; sound $29 is request 1 only (request table $90BD), and the menu requests only 0, $10 and $FE ($C366, $C407, $C4D0, $C3EE, $F89D); the stream is the same as at $12B46E up to this jump
     .addr B03C_91D8             ; 923A
     .byte $FD
 B03C_923D:
@@ -2057,6 +2061,7 @@ B03C_923D:
     .byte $71,$41,$71,$41,$71,$01,$71,$41,$71,$41,$71,$E4,$91,$E3,$01,$91
     .byte $C1,$91,$C1,$E4,$71,$E3,$21,$71,$21,$71,$21,$01,$C1,$01,$C1,$01
     .byte $C1,$FE,$FF
+; data region $079280-$079282 (unused): the loop target ($923D) of the jump at the end of channel 1 of sound $29 (never requested, see $923A) and the $FD after it
     .addr B03C_923D             ; 9280
     .byte $FD
 B03C_9283:
@@ -2064,6 +2069,7 @@ B03C_9283:
     .byte $C1,$21,$C1,$71,$C1,$71,$C1,$01,$C1,$01,$C1,$01,$C1,$01,$C1,$41
     .byte $C1,$41,$C1,$41,$C1,$41,$C1,$41,$C1,$21,$C1,$21,$C1,$21,$C1,$01
     .byte $C1,$01,$C1,$01,$01,$FE,$FF
+; data region $0792BA-$0792BC (unused): the loop target ($9283) of the jump at the end of channel 2 of sound $29 (never requested) and the $FD after it
     .addr B03C_9283             ; 92BA
     .byte $FD
 B03C_92BD:
@@ -2084,6 +2090,7 @@ B03C_92C7:
     .byte $B0,$E3,$01,$20,$40,$50,$E2,$20,$E3,$00,$20,$40,$E2,$00,$E3,$B0
     .byte $E4,$B0,$E3,$90,$E4,$90,$E3,$70,$E4,$B0,$E3,$01,$20,$E2,$20,$40
     .byte $20,$E3,$B0,$B0,$90,$B0,$E2,$01,$C1,$C3,$FE,$FF
+; data region $079353-$079355 (unused): the loop target ($92C7) of the jump at the end of channel 0 of sound $2A (header $92BD, request 2 only, never requested) and the $FD after it
     .addr B03C_92C7             ; 9353
     .byte $FD
 B03C_9356:
@@ -2093,6 +2100,7 @@ B03C_9356:
     .byte $41,$01,$51,$01,$41,$01,$21,$21,$41,$41,$21,$21,$01,$01,$21,$21
     .byte $01,$01,$E4,$41,$41,$71,$71,$71,$71,$71,$E3,$21,$01,$71,$41,$71
     .byte $FE,$FF
+; data region $0793A8-$0793AA (unused): the loop target ($9356) of the jump at the end of channel 1 of sound $2A (never requested) and the $FD after it
     .addr B03C_9356             ; 93A8
     .byte $FD
 B03C_93AB:
@@ -2101,6 +2109,7 @@ B03C_93AB:
     .byte $C1,$41,$C1,$41,$C1,$41,$C1,$41,$C1,$21,$C1,$41,$C1,$21,$C1,$01
     .byte $C1,$21,$C1,$21,$C1,$21,$C1,$41,$C1,$E4,$71,$C1,$E3,$21,$C1,$21
     .byte $C1,$41,$C1,$01,$C1,$01,$C1,$FE,$FF
+; data region $0793F4-$0793F6 (unused): the loop target ($93AB) of the jump at the end of channel 2 of sound $2A (never requested) and the $FD after it
     .addr B03C_93AB             ; 93F4
     .byte $FD
 B03C_93F7:
@@ -2118,8 +2127,9 @@ B03C_9401:
     .byte $40,$30,$40,$B0,$70,$40,$50,$E4,$B0,$E3,$70,$40,$50,$E4,$91,$E3
     .byte $01,$41,$91,$71,$51,$41,$21,$40,$40,$E2,$01,$E3,$41,$B1,$00,$00
     .byte $91,$B1,$71,$E4,$90,$90,$E3,$51,$70,$50,$40,$20,$41,$01,$E4,$91
-    .byte $B1,$90,$91,$E3,$50,$70,$50,$40,$20,$41,$41,$41,$41,$93,$C3,$C3
-    .byte $C3,$FE,$FF
+    .byte $B1,$90,$91,$E3,$50
+; data region $079466-$079476 (unused): the last notes of channel 0 ($9401) of sound $2B (header $93F7, request 3 only, never requested), its loop jump back to $9401 and a $FD byte
+    .byte $70,$50,$40,$20,$41,$41,$41,$41,$93,$C3,$C3,$C3,$FE,$FF
     .addr B03C_9401             ; 9474
     .byte $FD
 B03C_9477:
@@ -2127,18 +2137,23 @@ B03C_9477:
     .byte $01,$41,$21,$91,$51,$91,$21,$91,$51,$91,$E4,$B1,$E3,$71,$41,$71
     .byte $E4,$B1,$E3,$71,$41,$71,$E4,$91,$E3,$01,$41,$01,$41,$91,$41,$21
     .byte $41,$71,$41,$71,$41,$01,$41,$71,$21,$51,$21,$41,$41,$C1,$41,$C1
-    .byte $21,$51,$41,$71,$01,$41,$01,$41,$E4,$91,$E3,$41,$01,$41,$91,$41
-    .byte $01,$41,$FE,$FF
+    .byte $21,$51
+; data region $0794B9-$0794CD (unused): the last notes of channel 1 ($9477) of sound $2B (never requested), its loop jump back to $9477 and a $FD byte
+    .byte $41,$71,$01,$41,$01,$41,$E4,$91,$E3,$41,$01,$41,$91,$41,$01,$41
+    .byte $FE,$FF
     .addr B03C_9477             ; 94CB
     .byte $FD
 B03C_94CE:
     .byte $EA,$02,$D7,$02,$E3,$41,$C1,$41,$C1,$41,$C1,$41,$C1,$21,$C1,$21
     .byte $C1,$21,$C1,$21,$C1,$41,$C1,$41,$C1,$41,$C1,$41,$C1,$01,$C1,$01
     .byte $C1,$01,$C1,$41,$C1,$41,$C1,$41,$C1,$41,$C1,$41,$C1,$21,$C1,$21
-    .byte $C1,$41,$C1,$41,$C1,$21,$C1,$41,$C1,$01,$C1,$C1,$01,$01,$C1,$41
-    .byte $C1,$01,$C1,$C1,$41,$FE,$FF
+    .byte $C1,$41,$C1,$41,$C1,$21,$C1
+; data region $079505-$079517 (unused): the last notes of channel 2 ($94CE) of sound $2B (never requested), its loop jump back to $94CE and a $FD byte
+    .byte $41,$C1,$01,$C1,$C1,$01,$01,$C1,$41,$C1,$01,$C1,$C1,$41,$FE,$FF
     .addr B03C_94CE             ; 9515
-    .byte $FD,$00,$04,$1C,$95,$0F,$10,$AA,$F0,$EF,$FF
+    .byte $FD
+; data region $079518-$079521 (unused): a sound header with one channel (channel 4 stream at $951C) and its stream (one note then $FF), the same bytes as Get It Right's sound 6 stream at $9DD1; not in the sound pointer table ($90ED: entry 6 is $9522, the header that follows) and no other word $9518 in the code banks (one hit in data bank 03B)
+    .byte $00,$04,$1C,$95,$0F,$10,$AA,$F0,$EF,$FF
 B03C_9522:
     .byte $00,$04
     .addr B03C_9526             ; 9524

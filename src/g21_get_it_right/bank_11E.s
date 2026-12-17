@@ -73,7 +73,9 @@ LC1C4:
     .byte $1B,$FF,$FF,$26,$05,$3B,$14,$2C,$15,$FF,$FF,$22,$2D,$0A,$36,$28
     .byte $1B,$FF,$FF,$24,$24,$1B,$24,$24,$1B,$FF,$FF,$16,$29,$31,$32,$0D
     .byte $0E,$FF,$FF,$36,$2D,$1B,$36,$2D,$1B,$FF,$FF,$1C,$38,$31,$23,$07
-    .byte $0E,$FF,$FF,$2A,$15,$0A,$15,$2A,$11,$FF,$FF
+    .byte $0E,$FF,$FF,$2A,$15,$0A,$15,$2A,$11
+; data region $23C25D-$23C25E (unused): the two $FF padding bytes 6-7 of row 19 of the 8-byte-per-level socket link table at $C1BF: LDA $C1BF-$C1C4,X at $C9B9-$C9D7 (InitLevelState, X = Level * 8) read bytes 0-5 only
+    .byte $FF,$FF
 LC25F:
     .byte $03
 LC260:
@@ -92,160 +94,303 @@ LC263:
     .byte $01,$FF,$FF,$FF,$03,$04,$01,$02,$00,$FF,$FF,$FF,$03,$02,$00,$04
     .byte $01,$FF,$FF,$FF,$01,$04,$03,$00,$02,$FF,$FF,$FF,$04,$02,$03,$01
     .byte $00,$FF,$FF,$FF,$03,$04,$00,$02,$01,$FF,$FF,$FF,$04,$02,$01,$00
-    .byte $03,$FF,$FF,$FF,$03,$00,$04,$02,$01,$FF,$FF,$FF
+    .byte $03,$FF,$FF,$FF,$03,$00,$04,$02,$01
+; data region $23C2FC-$23C2FE (unused): the three $FF padding bytes 5-7 of row 19 of the 8-byte-per-level piece socket table at $C25F: LDA $C25F-$C263,X at $C99B-$C9B3 (InitLevelState, X = Level * 8) read bytes 0-4 only
+    .byte $FF,$FF,$FF
 LC2FF:
 ; data region $23C2FF-$23C30D (table): move path X table $C2FF of socket 0 (GetMovePath $CC4F), row for target socket 0: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $23C30E-$23C30E (unused): byte 15 of the 16-byte row for target socket 0 of the move path X table at $C2FF (socket 0): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $00
 ; data region $23C30F-$23C31D (table): move path X table $C2FF of socket 0 (GetMovePath $CC4F), row for target socket 1: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $59,$58,$57,$56,$56,$55,$55,$55,$55,$55,$56,$56,$57,$58,$59,$5A
+    .byte $59,$58,$57,$56,$56,$55,$55,$55,$55,$55,$56,$56,$57,$58,$59
+; data region $23C31E-$23C31E (unused): byte 15 of the 16-byte row for target socket 1 of the move path X table at $C2FF (socket 0): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $5A
 ; data region $23C31F-$23C32D (table): move path X table $C2FF of socket 0 (GetMovePath $CC4F), row for target socket 2: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $5E,$61,$64,$67,$6A,$6D,$6F,$72,$74,$76,$78,$7A,$7C,$7D,$7E,$80
+    .byte $5E,$61,$64,$67,$6A,$6D,$6F,$72,$74,$76,$78,$7A,$7C,$7D,$7E
+; data region $23C32E-$23C32E (unused): byte 15 of the 16-byte row for target socket 2 of the move path X table at $C2FF (socket 0): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $80
 ; data region $23C32F-$23C33D (table): move path X table $C2FF of socket 0 (GetMovePath $CC4F), row for target socket 3: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $5E,$63,$67,$6C,$71,$76,$7B,$80,$85,$8A,$8E,$94,$99,$9D,$A2,$A5
+    .byte $5E,$63,$67,$6C,$71,$76,$7B,$80,$85,$8A,$8E,$94,$99,$9D,$A2
+; data region $23C33E-$23C33E (unused): byte 15 of the 16-byte row for target socket 3 of the move path X table at $C2FF (socket 0): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $A5
 ; data region $23C33F-$23C34D (table): move path X table $C2FF of socket 0 (GetMovePath $CC4F), row for target socket 4: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $5F,$63,$67,$6C,$71,$76,$7B,$80,$85,$8A,$8E,$92,$97,$9C,$A1,$A5
+    .byte $5F,$63,$67,$6C,$71,$76,$7B,$80,$85,$8A,$8E,$92,$97,$9C,$A1
+; data region $23C34E-$23C34E (unused): byte 15 of the 16-byte row for target socket 4 of the move path X table at $C2FF (socket 0): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $A5
 ; data region $23C34F-$23C35D (table): move path X table $C2FF of socket 0 (GetMovePath $CC4F), row for target socket 5: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $5A,$5C,$5E,$60,$62,$64,$66,$68,$6C,$6F,$71,$74,$77,$7A,$7D,$80
+    .byte $5A,$5C,$5E,$60,$62,$64,$66,$68,$6C,$6F,$71,$74,$77,$7A,$7D
+; data region $23C35E-$23C35E (unused): byte 15 of the 16-byte row for target socket 5 of the move path X table at $C2FF (socket 0): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $80
 LC35F:
 ; data region $23C35F-$23C36D (table): move path X table $C35F of socket 1 (GetMovePath $CC4F), row for target socket 0: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $59,$58,$57,$56,$56,$55,$55,$55,$55,$55,$56,$57,$58,$59,$5A,$5F
+    .byte $59,$58,$57,$56,$56,$55,$55,$55,$55,$55,$56,$57,$58,$59,$5A
+; data region $23C36E-$23C36E (unused): byte 15 of the 16-byte row for target socket 0 of the move path X table at $C35F (socket 1): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $5F
 ; data region $23C36F-$23C37D (table): move path X table $C35F of socket 1 (GetMovePath $CC4F), row for target socket 1: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $23C37E-$23C37E (unused): byte 15 of the 16-byte row for target socket 1 of the move path X table at $C35F (socket 1): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $00
 ; data region $23C37F-$23C38D (table): move path X table $C35F of socket 1 (GetMovePath $CC4F), row for target socket 2: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $5C,$5D,$5F,$61,$63,$66,$68,$6B,$6E,$70,$73,$75,$78,$7A,$7D,$80
+    .byte $5C,$5D,$5F,$61,$63,$66,$68,$6B,$6E,$70,$73,$75,$78,$7A,$7D
+; data region $23C38E-$23C38E (unused): byte 15 of the 16-byte row for target socket 2 of the move path X table at $C35F (socket 1): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $80
 ; data region $23C38F-$23C39D (table): move path X table $C35F of socket 1 (GetMovePath $CC4F), row for target socket 3: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $5F,$64,$69,$6D,$72,$76,$7B,$80,$87,$8A,$8F,$93,$97,$9B,$A0,$A6
+    .byte $5F,$64,$69,$6D,$72,$76,$7B,$80,$87,$8A,$8F,$93,$97,$9B,$A0
+; data region $23C39E-$23C39E (unused): byte 15 of the 16-byte row for target socket 3 of the move path X table at $C35F (socket 1): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $A6
 ; data region $23C39F-$23C3AD (table): move path X table $C35F of socket 1 (GetMovePath $CC4F), row for target socket 4: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $5F,$64,$69,$6E,$73,$77,$7B,$80,$85,$8A,$8F,$94,$98,$9D,$A1,$A5
+    .byte $5F,$64,$69,$6E,$73,$77,$7B,$80,$85,$8A,$8F,$94,$98,$9D,$A1
+; data region $23C3AE-$23C3AE (unused): byte 15 of the 16-byte row for target socket 4 of the move path X table at $C35F (socket 1): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $A5
 ; data region $23C3AF-$23C3BD (table): move path X table $C35F of socket 1 (GetMovePath $CC4F), row for target socket 5: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $5E,$62,$65,$67,$6A,$6D,$6F,$72,$74,$76,$79,$7A,$7C,$7D,$7E,$80
+    .byte $5E,$62,$65,$67,$6A,$6D,$6F,$72,$74,$76,$79,$7A,$7C,$7D,$7E
+; data region $23C3BE-$23C3BE (unused): byte 15 of the 16-byte row for target socket 5 of the move path X table at $C35F (socket 1): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $80
 LC3BF:
 ; data region $23C3BF-$23C3CD (table): move path X table $C3BF of socket 2 (GetMovePath $CC4F), row for target socket 0: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $7E,$7D,$7C,$7A,$78,$76,$74,$72,$6F,$6D,$6A,$67,$64,$61,$5E,$5F
+    .byte $7E,$7D,$7C,$7A,$78,$76,$74,$72,$6F,$6D,$6A,$67,$64,$61,$5E
+; data region $23C3CE-$23C3CE (unused): byte 15 of the 16-byte row for target socket 0 of the move path X table at $C3BF (socket 2): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $5F
 ; data region $23C3CF-$23C3DD (table): move path X table $C3BF of socket 2 (GetMovePath $CC4F), row for target socket 1: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $7D,$7A,$78,$75,$73,$70,$6E,$6B,$68,$66,$63,$61,$5F,$5D,$5C,$5A
+    .byte $7D,$7A,$78,$75,$73,$70,$6E,$6B,$68,$66,$63,$61,$5F,$5D,$5C
+; data region $23C3DE-$23C3DE (unused): byte 15 of the 16-byte row for target socket 1 of the move path X table at $C3BF (socket 2): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $5A
 ; data region $23C3DF-$23C3ED (table): move path X table $C3BF of socket 2 (GetMovePath $CC4F), row for target socket 2: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $23C3EE-$23C3EE (unused): byte 15 of the 16-byte row for target socket 2 of the move path X table at $C3BF (socket 2): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $00
 ; data region $23C3EF-$23C3FD (table): move path X table $C3BF of socket 2 (GetMovePath $CC4F), row for target socket 3: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $83,$86,$89,$8C,$8F,$91,$94,$96,$99,$9B,$9E,$9F,$A1,$A3,$A4,$A6
+    .byte $83,$86,$89,$8C,$8F,$91,$94,$96,$99,$9B,$9E,$9F,$A1,$A3,$A4
+; data region $23C3FE-$23C3FE (unused): byte 15 of the 16-byte row for target socket 3 of the move path X table at $C3BF (socket 2): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $A6
 ; data region $23C3FF-$23C40D (table): move path X table $C3BF of socket 2 (GetMovePath $CC4F), row for target socket 4: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $81,$82,$84,$86,$87,$8A,$8C,$8D,$90,$92,$95,$98,$9B,$9E,$A2,$A5
+    .byte $81,$82,$84,$86,$87,$8A,$8C,$8D,$90,$92,$95,$98,$9B,$9E,$A2
+; data region $23C40E-$23C40E (unused): byte 15 of the 16-byte row for target socket 4 of the move path X table at $C3BF (socket 2): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $A5
 ; data region $23C40F-$23C41D (table): move path X table $C3BF of socket 2 (GetMovePath $CC4F), row for target socket 5: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80
+    .byte $80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80
+; data region $23C41E-$23C41E (unused): byte 15 of the 16-byte row for target socket 5 of the move path X table at $C3BF (socket 2): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $80
 LC41F:
 ; data region $23C41F-$23C42D (table): move path X table $C41F of socket 3 (GetMovePath $CC4F), row for target socket 0: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $A2,$9D,$99,$94,$8E,$8A,$85,$80,$7B,$76,$71,$6C,$67,$63,$5E,$5F
+    .byte $A2,$9D,$99,$94,$8E,$8A,$85,$80,$7B,$76,$71,$6C,$67,$63,$5E
+; data region $23C42E-$23C42E (unused): byte 15 of the 16-byte row for target socket 0 of the move path X table at $C41F (socket 3): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $5F
 ; data region $23C42F-$23C43D (table): move path X table $C41F of socket 3 (GetMovePath $CC4F), row for target socket 1: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $A0,$9B,$97,$93,$8F,$8A,$87,$80,$7B,$76,$72,$6D,$69,$64,$5F,$5A
+    .byte $A0,$9B,$97,$93,$8F,$8A,$87,$80,$7B,$76,$72,$6D,$69,$64,$5F
+; data region $23C43E-$23C43E (unused): byte 15 of the 16-byte row for target socket 1 of the move path X table at $C41F (socket 3): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $5A
 ; data region $23C43F-$23C44D (table): move path X table $C41F of socket 3 (GetMovePath $CC4F), row for target socket 2: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $A4,$A3,$A1,$9F,$9E,$9B,$99,$96,$94,$91,$8F,$8C,$89,$86,$83,$80
+    .byte $A4,$A3,$A1,$9F,$9E,$9B,$99,$96,$94,$91,$8F,$8C,$89,$86,$83
+; data region $23C44E-$23C44E (unused): byte 15 of the 16-byte row for target socket 2 of the move path X table at $C41F (socket 3): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $80
 ; data region $23C44F-$23C45D (table): move path X table $C41F of socket 3 (GetMovePath $CC4F), row for target socket 3: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $23C45E-$23C45E (unused): byte 15 of the 16-byte row for target socket 3 of the move path X table at $C41F (socket 3): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $00
 ; data region $23C45F-$23C46D (table): move path X table $C41F of socket 3 (GetMovePath $CC4F), row for target socket 4: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $A7,$A8,$A9,$AA,$AA,$AB,$AB,$AB,$AB,$AB,$AA,$AA,$A9,$A8,$A7,$A5
+    .byte $A7,$A8,$A9,$AA,$AA,$AB,$AB,$AB,$AB,$AB,$AA,$AA,$A9,$A8,$A7
+; data region $23C46E-$23C46E (unused): byte 15 of the 16-byte row for target socket 4 of the move path X table at $C41F (socket 3): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $A5
 ; data region $23C46F-$23C47D (table): move path X table $C41F of socket 3 (GetMovePath $CC4F), row for target socket 5: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $A2,$9E,$9B,$98,$96,$93,$90,$8D,$8B,$89,$87,$85,$83,$82,$81,$80
+    .byte $A2,$9E,$9B,$98,$96,$93,$90,$8D,$8B,$89,$87,$85,$83,$82,$81
+; data region $23C47E-$23C47E (unused): byte 15 of the 16-byte row for target socket 5 of the move path X table at $C41F (socket 3): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $80
 LC47F:
 ; data region $23C47F-$23C48D (table): move path X table $C47F of socket 4 (GetMovePath $CC4F), row for target socket 0: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $A5,$A1,$9C,$97,$92,$8E,$8A,$85,$80,$7B,$76,$71,$6C,$67,$63,$5F
+    .byte $A5,$A1,$9C,$97,$92,$8E,$8A,$85,$80,$7B,$76,$71,$6C,$67,$63
+; data region $23C48E-$23C48E (unused): byte 15 of the 16-byte row for target socket 0 of the move path X table at $C47F (socket 4): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $5F
 ; data region $23C48F-$23C49D (table): move path X table $C47F of socket 4 (GetMovePath $CC4F), row for target socket 1: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $A1,$9D,$98,$94,$8F,$8A,$85,$80,$7B,$77,$73,$6E,$69,$64,$5F,$5A
+    .byte $A1,$9D,$98,$94,$8F,$8A,$85,$80,$7B,$77,$73,$6E,$69,$64,$5F
+; data region $23C49E-$23C49E (unused): byte 15 of the 16-byte row for target socket 1 of the move path X table at $C47F (socket 4): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $5A
 ; data region $23C49F-$23C4AD (table): move path X table $C47F of socket 4 (GetMovePath $CC4F), row for target socket 2: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $A2,$9E,$9B,$98,$95,$92,$90,$8D,$8C,$8A,$87,$86,$84,$82,$81,$80
+    .byte $A2,$9E,$9B,$98,$95,$92,$90,$8D,$8C,$8A,$87,$86,$84,$82,$81
+; data region $23C4AE-$23C4AE (unused): byte 15 of the 16-byte row for target socket 2 of the move path X table at $C47F (socket 4): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $80
 ; data region $23C4AF-$23C4BD (table): move path X table $C47F of socket 4 (GetMovePath $CC4F), row for target socket 3: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $A7,$A8,$A9,$AA,$AA,$AB,$AB,$AB,$AB,$AB,$AA,$AA,$A9,$A8,$A7,$A6
+    .byte $A7,$A8,$A9,$AA,$AA,$AB,$AB,$AB,$AB,$AB,$AA,$AA,$A9,$A8,$A7
+; data region $23C4BE-$23C4BE (unused): byte 15 of the 16-byte row for target socket 3 of the move path X table at $C47F (socket 4): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $A6
 ; data region $23C4BF-$23C4CD (table): move path X table $C47F of socket 4 (GetMovePath $CC4F), row for target socket 4: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $A4,$A3,$A2,$A0,$9E,$9C,$9A,$97,$95,$92,$8F,$8C,$89,$86,$83,$80
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $23C4CE-$23C4CE (unused): byte 15 of the 16-byte row for target socket 4 of the move path X table at $C47F (socket 4): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $00,$A4,$A3,$A2,$A0,$9E,$9C,$9A,$97,$95,$92,$8F,$8C,$89,$86,$83
+; data region $23C4DE-$23C4DE (unused): byte 15 of the 16-byte row for target socket 5 of the move path X table at $C47F (socket 4): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $80
 LC4DF:
 ; data region $23C4DF-$23C4ED (table): move path X table $C4DF of socket 5 (GetMovePath $CC4F), row for target socket 0: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $7D,$7A,$77,$74,$71,$6F,$6C,$68,$66,$64,$62,$60,$5E,$5C,$5A,$5F
+    .byte $7D,$7A,$77,$74,$71,$6F,$6C,$68,$66,$64,$62,$60,$5E,$5C,$5A
+; data region $23C4EE-$23C4EE (unused): byte 15 of the 16-byte row for target socket 0 of the move path X table at $C4DF (socket 5): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $5F
 ; data region $23C4EF-$23C4FD (table): move path X table $C4DF of socket 5 (GetMovePath $CC4F), row for target socket 1: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $7E,$7D,$7C,$7A,$79,$76,$74,$72,$6F,$6D,$6A,$67,$65,$62,$5E,$5A
+    .byte $7E,$7D,$7C,$7A,$79,$76,$74,$72,$6F,$6D,$6A,$67,$65,$62,$5E
+; data region $23C4FE-$23C4FE (unused): byte 15 of the 16-byte row for target socket 1 of the move path X table at $C4DF (socket 5): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $5A
 ; data region $23C4FF-$23C50D (table): move path X table $C4DF of socket 5 (GetMovePath $CC4F), row for target socket 2: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80
+    .byte $80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80,$80
+; data region $23C50E-$23C50E (unused): byte 15 of the 16-byte row for target socket 2 of the move path X table at $C4DF (socket 5): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $80
 ; data region $23C50F-$23C51D (table): move path X table $C4DF of socket 5 (GetMovePath $CC4F), row for target socket 3: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $81,$82,$83,$85,$87,$89,$8B,$8D,$90,$93,$96,$98,$9B,$9E,$A2,$A5
+    .byte $81,$82,$83,$85,$87,$89,$8B,$8D,$90,$93,$96,$98,$9B,$9E,$A2
+; data region $23C51E-$23C51E (unused): byte 15 of the 16-byte row for target socket 3 of the move path X table at $C4DF (socket 5): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $A5
 ; data region $23C51F-$23C52D (table): move path X table $C4DF of socket 5 (GetMovePath $CC4F), row for target socket 4: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $83,$86,$89,$8C,$8F,$92,$95,$97,$9A,$9C,$9E,$A0,$A2,$A3,$A4,$A5
+    .byte $83,$86,$89,$8C,$8F,$92,$95,$97,$9A,$9C,$9E,$A0,$A2,$A3,$A4
+; data region $23C52E-$23C52E (unused): byte 15 of the 16-byte row for target socket 4 of the move path X table at $C4DF (socket 5): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $A5
 ; data region $23C52F-$23C53D (table): move path X table $C4DF of socket 5 (GetMovePath $CC4F), row for target socket 5: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $23C53E-$23C53E (unused): byte 15 of the 16-byte row for target socket 5 of the move path X table at $C4DF (socket 5): AnimatePieceMove reads LDA ($00),Y at $CC13 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $00
 LC53F:
 ; data region $23C53F-$23C54D (table): move path Y table $C53F of socket 0 (GetMovePath $CC4F), row for target socket 0: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $23C54E-$23C54E (unused): byte 15 of the 16-byte row for target socket 0 of the move path Y table at $C53F (socket 0): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $00
 ; data region $23C54F-$23C55D (table): move path Y table $C53F of socket 0 (GetMovePath $CC4F), row for target socket 1: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $97,$94,$92,$8F,$8D,$8A,$87,$85,$83,$80,$7D,$7A,$77,$75,$72,$70
+    .byte $97,$94,$92,$8F,$8D,$8A,$87,$85,$83,$80,$7D,$7A,$77,$75,$72
+; data region $23C55E-$23C55E (unused): byte 15 of the 16-byte row for target socket 1 of the move path Y table at $C53F (socket 0): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $70
 ; data region $23C55F-$23C56D (table): move path Y table $C53F of socket 0 (GetMovePath $CC4F), row for target socket 2: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $96,$93,$90,$8C,$88,$84,$80,$7D,$79,$74,$70,$EC,$67,$63,$5E,$59
+    .byte $96,$93,$90,$8C,$88,$84,$80,$7D,$79,$74,$70,$EC,$67,$63,$5E
+; data region $23C56E-$23C56E (unused): byte 15 of the 16-byte row for target socket 2 of the move path Y table at $C53F (socket 0): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $59
 ; data region $23C56F-$23C57D (table): move path Y table $C53F of socket 0 (GetMovePath $CC4F), row for target socket 3: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $96,$93,$91,$8E,$8C,$89,$87,$84,$81,$7F,$7D,$7A,$77,$75,$72,$70
+    .byte $96,$93,$91,$8E,$8C,$89,$87,$84,$81,$7F,$7D,$7A,$77,$75,$72
+; data region $23C57E-$23C57E (unused): byte 15 of the 16-byte row for target socket 3 of the move path Y table at $C53F (socket 0): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $70
 ; data region $23C57F-$23C58D (table): move path Y table $C53F of socket 0 (GetMovePath $CC4F), row for target socket 4: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $97,$95,$94,$93,$92,$91,$90,$90,$90,$91,$92,$93,$94,$95,$97,$99
+    .byte $97,$95,$94,$93,$92,$91,$90,$90,$90,$91,$92,$93,$94,$95,$97
+; data region $23C58E-$23C58E (unused): byte 15 of the 16-byte row for target socket 4 of the move path Y table at $C53F (socket 0): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $99
 ; data region $23C58F-$23C59D (table): move path Y table $C53F of socket 0 (GetMovePath $CC4F), row for target socket 5: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $9A,$9C,$9F,$A1,$A3,$A5,$A7,$A9,$AA,$AC,$AD,$AD,$AE,$AF,$AF,$AF
+    .byte $9A,$9C,$9F,$A1,$A3,$A5,$A7,$A9,$AA,$AC,$AD,$AD,$AE,$AF,$AF
+; data region $23C59E-$23C59E (unused): byte 15 of the 16-byte row for target socket 5 of the move path Y table at $C53F (socket 0): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $AF
 LC59F:
 ; data region $23C59F-$23C5AD (table): move path Y table $C59F of socket 1 (GetMovePath $CC4F), row for target socket 0: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $72,$75,$77,$7A,$7D,$80,$83,$85,$87,$8A,$8D,$8F,$92,$94,$96,$97
+    .byte $72,$75,$77,$7A,$7D,$80,$83,$85,$87,$8A,$8D,$8F,$92,$94,$96
+; data region $23C5AE-$23C5AE (unused): byte 15 of the 16-byte row for target socket 0 of the move path Y table at $C59F (socket 1): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $97
 ; data region $23C5AF-$23C5BD (table): move path Y table $C59F of socket 1 (GetMovePath $CC4F), row for target socket 1: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $23C5BE-$23C5BE (unused): byte 15 of the 16-byte row for target socket 1 of the move path Y table at $C59F (socket 1): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $00
 ; data region $23C5BF-$23C5CD (table): move path Y table $C59F of socket 1 (GetMovePath $CC4F), row for target socket 2: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $6D,$6B,$69,$66,$64,$62,$60,$5F,$5D,$5C,$5B,$5B,$5A,$59,$59,$59
+    .byte $6D,$6B,$69,$66,$64,$62,$60,$5F,$5D,$5C,$5B,$5B,$5A,$59,$59
+; data region $23C5CE-$23C5CE (unused): byte 15 of the 16-byte row for target socket 2 of the move path Y table at $C59F (socket 1): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $59
 ; data region $23C5CF-$23C5DD (table): move path Y table $C59F of socket 1 (GetMovePath $CC4F), row for target socket 3: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $70,$72,$74,$75,$76,$76,$77,$77,$77,$76,$75,$74,$73,$72,$71,$70
+    .byte $70,$72,$74,$75,$76,$76,$77,$77,$77,$76,$75,$74,$73,$72,$71
+; data region $23C5DE-$23C5DE (unused): byte 15 of the 16-byte row for target socket 3 of the move path Y table at $C59F (socket 1): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $70
 ; data region $23C5DF-$23C5ED (table): move path Y table $C59F of socket 1 (GetMovePath $CC4F), row for target socket 4: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $74,$77,$79,$7C,$7F,$81,$83,$85,$88,$8B,$8D,$90,$92,$95,$97,$99
+    .byte $74,$77,$79,$7C,$7F,$81,$83,$85,$88,$8B,$8D,$90,$92,$95,$97
+; data region $23C5EE-$23C5EE (unused): byte 15 of the 16-byte row for target socket 4 of the move path Y table at $C59F (socket 1): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $99
 ; data region $23C5EF-$23C5FD (table): move path Y table $C59F of socket 1 (GetMovePath $CC4F), row for target socket 5: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $73,$77,$7A,$7D,$81,$84,$89,$8C,$91,$95,$99,$9D,$A2,$A6,$AB,$AF
+    .byte $73,$77,$7A,$7D,$81,$84,$89,$8C,$91,$95,$99,$9D,$A2,$A6,$AB
+; data region $23C5FE-$23C5FE (unused): byte 15 of the 16-byte row for target socket 5 of the move path Y table at $C59F (socket 1): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $AF
 LC5FF:
 ; data region $23C5FF-$23C60D (table): move path Y table $C5FF of socket 2 (GetMovePath $CC4F), row for target socket 0: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $5E,$63,$67,$6C,$70,$74,$79,$7D,$80,$84,$88,$8C,$90,$93,$96,$97
-    .byte $59,$59,$5A,$5B,$5B,$5C,$5D,$5F,$60,$62,$64,$66,$69,$6B,$6D,$6F
+    .byte $5E,$63,$67,$6C,$70,$74,$79,$7D,$80,$84,$88,$8C,$90,$93,$96
+; data region $23C60E-$23C60E (unused): byte 15 of the 16-byte row for target socket 0 of the move path Y table at $C5FF (socket 2): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $97,$59,$59,$5A,$5B,$5B,$5C,$5D,$5F,$60,$62,$64,$66,$69,$6B,$6D
+; data region $23C61E-$23C61E (unused): byte 15 of the 16-byte row for target socket 1 of the move path Y table at $C5FF (socket 2): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $6F
 ; data region $23C61F-$23C62D (table): move path Y table $C5FF of socket 2 (GetMovePath $CC4F), row for target socket 2: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $23C62E-$23C62E (unused): byte 15 of the 16-byte row for target socket 2 of the move path Y table at $C5FF (socket 2): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $00
 ; data region $23C62F-$23C63D (table): move path Y table $C5FF of socket 2 (GetMovePath $CC4F), row for target socket 3: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $59,$59,$5A,$5B,$5C,$5D,$5E,$5F,$61,$63,$64,$66,$68,$6B,$6D,$70
+    .byte $59,$59,$5A,$5B,$5C,$5D,$5E,$5F,$61,$63,$64,$66,$68,$6B,$6D
+; data region $23C63E-$23C63E (unused): byte 15 of the 16-byte row for target socket 3 of the move path Y table at $C5FF (socket 2): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $70
 ; data region $23C63F-$23C64D (table): move path Y table $C5FF of socket 2 (GetMovePath $CC4F), row for target socket 4: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $60,$65,$69,$6E,$72,$77,$7B,$7E,$82,$86,$89,$8D,$91,$94,$97,$99
+    .byte $60,$65,$69,$6E,$72,$77,$7B,$7E,$82,$86,$89,$8D,$91,$94,$97
+; data region $23C64E-$23C64E (unused): byte 15 of the 16-byte row for target socket 4 of the move path Y table at $C5FF (socket 2): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $99
 ; data region $23C64F-$23C65D (table): move path Y table $C5FF of socket 2 (GetMovePath $CC4F), row for target socket 5: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $60,$66,$6B,$70,$76,$7B,$80,$85,$8B,$90,$95,$98,$A0,$A5,$AB,$AF
+    .byte $60,$66,$6B,$70,$76,$7B,$80,$85,$8B,$90,$95,$98,$A0,$A5,$AB
+; data region $23C65E-$23C65E (unused): byte 15 of the 16-byte row for target socket 5 of the move path Y table at $C5FF (socket 2): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $AF
 LC65F:
 ; data region $23C65F-$23C66D (table): move path Y table $C65F of socket 3 (GetMovePath $CC4F), row for target socket 0: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $72,$75,$77,$7A,$7D,$7F,$81,$84,$87,$89,$8C,$8E,$91,$93,$96,$97
+    .byte $72,$75,$77,$7A,$7D,$7F,$81,$84,$87,$89,$8C,$8E,$91,$93,$96
+; data region $23C66E-$23C66E (unused): byte 15 of the 16-byte row for target socket 0 of the move path Y table at $C65F (socket 3): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $97
 ; data region $23C66F-$23C67D (table): move path Y table $C65F of socket 3 (GetMovePath $CC4F), row for target socket 1: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $70,$72,$73,$74,$75,$76,$77,$77,$77,$76,$76,$75,$74,$72,$70,$6F
+    .byte $70,$72,$73,$74,$75,$76,$77,$77,$77,$76,$76,$75,$74,$72,$70
+; data region $23C67E-$23C67E (unused): byte 15 of the 16-byte row for target socket 1 of the move path Y table at $C65F (socket 3): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $6F
 ; data region $23C67F-$23C68D (table): move path Y table $C65F of socket 3 (GetMovePath $CC4F), row for target socket 2: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $6D,$6B,$68,$66,$64,$63,$61,$5F,$5E,$5D,$5C,$5B,$5A,$59,$59,$59
+    .byte $6D,$6B,$68,$66,$64,$63,$61,$5F,$5E,$5D,$5C,$5B,$5A,$59,$59
+; data region $23C68E-$23C68E (unused): byte 15 of the 16-byte row for target socket 2 of the move path Y table at $C65F (socket 3): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $59
 ; data region $23C68F-$23C69D (table): move path Y table $C65F of socket 3 (GetMovePath $CC4F), row for target socket 3: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $23C69E-$23C69E (unused): byte 15 of the 16-byte row for target socket 3 of the move path Y table at $C65F (socket 3): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $00
 ; data region $23C69F-$23C6AD (table): move path Y table $C65F of socket 3 (GetMovePath $CC4F), row for target socket 4: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $71,$73,$75,$78,$7B,$7E,$81,$83,$85,$88,$8B,$8D,$90,$92,$95,$99
+    .byte $71,$73,$75,$78,$7B,$7E,$81,$83,$85,$88,$8B,$8D,$90,$92,$95
+; data region $23C6AE-$23C6AE (unused): byte 15 of the 16-byte row for target socket 4 of the move path Y table at $C65F (socket 3): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $99
 ; data region $23C6AF-$23C6BD (table): move path Y table $C65F of socket 3 (GetMovePath $CC4F), row for target socket 5: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $73,$76,$79,$7D,$80,$84,$88,$8C,$90,$94,$98,$9D,$A4,$A6,$AB,$AF
+    .byte $73,$76,$79,$7D,$80,$84,$88,$8C,$90,$94,$98,$9D,$A4,$A6,$AB
+; data region $23C6BE-$23C6BE (unused): byte 15 of the 16-byte row for target socket 5 of the move path Y table at $C65F (socket 3): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $AF
 LC6BF:
 ; data region $23C6BF-$23C6CD (table): move path Y table $C6BF of socket 4 (GetMovePath $CC4F), row for target socket 0: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $99,$97,$95,$94,$93,$92,$91,$90,$90,$90,$91,$92,$93,$94,$95,$97
+    .byte $99,$97,$95,$94,$93,$92,$91,$90,$90,$90,$91,$92,$93,$94,$95
+; data region $23C6CE-$23C6CE (unused): byte 15 of the 16-byte row for target socket 0 of the move path Y table at $C6BF (socket 4): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $97
 ; data region $23C6CF-$23C6DD (table): move path Y table $C6BF of socket 4 (GetMovePath $CC4F), row for target socket 1: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $97,$95,$92,$90,$8D,$8B,$88,$85,$83,$81,$7F,$7C,$79,$77,$74,$6F
+    .byte $97,$95,$92,$90,$8D,$8B,$88,$85,$83,$81,$7F,$7C,$79,$77,$74
+; data region $23C6DE-$23C6DE (unused): byte 15 of the 16-byte row for target socket 1 of the move path Y table at $C6BF (socket 4): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $6F
 ; data region $23C6DF-$23C6ED (table): move path Y table $C6BF of socket 4 (GetMovePath $CC4F), row for target socket 2: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $97,$94,$91,$8D,$89,$86,$82,$7E,$7B,$77,$72,$6E,$69,$65,$60,$59
+    .byte $97,$94,$91,$8D,$89,$86,$82,$7E,$7B,$77,$72,$6E,$69,$65,$60
+; data region $23C6EE-$23C6EE (unused): byte 15 of the 16-byte row for target socket 2 of the move path Y table at $C6BF (socket 4): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $59
 ; data region $23C6EF-$23C6FD (table): move path Y table $C6BF of socket 4 (GetMovePath $CC4F), row for target socket 3: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $95,$92,$90,$8D,$8B,$88,$85,$83,$81,$7E,$7B,$78,$75,$73,$71,$70
+    .byte $95,$92,$90,$8D,$8B,$88,$85,$83,$81,$7E,$7B,$78,$75,$73,$71
+; data region $23C6FE-$23C6FE (unused): byte 15 of the 16-byte row for target socket 3 of the move path Y table at $C6BF (socket 4): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $70
 ; data region $23C6FF-$23C70D (table): move path Y table $C6BF of socket 4 (GetMovePath $CC4F), row for target socket 4: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $9C,$9E,$A0,$A2,$A4,$A6,$A7,$AA,$AB,$AC,$AD,$AE,$AF,$B0,$B0,$AF
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $23C70E-$23C70E (unused): byte 15 of the 16-byte row for target socket 4 of the move path Y table at $C6BF (socket 4): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $00,$9C,$9E,$A0,$A2,$A4,$A6,$A7,$AA,$AB,$AC,$AD,$AE,$AF,$B0,$B0
+; data region $23C71E-$23C71E (unused): byte 15 of the 16-byte row for target socket 5 of the move path Y table at $C6BF (socket 4): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $AF
 LC71F:
 ; data region $23C71F-$23C72D (table): move path Y table $C71F of socket 5 (GetMovePath $CC4F), row for target socket 0: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $AF,$AF,$AE,$AD,$AD,$AC,$AA,$A9,$A7,$A5,$A3,$A1,$9F,$9C,$9A,$97
+    .byte $AF,$AF,$AE,$AD,$AD,$AC,$AA,$A9,$A7,$A5,$A3,$A1,$9F,$9C,$9A
+; data region $23C72E-$23C72E (unused): byte 15 of the 16-byte row for target socket 0 of the move path Y table at $C71F (socket 5): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $97
 ; data region $23C72F-$23C73D (table): move path Y table $C71F of socket 5 (GetMovePath $CC4F), row for target socket 1: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $AB,$A6,$A2,$9D,$99,$95,$91,$8C,$89,$84,$81,$7D,$7A,$77,$73,$6F
+    .byte $AB,$A6,$A2,$9D,$99,$95,$91,$8C,$89,$84,$81,$7D,$7A,$77,$73
+; data region $23C73E-$23C73E (unused): byte 15 of the 16-byte row for target socket 1 of the move path Y table at $C71F (socket 5): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $6F
 ; data region $23C73F-$23C74D (table): move path Y table $C71F of socket 5 (GetMovePath $CC4F), row for target socket 2: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $AB,$A5,$A0,$98,$95,$90,$8B,$85,$80,$7B,$76,$70,$6B,$66,$60,$59
+    .byte $AB,$A5,$A0,$98,$95,$90,$8B,$85,$80,$7B,$76,$70,$6B,$66,$60
+; data region $23C74E-$23C74E (unused): byte 15 of the 16-byte row for target socket 2 of the move path Y table at $C71F (socket 5): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $59
 ; data region $23C74F-$23C75D (table): move path Y table $C71F of socket 5 (GetMovePath $CC4F), row for target socket 3: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $AB,$A6,$A4,$9D,$98,$94,$90,$8C,$88,$84,$80,$7D,$79,$76,$73,$70
+    .byte $AB,$A6,$A4,$9D,$98,$94,$90,$8C,$88,$84,$80,$7D,$79,$76,$73
+; data region $23C75E-$23C75E (unused): byte 15 of the 16-byte row for target socket 3 of the move path Y table at $C71F (socket 5): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $70
 ; data region $23C75F-$23C76D (table): move path Y table $C71F of socket 5 (GetMovePath $CC4F), row for target socket 4: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $B0,$B0,$AF,$AE,$AD,$AC,$AB,$AA,$A7,$A6,$A4,$A2,$A0,$9E,$9C,$99
+    .byte $B0,$B0,$AF,$AE,$AD,$AC,$AB,$AA,$A7,$A6,$A4,$A2,$A0,$9E,$9C
+; data region $23C76E-$23C76E (unused): byte 15 of the 16-byte row for target socket 4 of the move path Y table at $C71F (socket 5): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $99
 ; data region $23C76F-$23C77D (table): move path Y table $C71F of socket 5 (GetMovePath $CC4F), row for target socket 5: bytes +0..+14 read by $CC13/$CC18 at Y = target*16 + step $0627 (step 0-14, reset at CMP #$0F $CC3A); 6 sockets $0605-$060A
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $23C77E-$23C77E (unused): byte 15 of the 16-byte row for target socket 5 of the move path Y table at $C71F (socket 5): AnimatePieceMove reads LDA ($04),Y at $CC18 with Y = target*16 + MovePathStep, and MovePathStep goes 0-14 (reset to 0 when it reaches 15 at $CC3A, before the next read)
+    .byte $00
 LC77F:
     .byte $48
 LC780:
@@ -260,6 +405,7 @@ RunGame:
     JSR EmptyStub               ; C7AE
     JSR PlayGame                ; C7B1
     JMP RunGame                 ; C7B4
+; data region $23C7B7-$23C7BC (unused): code: LDA #$FE / STA SndRequest / RTS at $C7B7 (stop all sounds) after RunGame's JMP at $C7B4; no JSR/JMP or pointer to $C7B7 in the module's banks
     .byte $A9,$FE,$8D,$CD,$05,$60
     LDA #$01                    ; C7BD
     STA SndRequest              ; C7BF
@@ -361,9 +507,12 @@ LC86B:
     .word RunPlayFrame          ; C883
     .word HandleLevelSolved     ; C885
     .word HandleTimeUp          ; C887
+; data region $23C889-$23C88C (unused): entries 3 and 4 (HandleAllLevelsDone) of the jump table after JSR JumpTableA at $C880, indexed by PlayStatus AND 7; PlayStatus is only set to 0, 1, 2 and 5 ($C908, $CFFA, $CD2F, $CD8B; HandleLevelSolved calls HandleAllLevelsDone itself), so these entries are never taken
     .word HandleAllLevelsDone   ; C889
     .word HandleAllLevelsDone   ; C88B
+; data region $23C88D-$23C88E (table): entry 5 (HandleGameOver) of the jump table after JSR JumpTableA at $C880, taken when PlayStatus is 5 (set at $CD8B when the last life is lost)
     .word HandleGameOver        ; C88D
+; data region $23C88F-$23C892 (unused): entries 6 and 7 (RunPlayFrame) of the jump table at $C883 (PlayStatus AND 7); PlayStatus is never 6 or 7
     .word RunPlayFrame          ; C88F
     .word RunPlayFrame          ; C891
 HandleLevelSolved:
@@ -412,7 +561,10 @@ LC8CA:
 LC8E8:
     JSR EndFrame                ; C8E8
     JMP LC86B                   ; C8EB
-    .byte $20,$49,$E5,$60,$60,$60
+; data region $23C8EE-$23C8F1 (unused): code: JSR ClearScreenFrame ($E549) / RTS at $C8EE after the JMP $C86B at $C8EB; no JSR/JMP or pointer to $C8EE in the module's banks
+    .byte $20,$49,$E5,$60
+; data region $23C8F2-$23C8F3 (unused): two lone RTS bytes ($C8F2, $C8F3) before InitLevelState; no JSR/JMP or pointer to them in the code banks (word hits for $C8F2 only inside sound driver instructions such as LDY $F2 / INY)
+    .byte $60,$60
 InitLevelState:
 ; clock digits $064D/$064C/$064B = 1/5/0 (150), socket coordinates, piece sockets ($C25F) and socket links ($C1BF) of level $0618, cursor at ($80,$80)
     LDA #$00                    ; C8F4
@@ -791,12 +943,15 @@ GetMovePath:
     LDA MoveFromSocket          ; CC4F
     AND #$07                    ; CC52
     JSR JumpTableA              ; CC54
+; data region $23CC57-$23CC5E (table): entries 0-3 (SetMovePathSocket0-3) of the jump table after JSR JumpTableA at $CC54 in GetMovePath, taken with A = MoveFromSocket AND 7 (the socket the piece leaves, PieceSocket 0-5, $CA25)
     .word SetMovePathSocket0    ; CC57
     .word SetMovePathSocket1    ; CC59
     .word SetMovePathSocket2    ; CC5B
     .word SetMovePathSocket3    ; CC5D
     .word SetMovePathSocket4    ; CC5F
+; data region $23CC61-$23CC62 (table): entry 5 (SetMovePathSocket5) of the jump table after JSR JumpTableA at $CC54 in GetMovePath (A = MoveFromSocket, 0-5)
     .word SetMovePathSocket5    ; CC61
+; data region $23CC63-$23CC66 (unused): entries 6 and 7 (SetMovePathDefault) of the jump table at $CC57 in GetMovePath; MoveFromSocket is a socket number 0-5, so they are never taken
     .word SetMovePathDefault    ; CC63
     .word SetMovePathDefault    ; CC65
 SetMovePathSocket0:
@@ -1553,7 +1708,90 @@ LD1E3:
     PLA                         ; D1F7
     TAX                         ; D1F8
     RTS                         ; D1F9
-    .incbin "baserom.bin", $23D1FA, $0501   ; 0% read by CPU
+    .byte $00,$00,$FA,$FF,$F4,$FF,$EE,$FF,$E7,$FF,$E1,$FF,$DB,$FF,$D5,$FF
+    .byte $CF,$FF,$C8,$FF,$C2,$FF,$BC,$FF,$B6,$FF,$B0,$FF,$AA,$FF,$A4,$FF
+    .byte $9F,$FF,$99,$FF,$93,$FF,$8D,$FF,$88,$FF,$82,$FF,$7D,$FF,$78,$FF
+    .byte $72,$FF,$6D,$FF,$68,$FF,$63,$FF,$5E,$FF,$59,$FF,$55,$FF,$50,$FF
+    .byte $4B,$FF,$47,$FF,$43,$FF,$3F,$FF,$3B,$FF,$37,$FF,$33,$FF,$2F,$FF
+    .byte $2C,$FF,$28,$FF,$25,$FF,$22,$FF,$1F,$FF,$1C,$FF,$19,$FF,$16,$FF
+    .byte $14,$FF,$12,$FF,$0F,$FF,$0D,$FF,$0C,$FF,$0A,$FF,$08,$FF,$07,$FF
+    .byte $05,$FF,$04,$FF,$03,$FF,$02,$FF,$02,$FF,$01,$FF,$01,$FF,$01,$FF
+    .byte $00,$FF,$01,$FF,$01,$FF,$01,$FF,$02,$FF,$02,$FF,$03,$FF,$04,$FF
+    .byte $05,$FF,$07,$FF,$08,$FF,$0A,$FF,$0C,$FF,$0D,$FF,$0F,$FF,$12,$FF
+    .byte $14,$FF,$16,$FF,$19,$FF,$1C,$FF,$1F,$FF,$22,$FF,$25,$FF,$28,$FF
+    .byte $2C,$FF,$2F,$FF,$33,$FF,$37,$FF,$3B,$FF,$3F,$FF,$43,$FF,$47,$FF
+    .byte $4B,$FF,$50,$FF,$55,$FF,$59,$FF,$5E,$FF,$63,$FF,$68,$FF,$6D,$FF
+    .byte $72,$FF,$78,$FF,$7D,$FF,$82,$FF,$88,$FF,$8D,$FF,$93,$FF,$99,$FF
+    .byte $9F,$FF,$A4,$FF,$AA,$FF,$B0,$FF,$B6,$FF,$BC,$FF,$C2,$FF,$C8,$FF
+    .byte $CF,$FF,$D5,$FF,$DB,$FF,$E1,$FF,$E7,$FF,$EE,$FF,$F4,$FF,$FA,$FF
+    .byte $00,$00,$06,$00,$0C,$00,$12,$00,$19,$00,$1F,$00,$25,$00,$2B,$00
+    .byte $31,$00,$38,$00,$3E,$00,$44,$00,$4A,$00,$50,$00,$56,$00,$5C,$00
+    .byte $61,$00,$67,$00,$6D,$00,$73,$00,$78,$00,$7E,$00,$83,$00,$88,$00
+    .byte $8E,$00,$93,$00,$98,$00,$9D,$00,$A2,$00,$A7,$00,$AB,$00,$B0,$00
+    .byte $B5,$00,$B9,$00,$BD,$00,$C1,$00,$C5,$00,$C9,$00,$CD,$00,$D1,$00
+    .byte $D4,$00,$D8,$00,$DB,$00,$DE,$00,$E1,$00,$E4,$00,$E7,$00,$EA,$00
+    .byte $EC,$00,$EE,$00,$F1,$00,$F3,$00,$F4,$00,$F6,$00,$F8,$00,$F9,$00
+    .byte $FB,$00,$FC,$00,$FD,$00,$FE,$00,$FE,$00,$FF,$00,$FF,$00,$FF,$00
+; data region $23D37A-$23D37B (unused): entry 192 ($0100) of the 256-word sine table at $D1FA (word k = -256*sin(k*2*pi/256), the same bytes as Bird Craze's table at $C770); nothing in this game refers to $D1FA or $D3FA (no word, immediate pair or operand)
+    .byte $00,$01,$FF,$00,$FF,$00,$FF,$00,$FE,$00,$FE,$00,$FD,$00,$FC,$00
+    .byte $FB,$00,$F9,$00,$F8,$00,$F6,$00,$F4,$00,$F3,$00,$F1,$00,$EE,$00
+    .byte $EC,$00,$EA,$00,$E7,$00,$E4,$00,$E1,$00,$DE,$00,$DB,$00,$D8,$00
+    .byte $D4,$00,$D1,$00,$CD,$00,$C9,$00,$C5,$00,$C1,$00,$BD,$00,$B9,$00
+    .byte $B5,$00,$B0,$00,$AB,$00,$A7,$00,$A2,$00,$9D,$00,$98,$00,$93,$00
+    .byte $8E,$00,$88,$00,$83,$00,$7E,$00,$78,$00,$73,$00,$6D,$00,$67,$00
+    .byte $61,$00,$5C,$00,$56,$00,$50,$00,$4A,$00,$44,$00,$3E,$00,$38,$00
+    .byte $31,$00,$2B,$00,$25,$00,$1F,$00,$19,$00,$12,$00,$0C,$00,$06,$00
+; data region $23D3FA-$23D3FB (unused): entry 0 ($0100) of the 256-word cosine table at $D3FA (word k = 256*cos(k*2*pi/256), the same bytes as Bird Craze's table at $C970); nothing in this game refers to it
+    .byte $00,$01,$FF,$00,$FF,$00,$FF,$00,$FE,$00,$FE,$00,$FD,$00,$FC,$00
+    .byte $FB,$00,$F9,$00,$F8,$00,$F6,$00,$F4,$00,$F3,$00,$F1,$00,$EE,$00
+    .byte $EC,$00,$EA,$00,$E7,$00,$E4,$00,$E1,$00,$DE,$00,$DB,$00,$D8,$00
+    .byte $D4,$00,$D1,$00,$CD,$00,$C9,$00,$C5,$00,$C1,$00,$BD,$00,$B9,$00
+    .byte $B5,$00,$B0,$00,$AB,$00,$A7,$00,$A2,$00,$9D,$00,$98,$00,$93,$00
+    .byte $8E,$00,$88,$00,$83,$00,$7E,$00,$78,$00,$73,$00,$6D,$00,$67,$00
+    .byte $61,$00,$5C,$00,$56,$00,$50,$00,$4A,$00,$44,$00,$3E,$00,$38,$00
+    .byte $31,$00,$2B,$00,$25,$00,$1F,$00,$19,$00,$12,$00,$0C,$00,$06,$00
+    .byte $00,$00,$FA,$FF,$F4,$FF,$EE,$FF,$E7,$FF,$E1,$FF,$DB,$FF,$D5,$FF
+    .byte $CF,$FF,$C8,$FF,$C2,$FF,$BC,$FF,$B6,$FF,$B0,$FF,$AA,$FF,$A4,$FF
+    .byte $9F,$FF,$99,$FF,$93,$FF,$8D,$FF,$88,$FF,$82,$FF,$7D,$FF,$78,$FF
+    .byte $72,$FF,$6D,$FF,$68,$FF,$63,$FF,$5E,$FF,$59,$FF,$55,$FF,$50,$FF
+    .byte $4B,$FF,$47,$FF,$43,$FF,$3F,$FF,$3B,$FF,$37,$FF,$33,$FF,$2F,$FF
+    .byte $2C,$FF,$28,$FF,$25,$FF,$22,$FF,$1F,$FF,$1C,$FF,$19,$FF,$16,$FF
+    .byte $14,$FF,$12,$FF,$0F,$FF,$0D,$FF,$0C,$FF,$0A,$FF,$08,$FF,$07,$FF
+    .byte $05,$FF,$04,$FF,$03,$FF,$02,$FF,$02,$FF,$01,$FF,$01,$FF,$01,$FF
+    .byte $00,$FF,$01,$FF,$01,$FF,$01,$FF,$02,$FF,$02,$FF,$03,$FF,$04,$FF
+    .byte $05,$FF,$07,$FF,$08,$FF,$0A,$FF,$0C,$FF,$0D,$FF,$0F,$FF,$12,$FF
+    .byte $14,$FF,$16,$FF,$19,$FF,$1C,$FF,$1F,$FF,$22,$FF,$25,$FF,$28,$FF
+    .byte $2C,$FF,$2F,$FF,$33,$FF,$37,$FF,$3B,$FF,$3F,$FF,$43,$FF,$47,$FF
+    .byte $4B,$FF,$50,$FF,$55,$FF,$59,$FF,$5E,$FF,$63,$FF,$68,$FF,$6D,$FF
+    .byte $72,$FF,$78,$FF,$7D,$FF,$82,$FF,$88,$FF,$8D,$FF,$93,$FF,$99,$FF
+    .byte $9F,$FF,$A4,$FF,$AA,$FF,$B0,$FF,$B6,$FF,$BC,$FF,$C2,$FF,$C8,$FF
+    .byte $CF,$FF,$D5,$FF,$DB,$FF,$E1,$FF,$E7,$FF,$EE,$FF,$F4,$FF,$FA,$FF
+    .byte $00,$00,$06,$00,$0C,$00,$12,$00,$19,$00,$1F,$00,$25,$00,$2B,$00
+    .byte $31,$00,$38,$00,$3E,$00,$44,$00,$4A,$00,$50,$00,$56,$00,$5C,$00
+    .byte $61,$00,$67,$00,$6D,$00,$73,$00,$78,$00,$7E,$00,$83,$00,$88,$00
+    .byte $8E,$00,$93,$00,$98,$00,$9D,$00,$A2,$00,$A7,$00,$AB,$00,$B0,$00
+    .byte $B5,$00,$B9,$00,$BD,$00,$C1,$00,$C5,$00,$C9,$00,$CD,$00,$D1,$00
+    .byte $D4,$00,$D8,$00,$DB,$00,$DE,$00,$E1,$00,$E4,$00,$E7,$00,$EA,$00
+    .byte $EC,$00,$EE,$00,$F1,$00,$F3,$00,$F4,$00,$F6,$00,$F8,$00,$F9,$00
+    .byte $FB,$00,$FC,$00,$FD,$00,$FE,$00,$FE,$00,$FF,$00,$FF,$00,$FF,$00
+; data region $23D5FA-$23D6FA (unused): arctangent table, 257 bytes: entry i = floor(atan(i/256) * 128/pi), the angle in 1/256 turns ($00-$20); the same bytes as Earth'sstarfighter's table at $8E28 (file $080E28) that its GetAimAngle ($D929) reads; nothing in this game refers to $D5FA (no word, immediate pair or operand)
+    .byte $00,$00,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$02,$02,$02
+    .byte $02,$02,$02,$03,$03,$03,$03,$03,$03,$03,$04,$04,$04,$04,$04,$04
+    .byte $05,$05,$05,$05,$05,$05,$06,$06,$06,$06,$06,$06,$06,$07,$07,$07
+    .byte $07,$07,$07,$08,$08,$08,$08,$08,$08,$08,$09,$09,$09,$09,$09,$09
+    .byte $09,$0A,$0A,$0A,$0A,$0A,$0A,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0C,$0C
+    .byte $0C,$0C,$0C,$0C,$0C,$0D,$0D,$0D,$0D,$0D,$0D,$0D,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$10,$10,$10,$10,$10
+    .byte $10,$10,$11,$11,$11,$11,$11,$11,$11,$11,$12,$12,$12,$12,$12,$12
+    .byte $12,$13,$13,$13,$13,$13,$13,$13,$13,$14,$14,$14,$14,$14,$14,$14
+    .byte $14,$14,$15,$15,$15,$15,$15,$15,$15,$15,$16,$16,$16,$16,$16,$16
+    .byte $16,$16,$16,$17,$17,$17,$17,$17,$17,$17,$17,$17,$18,$18,$18,$18
+    .byte $18,$18,$18,$18,$18,$19,$19,$19,$19,$19,$19,$19,$19,$19,$1A,$1A
+    .byte $1A,$1A,$1A,$1A,$1A,$1A,$1A,$1A,$1B,$1B,$1B,$1B,$1B,$1B,$1B,$1B
+    .byte $1B,$1B,$1B,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1D,$1D,$1D
+    .byte $1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1E,$1E,$1E,$1E,$1E,$1E,$1E
+    .byte $1E,$1E,$1E,$1E,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F
+    .byte $20
 LD6FB:
     .byte $00
 LD6FC:

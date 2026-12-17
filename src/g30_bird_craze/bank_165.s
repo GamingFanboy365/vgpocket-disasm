@@ -2,6 +2,7 @@
 ; code 3154 bytes, CPU data 1660, graphics 0, untouched 4586
 .segment "BANK_165"
 
+; data region $2CA000-$2CA000 (unused): bank number byte: the first byte of each of the module's last banks holds that bank's index in the module ($165: 5, $166: 6, $167: 7; Fungi's bank $02F holds 15 and the other games built this way do the same); no instruction or recording reads $8000/$C000/$E000 of these banks; the sprite frame table follows at $8001
     .byte $05
 B165_8001:
     .addr B165_804B             ; 8001
@@ -43,16 +44,19 @@ B165_8001:
     .addr B165_85D7             ; 8047
     .addr B165_85FB             ; 8049
 B165_804B:
+; data region $2CA04B-$2CA05D (unused): frame record header bytes +$00-$12 of frame 0 (pointer $804B in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 804D
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$B6,$02
     .byte $F8,$FC,$00,$00,$00,$FC,$01,$00
 B165_8067:
+; data region $2CA067-$2CA079 (unused): frame record header bytes +$00-$12 of frame 1 (pointer $8067 in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 8069
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$B6,$02
     .byte $F8,$FC,$02,$00,$00,$FC,$03,$00
 B165_8083:
+; data region $2CA083-$2CA095 (unused): frame record header bytes +$00-$12 of frame 2 (pointer $8083 in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 8085
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$B6,$02
@@ -63,16 +67,19 @@ B165_809F:
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$B6,$02
     .byte $F8,$FC,$06,$00,$00,$FC,$07,$00
 B165_80BB:
+; data region $2CA0BB-$2CA0CD (unused): frame record header bytes +$00-$12 of frame 4 (pointer $80BB in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 80BD
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$B6,$02
     .byte $F8,$FC,$08,$00,$00,$FC,$09,$00
 B165_80D7:
+; data region $2CA0D7-$2CA0E9 (unused): frame record header bytes +$00-$12 of frame 5 (pointer $80D7 in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 80D9
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$B6,$02
     .byte $F8,$FC,$0A,$00,$00,$FC,$0B,$00
 B165_80F3:
+; data region $2CA0F3-$2CA0FF (unused): frame record header bytes +$00-$0C of frame 6 (pointer $80F3 in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 80F5
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04
@@ -86,26 +93,31 @@ B165_810F:
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$B6,$02
     .byte $F8,$FC,$06,$00,$00,$FC,$0E,$00
 B165_812B:
+; data region $2CA12B-$2CA13D (unused): frame record header bytes +$00-$12 of frame 8 (pointer $812B in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 812D
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$B6,$02
     .byte $F8,$FC,$0F,$00,$00,$FC,$10,$00
 B165_8147:
+; data region $2CA147-$2CA159 (unused): frame record header bytes +$00-$12 of frame 9 (pointer $8147 in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 8149
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$B6,$02
     .byte $F8,$FC,$0F,$00,$00,$FC,$11,$00
 B165_8163:
+; data region $2CA163-$2CA175 (unused): frame record header bytes +$00-$12 of frame 10 (pointer $8163 in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 8165
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$B6,$04
     .byte $F8,$F8,$12,$00,$F8,$00,$13,$00,$00,$F8,$14,$00,$00,$00,$15,$00
 B165_8187:
+; data region $2CA187-$2CA199 (unused): frame record header bytes +$00-$12 of frame 11 (pointer $8187 in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 8189
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$B6,$04
     .byte $F8,$F8,$16,$00,$F8,$00,$17,$00,$00,$F8,$18,$00,$00,$00,$19,$00
 B165_81AB:
+; data region $2CA1AB-$2CA1BD (unused): frame record header bytes +$00-$12 of frame 12 (pointer $81AB in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 81AD
     .byte $00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$B6,$09
@@ -113,6 +125,7 @@ B165_81AB:
     .byte $FC,$FC,$1E,$00,$FC,$04,$1F,$00,$04,$F4,$20,$00,$04,$FC,$21,$00
     .byte $04,$04,$22,$00
 B165_81E3:
+; data region $2CA1E3-$2CA1F0 (unused): frame record header bytes +$00-$0D of frame 13 (pointer $81E3 in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 81E5
     .byte $00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$B6,$09
@@ -127,6 +140,7 @@ B165_821B:
     .byte $FC,$FC,$30,$00,$FC,$04,$31,$00,$04,$F4,$32,$00,$04,$FC,$33,$00
     .byte $04,$04,$34,$00
 B165_8253:
+; data region $2CA253-$2CA265 (unused): frame record header bytes +$00-$12 of frame 15 (pointer $8253 in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 8255
     .byte $00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$B6,$09
@@ -134,36 +148,42 @@ B165_8253:
     .byte $FC,$FC,$38,$00,$FC,$04,$28,$00,$04,$F4,$39,$00,$04,$FC,$3A,$00
     .byte $04,$04,$2B,$00
 B165_828B:
+; data region $2CA28B-$2CA29D (unused): frame record header bytes +$00-$12 of frame 16 (pointer $828B in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 828D
     .byte $00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$B6,$08
     .byte $F4,$F4,$3B,$00,$F4,$FC,$3C,$00,$F4,$04,$3D,$00,$FC,$F4,$3E,$00
     .byte $FC,$04,$3F,$00,$04,$F4,$00,$04,$04,$FC,$01,$04,$04,$04,$02,$04
 B165_82BF:
+; data region $2CA2BF-$2CA2D1 (unused): frame record header bytes +$00-$12 of frame 17 (pointer $82BF in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 82C1
     .byte $00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$B6,$08
     .byte $F4,$F4,$03,$04,$F4,$FC,$04,$04,$F4,$04,$05,$04,$FC,$F4,$06,$04
     .byte $FC,$04,$07,$04,$04,$F4,$08,$04,$04,$FC,$09,$04,$04,$04,$0A,$04
 B165_82F3:
+; data region $2CA2F3-$2CA2FF (unused): frame record header bytes +$00-$0C of frame 18 (pointer $82F3 in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 82F5
     .byte $00,$00,$00,$00,$00,$00,$08,$0C,$08,$0C,$08,$0C,$08,$0C,$B6,$06
     .byte $F8,$F4,$0B,$04,$F8,$FC,$0C,$04,$F8,$04,$0D,$04,$00,$F4,$0E,$04
     .byte $00,$FC,$0F,$04,$00,$04,$10,$04
 B165_831F:
+; data region $2CA31F-$2CA331 (unused): frame record header bytes +$00-$12 of frame 19 (pointer $831F in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 8321
     .byte $00,$00,$00,$00,$00,$00,$08,$10,$08,$10,$08,$10,$08,$10,$B6,$08
     .byte $F8,$F0,$11,$04,$F8,$F8,$12,$04,$F8,$00,$13,$04,$F8,$08,$14,$04
     .byte $00,$F0,$15,$04,$00,$F8,$16,$04,$00,$00,$17,$04,$00,$08,$18,$04
 B165_8353:
+; data region $2CA353-$2CA365 (unused): frame record header bytes +$00-$12 of frame 20 (pointer $8353 in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 8355
     .byte $00,$00,$00,$00,$00,$00,$08,$10,$08,$10,$08,$10,$08,$10,$B6,$08
     .byte $F8,$F0,$19,$04,$F8,$F8,$1A,$04,$F8,$00,$1B,$04,$F8,$08,$1C,$04
     .byte $00,$F0,$1D,$04,$00,$F8,$1E,$04,$00,$00,$1F,$04,$00,$08,$20,$04
 B165_8387:
+; data region $2CA387-$2CA399 (unused): frame record header bytes +$00-$12 of frame 21 (pointer $8387 in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 8389
     .byte $00,$00,$00,$00,$00,$00,$08,$14,$08,$14,$08,$14,$08,$14,$B6,$0A
@@ -171,6 +191,7 @@ B165_8387:
     .byte $F8,$0C,$25,$04,$00,$EC,$26,$04,$00,$F4,$27,$04,$00,$FC,$28,$04
     .byte $00,$04,$29,$04,$00,$0C,$2A,$04
 B165_83C3:
+; data region $2CA3C3-$2CA3D5 (unused): frame record header bytes +$00-$12 of frame 22 (pointer $83C3 in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 83C5
     .byte $00,$00,$00,$00,$00,$00,$08,$20,$08,$20,$08,$20,$08,$20,$B6
@@ -189,11 +210,13 @@ B165_8417:
     .byte $04,$00,$F0,$3F,$04,$00,$F8,$00,$08,$00,$00,$01,$08,$00,$08,$02
     .byte $08
 B165_844B:
+; data region $2CA44B-$2CA45D (unused): frame record header bytes +$00-$12 of frame 24 (pointer $844B in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 844D
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$B6,$04
     .byte $F8,$F8,$03,$08,$F8,$00,$04,$08,$00,$F8,$05,$08,$00,$00,$06,$08
 B165_846F:
+; data region $2CA46F-$2CA481 (unused): frame record header bytes +$00-$12 of frame 25 (pointer $846F in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 8471
     .byte $00,$00,$00,$00,$00,$00,$08,$14,$08,$14,$08,$14,$08,$14,$B6,$0A
@@ -201,61 +224,72 @@ B165_846F:
     .byte $F8,$0C,$0B,$08,$00,$EC,$0C,$08,$00,$F4,$0D,$08,$00,$FC,$0E,$08
     .byte $00,$04,$0F,$08,$00,$0C,$10,$08
 B165_84AB:
+; data region $2CA4AB-$2CA4BD (unused): frame record header bytes +$00-$12 of frame 26 (pointer $84AB in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 84AD
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$B6,$02
     .byte $F8,$FC,$11,$08,$00,$FC,$12,$08
 B165_84C7:
+; data region $2CA4C7-$2CA4D9 (unused): frame record header bytes +$00-$12 of frame 27 (pointer $84C7 in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 84C9
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$B6
 ; data region $2CA4DA-$2CA4E2 (sprite): frame 27 (pointer $84C7): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $F975 (LDY #$13)
     .byte $02,$F8,$FC,$13,$08,$00,$FC,$14,$08
 B165_84E3:
+; data region $2CA4E3-$2CA4F5 (unused): frame record header bytes +$00-$12 of frame 28 (pointer $84E3 in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 84E5
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$B6
 ; data region $2CA4F6-$2CA4FE (sprite): frame 28 (pointer $84E3): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $F975 (LDY #$13)
     .byte $02,$F8,$FC,$15,$08,$00,$FC,$16,$08
 B165_84FF:
+; data region $2CA4FF-$2CA511 (unused): frame record header bytes +$00-$12 of frame 29 (pointer $84FF in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 8501
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$B6
 ; data region $2CA512-$2CA51A (sprite): frame 29 (pointer $84FF): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $F975 (LDY #$13)
     .byte $02,$F8,$FC,$17,$08,$00,$FC,$18,$08
 B165_851B:
+; data region $2CA51B-$2CA52D (unused): frame record header bytes +$00-$12 of frame 30 (pointer $851B in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 851D
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$B6
 ; data region $2CA52E-$2CA536 (sprite): frame 30 (pointer $851B): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $F975 (LDY #$13)
     .byte $02,$F8,$FC,$19,$08,$00,$FC,$1A,$08
 B165_8537:
+; data region $2CA537-$2CA549 (unused): frame record header bytes +$00-$12 of frame 31 (pointer $8537 in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 8539
     .byte $00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$B6,$08
     .byte $F4,$FC,$1B,$08,$F4,$04,$1C,$08,$FC,$F4,$1D,$08,$FC,$FC,$1E,$08
     .byte $FC,$04,$1F,$08,$04,$F4,$20,$08,$04,$FC,$21,$08,$04,$04,$22,$08
 B165_856B:
+; data region $2CA56B-$2CA57D (unused): frame record header bytes +$00-$12 of frame 32 (pointer $856B in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 856D
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$B6,$04
     .byte $F8,$F8,$23,$08,$F8,$00,$24,$08,$00,$F8,$25,$08,$00,$00,$26,$08
 B165_858F:
+; data region $2CA58F-$2CA5A1 (unused): frame record header bytes +$00-$12 of frame 33 (pointer $858F in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 8591
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$B6,$04
     .byte $F8,$F8,$27,$08,$F8,$00,$28,$08,$00,$F8,$29,$08,$00,$00,$2A,$08
 B165_85B3:
+; data region $2CA5B3-$2CA5C5 (unused): frame record header bytes +$00-$12 of frame 34 (pointer $85B3 in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 85B5
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$B6,$04
     .byte $F8,$F8,$28,$48,$F8,$00,$27,$48,$00,$F8,$2A,$48,$00,$00,$29,$48
 B165_85D7:
+; data region $2CA5D7-$2CA5E9 (unused): frame record header bytes +$00-$12 of frame 35 (pointer $85D7 in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 85D9
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$B6,$04
     .byte $F8,$F8,$24,$48,$F8,$00,$23,$48,$00,$F8,$26,$48,$00,$00,$25,$48
 B165_85FB:
+; data region $2CA5FB-$2CA60D (unused): frame record header bytes +$00-$12 of frame 36 (pointer $85FB in the frame table at $8001): CHR word, palette pointer $8643, hitbox bytes +$0A-$11; DrawSpriteRecord ($F975) starts at +$13, and DrawObject ($F7EA, the only reader of +$00-$12, through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox) is called only from DrawObjects ($F77A), which nothing calls (no JSR/JMP or pointer to $F77A in the code banks); no recording read a header in this bank
     .byte $00,$00
     .addr B165_8643             ; 85FD
     .byte $00,$00,$00,$00,$00,$00,$08,$1C,$08,$1C,$08,$1C,$08,$1C,$B6
@@ -396,8 +430,10 @@ B165_8773:
     LDX SndScratch              ; 8773
     LDY SndScratch+1            ; 8775
     RTS                         ; 8777
-    .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$95,$86,$AD,$0B,$05,$D0,$0C,$AD
-    .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$9E,$87,$60
+    .byte $8D
+; data region $2CA779-$2CA793 (unused): code: ApplySoundMute (STA $055D / CMP #0 / BEQ / JMP $8695 / ... JSR RestoreMusicChannel $879E / RTS), the same code as ApplySoundMute in Fungi (file $0580F6); its only caller is the JSR $8778 at $87E2 in the uncalled entry at $87C4
+    .byte $5D,$05,$C9,$00,$F0,$03,$4C,$95,$86,$AD,$0B,$05,$D0,$0C,$AD,$07
+    .byte $05,$F0,$07,$A2,$00,$A0,$00,$20,$9E,$87,$60
 B165_8794:
 ; data region $2CA794-$2CA7C3 (code): code reachable from executed code but not decoded: BNE at $87A6, reached by entry of the sound driver jump table read by the code at $92A5
     LDA #$30                    ; 8794
@@ -421,6 +457,7 @@ B165_87B0:
     ORA #$08                    ; 87BC
     STA SQ1_HI,Y                ; 87BE
     JMP SoundRegisterDelay      ; 87C1
+; data region $2CA7C4-$2CA7E4 (unused): code: the sound driver's frame-divider entry (LDA $056A / BEQ / INC $0570 ... RTS, then the mute check with JSR $8778) that falls into UpdateSoundChannels $87E5, the same code as the never-run library entry at $8142 in Fungi (file $058142); no JSR/JMP or pointer to $87C4 in the module's banks (the NMI calls UpdateSound)
     .byte $AD,$6A,$05,$F0,$11,$EE,$70,$05,$AD,$70,$05,$CD,$6A,$05,$D0,$06
     .byte $A9,$00,$8D,$70,$05,$60,$AD,$00,$05,$CD,$69,$05,$F0,$03,$20,$78
     .byte $87
@@ -2224,6 +2261,7 @@ B165_9694:
     .byte $2C,$0D,$00,$3A,$2C,$0D,$00,$3A,$2C,$0D,$00,$45,$2C,$0D,$00,$50
     .byte $2C,$0D,$00,$5B,$2C,$0D,$00,$66,$2C,$0D,$00,$71,$2C
 B165_9701:
+; data region $2CB701-$2CB71D (sound): three channel-5 (DMC) streams at $9701, $9707 and $9714, each ending $FF, pointed at by the sound headers $94B3-$94C5 (sounds 1-5), the drum sounds that PlayDrumSound starts for noise-channel notes 0-4 through the drum table at $943D (no request-table entry gives them); the stream parser reads them when such a drum note plays, which no recording did
     .byte $01,$45,$24,$21,$11,$FF
 B165_9707:
     .byte $01,$A2,$A1,$71,$61,$51,$50,$51,$50,$51,$50,$41,$FF
@@ -2270,6 +2308,7 @@ B165_97AA:
     .byte $00,$E3,$B0,$90,$B0,$E2,$00,$E3,$B0,$E2,$00,$20,$41,$E3,$41,$61
     .byte $81,$91,$81,$91,$FE,$FF
     .addr B165_97AA             ; 9840
+; data region $2CB842-$2CB842 (unused): a $FD byte after the closing $FE $FF jump (to $97AA) of the stream at $97AA: the jump is always taken, so the stream parser never reads it; the streams at $9843 and $98BF end the same way
     .byte $FD
 B165_9843:
     .byte $EA,$05,$D5,$B1,$17,$72,$C1,$E4,$91,$E3,$41,$E4,$41,$E3,$41,$E4
@@ -2281,6 +2320,7 @@ B165_9843:
     .byte $91,$E3,$41,$01,$41,$E4,$91,$E3,$41,$01,$41,$E4,$91,$C1,$41,$C1
     .byte $41,$C1,$41,$C1,$41,$C1,$41,$FE,$FF
     .addr B165_9843             ; 98BC
+; data region $2CB8BE-$2CB8BE (unused): a $FD byte after the closing $FE $FF jump (to $9843) of the stream at $9843, never read because the jump is always taken
     .byte $FD
 B165_98BF:
     .byte $EA,$05,$D5,$02,$C1,$E4,$91,$E3,$41,$E4,$41,$E3,$41,$E4,$91,$E3
@@ -2292,6 +2332,7 @@ B165_98BF:
     .byte $41,$01,$41,$E4,$91,$E3,$41,$01,$41,$E4,$91,$C1,$41,$C1,$41,$C1
     .byte $41,$C1,$41,$C1,$41,$FE,$FF
     .addr B165_98BF             ; 9936
+; data region $2CB938-$2CB938 (unused): a $FD byte after the closing $FE $FF jump (to $98BF) of the stream at $98BF, never read because the jump is always taken
     .byte $FD
 B165_9939:
 ; data region $2CB939-$2CB93F (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $974E and read by StartSound $86C7

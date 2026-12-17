@@ -95,6 +95,7 @@ StateMajor3:
     LDA #$40                    ; C90C
     JSR SetStateMajor           ; C90E
     RTS                         ; C911
+; data region $34C912-$34C912 (unused): a lone RTS after the RTS of StateMajor3 ($C911); no JSR/JMP or pointer to $C912 in the code banks (word hits only inside instructions: BEQ +$12 / CMP and LDA $12 / CMP)
     .byte $60
 StateMajor4:
     LDY MapWrap                 ; C913
@@ -105,10 +106,13 @@ StateMajor4:
     AND #$0F                    ; C921
     JSR JumpTableA              ; C923
     .addr B1A5_A954             ; C926
+; data region $34C928-$34C92B (unused): entries 1 and 2 (both $A954) of the jump table after JSR JumpTableA at $C923 in StateMajor4, indexed by MapWrap AND $0F; MapWrap ($0500) is only written by the RAM clear (always 0), so only entry 0 is taken
     .addr B1A5_A954             ; C928
     .addr B1A5_A954             ; C92A
 LC92C:
-    .byte $0A,$0A,$0A
+    .byte $0A
+; data region $34C92D-$34C92E (unused): entries 1 and 2 ($0A) of the bank table at $C92C, read by LDA $C92C,Y at $C916 with Y = MapWrap ($0500), which is always 0, so only entry 0 is read
+    .byte $0A,$0A
 StateMajor5:
     RTS                         ; C92F
 StateMajor6:
@@ -1098,8 +1102,9 @@ LCFDA:
     JSR UploadPalette           ; CFFA
     LDA ScrollX                 ; CFFD
     .byte $8D,$05,$20,$A5,$1B,$8D,$05,$20,$A5,$24,$8D,$10,$20,$A5,$18,$8D
-    .byte $00,$20,$A5,$19,$8D,$01,$20,$60,$A5,$5E,$85,$60,$A5,$62,$85,$64
-    .byte $A5,$66,$85,$68,$A9,$1E
+    .byte $00,$20,$A5,$19,$8D,$01,$20,$60,$A5
+; data region $34D018-$34D024 (unused): code: start of a map routine at $D017 (from the operand of LDA $5E: copies $5E/$62/$66 to $60/$64/$68, then LDA #$1E for 30 rows; the loop at $D025-$D05F draws them with BuildMapRow, ending RTS at $D05F), the same bytes as in 23 other games (Bird Craze $ED1B, Rainbows $ED1B, Bulls Eye $D017 ...); no JSR/JMP or pointer to $D017 in the module's banks
+    .byte $5E,$85,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A9,$1E
 LD025:
     PHA                         ; D025
     LDA CamScreenCol            ; D026
@@ -1453,16 +1458,21 @@ GetMapMetatile:
     INY                         ; D294
 LD295:
     RTS                         ; D295
+; data region $34D296-$34D2A3 (unused): code: a map scroller routine at $D296 (takes the metatile number at ($78)[$17] + $16, finds its 4-byte record from the word at $7C, and stores the record tile pair for the row/column parity of $68/$69 at $7C00 + $68*32 + $69 and +1; RTS at $D309), the same bytes as $EF9A in Bird Craze and Rainbows; no JSR/JMP or pointer to $D296 in the module's banks (the bytes between are identified copies)
     .byte $A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05,$A4,$16,$B1,$04
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
-    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5,$68,$29,$01,$0A
-    .byte $A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8,$B1,$04,$48,$A5
-    .byte $68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06
-    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$69
-    .byte $85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00,$91,$04,$68,$A0
-    .byte $01,$91,$04,$60,$A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05
-    .byte $A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04
-    .byte $26,$05,$A5,$04,$18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+; data region $34D2C2-$34D309 (unused): rest of the map scroller routine at $D296 (ends RTS at $D309); no JSR/JMP or pointer to $D296 in the module's banks
+    .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
+    .byte $B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06
+    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5
+    .byte $04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00
+    .byte $91,$04,$68,$A0,$01,$91,$04,$60
+; data region $34D30A-$34D317 (unused): code: start of the companion routine at $D30A (stores the tile and the one below it, record +Y and +Y+2, at +$00 and +$20; RTS at $D37E), the same bytes as $F00E in Bird Craze; no JSR/JMP or pointer to $D30A in the module's banks
+    .byte $A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05,$A4,$16,$B1,$04
+    .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
+    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+; data region $34D336-$34D37E (unused): code: rest of the companion routine at $D30A, ends RTS at $D37E; no JSR/JMP or pointer to $D30A in the module's banks
     .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
     .byte $C8,$B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
@@ -2682,12 +2692,16 @@ LDBFB:
     CPX #$01                    ; DBFC
     BNE LDBD1                   ; DBFE
     RTS                         ; DC00
+; data region $34DC01-$34DC0E (unused): code: start of a hit check at $DC01 (slots 1-16 against slot 18: HitCenterOfX, HitCenterOfY, TestHitOverlap, RecordHit; RTS at $DC32), a sibling of the hit checks around it; no JSR/JMP or pointer to $DC01 in the module's banks
     .byte $A2,$01,$BD,$61,$0A,$29,$0F,$F0,$23,$20,$29,$DA,$A0,$12,$98,$45
     .byte $26,$29,$01,$D0,$12,$B9,$61,$0A,$29,$0F,$F0,$0B,$20,$80,$DA,$20
-    .byte $D7,$DA,$90,$03,$20,$3A,$DB,$C8,$C0,$13,$D0,$E2,$E8,$E0,$11,$D0
-    .byte $D1,$60,$A2,$01,$BD,$61,$0A,$29,$0F,$F0,$23,$20,$29,$DA,$A0,$11
-    .byte $98,$45,$26,$29,$01,$D0,$12,$B9,$61,$0A,$29,$0F,$F0,$0B,$20,$80
-    .byte $DA,$20,$D7,$DA,$90,$03,$20,$3A,$DB,$C8,$C0,$12,$D0,$E2,$E8,$E0
+    .byte $D7,$DA,$90,$03,$20,$3A,$DB,$C8,$C0
+; data region $34DC2A-$34DC34 (unused): code: end of the hit check at $DC01 (RTS at $DC32) and start of the hit check at $DC33 (slots 1-16 against slot 17, RTS at $DC64); no JSR/JMP or pointer to $DC33 in the module's banks
+    .byte $13,$D0,$E2,$E8,$E0,$11,$D0,$D1,$60,$A2,$01,$BD,$61,$0A,$29,$0F
+    .byte $F0,$23,$20,$29,$DA,$A0,$11,$98,$45,$26,$29,$01,$D0,$12,$B9,$61
+    .byte $0A,$29,$0F,$F0,$0B,$20,$80,$DA,$20,$D7,$DA,$90,$03,$20,$3A,$DB
+    .byte $C8,$C0,$12,$D0,$E2,$E8,$E0
+; data region $34DC61-$34DCA1 (unused): code: end of the hit check at $DC33 and the hit check at $DC65 (slot 0 against slot 20, also storing each partner in ObjClearMark $0D16,X/Y; RTS at $DCA1); no JSR/JMP or pointer to $DC33 or $DC65 in the module's banks
     .byte $11,$D0,$D1,$60,$A2,$00,$BD,$61,$0A,$29,$0F,$F0,$2E,$A9,$FF,$9D
     .byte $16,$0D,$20,$29,$DA,$A0,$14,$B9,$61,$0A,$29,$0F,$F0,$18,$A9,$FF
     .byte $99,$16,$0D,$20,$80,$DA,$20,$D7,$DA,$90,$0B,$20,$3A,$DB,$98,$9D

@@ -2,6 +2,7 @@
 ; code 3122 bytes, CPU data 2940, graphics 0, untouched 3225
 .segment "BANK_11D"
 
+; data region $23A000-$23A000 (unused): bank 11D $8000: bank number byte ($0D, the bank's index in the module); the sprite frame table follows at $8001; nothing reads it
     .byte $0D
 B11D_8001:
 ; data region $23A001-$23A040 (table): frame pointer table at $8001 (bank 11D, 32 entries up to the first record), read by DrawObject/DrawSpriteByIndex
@@ -41,30 +42,34 @@ B11D_8041:
 ; data region $23A041-$23A052 (sprite): frame record $8041 (entry 0) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00
     .addr B11D_8545             ; 8043
-    .byte $00,$00,$00,$00,$00,$00,$08,$0B,$08,$0D,$08,$0B,$08,$0D,$A1,$06
-    .byte $F8,$F5,$00,$00,$F8,$FD,$01,$00,$F8,$05,$02,$00,$00,$F5,$03,$00
-    .byte $00,$FD,$04,$00,$00,$05,$05,$00
+    .byte $00,$00,$00,$00,$00,$00,$08,$0B,$08,$0D,$08,$0B,$08,$0D
+; data region $23A053-$23A053 (unused): byte +$12 ($A1) of the frame record at $8041 (frame 0 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$06,$F8,$F5,$00,$00,$F8,$FD,$01,$00,$F8,$05,$02,$00,$00,$F5
+    .byte $03,$00,$00,$FD,$04,$00,$00,$05,$05,$00
 B11D_806D:
 ; data region $23A06D-$23A07E (sprite): frame record $806D (entry 1) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00
     .addr B11D_8545             ; 806F
-    .byte $00,$00,$00,$00,$00,$00,$08,$0B,$08,$0D,$08,$0B,$08,$0D,$A1,$06
-    .byte $F8,$F5,$06,$00,$F8,$FD,$07,$00,$F8,$05,$08,$00,$00,$F5,$09,$00
-    .byte $00,$FD,$0A,$00,$00,$05,$0B,$00
+    .byte $00,$00,$00,$00,$00,$00,$08,$0B,$08,$0D,$08,$0B,$08,$0D
+; data region $23A07F-$23A07F (unused): byte +$12 ($A1) of the frame record at $806D (frame 1 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$06,$F8,$F5,$06,$00,$F8,$FD,$07,$00,$F8,$05,$08,$00,$00,$F5
+    .byte $09,$00,$00,$FD,$0A,$00,$00,$05,$0B,$00
 B11D_8099:
 ; data region $23A099-$23A0AA (sprite): frame record $8099 (entry 2) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00
     .addr B11D_8545             ; 809B
-    .byte $00,$00,$00,$00,$00,$00,$08,$0B,$08,$0D,$08,$0B,$08,$0D,$A1,$06
-    .byte $F8,$F5,$0C,$00,$F8,$FD,$0D,$00,$F8,$05,$0E,$00,$00,$F5,$0F,$00
-    .byte $00,$FD,$10,$00,$00,$05,$11,$00
+    .byte $00,$00,$00,$00,$00,$00,$08,$0B,$08,$0D,$08,$0B,$08,$0D
+; data region $23A0AB-$23A0AB (unused): byte +$12 ($A1) of the frame record at $8099 (frame 2 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$06,$F8,$F5,$0C,$00,$F8,$FD,$0D,$00,$F8,$05,$0E,$00,$00,$F5
+    .byte $0F,$00,$00,$FD,$10,$00,$00,$05,$11,$00
 B11D_80C5:
 ; data region $23A0C5-$23A0D6 (sprite): frame record $80C5 (entry 3) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00
     .addr B11D_8545             ; 80C7
-    .byte $00,$00,$00,$00,$00,$00,$08,$0B,$08,$0D,$08,$0B,$08,$0D,$A1,$06
-    .byte $F8,$F5,$12,$00,$F8,$FD,$13,$00,$F8,$05,$14,$00,$00,$F5,$15,$00
-    .byte $00,$FD,$16,$00,$00,$05,$17,$00
+    .byte $00,$00,$00,$00,$00,$00,$08,$0B,$08,$0D,$08,$0B,$08,$0D
+; data region $23A0D7-$23A0D7 (unused): byte +$12 ($A1) of the frame record at $80C5 (frame 3 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$06,$F8,$F5,$12,$00,$F8,$FD,$13,$00,$F8,$05,$14,$00,$00,$F5
+    .byte $15,$00,$00,$FD,$16,$00,$00,$05,$17,$00
 B11D_80F1:
 ; data region $23A0F1-$23A102 (sprite): frame record $80F1 (entry 4) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00
@@ -73,92 +78,111 @@ B11D_80F1:
 B11D_8101:
     .byte $08
 B11D_8102:
-    .byte $0D,$A1,$06,$F8,$F5,$18,$00,$F8,$FD,$19,$00,$F8,$05,$1A,$00,$00
-    .byte $F5,$1B,$00,$00,$FD,$1C,$00,$00,$05,$1D,$00
+    .byte $0D
+; data region $23A103-$23A103 (unused): byte +$12 ($A1) of the frame record at $80F1 (frame 4 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$06,$F8,$F5,$18,$00,$F8,$FD,$19,$00,$F8,$05,$1A,$00,$00,$F5
+    .byte $1B,$00,$00,$FD,$1C,$00,$00,$05,$1D,$00
 B11D_811D:
     .byte $00,$00
     .addr B11D_8545             ; 811F
-    .byte $00,$00,$00,$00,$00,$00,$18,$0B,$08,$0D,$18,$0B,$08,$0D,$A1,$09
-    .byte $F0,$F5,$1E,$00,$F0,$FD,$1F,$00,$F0,$05,$20,$00,$F8,$F5,$21,$00
-    .byte $F8,$FD,$22,$00,$F8,$05,$23,$00,$00,$F5,$24,$00,$00,$FD,$25,$00
-    .byte $00,$05,$26,$00
+    .byte $00,$00,$00,$00,$00,$00,$18,$0B,$08,$0D,$18,$0B,$08,$0D
+; data region $23A12F-$23A12F (unused): byte +$12 ($A1) of the frame record at $811D (frame 5 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$09,$F0,$F5,$1E,$00,$F0,$FD,$1F,$00,$F0,$05,$20,$00,$F8,$F5
+    .byte $21,$00,$F8,$FD,$22,$00,$F8,$05,$23,$00,$00,$F5,$24,$00,$00,$FD
+    .byte $25,$00,$00,$05,$26,$00
 B11D_8155:
 ; data region $23A155-$23A166 (sprite): frame record $8155 (entry 6) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00
     .addr B11D_8545             ; 8157
-    .byte $00,$00,$00,$00,$00,$00,$18,$0B,$08,$0D,$18,$0B,$08,$0D,$A1,$09
-    .byte $F0,$F5,$27,$00,$F0,$FD,$28,$00,$F0,$05,$29,$00,$F8,$F5,$2A,$00
-    .byte $F8,$FD,$2B,$00,$F8,$05,$2C,$00,$00,$F5,$2D,$00,$00,$FD,$2E,$00
-    .byte $00,$05,$2F,$00
+    .byte $00,$00,$00,$00,$00,$00,$18,$0B,$08,$0D,$18,$0B,$08,$0D
+; data region $23A167-$23A167 (unused): byte +$12 ($A1) of the frame record at $8155 (frame 6 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$09,$F0,$F5,$27,$00,$F0,$FD,$28,$00,$F0,$05,$29,$00,$F8,$F5
+    .byte $2A,$00,$F8,$FD,$2B,$00,$F8,$05,$2C,$00,$00,$F5,$2D,$00,$00,$FD
+    .byte $2E,$00,$00,$05,$2F,$00
 B11D_818D:
 ; data region $23A18D-$23A19E (sprite): frame record $818D (entry 7) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00
     .addr B11D_8545             ; 818F
-    .byte $00,$00,$00,$00,$00,$00,$18,$0B,$08,$0D,$18,$0B,$08,$0D,$A1,$09
-    .byte $F0,$F5,$30,$00,$F0,$FD,$31,$00,$F0,$05,$32,$00,$F8,$F5,$33,$00
-    .byte $F8,$FD,$34,$00,$F8,$05,$35,$00,$00,$F5,$36,$00,$00,$FD,$37,$00
-    .byte $00,$05,$38,$00
+    .byte $00,$00,$00,$00,$00,$00,$18,$0B,$08,$0D,$18,$0B,$08,$0D
+; data region $23A19F-$23A19F (unused): byte +$12 ($A1) of the frame record at $818D (frame 7 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$09,$F0,$F5,$30,$00,$F0,$FD,$31,$00,$F0,$05,$32,$00,$F8,$F5
+    .byte $33,$00,$F8,$FD,$34,$00,$F8,$05,$35,$00,$00,$F5,$36,$00,$00,$FD
+    .byte $37,$00,$00,$05,$38,$00
 B11D_81C5:
 ; data region $23A1C5-$23A1D6 (sprite): frame record $81C5 (entry 8) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00
     .addr B11D_8545             ; 81C7
-    .byte $00,$00,$00,$00,$00,$00,$18,$0B,$08,$0D,$18,$0B,$08,$0D,$A1,$09
-    .byte $F0,$F5,$39,$00,$F0,$FD,$3A,$00,$F0,$05,$3B,$00,$F8,$F5,$3C,$00
-    .byte $F8,$FD,$3D,$00,$F8,$05,$3E,$00,$00,$F5,$3F,$00,$00,$FD,$40,$00
-    .byte $00,$05,$41,$00
+    .byte $00,$00,$00,$00,$00,$00,$18,$0B,$08,$0D,$18,$0B,$08,$0D
+; data region $23A1D7-$23A1D7 (unused): byte +$12 ($A1) of the frame record at $81C5 (frame 8 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$09,$F0,$F5,$39,$00,$F0,$FD,$3A,$00,$F0,$05,$3B,$00,$F8,$F5
+    .byte $3C,$00,$F8,$FD,$3D,$00,$F8,$05,$3E,$00,$00,$F5,$3F,$00,$00,$FD
+    .byte $40,$00,$00,$05,$41,$00
 B11D_81FD:
 ; data region $23A1FD-$23A20E (sprite): frame record $81FD (entry 9) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00
     .addr B11D_8545             ; 81FF
-    .byte $00,$00,$00,$00,$00,$00,$18,$0B,$08,$0D,$18,$0B,$08,$0D,$A1,$09
-    .byte $F0,$F5,$42,$00,$F0,$FD,$43,$00,$F0,$05,$44,$00,$F8,$F5,$45,$00
-    .byte $F8,$FD,$46,$00,$F8,$05,$47,$00,$00,$F5,$48,$00,$00,$FD,$49,$00
-    .byte $00,$05,$4A,$00
+    .byte $00,$00,$00,$00,$00,$00,$18,$0B,$08,$0D,$18,$0B,$08,$0D
+; data region $23A20F-$23A20F (unused): byte +$12 ($A1) of the frame record at $81FD (frame 9 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$09,$F0,$F5,$42,$00,$F0,$FD,$43,$00,$F0,$05,$44,$00,$F8,$F5
+    .byte $45,$00,$F8,$FD,$46,$00,$F8,$05,$47,$00,$00,$F5,$48,$00,$00,$FD
+    .byte $49,$00,$00,$05,$4A,$00
 B11D_8235:
 ; data region $23A235-$23A246 (sprite): frame record $8235 (entry 10) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00
     .addr B11D_8545             ; 8237
-    .byte $00,$00,$00,$00,$00,$00,$18,$0B,$08,$0D,$18,$0B,$08,$0D,$A1,$0C
-    .byte $E8,$F5,$4B,$00,$E8,$FD,$4C,$00,$E8,$05,$4D,$00,$F0,$F5,$4E,$00
-    .byte $F0,$FD,$4F,$00,$F0,$05,$50,$00,$F8,$F5,$51,$00,$F8,$FD,$52,$00
-    .byte $F8,$05,$53,$00,$00,$F5,$54,$00,$00,$FD,$55,$00,$00,$05,$56,$00
+    .byte $00,$00,$00,$00,$00,$00,$18,$0B,$08,$0D,$18,$0B,$08,$0D
+; data region $23A247-$23A247 (unused): byte +$12 ($A1) of the frame record at $8235 (frame 10 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$0C,$E8,$F5,$4B,$00,$E8,$FD,$4C,$00,$E8,$05,$4D,$00,$F0,$F5
+    .byte $4E,$00,$F0,$FD,$4F,$00,$F0,$05,$50,$00,$F8,$F5,$51,$00,$F8,$FD
+    .byte $52,$00,$F8,$05,$53,$00,$00,$F5,$54,$00,$00,$FD,$55,$00,$00,$05
+    .byte $56,$00
 B11D_8279:
 ; data region $23A279-$23A28A (sprite): frame record $8279 (entry 11) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00
     .addr B11D_8545             ; 827B
-    .byte $00,$00,$00,$00,$00,$00,$18,$0B,$08,$0D,$18,$0B,$08,$0D,$A1,$0C
-    .byte $E8,$F5,$57,$00,$E8,$FD,$58,$00,$E8,$05,$59,$00,$F0,$F5,$5A,$00
-    .byte $F0,$FD,$5B,$00,$F0,$05,$5C,$00,$F8,$F5,$5D,$00,$F8,$FD,$5E,$00
-    .byte $F8,$05,$5F,$00,$00,$F5,$60,$00,$00,$FD,$61,$00,$00,$05,$62,$00
+    .byte $00,$00,$00,$00,$00,$00,$18,$0B,$08,$0D,$18,$0B,$08,$0D
+; data region $23A28B-$23A28B (unused): byte +$12 ($A1) of the frame record at $8279 (frame 11 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$0C,$E8,$F5,$57,$00,$E8,$FD,$58,$00,$E8,$05,$59,$00,$F0,$F5
+    .byte $5A,$00,$F0,$FD,$5B,$00,$F0,$05,$5C,$00,$F8,$F5,$5D,$00,$F8,$FD
+    .byte $5E,$00,$F8,$05,$5F,$00,$00,$F5,$60,$00,$00,$FD,$61,$00,$00,$05
+    .byte $62,$00
 B11D_82BD:
 ; data region $23A2BD-$23A2CE (sprite): frame record $82BD (entry 12) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00
     .addr B11D_8545             ; 82BF
-    .byte $00,$00,$00,$00,$00,$00,$18,$0B,$08,$0D,$18,$0B,$08,$0D,$A1,$0C
-    .byte $E8,$F5,$63,$00,$E8,$FD,$64,$00,$E8,$05,$65,$00,$F0,$F5,$66,$00
-    .byte $F0,$FD,$67,$00,$F0,$05,$68,$00,$F8,$F5,$69,$00,$F8,$FD,$6A,$00
-    .byte $F8,$05,$6B,$00,$00,$F5,$6C,$00,$00,$FD,$6D,$00,$00,$05,$6E,$00
+    .byte $00,$00,$00,$00,$00,$00,$18,$0B,$08,$0D,$18,$0B,$08,$0D
+; data region $23A2CF-$23A2CF (unused): byte +$12 ($A1) of the frame record at $82BD (frame 12 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$0C,$E8,$F5,$63,$00,$E8,$FD,$64,$00,$E8,$05,$65,$00,$F0,$F5
+    .byte $66,$00,$F0,$FD,$67,$00,$F0,$05,$68,$00,$F8,$F5,$69,$00,$F8,$FD
+    .byte $6A,$00,$F8,$05,$6B,$00,$00,$F5,$6C,$00,$00,$FD,$6D,$00,$00,$05
+    .byte $6E,$00
 B11D_8301:
 ; data region $23A301-$23A312 (sprite): frame record $8301 (entry 13) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00
     .addr B11D_8545             ; 8303
-    .byte $00,$00,$00,$00,$00,$00,$18,$0B,$08,$0D,$18,$0B,$08,$0D,$A1,$0C
-    .byte $E8,$F5,$6F,$00,$E8,$FD,$70,$00,$E8,$05,$71,$00,$F0,$F5,$72,$00
-    .byte $F0,$FD,$73,$00,$F0,$05,$74,$00,$F8,$F5,$75,$00,$F8,$FD,$76,$00
-    .byte $F8,$05,$77,$00,$00,$F5,$78,$00,$00,$FD,$79,$00,$00,$05,$7A,$00
+    .byte $00,$00,$00,$00,$00,$00,$18,$0B,$08,$0D,$18,$0B,$08,$0D
+; data region $23A313-$23A313 (unused): byte +$12 ($A1) of the frame record at $8301 (frame 13 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$0C,$E8,$F5,$6F,$00,$E8,$FD,$70,$00,$E8,$05,$71,$00,$F0,$F5
+    .byte $72,$00,$F0,$FD,$73,$00,$F0,$05,$74,$00,$F8,$F5,$75,$00,$F8,$FD
+    .byte $76,$00,$F8,$05,$77,$00,$00,$F5,$78,$00,$00,$FD,$79,$00,$00,$05
+    .byte $7A,$00
 B11D_8345:
 ; data region $23A345-$23A356 (sprite): frame record $8345 (entry 14) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00
     .addr B11D_8545             ; 8347
-    .byte $00,$00,$00,$00,$00,$00,$18,$0B,$08,$0D,$18,$0B,$08,$0D,$A1,$0C
-    .byte $E8,$F5,$7B,$00,$E8,$FD,$7C,$00,$E8,$05,$7D,$00,$F0,$F5,$7E,$00
-    .byte $F0,$FD,$7F,$00,$F0,$05,$80,$00,$F8,$F5,$81,$00,$F8,$FD,$82,$00
-    .byte $F8,$05,$83,$00,$00,$F5,$84,$00,$00,$FD,$85,$00,$00,$05,$86,$00
+    .byte $00,$00,$00,$00,$00,$00,$18,$0B,$08,$0D,$18,$0B,$08,$0D
+; data region $23A357-$23A357 (unused): byte +$12 ($A1) of the frame record at $8345 (frame 14 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$0C,$E8,$F5,$7B,$00,$E8,$FD,$7C,$00,$E8,$05,$7D,$00,$F0,$F5
+    .byte $7E,$00,$F0,$FD,$7F,$00,$F0,$05,$80,$00,$F8,$F5,$81,$00,$F8,$FD
+    .byte $82,$00,$F8,$05,$83,$00,$00,$F5,$84,$00,$00,$FD,$85,$00,$00,$05
+    .byte $86,$00
 B11D_8389:
 ; data region $23A389-$23A39A (sprite): frame record $8389 (entry 15) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00
     .addr B11D_8545             ; 838B
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$10,$10,$00,$00,$10,$10,$A1
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$10,$10,$00,$00,$10,$10
+; data region $23A39B-$23A39B (unused): byte +$12 ($A1) of the frame record at $8389 (frame 15 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1
 ; data region $23A39C-$23A3AC (sprite): frame record $8389 (entry 15) +$13 count 4 and 4 sprite entries, read by DrawSpriteRecord
     .byte $04,$00,$00,$87,$00,$00,$08,$88,$00,$08,$00,$89,$00,$08,$08,$8A
     .byte $00
@@ -166,90 +190,122 @@ B11D_83AD:
 ; data region $23A3AD-$23A3BE (sprite): frame record $83AD (entry 16) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00,$00,$00,$00,$00
     .addr B11D_8565             ; 83B3
-    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$A1
+    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04
+; data region $23A3BF-$23A3BF (unused): byte +$12 ($A1) of the frame record at $83AD (frame 16 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1
 ; data region $23A3C0-$23A3C4 (sprite): frame record $83AD (entry 16) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
     .byte $01,$FC,$FC,$8B,$02
 B11D_83C5:
 ; data region $23A3C5-$23A3D6 (sprite): frame record $83C5 (entry 17) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00,$00,$00,$00,$00
     .addr B11D_8565             ; 83CB
-    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$A1
+    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04
+; data region $23A3D7-$23A3D7 (unused): byte +$12 ($A1) of the frame record at $83C5 (frame 17 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1
 ; data region $23A3D8-$23A3DC (sprite): frame record $83C5 (entry 17) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
     .byte $01,$FC,$FC,$8C,$02
 B11D_83DD:
 ; data region $23A3DD-$23A3EE (sprite): frame record $83DD (entry 18) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00,$00,$00,$00,$00
     .addr B11D_8565             ; 83E3
-    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$A1
+    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04
+; data region $23A3EF-$23A3EF (unused): byte +$12 ($A1) of the frame record at $83DD (frame 18 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1
 ; data region $23A3F0-$23A3F4 (sprite): frame record $83DD (entry 18) +$13 count 1 and 1 sprite entries, read by DrawSpriteRecord
     .byte $01,$FC,$FC,$8D,$02
 B11D_83F5:
 ; data region $23A3F5-$23A406 (sprite): frame record $83F5 (entry 19) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00,$00,$00,$00,$00
     .addr B11D_8565             ; 83FB
-    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$A1,$01,$FC,$FC,$8E,$02
+    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04
+; data region $23A407-$23A407 (unused): byte +$12 ($A1) of the frame record at $83F5 (frame 19 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$01,$FC,$FC,$8E,$02
 B11D_840D:
 ; data region $23A40D-$23A41E (sprite): frame record $840D (entry 20) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00,$00,$00,$00,$00
     .addr B11D_8565             ; 8413
-    .byte $00,$00,$00,$00,$08,$08,$00,$00,$08,$08,$A1,$01,$00,$00,$8F,$02
+    .byte $00,$00,$00,$00,$08,$08,$00,$00,$08,$08
+; data region $23A41F-$23A41F (unused): byte +$12 ($A1) of the frame record at $840D (frame 20 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$01,$00,$00,$8F,$02
 B11D_8425:
 ; data region $23A425-$23A436 (sprite): frame record $8425 (entry 21) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00,$00,$00,$00,$00
     .addr B11D_8565             ; 842B
-    .byte $00,$00,$00,$00,$08,$08,$00,$00,$08,$08,$A1,$01,$00,$00,$90,$02
+    .byte $00,$00,$00,$00,$08,$08,$00,$00,$08,$08
+; data region $23A437-$23A437 (unused): byte +$12 ($A1) of the frame record at $8425 (frame 21 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$01,$00,$00,$90,$02
 B11D_843D:
 ; data region $23A43D-$23A44E (sprite): frame record $843D (entry 22) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00,$00,$00,$00,$00
     .addr B11D_8565             ; 8443
-    .byte $00,$00,$00,$00,$08,$08,$00,$00,$08,$08,$A1,$01,$00,$00,$91,$02
+    .byte $00,$00,$00,$00,$08,$08,$00,$00,$08,$08
+; data region $23A44F-$23A44F (unused): byte +$12 ($A1) of the frame record at $843D (frame 22 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$01,$00,$00,$91,$02
 B11D_8455:
 ; data region $23A455-$23A466 (sprite): frame record $8455 (entry 23) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00,$00,$00,$00,$00
     .addr B11D_8565             ; 845B
-    .byte $00,$00,$00,$00,$08,$08,$00,$00,$08,$08,$A1,$01,$00,$00,$92,$02
+    .byte $00,$00,$00,$00,$08,$08,$00,$00,$08,$08
+; data region $23A467-$23A467 (unused): byte +$12 ($A1) of the frame record at $8455 (frame 23 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$01,$00,$00,$92,$02
 B11D_846D:
 ; data region $23A46D-$23A47E (sprite): frame record $846D (entry 24) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00,$00,$00,$00,$00
     .addr B11D_8565             ; 8473
-    .byte $00,$00,$00,$00,$08,$08,$00,$00,$08,$08,$A1,$01,$00,$00,$93,$02
+    .byte $00,$00,$00,$00,$08,$08,$00,$00,$08,$08
+; data region $23A47F-$23A47F (unused): byte +$12 ($A1) of the frame record at $846D (frame 24 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$01,$00,$00,$93,$02
 B11D_8485:
 ; data region $23A485-$23A496 (sprite): frame record $8485 (entry 25) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00,$00,$00,$00,$00
     .addr B11D_8565             ; 848B
-    .byte $00,$00,$00,$00,$08,$08,$00,$00,$08,$08,$A1,$01,$00,$00,$94,$02
+    .byte $00,$00,$00,$00,$08,$08,$00,$00,$08,$08
+; data region $23A497-$23A497 (unused): byte +$12 ($A1) of the frame record at $8485 (frame 25 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$01,$00,$00,$94,$02
 B11D_849D:
 ; data region $23A49D-$23A4AE (sprite): frame record $849D (entry 26) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00,$00,$00,$00,$00
     .addr B11D_8565             ; 84A3
-    .byte $00,$00,$00,$00,$08,$08,$00,$00,$08,$08,$A1,$01,$00,$00,$95,$02
+    .byte $00,$00,$00,$00,$08,$08,$00,$00,$08,$08
+; data region $23A4AF-$23A4AF (unused): byte +$12 ($A1) of the frame record at $849D (frame 26 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$01,$00,$00,$95,$02
 B11D_84B5:
 ; data region $23A4B5-$23A4C6 (sprite): frame record $84B5 (entry 27) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00,$00,$00,$00,$00
     .addr B11D_8565             ; 84BB
-    .byte $00,$00,$00,$00,$08,$08,$00,$00,$08,$08,$A1,$01,$00,$00,$96,$02
+    .byte $00,$00,$00,$00,$08,$08,$00,$00,$08,$08
+; data region $23A4C7-$23A4C7 (unused): byte +$12 ($A1) of the frame record at $84B5 (frame 27 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$01,$00,$00,$96,$02
 B11D_84CD:
 ; data region $23A4CD-$23A4DE (sprite): frame record $84CD (entry 28) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00,$00,$00,$00,$00
     .addr B11D_8565             ; 84D3
-    .byte $00,$00,$00,$00,$08,$08,$00,$00,$08,$08,$A1,$01,$00,$00,$97,$02
+    .byte $00,$00,$00,$00,$08,$08,$00,$00,$08,$08
+; data region $23A4DF-$23A4DF (unused): byte +$12 ($A1) of the frame record at $84CD (frame 28 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$01,$00,$00,$97,$02
 B11D_84E5:
 ; data region $23A4E5-$23A4F6 (sprite): frame record $84E5 (entry 29) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00,$00,$00,$00,$00
     .addr B11D_8565             ; 84EB
-    .byte $00,$00,$00,$00,$08,$08,$00,$00,$08,$08,$A1,$01,$00,$00,$98,$02
+    .byte $00,$00,$00,$00,$08,$08,$00,$00,$08,$08
+; data region $23A4F7-$23A4F7 (unused): byte +$12 ($A1) of the frame record at $84E5 (frame 29 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$01,$00,$00,$98,$02
 B11D_84FD:
 ; data region $23A4FD-$23A50E (sprite): frame record $84FD (entry 30) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00
     .addr B11D_8545             ; 84FF
-    .byte $00,$00,$00,$00,$00,$00,$00,$06,$10,$0A,$00,$06,$10,$0A,$A1,$04
-    .byte $00,$FA,$99,$00,$00,$02,$9A,$00,$08,$FA,$9B,$00,$08,$02,$9C,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$06,$10,$0A,$00,$06,$10,$0A
+; data region $23A50F-$23A50F (unused): byte +$12 ($A1) of the frame record at $84FD (frame 30 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$04,$00,$FA,$99,$00,$00,$02,$9A,$00,$08,$FA,$9B,$00,$08,$02
+    .byte $9C,$00
 B11D_8521:
 ; data region $23A521-$23A532 (sprite): frame record $8521 (entry 31) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $00,$00
     .addr B11D_8545             ; 8523
-    .byte $00,$00,$00,$00,$00,$00,$00,$06,$10,$0A,$00,$06,$10,$0A,$A1,$04
-    .byte $00,$FA,$9D,$00,$00,$02,$9E,$00,$08,$FA,$9F,$00,$08,$02,$A0,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$06,$10,$0A,$00,$06,$10,$0A
+; data region $23A533-$23A533 (unused): byte +$12 ($A1) of the frame record at $8521 (frame 31 of the table at $8001 in bank 11D): the field between the hitbox bytes +$0A-$11 (SetObjectHitbox $FB0F) and the sprite count +$13 (DrawSpriteRecord $FC63, LDY #$13); no routine of the module reads +$12 of a frame record (no LDY #$12 in its code), and no recording read it
+    .byte $A1,$04,$00,$FA,$9D,$00,$00,$02,$9E,$00,$08,$FA,$9F,$00,$08,$02
+    .byte $A0,$00
 B11D_8545:
     .byte $0E,$03,$11,$21,$26,$09,$19,$2A,$06,$14,$04,$24,$16,$17,$27,$28
     .byte $26,$26,$26,$26,$26,$26,$26,$26,$26,$26,$26,$26,$26,$26,$26,$26
@@ -324,7 +380,9 @@ B11D_85F7:
     BCS B11D_8608               ; 8601
     INY                         ; 8603
     INY                         ; 8604
-    .byte $4C,$6E,$86
+    .byte $4C
+; data region $23A606-$23A607 (code): bank 11D $8606-$8607: the operand of JMP $866E at $8605 in StartSound, the path for a channel whose current sound has a higher number than the new one (the not-taken side of BCS $8601, after CMP SndChanSound,X at $85FE): the new sound skips that channel
+    .byte $6E,$86
 B11D_8608:
     INY                         ; 8608
     LDA (SndHeaderPtr),Y        ; 8609
@@ -381,8 +439,10 @@ B11D_8675:
     LDX SndScratch              ; 8675
     LDY SndScratch+1            ; 8677
     RTS                         ; 8679
-    .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$97,$85,$AD,$0B,$05,$D0,$0C,$AD
-    .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$A0,$86,$60
+    .byte $8D
+; data region $23A67B-$23A695 (unused): code: ApplySoundMute ($867A: STA $055D / CMP #0 / BEQ / JMP $8597 / ... JSR $86A0 / RTS), the same code as ApplySoundMute in Fungi (file $0580F6); its only caller is the JSR $867A at $86E4 in the uncalled entry at $86C6
+    .byte $5D,$05,$C9,$00,$F0,$03,$4C,$97,$85,$AD,$0B,$05,$D0,$0C,$AD,$07
+    .byte $05,$F0,$07,$A2,$00,$A0,$00,$20,$A0,$86,$60
 B11D_8696:
     LDA #$30                    ; 8696
     STA SQ1_VOL,X               ; 8698
@@ -405,6 +465,7 @@ B11D_86B2:
     ORA #$08                    ; 86BE
     STA SQ1_HI,Y                ; 86C0
     JMP ApuWriteDelay           ; 86C3
+; data region $23A6C6-$23A6E6 (unused): code: the sound driver's frame-divider entry ($86C6: LDA $056A / BEQ / INC $0570 ... RTS, then the mute check with JSR $867A) that falls into the channel update at $86E7, the same code as the never-run entry at $8142 in Fungi; no JSR/JMP or pointer to $86C6 in the module's banks
     .byte $AD,$6A,$05,$F0,$11,$EE,$70,$05,$AD,$70,$05,$CD,$6A,$05,$D0,$06
     .byte $A9,$00,$8D,$70,$05,$60,$AD,$00,$05,$CD,$69,$05,$F0,$03,$20,$7A
     .byte $86
@@ -481,7 +542,9 @@ B11D_8771:
     JMP (SndPtr)                ; 878D
 B11D_8790:
     RTS                         ; 8790
-    .byte $BD,$91,$05,$85,$FC,$BD,$94,$05,$85,$FD,$20,$B6,$8D,$4C,$59,$87
+    .byte $BD
+; data region $23A792-$23A7A0 (unused): code: the routine at $8791 (LDA $0591,X / STA $FC / LDA $0594,X / STA $FD / JSR $8DB6 / JMP $8759), right after the RTS at $8790; no JSR/JMP or pointer to $8791 in the module's banks (the same bytes stand at $820D in Fungi, Paddle Ball and the menu; the recorded read of $8791 is the dummy read of the RTS before it)
+    .byte $91,$05,$85,$FC,$BD,$94,$05,$85,$FD,$20,$B6,$8D,$4C,$59,$87
 B11D_87A1:
     INC SndTriangleTick         ; 87A1
     LDA SndTriangleTick         ; 87A4
@@ -597,6 +660,7 @@ B11D_8870:
     STA SndVolEnvStep,X         ; 8873
     JMP B11D_87DD               ; 8876
 B11D_8879:
+; data region $23A879-$23A88C (unused): code: the release handler at $8879 (DEC $059B,X / BMI / DEC $055B,X / ... INC $055B,X / RTS), entry 1 of the jump table at $9351 (LDA $9351,Y at $8782, Y = SndChanFlags AND #$06): it is taken only when bits 1-2 of SndChanFlags are %01, which the driver never sets (they start as 0 at $8663 and are only set to %11 at $88A8, %10 at $88CA-$88CC or %00 at $8B4F)
     .byte $DE,$9B,$05,$30,$49,$DE,$5B,$05,$30,$06,$BD,$5B,$05,$4C,$07,$88
     .byte $FE,$5B,$05,$60
 B11D_888D:
@@ -942,8 +1006,11 @@ B11D_8AF4:
     LDA #$0F                    ; 8AF7
     STA SND_CHN                 ; 8AF9
     LDA B11D_9593,X             ; 8AFC
-    .byte $8D,$10,$40,$BD,$94,$95,$8D,$11,$40,$BD,$95,$95,$8D,$12,$40,$BD
-    .byte $96,$95,$8D,$13,$40,$A9,$1F,$8D,$15,$40,$A2,$03,$60
+; data region $23AAFF-$23AB00 (code): code: STA $4010 (DMC frequency) in PlayDmcSample ($8AEB), which runs for sound numbers $37 and up (JMP at $85D0 in StartSound, BCS at $8AB4 for a noise note whose drum entry at $933F is $37-$3B, BNE at $8AE9 with the drum kit flag); no DMC sample played in the recordings
+    .byte $8D,$10,$40,$BD,$94,$95,$8D,$11,$40,$BD,$95
+; data region $23AB0A-$23AB1B (code): code: the rest of PlayDmcSample (the high byte of LDA $9595,X at $8B08, STA $4012 / LDA $9596,X / STA $4013 / LDA #$1F / STA $4015 / LDX #$03 / RTS), on the same path as $8AFF; no DMC sample played in the recordings
+    .byte $95,$8D,$12,$40,$BD,$96,$95,$8D,$13,$40,$A9,$1F,$8D,$15,$40,$A2
+    .byte $03,$60
 ParseCommandsFormat1:
 ; sound driver: channel data in format 1: $F0-$FA note lengths, $FB-$FF flow commands (RunStreamControl), high nibble 0 sets length/duty/sweep (same code as ParseCommandsFormat1 in other games); Smart Monkey bank 0EC $8598
     LDA (SndStreamPtr),Y        ; 8B1C
@@ -1805,7 +1872,9 @@ B11D_9205:
     LDX SndCurChannel           ; 9205
     RTS                         ; 9208
 B11D_9209:
-    .byte $A9,$30,$8D,$0C,$40,$20,$2F,$92,$60
+    .byte $A9
+; data region $23B20A-$23B211 (code): code: the noise channel's end-of-sound handler at $9209 (LDA #$30 / STA $400C / JSR $922F / RTS), entry 3 of the per-channel jump table at $9359 (LDA $9359,X at $91AA/$91B0, X = 2 * channel); no sound ended on the noise channel in the recordings
+    .byte $30,$8D,$0C,$40,$20,$2F,$92,$60
 SaveChannelStreamPos:
 ; ($F0)+Y+1 -> stream pointer $0525/$052B,X
     INY                         ; 9212
@@ -2187,10 +2256,14 @@ B11D_9616:
 B11D_9620:
     .byte $28,$29,$2A,$2B,$2C
 ; data region $23B625-$23B62E (table): DMC sample table at $9593, 4 bytes ($4010-$4013) per entry, read at $8AFC with X = (noise note 0-B + $0584 (3, $0F or $1B, set at $8AC9-$8ADF)) * 4 or (sound - $35) * 4 for sounds $37-$3B from the table $933F: entries 0-$26; the last entries overlap the request table at $9620
-    .byte $2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37,$06,$07,$08,$09,$0A
-    .byte $0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$1A
-    .byte $1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
+    .byte $2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36
+; data region $23B62F-$23B62F (unused): entry 15 ($37, a DMC sample) of the sound request table at $9620, read by LDA $9620,Y at $9277 (StartRequestedSound) with Y = SndRequest; the game only requests 1, 2 and $10-$13 (STA SndRequest at $C7BF, $C7F1, $CA32, $CC4B, $CDD3, $D04D) and $FE (stop, $FEE5)
+    .byte $37,$06,$07,$08,$09,$0A,$0B,$0C,$0D
+; data region $23B638-$23B64F (unused): entries 24-47 ($0E-$25) of the sound request table at $9620 (LDA $9620,Y at $9277, Y = SndRequest); the game only requests 1, 2 and $10-$13, so these entries are never read
+    .byte $0E,$0F,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$1A,$1B,$1C,$1D
+    .byte $1E,$1F,$20,$21,$22,$23,$24,$25
 B11D_9650:
+; data region $23B650-$23B651 (unused): entry 0 ($0000) of the sound header table at $9650 (LDA $9650,Y / $9651,Y at $85E6/$85EC, Y = 2 * sound number): sound 0 is no sound; no entry of the request table at $9620 or the drum table at $933F gives sound 0
     .byte $00,$00
 ; data region $23B652-$23B65B (table): sound pointer table at $9650 (LDA $9650,Y in StartSound $85C9), entries 1-5: the drum sounds 1-5 selected by noise notes through the table $933F
     .addr B11D_93B5             ; 9652
@@ -2232,6 +2305,7 @@ B11D_96B4:
     .byte $41,$21,$51,$91,$C1,$01,$51,$91,$C1,$E4,$B1,$E3,$21,$73,$07,$FE
     .byte $FF
     .addr B11D_96B4             ; 9725
+; data region $23B727-$23B727 (unused): a $FD byte after the closing $FE $FF jump (to $96B4) of the sound stream before it: the jump is always taken, so the stream parser never reads it
     .byte $FD
 B11D_9728:
     .byte $EA,$03,$D5,$B1,$17,$72,$E3,$01,$C1,$41,$C1,$51,$C1,$91,$C1,$21
@@ -2243,6 +2317,7 @@ B11D_9728:
     .byte $C1,$C1,$51,$01,$C1,$C1,$51,$21,$C1,$71,$71,$01,$C1,$41,$71,$FE
     .byte $FF
     .addr B11D_9728             ; 9799
+; data region $23B79B-$23B79B (unused): a $FD byte after the closing $FE $FF jump (to $9728) of the sound stream before it: the jump is always taken, so the stream parser never reads it
     .byte $FD
 B11D_979C:
     .byte $EA,$03,$D5,$02,$E3,$01,$C1,$41,$C1,$51,$C1,$91,$C1,$21,$C1,$21
@@ -2254,6 +2329,7 @@ B11D_979C:
     .byte $71,$21,$91,$51,$91,$01,$91,$51,$91,$21,$21,$71,$71,$01,$71,$41
     .byte $71,$FE,$FF
     .addr B11D_979C             ; 980F
+; data region $23B811-$23B811 (unused): a $FD byte after the closing $FE $FF jump (to $979C) of the sound stream before it: the jump is always taken, so the stream parser never reads it
     .byte $FD
 B11D_9812:
     .byte $02,$00
@@ -2271,6 +2347,7 @@ B11D_981C:
     .byte $20,$40,$50,$70,$90,$70,$50,$40,$21,$01,$E4,$B1,$91,$73,$E3,$23
     .byte $0F,$FE,$FF
     .addr B11D_981C             ; 987F
+; data region $23B881-$23B881 (unused): a $FD byte after the closing $FE $FF jump (to $981C) of the sound stream before it: the jump is always taken, so the stream parser never reads it
     .byte $FD
 B11D_9882:
     .byte $EA,$02,$D6,$B1,$17,$72,$E4,$71,$71,$E3,$00,$20,$41,$E4,$71,$71
@@ -2281,6 +2358,7 @@ B11D_9882:
     .byte $E3,$01,$41,$01,$E4,$71,$B1,$E3,$21,$E4,$B1,$E3,$01,$71,$41,$71
     .byte $01,$71,$41,$71,$FE,$FF
     .addr B11D_9882             ; 98E8
+; data region $23B8EA-$23B8EA (unused): a $FD byte after the closing $FE $FF jump (to $9882) of the sound stream before it: the jump is always taken, so the stream parser never reads it
     .byte $FD
 B11D_98EB:
     .byte $EA,$02,$D6,$02,$E3,$01,$C1,$C1,$01,$01,$C1,$C1,$21,$01,$C1,$01
@@ -2289,6 +2367,7 @@ B11D_98EB:
     .byte $21,$21,$C1,$51,$C1,$01,$C1,$41,$C1,$21,$C1,$C1,$71,$01,$C1,$71
     .byte $C1,$01,$C1,$71,$71,$FE,$FF
     .addr B11D_98EB             ; 9932
+; data region $23B934-$23B934 (unused): a $FD byte after the closing $FE $FF jump (to $98EB) of the sound stream before it: the jump is always taken, so the stream parser never reads it
     .byte $FD
 B11D_9935:
     .byte $02,$00
@@ -2305,6 +2384,7 @@ B11D_993F:
     .byte $C1,$E3,$00,$92,$90,$52,$50,$22,$73,$E4,$70,$E3,$42,$40,$02,$23
     .byte $03,$FE,$FF
     .addr B11D_993F             ; 9992
+; data region $23B994-$23B994 (unused): a $FD byte after the closing $FE $FF jump (to $993F) of the sound stream before it: the jump is always taken, so the stream parser never reads it
     .byte $FD
 B11D_9995:
     .byte $EA,$03,$D6,$B1,$17,$72,$E4,$00,$70,$40,$70,$00,$90,$50,$90,$00
@@ -2315,6 +2395,7 @@ B11D_9995:
     .byte $71,$41,$71,$71,$41,$01,$71,$01,$91,$51,$91,$21,$51,$21,$71,$01
     .byte $71,$41,$71,$71,$41,$01,$41,$FE,$FF
     .addr B11D_9995             ; 99FE
+; data region $23BA00-$23BA00 (unused): a $FD byte after the closing $FE $FF jump (to $9995) of the sound stream before it: the jump is always taken, so the stream parser never reads it
     .byte $FD
 B11D_9A01:
     .byte $EA,$03,$D6,$02,$E3,$01,$C1,$91,$C1,$01,$C1,$51,$C1,$91,$51,$41
@@ -2323,6 +2404,7 @@ B11D_9A01:
     .byte $C1,$71,$C1,$01,$C1,$01,$91,$51,$91,$51,$C1,$21,$C1,$01,$C1,$71
     .byte $C1,$01,$C1,$01,$01,$FE,$FF
     .addr B11D_9A01             ; 9A48
+; data region $23BA4A-$23BA4A (unused): a $FD byte after the closing $FE $FF jump (to $9A01) of the sound stream before it: the jump is always taken, so the stream parser never reads it
     .byte $FD
 B11D_9A4B:
     .byte $02,$00
@@ -2344,6 +2426,7 @@ B11D_9A55:
     .byte $90,$91,$71,$51,$41,$21,$01,$E4,$70,$90,$B0,$E3,$00,$E4,$B0,$E3
     .byte $00,$20,$40,$20,$40,$50,$70,$50,$70,$90,$B0,$E2,$0F,$FE,$FF
     .addr B11D_9A55             ; 9B04
+; data region $23BB06-$23BB06 (unused): a $FD byte after the closing $FE $FF jump (to $9A55) of the sound stream before it: the jump is always taken, so the stream parser never reads it
     .byte $FD
 B11D_9B07:
     .byte $EA,$03,$D5,$B1,$17,$72,$E4,$01,$71,$41,$71,$01,$71,$41,$71,$01
@@ -2357,6 +2440,7 @@ B11D_9B07:
     .byte $91,$71,$51,$41,$21,$01,$E4,$21,$71,$21,$71,$71,$21,$21,$71,$01
     .byte $41,$71,$E3,$01,$E4,$01,$41,$71,$E3,$01,$FE,$FF
     .addr B11D_9B07             ; 9BA3
+; data region $23BBA5-$23BBA5 (unused): a $FD byte after the closing $FE $FF jump (to $9B07) of the sound stream before it: the jump is always taken, so the stream parser never reads it
     .byte $FD
 B11D_9BA6:
     .byte $EA,$03,$D5,$02,$E3,$01,$C1,$01,$C1,$41,$C1,$01,$C1,$01,$01,$41
@@ -2369,6 +2453,7 @@ B11D_9BA6:
     .byte $C1,$21,$C1,$21,$21,$51,$C1,$51,$41,$51,$C1,$21,$C1,$21,$C1,$41
     .byte $C1,$21,$C1,$71,$C1,$01,$C1,$01,$C1,$01,$01,$01,$01,$FE,$FF
     .addr B11D_9BA6             ; 9C35
+; data region $23BC37-$23BC37 (unused): a $FD byte after the closing $FE $FF jump (to $9BA6) of the sound stream before it: the jump is always taken, so the stream parser never reads it
     .byte $FD
 B11D_9C38:
     .byte $02,$00
@@ -2389,6 +2474,7 @@ B11D_9C42:
     .byte $00,$E3,$B0,$90,$B0,$E2,$00,$E3,$B0,$E2,$00,$20,$41,$E3,$41,$61
     .byte $81,$91,$81,$91,$FE,$FF
     .addr B11D_9C42             ; 9CD8
+; data region $23BCDA-$23BCDA (unused): a $FD byte after the closing $FE $FF jump (to $9C42) of the sound stream before it: the jump is always taken, so the stream parser never reads it
     .byte $FD
 B11D_9CDB:
     .byte $EA,$05,$D5,$B1,$17,$72,$C1,$E4,$91,$E3,$41,$E4,$41,$E3,$41,$E4
@@ -2400,6 +2486,7 @@ B11D_9CDB:
     .byte $91,$E3,$41,$01,$41,$E4,$91,$E3,$41,$01,$41,$E4,$91,$C1,$41,$C1
     .byte $41,$C1,$41,$C1,$41,$C1,$41,$FE,$FF
     .addr B11D_9CDB             ; 9D54
+; data region $23BD56-$23BD56 (unused): a $FD byte after the closing $FE $FF jump (to $9CDB) of the sound stream before it: the jump is always taken, so the stream parser never reads it
     .byte $FD
 B11D_9D57:
     .byte $EA,$05,$D5,$02,$C1,$E4,$91,$E3,$41,$E4,$41,$E3,$41,$E4,$91,$E3
@@ -2411,6 +2498,7 @@ B11D_9D57:
     .byte $41,$01,$41,$E4,$91,$E3,$41,$01,$41,$E4,$91,$C1,$41,$C1,$41,$C1
     .byte $41,$C1,$41,$C1,$41,$FE,$FF
     .addr B11D_9D57             ; 9DCE
+; data region $23BDD0-$23BDD0 (unused): a $FD byte after the closing $FE $FF jump (to $9D57) of the sound stream before it: the jump is always taken, so the stream parser never reads it
     .byte $FD
 B11D_9DD1:
     .byte $00,$04
@@ -2421,8 +2509,10 @@ B11D_9DDB:
     .byte $00,$04
     .addr B11D_9DDF             ; 9DDD
 B11D_9DDF:
-    .byte $08,$50,$8B,$00,$00,$51,$05,$60,$52,$FF,$00,$04,$ED,$9D,$02,$A2
-    .byte $98,$11,$20,$03,$07,$72,$05,$3F,$FF,$52,$27,$A0,$80,$72,$5D,$FF
+    .byte $08,$50,$8B,$00,$00,$51,$05,$60,$52,$FF
+; data region $23BDE9-$23BDFE (unused): bank 11D $9DE9-$9DFE: a sound header at $9DE9 (1 track: channel 4, stream $9DED) and its stream ($9DED-$9DF7, ending $FF), followed by 7 more stream bytes ending $FF ($9DF8-$9DFE); no entry of the sound header table at $9650 (sounds 0-44) points at $9DE9, and there is no word, immediate pair or operand for it in the module's banks
+    .byte $00,$04,$ED,$9D,$02,$A2,$98,$11,$20,$03,$07,$72,$05,$3F,$FF,$52
+    .byte $27,$A0,$80,$72,$5D,$FF
 B11D_9DFF:
     .byte $00,$04
     .addr B11D_9E03             ; 9E01
@@ -2452,7 +2542,9 @@ B11D_9E61:
     .addr B11D_9E65             ; 9E63
 B11D_9E65:
     .byte $01,$4E,$6E,$9E,$CE,$EE,$EE,$DE,$CE,$BE,$AE,$9E,$8E,$7E,$7E,$6E
-    .byte $5E,$4E,$3E,$2E,$2E,$2E,$06,$FF,$FD
+    .byte $5E,$4E,$3E,$2E,$2E,$2E,$06,$FF
+; data region $23BE7D-$23BE7D (unused): a $FD byte after the $FF that ends the sound stream at $9E65: the stream parser stops at $FF, so it never reads it
+    .byte $FD
 B11D_9E7E:
     .byte $00,$04
     .addr B11D_9E82             ; 9E80
