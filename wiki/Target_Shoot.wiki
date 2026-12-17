@@ -54,6 +54,7 @@ Program <code>g36_target_shoot</code>, ROM $320000-$32FFFF; built on the [[Jungl
 * <code>TrySpawnRandomObject</code> ($AE89) divides the counter $0573 by 40 and then compares the remainder with zero-page $00 (<code>CMP $00</code>), the work byte the division leaves behind, rather than with 0 (<code>CMP #$00</code>).
 * A free-scroll routine at $D3C3, which would scroll the map with the d-pad, is never called.
 * File $322800-$323FFF holds a leftover listing from a Sunplus C compiler (see [[Leftover development files]]).
+* '''Tables of eight read with an index of 0-6.''' <code>TrySpawnRandomObject</code> picks a type, a hit class and a start record with <code>RandomSeed</code> mod 7, but the three tables ($B04F, $B057 and the start-record pointers $B05F) have eight entries each, so the eighth entry of each and the eighth start record ($B0F4) are never used.
 
 == References ==
 <references/>

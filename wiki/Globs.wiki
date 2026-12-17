@@ -46,6 +46,8 @@ File:Globs_stage_1.png|Stage 1
 == Technical ==
 Program <code>g24_globs</code>, ROM $260000-$26FFFF; built on the [[JungleTac kernel]].
 * The routine at $DB05 that checks the cells around a position checks the left neighbour twice and never checks the right one, (X+4, Y).
+* '''Ring 4 is never redrawn.''' Holding Left or Right turns the five rings of cells round the globe, each at its own rate, and marks each turned ring for redrawing. The play loop draws rings 0-3 but never calls the routines for ring 4, the outermost (40 cells, $D965/$D981), so if that ring held balls, turning it would change the game's grid without changing the screen. Read from the code; not checked in the emulator.
+* A block of code after a <code>JMP</code> in <code>MatchOrStickBall</code> ($C6E0-$C6FE), with four small routines that only it calls, is never reached.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

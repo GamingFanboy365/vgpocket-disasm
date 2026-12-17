@@ -50,6 +50,7 @@ File:Flying_Fish_stage_0.png|Stage 0
 Program <code>g38_flying_fish</code>, ROM $340000-$34FFFF; built on the [[JungleTac kernel]].
 * A hit check at $DBCF (slot 0 against slot 17) has no reference in the game's banks.
 * A free-scroll routine at $C88E, which would scroll the map with the d-pad, is never called.
+* Two library routines that look up 4-byte speed entries ($E77D and $EC1B) are linked in without the table: the <code>CLC</code> that comes before the table address is followed by no <code>ADC</code>, so the lookup would read from zero page. [[Paint]] has the same routines with the table address added. Neither is called.
 
 == References ==
 <references/>

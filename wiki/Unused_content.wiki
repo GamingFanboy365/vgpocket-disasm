@@ -13,6 +13,7 @@ No other unused game exists as a separate program: every part of the ROM belongs
 * '''[[Dragon's Tail]]''': a complete title screen reading "DRAGON FIRE / PRESS START", the game's name on the ''25 Games'' unit. No code ever enters the kernel state that draws it, and the step that should wait for Start is empty. A one-byte patch shows it.
 * '''[[Patch'n Go]]''': a complete title screen reading "BUY DRUG" with a blinking START, kept as stage 2 of the stage table. The routine that loads it ($D504) is never called or referred to anywhere in the game. A three-byte patch shows it.
 * '''[[Drop and Stock]]''': a title routine ($C16B) that nothing calls, with its tables. A crate title picture and a "◄ START ►" sprite that were never displayed are probably its graphics.
+* '''[[Boot menu]]''': a 51st game name, "Seaworld", that no pointer leads to. Later VG Pocket models, the VG Pocket Mini and VG Pocket Max, use the name Sea World for a puzzle game that is not in the 50-in-1.
 * '''[[Smart Monkey]]''': a title screen with the two monkeys and a '''1PLAYER''' / '''2PLAYERS''' choice, kept as stage 1. The routine that shows it ($C2C9) is never called, so the game's two-player mode, which the main loop still checks for, can't be reached. A three-byte patch shows it.
 
 === Probable ===
@@ -20,23 +21,31 @@ These are graphics that were never displayed in testing, in games that start str
 * '''[[Ricochet]]''': large START lettering and cartoon-face picture tiles.
 
 === Data that nothing reads ===
-* Music that no code requests: [[Smart Monkey]], [[Space Shooter]], [[Ricochet]] and [[Sky Mission]] have songs but play none, and the [[Shared engine]] has an eleventh song no sub-game uses. [[Go Bang]] has a song that no pointer leads to, so its difficulty screen, which asks for music, is silent. See [[Sound driver]].
+* Music that no code requests: [[Smart Monkey]], [[Space Shooter]], [[Ricochet]] and [[Sky Mission]] have songs but play none, and the [[Shared engine]] has an eleventh song no sub-game uses. [[Go Bang]] has five songs that no pointer leads to, and its difficulty screen, which asks for music, is silent. See [[Sound driver]].
 Each of these was checked for readers: no jump, call, jump-table entry or pointer reaches it, and no emulator recording touches it.
 * '''[[Shared engine]]''': stage records 0-2 and their screens are never loaded; the engine only ever asks for stages 3-6. They hold an earlier front end: FAST RUNNER and Rally RACER title screens and a TV TILT BOY menu listing the engine's ten games, with a "For Joypad Control" and a "For Tilt Control" column. The menu's cursor and control marker survive as two object types that nothing creates; the code that loaded the menu and started a game is gone, and no tilt input exists.
-* '''[[Paddle Ball]]''' and '''[[Rainbows]]''': each holds the same 3,578-byte bank, which neither game ever maps.
+* '''[[Paddle Ball]]''' and '''[[Rainbows]]''': each holds the same 3,578-byte bank, a complete ten-screen scrolling map, which neither game ever maps or loads.
+* '''[[Boot menu]]''': three complete songs that the menu never requests (the same songs are in [[Leap]] and [[Free Throws]]).
 * '''[[Paddle Ball]]''': ball paths 1-3 are never used, because the path number is only ever set to 0.
-* '''[[Free Throws]]''': the pause routine is never called, so the game has no pause.
+* '''[[Free Throws]]''': the pause routine is never called, so the game has no pause. A meter-drawing routine and a small sound-effect engine are never called either.
 * '''[[Sky Mission]]''': an interrupt handler that is installed but never switched on, and music requests 0-2 that are never issued.
 * '''[[Chuck Holes]]''': a song whose header lists three channels but whose count allows two, so the third channel never plays.
 * '''[[Quick Shot]]''': a song header that no pointer refers to, and sound data after end markers in sounds 40 and 42-44.
-* '''[[Sea Destroyer]]''': a music stream that is never played, because the header for sounds $28-$2C points at the end byte just before it.
+* '''[[Sea Destroyer]]''': a music stream that is never played, because the header for sounds $28-$2C points at the end byte just before it. [[Quick Shot]] and [[Sub Hunter]] have songs laid out the same way. Sea Destroyer also has 7 KB of random-looking bytes that nothing reaches and that are not identified.
 * '''[[Drop and Stock]]''': songs $28, $2A and $2C are never requested, and $29 only by the uncalled title routine.
-* '''[[Matching Diamonds]]''': 329 bytes after the 17 level boards with no pointer to them.
-* '''[[Jewels]]''': a picture in bank $1BB that no code selects.
-* '''[[Egg Catcher]]''': a second action of the level-start message object that is never chosen.
+* '''[[Matching Diamonds]]''': an 18th level board after the 17 that are used, with no pointer to it: the last board with fewer pieces.
+* '''[[Jewels]]''': a spare copy of its background tiles in bank $1BB that no code selects, and START lettering that is never shown.
+* '''[[Leap]]''': italic digits 0-9 in a bank that is never used, and a map screen that the screen table does not list.
+* '''[[Patchn Go|Patch'n Go]]''': an eleventh garden layout with no pointer to it.
+* '''[[Target Shoot]]''': three tables of eight entries read with an index of 0-6, so each eighth entry is unused.
+* '''[[Earthsstarfighter|Earth'sstarfighter]]''': round-intro handlers for a fifth round that does not exist, and two unused metasprites.
+* '''[[Grow and Mow]]''' and '''[[Paint]]''': sound effects with complete data that are never requested.
+* '''[[Fungi]]''': a bank holding only 12 letter-like tiles, never used.
+* '''[[Egg Catcher]]''': a second action of the level-start message object that is never chosen, and seven spare sprite palettes.
+* The first byte of most banks holds the bank's own number and is never read; a few banks hold nothing else (for example [[Bulls-eye|Bull's Eye]] bank $1AD).
 
 == Leftover files ==
-* '''[[Leftover development files]]''': source code of the [[JungleTac kernel]] and of a music and palette data file, Sunplus u'nSP assembler and C compiler listings, the MS-DOS error message table and a piece of x86 machine code (in [[Leap]]), left in unused ROM space.
+* '''[[Leftover development files]]''': source code of the [[JungleTac kernel]] and of a music and palette data file, Sunplus u'nSP assembler and C compiler listings, the MS-DOS error message table, the dialog texts of a DOS debugger and pieces of x86 machine code (in [[Leap]] and [[Free Throws]]), left in unused ROM space.
 
 == Unused code ==
 The disassembly marks as data every byte that was not seen running in the emulator, so code that never runs in normal play shows up there. Details are in the linked articles.
@@ -47,13 +56,15 @@ The disassembly marks as data every byte that was not seen running in the emulat
 * Two "clear both axes" routines that call the Y routine twice and are never called, in the kernel ([[Sub Hunter]]) and in the [[shared engine]].
 * In the shared sound driver, a store after a branch that is always taken can never run. The same bytes are in every copy of the driver (see [[Pool Pro]]).
 * Spawn wrappers whose slot range is empty, so the search starts past the object table: in the [[shared engine]], [[Road Works]] and [[Fire Fight]].
-* Library code with no caller: the kernel's trig-like tables (e.g. in [[Smash Ball]], [[Ricochet]], [[Paddle Ball]] and [[Space Shooter]]) and a decimal conversion routine (e.g. in [[Chuck Holes]] and [[Sub Hunter]]).
+* Library code with no caller: the kernel's trig-like tables (e.g. in [[Smash Ball]], [[Ricochet]], [[Paddle Ball]] and [[Space Shooter]]) and a decimal conversion routine (e.g. in [[Chuck Holes]] and [[Sub Hunter]]). Most games also carry, uncalled, the kernel's byte stack, minor-state, score-add and high-score routines, map loading, collision and camera-follow code, sine and arctangent tables, and in [[Leap]], [[Fun Moves]], [[Grow and Mow]] and [[Quick Shot]] the [[shared engine]]'s car-engine sound library.
+* Two speed-lookup routines built without their table address, in [[Flying Fish]], [[Bulls-eye|Bull's Eye]], [[Egg Catcher]] and the [[shared engine]] (never called).
 * Sounds that cannot be requested: the sound headers 1-5 in [[Earthsstarfighter|Earth'sstarfighter]], [[Free Throws]], [[Jewels]] and [[Sky Mission]]. Some songs with valid headers are never requested either (e.g. Free Throws songs $29-$2C, Sky Mission songs $28-$2A).
 * Duplicated banks that no recording reads: [[Sky Mission]] bank $1DB and [[Jewels]] bank $1BB are copies of other banks.
 
 === Boot menu ===
 * The [[boot menu]]'s hardware test (above).
 * The menu's power-button code, which the emulator cannot trigger. Its short-press path, which would return to the menu, can never run.
+* A free-scroll routine and an empty state dispatcher, as in the games, never called.
 
 === Games ===
 * [[Bandit Racer]] has data for a fifth stage that is never played.
@@ -62,19 +73,21 @@ The disassembly marks as data every byte that was not seen running in the emulat
 * [[Drop and Stock]]: a loop that checks a thrown crate against the items uses the wrong registers.
 * [[Flying Fish]], [[Target Shoot]] and [[Get it Right]] have hit checks or title code with no caller.
 * [[Fun Moves]]: a new record replaces the record below it instead of pushing the lower ones down.
-* [[Globs]]: one of the neighbour cells is never checked.
-* [[Leap]]: the A button is ignored.
+* [[Fungi]]: a complete title loop that sits behind a lone <code>RTS</code> and never runs.
+* [[Globs]]: one of the neighbour cells is never checked, and the outermost ring of cells is never redrawn when it turns.
+* [[Leap]]: the A button is ignored, and routines that would add or take away a heart and spawn objects have no caller.
 * [[Matching Diamonds]]: Start does nothing, and the intro letter routine throws a result away. The game hangs after 27 returns to the title, because each one leaves 2 bytes on the stack.
 * [[Motor Rally]]: the steering routine rewrites Left as Right.
 * [[Paddle Ball]]: the game crashes after 19 completed games, because each one leaves 6 bytes on the stack.
 * [[Patchn Go|Patch'n Go]]: a store into ROM slows the walker's animation, and the time bonus carries wrongly.
 * [[Pipelines]]: the code for diagonal pad presses can never run.
 * [[Quick Shot]] has an object type (9) that only a routine with no caller spawns.
-* [[Ricochet]] has an eleventh brick layout that is never loaded, and several items share identical code.
+* [[Ricochet]] has an eleventh brick layout that is never loaded, a dead game-complete branch in its "next level" item, and several items share identical code.
 * [[Road Ace]]: the jump code reads the first byte of a routine as data.
-* [[Road Works]] has a pause on Select whose code is never called, and a map-object spawner with no caller.
+* [[Road Works]] has a pause on Select whose code is never called, and a map-object spawner with no caller. The kernel's whole object engine is linked in but never runs.
 * [[Sky Fighter]] has a restart routine, a stub and two sound helpers with no reference, and a branch that always undoes an <code>INC</code>.
 * [[Sky Fighter]]: one enemy's shot ring has no limit on its slot search (not reached in play), and the boss-death clear loop clears only one slot.
+* [[Shared engine]]: sound effects 2, 6 and 7 are never played.
 * [[Sky Mission]]: the upward speed is never capped, and the B button does nothing.
 * [[Smart Monkey]]: a display timer is given the wrong value, and the second shot can never hit the rising object.
 * [[Sub Hunter]]: random cells 16-31 are never chosen.
@@ -86,7 +99,7 @@ Some stage records were never read in random play, but the game does use them:
 * [[Pool Pro]]: the round tally and the VICTORY picture (stages 4 and 5).
 * [[Patchn Go|Patch'n Go]]: the STAGE CLEAR tally (stage 1).
 * Later levels and other play areas, by record number: [[Fire Fight]] 2-10, [[Quick Shot]] 2-3, [[Get it Right]] 1 (a second board), [[Paddle Ball]] 1-7 (other backgrounds) and [[Paint]] 1-12 (the maze in other colours).
-* [[Sky Fighter]]'s single record is its play area, which play does show.
+* [[Sky Fighter]]'s single record is its play area, which play does show; the game draws its stages from maps, and its stage loader is never called.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Unused content]]

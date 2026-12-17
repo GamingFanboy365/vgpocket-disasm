@@ -83,6 +83,8 @@ File:Bulls-eye_stage_0.png|Stage 0
 Program <code>g39_bulls_eye</code>, ROM $350000-$35FFFF; built on the [[JungleTac kernel]].
 * After a try the standing archer is drawn at X $30, Y $90, with frames $0A/$0B when the try reached the qualifying score, $0C/$0D when it did not, and $0E/$0F when all three tries failed.
 * A free-scroll routine at $C88E, which would scroll the map with the d-pad, is never called.
+* Like [[Flying Fish]], the game carries two speed-lookup library routines ($E671, $EB0F) built without their table address; neither is called.
+* Bank $1AD is empty: apart from its first byte (the bank's number, as at the start of most banks) it holds only zeros.
 
 == References ==
 <references/>

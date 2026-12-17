@@ -31,5 +31,10 @@ When the player leaves the title screen, the menu writes the bytes 00 55 AA FF t
 == Hidden test ==
 On a cold start, if A and B are held, the menu runs the [[hardware test mode]] instead of showing the title screen. It shows a version number, a RAM test result that always reads FAIL and two controller pictures; holding A and Down then leads to a full-screen colour test. Both screens were seen in the emulator.
 
+== Unused content ==
+* '''A 51st game name, "Seaworld".''' The menu stores its game names one after another in launch order, and a table of 50 pointers ($C96D) leads to each. Between "Road Race" (game 15) and "Matching Diamonds" (game 16) the list holds one more name, '''Seaworld''' (file $07CA84), that no pointer leads to, and no game of that name is in the ROM. Later VG Pocket models, the VG Pocket Mini and VG Pocket Max, use the name Sea World in their menus for a puzzle game in which hexagonal groups of seals and fish are rotated until the seals match a picture; that game is not in the 50-in-1, so the menu kept its name but not the game.
+* '''Three songs it never plays.''' The menu's sound bank holds three complete three-channel songs (sounds $29-$2B, headers $91CE, $92BD and $93F7) for requests 1-3, but the menu only ever requests 0, $10 and $FE (stop). The same three songs are in [[Leap]]'s and [[Free Throws]]' sound banks. Read from the code; not played in the emulator.
+* Like many games, the menu carries the kernel's free-scroll routine ($C780), which would move a map with the d-pad, and an empty four-way state dispatcher ($C7B5); neither is called.
+
 [[Category:VG Pocket 50-in-1]]
 [[Category:Technical]]

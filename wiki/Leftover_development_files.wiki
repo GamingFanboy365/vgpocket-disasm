@@ -12,7 +12,11 @@ Most of the pieces are stored as two byte streams interleaved in blocks of 16 by
 |-
 | $1D4000-$1D5FFF || [[Smart Monkey]] || 6502 data source with palettes (<code>CARTOON_PAL00</code>) and music tables (<code>MUSIC_DATA</code>, <code>INSE_TAB</code>, <code>INSE_DATA1</code> to <code>INSE_DATA49</code>, <code>CHANNEL_3_EFFECT_DATA</code>). Some labels are just addresses, like <code>MB8DA9</code>, the style a disassembler produces.
 |-
-| $272A00-$272CFF || [[Free Throws]] || The MS-DOS table of extended error messages: "Sharing violation", "Lock violation", "Invalid disk change", "FCB unavailable", "Code page mismatch"...
+| $272400-$2729FF || [[Free Throws]] || Dialog texts of a DOS debugger, stored as screen characters with colour bytes: "Call Stack", "Breakpoint List", "Condition", "Pass Count", "File Name", "Line Number", "Breakpoint At Function", "Symbol Name"...
+|-
+| $272A00-$272DDC || [[Free Throws]] || The MS-DOS table of extended error messages: "Sharing violation", "Lock violation", "Invalid disk change", "FCB unavailable", "Code page mismatch" ... "Required system component not installed"
+|-
+| $2731A7-$273FFF || [[Free Throws]] || Pieces of an x86 DOS program, two byte streams interleaved byte by byte: calls to the DOS interrupt (INT 21h), a check for the "MZ" signature of DOS programs, and the texts "[Options]" and "LoadTop=0"
 |-
 | $301F00-$301FFF || [[Egg Catcher]] || Kernel RAM definitions such as <code>EVTConvert: EQU EVT_BEG+EVTMaxNum*$17</code>
 |-

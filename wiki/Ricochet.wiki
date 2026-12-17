@@ -58,6 +58,8 @@ The tiles at $2A4500-$2A4FFF hold '''START''' in large letters, in two versions,
 [[File:Ricochet_unused_level_11.png|thumb|The eleventh layout, loaded by patching the starting level in a copy of the ROM. The status bar's level number is not updated by that patch.]]
 The game has eleven brick layouts, but only ten are played: when the tenth level is cleared the game ends as completed, and the eleventh layout is never loaded. It is a wall of blue bricks with pink bricks along the top and the right-hand side. It can be seen by changing the game's starting level to the eleventh entry in a copy of the ROM (file offset $2ACC14, $00 to $0A).
 
+The "next level" item has code for the end of the game that never runs: for the last level it branches past four instructions ($AEF0-$AEF9, bank $155) that would set the game-complete flag and end the level, and nothing else reaches them. Each layout is also stored in 224 bytes of which only 208 are copied, so the last 16 bytes of each are never read; in levels 7 and 8 they hold one more row of the pattern. Read from the code; not checked in the emulator.
+
 == Graphics not seen in testing ==
 ''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never cleared level 1, so these are candidates, not proven unused:

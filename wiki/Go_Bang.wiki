@@ -54,6 +54,7 @@ File:Go_Bang_stage_1.png|Stage 1
 
 == Technical ==
 Program <code>g32_go_bang</code>, ROM $2E0000-$2EFFFF; built on the [[JungleTac kernel]].
+* '''Five songs with no pointer, and a silent menu.''' The sound pointer table ($977E, bank $175) ends after sound $27. The bytes after it are five complete three-channel songs (headers $97CE, $9936, $9A59, $9B6F and $9D5C) that no pointer leads to; the same songs are in other games' sound banks. The difficulty screen asks for request $01, which leads to sound $29, whose pointer would be read from the first of these headers, so the driver finds no valid sound and the screen is silent.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

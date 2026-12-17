@@ -47,7 +47,8 @@ Program <code>g25_free_throws</code>, ROM $270000-$27FFFF; built on the [[Jungle
 * '''No pause.''' The game contains the kernel's pause routine, <code>HandlePause</code> ($E8E7, bank $13F), which would pause on Start and spawn a pause object through $A8D9. Nothing calls it, so the game has no pause and the pause object is never seen.
 * '''Sounds that are never heard.''' The sound headers 1-5 exist, but the sound request table only leads to sounds $06 and up, so they cannot be requested. The songs $29-$2C have valid headers but no code requests them; they play when a request is patched in.
 * A free-scroll routine at $C48F, which would scroll the map with the d-pad, is never called.
-* File $272A00-$272CFF holds a leftover piece of the MS-DOS extended error message table (see [[Leftover development files]]).
+* File $272A00-$272DDC holds a leftover piece of the MS-DOS extended error message table, $272400-$2729FF the dialog texts of a DOS debugger and $2731A7-$273FFF pieces of an x86 DOS program (see [[Leftover development files]]).
+* A routine that would draw a three-step meter at the top of the screen ($A948, bank $13B) and a small sound-effect engine that writes the square-wave registers directly ($D967 on) are never called.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Sports games]]

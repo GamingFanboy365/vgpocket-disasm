@@ -43,6 +43,9 @@ The routine that loads this stage starts at $D504, right after an RTS. It sets t
 
 To see it, change the <code>JSR $C306</code> at file offset $2DC209 (bytes <code>20 06 C3</code>) to <code>JSR $D504</code> (<code>20 04 D5</code>). The game then starts on this screen and stays on it, with START blinking; pressing no buttons, it did not move on to the garden within 2,400 frames in testing.
 
+=== An eleventh grid layout ===
+The game picks the garden's layout from ten 20-byte records through a table of ten pointers ($D5D9, bank $16E). Just before the first record, at $D5ED, is an eleventh layout in the same format that no pointer leads to. It was not loaded in the emulator.
+
 == Graphics not seen in testing ==
 ''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never finished a stage, so these are candidates, not proven unused:

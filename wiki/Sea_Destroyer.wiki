@@ -48,9 +48,10 @@ File:Sea_Destroyer_stage_0.png|Stage 0
 == Technical ==
 Program <code>g44_sea_destroyer</code>, ROM $3A0000-$3AFFFF; built on the [[JungleTac kernel]].
 
-* '''A music stream that is never played.''' For sounds $28-$2C, the header of the first square-wave channel points at $975C, which holds the end byte <code>$FF</code>. The stream that follows it ($975D-$9849, which loops back to $975D with <code>FE FF 5D 97</code>) is therefore never played. Whether the pointer is simply one byte off is not established.
+* '''A music stream that is never played.''' For sounds $28-$2C, the header of the first square-wave channel points at $975C, which holds the end byte <code>$FF</code>. The stream that follows it ($975D-$9849, which loops back to $975D with <code>FE FF 5D 97</code>) is therefore never played. [[Quick Shot]] and [[Sub Hunter]] have songs laid out the same way: a lone <code>$FF</code> between the song header and its first stream, with the first channel's pointer aimed at it.
 * '''Sounds that are never requested.''' Sounds $06-$10 and $28-$2B are in the pointer table, but no code requests them.
 * A free-scroll routine at $C48F, which would scroll the map with the d-pad, and three hit-test loops of the kernel's collision library ($D82D, $D8C3 and $D8F5) are never called.
+* '''7 KB of unidentified bytes.''' Bank $1D2 starts with 1 KB of tiles that the game uses, followed by 7,168 bytes ($3A4400-$3A5FFF) that no recording fetched or read and nothing refers to. Unlike the graphics, code and tables elsewhere they look random (about 7.96 bits of information per byte), hold no text and occur nowhere else in the ROM. What they are is not known.
 
 == References ==
 <references/>

@@ -52,7 +52,7 @@ File:Jewels_bomb_piece.png|A bomb piece falling at level 58, green sky
 == Graphics not seen in testing ==
 Random play never left level 1, so these are candidates, not proven unused:
 * A large set of light grey picture tiles followed by box and frame pieces in the style of the jewel boxes (tiles from $376140 to about $377400). These lie in bank $1BB ($8000-$917E, file $376000-$37717D), which no code selects and the PPU never fetched in any recording. The bank is a byte-for-byte copy of $374000-$37517D (bank $1BA).
-* The word '''START''' in a small font, with two sets of digits 0-9 (tiles at $377C00). The title screen seen in testing showed only the high score.
+* The word '''START''' in the style of the score digits (sprite tiles at $378002-$37813F, bank $1BC), just before the two sets of digits 0-9 that the score uses. The PPU fetched the digits but never the START tiles; the title screen seen in testing showed only the high score.
 
 == Stages ==
 The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
