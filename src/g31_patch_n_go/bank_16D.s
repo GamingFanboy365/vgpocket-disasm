@@ -69,12 +69,14 @@ B16D_8001:
     .addr B16D_8A0B             ; 807B
     .addr B16D_8A2B             ; 807D
 B16D_807F:
+; data region $2DA07F-$2DA091 (unused): frame 0 (pointer $807F) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$08/$0C/$08/$0C/$08/$0C/$08, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8081
     .byte $00,$00,$00,$00,$00,$00,$0C,$08,$0C,$08,$0C,$08,$0C,$08,$D9,$06
     .byte $F4,$F8,$00,$00,$F4,$00,$01,$00,$FC,$F8,$02,$00,$FC,$00,$03,$00
     .byte $04,$F8,$04,$00,$04,$00,$05,$00
 B16D_80AB:
+; data region $2DA0AB-$2DA0BD (unused): frame 1 (pointer $80AB) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$08/$0C/$08/$0C/$08/$0C/$08, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 80AD
     .byte $00,$00,$00,$00,$00,$00,$0C,$08,$0C,$08,$0C,$08,$0C,$08,$D9,$06
@@ -103,18 +105,21 @@ B16D_812F:
     .byte $F4,$F8,$0A,$00,$F4,$00,$0B,$00,$FC,$F8,$14,$00,$FC,$00,$15,$00
     .byte $04,$F8,$16,$00,$04,$00,$17,$00
 B16D_815B:
+; data region $2DA15B-$2DA16D (unused): frame 5 (pointer $815B) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$08/$0C/$08/$0C/$08/$0C/$08, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 815D
     .byte $00,$00,$00,$00,$00,$00,$0C,$08,$0C,$08,$0C,$08,$0C,$08,$D9,$06
     .byte $F4,$F8,$0B,$40,$F4,$00,$0A,$40,$FC,$F8,$15,$40,$FC,$00,$14,$40
     .byte $04,$F8,$17,$40,$04,$00,$16,$40
 B16D_8187:
+; data region $2DA187-$2DA199 (unused): frame 6 (pointer $8187) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$08/$0C/$08/$0C/$08/$0C/$08, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8189
     .byte $00,$00,$00,$00,$00,$00,$0C,$08,$0C,$08,$0C,$08,$0C,$08,$D9,$06
     .byte $F4,$F8,$0B,$40,$F4,$00,$0A,$40,$FC,$F8,$11,$40,$FC,$00,$10,$40
     .byte $04,$F8,$13,$40,$04,$00,$12,$40
 B16D_81B3:
+; data region $2DA1B3-$2DA1C5 (unused): frame 7 (pointer $81B3) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$08/$0C/$08/$0C/$08/$0C/$08, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 81B5
     .byte $00,$00,$00,$00,$00,$00,$0C,$08,$0C,$08,$0C,$08,$0C,$08,$D9,$06
@@ -133,24 +138,28 @@ B16D_820B:
     .byte $F4,$F8,$18,$00,$F4,$00,$19,$00,$FC,$F8,$1E,$00,$FC,$00,$1F,$00
     .byte $04,$F8,$20,$00,$04,$00,$21,$00
 B16D_8237:
+; data region $2DA237-$2DA249 (unused): frame 10 (pointer $8237) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$0B/$0C/$05/$0C/$0B/$0C/$05, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8239
     .byte $00,$00,$00,$00,$00,$00,$0C,$0B,$0C,$05,$0C,$0B,$0C,$05,$D9,$06
     .byte $F4,$F5,$22,$00,$F4,$FD,$23,$00,$FC,$F5,$24,$00,$FC,$FD,$25,$00
     .byte $04,$F5,$26,$00,$04,$FD,$27,$00
 B16D_8263:
+; data region $2DA263-$2DA275 (unused): frame 11 (pointer $8263) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$11/$0C/$07/$0C/$11/$0C/$07, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8265
     .byte $00,$00,$00,$00,$00,$00,$0C,$11,$0C,$07,$0C,$11,$0C,$07,$D9,$07
     .byte $F4,$F7,$28,$00,$F4,$FF,$29,$00,$FC,$F7,$2A,$00,$FC,$FF,$2B,$00
     .byte $04,$EF,$2C,$00,$04,$F7,$2D,$00,$04,$FF,$2E,$00
 B16D_8293:
+; data region $2DA293-$2DA2A5 (unused): frame 12 (pointer $8293) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$08/$0C/$08/$0C/$08/$0C/$08, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8295
     .byte $00,$00,$00,$00,$00,$00,$0C,$08,$0C,$08,$0C,$08,$0C,$08,$D9,$06
     .byte $F4,$F8,$2F,$00,$F4,$00,$30,$00,$FC,$F8,$31,$00,$FC,$00,$32,$00
     .byte $04,$F8,$33,$00,$04,$00,$34,$00
 B16D_82BF:
+; data region $2DA2BF-$2DA2D1 (unused): frame 13 (pointer $82BF) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$08/$0C/$08/$0C/$08/$0C/$08, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 82C1
     .byte $00,$00,$00,$00,$00,$00,$0C,$08,$0C,$08,$0C,$08,$0C,$08,$D9,$06
@@ -175,36 +184,42 @@ B16D_8343:
     .byte $F4,$F8,$35,$00,$F4,$00,$36,$00,$FC,$F8,$3F,$00,$FC,$00,$00,$04
     .byte $04,$F8,$01,$04,$04,$00,$02,$04
 B16D_836F:
+; data region $2DA36F-$2DA381 (unused): frame 17 (pointer $836F) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$08/$0C/$08/$0C/$08/$0C/$08, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8371
     .byte $00,$00,$00,$00,$00,$00,$0C,$08,$0C,$08,$0C,$08,$0C,$08,$D9,$06
     .byte $F4,$F8,$36,$40,$F4,$00,$35,$40,$FC,$F8,$00,$44,$FC,$00,$3F,$40
     .byte $04,$F8,$02,$44,$04,$00,$01,$44
 B16D_839B:
+; data region $2DA39B-$2DA3AD (unused): frame 18 (pointer $839B) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$08/$0C/$08/$0C/$08/$0C/$08, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 839D
     .byte $00,$00,$00,$00,$00,$00,$0C,$08,$0C,$08,$0C,$08,$0C,$08,$D9,$06
     .byte $F4,$F8,$36,$40,$F4,$00,$35,$40,$FC,$F8,$3C,$40,$FC,$00,$3B,$40
     .byte $04,$F8,$3E,$40,$04,$00,$3D,$40
 B16D_83C7:
+; data region $2DA3C7-$2DA3D9 (unused): frame 19 (pointer $83C7) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$08/$0C/$08/$0C/$08/$0C/$08, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 83C9
     .byte $00,$00,$00,$00,$00,$00,$0C,$08,$0C,$08,$0C,$08,$0C,$08,$D9,$06
     .byte $F4,$F8,$36,$40,$F4,$00,$35,$40,$FC,$F8,$38,$40,$FC,$00,$37,$40
     .byte $04,$F8,$3A,$40,$04,$00,$39,$40
 B16D_83F3:
+; data region $2DA3F3-$2DA405 (unused): frame 20 (pointer $83F3) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$08/$0C/$08/$0C/$08/$0C/$08, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 83F5
     .byte $00,$00,$00,$00,$00,$00,$0C,$08,$0C,$08,$0C,$08,$0C,$08,$D9,$06
     .byte $F4,$F8,$03,$04,$F4,$00,$03,$44,$FC,$F8,$04,$04,$FC,$00,$05,$04
     .byte $04,$F8,$06,$04,$04,$00,$07,$04
 B16D_841F:
+; data region $2DA41F-$2DA431 (unused): frame 21 (pointer $841F) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$08/$0C/$08/$0C/$08/$0C/$08, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8421
     .byte $00,$00,$00,$00,$00,$00,$0C,$08,$0C,$08,$0C,$08,$0C,$08,$D9,$06
     .byte $F4,$F8,$03,$04,$F4,$00,$03,$44,$FC,$F8,$05,$44,$FC,$00,$04,$44
     .byte $04,$F8,$07,$44,$04,$00,$06,$44
 B16D_844B:
+; data region $2DA44B-$2DA45D (unused): frame 22 (pointer $844B) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$08/$0C/$08/$0C/$08/$0C/$08, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 844D
     .byte $00,$00,$00,$00,$00,$00,$0C,$08,$0C,$08,$0C,$08,$0C,$08,$D9
@@ -212,6 +227,7 @@ B16D_844B:
     .byte $06,$F4,$F8,$08,$04,$F4,$00,$08,$44,$FC,$F8,$09,$04,$FC,$00,$0A
     .byte $04,$04,$F8,$0B,$04,$04,$00,$0C,$04
 B16D_8477:
+; data region $2DA477-$2DA489 (unused): frame 23 (pointer $8477) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$08/$0C/$08/$0C/$08/$0C/$08, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8479
     .byte $00,$00,$00,$00,$00,$00,$0C,$08,$0C,$08,$0C,$08,$0C,$08,$D9
@@ -219,27 +235,32 @@ B16D_8477:
     .byte $06,$F4,$F8,$0D,$04,$F4,$00,$0D,$44,$FC,$F8,$0E,$04,$FC,$00,$0F
     .byte $04,$04,$F8,$10,$04,$04,$00,$11,$04
 B16D_84A3:
+; data region $2DA4A3-$2DA4B5 (unused): frame 24 (pointer $84A3) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$04/$0C/$04/$0C/$04/$0C/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 84A5
     .byte $00,$00,$00,$00,$00,$00,$0C,$04,$0C,$04,$0C,$04,$0C,$04,$D9,$03
     .byte $F4,$FC,$12,$04,$FC,$FC,$13,$04,$04,$FC,$14,$04
 B16D_84C3:
+; data region $2DA4C3-$2DA4D5 (unused): frame 25 (pointer $84C3) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $08/$04/$08/$04/$08/$04/$08/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 84C5
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$D9,$02
     .byte $F8,$FC,$15,$04,$00,$FC,$16,$04
 B16D_84DF:
+; data region $2DA4DF-$2DA4F1 (unused): frame 26 (pointer $84DF) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$04/$0C/$04/$0C/$04/$0C/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 84E1
     .byte $00,$00,$00,$00,$00,$00,$0C,$04,$0C,$04,$0C,$04,$0C,$04,$D9
 ; data region $2DA4F2-$2DA4FE (sprite): frame 26 (pointer $84DF): sprite count at +$13 and 3 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
     .byte $03,$F4,$FC,$17,$04,$FC,$FC,$18,$04,$04,$FC,$19,$04
 B16D_84FF:
+; data region $2DA4FF-$2DA511 (unused): frame 27 (pointer $84FF) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$04/$0C/$04/$0C/$04/$0C/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8501
     .byte $00,$00,$00,$00,$00,$00,$0C,$04,$0C,$04,$0C,$04,$0C,$04,$D9,$03
     .byte $F4,$FC,$1A,$04,$FC,$FC,$1B,$04,$04,$FC,$1C,$04
 B16D_851F:
+; data region $2DA51F-$2DA531 (unused): frame 28 (pointer $851F) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$08/$0C/$08/$0C/$08/$0C/$08, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8521
     .byte $00,$00,$00,$00,$00,$00,$0C,$08,$0C,$08,$0C,$08,$0C,$08,$D9
@@ -247,6 +268,7 @@ B16D_851F:
     .byte $06,$F4,$F8,$1D,$04,$F4,$00,$1E,$04,$FC,$F8,$1F,$04,$FC,$00,$20
     .byte $04,$04,$F8,$21,$04,$04,$00,$22,$04
 B16D_854B:
+; data region $2DA54B-$2DA55D (unused): frame 29 (pointer $854B) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$08/$0C/$08/$0C/$08/$0C/$08, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 854D
     .byte $00,$00,$00,$00,$00,$00,$0C,$08,$0C,$08,$0C,$08,$0C,$08,$D9
@@ -254,17 +276,20 @@ B16D_854B:
     .byte $06,$F4,$F8,$23,$04,$F4,$00,$1D,$44,$FC,$F8,$20,$44,$FC,$00,$1F
     .byte $44,$04,$F8,$22,$44,$04,$00,$21,$44
 B16D_8577:
+; data region $2DA577-$2DA589 (unused): frame 30 (pointer $8577) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$04/$0C/$04/$0C/$04/$0C/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8579
     .byte $00,$00,$00,$00,$00,$00,$0C,$04,$0C,$04,$0C,$04,$0C,$04,$D9
 ; data region $2DA58A-$2DA596 (sprite): frame 30 (pointer $8577): sprite count at +$13 and 3 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
     .byte $03,$F4,$FC,$24,$04,$FC,$FC,$25,$04,$04,$FC,$26,$04
 B16D_8597:
+; data region $2DA597-$2DA5A9 (unused): frame 31 (pointer $8597) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$04/$0C/$04/$0C/$04/$0C/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8599
     .byte $00,$00,$00,$00,$00,$00,$0C,$04,$0C,$04,$0C,$04,$0C,$04,$D9,$03
     .byte $F4,$FC,$27,$04,$FC,$FC,$25,$44,$04,$FC,$26,$44
 B16D_85B7:
+; data region $2DA5B7-$2DA5C9 (unused): frame 32 (pointer $85B7) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$08/$0C/$08/$0C/$08/$0C/$08, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 85B9
     .byte $00,$00,$00,$00,$00,$00,$0C,$08,$0C,$08,$0C,$08,$0C,$08,$D9
@@ -272,6 +297,7 @@ B16D_85B7:
     .byte $06,$F4,$F8,$28,$04,$F4,$00,$29,$04,$FC,$F8,$2A,$04,$FC,$00,$2B
     .byte $04,$04,$F8,$2C,$04,$04,$00,$2D,$04
 B16D_85E3:
+; data region $2DA5E3-$2DA5F5 (unused): frame 33 (pointer $85E3) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$08/$0C/$08/$0C/$08/$0C/$08, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 85E5
     .byte $00,$00,$00,$00,$00,$00,$0C,$08,$0C,$08,$0C,$08,$0C,$08,$D9
@@ -279,61 +305,73 @@ B16D_85E3:
     .byte $06,$F4,$F8,$2E,$04,$F4,$00,$28,$44,$FC,$F8,$2B,$44,$FC,$00,$2A
     .byte $44,$04,$F8,$2D,$44,$04,$00,$2C,$44
 B16D_860F:
+; data region $2DA60F-$2DA611 (unused): frame 34 (pointer $860F) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $04/$04/$04/$04/$04/$04/$04/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8611
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$D9,$01
     .byte $FC,$FC,$2F,$04
 B16D_8627:
+; data region $2DA627-$2DA639 (unused): frame 35 (pointer $8627) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $04/$04/$04/$04/$04/$04/$04/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8629
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$D9,$01
     .byte $FC,$FC,$30,$04
 B16D_863F:
+; data region $2DA63F-$2DA651 (unused): frame 36 (pointer $863F) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $04/$04/$04/$04/$04/$04/$04/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8641
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$D9,$01
     .byte $FC,$FC,$31,$04
 B16D_8657:
+; data region $2DA657-$2DA669 (unused): frame 37 (pointer $8657) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $04/$04/$04/$04/$04/$04/$04/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8659
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$D9,$01
     .byte $FC,$FC,$32,$04
 B16D_866F:
+; data region $2DA66F-$2DA681 (unused): frame 38 (pointer $866F) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $04/$04/$04/$04/$04/$04/$04/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8671
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$D9,$01
     .byte $FC,$FC,$33,$04
 B16D_8687:
+; data region $2DA687-$2DA699 (unused): frame 39 (pointer $8687) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $04/$04/$04/$04/$04/$04/$04/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8689
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$D9,$01
     .byte $FC,$FC,$34,$04
 B16D_869F:
+; data region $2DA69F-$2DA6B1 (unused): frame 40 (pointer $869F) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $04/$04/$04/$04/$04/$04/$04/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 86A1
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$D9,$01
     .byte $FC,$FC,$35,$04
 B16D_86B7:
+; data region $2DA6B7-$2DA6C9 (unused): frame 41 (pointer $86B7) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $04/$04/$04/$04/$04/$04/$04/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 86B9
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$D9,$01
     .byte $FC,$FC,$36,$04
 B16D_86CF:
+; data region $2DA6CF-$2DA6E1 (unused): frame 42 (pointer $86CF) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $04/$04/$04/$04/$04/$04/$04/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 86D1
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$D9,$01
     .byte $FC,$FC,$37,$04
 B16D_86E7:
+; data region $2DA6E7-$2DA6F9 (unused): frame 43 (pointer $86E7) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $04/$04/$04/$04/$04/$04/$04/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 86E9
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$D9,$01
     .byte $FC,$FC,$38,$04
 B16D_86FF:
+; data region $2DA6FF-$2DA711 (unused): frame 44 (pointer $86FF) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $04/$04/$04/$04/$04/$04/$04/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8701
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$D9,$01
     .byte $FC,$FC,$39,$04
 B16D_8717:
+; data region $2DA717-$2DA729 (unused): frame 45 (pointer $8717) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $08/$10/$08/$10/$08/$10/$08/$10, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8719
     .byte $00,$00,$00,$00,$00,$00,$08,$10,$08,$10,$08,$10,$08,$10,$D9
@@ -342,6 +380,7 @@ B16D_8717:
     .byte $04,$00,$F0,$3E,$04,$00,$F8,$3F,$04,$00,$00,$00,$08,$00,$08,$01
     .byte $08
 B16D_874B:
+; data region $2DA74B-$2DA75D (unused): frame 46 (pointer $874B) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $08/$10/$08/$10/$08/$10/$08/$10, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 874D
     .byte $00,$00,$00,$00,$00,$00,$08,$10,$08,$10,$08,$10,$08,$10,$D9
@@ -350,6 +389,7 @@ B16D_874B:
     .byte $08,$00,$F0,$06,$08,$00,$F8,$07,$08,$00,$00,$08,$08,$00,$08,$09
     .byte $08
 B16D_877F:
+; data region $2DA77F-$2DA791 (unused): frame 47 (pointer $877F) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $08/$18/$08/$18/$08/$18/$08/$18, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8781
     .byte $00,$00,$00,$00,$00,$00,$08,$18,$08,$18,$08,$18,$08,$18,$D9
@@ -359,6 +399,7 @@ B16D_877F:
     .byte $08,$00,$F8,$12,$08,$00,$00,$13,$08,$00,$08,$14,$08,$00,$10,$15
     .byte $08
 B16D_87C3:
+; data region $2DA7C3-$2DA7D5 (unused): frame 48 (pointer $87C3) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $08/$20/$08/$20/$08/$20/$08/$20, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 87C5
     .byte $00,$00,$00,$00,$00,$00,$08,$20,$08,$20,$08,$20,$08,$20,$D9
@@ -369,18 +410,21 @@ B16D_87C3:
     .byte $08,$00,$00,$22,$08,$00,$08,$23,$08,$00,$10,$24,$08,$00,$18,$25
     .byte $08
 B16D_8817:
+; data region $2DA817-$2DA829 (unused): frame 49 (pointer $8817) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $04/$04/$04/$04/$04/$04/$04/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8819
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$D9
 ; data region $2DA82A-$2DA82E (sprite): frame 49 (pointer $8817): sprite count at +$13 and 1 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
     .byte $01,$FC,$FC,$26,$08
 B16D_882F:
+; data region $2DA82F-$2DA841 (unused): frame 50 (pointer $882F) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $04/$04/$04/$04/$04/$04/$04/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8831
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$D9
 ; data region $2DA842-$2DA846 (sprite): frame 50 (pointer $882F): sprite count at +$13 and 1 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
     .byte $01,$FC,$FC,$27,$08
 B16D_8847:
+; data region $2DA847-$2DA859 (unused): frame 51 (pointer $8847) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $08/$18/$08/$18/$08/$18/$08/$18, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8849
     .byte $00,$00,$00,$00,$00,$00,$08,$18,$08,$18,$08,$18,$08,$18,$D9
@@ -390,36 +434,42 @@ B16D_8847:
     .byte $08,$00,$F8,$30,$08,$00,$00,$31,$08,$00,$08,$32,$08,$00,$10,$33
     .byte $08
 B16D_888B:
+; data region $2DA88B-$2DA89D (unused): frame 52 (pointer $888B) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $08/$04/$08/$04/$08/$04/$08/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 888D
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$D9
 ; data region $2DA89E-$2DA8A6 (sprite): frame 52 (pointer $888B): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
     .byte $02,$F8,$FC,$34,$08,$00,$FC,$35,$08
 B16D_88A7:
+; data region $2DA8A7-$2DA8B9 (unused): frame 53 (pointer $88A7) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $08/$04/$08/$04/$08/$04/$08/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 88A9
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$D9
 ; data region $2DA8BA-$2DA8C2 (sprite): frame 53 (pointer $88A7): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
     .byte $02,$F8,$FC,$36,$08,$00,$FC,$37,$08
 B16D_88C3:
+; data region $2DA8C3-$2DA8D5 (unused): frame 54 (pointer $88C3) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $08/$04/$08/$04/$08/$04/$08/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 88C5
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$D9
 ; data region $2DA8D6-$2DA8DE (sprite): frame 54 (pointer $88C3): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
     .byte $02,$F8,$FC,$38,$08,$00,$FC,$39,$08
 B16D_88DF:
+; data region $2DA8DF-$2DA8F1 (unused): frame 55 (pointer $88DF) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $08/$04/$08/$04/$08/$04/$08/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 88E1
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$D9
 ; data region $2DA8F2-$2DA8FA (sprite): frame 55 (pointer $88DF): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
     .byte $02,$F8,$FC,$3A,$08,$00,$FC,$3B,$08
 B16D_88FB:
+; data region $2DA8FB-$2DA90D (unused): frame 56 (pointer $88FB) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $08/$04/$08/$04/$08/$04/$08/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 88FD
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$D9
 ; data region $2DA90E-$2DA916 (sprite): frame 56 (pointer $88FB): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
     .byte $02,$F8,$FC,$3C,$08,$00,$FC,$3D,$08
 B16D_8917:
+; data region $2DA917-$2DA929 (unused): frame 57 (pointer $8917) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $08/$18/$08/$18/$08/$18/$08/$18, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8919
     .byte $00,$00,$00,$00,$00,$00,$08,$18,$08,$18,$08,$18,$08,$18,$D9,$0C
@@ -427,6 +477,7 @@ B16D_8917:
     .byte $F8,$08,$02,$0C,$F8,$10,$03,$0C,$00,$E8,$04,$0C,$00,$F0,$05,$0C
     .byte $00,$F8,$06,$0C,$00,$00,$07,$0C,$00,$08,$08,$0C,$00,$10,$33,$08
 B16D_895B:
+; data region $2DA95B-$2DA96D (unused): frame 58 (pointer $895B) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $08/$20/$08/$20/$08/$20/$08/$20, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 895D
     .byte $00,$00,$00,$00,$00,$00,$08,$20,$08,$20,$08,$20,$08,$20,$D9
@@ -437,6 +488,7 @@ B16D_895B:
     .byte $0C,$00,$00,$15,$0C,$00,$08,$16,$0C,$00,$10,$17,$0C,$00,$18,$18
     .byte $0C
 B16D_89AF:
+; data region $2DA9AF-$2DA9C1 (unused): frame 59 (pointer $89AF) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$04/$0C/$0C/$0C/$04/$0C/$0C, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 89B1
     .byte $00,$00,$00,$00,$00,$00,$0C,$04,$0C,$0C,$0C,$04,$0C,$0C,$D9
@@ -444,6 +496,7 @@ B16D_89AF:
     .byte $06,$F4,$FC,$23,$40,$F4,$04,$22,$40,$FC,$FC,$25,$40,$FC,$04,$24
     .byte $40,$04,$FC,$27,$40,$04,$04,$26,$40
 B16D_89DB:
+; data region $2DA9DB-$2DA9ED (unused): frame 60 (pointer $89DB) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $0C/$06/$0C/$12/$0C/$06/$0C/$12, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 89DD
     .byte $00,$00,$00,$00,$00,$00,$0C,$06,$0C,$12,$0C,$06,$0C,$12,$D9
@@ -451,12 +504,14 @@ B16D_89DB:
     .byte $07,$F4,$FA,$29,$40,$F4,$02,$28,$40,$FC,$FA,$2B,$40,$FC,$02,$2A
     .byte $40,$04,$FA,$2E,$40,$04,$02,$2D,$40,$04,$0A,$2C,$40
 B16D_8A0B:
+; data region $2DAA0B-$2DAA1D (unused): frame 61 (pointer $8A0B) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $08/$04/$10/$04/$08/$04/$10/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8A0D
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$10,$04,$08,$04,$10,$04,$D9
 ; data region $2DAA1E-$2DAA2A (sprite): frame 61 (pointer $8A0B): sprite count at +$13 and 3 four-byte sprite entries, read by DrawSpriteRecord $FB68 (LDY #$13)
     .byte $03,$F8,$FC,$12,$44,$00,$FC,$13,$44,$08,$FC,$14,$44
 B16D_8A2B:
+; data region $2DAA2B-$2DAA3D (unused): frame 62 (pointer $8A2B) header +0..+$12 in the kernel frame-record format: CHR address $0000, palette pointers $8A47/$0000/$0000/$0000, hitbox bytes $03/$04/$0D/$04/$03/$04/$0D/$04, +$12 = $D9 (the same values as the other frames of this table); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox), and its caller DrawObjects $F96D has no caller (no JSR/JMP, word or immediate pair for it in banks 168-16F): the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B16D_8A47             ; 8A2D
     .byte $00,$00,$00,$00,$00,$00,$03,$04,$0D,$04,$03,$04,$0D,$04,$D9
@@ -594,8 +649,10 @@ B16D_8B77:
     LDX SndScratch              ; 8B77
     LDY SndScratch+1            ; 8B79
     RTS                         ; 8B7B
-    .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$99,$8A,$AD,$0B,$05,$D0,$0C,$AD
-    .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$A2,$8B,$60
+    .byte $8D
+; data region $2DAB7D-$2DAB97 (unused): rest of the sound driver routine at $8B7C (its first byte is identified): STA $055D, CMP #0, BEQ, JMP SilenceApu $8A99, else unless channel 0 is busy RestoreChannelVolume for channel 0, RTS; the same code as ApplySoundMute in Fungi ($02C:$80F6, which names it); its only caller is the JSR at $8BE6 inside the unused routine at $8BC8 (no other operand, word or immediate pair for $8B7C in banks 168-16F)
+    .byte $5D,$05,$C9,$00,$F0,$03,$4C,$99,$8A,$AD,$0B,$05,$D0,$0C,$AD,$07
+    .byte $05,$F0,$07,$A2,$00,$A0,$00,$20,$A2,$8B,$60
 B16D_8B98:
 ; data region $2DAB98-$2DABC7 (code): code reachable from executed code but not decoded: BNE at $8BAA, reached by entry of the sound driver jump table read by the code at $96A9
     LDA #$30                    ; 8B98
@@ -619,6 +676,7 @@ B16D_8BB4:
     ORA #$08                    ; 8BC0
     STA SQ1_HI,Y                ; 8BC2
     JMP ApuWriteDelay           ; 8BC5
+; data region $2DABC8-$2DABE8 (unused): sound driver entry that nothing calls: frame divider ($056A, counter $0570: returns on all but every $056A-th frame), then ApplySoundMute $8B7C when the mute request $0500 differs from $0569, then runs into UpdateSoundChannels $8BE9; the same code as the library code at $02C:$8142 in Fungi; UpdateSound calls UpdateSoundChannels directly, and no operand, word or immediate pair in banks 168-16F gives $8BC8
     .byte $AD,$6A,$05,$F0,$11,$EE,$70,$05,$AD,$70,$05,$CD,$6A,$05,$D0,$06
     .byte $A9,$00,$8D,$70,$05,$60,$AD,$00,$05,$CD,$69,$05,$F0,$03,$20,$7C
     .byte $8B
@@ -2409,6 +2467,7 @@ B16D_9A95:
     .byte $0D,$00,$2F,$2C,$0D,$00,$3A,$2C,$0D,$00,$3A,$2C,$0D,$00,$45,$2C
     .byte $0D,$00,$50,$2C,$0D,$00,$5B,$2C,$0D,$00,$66,$2C,$0D,$00,$71,$2C
 B16D_9B05:
+; data region $2DBB05-$2DBB21 (sound): channel streams of the drum sounds 1-5: the one-channel sound headers $98B7-$98C9 (sound pointer table $9B52 entries 1-5, read by StartSound) point at $9B05, $9B05, $9B0B, $9B18, $9B18; three streams of note bytes each ended by $FF (end), read by the stream parser ReadChannelCommands when PlayDrumNote/PlayDrumSound starts one (noise-note table $9842)
     .byte $01,$45,$24,$21,$11,$FF
 B16D_9B0B:
     .byte $01,$A2,$A1,$71,$61,$51,$50,$51,$50,$51,$50,$41,$FF
@@ -2456,6 +2515,7 @@ B16D_9BAE:
     .byte $20,$40,$50,$80,$90,$40,$00,$21,$01,$E4,$B1,$91,$E3,$51,$41,$21
     .byte $01,$E4,$B1,$91,$81,$C1,$97,$FE,$FF
     .addr B16D_9BAE             ; 9C47
+; data region $2DBC49-$2DBC49 (unused): $FD byte (the driver's call/return command) after the stream command FE FF $9BAE (jump) that ends the stream before it: RunChannelFlowCommand ($95AA) reloads the stream pointer on FE FF, so the parser never reaches this byte; the same FE FF/FD ending as the other streams of this bank
     .byte $FD
 B16D_9C4A:
     .byte $EA,$04,$D6,$B1,$17,$72,$E3,$91,$43,$91,$41,$01,$C1,$41,$91,$43
@@ -2467,6 +2527,7 @@ B16D_9C4A:
     .byte $41,$01,$21,$01,$E4,$B1,$91,$E3,$91,$71,$51,$41,$E4,$41,$81,$B1
     .byte $81,$91,$E3,$01,$41,$91,$FE,$FF
     .addr B16D_9C4A             ; 9CC2
+; data region $2DBCC4-$2DBCC4 (unused): $FD byte (the driver's call/return command) after the stream command FE FF $9C4A (jump) that ends the stream before it: RunChannelFlowCommand ($95AA) reloads the stream pointer on FE FF, so the parser never reaches this byte; the same FE FF/FD ending as the other streams of this bank
     .byte $FD
 B16D_9CC5:
     .byte $EA,$04,$D6,$02,$E3,$41,$C1,$41,$C1,$41,$C1,$41,$C1,$41,$C1,$41
@@ -2477,6 +2538,7 @@ B16D_9CC5:
     .byte $C1,$21,$C1,$21,$C1,$21,$C1,$41,$C1,$21,$C1,$21,$C1,$41,$C1,$41
     .byte $C1,$91,$C1,$91,$C1,$FE,$FF
     .addr B16D_9CC5             ; 9D2C
+; data region $2DBD2E-$2DBD2E (unused): $FD byte (the driver's call/return command) after the stream command FE FF $9CC5 (jump) that ends the stream before it: RunChannelFlowCommand ($95AA) reloads the stream pointer on FE FF, so the parser never reaches this byte; the same FE FF/FD ending as the other streams of this bank
     .byte $FD
 B16D_9D2F:
 ; data region $2DBD2F-$2DBD35 (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $9B52 and read by StartSound $8ACB
@@ -2498,7 +2560,9 @@ B16D_9DA5:
     .addr B16D_9DA9             ; 9DA7
 B16D_9DA9:
     .byte $08,$43,$63,$93,$C3,$E3,$E3,$D3,$C3,$B3,$A3,$93,$83,$73,$73,$63
-    .byte $53,$43,$33,$23,$23,$23,$03,$FF,$FD
+    .byte $53,$43,$33,$23,$23,$23,$03,$FF
+; data region $2DBDC1-$2DBDC1 (unused): $FD byte (the driver's call/return command) after the $FF that ends the stream before it (EndChannelSound at $9620): the parser stops at the $FF and never reads it
+    .byte $FD
 B16D_9DC2:
 ; data region $2DBDC2-$2DBDC5 (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $9B52 and read by StartSound $8ACB
     .byte $00,$04

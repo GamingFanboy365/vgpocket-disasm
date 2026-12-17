@@ -22,7 +22,7 @@ These are graphics that were never displayed in testing, in games that start str
 === Data that nothing reads ===
 * Music that no code requests: [[Smart Monkey]], [[Space Shooter]], [[Ricochet]] and [[Sky Mission]] have songs but play none, and the [[Shared engine]] has an eleventh song no sub-game uses. [[Go Bang]] has a song that no pointer leads to, so its difficulty screen, which asks for music, is silent. See [[Sound driver]].
 Each of these was checked for readers: no jump, call, jump-table entry or pointer reaches it, and no emulator recording touches it.
-* '''[[Shared engine]]''': stage records 0-2 and their screens are never loaded; the engine only ever asks for stages 3-6.
+* '''[[Shared engine]]''': stage records 0-2 and their screens are never loaded; the engine only ever asks for stages 3-6. They hold an earlier front end: FAST RUNNER and Rally RACER title screens and a TV TILT BOY menu listing ten games.
 * '''[[Paddle Ball]]''' and '''[[Rainbows]]''': each holds the same 3,578-byte bank, which neither game ever maps.
 * '''[[Paddle Ball]]''': ball paths 1-3 are never used, because the path number is only ever set to 0.
 * '''[[Free Throws]]''': the pause routine is never called, so the game has no pause.

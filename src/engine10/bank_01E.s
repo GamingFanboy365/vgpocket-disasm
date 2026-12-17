@@ -3,8 +3,10 @@
 .segment "BANK_01E"
 
 LC000:
+; data region $03C000-$03C000 (unused): bank number byte $0E at the start of bank 01E (index of the bank in the engine: $0D + 1 for $01D); no code reads $C000 (no operand, data word or immediate lo/hi pair for it in banks 010-01F)
     .byte $0E
 LC001:
+; data region $03C001-$03C006 (unused): entries 0-2 of the stage record table $C001 (words $C00F, $C02B, $C047): LoadStage $C35C (bank 01E) is called only by Bird Droppings ($011:$B563, stage 5), Motor Rally ($013:$A8EF, stage 3), Butterfly Catch ($018:$A050, stage 4) and Go Ball ($018:$BA5B, stage 6): no code stores 0, 1 or 2 in StageNumber $4E
     .addr LC00F                 ; C001
     .addr LC02B                 ; C003
     .addr LC047                 ; C005
@@ -13,6 +15,7 @@ LC001:
     .addr LC09B                 ; C00B
     .addr LC0B7                 ; C00D
 LC00F:
+; data region $03C00F-$03C062 (unused): stage records 0-2 ($C00F, $C02B, $C047: 12 bytes each in the LoadStage format, layout 0, CHR offsets $0000/$0100/$0200, first screens 0/1/2, and the 16-byte palette each points at): LoadStage $C35C (bank 01E) is called only by Bird Droppings ($011:$B563, stage 5), Motor Rally ($013:$A8EF, stage 3), Butterfly Catch ($018:$A050, stage 4) and Go Ball ($018:$BA5B, stage 6): no code stores 0, 1 or 2 in StageNumber $4E. Loaded in a patched copy of the ROM (Go Ball with LDA #$00/$01/$02 at $018:$BA57) they show a "FAST RUNNER" title screen (a racing car), a "Rally RACER" title screen and a "TV TILT BOY" game menu
     .byte $00,$00,$10,$0F,$00,$00,$DE,$00,$00,$00
     .addr LC01B                 ; C019
 LC01B:
@@ -69,7 +72,9 @@ LC0D3:
 LC0F7:
     .byte $02,$00
     .addr B012_8447             ; C0F9
-    .byte $03,$93,$24,$96
+    .byte $03,$93
+; data region $03C0FD-$03C0FE (unused): bytes +6/+7 of map record 0 ($C0F7): the address just after the map's object list (the list pointer is +4/+5); LoadMap $C623 reads +0..+3 and SpawnMapObjects $D0C8 reads +4/+5 (LDY #$04, INY), and nothing reads +6/+7 (no LDY #$06 or #$07 on a map record)
+    .byte $24,$96
 LC0FF:
 ; data region $03C0FF-$03C116 (table): bank 01E $C0FF-$C116: map records 1-3 (bank, $7E, header pointer) read by LoadMap ($C623) from the word table $C0D3 for map $58 = 1-3 (Bandit Racer stages 1-3)
     .byte $02,$00
@@ -88,59 +93,87 @@ LC10F:
 LC117:
     .byte $04,$00
     .addr B014_AD7D             ; C119
-    .byte $B1,$BB,$B2,$BB
+    .byte $B1,$BB
+; data region $03C11D-$03C11E (unused): bytes +6/+7 of map record 4 ($C117): the address just after the map's object list (the list pointer is +4/+5); LoadMap $C623 reads +0..+3 and SpawnMapObjects $D0C8 reads +4/+5 (LDY #$04, INY), and nothing reads +6/+7 (no LDY #$06 or #$07 on a map record)
+    .byte $B2,$BB
 LC11F:
     .byte $04,$00
     .addr $AEB3                 ; C121
-    .byte $B1,$BB,$B2,$BB
+    .byte $B1,$BB
+; data region $03C125-$03C126 (unused): bytes +6/+7 of map record 5 ($C11F): the address just after the map's object list (the list pointer is +4/+5); LoadMap $C623 reads +0..+3 and SpawnMapObjects $D0C8 reads +4/+5 (LDY #$04, INY), and nothing reads +6/+7 (no LDY #$06 or #$07 on a map record)
+    .byte $B2,$BB
 LC127:
     .byte $04,$00
     .addr $AF89                 ; C129
-    .byte $B1,$BB,$B2,$BB
+    .byte $B1,$BB
+; data region $03C12D-$03C12E (unused): bytes +6/+7 of map record 6 ($C127): the address just after the map's object list (the list pointer is +4/+5); LoadMap $C623 reads +0..+3 and SpawnMapObjects $D0C8 reads +4/+5 (LDY #$04, INY), and nothing reads +6/+7 (no LDY #$06 or #$07 on a map record)
+    .byte $B2,$BB
 LC12F:
     .byte $04,$00
     .addr $B05F                 ; C131
-    .byte $B1,$BB,$B2,$BB
+    .byte $B1,$BB
+; data region $03C135-$03C136 (unused): bytes +6/+7 of map record 7 ($C12F): the address just after the map's object list (the list pointer is +4/+5); LoadMap $C623 reads +0..+3 and SpawnMapObjects $D0C8 reads +4/+5 (LDY #$04, INY), and nothing reads +6/+7 (no LDY #$06 or #$07 on a map record)
+    .byte $B2,$BB
 LC137:
     .byte $00,$00
     .addr B010_9371             ; C139
-    .byte $EC,$9F,$ED,$9F
+    .byte $EC,$9F
+; data region $03C13D-$03C13E (unused): bytes +6/+7 of map record 8 ($C137): the address just after the map's object list (the list pointer is +4/+5); LoadMap $C623 reads +0..+3 and SpawnMapObjects $D0C8 reads +4/+5 (LDY #$04, INY), and nothing reads +6/+7 (no LDY #$06 or #$07 on a map record)
+    .byte $ED,$9F
 LC13F:
     .byte $07,$00
     .addr B017_8F25             ; C141
-    .byte $04,$9A,$05,$9A
+    .byte $04,$9A
+; data region $03C145-$03C146 (unused): bytes +6/+7 of map record 9 ($C13F): the address just after the map's object list (the list pointer is +4/+5); LoadMap $C623 reads +0..+3 and SpawnMapObjects $D0C8 reads +4/+5 (LDY #$04, INY), and nothing reads +6/+7 (no LDY #$06 or #$07 on a map record)
+    .byte $05,$9A
 LC147:
     .byte $09,$00
     .addr B019_A9DF             ; C149
-    .byte $C6,$BC,$C7,$BC
+    .byte $C6,$BC
+; data region $03C14D-$03C14E (unused): bytes +6/+7 of map record 10 ($C147): the address just after the map's object list (the list pointer is +4/+5); LoadMap $C623 reads +0..+3 and SpawnMapObjects $D0C8 reads +4/+5 (LDY #$04, INY), and nothing reads +6/+7 (no LDY #$06 or #$07 on a map record)
+    .byte $C7,$BC
 LC14F:
     .byte $09,$00
     .addr $A9F5                 ; C151
-    .byte $C8,$BC,$C9,$BC
+    .byte $C8,$BC
+; data region $03C155-$03C156 (unused): bytes +6/+7 of map record 11 ($C14F): the address just after the map's object list (the list pointer is +4/+5); LoadMap $C623 reads +0..+3 and SpawnMapObjects $D0C8 reads +4/+5 (LDY #$04, INY), and nothing reads +6/+7 (no LDY #$06 or #$07 on a map record)
+    .byte $C9,$BC
 LC157:
     .byte $09,$00
     .addr $AA0B                 ; C159
-    .byte $CA,$BC,$CB,$BC
+    .byte $CA,$BC
+; data region $03C15D-$03C15E (unused): bytes +6/+7 of map record 12 ($C157): the address just after the map's object list (the list pointer is +4/+5); LoadMap $C623 reads +0..+3 and SpawnMapObjects $D0C8 reads +4/+5 (LDY #$04, INY), and nothing reads +6/+7 (no LDY #$06 or #$07 on a map record)
+    .byte $CB,$BC
 LC15F:
     .byte $09,$00
     .addr $AA21                 ; C161
-    .byte $CC,$BC,$CD,$BC
+    .byte $CC,$BC
+; data region $03C165-$03C166 (unused): bytes +6/+7 of map record 13 ($C15F): the address just after the map's object list (the list pointer is +4/+5); LoadMap $C623 reads +0..+3 and SpawnMapObjects $D0C8 reads +4/+5 (LDY #$04, INY), and nothing reads +6/+7 (no LDY #$06 or #$07 on a map record)
+    .byte $CD,$BC
 LC167:
     .byte $0B,$00
     .addr B01B_B333             ; C169
-    .byte $D3,$BC,$D4,$BC
+    .byte $D3,$BC
+; data region $03C16D-$03C16E (unused): bytes +6/+7 of map record 14 ($C167): the address just after the map's object list (the list pointer is +4/+5); LoadMap $C623 reads +0..+3 and SpawnMapObjects $D0C8 reads +4/+5 (LDY #$04, INY), and nothing reads +6/+7 (no LDY #$06 or #$07 on a map record)
+    .byte $D4,$BC
 LC16F:
     .byte $0B,$00
     .addr $B355                 ; C171
-    .byte $D3,$BC,$D4,$BC
+    .byte $D3,$BC
+; data region $03C175-$03C176 (unused): bytes +6/+7 of map record 15 ($C16F): the address just after the map's object list (the list pointer is +4/+5); LoadMap $C623 reads +0..+3 and SpawnMapObjects $D0C8 reads +4/+5 (LDY #$04, INY), and nothing reads +6/+7 (no LDY #$06 or #$07 on a map record)
+    .byte $D4,$BC
 LC177:
     .byte $0B,$00
     .addr $B36F                 ; C179
-    .byte $D3,$BC,$D4,$BC
+    .byte $D3,$BC
+; data region $03C17D-$03C17E (unused): bytes +6/+7 of map record 16 ($C177): the address just after the map's object list (the list pointer is +4/+5); LoadMap $C623 reads +0..+3 and SpawnMapObjects $D0C8 reads +4/+5 (LDY #$04, INY), and nothing reads +6/+7 (no LDY #$06 or #$07 on a map record)
+    .byte $D4,$BC
 LC17F:
     .byte $0B,$00
     .addr $B389                 ; C181
-    .byte $D3,$BC,$D4,$BC
+    .byte $D3,$BC
+; data region $03C185-$03C186 (unused): bytes +6/+7 of map record 17 ($C17F): the address just after the map's object list (the list pointer is +4/+5); LoadMap $C623 reads +0..+3 and SpawnMapObjects $D0C8 reads +4/+5 (LDY #$04, INY), and nothing reads +6/+7 (no LDY #$06 or #$07 on a map record)
+    .byte $D4,$BC
 SetScrollSpeedFromPad:
 ; $7A/$7B = 0, $83 = $80, then Right/Left set $7B = +2/-2 and Down/Up set $7A = +2/-2 (held pad $34)
     LDA #$00                    ; C187
@@ -187,12 +220,14 @@ LC1C5:
     LSR A                       ; C1CA
     JSR JumpTableA              ; C1CB
     .word StateMajor0           ; C1CE
+; data region $03C1D0-$03C1D3 (unused): entries 1 and 2 of the StateMajor jump table at $C1CE (words StateMajor1/StateMajor2, two RTS stubs): the major state is only 0 or set by SetStateMajor with $30-$49, so entries 1 and 2 are never taken
     .word StateMajor1           ; C1D0
 LC1D2:
     .word StateMajor2           ; C1D2
 LC1D4:
     .word StateMajor3           ; C1D4
     .word StateMajor4           ; C1D6
+; data region $03C1D8-$03C1DB (unused): entries 5 and 6 of the StateMajor jump table at $C1CE (words StateMajor5/StateMajor6, two RTS stubs): the major state is only 0 or set by SetStateMajor with $30-$49, so entries 5 and 6 are never taken
     .word StateMajor5           ; C1D8
     .word StateMajor6           ; C1DA
 StateMajor0:
@@ -255,7 +290,9 @@ StateMajor3:
     LDA PpuCtrlCopy             ; C24E
     STA PPUCTRL                 ; C250
     RTS                         ; C253
-    .byte $00,$01,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+    .byte $00
+; data region $03C255-$03C25D (unused): 10 bytes after the RTS at $C253 ($00, $01, then $FF eight times), the size of the per-sub-game tables around them (SubGameIRQHooks follows at $C25E); no operand, data word or immediate lo/hi pair for it in banks 010-01F (the first byte is only touched by the dummy read of the RTS)
+    .byte $01,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
 SubGameIRQHooks:
     .addr DefaultIRQHook        ; C25E
     .addr IRQHookMotorRally     ; C260
@@ -606,6 +643,7 @@ DrawStageNametables:
     JSR JumpTableA              ; C4F8
     .word DrawStageLayout0      ; C4FB
     .word DrawStageLayout1      ; C4FD
+; data region $03C4FF-$03C502 (unused): entries 2 and 3 of the DrawStageNametables jump table at $C4FB (DrawStageLayout2/3), indexed by StageLayout & 3: the stage records 0-6 have layouts 0 and 1 only
     .word DrawStageLayout2      ; C4FF
     .word DrawStageLayout3      ; C501
 DrawStageLayout0:
@@ -1008,7 +1046,9 @@ LC659:
     LDA PpuMaskCopy             ; C7FB
     STA PPUMASK                 ; C7FD
     RTS                         ; C800
-    .byte $A5,$5A,$85,$5C,$A5,$5E,$85,$60,$A5,$62,$85,$64,$A9,$1E
+    .byte $A5
+; data region $03C802-$03C80E (unused): first instructions of an entry at $C801 that nothing calls (LDA $5A, STA $5C, LDA $5E, STA $60, LDA $62, STA $64, LDA #$1E), which runs into the map drawing loop at $C80F; no operand, data word or immediate lo/hi pair for it in banks 010-01F
+    .byte $5A,$85,$5C,$A5,$5E,$85,$60,$A5,$62,$85,$64,$A9,$1E
 LC80F:
     PHA                         ; C80F
     LDA CamScreenCol            ; C810
@@ -1364,16 +1404,21 @@ GetMapMetatile:
     INY                         ; CA7E
 LCA7F:
     RTS                         ; CA7F
-    .byte $A5,$17,$A8,$B1,$74,$85,$04,$C8,$B1,$74,$85,$05,$A4,$16,$B1,$04
-    .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
-    .byte $18,$65,$78,$85,$04,$A5,$05,$65,$79,$85,$05,$A5,$64,$29,$01,$0A
-    .byte $A8,$A5,$65,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8,$B1,$04,$48,$A5
-    .byte $64,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06
-    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$65
-    .byte $85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00,$91,$04,$68,$A0
-    .byte $01,$91,$04,$60,$A5,$17,$A8,$B1,$74,$85,$04,$C8,$B1,$74,$85,$05
-    .byte $A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04
-    .byte $26,$05,$A5,$04,$18,$65,$78,$85,$04,$A5,$05,$65,$79,$85,$05,$A5
+    .byte $A5
+; data region $03CA81-$03CA8D (unused): two library routines at $CA80 and $CAF4 that nothing calls: each looks up a metatile through the collision table ($74) and the quadrant table ($78) and stores its two bytes into the map buffer $7C00 (one horizontally, one vertically), the same code as $D285/$D2F9 in Egg Catcher; no operand, data word or immediate lo/hi pair for it in banks 010-01F
+    .byte $17,$A8,$B1,$74,$85,$04,$C8,$B1,$74,$85,$05,$A4,$16,$B1,$04,$85
+    .byte $04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18
+    .byte $65,$78,$85,$04,$A5,$05,$65,$79,$85,$05,$A5
+; data region $03CAAC-$03CB01 (unused): two library routines at $CA80 and $CAF4 that nothing calls: each looks up a metatile through the collision table ($74) and the quadrant table ($78) and stores its two bytes into the map buffer $7C00 (one horizontally, one vertically), the same code as $D285/$D2F9 in Egg Catcher; no operand, data word or immediate lo/hi pair for it in banks 010-01F
+    .byte $64,$29,$01,$0A,$A8,$A5,$65,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
+    .byte $B1,$04,$48,$A5,$64,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06
+    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5
+    .byte $04,$18,$65,$65,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00
+    .byte $91,$04,$68,$A0,$01,$91,$04,$60,$A5,$17,$A8,$B1,$74,$85,$04,$C8
+    .byte $B1,$74,$85,$05,$A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04
+    .byte $26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$78,$85,$04,$A5,$05,$65
+    .byte $79,$85,$05,$A5
+; data region $03CB20-$03CB68 (unused): two library routines at $CA80 and $CAF4 that nothing calls: each looks up a metatile through the collision table ($74) and the quadrant table ($78) and stores its two bytes into the map buffer $7C00 (one horizontally, one vertically), the same code as $D285/$D2F9 in Egg Catcher; no operand, data word or immediate lo/hi pair for it in banks 010-01F
     .byte $64,$29,$01,$0A,$A8,$A5,$65,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
     .byte $C8,$B1,$04,$48,$A5,$64,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
@@ -2629,7 +2674,10 @@ LD3F0:
     JSR HitCenterOfY            ; D3FE
     JSR TestHitOverlap          ; D401
     BCC LD409                   ; D404
-    .byte $20,$FD,$D2
+; data region $03D406-$03D406 (code): JSR RecordHit at $D406: the fall-through of BCC $D409 at $D404 in the hit check loop (taken when TestHitOverlap finds an overlap)
+    .byte $20,$FD
+; data region $03D408-$03D408 (code): JSR RecordHit at $D406: the fall-through of BCC $D409 at $D404 in the hit check loop (taken when TestHitOverlap finds an overlap)
+    .byte $D2
 LD409:
     INY                         ; D409
     CPY #$08                    ; D40A
@@ -2669,10 +2717,12 @@ LD440:
     CPX #$06                    ; D441
     BNE LD416                   ; D443
     RTS                         ; D445
-    .byte $A2,$00,$BD,$E8,$04,$29,$0F,$F0,$2E,$A9,$FF,$9D,$F0,$05,$20,$EC
-    .byte $D1,$A0,$08,$B9,$E8,$04,$29,$0F,$F0,$18,$A9,$FF,$99,$F0,$05,$20
-    .byte $43,$D2,$20,$9A,$D2,$90,$0B,$20,$FD,$D2,$98,$9D,$F0,$05,$8A,$99
-    .byte $F0,$05,$C8,$C0,$08,$D0,$DC,$E8,$E0,$01,$D0,$C6,$60
+    .byte $A2
+; data region $03D447-$03D482 (unused): routine at $D446 that nothing calls: a hit check loop on the hit classes at $04E8,X and $04E8,Y (& $0F), marking $05F0,X/$05F0,Y, with JSR $D1EC, $D243, $D29A and RecordHit $D2FD, like the hit checks around it; no operand, data word or immediate lo/hi pair for it in banks 010-01F
+    .byte $00,$BD,$E8,$04,$29,$0F,$F0,$2E,$A9,$FF,$9D,$F0,$05,$20,$EC,$D1
+    .byte $A0,$08,$B9,$E8,$04,$29,$0F,$F0,$18,$A9,$FF,$99,$F0,$05,$20,$43
+    .byte $D2,$20,$9A,$D2,$90,$0B,$20,$FD,$D2,$98,$9D,$F0,$05,$8A,$99,$F0
+    .byte $05,$C8,$C0,$08,$D0,$DC,$E8,$E0,$01,$D0,$C6,$60
 ClearHitFlags:
 ; clears bit 6 of $04F0 for the 8 objects
     LDX #$00                    ; D483
@@ -2765,7 +2815,9 @@ SetEngineSoundNear:
     STA EngineToneFlags         ; D51F
 LD521:
     RTS                         ; D521
-    .byte $A5,$B7,$09,$80,$85,$B7,$A9,$01,$20,$39,$D8,$60
+    .byte $A5
+; data region $03D523-$03D52D (unused): routine at $D522 that nothing calls: EngineToneFlags |= $80, PlaySfx 1, RTS; no operand, data word or immediate lo/hi pair for it in banks 010-01F
+    .byte $B7,$09,$80,$85,$B7,$A9,$01,$20,$39,$D8,$60
 PlaySfx1Every16Frames:
 ; $B7 |= $80 (engine tone off) and PlaySfx 1 when ($24 & $0F) = 0
     LDA EngineToneFlags         ; D52E
@@ -2799,7 +2851,9 @@ PlaySfx5:
     LDA #$05                    ; D558
     JSR PlaySfx                 ; D55A
     RTS                         ; D55D
-    .byte $A5,$B7,$09,$80,$85,$B7,$A9,$06,$20,$39,$D8,$60
+    .byte $A5
+; data region $03D55F-$03D569 (unused): routine at $D55E that nothing calls: EngineToneFlags |= $80, PlaySfx 6, RTS (the only use of effect 6); no operand, data word or immediate lo/hi pair for it in banks 010-01F
+    .byte $B7,$09,$80,$85,$B7,$A9,$06,$20,$39,$D8,$60
 LD56A:
     RTS                         ; D56A
 UpdateEngineSound:
@@ -2869,6 +2923,7 @@ LD5CC:
     .byte $52,$4A,$42,$39,$31,$29,$21,$19,$11,$0A,$02,$FB,$F4,$EC,$E5,$DE
     .byte $D8,$D1,$CA,$C3,$BD,$B7,$B0,$AA,$A4,$9E,$98,$92,$8C,$87,$81,$7B
     .byte $76,$71,$6B,$66,$61,$5C,$57,$52,$4D,$48,$43,$3F,$3A,$36,$31,$2D
+; data region $03D64C-$03D6CA (unused): entries $81-$FF of the engine tone period low-byte table $D5CB: EngineToneSpeed reads $D5CB,X and $D5CC,X with X = EngineSpeedOld LSR A, at most $7F
     .byte $28,$24,$20,$1C,$18,$14,$10,$0C,$08,$04,$00,$FD,$F9,$F5,$F2,$EE
     .byte $EB,$E8,$E4,$E1,$DE,$DB,$D7,$D4,$D1,$CE,$CB,$C8,$C5,$C3,$C0,$BD
     .byte $BA,$B8,$B5,$B2,$B0,$AD,$AB,$A8,$A6,$A3,$A1,$9F,$9C,$9A,$98,$96
@@ -2886,6 +2941,7 @@ LD6CB:
     .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$01,$01,$01,$01
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
+; data region $03D74B-$03D7CA (unused): entries $80-$FF of the engine tone period high-byte table $D6CB: EngineToneSpeed reads $D6CB,X with X = EngineSpeedOld LSR A, at most $7F
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -3024,26 +3080,32 @@ LD8D5:
 LD8D6:
     .byte $E6
 LD8D7:
+; data region $03D8D7-$03D8D7 (unused): high byte of entry 0 of the effect stream table $D8D6: effect 0 means none ($CD = 0) and is never started; PlaySfx $D839 is only called with effects 1, 3, 4 and 5 (LDA # before each JSR; effect 1 and 6 also from the unused $D522/$D55E)
     .byte $D8
     .addr LD8E7                 ; D8D8
     .byte $F9,$D8
     .addr LD90A                 ; D8DC
     .addr LD917                 ; D8DE
     .addr LD924                 ; D8E0
+; data region $03D8E2-$03D8E6 (unused): entries 6 and 7 of the effect stream table $D8D6 (words $D93D, $D930) and the $00 byte at $D8E6 (entry 0 points at it): PlaySfx $D839 is only called with effects 1, 3, 4 and 5 (LDA # before each JSR; effect 1 and 6 also from the unused $D522/$D55E)
     .byte $3D,$D9,$30,$D9,$00
 LD8E7:
     .byte $20,$9D,$21,$7F,$6A,$01,$6C,$01,$69,$01,$6C,$01,$69,$01,$6B,$23
-    .byte $28,$00,$20,$3F,$21,$7F,$5E,$01,$7C,$5D,$01,$7C,$5F,$01,$7C,$65
-    .byte $01,$5C,$00
+    .byte $28,$00
+; data region $03D8F9-$03D909 (unused): stream of effect 2 ($D8F9, entry 2 of the table $D8D6): period/volume/wait commands for UpdateSfx $D85A ending $00, never started: PlaySfx $D839 is only called with effects 1, 3, 4 and 5 (LDA # before each JSR; effect 1 and 6 also from the unused $D522/$D55E)
+    .byte $20,$3F,$21,$7F,$5E,$01,$7C,$5D,$01,$7C,$5F,$01,$7C,$65,$01,$5C
+    .byte $00
 LD90A:
     .byte $20,$AF,$21,$C0,$7D,$18,$18,$20,$30,$21,$00,$7C,$00
 LD917:
     .byte $20,$7F,$21,$A3,$7E,$10,$10,$20,$30,$21,$00,$7C,$00
 LD924:
-    .byte $20,$1F,$21,$AA,$7D,$18,$20,$30,$21,$00,$7C,$00,$20,$1F,$21,$96
-    .byte $7D,$18,$18,$20,$30,$21,$00,$7C,$00,$20,$1F,$21,$8B,$7D,$18,$18
-    .byte $20,$30,$21,$00,$7C,$00
+    .byte $20,$1F,$21,$AA,$7D,$18,$20,$30,$21,$00,$7C,$00
+; data region $03D930-$03D949 (unused): streams of effects 7 ($D930) and 6 ($D93D), entries 7 and 6 of the table $D8D6: never started: PlaySfx $D839 is only called with effects 1, 3, 4 and 5 (LDA # before each JSR; effect 1 and 6 also from the unused $D522/$D55E)
+    .byte $20,$1F,$21,$96,$7D,$18,$18,$20,$30,$21,$00,$7C,$00,$20,$1F,$21
+    .byte $8B,$7D,$18,$18,$20,$30,$21,$00,$7C,$00
 LD94A:
+; data region $03D94A-$03D99B (table): effect note period table $D94A: 64 big-endian words (high byte first), read by UpdateSfx with Y = (command & $3F) * 2 (LDA $D94B,Y / LDA $D94A,Y at $D888/$D890); the effects in use play only the higher notes
     .byte $06
 LD94B:
     .byte $AE,$06,$4E,$05,$F3,$05,$9E,$05,$4D,$05,$01,$04,$B9,$04,$75,$04
@@ -3053,7 +3115,9 @@ LD94B:
     .byte $0C,$00,$FD,$00,$EE,$00,$E1,$00,$D4,$00,$C8,$00,$BD,$00,$B2,$00
     .byte $A8,$00,$9F,$00,$96,$00,$8D,$00,$85,$00,$7E,$00,$76,$00,$70,$00
     .byte $69,$00,$63,$00,$5E,$00,$58,$00,$53,$00,$4F,$00,$4A,$00,$46,$00
-    .byte $42,$00,$3E,$00,$24,$00,$20,$00,$00,$08,$EF,$0A,$BA,$00,$00
+    .byte $42,$00,$3E,$00,$24,$00,$20,$00,$00,$08,$EF,$0A,$BA
+; data region $03D9C8-$03D9C9 (table): effect note period table $D94A: 64 big-endian words (high byte first), read by UpdateSfx with Y = (command & $3F) * 2 (LDA $D94B,Y / LDA $D94A,Y at $D888/$D890); the effects in use play only the higher notes
+    .byte $00,$00
 GetDirectionOffset:
 ; direction A: $E0/$E1 and $E2/$E3 from the tables at $DC31 and $DC71
     ASL A                       ; D9CA
@@ -3206,7 +3270,9 @@ LDC32:
     .byte $00,$80,$01,$00,$03,$80,$04,$00,$06,$C0,$07,$40,$09,$C0,$0A,$00
     .byte $0C,$80,$0D,$00,$0F,$40,$10,$C0,$11,$00,$13,$40,$14,$40,$15,$80
     .byte $16,$80,$17,$80,$18,$80,$19,$80,$1A,$40,$1B,$00,$1C,$C0,$1C,$80
-    .byte $1D,$00,$1E,$80,$1E,$00,$1F,$40,$1F,$80,$1F,$C0,$1F,$C0,$1F
+    .byte $1D,$00,$1E,$80,$1E,$00,$1F,$40,$1F,$80,$1F,$C0,$1F
+; data region $03DC6F-$03DC70 (table): entry 31 of the sine word table $DC31 (128 directions, X = 2 * direction), read by GetDirectionOffset $D9CA; the directions come from the turning code (SteerTowardPlayer), so any of them can occur
+    .byte $C0,$1F
 LDC71:
     .byte $00
 LDC72:
@@ -3225,7 +3291,9 @@ LDC72:
     .byte $00,$80,$01,$00,$03,$80,$04,$00,$06,$C0,$07,$40,$09,$C0,$0A,$00
     .byte $0C,$80,$0D,$00,$0F,$40,$10,$C0,$11,$00,$13,$40,$14,$40,$15,$80
     .byte $16,$80,$17,$80,$18,$80,$19,$80,$1A,$40,$1B,$00,$1C,$C0,$1C,$80
-    .byte $1D,$00,$1E,$80,$1E,$00,$1F,$40,$1F,$80,$1F,$C0,$1F,$C0,$1F
+    .byte $1D,$00,$1E,$80,$1E,$00,$1F,$40,$1F,$80,$1F,$C0,$1F
+; data region $03DD6F-$03DD70 (table): last entry (direction 127) of the cosine word table $DC71 (the sine table 32 entries on), read by GetDirectionOffset $D9CA
+    .byte $C0,$1F
 SteerTowardPlayer:
 ; A = turn step: ChooseTurnTowardPlayer for the enemy at $04B0/$04F0 with direction $0560, and adds the result to $0560; carry set if no turn
     STA WorkHalfHeight          ; DD71
@@ -3337,9 +3405,10 @@ LDE10:
     ADC WorkVecX+1              ; DE1C
     STA WorkStepX+1             ; DE1E
     RTS                         ; DE20
-    .byte $85,$EB,$BD,$00,$06,$85,$E8,$BD,$C0,$05,$85,$E9,$BD,$30,$06,$85
-    .byte $EA,$20,$92,$DD,$F0,$09,$18,$7D,$30,$06,$9D,$30,$06,$18,$60,$38
-    .byte $60
+    .byte $85
+; data region $03DE22-$03DE41 (unused): routine at $DE21 that nothing calls: $EB = A, copies $0600,X/$05C0,X/$0630,X to $E8-$EA, JSR $DD92, adds to $0630,X, carry clear / set result; no operand, data word or immediate lo/hi pair for it in banks 010-01F
+    .byte $EB,$BD,$00,$06,$85,$E8,$BD,$C0,$05,$85,$E9,$BD,$30,$06,$85,$EA
+    .byte $20,$92,$DD,$F0,$09,$18,$7D,$30,$06,$9D,$30,$06,$18,$60,$38,$60
 SquareHalf:
 ; $E0/$E1 = A * A / 2
     STY SavedSpeedY             ; DE42
@@ -3392,7 +3461,9 @@ LDE8B:
     PLA                         ; DE8B
     TAY                         ; DE8C
     RTS                         ; DE8D
-    .byte $BD,$60,$05,$18,$69,$08,$29,$7F,$4A,$4A,$4A,$4A,$9D,$90,$04,$60
+    .byte $BD
+; data region $03DE8F-$03DE9D (unused): routine at $DE8E that nothing calls: $0490,X = (($0560,X + 8) & $7F) / 16, the 16-direction variant of SetEnemyFrameDiv8 $DE9E; no operand, data word or immediate lo/hi pair for it in banks 010-01F
+    .byte $60,$05,$18,$69,$08,$29,$7F,$4A,$4A,$4A,$4A,$9D,$90,$04,$60
 SetEnemyFrameDiv8:
 ; $0490 = (($0560 + 4) & $7F) / 8
     LDA ObjSpriteAttr,X         ; DE9E
@@ -3404,11 +3475,13 @@ SetEnemyFrameDiv8:
     LSR A                       ; DEA8
     STA ObjSpeedYLo,X           ; DEA9
     RTS                         ; DEAC
-    .byte $BD,$60,$05,$18,$69,$04,$29,$7F,$4A,$4A,$4A,$09,$10,$9D,$90,$04
-    .byte $60,$BD,$60,$05,$18,$69,$02,$29,$3F,$4A,$4A,$9D,$90,$04,$60,$A5
-    .byte $E0,$9D,$C0,$04,$A5,$E1,$9D,$D0,$04,$A5,$E2,$9D,$00,$05,$A5,$E3
-    .byte $9D,$10,$05,$60,$A5,$E0,$99,$C0,$04,$A5,$E1,$99,$D0,$04,$A5,$E2
-    .byte $99,$00,$05,$A5,$E3,$99,$10,$05,$60
+    .byte $BD
+; data region $03DEAE-$03DEF5 (unused): four routines that nothing calls: $DEAD ((($0560,X + 4) & $7F) / 8 | $10 to $0490,X), $DEBE ((($0560,X + 2) & $3F) / 4 to $0490,X), $DECC ($E0-$E3 to the speed bytes $04C0/$04D0/$0500/$0510 of object X) and $DEE1 (the same for object Y); no operand, data word or immediate lo/hi pair for it in banks 010-01F
+    .byte $60,$05,$18,$69,$04,$29,$7F,$4A,$4A,$4A,$09,$10,$9D,$90,$04,$60
+    .byte $BD,$60,$05,$18,$69,$02,$29,$3F,$4A,$4A,$9D,$90,$04,$60,$A5,$E0
+    .byte $9D,$C0,$04,$A5,$E1,$9D,$D0,$04,$A5,$E2,$9D,$00,$05,$A5,$E3,$9D
+    .byte $10,$05,$60,$A5,$E0,$99,$C0,$04,$A5,$E1,$99,$D0,$04,$A5,$E2,$99
+    .byte $00,$05,$A5,$E3,$99,$10,$05,$60
 GetVelocityTowardPlayer:
 ; $E0/$E1 = player X $9B - enemy X $04B0, $E2/$E3 = player Y $9C - enemy Y $04F0 (16-bit), doubled until one leaves -256..255, then doubled A+1 more times; A = 0 if the enemy is on the player
     STA ShooterLoopCount        ; DEF6
@@ -3455,6 +3528,8 @@ LDF37:
     BPL LDF37                   ; DF41
     LDA #$01                    ; DF43
     RTS                         ; DF45
+    .byte $00
+; data region $03DF47-$03DFDF (other): $00 fill from the end of the last routine of bank 01E (RTS at $DF45) to the end of the bank
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -3466,4 +3541,4 @@ LDF37:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00

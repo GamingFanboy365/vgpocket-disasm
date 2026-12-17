@@ -2,6 +2,7 @@
 ; code 7284 bytes, CPU data 515, graphics 0, untouched 2900
 .segment "BANK_018"
 
+; data region $030000-$030000 (unused): bank number byte $08 at the start of bank 018 (each engine bank starts with its index in the engine, $00-$0F); the type table SubGameObjectTypes follows at $A001 and is read at $A001 + 2 * type (EVTCVTFun $E6D7); no code reads $A000 (no operand or data word for it; the LDA #$00/#$A0 pairs that make $A000 store the pointer $00A0)
     .byte $08
 ButterflyCatchMain:
     LDA FrameBusy               ; A001
@@ -3779,11 +3780,30 @@ B018_BEEF:
     .byte $70
 B018_BEF0:
     .byte $00,$00,$00,$00,$00,$00,$80,$60,$60,$50,$70,$C0,$90,$40,$70,$90
-    .byte $00,$00,$00,$00,$00,$00,$A0,$A0,$60,$B0,$30,$C0,$60,$40,$70,$80
-    .byte $00,$00,$00,$00,$00,$00,$30,$40,$70,$50,$80,$70,$60,$A0,$A0,$40
-    .byte $00,$00,$00,$00,$00,$00,$30,$50,$40,$70,$80,$A0,$60,$40,$90,$70
-    .byte $00,$00,$00,$00,$00,$00,$80,$50,$70,$C0,$90,$70,$40,$40,$70,$A0
-    .byte $00,$00,$00,$00,$00,$00,$50,$50,$90,$90,$30,$60,$80,$70,$A0,$B0
+    .byte $00
+; data region $031F01-$031F05 (unused): bytes 11-15 of the 16-byte Go Ball hole layout record 1 ($BEF6): GoBallLoadHolePositions $BB5F reads only bytes 0-10 of a record (LDA $BEE6,X .. $BEF0,X with X = layout * 16)
+    .byte $00,$00,$00,$00,$00
+; data region $031F06-$031F10 (table): bytes 0-10 of the Go Ball hole layout record 2 ($BF06): hole positions read by GoBallLoadHolePositions $BB5F (LDA $BEE6,X .. $BEF0,X, X = $0614 * 16); the layout number $0614 goes 0-6 and back to 0, one step per star hole ($016:$A1D6)
+    .byte $A0,$A0,$60,$B0,$30,$C0,$60,$40,$70,$80,$00
+; data region $031F11-$031F15 (unused): bytes 11-15 of the 16-byte Go Ball hole layout record 2 ($BF06): GoBallLoadHolePositions $BB5F reads only bytes 0-10 of a record (LDA $BEE6,X .. $BEF0,X with X = layout * 16)
+    .byte $00,$00,$00,$00,$00
+; data region $031F16-$031F20 (table): bytes 0-10 of the Go Ball hole layout record 3 ($BF16): hole positions read by GoBallLoadHolePositions $BB5F (LDA $BEE6,X .. $BEF0,X, X = $0614 * 16); the layout number $0614 goes 0-6 and back to 0, one step per star hole ($016:$A1D6)
+    .byte $30,$40,$70,$50,$80,$70,$60,$A0,$A0,$40,$00
+; data region $031F21-$031F25 (unused): bytes 11-15 of the 16-byte Go Ball hole layout record 3 ($BF16): GoBallLoadHolePositions $BB5F reads only bytes 0-10 of a record (LDA $BEE6,X .. $BEF0,X with X = layout * 16)
+    .byte $00,$00,$00,$00,$00
+; data region $031F26-$031F30 (table): bytes 0-10 of the Go Ball hole layout record 4 ($BF26): hole positions read by GoBallLoadHolePositions $BB5F (LDA $BEE6,X .. $BEF0,X, X = $0614 * 16); the layout number $0614 goes 0-6 and back to 0, one step per star hole ($016:$A1D6)
+    .byte $30,$50,$40,$70,$80,$A0,$60,$40,$90,$70,$00
+; data region $031F31-$031F35 (unused): bytes 11-15 of the 16-byte Go Ball hole layout record 4 ($BF26): GoBallLoadHolePositions $BB5F reads only bytes 0-10 of a record (LDA $BEE6,X .. $BEF0,X with X = layout * 16)
+    .byte $00,$00,$00,$00,$00
+; data region $031F36-$031F40 (table): bytes 0-10 of the Go Ball hole layout record 5 ($BF36): hole positions read by GoBallLoadHolePositions $BB5F (LDA $BEE6,X .. $BEF0,X, X = $0614 * 16); the layout number $0614 goes 0-6 and back to 0, one step per star hole ($016:$A1D6)
+    .byte $80,$50,$70,$C0,$90,$70,$40,$40,$70,$A0,$00
+; data region $031F41-$031F45 (unused): bytes 11-15 of the 16-byte Go Ball hole layout record 5 ($BF36): GoBallLoadHolePositions $BB5F reads only bytes 0-10 of a record (LDA $BEE6,X .. $BEF0,X with X = layout * 16)
+    .byte $00,$00,$00,$00,$00
+; data region $031F46-$031F50 (table): bytes 0-10 of the Go Ball hole layout record 6 ($BF46): hole positions read by GoBallLoadHolePositions $BB5F (LDA $BEE6,X .. $BEF0,X, X = $0614 * 16); the layout number $0614 goes 0-6 and back to 0, one step per star hole ($016:$A1D6)
+    .byte $50,$50,$90,$90,$30,$60,$80,$70,$A0,$B0,$00
+; data region $031F51-$031F55 (unused): bytes 11-15 of the 16-byte Go Ball hole layout record 6 ($BF46): GoBallLoadHolePositions $BB5F reads only bytes 0-10 of a record (LDA $BEE6,X .. $BEF0,X with X = layout * 16)
+    .byte $00,$00,$00,$00,$00
+; data region $031F56-$031FFF (other): $00 fill after the last Go Ball hole layout record (layout 6 ends at $BF55) to the end of bank 018
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -3794,4 +3814,4 @@ B018_BEF0:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00

@@ -2,6 +2,7 @@
 ; code 3012 bytes, CPU data 2920, graphics 0, untouched 3315
 .segment "BANK_01C"
 
+; data region $038000-$038000 (unused): bank number byte $0C at the start of bank 01C (each engine bank starts with its index in the engine, $00-$0F); the type table SubGameObjectTypes follows at $A001 and is read at $A001 + 2 * type (EVTCVTFun $E6D7); no code reads $A000 (no operand or data word for it; the LDA #$00/#$A0 pairs that make $A000 store the pointer $00A0)
     .byte $0C
 SoundStopAll:
 ; clears the six channels' sound numbers $0707-$070C and $076A, then SoundSilenceApu
@@ -2335,7 +2336,10 @@ B01C_BE8F:
     .byte $8D,$00,$20,$8D,$01,$20,$8D,$05,$20,$8D,$05,$20,$8D,$03,$41,$A9
     .byte $00,$8D,$15,$40,$A9,$C0,$8D,$17,$40,$AD,$02,$20,$30,$FB,$AD,$02
     .byte $20,$10,$FB,$A9,$3F,$8D,$06,$20,$A9,$00,$8D,$06,$20,$A2,$00,$A9
-    .byte $0E,$8D,$07,$20,$E8,$D0,$F8,$98,$48,$B9,$89,$BF,$48,$B9,$8A,$BF
-    .byte $48,$B9,$8B,$BF,$48,$B9,$8C,$BF,$48,$B9,$8D,$BF,$48,$B9,$8E,$BF
-    .byte $48,$A2,$00,$BD,$9E,$E6,$9D,$00,$01,$E8,$8A,$18,$69,$9E,$C9,$CA
-    .byte $D0,$F1,$4C,$00,$01,$00,$00,$00
+    .byte $0E,$8D,$07,$20,$E8,$D0,$F8,$98,$48,$B9
+; data region $039FD2-$039FFC (code): rest of the launcher at $BF8F of bank 01C (the code before it is identified): pushes the six launch bytes $BF89-$BF8E, copies the launch stub $E69E-$E6C9 to $0100 and JMP $0100 (straight-line code); reached by JMP $BF8F in CheckPowerSwitch ($E626) on a short press of the power switch, when bank 01C is mapped at $A000 (the other code banks hold $00 at $BF8F)
+    .byte $89,$BF,$48,$B9,$8A,$BF,$48,$B9,$8B,$BF,$48,$B9,$8C,$BF,$48,$B9
+    .byte $8D,$BF,$48,$B9,$8E,$BF,$48,$A2,$00,$BD,$9E,$E6,$9D,$00,$01,$E8
+    .byte $8A,$18,$69,$9E,$C9,$CA,$D0,$F1,$4C,$00,$01
+; data region $039FFD-$039FFF (other): $00 fill after JMP $0100 at $BFFA to the end of bank 01C
+    .byte $00,$00,$00

@@ -45,6 +45,7 @@ LC927:
     LDA RetryFlag               ; C92A
     BNE LC927                   ; C92D
     JMP GameMain                ; C92F
+; data region $39C932-$39C932 (unused): RTS after JMP GameMain at $C92F that ends GameMain: never reached (no branch or pointer to $C932)
     .byte $60
 InitGameVars:
 ; clear the frame counter, speed, car and score variables; 8x16 sprites; car at X $1A Y $AA
@@ -271,6 +272,7 @@ LCB00:
 LCB25:
     JSR EndFrame                ; CB25
     JMP DriveLoop               ; CB28
+; data region $39CB2B-$39CB2F (unused): JSR ClearScreenFrame $E549, RTS, RTS after the JMP DriveLoop at $CB28 that ends the drive loop: never reached (no branch, operand, word or immediate pair for $CB2B in banks 1C8-1CF)
     .byte $20,$49,$E5,$60,$60
 JudgeLanding:
 ; car X - 6 against the landing piece ($0624 * 8 + $61 to + $7A): inside is a win (wins $0630 + 1 up to 99, sound $12), else SetLoseResult
@@ -310,6 +312,7 @@ LCB5E:
     STA SndRequest              ; CB7B
 LCB7E:
     JMP ShowJumpResult          ; CB7E
+; data region $39CB81-$39CB81 (unused): RTS after JMP ShowJumpResult at $CB7E: never reached (no branch or pointer to $CB81)
     .byte $60
 SetLoseResult:
 ; result sprite for a loss, sound $10, then ShowJumpResult

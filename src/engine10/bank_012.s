@@ -70,9 +70,11 @@ B012_80E7:
 B012_811B:
     .byte $00,$00,$00,$00,$00,$00,$00,$00
     .addr B012_823B             ; 8123
-    .byte $08,$20,$08,$20,$08,$20,$08,$20,$37,$08,$F8,$E0,$25,$03,$F8,$E8
-    .byte $27,$03,$F8,$F0,$29,$03,$F8,$F8,$2B,$03,$F8,$00,$2D,$03,$F8,$08
-    .byte $2F,$03,$F8,$10,$31,$03,$F8,$18,$33,$03
+    .byte $08,$20,$08,$20,$08,$20,$08,$20
+; data region $02412D-$02412D (unused): byte +$12 of sprite frame 7 (pointer $811B in the frame table $8001 of bank 012): no code reads +$12 of a frame record (DrawObject reads +0..+$11 through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, DrawSpriteRecord starts at +$13; SpriteFrames is read only at $F2A4 and $F4B4)
+    .byte $37,$08,$F8,$E0,$25,$03,$F8,$E8,$27,$03,$F8,$F0,$29,$03,$F8,$F8
+    .byte $2B,$03,$F8,$00,$2D,$03,$F8,$08,$2F,$03,$F8,$10,$31,$03,$F8,$18
+    .byte $33,$03
 B012_814F:
     .byte $00,$00,$00,$00,$00,$00,$00,$00
     .addr B012_823B             ; 8157
@@ -102,8 +104,10 @@ B012_81CB:
 B012_8207:
     .byte $00,$00,$00,$00,$00,$00,$00,$00
     .addr B012_823B             ; 820F
-    .byte $08,$14,$08,$14,$08,$14,$08,$14,$37,$05,$F8,$EC,$67,$03,$F8,$F4
-    .byte $69,$03,$F8,$FC,$6B,$03,$F8,$04,$6D,$03,$F8,$0C,$1B,$03
+    .byte $08,$14,$08,$14,$08,$14,$08,$14
+; data region $024219-$024219 (unused): byte +$12 of sprite frame 12 (pointer $8207 in the frame table $8001 of bank 012): no code reads +$12 of a frame record (DrawObject reads +0..+$11 through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, DrawSpriteRecord starts at +$13; SpriteFrames is read only at $F2A4 and $F4B4)
+    .byte $37,$05,$F8,$EC,$67,$03,$F8,$F4,$69,$03,$F8,$FC,$6B,$03,$F8,$04
+    .byte $6D,$03,$F8,$0C,$1B,$03
 B012_822F:
     .byte $23,$09,$29,$0E
 B012_8233:
@@ -144,24 +148,28 @@ B012_82B7:
 B012_82D3:
     .byte $C0,$05
     .addr B012_8437             ; 82D5
-    .byte $00,$00,$00,$00,$00,$00,$04,$08,$04,$08,$04,$08,$04,$08,$25,$02
-    .byte $FC,$F8,$05,$00,$FC,$00,$06,$00,$C0,$05,$37,$84,$3B,$84,$00,$00
-    .byte $43,$84,$08,$10,$08,$10,$08,$10,$08,$10,$25,$07,$F8,$F0,$07,$01
-    .byte $F8,$F8,$07,$01,$F8,$00,$07,$01,$00,$F0,$08,$03,$00,$F8,$09,$03
-    .byte $00,$00,$08,$03,$00,$08,$08,$03,$C0,$05,$00,$00,$00,$00,$00,$00
-    .byte $43,$84,$08,$14,$08,$14,$08,$14,$08,$14,$25,$0A,$F8,$EC,$08,$03
-    .byte $F8,$F4,$0A,$03,$F8,$FC,$0B,$03,$F8,$04,$0C,$03,$F8,$0C,$0D,$03
-    .byte $00,$EC,$0E,$03,$00,$F4,$0F,$03,$00,$FC,$10,$03,$00,$04,$11,$03
-    .byte $00,$0C,$12,$03
+    .byte $00,$00,$00,$00,$00,$00,$04,$08,$04,$08,$04,$08,$04,$08
+; data region $0242E5-$0242E5 (unused): byte +$12 of sprite frame 19 (pointer $82D3 in the frame table $8001 of bank 012): no code reads +$12 of a frame record (DrawObject reads +0..+$11 through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, DrawSpriteRecord starts at +$13; SpriteFrames is read only at $F2A4 and $F4B4)
+    .byte $25,$02,$FC,$F8,$05,$00,$FC,$00,$06,$00,$C0,$05,$37,$84,$3B,$84
+    .byte $00,$00,$43,$84,$08,$10,$08,$10,$08,$10,$08,$10,$25,$07,$F8,$F0
+    .byte $07,$01,$F8,$F8,$07,$01,$F8,$00,$07,$01,$00,$F0,$08,$03,$00,$F8
+    .byte $09,$03,$00,$00,$08,$03,$00,$08,$08,$03,$C0,$05,$00,$00,$00,$00
+    .byte $00,$00,$43,$84,$08,$14,$08,$14,$08,$14,$08,$14
+; data region $024331-$024331 (unused): byte +$12 of sprite frame 21 (pointer $831F in the frame table $8001 of bank 012): no code reads +$12 of a frame record (DrawObject reads +0..+$11 through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, DrawSpriteRecord starts at +$13; SpriteFrames is read only at $F2A4 and $F4B4)
+    .byte $25,$0A,$F8,$EC,$08,$03,$F8,$F4,$0A,$03,$F8,$FC,$0B,$03,$F8,$04
+    .byte $0C,$03,$F8,$0C,$0D,$03,$00,$EC,$0E,$03,$00,$F4,$0F,$03,$00,$FC
+    .byte $10,$03,$00,$04,$11,$03,$00,$0C,$12,$03
 B012_835B:
     .byte $C0,$05,$00,$00,$00,$00,$00,$00
     .addr B012_8443             ; 8363
     .byte $04,$20,$04,$20,$04,$20,$04,$20,$25,$08,$FC,$E0,$13,$03,$FC,$E8
     .byte $14,$03,$FC,$F0,$15,$03,$FC,$F8,$16,$03,$FC,$00,$17,$03,$FC,$08
     .byte $18,$03,$FC,$10,$19,$03,$FC,$18,$1A,$03,$C0,$05,$00,$00,$00,$00
-    .byte $00,$00,$43,$84,$04,$20,$04,$20,$04,$20,$04,$20,$25,$08,$FC,$E0
-    .byte $1B,$03,$FC,$E8,$1C,$03,$FC,$F0,$15,$03,$FC,$F8,$16,$03,$FC,$00
-    .byte $17,$03,$FC,$08,$18,$03,$FC,$10,$19,$03,$FC,$18,$1A,$03
+    .byte $00,$00,$43,$84,$04,$20,$04,$20,$04,$20,$04,$20
+; data region $0243A1-$0243A1 (unused): byte +$12 of sprite frame 23 (pointer $838F in the frame table $8001 of bank 012): no code reads +$12 of a frame record (DrawObject reads +0..+$11 through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, DrawSpriteRecord starts at +$13; SpriteFrames is read only at $F2A4 and $F4B4)
+    .byte $25,$08,$FC,$E0,$1B,$03,$FC,$E8,$1C,$03,$FC,$F0,$15,$03,$FC,$F8
+    .byte $16,$03,$FC,$00,$17,$03,$FC,$08,$18,$03,$FC,$10,$19,$03,$FC,$18
+    .byte $1A,$03
 B012_83C3:
     .byte $C0,$05,$00,$00,$00,$00
     .addr B012_843F             ; 83C9
@@ -491,10 +499,12 @@ B012_92F3:
     .byte $03,$00,$00,$00,$80,$01,$58,$00,$04,$00,$FF,$00,$01,$02,$04,$00
     .byte $02,$00,$00,$00,$20,$01,$58,$00,$33,$00,$FF,$00,$01,$02,$04,$00
     .byte $02,$00,$00,$00,$D0,$00,$48,$00,$33,$00,$FF,$00,$01,$02,$04,$00
-    .byte $FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $FF
+; data region $025F94-$025FFF (other): $00 fill from the end of the map 3 object list ($FF end mark at $9F93) to the end of bank 012
+    .byte $FF,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

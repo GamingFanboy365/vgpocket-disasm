@@ -2,6 +2,7 @@
 ; code 2882 bytes, CPU data 336, graphics 0, untouched 5030
 .segment "BANK_185"
 
+; data region $30A000-$30A000 (unused): bank number byte $0A at the start of program bank 185 (the program banks start with $08, $0A, $01, $0E); no code reads $A000 (no operand, data word or immediate lo/hi pair for it in banks 180-187)
     .incbin "baserom.bin", $30A000, $1000   ; never accessed in recorded play
 B185_B000:
     .addr B185_B012             ; B000
@@ -385,7 +386,9 @@ B185_B2F3:
     JMP B185_B2F3               ; B31B
 B185_B31E:
     RTS                         ; B31E
-    .byte $A9,$00,$9D,$40,$08,$9D,$50,$08,$20,$2B,$E8,$60
+    .byte $A9
+; data region $30B320-$30B32A (unused): rest of a routine at $B31F that nothing calls (LDA #0, STA $0840,X, STA $0850,X, JSR ClearObject, RTS; its first byte is identified); no operand, data word or immediate lo/hi pair for it in banks 180-187
+    .byte $00,$9D,$40,$08,$9D,$50,$08,$20,$2B,$E8,$60
 B185_B32B:
     .byte $1E,$1C,$1A,$18
 B185_B32F:
@@ -500,6 +503,7 @@ B185_B410:
     .addr B185_B412             ; B410
 B185_B412:
     .addr B185_B416             ; B412
+; data region $30B414-$30B415 (unused): entry 1 of the action table $B412 of object type 6 (word $B433): the start message is spawned only with action 0 (SpawnStartMessage, MessageAction = 0 at $B62C) and nothing selects action 1
     .addr B185_B433             ; B414
 B185_B416:
     .addr B185_B425             ; B416

@@ -66,6 +66,7 @@ LC8CD:
     .word StateMajor2           ; C8DA
     .word StateMajor3           ; C8DC
     .word StateMajor4           ; C8DE
+; data region $30C8E0-$30C8E3 (unused): entries 5 and 6 of the StateMajor jump table (words $C91E and $C91F, two RTS stubs): the game only sets the major states $10-$46 (SetStateMajor), and IncStateMajor/NextStateMajor are not called, so entries 5 and 6 are never taken
     .word StateMajor5           ; C8E0
     .word StateMajor6           ; C8E2
 StateMajor0:
@@ -94,6 +95,7 @@ StateMajor3:
     LDA #$40                    ; C90C
     JSR SetStateMajor           ; C90E
     RTS                         ; C911
+; data region $30C912-$30C912 (unused): RTS after JSR SetStateMajor, RTS at $C90E-$C911: never reached (no branch or pointer to $C912)
     .byte $60
 StateMajor4:
     LDA #$0A                    ; C913
@@ -342,8 +344,10 @@ DrawStageNametables:
     LDA StageLayout             ; CAC3
     AND #$03                    ; CAC5
     JSR JumpTableA              ; CAC7
+; data region $30CACA-$30CACB (table): entry 0 of the DrawNametablesLayout jump table at $CACA, indexed by StageLayout & 3
     .word DrawNametablesLayout0 ; CACA
     .word DrawNametablesLayout1 ; CACC
+; data region $30CACE-$30CAD1 (table): entries 2 and 3 of the DrawNametablesLayout jump table at $CACA, indexed by StageLayout & 3
     .word DrawNametablesLayout2 ; CACE
     .word DrawNametablesLayout3 ; CAD0
 DrawNametablesLayout0:
@@ -1452,16 +1456,20 @@ GetMapMetatile:
     INY                         ; D283
 LD284:
     RTS                         ; D284
+; data region $30D285-$30D292 (unused): start of two map-buffer routines that nothing calls, $D285 and $D2F9: each stores a metatile's two bytes into the map buffer $7C00 (one horizontally, one vertically); no operand, data word or immediate lo/hi pair for it in banks 180-187; the bytes around this run are copies of identified code
     .byte $A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05,$A4,$16,$B1,$04
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
-    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5,$68,$29,$01,$0A
-    .byte $A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8,$B1,$04,$48,$A5
-    .byte $68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06
-    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$69
-    .byte $85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00,$91,$04,$68,$A0
-    .byte $01,$91,$04,$60,$A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05
-    .byte $A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04
-    .byte $26,$05,$A5,$04,$18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+; data region $30D2B1-$30D306 (unused): end of $D285 and start of $D2F9: two map-buffer routines that nothing calls, $D285 and $D2F9: each stores a metatile's two bytes into the map buffer $7C00 (one horizontally, one vertically); no operand, data word or immediate lo/hi pair for it in banks 180-187; the bytes around this run are copies of identified code
+    .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
+    .byte $B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06
+    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5
+    .byte $04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00
+    .byte $91,$04,$68,$A0,$01,$91,$04,$60,$A5,$17,$A8,$B1,$78,$85,$04,$C8
+    .byte $B1,$78,$85,$05,$A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04
+    .byte $26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$7C,$85,$04,$A5,$05,$65
+    .byte $7D,$85,$05,$A5
+; data region $30D325-$30D36D (unused): end of $D2F9: two map-buffer routines that nothing calls, $D285 and $D2F9: each stores a metatile's two bytes into the map buffer $7C00 (one horizontally, one vertically); no operand, data word or immediate lo/hi pair for it in banks 180-187; the bytes around this run are copies of identified code
     .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
     .byte $C8,$B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
@@ -2371,6 +2379,7 @@ SpawnMapRecord:
     LSR A                       ; D9C6
     LSR A                       ; D9C7
     JSR JumpTableA              ; D9C8
+; data region $30D9CB-$30D9D2 (table): JumpTableA entries 0-3 after the JSR at $D9C8 in SpawnMapRecord, indexed by (SpawnHitClass & $30) >> 4
     .word SpawnMapRecordSlots1to11; D9CB
     .word SpawnMapRecordSlot15  ; D9CD
     .word SpawnMapRecordSlot15  ; D9CF
@@ -2676,12 +2685,16 @@ LDBEA:
     CPX #$01                    ; DBEB
     BNE LDBC0                   ; DBED
     RTS                         ; DBEF
+; data region $30DBF0-$30DBFD (unused): start of a hit-check routine at $DBF0 that nothing calls (objects 1-11 against object 13); its middle is a copy of the identified checks; no operand, data word or immediate lo/hi pair for it in banks 180-187
     .byte $A2,$01,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$18,$DA,$A0,$0D,$98,$45
     .byte $26,$29,$01,$D0,$12,$B9,$D0,$09,$29,$0F,$F0,$0B,$20,$6F,$DA,$20
-    .byte $C6,$DA,$90,$03,$20,$29,$DB,$C8,$C0,$0E,$D0,$E2,$E8,$E0,$0C,$D0
-    .byte $D1,$60,$A2,$01,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$18,$DA,$A0,$0C
-    .byte $98,$45,$26,$29,$01,$D0,$12,$B9,$D0,$09,$29,$0F,$F0,$0B,$20,$6F
-    .byte $DA,$20,$C6,$DA,$90,$03,$20,$29,$DB,$C8,$C0,$0D,$D0,$E2,$E8,$E0
+    .byte $C6,$DA,$90,$03,$20,$29,$DB,$C8,$C0
+; data region $30DC19-$30DC23 (unused): end of the unused hit check $DBF0 and start of a second one at $DC22 (against object 12) that nothing calls; no operand, data word or immediate lo/hi pair for it in banks 180-187
+    .byte $0E,$D0,$E2,$E8,$E0,$0C,$D0,$D1,$60,$A2,$01,$BD,$D0,$09,$29,$0F
+    .byte $F0,$23,$20,$18,$DA,$A0,$0C,$98,$45,$26,$29,$01,$D0,$12,$B9,$D0
+    .byte $09,$29,$0F,$F0,$0B,$20,$6F,$DA,$20,$C6,$DA,$90,$03,$20,$29,$DB
+    .byte $C8,$C0,$0D,$D0,$E2,$E8,$E0
+; data region $30DC50-$30DC8D (unused): end of the unused hit check $DC22 and a third one at $DC54 (object 0 against object 15) that nothing calls; no operand, data word or immediate lo/hi pair for it in banks 180-187
     .byte $0C,$D0,$D1,$60,$A2,$00,$BD,$D0,$09,$29,$0F,$F0,$2E,$A9,$FF,$9D
     .byte $E0,$0B,$20,$18,$DA,$A0,$0F,$B9,$D0,$09,$29,$0F,$F0,$18,$A9,$FF
     .byte $99,$E0,$0B,$20,$6F,$DA,$20,$C6,$DA,$90,$0B,$20,$29,$DB,$98,$9D

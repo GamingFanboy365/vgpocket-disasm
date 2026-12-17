@@ -5,9 +5,11 @@
 LE000:
     .byte $0F
 LE001:
-    .byte $A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$04,$86,$0D,$60,$A6,$0D
-    .byte $BD,$00,$04,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$04,$84,$0D,$60,$A4
-    .byte $0D,$B9,$00,$04,$E6,$0D,$60
+    .byte $A9
+; data region $03E002-$03E027 (unused): five small library routines that nothing calls: a byte stack at $0400 with pointer $0D (init: $0D = $FF; push/pull with X; push/pull with Y), each ending RTS; the same code as at the start of the fixed bank of most games in the ROM; no operand, data word or immediate lo/hi pair for it in banks 010-01F
+    .byte $FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$04,$86,$0D,$60,$A6,$0D,$BD
+    .byte $00,$04,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$04,$84,$0D,$60,$A4,$0D
+    .byte $B9,$00,$04,$E6,$0D,$60
 RandomNext:
     LDA RandomValue             ; E028
     ASL A                       ; E02A
@@ -240,7 +242,9 @@ SetStateMajor:
     STA MinorState              ; E1B9
     RTS                         ; E1BB
 NextStateMajor:
-    .byte $A5,$2D,$29,$F0,$18,$69,$10,$85,$2D,$A9,$00,$85,$2C,$60
+    .byte $A5
+; data region $03E1BD-$03E1E0 (unused): rest of NextStateMajor $E1BC, IncStateMajor $E1CA, SetStateMinor $E1D1, NextStateMinor $E1D4 and IncStateMinor $E1DE (kernel state routines; the engine only uses SetStateMajor $E1B5); none is called: no operand, data word or immediate lo/hi pair for it in banks 010-01F
+    .byte $2D,$29,$F0,$18,$69,$10,$85,$2D,$A9,$00,$85,$2C,$60
 IncStateMajor:
     .byte $E6,$2D,$A9,$00,$85,$2C,$60
 SetStateMinor:
@@ -590,11 +594,15 @@ LE44D:
     DEY                         ; E455
     BNE LE42A                   ; E456
     RTS                         ; E458
+; data region $03E459-$03E480 (unused): library routine at $E459 that nothing calls: converts the word $06/$07 to five decimal digits at $10-$14 by repeated division (JSR $E419) with the divisor table $E481; no operand, data word or immediate lo/hi pair for it in banks 010-01F
     .byte $A0,$00,$A5,$06,$85,$00,$A5,$07,$85,$01,$A9,$00,$85,$02,$85,$03
     .byte $B9,$81,$E4,$85,$04,$B9,$86,$E4,$85,$05,$20,$19,$E4,$A5,$00,$99
-    .byte $10,$00,$C8,$C0,$05,$D0,$DB,$60,$10,$E8,$64,$0A,$01,$27,$03,$00
-    .byte $00,$00,$A5,$92,$0A,$A8,$B9,$98,$00,$18,$65,$0E,$99,$98,$00,$B9
-    .byte $99,$00,$65,$0F,$99,$99,$00,$60
+    .byte $10,$00,$C8,$C0,$05,$D0,$DB,$60
+; data region $03E481-$03E48A (unused): decimal divisor tables lo/hi at $E481/$E486 (10000, 1000, 100, 10, 1), read only by the unused routine $E459
+    .byte $10,$E8,$64,$0A,$01,$27,$03,$00,$00,$00
+; data region $03E48B-$03E4A0 (unused): routine at $E48B that nothing calls: adds the word $0E/$0F to the word at $0098 + 2 * $92 (a score); no operand, data word or immediate lo/hi pair for it in banks 010-01F
+    .byte $A5,$92,$0A,$A8,$B9,$98,$00,$18,$65,$0E,$99,$98,$00,$B9,$99,$00
+    .byte $65,$0F,$99,$99,$00,$60
 RestartIrqTimer:
     LDX IrqEnableIndex          ; E4A1
     BEQ LE4AD                   ; E4A3
@@ -661,6 +669,7 @@ SpawnPauseObject:
     LDA SubGameNumber           ; E511
     AND #$0F                    ; E513
     JSR JumpTableA              ; E515
+; data region $03E518-$03E519 (table): entry 0 (sub-game 0, Bandit Racer: SpawnPauseObjectBanditRacer) of the SpawnPauseObject jump table at $E518, indexed by SubGameNumber & $0F
     .word SpawnPauseObjectBanditRacer; E518
     .word SpawnPauseObjectMotorRally; E51A
     .word SpawnPauseObjectRiverRacing; E51C
@@ -992,6 +1001,7 @@ EVTRunFun:
     LDA ObjHandlerHi,X          ; E79F
     STA $05                     ; E7A2
     JMP ($0004)                 ; E7A4
+; data region $03E7A7-$03E7A7 (unused): RTS after JMP ($0004) in EVTRunFun: never reached
     .byte $60
 ClearObject:
     LDA #$FF                    ; E7A8
@@ -1250,7 +1260,9 @@ ClearObjectAccelX:
     STA ObjAccelXLo,X           ; E9E6
     STA ObjAccelXHi,X           ; E9E9
     RTS                         ; E9EC
-    .byte $20,$D5,$E9,$20,$D5,$E9,$60
+    .byte $20
+; data region $03E9EE-$03E9F3 (unused): routine at $E9ED that nothing calls: JSR ClearObjectAccelY twice, RTS; no operand, data word or immediate lo/hi pair for it in banks 010-01F
+    .byte $D5,$E9,$20,$D5,$E9,$60
 StopObjectY:
     LDA #$00                    ; E9F4
     STA ObjSpeedYFrac,X         ; E9F6
@@ -1263,7 +1275,9 @@ StopObjectX:
     STA ObjSpeedXLo,X           ; EA05
     STA ObjSpeedXHi,X           ; EA08
     RTS                         ; EA0B
-    .byte $20,$F4,$E9,$20,$F4,$E9,$60
+    .byte $20
+; data region $03EA0D-$03EA12 (unused): routine at $EA0C that nothing calls: JSR StopObjectY twice, RTS; no operand, data word or immediate lo/hi pair for it in banks 010-01F
+    .byte $F4,$E9,$20,$F4,$E9,$60
 UndoMoveObjectY:
 ; Y position $0420 -= last Y step $0578
     LDA ObjYLo,X                ; EA13
@@ -1278,7 +1292,9 @@ UndoMoveObjectX:
     SBC ObjStepXLo,X            ; EA22
     STA ObjXLo,X                ; EA25
     RTS                         ; EA28
-    .byte $20,$13,$EA,$20,$1E,$EA,$60
+    .byte $20
+; data region $03EA2A-$03EA2F (unused): routine at $EA29 that nothing calls: JSR UndoMoveObjectY, JSR UndoMoveObjectX, RTS; no operand, data word or immediate lo/hi pair for it in banks 010-01F
+    .byte $13,$EA,$20,$1E,$EA,$60
 SetObjectSpeed:
     LDA #$00                    ; EA30
     STA ObjSpeedYHi,X           ; EA32
@@ -1313,8 +1329,10 @@ LEA63:
     CPX #$08                    ; EA67
     BNE LEA63                   ; EA69
     RTS                         ; EA6B
-    .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
-    .byte $18,$85,$04,$A5,$05,$85,$05,$A0,$00,$20,$30,$EA,$60
+    .byte $85
+; data region $03EA6D-$03EA88 (unused): routine at $EA6C that nothing calls: pointer ($04) = A * 4 (with no table base added) and JSR $EA30 with Y = 0 (set object speed from ($04)); the same code as $EB05 in Egg Catcher; no operand, data word or immediate lo/hi pair for it in banks 010-01F
+    .byte $04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18
+    .byte $85,$04,$A5,$05,$85,$05,$A0,$00,$20,$30,$EA,$60
 SpawnObjectSlot0:
     LDA #$00                    ; EA89
     STA $06                     ; EA8B
@@ -1441,8 +1459,10 @@ CheckAnimLastTick:
     CMP ObjAnimTicks,X          ; EB69
 LEB6C:
     RTS                         ; EB6C
-    .byte $BD,$88,$04,$1D,$90,$04,$1D,$98,$04,$1D,$A0,$04,$1D,$A8,$04,$1D
-    .byte $B0,$04,$60
+    .byte $BD
+; data region $03EB6E-$03EB7F (unused): routine at $EB6D that nothing calls: OR of the six speed bytes $0488-$04B0 of object X (is it moving), RTS; no operand, data word or immediate lo/hi pair for it in banks 010-01F
+    .byte $88,$04,$1D,$90,$04,$1D,$98,$04,$1D,$A0,$04,$1D,$A8,$04,$1D,$B0
+    .byte $04,$60
 DoNothing:
 ; a lone RTS; every object spawn calls it just before SpawnObject*
     RTS                         ; EB80
@@ -1542,14 +1562,18 @@ LEC2C:
     SBC #$00                    ; EC39
     STA HitCenterX+1            ; EC3B
     RTS                         ; EC3D
-    .byte $BD,$60,$04,$29,$80,$C9,$80,$BD,$40,$05,$90,$03,$BD,$30,$05,$18
-    .byte $7D,$20,$04,$85,$12,$BD,$28,$04,$69,$00,$85,$13,$BD,$60,$04,$29
-    .byte $40,$C9,$40,$BD,$48,$05,$90,$03,$BD,$38,$05,$18,$7D,$38,$04,$85
-    .byte $14,$BD,$40,$04,$69,$00,$85,$15,$60,$BD,$60,$04,$29,$80,$C9,$80
-    .byte $BD,$40,$05,$90,$03,$BD,$30,$05,$18,$7D,$20,$04,$85,$12,$BD,$28
-    .byte $04,$69,$00,$85,$13,$BD,$60,$04,$29,$40,$C9,$40,$BD,$38,$05,$90
-    .byte $03,$BD,$48,$05,$85,$0F,$BD,$38,$04,$38,$E5,$0F,$85,$12,$BD,$40
-    .byte $04,$E9,$00,$85,$13,$60
+    .byte $BD
+; data region $03EC3F-$03EC56 (unused): routines $EC3E and $EC77 (the object's point ahead to the right and left, by the facing bit $0460 and the widths $0530/$0540), called only from the kernel object-against-map collision code (points ahead of the object at $EC3E/$EC77, GetObjectBottomPoint and GetCollisionAtPoint, the metatile class & 7 through JumpTableA, snap or stop the object): its entries $EEA4, $EEDA, $EEF7, $EF14, $EF31, $EFDD, $F02B, $F05E, $F078 and $F1B3-$F1DC have no caller (no operand, data word or immediate pair in banks 010-01F apart from their own jump tables); the same code as $EC3E-$F2AB in Egg Catcher
+    .byte $60,$04,$29,$80,$C9,$80,$BD,$40,$05,$90,$03,$BD,$30,$05,$18,$7D
+    .byte $20,$04,$85,$12,$BD,$28,$04,$69,$00,$85,$13,$BD,$60,$04,$29,$40
+    .byte $C9,$40,$BD,$48,$05,$90,$03,$BD,$38,$05,$18,$7D,$38,$04,$85,$14
+    .byte $BD,$40,$04,$69,$00,$85,$15,$60,$BD,$60,$04,$29,$80,$C9,$80,$BD
+; data region $03EC7F-$03EC8F (unused): routines $EC3E and $EC77 (the object's point ahead to the right and left, by the facing bit $0460 and the widths $0530/$0540), called only from the kernel object-against-map collision code (points ahead of the object at $EC3E/$EC77, GetObjectBottomPoint and GetCollisionAtPoint, the metatile class & 7 through JumpTableA, snap or stop the object): its entries $EEA4, $EEDA, $EEF7, $EF14, $EF31, $EFDD, $F02B, $F05E, $F078 and $F1B3-$F1DC have no caller (no operand, data word or immediate pair in banks 010-01F apart from their own jump tables); the same code as $EC3E-$F2AB in Egg Catcher
+    .byte $40,$05,$90,$03,$BD,$30,$05,$18,$7D,$20,$04,$85,$12,$BD,$28,$04
+    .byte $69,$00,$85,$13,$BD,$60,$04,$29,$40,$C9,$40,$BD,$38,$05,$90,$03
+    .byte $BD,$48,$05,$85,$0F,$BD,$38,$04,$38,$E5,$0F,$85
+; data region $03ECAB-$03ECB2 (unused): routines $EC3E and $EC77 (the object's point ahead to the right and left, by the facing bit $0460 and the widths $0530/$0540), called only from the kernel object-against-map collision code (points ahead of the object at $EC3E/$EC77, GetObjectBottomPoint and GetCollisionAtPoint, the metatile class & 7 through JumpTableA, snap or stop the object): its entries $EEA4, $EEDA, $EEF7, $EF14, $EF31, $EFDD, $F02B, $F05E, $F078 and $F1B3-$F1DC have no caller (no operand, data word or immediate pair in banks 010-01F apart from their own jump tables); the same code as $EC3E-$F2AB in Egg Catcher
+    .byte $12,$BD,$40,$04,$E9,$00,$85,$13,$60
 GetObjectTopRightPoint:
 ; $12/$13 = Y - top extent, $14/$15 = X + right extent
     LDA ObjFlags,X              ; ECB4
@@ -1834,29 +1858,31 @@ GetMapCollision:
     LDA ($04),Y                 ; EE9F
     STA $0E                     ; EEA1
     RTS                         ; EEA3
-    .byte $A9,$00,$20,$96,$EB,$20,$32,$ED,$A5,$0E,$29,$07,$20,$A0,$E1,$BD
-    .byte $EE,$74,$EF,$91,$EF,$93,$EF,$B8,$EF,$A9,$F8,$20,$96,$EB,$20,$32
-    .byte $ED,$A5,$0E,$29,$07,$C9,$03,$D0,$0D,$BD,$20,$04,$18,$69,$F8,$9D
-    .byte $20,$04,$20,$93,$EF,$60,$A9,$F8,$20,$96,$EB,$20,$32,$ED,$A5,$0E
-    .byte $29,$07,$C9,$04,$D0,$0D,$BD,$20,$04,$18,$69,$F8,$9D,$20,$04,$20
-    .byte $B8,$EF,$60,$A9,$08,$20,$96,$EB,$20,$32,$ED,$A5,$0E,$29,$07,$C9
-    .byte $01,$D0,$0D,$BD,$20,$04,$18,$69,$08,$9D,$20,$04,$20,$74,$EF,$60
-    .byte $A9,$08,$20,$96,$EB,$20,$32,$ED,$A5,$0E,$29,$07,$C9,$03,$D0,$0D
-    .byte $BD,$20,$04,$18,$69,$08,$9D,$20,$04,$20,$93,$EF,$60,$A9,$08,$20
-    .byte $96,$EB,$20,$32,$ED,$A5,$0E,$29,$07,$C9,$04,$D0,$0D,$BD,$20,$04
-    .byte $18,$69,$08,$9D,$20,$04,$20,$B8,$EF,$60,$20,$3E,$EC,$20,$32,$ED
-    .byte $A5,$0E,$29,$07,$C9,$01,$D0,$04,$20,$74,$EF,$60,$20,$77,$EC,$20
-    .byte $32,$ED,$A5,$0E,$29,$07,$C9,$01,$D0,$04,$20,$74,$EF,$60,$18,$60
-    .byte $BD,$F0,$05,$C9,$FF,$D0,$14,$BD,$20,$04,$18,$65,$1B,$29,$07,$49
-    .byte $FF,$18,$69,$01,$18,$7D,$20,$04,$9D,$20,$04,$38,$60,$18,$60,$BD
-    .byte $38,$04,$18,$65,$1A,$29,$07,$85,$10,$BD,$20,$04,$18,$65,$1B,$29
-    .byte $07,$85,$11,$BD,$20,$04,$18,$69,$07,$38,$E5,$11,$38,$E5,$10,$9D
-    .byte $20,$04,$38,$60,$BD,$38,$04,$18,$65,$1A,$29,$07,$85,$10,$BD,$20
-    .byte $04,$18,$65,$1B,$29,$07,$85,$11,$BD,$20,$04,$18,$69,$00,$38,$E5
-    .byte $11,$18,$65,$10,$9D,$20,$04,$38,$60,$BD,$90,$05,$C9,$80,$B0,$16
-    .byte $20,$3E,$EC,$20,$32,$ED,$A5,$0E,$29,$07,$C9,$02,$D0,$1E,$20,$1E
-    .byte $EA,$20,$00,$EA,$38,$60,$20,$77,$EC,$20,$32,$ED,$A5,$0E,$29,$07
-    .byte $C9,$02,$D0,$08,$20,$1E,$EA,$20,$00,$EA,$38,$60,$18,$60
+    .byte $A9
+; data region $03EEA5-$03F011 (unused): part of the kernel object-against-map collision code (points ahead of the object at $EC3E/$EC77, GetObjectBottomPoint and GetCollisionAtPoint, the metatile class & 7 through JumpTableA, snap or stop the object): its entries $EEA4, $EEDA, $EEF7, $EF14, $EF31, $EFDD, $F02B, $F05E, $F078 and $F1B3-$F1DC have no caller (no operand, data word or immediate pair in banks 010-01F apart from their own jump tables); the same code as $EC3E-$F2AB in Egg Catcher
+    .byte $00,$20,$96,$EB,$20,$32,$ED,$A5,$0E,$29,$07,$20,$A0,$E1,$BD,$EE
+    .byte $74,$EF,$91,$EF,$93,$EF,$B8,$EF,$A9,$F8,$20,$96,$EB,$20,$32,$ED
+    .byte $A5,$0E,$29,$07,$C9,$03,$D0,$0D,$BD,$20,$04,$18,$69,$F8,$9D,$20
+    .byte $04,$20,$93,$EF,$60,$A9,$F8,$20,$96,$EB,$20,$32,$ED,$A5,$0E,$29
+    .byte $07,$C9,$04,$D0,$0D,$BD,$20,$04,$18,$69,$F8,$9D,$20,$04,$20,$B8
+    .byte $EF,$60,$A9,$08,$20,$96,$EB,$20,$32,$ED,$A5,$0E,$29,$07,$C9,$01
+    .byte $D0,$0D,$BD,$20,$04,$18,$69,$08,$9D,$20,$04,$20,$74,$EF,$60,$A9
+    .byte $08,$20,$96,$EB,$20,$32,$ED,$A5,$0E,$29,$07,$C9,$03,$D0,$0D,$BD
+    .byte $20,$04,$18,$69,$08,$9D,$20,$04,$20,$93,$EF,$60,$A9,$08,$20,$96
+    .byte $EB,$20,$32,$ED,$A5,$0E,$29,$07,$C9,$04,$D0,$0D,$BD,$20,$04,$18
+    .byte $69,$08,$9D,$20,$04,$20,$B8,$EF,$60,$20,$3E,$EC,$20,$32,$ED,$A5
+    .byte $0E,$29,$07,$C9,$01,$D0,$04,$20,$74,$EF,$60,$20,$77,$EC,$20,$32
+    .byte $ED,$A5,$0E,$29,$07,$C9,$01,$D0,$04,$20,$74,$EF,$60,$18,$60,$BD
+    .byte $F0,$05,$C9,$FF,$D0,$14,$BD,$20,$04,$18,$65,$1B,$29,$07,$49,$FF
+    .byte $18,$69,$01,$18,$7D,$20,$04,$9D,$20,$04,$38,$60,$18,$60,$BD,$38
+    .byte $04,$18,$65,$1A,$29,$07,$85,$10,$BD,$20,$04,$18,$65,$1B,$29,$07
+    .byte $85,$11,$BD,$20,$04,$18,$69,$07,$38,$E5,$11,$38,$E5,$10,$9D,$20
+    .byte $04,$38,$60,$BD,$38,$04,$18,$65,$1A,$29,$07,$85,$10,$BD,$20,$04
+    .byte $18,$65,$1B,$29,$07,$85,$11,$BD,$20,$04,$18,$69,$00,$38,$E5,$11
+    .byte $18,$65,$10,$9D,$20,$04,$38,$60,$BD,$90,$05,$C9,$80,$B0,$16,$20
+    .byte $3E,$EC,$20,$32,$ED,$A5,$0E,$29,$07,$C9,$02,$D0,$1E,$20,$1E,$EA
+    .byte $20,$00,$EA,$38,$60,$20,$77,$EC,$20,$32,$ED,$A5,$0E,$29,$07,$C9
+    .byte $02,$D0,$08,$20,$1E,$EA,$20,$00,$EA,$38,$60,$18,$60
 ReadPadFacing:
 ; Right held: sets $04B8 bit 0; Left held: sets $04B8 bit 1; both branches rewrite $34 as Right-only (AND #$FD ORA #$01; the Left branch looks like a copy-paste slip)
     LDA PadHeld1                ; F012
@@ -1911,30 +1937,32 @@ LF05E:
     STA ObjFlags,X              ; F074
 LF077:
     RTS                         ; F077
-    .byte $A5,$83,$C9,$80,$D0,$1D,$20,$9C,$F0,$BD,$B8,$04,$29,$40,$F0,$13
-    .byte $20,$CA,$F0,$20,$00,$F1,$BD,$78,$05,$85,$7A,$BD,$90,$05,$85,$7B
-    .byte $20,$36,$F1,$60,$BD,$90,$05,$C9,$80,$B0,$10,$20,$3E,$EC,$A5,$12
-    .byte $C9,$F8,$90,$06,$20,$1E,$EA,$20,$00,$EA,$60,$BD,$90,$05,$C9,$80
-    .byte $90,$F9,$20,$77,$EC,$A5,$12,$C9,$08,$B0,$06,$20,$1E,$EA,$20,$00
-    .byte $EA,$60,$BD,$78,$05,$C9,$80,$B0,$13,$A5,$7C,$29,$04,$F0,$07,$BD
-    .byte $20,$04,$C9,$78,$B0,$06,$A9,$00,$9D,$78,$05,$60,$BD,$78,$05,$C9
-    .byte $80,$90,$14,$A5,$7C,$29,$08,$F0,$09,$BD,$20,$04,$C9,$78,$F0,$07
-    .byte $90,$05,$A9,$00,$9D,$78,$05,$60,$BD,$90,$05,$C9,$80,$B0,$13,$A5
-    .byte $7C,$29,$01,$F0,$07,$BD,$38,$04,$C9,$80,$B0,$06,$A9,$00,$9D,$90
-    .byte $05,$60,$BD,$90,$05,$C9,$80,$90,$14,$A5,$7C,$29,$02,$F0,$09,$BD
-    .byte $38,$04,$C9,$80,$F0,$07,$90,$05,$A9,$00,$9D,$90,$05,$60,$A5,$7C
-    .byte $29,$04,$F0,$13,$BD,$20,$04,$38,$E5,$7A,$C9,$78,$F0,$09,$90,$07
-    .byte $A5,$7A,$18,$69,$01,$85,$7A,$A5,$7C,$29,$08,$F0,$11,$BD,$20,$04
-    .byte $38,$E5,$7A,$C9,$78,$B0,$07,$A5,$7A,$38,$E9,$01,$85,$7A,$A5,$7C
-    .byte $29,$04,$F0,$13,$BD,$38,$04,$38,$E5,$7B,$C9,$80,$F0,$09,$90,$07
-    .byte $A5,$7B,$18,$69,$01,$85,$7B,$A5,$7C,$29,$02,$F0,$11,$BD,$38,$04
-    .byte $38,$E5,$7B,$C9,$80,$B0,$07,$A5,$7B,$38,$E9,$01,$85,$7B,$60,$20
-    .byte $00,$EA,$A5,$34,$29,$01,$F0,$12,$A9,$00,$9D,$A0,$04,$A9,$01,$9D
-    .byte $A8,$04,$A9,$00,$9D,$B0,$04,$20,$44,$F0,$60,$BD,$90,$04,$29,$80
-    .byte $F0,$29,$BD,$20,$04,$38,$E9,$18,$C9,$08,$B0,$09,$A9,$00,$9D,$90
-    .byte $04,$9D,$98,$04,$60,$A5,$34,$29,$80,$D0,$08,$A9,$00,$9D,$90,$04
-    .byte $9D,$98,$04,$60,$BD,$90,$04,$29,$80,$D0,$0C,$BD,$90,$04,$C9,$07
-    .byte $90,$05,$A9,$00,$9D,$88,$04,$60
+    .byte $A5
+; data region $03F079-$03F1EF (unused): part of the kernel object-against-map collision code (points ahead of the object at $EC3E/$EC77, GetObjectBottomPoint and GetCollisionAtPoint, the metatile class & 7 through JumpTableA, snap or stop the object): its entries $EEA4, $EEDA, $EEF7, $EF14, $EF31, $EFDD, $F02B, $F05E, $F078 and $F1B3-$F1DC have no caller (no operand, data word or immediate pair in banks 010-01F apart from their own jump tables); the same code as $EC3E-$F2AB in Egg Catcher
+    .byte $83,$C9,$80,$D0,$1D,$20,$9C,$F0,$BD,$B8,$04,$29,$40,$F0,$13,$20
+    .byte $CA,$F0,$20,$00,$F1,$BD,$78,$05,$85,$7A,$BD,$90,$05,$85,$7B,$20
+    .byte $36,$F1,$60,$BD,$90,$05,$C9,$80,$B0,$10,$20,$3E,$EC,$A5,$12,$C9
+    .byte $F8,$90,$06,$20,$1E,$EA,$20,$00,$EA,$60,$BD,$90,$05,$C9,$80,$90
+    .byte $F9,$20,$77,$EC,$A5,$12,$C9,$08,$B0,$06,$20,$1E,$EA,$20,$00,$EA
+    .byte $60,$BD,$78,$05,$C9,$80,$B0,$13,$A5,$7C,$29,$04,$F0,$07,$BD,$20
+    .byte $04,$C9,$78,$B0,$06,$A9,$00,$9D,$78,$05,$60,$BD,$78,$05,$C9,$80
+    .byte $90,$14,$A5,$7C,$29,$08,$F0,$09,$BD,$20,$04,$C9,$78,$F0,$07,$90
+    .byte $05,$A9,$00,$9D,$78,$05,$60,$BD,$90,$05,$C9,$80,$B0,$13,$A5,$7C
+    .byte $29,$01,$F0,$07,$BD,$38,$04,$C9,$80,$B0,$06,$A9,$00,$9D,$90,$05
+    .byte $60,$BD,$90,$05,$C9,$80,$90,$14,$A5,$7C,$29,$02,$F0,$09,$BD,$38
+    .byte $04,$C9,$80,$F0,$07,$90,$05,$A9,$00,$9D,$90,$05,$60,$A5,$7C,$29
+    .byte $04,$F0,$13,$BD,$20,$04,$38,$E5,$7A,$C9,$78,$F0,$09,$90,$07,$A5
+    .byte $7A,$18,$69,$01,$85,$7A,$A5,$7C,$29,$08,$F0,$11,$BD,$20,$04,$38
+    .byte $E5,$7A,$C9,$78,$B0,$07,$A5,$7A,$38,$E9,$01,$85,$7A,$A5,$7C,$29
+    .byte $04,$F0,$13,$BD,$38,$04,$38,$E5,$7B,$C9,$80,$F0,$09,$90,$07,$A5
+    .byte $7B,$18,$69,$01,$85,$7B,$A5,$7C,$29,$02,$F0,$11,$BD,$38,$04,$38
+    .byte $E5,$7B,$C9,$80,$B0,$07,$A5,$7B,$38,$E9,$01,$85,$7B,$60,$20,$00
+    .byte $EA,$A5,$34,$29,$01,$F0,$12,$A9,$00,$9D,$A0,$04,$A9,$01,$9D,$A8
+    .byte $04,$A9,$00,$9D,$B0,$04,$20,$44,$F0,$60,$BD,$90,$04,$29,$80,$F0
+    .byte $29,$BD,$20,$04,$38,$E9,$18,$C9,$08,$B0,$09,$A9,$00,$9D,$90,$04
+    .byte $9D,$98,$04,$60,$A5,$34,$29,$80,$D0,$08,$A9,$00,$9D,$90,$04,$9D
+    .byte $98,$04,$60,$BD,$90,$04,$29,$80,$D0,$0C,$BD,$90,$04,$C9,$07,$90
+    .byte $05,$A9,$00,$9D,$88,$04,$60
 GetMetatileAtPoint:
 ; $0E = 0, then GetMetatileAtPointRaw
     LDA #$00                    ; F1F0
@@ -2392,9 +2420,9 @@ LF55C:
     STA NmiHookPtr              ; F57F
     LDA #>DefaultNMIHook        ; F581
     STA NmiHookPtr+1            ; F583
-    LDA #$85                    ; F585
+    LDA #<LF885                 ; F585
     STA IrqHookPtr              ; F587
-    LDA #$F8                    ; F589
+    LDA #>LF885                 ; F589
     STA IrqHookPtr+1            ; F58B
     LDA #$00                    ; F58D
     STA IrqEnableIndex          ; F58F
@@ -2502,9 +2530,11 @@ LF64F:
     CPX #$08                    ; F650
     BNE LF645                   ; F652
     RTS                         ; F654
-    .byte $A2,$00,$BD,$B8,$04,$29,$40,$F0,$13,$BD,$C8,$04,$29,$80,$D0,$0C
-    .byte $BD,$20,$04,$9D,$48,$04,$BD,$38,$04,$9D,$50,$04,$E8,$E0,$08,$D0
-    .byte $E1,$60
+    .byte $A2
+; data region $03F656-$03F676 (unused): routine at $F655 that nothing calls: for the 8 objects with bit 6 of $04B8,X set and bit 7 of $04C8,X clear, copies $0420,X/$0438,X to $0448,X/$0450,X (old position); no operand, data word or immediate lo/hi pair for it in banks 010-01F
+    .byte $00,$BD,$B8,$04,$29,$40,$F0,$13,$BD,$C8,$04,$29,$80,$D0,$0C,$BD
+    .byte $20,$04,$9D,$48,$04,$BD,$38,$04,$9D,$50,$04,$E8,$E0,$08,$D0,$E1
+    .byte $60
 NMI:
     PHP                         ; F677
     PHA                         ; F678
@@ -2536,6 +2566,7 @@ NMI:
 JmpNMIHook:
 ; JMP ($3A); the NMI calls it (ProMain puts $F6C2 in $3A)
     JMP (NmiHookPtr)            ; F6A5
+; data region $03F6A8-$03F6A8 (unused): RTS after JMP (NmiHookPtr) in JmpNMIHook: never reached
     .byte $60
 IRQ:
     PHP                         ; F6A9
@@ -2557,6 +2588,7 @@ IRQ:
 JmpIRQHook:
 ; JMP ($38); the IRQ calls it
     JMP (IrqHookPtr)            ; F6BE
+; data region $03F6C1-$03F6C1 (unused): RTS after JMP (IrqHookPtr) in JmpIRQHook: never reached
     .byte $60
 DefaultNMIHook:
     LDA PPUSTATUS               ; F6C2
@@ -2821,9 +2853,18 @@ LF85D:
     STA PPUSCROLL               ; F879
     STA PPUSCROLL               ; F87C
     RTS                         ; F87F
-    .byte $60,$60,$60,$60,$60,$A0,$16,$88,$D0,$FD,$A9,$00,$8D,$00,$E0,$A9
-    .byte $00,$8D,$00,$80,$A5,$3F,$18,$69,$04,$8D,$01,$80,$A9,$01,$8D,$00
-    .byte $80,$A5,$40,$18,$69,$04,$8D,$01,$80,$60,$60,$60,$60
+    .byte $60
+; data region $03F881-$03F884 (other): $60 (RTS) filler bytes between routines (after the RTS at $F87F)
+    .byte $60,$60,$60,$60
+LF885:
+; data region $03F885-$03F88E (code): IRQ hook routine at $F885 (delay loop, MMC3 IRQ off, CHR registers 0/1 = $3F + 4 and $40 + 4), whose address the reset code puts in IrqHookPtr (LDA #$85 / LDA #$F8 at $F585/$F589) until StateMajor4 installs the sub-game's hook
+    .byte $A0,$16,$88,$D0,$FD,$A9,$00,$8D,$00,$E0,$A9,$00,$8D,$00,$80,$A5
+    .byte $3F,$18,$69,$04,$8D,$01,$80,$A9,$01,$8D,$00,$80,$A5,$40,$18,$69
+    .byte $04,$8D,$01,$80
+; data region $03F8A9-$03F8A9 (code): IRQ hook routine at $F885 (delay loop, MMC3 IRQ off, CHR registers 0/1 = $3F + 4 and $40 + 4), whose address the reset code puts in IrqHookPtr (LDA #$85 / LDA #$F8 at $F585/$F589) until StateMajor4 installs the sub-game's hook
+    .byte $60
+; data region $03F8AA-$03F8AC (other): $60 (RTS) filler bytes between the IRQ hook $F885 (RTS at $F8A9) and NMIHookAirWar $F8AD
+    .byte $60,$60,$60
 NMIHookAirWar:
     LDA PPUSTATUS               ; F8AD
     LDA #$00                    ; F8B0
@@ -2944,7 +2985,9 @@ LF9A5:
     LDA #$00                    ; F9A5
     STA MMC3_IRQ_OFF,X          ; F9A7
     RTS                         ; F9AA
-    .byte $60,$60,$60,$60,$60
+    .byte $60
+; data region $03F9AC-$03F9AF (other): $60 (RTS) filler bytes between the routine ending with RTS at $F9AA and JumpTableY $F9B0
+    .byte $60,$60,$60,$60
 JumpTableY:
     STY ShooterLoopCount        ; F9B0
     ASL A                       ; F9B2
@@ -3030,8 +3073,10 @@ BeginShooterFrame:
     STA $0646                   ; FA44
     INC ShooterFrameCount       ; FA47
     RTS                         ; FA49
-    .byte $A2,$00,$A9,$F8,$9D,$00,$02,$E8,$E8,$E8,$E8,$E0,$00,$D0,$F3,$A9
-    .byte $02,$8D,$14,$40,$60
+    .byte $A2
+; data region $03FA4B-$03FA5E (unused): routine at $FA4A that nothing calls: Y = $F8 in all 64 OAM buffer entries at $0200, then OAM DMA from page 2 ($4014); no operand, data word or immediate lo/hi pair for it in banks 010-01F
+    .byte $00,$A9,$F8,$9D,$00,$02,$E8,$E8,$E8,$E8,$E0,$00,$D0,$F3,$A9,$02
+    .byte $8D,$14,$40,$60
 LFA5F:
     RTS                         ; FA5F
 HideRemainingSprites:
@@ -3288,7 +3333,9 @@ LFBDB:
 LFBDD:
     LDA EngineSpeedOld,X        ; FBDD
     BPL LFBE7                   ; FBDF
-    .byte $29,$0C,$C9,$04,$F0,$F2
+    .byte $29
+; data region $03FBE2-$03FBE6 (code): AND #$0C, CMP #$04, BEQ $FBD9: the fall-through of BPL $FBE7 at $FBDF (taken for enemies with bit 7 of $B0,X set)
+    .byte $0C,$C9,$04,$F0,$F2
 LFBE7:
     LDA ObjStepYHi,X            ; FBE7
     BPL LFBF2                   ; FBEA

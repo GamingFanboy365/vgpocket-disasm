@@ -47,6 +47,7 @@ LC12B:
     .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
     .byte $3D,$00,$05,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
     .byte $0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00,$0E,$00
+; data region $2DC1AB-$2DC1B4 (unused): the game template's map table: word $C1AD (map 0) and the 4-byte map record it points at (bank $01, $12, header pointer $0000), then 4 zero bytes; read only by LoadMapHoldPalette $ED27 (LDA $C1AB,Y / $C1AC,Y with Y = map * 2), whose only callers are library code that never runs ($E50B, $E532); the game has no map (Patch'n Go draws stages and screen blocks only)
     .byte $AD,$C1,$01,$12,$00,$00,$00,$00,$00,$00
 RunGame:
 ; picks grid layout $0808 from RandomSeed bit 1, then the game loop; JMP to itself
@@ -65,6 +66,7 @@ RunGame:
     STA LevelBase               ; C1D0
     JSR PlayGame                ; C1D3
     JMP RunGame                 ; C1D6
+; data region $2DC1D9-$2DC1D9 (unused): RTS after JMP RunGame at $C1D6 that ends RunGame: never reached (no branch or pointer to $C1D9)
     .byte $60
 PlayGame:
 ; while $086A is not 1: InitLevelState, PlayLevel, then adds 4 to $0866
@@ -95,6 +97,7 @@ LC206:
     ADC #$04                    ; C215
     STA LevelBase               ; C217
     JMP PlayGame                ; C21A
+; data region $2DC21D-$2DC21D (unused): RTS after JMP PlayGame at $C21A that ends PlayGame: never reached (no branch or pointer to $C21D)
     .byte $60
 InitLevelState:
 ; cursor at ($80,$85), figures at ($80,$80) and ($80,$30), cells $0847/$0853, clock digits $0834-$0836 = 0/5/1 (150), clears the move and score flags
@@ -1956,10 +1959,11 @@ LD28B:
     STA LevelDone               ; D299
 LD29C:
     RTS                         ; D29C
-    .byte $AD,$30,$08,$C9,$18,$B0,$29,$EE,$30,$08,$A9,$05,$85,$30,$20,$5E
-    .byte $E1,$A0,$00,$B9,$70,$D7,$A2,$78,$A0,$77,$20,$E6,$E4,$A9,$05,$85
-    .byte $30,$20,$5E,$E1,$A0,$00,$B9,$7B,$D7,$A2,$98,$A0,$77,$20,$E6,$E4
-    .byte $60
+    .byte $AD
+; data region $2DD29E-$2DD2CD (unused): rest of a routine at $D29D that nothing calls (its first byte is identified): if $0830 < $18 it counts $0830 up and draws sprite frames $D770 (entry 0, frame $33) at ($78,$77) and $D77B (entry 0, frame $34) at ($98,$77) with DrawSpriteAt, bank 5; RTS at $D2CD; no JSR/JMP, word or immediate pair for $D29D in banks 168-16F
+    .byte $30,$08,$C9,$18,$B0,$29,$EE,$30,$08,$A9,$05,$85,$30,$20,$5E,$E1
+    .byte $A0,$00,$B9,$70,$D7,$A2,$78,$A0,$77,$20,$E6,$E4,$A9,$05,$85,$30
+    .byte $20,$5E,$E1,$A0,$00,$B9,$7B,$D7,$A2,$98,$A0,$77,$20,$E6,$E4,$60
 ShowLevelClearScreen:
 ; stage 1, sprite CHR and palettes, AddClockToScore; each frame Left/Right set the choice $0833 (1/0) and DrawLevelClearDigits, until A is pressed; ClearScreenFrame
     LDA #$00                    ; D2CE
@@ -2221,20 +2225,25 @@ LD4E8:
     JSR DrawSpriteAt            ; D500
 LD503:
     RTS                         ; D503
-    .byte $A9,$00,$85,$58,$A9,$00,$85,$59,$A9,$02,$20,$F8,$E4,$A9,$05,$85
-    .byte $30,$20,$5E,$E1,$A9,$00,$85,$00,$A9,$00,$85,$01,$A9,$0C,$85,$B9
-    .byte $20,$51,$FA,$A9,$47,$85,$04,$A9,$8A,$85,$05,$20,$9D,$FC,$20,$3F
-    .byte $E5,$A9,$C0,$85,$04,$A9,$02,$85,$05,$A9,$02,$85,$02,$A9,$03,$85
-    .byte $03,$A9,$06,$85,$06,$A9,$02,$85,$07,$20,$50,$E9,$20,$75,$E5,$20
-    .byte $78,$E5,$EE,$6B,$08,$AD,$6B,$08,$C9,$1A,$D0,$55,$A9,$00,$8D,$6B
-    .byte $08,$AD,$6C,$08,$C9,$00,$D0,$26,$A9,$CD,$85,$04,$A9,$02,$85,$05
-    .byte $A9,$0D,$85,$02,$A9,$03,$85,$03,$A9,$06,$85,$06,$A9,$02,$85,$07
-    .byte $20,$50,$E9,$AD,$6C,$08,$49,$01,$8D,$6C,$08,$4C,$B5,$D5,$A9,$0D
-    .byte $85,$04,$A9,$03,$85,$05,$A9,$0D,$85,$02,$A9,$03,$85,$03,$A9,$06
-    .byte $85,$06,$A9,$02,$85,$07,$20,$50,$E9,$AD,$6C,$08,$49,$01,$8D,$6C
-    .byte $08,$20,$7B,$E5,$A5,$34,$29,$80,$D0,$03,$4C,$50,$D5,$20,$49,$E5
-    .byte $60,$60,$A5,$40,$29,$03,$20,$49,$E1,$D5,$D5,$D6,$D5,$D7,$D5,$D8
-    .byte $D5,$60,$60,$60,$60
+    .byte $A9
+; data region $2DD505-$2DD50D (unused): bytes of a screen routine at $D504 that nothing calls (the rest of it, $D50E-$D532, is a copy of identified code): LDA #0/STA $58, LDA #0/STA $59, LDA #2 then LoadStageNumber (stage 2, used nowhere else), sprite CHR banks and palette $8A47, then the loop at $D550 (see the next line)
+    .byte $00,$85,$58,$A9,$00,$85,$59,$A9,$02,$20,$F8,$E4,$A9,$05,$85,$30
+    .byte $20,$5E,$E1,$A9,$00,$85,$00,$A9,$00,$85,$01,$A9,$0C,$85,$B9,$20
+    .byte $51,$FA,$A9,$47,$85,$04,$A9,$8A,$85,$05,$20,$9D,$FC,$20
+; data region $2DD533-$2DD5C5 (unused): rest of the screen routine at $D504: after queueing a 6 x 2 tile block from screen offset $02C0 to $0302 with QueueScreenBlock $E950, every $1A frames ($086B) it queues the block from $02CD or $030D (alternately, $086C) to $030D, a blinking text block of stage 2, until Start (PadPressed bit 7), then ClearScreenFrame and RTS at $D5C4; a second RTS at $D5C5; no JSR/JMP, word or immediate pair for $D504 in banks 168-16F
+    .byte $3F,$E5,$A9,$C0,$85,$04,$A9,$02,$85,$05,$A9,$02,$85,$02,$A9,$03
+    .byte $85,$03,$A9,$06,$85,$06,$A9,$02,$85,$07,$20,$50,$E9,$20,$75,$E5
+    .byte $20,$78,$E5,$EE,$6B,$08,$AD,$6B,$08,$C9,$1A,$D0,$55,$A9,$00,$8D
+    .byte $6B,$08,$AD,$6C,$08,$C9,$00,$D0,$26,$A9,$CD,$85,$04,$A9,$02,$85
+    .byte $05,$A9,$0D,$85,$02,$A9,$03,$85,$03,$A9,$06,$85,$06,$A9,$02,$85
+    .byte $07,$20,$50,$E9,$AD,$6C,$08,$49,$01,$8D,$6C,$08,$4C,$B5,$D5,$A9
+    .byte $0D,$85,$04,$A9,$03,$85,$05,$A9,$0D,$85,$02,$A9,$03,$85,$03,$A9
+    .byte $06,$85,$06,$A9,$02,$85,$07,$20,$50,$E9,$AD,$6C,$08,$49,$01,$8D
+    .byte $6C,$08,$20,$7B,$E5,$A5,$34,$29,$80,$D0,$03,$4C,$50,$D5,$20,$49
+    .byte $E5,$60,$60
+; data region $2DD5C6-$2DD5D8 (unused): a routine that nothing calls: LDA RandomSeed, AND #3, JSR JumpTableA with the four words $D5D5-$D5D8, each pointing at one of the four RTS bytes that follow (an empty random dispatch); no JSR/JMP, word or immediate pair for $D5C6 in banks 168-16F
+    .byte $A5,$40,$29,$03,$20,$49,$E1,$D5,$D5,$D6,$D5,$D7,$D5,$D8,$D5,$60
+    .byte $60,$60,$60
 LD5D9:
     .addr LD601                 ; D5D9
 ; data region $2DD5DB-$2DD5EC (table): bank 16E: pointer table at $D5D9, 10 words indexed by $0808 (LDA $D5D9,X / $D5DA,X at $D068), each pointing at one of the 20-byte records $D601-$D6C9 (the words after the tenth are no longer record pointers)
@@ -2247,6 +2256,7 @@ LD5D9:
     .addr LD68D                 ; D5E7
     .addr LD6A1                 ; D5E9
     .addr LD6B5                 ; D5EB
+; data region $2DD5ED-$2DD5FF (unused): an 11th grid layout of 20 tile types (1-9, with 0 for the empty square at index 7 like all ten used layouts) in the format of the records $D601-$D6C8, just before them; the pointer table $D5D9 lists only $D601-$D6B5 (indexed by $0808, 0-9) and no other word or immediate pair gives $D5ED
     .byte $02,$01,$03,$04,$02,$01,$03,$00,$05,$08,$01,$01,$01,$01,$01,$04
     .byte $03,$06,$03,$06
 LD601:
@@ -2292,15 +2302,21 @@ LD6DD:
     .byte $EA,$EE,$F2,$F6,$66,$6A,$6E,$72,$76
 LD6F1:
     .byte $00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$02
-    .byte $02,$02,$02,$02,$03,$03,$03,$03,$03,$03,$05,$06,$07,$00,$02,$04
-    .byte $05,$06,$00,$01,$02,$03,$05,$08,$01,$04,$05,$07,$09
+    .byte $02,$02,$02,$02
+; data region $2DD705-$2DD71D (unused): a second copy of the four entry-side tile lists $D71E/$D723/$D728/$D72E in the order side 1, 0, 2, 3 ($D709, $D70E, $D713, $D718; entries 1-4 or 1-5 equal those of the used lists), after six $03 bytes that follow the 20-byte table $D6F1; CheckTileEntry reads only the lists at $D71E-$D733 and no operand, word or immediate pair reaches $D705-$D71D
+    .byte $03,$03,$03,$03,$03,$03,$05,$06,$07,$00,$02,$04,$05,$06,$00,$01
+    .byte $02,$03,$05,$08,$01,$04,$05,$07,$09
 LD71E:
+; data region $2DD71E-$2DD71E (unused): entry 0 ($00, the empty-square tile type) of the entry-side tile list $D71E: CheckTileEntry scans it from index 4 down to 1 (DEC/BNE at $C8AE-style loops) and never reads index 0
     .byte $00,$02,$04,$05,$06
 LD723:
+; data region $2DD723-$2DD723 (unused): entry 0 ($00, the empty-square tile type) of the entry-side tile list $D723: CheckTileEntry scans it from index 4 down to 1 (DEC/BNE at $C8AE-style loops) and never reads index 0
     .byte $00,$03,$05,$06,$07
 LD728:
+; data region $2DD728-$2DD728 (unused): entry 0 ($00, the empty-square tile type) of the entry-side tile list $D728: CheckTileEntry scans it from index 5 down to 1 (DEC/BNE at $C8AE-style loops) and never reads index 0
     .byte $00,$01,$02,$03,$05,$08
 LD72E:
+; data region $2DD72E-$2DD72E (unused): entry 0 ($00, the empty-square tile type) of the entry-side tile list $D72E: CheckTileEntry scans it from index 5 down to 1 (DEC/BNE at $C8AE-style loops) and never reads index 0
     .byte $00,$01,$04,$05,$07,$09
 LD734:
     .byte $08,$09,$08,$09
@@ -2326,13 +2342,17 @@ LD758:
 LD75C:
     .byte $18,$19,$18,$19
 LD760:
-    .byte $3D,$3E,$3D,$3E,$10,$11,$0A,$0B,$0C,$0D,$0E,$0F,$2E,$30,$31,$32
-    .byte $33
+    .byte $3D,$3E,$3D,$3E
+; data region $2DD764-$2DD770 (unused): sprite frame numbers (all below $3F, frames of the 63-entry table at $16D:$8001) in the format of the frame tables around them ($D734-$D763, digits $D771): $10,$11,$0A-$0F,$2E,$30-$33; only the unused routine $D29D reads one of them ($D770, Y = 0); no other operand or word reaches $D764-$D770
+    .byte $10,$11,$0A,$0B,$0C,$0D,$0E,$0F,$2E,$30,$31,$32,$33
 LD771:
-    .byte $23,$24,$25,$26,$27,$28,$29,$2A,$2B,$2C,$34,$35,$36,$37,$38
+    .byte $23,$24,$25,$26,$27,$28,$29,$2A,$2B,$2C
+; data region $2DD77B-$2DD77F (unused): sprite frame numbers $34-$38 after the ten digit frames $D771-$D77A; only the unused routine $D29D reads one ($D77B, Y = 0); no other operand or word reaches $D77C-$D77F
+    .byte $34,$35,$36,$37,$38
 LD780:
     .byte $39
 LD781:
+; data region $2DD781-$2DD781 (table): sprite frame number $3A of the message ShowResultScreen draws: LDA $D781,Y with Y = 0 at $DAC7, then DrawSpriteAt at ($80,$78)
     .byte $3A
 TrySlideTile:
 ; takes tile $0811 into $0812 and looks for the empty neighbour (cell -5, +5, -1, +1) to slide it into

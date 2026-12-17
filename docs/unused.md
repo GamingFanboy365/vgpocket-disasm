@@ -221,6 +221,11 @@ Found while tracing the last unidentified bytes. Each item was checked for reade
   $C01B, $C037 and $C053) and their screens (bank $1D, $8000-$8BFF) are never loaded. The stage
   number `$4E` is only ever set to 3 (Motor Rally, $A8EB), 4 ($A04C, bank $18), 5 (Bandit Racer,
   $B55F) and 6 ($BA57, bank $18).
+  Loaded by patching the stage number at $BA57 in a copy of the ROM, they show a FAST RUNNER
+  title (stage 0), a Rally RACER title (stage 1) and a TV TILT BOY menu (stage 2) listing ten games
+  in two columns, five "For JoyPad Control" (Runner Car, Motor Rally, Ocean Quest, Last Cobra, Aero
+  Engine) and five "For Tilt Control" (Insect Chase, Pinball Track, Birdie Nest, Bingo Zap, Spin
+  Ball): a front end from an earlier use of the engine (screenshots in the Shared engine article).
 * **Paddle Ball and Rainbows: a shared bank neither uses.** File $1A2000-$1A2DF9 (Paddle Ball) and
   $3E2000-$3E2DF9 (Rainbows) are byte for byte the same 3,578 bytes. Neither game ever maps that
   bank, and it is not one of their stage-screen banks.

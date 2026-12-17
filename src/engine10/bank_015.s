@@ -2,6 +2,7 @@
 ; code 4168 bytes, CPU data 1730, graphics 16, untouched 2460
 .segment "BANK_015"
 
+; data region $02A000-$02A000 (unused): bank number byte $05 at the start of bank 015 (each engine bank starts with its index in the engine, $00-$0F); the type table SubGameObjectTypes follows at $A001 and is read at $A001 + 2 * type (EVTCVTFun $E6D7); no code reads $A000 (no operand or data word for it; the LDA #$00/#$A0 pairs that make $A000 store the pointer $00A0)
     .byte $05
 AirWarMain:
     LDA #$70                    ; A001

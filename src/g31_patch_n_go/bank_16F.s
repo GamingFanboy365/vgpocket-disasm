@@ -2,9 +2,12 @@
 ; code 6298 bytes, CPU data 28, graphics 0, untouched 5799
 .segment "BANK_16F"
 
-    .byte $07,$A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6
-    .byte $0D,$BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60
-    .byte $A4,$0D,$B9,$00,$06,$E6,$0D,$60
+; data region $2DE000-$2DE000 (unused): bank number byte: $07, the module's bank index of this bank, like $05 at $16D:$8000 and $06 at $16E:$C000 (the first byte of each program bank); no code reads $E000 (no operand, word or immediate pair for it in banks 168-16F)
+    .byte $07
+; data region $2DE001-$2DE027 (unused): five small library routines that nothing calls: a byte stack at $0600 with pointer $0D (init: $0D = $FF; push/pull with X; push/pull with Y), each ending RTS; the same bytes start the fixed bank of almost every game in the ROM, unknown in all; no operand, word or immediate pair for $E001-$E027 in banks 168-16F
+    .byte $A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6,$0D
+    .byte $BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60,$A4
+    .byte $0D,$B9,$00,$06,$E6,$0D,$60
 RandomNext:
     LDA RandomSeed              ; E028
     ASL A                       ; E02A
@@ -733,13 +736,16 @@ ClearScreenFrame:
     JSR ClearPaletteBuffer      ; E550
     JSR EndFrame                ; E553
     RTS                         ; E556
+; data region $2DE557-$2DE55D (unused): a routine that nothing calls: LDA $18 (PPUCTRL_Shadow), ORA #$20, STA $18, RTS (8x16 sprites; the counterpart of SetSprites8x8 right after it); no operand, word or immediate pair for $E557 in banks 168-16F
     .byte $A5,$18,$09,$20,$85,$18,$60
 SetSprites8x8:
     LDA PPUCTRL_Shadow          ; E55E
     AND #$DF                    ; E560
     STA PPUCTRL_Shadow          ; E562
     RTS                         ; E564
-    .byte $A9,$FE,$8D,$CD,$05,$20,$7B,$E5,$60,$8D,$CD,$05,$20,$7B,$E5,$60
+    .byte $A9
+; data region $2DE566-$2DE574 (unused): rest of two routines that nothing calls (the first byte $A9 at $E565 is identified): LDA #$FE / STA $05CD / JSR $E57B (EndFrame) / RTS (stop all sound and end the frame), and at $E56E STA $05CD / JSR EndFrame / RTS (request sound A); no operand, word or immediate pair for $E565 or $E56E in banks 168-16F
+    .byte $FE,$8D,$CD,$05,$20,$7B,$E5,$60,$8D,$CD,$05,$20,$7B,$E5,$60
 JmpClrACTFun:
 ; JMP ClrACTFun
     JMP ClrACTFun               ; E575
@@ -1619,6 +1625,7 @@ LEB79:
 LEB89:
 ; data region $2DEB89-$2DEB98 (table): attribute AND mask table, 16 entries, read by AND $EB89,Y at $EB10 with Y = attribute quadrant (0-3) * 4 + palette (0-3)
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
+; data region $2DEB99-$2DEB9E (unused): first bytes of a second stage loader at $EB99 (STA $52, LDA #0, STA $55, then the stage record from the table $C001 into $4A-$57, CHR banks $41/$42 and the palette buffer; RTS at $ECB0); the rest of it is a copy of identified code; its only caller is the unused slideshow routine at $ECB1
     .byte $85,$52,$A9,$00,$85,$55,$A5,$52,$0A,$A8,$B9,$01,$C0,$85,$04,$B9
     .byte $02,$C0,$85,$05,$90,$0A,$B9,$01,$C1,$85,$04,$B9,$02,$C1,$85,$05
     .byte $A0,$00,$B1,$04,$85,$4A,$C8,$B1,$04,$85,$4B,$C8,$B1,$04,$85,$57
@@ -1629,55 +1636,66 @@ LEB89:
     .byte $69,$00,$0A,$18,$65,$4C,$85,$4C,$A5,$48,$18,$69,$00,$0A,$18,$65
     .byte $4D,$85,$4D,$A5,$24,$29,$10,$D0,$1C,$A5,$48,$18,$69,$00,$0A,$0A
     .byte $0A,$0A,$18,$65,$4C,$85,$4C,$A5,$48,$18,$69,$00,$0A,$0A,$0A,$0A
-    .byte $18,$65,$4D,$85,$4D,$A5,$4C,$85,$41,$A5,$4D,$85,$42,$A5,$25,$29
-    .byte $F7,$05,$53,$85,$25,$A5,$50,$85,$04,$A5,$51,$85,$05,$A0,$00,$A2
-    .byte $00,$B1,$04,$9D,$00,$04,$C8,$B1,$04,$9D,$80,$04,$C8,$E8,$E0,$10
-    .byte $D0,$EF,$A2,$00,$B1,$04,$9D,$20,$04,$C8,$B1,$04,$9D,$A0,$04,$C8
-    .byte $E8,$E0,$10,$D0,$EF,$A2,$00,$B1,$04,$9D,$40,$04,$C8,$B1,$04,$9D
-    .byte $C0,$04,$C8,$E8,$E0,$10,$D0,$EF,$A2,$00,$B1,$04,$9D,$60,$04,$C8
-    .byte $B1,$04,$9D,$E0,$04,$C8,$E8,$E0,$10,$D0,$EF,$AD,$00,$04,$8D,$08
-    .byte $04,$8D,$10,$04,$8D,$18,$04,$60,$A9,$00,$85,$5F,$A9,$00,$85,$58
-    .byte $A9,$00,$85,$59,$A4,$5F,$B1,$5C,$20,$F8,$E4,$20,$3F,$E5,$E6,$5F
-    .byte $A5,$5E,$29,$0F,$A8,$98,$48,$20,$7B,$E5,$68,$A8,$88,$F0,$10,$98
-    .byte $48,$20,$78,$E5,$68,$A8,$A5,$36,$29,$F0,$25,$5E,$F0,$E7,$60,$A4
-    .byte $5F,$B1,$5C,$C9,$FF,$F0,$36,$C9,$FE,$F0,$2B,$C9,$FD,$F0,$03,$20
-    .byte $99,$EB,$A5,$5E,$29,$0F,$A8,$98,$48,$20,$7B,$E5,$68,$A8,$88,$F0
-    .byte $10,$98,$48,$20,$78,$E5,$68,$A8,$A5,$36,$29,$F0,$25,$5E,$F0,$E7
-    .byte $60,$E6,$5F,$4C,$E8,$EC,$A9,$00,$85,$5F,$4C,$E8,$EC,$60
+    .byte $18,$65,$4D,$85,$4D,$A5,$4C,$85,$41,$A5,$4D,$85,$42
+; data region $2DEC46-$2DEC4D (unused): LDA $25, AND #$F7, ORA $53, STA $25: four instructions inside the unused stage loader $EB99 (see above); the bytes around them are copies of identified code
+    .byte $A5,$25,$29,$F7,$05,$53,$85,$25,$A5,$50,$85,$04,$A5,$51,$85,$05
+    .byte $A0,$00,$A2,$00,$B1,$04,$9D,$00,$04,$C8,$B1,$04,$9D,$80,$04,$C8
+    .byte $E8,$E0,$10,$D0,$EF,$A2,$00,$B1,$04,$9D,$20,$04,$C8,$B1,$04,$9D
+    .byte $A0,$04,$C8,$E8,$E0,$10,$D0,$EF,$A2,$00,$B1,$04,$9D,$40,$04,$C8
+    .byte $B1,$04,$9D,$C0,$04,$C8,$E8,$E0,$10,$D0,$EF,$A2,$00,$B1,$04,$9D
+    .byte $60,$04,$C8,$B1,$04,$9D,$E0,$04,$C8,$E8,$E0,$10,$D0,$EF,$AD,$00
+    .byte $04,$8D,$08,$04,$8D,$10,$04,$8D,$18,$04
+; data region $2DECB0-$2DED26 (unused): RTS of the stage loader $EB99, then a routine at $ECB1 that nothing calls: a stage slideshow over the list at ($5C) (LoadStageNumber, EndFrameWithPalette for the first entry; then each entry with the loader $EB99; $FD keeps the stage, $FE restarts the list, $FF ends), each shown ($5E & $0F) frames or until a button of $5E's high nibble is held (PadHeld $36); no operand, word or immediate pair for $ECB1 in banks 168-16F
+    .byte $60,$A9,$00,$85,$5F,$A9,$00,$85,$58,$A9,$00,$85,$59,$A4,$5F,$B1
+    .byte $5C,$20,$F8,$E4,$20,$3F,$E5,$E6,$5F,$A5,$5E,$29,$0F,$A8,$98,$48
+    .byte $20,$7B,$E5,$68,$A8,$88,$F0,$10,$98,$48,$20,$78,$E5,$68,$A8,$A5
+    .byte $36,$29,$F0,$25,$5E,$F0,$E7,$60,$A4,$5F,$B1,$5C,$C9,$FF,$F0,$36
+    .byte $C9,$FE,$F0,$2B,$C9,$FD,$F0,$03,$20,$99,$EB,$A5,$5E,$29,$0F,$A8
+    .byte $98,$48,$20,$7B,$E5,$68,$A8,$88,$F0,$10,$98,$48,$20,$78,$E5,$68
+    .byte $A8,$A5,$36,$29,$F0,$25,$5E,$F0,$E7,$60,$E6,$5F,$4C,$E8,$EC,$A9
+    .byte $00,$85,$5F,$4C,$E8,$EC,$60
 LoadMapHoldPalette:
 ; LoadMap for the $8B map layout with NMIFlag bit 4 set (palette upload held, as in LoadStageHoldPalette): map $60 record -> banks $85/$86, map header -> $72-$81, $87-$8A, $94/$95; WriteChrBanks, DrawMapScreen, palette from ($7A), map bank $98; then GetMapScreenInfo -> $84
     .byte $A5,$3E,$09,$10,$85,$3E,$A5,$18,$29,$7F,$8D,$00,$20,$A5,$19,$09
     .byte $1E,$85,$19,$20,$66,$E4,$20,$9B,$E0,$20,$B1,$E0,$A5,$19,$8D,$01
-    .byte $20,$A5,$1E,$8D,$06,$41,$A5,$60,$0A,$A8,$B9,$AB,$C1,$85,$04,$B9
-    .byte $AC,$C1,$85,$05,$90,$0A,$B9,$AB,$C2,$85,$04,$B9,$AC,$C2,$85,$05
-    .byte $A0,$00,$B1,$04,$85,$85,$C8,$B1,$04,$85,$86,$C8,$B1,$04,$85,$00
-    .byte $C8,$B1,$04,$85,$01,$A5,$85,$85,$30,$20,$5E,$E1,$A0,$00,$B1,$00
-    .byte $85,$72,$C8,$B1,$00,$85,$73,$C8,$B1,$00,$85,$74,$C8,$B1,$00,$85
-    .byte $75,$C8,$B1,$00,$85,$94,$C8,$B1,$00,$85,$95,$C8,$B1,$00,$85,$87
-    .byte $C8,$B1,$00,$85,$88,$C8,$B1,$00,$85,$89,$C8,$B1,$00,$85,$8A,$C8
-    .byte $B1,$00,$85,$76,$C8,$B1,$00,$85,$77,$C8,$B1,$00,$85,$78,$C8,$B1
-    .byte $00,$85,$79,$C8,$B1,$00,$85,$7A,$C8,$B1,$00,$85,$7B,$C8,$B1,$00
-    .byte $85,$7E,$C8,$B1,$00,$85,$7F,$C8,$B1,$00,$85,$7C,$C8,$B1,$00,$85
-    .byte $7D,$C8,$B1,$00,$85,$80,$C8,$B1,$00,$85,$81,$A9,$00,$85,$1B,$85
-    .byte $1A,$85,$6A,$85,$6B,$A9,$00,$85,$96,$85,$97,$85,$8B,$A5,$24,$29
-    .byte $6D,$09,$04,$05,$86,$85,$24,$8D,$10,$20,$A5,$24,$29,$10,$F0,$16
-    .byte $A5,$48,$18,$69,$00,$0A,$18,$65,$87,$85,$87,$A5,$48,$18,$69,$00
-    .byte $0A,$18,$65,$88,$85,$88,$A5,$24,$29,$10,$D0,$1C,$A5,$48,$18,$69
-    .byte $00,$0A,$0A,$0A,$0A,$18,$65,$87,$85,$87,$A5,$48,$18,$69,$00,$0A
-    .byte $0A,$0A,$0A,$18,$65,$88,$85,$88,$A5,$87,$85,$41,$A5,$88,$85,$42
-    .byte $20,$6A,$E1,$A5,$25,$29,$F7,$05,$89,$85,$25,$8D,$18,$20,$20,$57
-    .byte $EF,$A5,$7A,$85,$04,$A5,$7B,$85,$05,$A0,$00,$A2,$00,$B1,$04,$9D
-    .byte $00,$04,$C8,$B1,$04,$9D,$80,$04,$C8,$E8,$E0,$10,$D0,$EF,$A2,$00
-    .byte $B1,$04,$9D,$20,$04,$C8,$B1,$04,$9D,$A0,$04,$C8,$E8,$E0,$10,$D0
-    .byte $EF,$A2,$00,$B1,$04,$9D,$40,$04,$C8,$B1,$04,$9D,$C0,$04,$C8,$E8
-    .byte $E0,$10,$D0,$EF,$A2,$00,$B1,$04,$9D,$60,$04,$C8,$B1,$04,$9D,$E0
-    .byte $04,$C8,$E8,$E0,$10,$D0,$EF,$AD,$00,$04,$8D,$08,$04,$8D,$10,$04
-    .byte $8D,$18,$04,$20,$9B,$E0,$20,$B1,$E0,$A5,$1A,$8D,$05,$20,$A5,$1B
-    .byte $8D,$05,$20,$A5,$24,$8D,$10,$20,$A5,$18,$8D,$00,$20,$A5,$19,$8D
-    .byte $01,$20,$A5,$98,$85,$30,$20,$5E,$E1,$A5,$62,$85,$64,$A5,$63,$85
-    .byte $65,$A5,$66,$85,$68,$A5,$67,$85,$69,$A5,$6A,$85,$6C,$A5,$6B,$85
-    .byte $6D,$20,$89,$F5,$85,$84,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A5
-    .byte $6A,$85,$6C,$A9,$1E
+    .byte $20,$A5,$1E,$8D,$06,$41,$A5
+; data region $2DED4E-$2DED64 (unused): instructions of LoadMapHoldPalette $ED27 (LDA $60, ASL, TAY, LDA $C1AB,Y/$C1AC,Y and $C2AB,Y/$C2AC,Y: the map record pointer from the template map table): part of the kernel map code (LoadMapHoldPalette/UpdateMapScroll and the routines they call), whose only callers are library code that never runs ($E50B, $E532); the bytes around this run in the same routine are copies of identified code
+    .byte $60,$0A,$A8,$B9,$AB,$C1,$85,$04,$B9,$AC,$C1,$85,$05,$90,$0A,$B9
+    .byte $AB,$C2,$85,$04,$B9,$AC,$C2,$85,$05,$A0,$00,$B1,$04,$85,$85,$C8
+    .byte $B1,$04,$85,$86,$C8,$B1,$04,$85,$00,$C8,$B1,$04,$85,$01,$A5,$85
+    .byte $85,$30,$20
+; data region $2DED81-$2DED81 (unused): low byte of JSR $E15E (MapRom8000) at $ED80 in LoadMapHoldPalette: part of the kernel map code (LoadMapHoldPalette/UpdateMapScroll and the routines they call), whose only callers are library code that never runs ($E50B, $E532); the bytes around this run in the same routine are copies of identified code
+    .byte $5E,$E1,$A0,$00,$B1,$00,$85,$72,$C8,$B1,$00,$85,$73,$C8,$B1,$00
+    .byte $85,$74,$C8,$B1,$00,$85,$75,$C8,$B1,$00,$85,$94,$C8,$B1,$00,$85
+    .byte $95,$C8,$B1,$00,$85,$87,$C8,$B1,$00,$85,$88,$C8,$B1,$00,$85,$89
+    .byte $C8,$B1,$00,$85,$8A,$C8,$B1,$00,$85,$76,$C8,$B1,$00,$85,$77,$C8
+    .byte $B1,$00,$85,$78,$C8,$B1,$00,$85,$79,$C8,$B1,$00,$85,$7A,$C8,$B1
+    .byte $00,$85,$7B,$C8,$B1,$00,$85,$7E,$C8,$B1,$00,$85,$7F,$C8,$B1,$00
+    .byte $85,$7C,$C8,$B1,$00,$85,$7D,$C8,$B1,$00,$85,$80,$C8,$B1,$00,$85
+    .byte $81,$A9,$00,$85,$1B,$85,$1A,$85,$6A,$85,$6B,$A9,$00,$85,$96,$85
+    .byte $97,$85,$8B,$A5,$24,$29,$6D,$09,$04,$05,$86,$85,$24,$8D,$10,$20
+    .byte $A5,$24,$29,$10,$F0,$16,$A5,$48,$18,$69,$00,$0A,$18,$65,$87,$85
+    .byte $87,$A5,$48,$18,$69,$00,$0A,$18,$65,$88,$85,$88,$A5,$24,$29,$10
+    .byte $D0,$1C,$A5,$48,$18,$69,$00,$0A,$0A,$0A,$0A,$18,$65,$87,$85,$87
+    .byte $A5,$48,$18,$69,$00,$0A,$0A,$0A,$0A,$18,$65,$88,$85,$88,$A5,$87
+    .byte $85,$41,$A5,$88,$85,$42,$20
+; data region $2DEE58-$2DEE66 (unused): instructions of LoadMapHoldPalette (JSR $E16A WriteChrBanks, $25 = ($25 & $F7) | $89 to $2018, JSR $EF57 DrawMapScreen): part of the kernel map code (LoadMapHoldPalette/UpdateMapScroll and the routines they call), whose only callers are library code that never runs ($E50B, $E532); the bytes around this run in the same routine are copies of identified code
+    .byte $6A,$E1,$A5,$25,$29,$F7,$05,$89,$85,$25,$8D,$18,$20,$20,$57,$EF
+    .byte $A5,$7A,$85,$04,$A5,$7B,$85,$05,$A0,$00,$A2,$00,$B1,$04,$9D,$00
+    .byte $04,$C8,$B1,$04,$9D,$80,$04,$C8,$E8,$E0,$10,$D0,$EF,$A2,$00,$B1
+    .byte $04,$9D,$20,$04,$C8,$B1,$04,$9D,$A0,$04,$C8,$E8,$E0,$10,$D0,$EF
+    .byte $A2,$00,$B1,$04,$9D,$40,$04,$C8,$B1,$04,$9D,$C0,$04,$C8,$E8,$E0
+    .byte $10,$D0,$EF,$A2,$00,$B1,$04,$9D,$60,$04,$C8,$B1,$04,$9D,$E0,$04
+    .byte $C8,$E8,$E0,$10,$D0,$EF,$AD,$00,$04,$8D,$08,$04,$8D,$10,$04,$8D
+    .byte $18,$04,$20,$9B,$E0,$20,$B1,$E0,$A5,$1A,$8D,$05,$20,$A5,$1B,$8D
+    .byte $05,$20,$A5,$24,$8D,$10,$20,$A5,$18,$8D,$00,$20,$A5,$19,$8D,$01
+    .byte $20,$A5,$98,$85,$30,$20
+; data region $2DEEEE-$2DEEEE (unused): low byte of JSR $E15E (MapRom8000) at $EEED in LoadMapHoldPalette: part of the kernel map code (LoadMapHoldPalette/UpdateMapScroll and the routines they call), whose only callers are library code that never runs ($E50B, $E532); the bytes around this run in the same routine are copies of identified code
+    .byte $5E,$E1,$A5,$62,$85,$64,$A5,$63,$85,$65,$A5,$66,$85,$68,$A5,$67
+    .byte $85,$69,$A5,$6A,$85,$6C,$A5,$6B,$85,$6D,$20
+; data region $2DEF09-$2DEF09 (unused): low byte of JSR $F589 (GetMapScreenInfo) at $EF08 in LoadMapHoldPalette: part of the kernel map code (LoadMapHoldPalette/UpdateMapScroll and the routines they call), whose only callers are library code that never runs ($E50B, $E532); the bytes around this run in the same routine are copies of identified code
+    .byte $89,$F5,$85,$84,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A5,$6A,$85
+    .byte $6C,$A9,$1E
 LEF1C:
     PHA                         ; EF1C
     LDA CamScreenCol            ; EF1D
@@ -2467,7 +2485,9 @@ DrawMapEdgeLeft:
     AND #$02                    ; F47C
     BEQ LF49B                   ; F47E
     .byte $A5,$62,$85,$64,$A5,$63,$85,$65,$A5,$66,$85,$68,$A5,$67,$85,$69
-    .byte $A5,$6A,$85,$6C,$A5,$6B,$85,$6D,$20,$5A,$F0
+    .byte $A5,$6A,$85,$6C,$A5,$6B,$85,$6D,$20
+; data region $2DF499-$2DF49A (unused): operand of JSR $F05A (BuildMapColumn) at $F497 in DrawMapEdgeLeft: part of the kernel map code (LoadMapHoldPalette/UpdateMapScroll and the routines they call), whose only callers are library code that never runs ($E50B, $E532); the bytes around this run in the same routine are copies of identified code
+    .byte $5A,$F0
 LF49B:
     RTS                         ; F49B
 DrawMapEdgeBottom:
@@ -2520,7 +2540,9 @@ DrawMapEdgeTop:
     AND #$08                    ; F4E2
     BEQ LF501                   ; F4E4
     .byte $A5,$62,$85,$64,$A5,$63,$85,$65,$A5,$66,$85,$68,$A5,$67,$85,$69
-    .byte $A5,$6A,$85,$6C,$A5,$6B,$85,$6D,$20,$9F,$EF
+    .byte $A5,$6A,$85,$6C,$A5,$6B,$85,$6D,$20
+; data region $2DF4FF-$2DF500 (unused): operand of JSR $EF9F (BuildMapRow) at $F4FD in DrawMapEdgeTop: part of the kernel map code (LoadMapHoldPalette/UpdateMapScroll and the routines they call), whose only callers are library code that never runs ($E50B, $E532); the bytes around this run in the same routine are copies of identified code
+    .byte $9F,$EF
 LF501:
     RTS                         ; F501
 LimitMapScrollX:
@@ -2751,23 +2773,33 @@ LF687:
 UpdateScreenScrollFlags:
 ; camera $62-$6B -> map position $64-$6D; unless $84 bit 7: on a screen row/column boundary (scroll & 7 = 0) the scroll bits of GetMapScreenInfo into $84 (bits 2-3 / 0-1)
     .byte $A5,$62,$85,$64,$A5,$63,$85,$65,$A5,$66,$85,$68,$A5,$67,$85,$69
-    .byte $A5,$6A,$85,$6C,$A5,$6B,$85,$6D,$A5,$84,$29,$80,$D0,$3E,$A5,$68
-    .byte $D0,$1B,$A5,$6C,$29,$01,$D0,$15,$A5,$1B,$29,$07,$D0,$0F,$A5,$84
-    .byte $29,$03,$85,$84,$20,$89,$F5,$29,$0C,$05,$84,$85,$84,$A5,$69,$D0
-    .byte $1B,$A5,$6D,$29,$01,$D0,$15,$A5,$1A,$29,$07,$D0,$0F,$A5,$84,$29
-    .byte $0C,$85,$84,$20,$89,$F5,$29,$03,$05,$84,$85,$84,$60
+    .byte $A5,$6A,$85,$6C,$A5,$6B,$85,$6D
+; data region $2DF6A0-$2DF6E4 (unused): rest of UpdateScreenScrollFlags $F688 (the $84 scroll bits from GetMapScreenInfo on screen row/column boundaries; RTS at $F6E4): part of the kernel map code (LoadMapHoldPalette/UpdateMapScroll and the routines they call), whose only callers are library code that never runs ($E50B, $E532); the bytes around this run in the same routine are copies of identified code
+    .byte $A5,$84,$29,$80,$D0,$3E,$A5,$68,$D0,$1B,$A5,$6C,$29,$01,$D0,$15
+    .byte $A5,$1B,$29,$07,$D0,$0F,$A5,$84,$29,$03,$85,$84,$20,$89,$F5,$29
+    .byte $0C,$05,$84,$85,$84,$A5,$69,$D0,$1B,$A5,$6D,$29,$01,$D0,$15,$A5
+    .byte $1A,$29,$07,$D0,$0F,$A5,$84,$29,$0C,$85,$84,$20,$89,$F5,$29,$03
+    .byte $05,$84,$85,$84,$60
 CheckMapRightEdge:
 ; $00/$01 = screen column $63 * 16 + metatile $67 + $0F, minus the map width limit $94/$95; result in carry (LimitMapScrollX passes $0F = $10)
+; data region $2DF6E5-$2DF6E6 (code): LDA $63, the first instruction of CheckMapRightEdge $F6E5: a JSR target in LimitMapScrollX $F502 and LimitMapScrollX_2 $F59D (library code, tools/libcode.py); the rest of the routine is a copy of identified code; like all the map code, never called in this game
     .byte $A5,$63,$85,$00,$A9,$00,$85,$01,$06,$00,$26,$01,$06,$00,$26,$01
-    .byte $06,$00,$26,$01,$06,$00,$26,$01,$A5,$00,$18,$65,$67,$85,$00,$A5
-    .byte $01,$69,$00,$85,$01,$A5,$00,$18,$65,$0F,$85,$00,$A5,$01,$69,$00
-    .byte $85,$01,$A5,$00,$38,$E5,$94,$A5,$01,$E5,$95,$60
+    .byte $06,$00,$26,$01,$06,$00,$26,$01,$A5,$00,$18,$65
+; data region $2DF701-$2DF701 (unused): operand $67 of ADC $67 at $F700 in CheckMapRightEdge: part of the kernel map code (LoadMapHoldPalette/UpdateMapScroll and the routines they call), whose only callers are library code that never runs ($E50B, $E532); the bytes around this run in the same routine are copies of identified code
+    .byte $67,$85,$00,$A5,$01,$69,$00,$85,$01,$A5,$00,$18,$65,$0F,$85,$00
+    .byte $A5,$01,$69,$00,$85,$01,$A5,$00,$38,$E5
+; data region $2DF71B-$2DF720 (unused): end of CheckMapRightEdge (SBC $94, LDA $01, SBC $95, RTS): part of the kernel map code (LoadMapHoldPalette/UpdateMapScroll and the routines they call), whose only callers are library code that never runs ($E50B, $E532); the bytes around this run in the same routine are copies of identified code
+    .byte $94,$A5,$01,$E5,$95,$60
 CheckMapBottomEdge:
 ; $00/$01 = screen row $62 * 16 + metatile $66 + $0F, minus the map height limit $74/$75; result in carry
+; data region $2DF721-$2DF722 (code): LDA $62, the first instruction of CheckMapBottomEdge $F721: a JSR target in LimitMapScrollX $F502 and LimitMapScrollX_2 $F59D (library code, tools/libcode.py); the rest of the routine is a copy of identified code; like all the map code, never called in this game
     .byte $A5,$62,$85,$00,$A9,$00,$85,$01,$06,$00,$26,$01,$06,$00,$26,$01
-    .byte $06,$00,$26,$01,$06,$00,$26,$01,$A5,$00,$18,$65,$66,$85,$00,$A5
-    .byte $01,$69,$00,$85,$01,$A5,$00,$18,$65,$0F,$85,$00,$A5,$01,$69,$00
-    .byte $85,$01,$A5,$00,$38,$E5,$74,$A5,$01,$E5,$75,$60
+    .byte $06,$00,$26,$01,$06,$00,$26,$01,$A5,$00,$18,$65
+; data region $2DF73D-$2DF73D (unused): operand $66 of ADC $66 at $F73C in CheckMapBottomEdge: part of the kernel map code (LoadMapHoldPalette/UpdateMapScroll and the routines they call), whose only callers are library code that never runs ($E50B, $E532); the bytes around this run in the same routine are copies of identified code
+    .byte $66,$85,$00,$A5,$01,$69,$00,$85,$01,$A5,$00,$18,$65,$0F,$85,$00
+    .byte $A5,$01,$69,$00,$85,$01,$A5,$00,$38,$E5
+; data region $2DF757-$2DF75B (unused): end of CheckMapBottomEdge (SBC $74, LDA $01, SBC $75): part of the kernel map code (LoadMapHoldPalette/UpdateMapScroll and the routines they call), whose only callers are library code that never runs ($E50B, $E532); the bytes around this run in the same routine are copies of identified code
+    .byte $74,$A5,$01,$E5,$75,$60
 SetMetatileAttribute:
     LDA MapTileRow              ; F75D
     AND #$1C                    ; F75F
@@ -2836,32 +2868,38 @@ LF7BB:
 LF7CB:
 ; data region $2DF7CB-$2DF7DA (table): attribute AND mask table, 16 entries, read by AND $F7CB,Y at $F782 with Y = attribute quadrant (0-3) * 4 + palette (0-3)
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
+; data region $2DF7DB-$2DF7FD (unused): start of a map lookup routine at $F7DB that nothing calls (map bank $98 in, screen ($13 * width $73 + $15) from the table ($7C), metatile byte at ($12,$14), record from ($80), quadrant by bits 3 of $12/$14; restores $30; RTS at $F84A); the rest of it is a copy of identified code; no operand, word or immediate pair for $F7DB in banks 168-16F
     .byte $A5,$30,$48,$A5,$98,$85,$30,$20,$5E,$E1,$A5,$13,$85,$00,$A5,$73
     .byte $85,$01,$20,$7E,$E4,$A5,$02,$18,$65,$15,$0A,$A8,$B1,$7C,$85,$04
     .byte $C8,$B1,$7C,$85,$05,$A5,$12,$29,$F0,$85,$0F,$A5,$14,$4A,$4A,$4A
     .byte $4A,$18,$65,$0F,$A8,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04,$26
-    .byte $05,$06,$04,$26,$05,$A5,$04,$18,$65,$80,$85,$04,$A5,$05,$65,$81
-    .byte $85,$05,$A5,$12,$29,$08,$4A,$4A,$85,$0F,$A5,$14,$29,$08,$4A,$4A
-    .byte $4A,$18,$65,$0F,$A8,$B1,$04,$A8,$68,$85,$30,$20,$5E,$E1,$98,$60
-    .byte $A5,$30,$48,$A5,$85,$85,$30,$20,$5E,$E1,$A5,$13,$85,$00,$A5,$73
-    .byte $85,$01,$20,$7E,$E4,$A5,$02,$18,$65,$15,$0A,$A8,$B1,$76,$85,$04
-    .byte $C8,$B1,$76,$85,$05,$A5,$12,$29,$F0,$85,$0F,$A5,$14,$4A,$4A,$4A
-    .byte $4A,$18,$65,$0F,$A8,$B1,$04,$A8,$68,$85,$30,$20,$5E,$E1,$98,$60
-    .byte $A5,$30,$48,$A5,$85,$85,$30,$20,$5E,$E1,$A5,$13,$85,$00,$A5,$73
-    .byte $85,$01,$20,$7E,$E4,$A5,$02,$18,$65,$15,$0A,$A8,$B1,$76,$85,$04
-    .byte $C8,$B1,$76,$85,$05,$A5,$12,$29,$F0,$85,$0F,$A5,$14,$4A,$4A,$4A
-    .byte $4A,$18,$65,$0F,$A8,$B1,$04,$85,$04,$85,$0F,$A9,$00,$85,$05,$06
-    .byte $04,$26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$0F,$85,$04,$A5,$05
-    .byte $69,$00,$85,$05,$A5,$04,$18,$65,$78,$85,$04,$A5,$05,$65,$79,$85
-    .byte $05,$A5,$12,$29,$08,$4A,$4A,$85,$0F,$A5,$14,$29,$08,$4A,$4A,$4A
-    .byte $18,$65,$0F,$A8,$B1,$04,$A8,$68,$85,$30,$20,$5E,$E1,$98,$60,$A9
-    .byte $00,$85,$0F,$A5,$12,$18,$65,$1B,$38,$E5,$90,$4A,$4A,$4A,$85,$12
-    .byte $A5,$14,$18,$65,$1A,$38,$E5,$92,$4A,$4A,$4A,$85,$14,$A9,$00,$85
-    .byte $13,$06,$12,$26,$13,$06,$12,$26,$13,$06,$12,$26,$13,$06,$12,$26
-    .byte $13,$06,$12,$26,$13,$A5,$12,$18,$65,$14,$85,$12,$A5,$13,$18,$69
-    .byte $20,$85,$13,$A6,$2D,$A5,$13,$9D,$00,$03,$E8,$A5,$12,$9D,$00,$03
-    .byte $E8,$A9,$00,$09,$40,$9D,$00,$03,$E8,$A5,$0F,$9D,$00,$03,$E8,$86
-    .byte $2D,$60
+    .byte $05,$06,$04,$26,$05,$A5,$04,$18,$65
+; data region $2DF824-$2DF82A (unused): ADC $80, STA $04, LDA $05, ADC $81 inside the unused map lookup routine $F7DB
+    .byte $80,$85,$04,$A5,$05,$65,$81,$85,$05,$A5,$12,$29,$08,$4A,$4A,$85
+    .byte $0F,$A5,$14,$29,$08,$4A,$4A,$4A,$18,$65,$0F,$A8,$B1,$04,$A8,$68
+    .byte $85,$30,$20
+; data region $2DF847-$2DF86D (unused): end of the map lookup $F7DB (JSR $E15E, TYA, RTS) and the start of a second one at $F84B that nothing calls (bank $85, screen table ($76), metatile record from ($78)); no operand, word or immediate pair for $F84B in banks 168-16F
+    .byte $5E,$E1,$98,$60,$A5,$30,$48,$A5,$85,$85,$30,$20,$5E,$E1,$A5,$13
+    .byte $85,$00,$A5,$73,$85,$01,$20,$7E,$E4,$A5,$02,$18,$65,$15,$0A,$A8
+    .byte $B1,$76,$85,$04,$C8,$B1,$76,$85,$05,$A5,$12,$29,$F0,$85,$0F,$A5
+    .byte $14,$4A,$4A,$4A,$4A,$18,$65,$0F,$A8,$B1,$04,$A8,$68,$85,$30,$20
+; data region $2DF887-$2DF8AD (unused): end of the map lookup $F84B and the start of a third at $F88B that nothing calls (bank $85, screen table ($76), metatile * 5 + quadrant into ($78); RTS at $F909); no operand, word or immediate pair for $F88B in banks 168-16F
+    .byte $5E,$E1,$98,$60,$A5,$30,$48,$A5,$85,$85,$30,$20,$5E,$E1,$A5,$13
+    .byte $85,$00,$A5,$73,$85,$01,$20,$7E,$E4,$A5,$02,$18,$65,$15,$0A,$A8
+    .byte $B1,$76,$85,$04,$C8,$B1,$76,$85,$05,$A5,$12,$29,$F0,$85,$0F,$A5
+    .byte $14,$4A,$4A,$4A,$4A,$18,$65,$0F,$A8,$B1,$04,$85,$04,$85,$0F,$A9
+    .byte $00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$0F
+    .byte $85,$04,$A5,$05,$69,$00,$85,$05,$A5,$04,$18,$65,$78,$85,$04,$A5
+    .byte $05,$65,$79,$85,$05,$A5,$12,$29,$08,$4A,$4A,$85,$0F,$A5,$14,$29
+    .byte $08,$4A,$4A,$4A,$18,$65,$0F,$A8,$B1,$04
+; data region $2DF901-$2DF96C (unused): end of the map lookup $F88B (TAY, PLA, STA $30, JSR $E15E, TYA, RTS) and a routine at $F90A that nothing calls: point $12/$14 plus the scroll $1B/$1A minus the camera $90/$92, divided by 8, to a nametable address $2000 + a*32 + b, put in the VRAM queue $0300 (write pointer $2D) as the address, $40 and the byte in $0F; RTS at $F96C; no operand, word or immediate pair for $F90A in banks 168-16F
+    .byte $A8,$68,$85,$30,$20,$5E,$E1,$98,$60,$A9,$00,$85,$0F,$A5,$12,$18
+    .byte $65,$1B,$38,$E5,$90,$4A,$4A,$4A,$85,$12,$A5,$14,$18,$65,$1A,$38
+    .byte $E5,$92,$4A,$4A,$4A,$85,$14,$A9,$00,$85,$13,$06,$12,$26,$13,$06
+    .byte $12,$26,$13,$06,$12,$26,$13,$06,$12,$26,$13,$06,$12,$26,$13,$A5
+    .byte $12,$18,$65,$14,$85,$12,$A5,$13,$18,$69,$20,$85,$13,$A6,$2D,$A5
+    .byte $13,$9D,$00,$03,$E8,$A5,$12,$9D,$00,$03,$E8,$A9,$00,$09,$40,$9D
+    .byte $00,$03,$E8,$A5,$0F,$9D,$00,$03,$E8,$86,$2D,$60
 DrawObjects:
     LDA NMIFlag                 ; F96D
     ORA #$20                    ; F96F
@@ -3485,6 +3523,7 @@ NMI:
     RTI                         ; FE23
 JmpNMIFunPtr:
     JMP (NMIFunPtr)             ; FE24
+; data region $2DFE27-$2DFE27 (unused): RTS after JMP (NMIFunPtr) in JmpNMIFunPtr $FE24: never reached
     .byte $60
 LFE28:
     LDA PPUSTATUS               ; FE28
@@ -3656,7 +3695,8 @@ LFF58:
 ; data region $2DFF58-$2DFF83 (code): return-to-menu stub: 44 bytes copied to $0100 by the loop at $FF44 (X = 0 to $2B, LDA $FF58,X) and run there by JMP $0100
     .byte $68,$8D,$00,$41,$68,$8D,$0B,$41,$68,$8D,$0A,$41,$38,$E9,$02,$8D
     .byte $09,$41,$38,$E9,$01,$8D,$08,$41,$38,$E9,$01,$8D,$07,$41,$68,$8D
-    .byte $1A,$20,$68,$8D,$18,$20,$A2,$FF,$9A,$6C,$FC,$FF,$00,$00,$00,$00
+    .byte $1A,$20,$68,$8D,$18,$20,$A2,$FF,$9A,$6C,$FC,$FF
+; data region $2DFF84-$2DFFF9 (other): $00 fill between the end of the return-to-menu stub at $FF84 and the CPU vectors at $FFFA
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -3664,7 +3704,8 @@ LFF58:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00
+    .byte $00,$00,$00,$00,$00,$00
     .addr NMI                   ; FFFA
     .addr ProMain               ; FFFC
+; data region $2DFFFE-$2DFFFF (table): IRQ/BRK vector word (pointer to IRQ $FEA7), read by the CPU on an IRQ, not by code
     .addr IRQ                   ; FFFE

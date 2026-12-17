@@ -35,6 +35,14 @@ The engine's main loop calls the same routines as the [[JungleTac kernel]] (<cod
 == Unused stages ==
 The engine has a stage table like the stand-alone games, but only stages 3-6 are ever loaded. The stage number in $4E is set to only four values: 3 by [[Motor Rally]] ($A8EB), 4 at $A04C (bank $18), 5 by [[Bandit Racer]] ($B55F) and 6 at $BA57 (bank $18). The records for stages 0-2 (bank $1E, $C00F-$C062, with palettes at $C01B, $C037 and $C053) and their screens (bank $1D, $8000-$8BFF) are never read.
 
+[[File:Shared_engine_stage_2.png|thumb|Stage 2: a '''TV TILT BOY''' menu listing the engine's ten sub-games under other names.]]
+[[File:Shared_engine_stage_0.png|thumb|Stage 0: '''FAST RUNNER'''.]]
+[[File:Shared_engine_stage_1.png|thumb|Stage 1: '''Rally RACER'''.]]
+The three unused stages hold the screens of an earlier front end. They were shown by patching the stage number that one of the engine's games loads at $BA57 (bank $18) in a copy of the ROM, so the small sprites in the top corner (lives and a timer) belong to that game, not to the screens.
+* '''Stage 0''' is a title screen reading '''FAST RUNNER''' over a white racing car with the number 5.
+* '''Stage 1''' is a title screen reading '''Rally RACER''' over a similar car seen from the front.
+* '''Stage 2''' is a menu headed '''TV TILT BOY''' with two pictures and the word '''READY'''. It lists ten games in two columns: '''Runner Car''', '''Motor Rally''', '''Ocean Quest''', '''Last Cobra''' and '''Aero Engine''' "For JoyPad Control", and '''Insect Chase''', '''Pinball Track''', '''Birdie Nest''', '''Bingo Zap''' and '''Spin Ball''' "For Tilt Control". There are ten names for the engine's ten sub-game numbers, and two of them, Motor Rally and Aero Engine, are the names the engine's games still use. The rest appear to be earlier names for the same sub-games, but which name goes with which game has not been checked.
+
 == Unused code and bugs ==
 * Next to <code>StopObjectY</code>/<code>StopObjectX</code> and <code>ClearObjectAccelY</code>/<code>ClearObjectAccelX</code>, the engine has two three-instruction routines that call the Y routine twice (<code>JSR …Y / JSR …Y / RTS</code>) where both axes were apparently meant. Neither is called ($E9ED and $EA0C).
 * The spawn wrapper at $EAC5 sets both the first and the end slot of its search to 8 (the slot just past its 8-slot table), so <code>SpawnObject</code> starts past the table and only stops when the index wraps round, after 256 tries. It is used for map objects of groups 1 and 2.

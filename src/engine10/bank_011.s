@@ -3,6 +3,7 @@
 .segment "BANK_011"
 
 Bank011 = *                  ; bank start, for the .assert lines below
+; data region $022000-$022000 (unused): bank number byte $01 at the start of bank 011 (each engine bank starts with its index in the engine, $00-$0F); the type table SubGameObjectTypes follows at $A001 and is read at $A001 + 2 * type (EVTCVTFun $E6D7); no code reads $A000 (no operand or data word for it; the LDA #$00/#$A0 pairs that make $A000 store the pointer $00A0)
     .byte $01
     .assert * - Bank011 = SubGameObjectTypes - $A000, error, "SubGameObjectTypes must stay at $A001: code reads it there in every bank mapped at $A000 (data/banks)"
     .addr B011_A019             ; A001

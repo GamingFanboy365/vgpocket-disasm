@@ -2,6 +2,7 @@
 ; code 5220 bytes, CPU data 87, graphics 4, untouched 5412
 .segment "BANK_187"
 
+; data region $30E000-$30E000 (unused): bank number byte $0E at the start of the fixed bank (bank 184 starts with $08, 185 with $0A); no code reads $E000 (no operand, data word or immediate lo/hi pair for it in banks 180-187; the word at $184:$85D3 is sprite data)
     .byte $0E
 LE001:
     .byte $00
@@ -75,10 +76,11 @@ LE063:
 LE075:
     .byte $68,$8D,$00,$41,$68,$8D,$0B,$41,$68,$8D,$0A,$41,$38,$E9,$02,$8D
     .byte $09,$41,$38,$E9,$01,$8D,$08,$41,$38,$E9,$01,$8D,$07,$41,$68,$8D
-    .byte $1A,$20,$68,$8D,$18,$20,$A2,$FF,$9A,$6C,$FC,$FF,$A9,$FF,$85,$0D
-    .byte $60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6,$0D,$BD,$00,$06,$E6
-    .byte $0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60,$A4,$0D,$B9,$00,$06
-    .byte $E6,$0D,$60
+    .byte $1A,$20,$68,$8D,$18,$20,$A2,$FF,$9A,$6C,$FC,$FF
+; data region $30E0A1-$30E0C7 (unused): five small library routines that nothing calls: a byte stack at $0600 with pointer $0D (init: $0D = $FF; push/pull with X; push/pull with Y), each ending RTS; the same bytes as in the fixed bank of almost every game in the ROM; no operand, data word or immediate lo/hi pair for it in banks 180-187
+    .byte $A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6,$0D
+    .byte $BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60,$A4
+    .byte $0D,$B9,$00,$06,$E6,$0D,$60
 RandomNext:
     LDA RandomSeed              ; E0C8
     ASL A                       ; E0CA
@@ -256,7 +258,6 @@ SetStateMajor:
     LDA #$00                    ; E200
     STA StateMinor              ; E202
     RTS                         ; E204
-NextStateMajor:
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA StateMajor              ; E205
     AND #$F0                    ; E207
@@ -266,7 +267,6 @@ NextStateMajor:
     LDA #$00                    ; E20E
     STA StateMinor              ; E210
     RTS                         ; E212
-IncStateMajor:
 ; library code that never runs (static decode, see tools/libcode.py)
     INC StateMajor              ; E213
     LDA #$00                    ; E215
@@ -765,17 +765,21 @@ LE562:
     BNE LE562                   ; E589
     RTS                         ; E58B
 LE58C:
+; data region $30E58C-$30E595 (unused): decimal divisor tables lo/hi (10000, 1000, 100, 10, 1) read by the library number-to-digits routine at $E560, which nothing calls
     .byte $10,$E8,$64,$0A,$01
 LE591:
-    .byte $27,$03,$00,$00,$00,$AD,$02,$05,$0A,$A8,$B9,$14,$05,$18,$65,$0E
-    .byte $99,$14,$05,$B9,$15,$05,$65,$0F,$99,$15,$05,$60,$A9,$05,$85,$17
-    .byte $A5,$17,$0A,$A8,$A5,$01,$D9,$17,$05,$90,$0D,$D0,$07,$A5,$00,$D9
-    .byte $16,$05,$90,$04,$C6,$17,$10,$E8,$E6,$17,$A5,$17,$C9,$06,$F0,$42
-    .byte $A9,$05,$85,$16,$A5,$16,$C5,$17,$F0,$2A,$A5,$16,$38,$E9,$01,$0A
-    .byte $A8,$B9,$16,$05,$48,$A5,$16,$0A,$A8,$68,$99,$16,$05,$A5,$16,$38
-    .byte $E9,$01,$0A,$A8,$B9,$17,$05,$48,$A5,$16,$0A,$A8,$68,$99,$17,$05
-    .byte $C6,$16,$D0,$D0,$A5,$17,$0A,$A8,$A5,$00,$99,$16,$05,$A5,$01,$99
-    .byte $17,$05,$60
+    .byte $27,$03,$00,$00,$00
+; data region $30E596-$30E5AC (unused): routine at $E596 that nothing calls: adds the word $0E/$0F to the score word $0514 + 2 * $0502; no operand, data word or immediate lo/hi pair for it in banks 180-187
+    .byte $AD,$02,$05,$0A,$A8,$B9,$14,$05,$18,$65,$0E,$99,$14,$05,$B9,$15
+    .byte $05,$65,$0F,$99,$15,$05,$60
+; data region $30E5AD-$30E613 (unused): routine at $E5AD that nothing calls: inserts the word $00/$01 into a sorted 6-entry word table at $0516 (a high-score list, shifting the lower entries down); no operand, data word or immediate lo/hi pair for it in banks 180-187
+    .byte $A9,$05,$85,$17,$A5,$17,$0A,$A8,$A5,$01,$D9,$17,$05,$90,$0D,$D0
+    .byte $07,$A5,$00,$D9,$16,$05,$90,$04,$C6,$17,$10,$E8,$E6,$17,$A5,$17
+    .byte $C9,$06,$F0,$42,$A9,$05,$85,$16,$A5,$16,$C5,$17,$F0,$2A,$A5,$16
+    .byte $38,$E9,$01,$0A,$A8,$B9,$16,$05,$48,$A5,$16,$0A,$A8,$68,$99,$16
+    .byte $05,$A5,$16,$38,$E9,$01,$0A,$A8,$B9,$17,$05,$48,$A5,$16,$0A,$A8
+    .byte $68,$99,$17,$05,$C6,$16,$D0,$D0,$A5,$17,$0A,$A8,$A5,$00,$99,$16
+    .byte $05,$A5,$01,$99,$17,$05,$60
 HandlePause:
     LDA PauseState              ; E614
     BEQ LE61D                   ; E616
@@ -1051,6 +1055,7 @@ EVTRunFun:
     LDA ObjHandlerHi,X          ; E822
     STA $05                     ; E825
     JMP ($0004)                 ; E827
+; data region $30E82A-$30E82A (unused): RTS after JMP ($0004) in EVTRunFun: never reached
     .byte $60
 ClearObject:
     LDA #$FF                    ; E82B
@@ -1311,7 +1316,9 @@ ClearObjectAccelX:
     STA ObjAccelXLo,X           ; EA6E
     STA ObjAccelXHi,X           ; EA71
     RTS                         ; EA74
-    .byte $20,$5D,$EA,$20,$5D,$EA,$60
+    .byte $20
+; data region $30EA76-$30EA7B (unused): rest of a routine at $EA75 that nothing calls (JSR $EA5D twice, RTS); no operand, data word or immediate lo/hi pair for it in banks 180-187
+    .byte $5D,$EA,$20,$5D,$EA,$60
 StopObjectY:
     LDA #$00                    ; EA7C
     STA ObjSpeedYFrac,X         ; EA7E
@@ -1324,13 +1331,16 @@ StopObjectX:
     STA ObjSpeedXLo,X           ; EA8D
     STA ObjSpeedXHi,X           ; EA90
     RTS                         ; EA93
-    .byte $20,$7C,$EA,$20,$7C,$EA,$60,$BD,$40,$08,$38,$FD,$F0,$0A,$9D,$40
-    .byte $08,$60
+    .byte $20
+; data region $30EA95-$30EAA5 (unused): rest of a routine at $EA94 (JSR StopObjectY twice, RTS) and a routine at $EA9B (subtract $0AF0,X from $0840,X), called only by the unused $EAB1; no operand, data word or immediate lo/hi pair for it in banks 180-187
+    .byte $7C,$EA,$20,$7C,$EA,$60,$BD,$40,$08,$38,$FD,$F0,$0A,$9D,$40,$08
+    .byte $60
     LDA EVTXPosiL,X             ; EAA6
     SEC                         ; EAA9
     SBC ObjStepXLo,X            ; EAAA
     STA EVTXPosiL,X             ; EAAD
     RTS                         ; EAB0
+; data region $30EAB1-$30EAB7 (unused): routine at $EAB1 that nothing calls (JSR $EA9B, JSR $EAA6, RTS); no operand, data word or immediate lo/hi pair for it in banks 180-187
     .byte $20,$9B,$EA,$20,$A6,$EA,$60
 SetObjectSpeed:
     LDA #$00                    ; EAB8
@@ -1376,8 +1386,10 @@ LEAF8:
     TAX                         ; EB01
     BNE LEAF8                   ; EB02
     RTS                         ; EB04
-    .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
-    .byte $18,$85,$04,$A5,$05,$85,$05,$A0,$00,$20,$B8,$EA,$60
+    .byte $85
+; data region $30EB06-$30EB21 (unused): rest of a routine at $EB05 that nothing calls: pointer ($04) = A * 4 (with no table base added) and JSR SetObjectSpeed with Y = 0; no operand, data word or immediate lo/hi pair for it in banks 180-187
+    .byte $04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18
+    .byte $85,$04,$A5,$05,$85,$05,$A0,$00,$20,$B8,$EA,$60
 SpawnObjectSlot0:
     LDA #$00                    ; EB22
     STA $06                     ; EB24
@@ -1399,6 +1411,7 @@ SpawnObjectSlot12:
     STA $07                     ; EB40
     JSR SpawnObject             ; EB42
     RTS                         ; EB45
+; data region $30EB46-$30EB5D (unused): SpawnObject wrappers for slot 13 and slot 14 ($EB46, $EB52; the game calls the ones for slots 0, 1-11, 12 and 15 around them) that nothing calls; no operand, data word or immediate lo/hi pair for it in banks 180-187
     .byte $A9,$0D,$85,$06,$A9,$0E,$85,$07,$20,$6A,$EB,$60,$A9,$0E,$85,$06
     .byte $A9,$0F,$85,$07,$20,$6A,$EB,$60
 SpawnObjectSlot15:
@@ -1500,13 +1513,17 @@ CheckAnimLastTick:
     CMP ObjAnimTicks,X          ; EC11
 LEC14:
     RTS                         ; EC14
-    .byte $BD,$10,$09,$1D,$20,$09,$1D,$30,$09,$1D,$40,$09,$1D,$50,$09,$1D
-    .byte $60,$09,$60
+    .byte $BD
+; data region $30EC16-$30EC27 (unused): rest of a routine at $EC15 that nothing calls: OR of the six speed bytes $0910-$0960 of object X (is it moving), RTS; no operand, data word or immediate lo/hi pair for it in banks 180-187
+    .byte $10,$09,$1D,$20,$09,$1D,$30,$09,$1D,$40,$09,$1D,$50,$09,$1D,$60
+    .byte $09,$60
 EmptyRoutine:
 ; a lone RTS; called just before the SpawnObject wrappers of the map records and at $BB1F
     RTS                         ; EC28
-    .byte $BD,$40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$70,$08,$85,$14,$BD
-    .byte $80,$08,$85,$15,$60
+    .byte $BD
+; data region $30EC2A-$30EC3D (unused): rest of a routine at $EC29 that nothing calls: copies the position of object X ($0840/$0850/$0870/$0880) to $12-$15; no operand, data word or immediate lo/hi pair for it in banks 180-187
+    .byte $40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$70,$08,$85,$14,$BD,$80
+    .byte $08,$85,$15,$60
     STA $0F                     ; EC3E
     AND #$80                    ; EC40
     BEQ LEC46                   ; EC42
@@ -1558,10 +1575,12 @@ LEC8B:
     LDA ObjXHi,X                ; ECA1
     STA HitCenterX+1            ; ECA4
     RTS                         ; ECA6
+; data region $30ECA7-$30ECAE (unused): first instructions (position of object X to $12/$13) of a routine at $ECA7: part of the kernel object-against-map collision code ($EC3E.. $F2AB: point ahead of the object, metatile lookup through the map pointers ($7C)/($78) with MapRom8000, class & 7 through JumpTableA, snap or stop the object), which nothing in this game calls (no operand, data word or immediate pair in banks 180-187 for its entries $EF5F, $EF9D, $EFC2, $EFE7, $F00C, $F031, $F043, $F099, $F0B6, $F134, $F26F, $F289, $F298); other bytes of it are copies of identified code or library code
     .byte $BD,$40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$C0,$08,$29,$40,$C9
     .byte $40,$BD,$90,$0A,$90,$03,$BD,$70,$0A,$18,$7D,$70,$08,$85,$14,$BD
     .byte $80,$08,$69,$00,$85,$15
     RTS                         ; ECCD
+; data region $30ECCE-$30ECD5 (unused): first instructions (position of object X to $12/$13) of a routine at $ECCE: part of the kernel object-against-map collision code ($EC3E.. $F2AB: point ahead of the object, metatile lookup through the map pointers ($7C)/($78) with MapRom8000, class & 7 through JumpTableA, snap or stop the object), which nothing in this game calls (no operand, data word or immediate pair in banks 180-187 for its entries $EF5F, $EF9D, $EFC2, $EFE7, $F00C, $F031, $F043, $F099, $F0B6, $F134, $F26F, $F289, $F298); other bytes of it are copies of identified code or library code
     .byte $BD,$40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$C0,$08,$29,$40,$C9
     .byte $40,$BD,$70,$0A,$90,$03,$BD,$90,$0A,$85,$0F,$BD,$70,$08,$38,$E5
     .byte $0F,$85,$14,$BD,$80,$08,$E9,$00,$85,$15,$60
@@ -1681,6 +1700,7 @@ LEDDB:
     SBC #$00                    ; EDE8
     STA HitCenterX+1            ; EDEA
     RTS                         ; EDEC
+; data region $30EDED-$30EDF8 (unused): routine at $EDED ($0E = 0, JSR $EDFA, unless carry JSR $EEF8): part of the kernel object-against-map collision code ($EC3E.. $F2AB: point ahead of the object, metatile lookup through the map pointers ($7C)/($78) with MapRom8000, class & 7 through JumpTableA, snap or stop the object), which nothing in this game calls (no operand, data word or immediate pair in banks 180-187 for its entries $EF5F, $EF9D, $EFC2, $EFE7, $F00C, $F031, $F043, $F099, $F0B6, $F134, $F26F, $F289, $F298); other bytes of it are copies of identified code or library code
     .byte $A9,$00,$85,$0E,$20,$FA,$ED,$B0,$03,$20,$F8,$EE,$60
     LDA ObjClearMark,X          ; EDFA
     CMP #$FF                    ; EDFD
@@ -1829,28 +1849,39 @@ LEED6:
     JSR MapRom8000              ; EEF3
     SEC                         ; EEF6
     RTS                         ; EEF7
+; data region $30EEF8-$30EF09 (unused): start of the map metatile lookup at $EEF8 (bank $81 in, JSR MapRom8000, $13 * $6F with Multiply8x8): part of the kernel object-against-map collision code ($EC3E.. $F2AB: point ahead of the object, metatile lookup through the map pointers ($7C)/($78) with MapRom8000, class & 7 through JumpTableA, snap or stop the object), which nothing in this game calls (no operand, data word or immediate pair in banks 180-187 for its entries $EF5F, $EF9D, $EFC2, $EFE7, $F00C, $F031, $F043, $F099, $F0B6, $F134, $F26F, $F289, $F298); other bytes of it are copies of identified code or library code
     .byte $A5,$81,$85,$30,$20,$2A,$E2,$A5,$13,$85,$00,$A5,$6F,$85,$01,$20
     .byte $9A,$E4,$A5,$02,$18,$65,$15,$0A,$A8,$B1,$78,$85,$04,$C8,$B1,$78
     .byte $85,$05,$A5,$12,$29,$F0,$85,$0F,$A5,$14,$4A,$4A,$4A,$4A,$18,$65
     .byte $0F,$A8,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04
     .byte $26,$05,$A5,$04,$18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
     .byte $12,$29,$08,$4A,$4A,$85,$0F,$A5,$14,$29,$08,$4A,$4A,$4A,$18,$65
-    .byte $0F,$A8,$B1,$04,$85,$0E,$60,$A9,$00,$20,$3E,$EC,$20,$ED,$ED,$A5
-    .byte $0E,$29,$07,$20,$E9,$E1,$78,$EF,$57,$F0,$61,$F0,$63,$F0,$7E,$F0
-    .byte $A9,$F8,$20,$3E,$EC,$20,$ED,$ED,$A5,$0E,$29,$07,$C9,$03,$D0,$15
-    .byte $BD,$40,$08,$18,$69,$F8,$9D,$40,$08,$BD,$50,$08,$69,$FF,$9D,$50
-    .byte $08,$20,$63,$F0,$60,$A9,$F8,$20,$3E,$EC,$20,$ED,$ED,$A5,$0E,$29
-    .byte $07,$C9,$04,$D0,$15,$BD,$40,$08,$18,$69,$F8,$9D,$40,$08,$BD,$50
-    .byte $08,$69,$FF,$9D,$50,$08,$20,$7E,$F0,$60,$A9,$08,$20,$3E,$EC,$20
-    .byte $ED,$ED,$A5,$0E,$29,$07,$C9,$01,$D0,$15,$BD,$40,$08,$18,$69,$08
-    .byte $9D,$40,$08,$BD,$50,$08,$69,$00,$9D,$50,$08,$20,$57,$F0,$60,$A9
-    .byte $08,$20,$3E,$EC,$20,$ED,$ED,$A5,$0E,$29,$07,$C9,$03,$D0,$15,$BD
-    .byte $40,$08,$18,$69,$08,$9D,$40,$08,$BD,$50,$08,$69,$00,$9D,$50,$08
-    .byte $20,$63,$F0,$60,$A9,$08,$20,$3E,$EC,$20,$ED,$ED,$A5,$0E,$29,$07
-    .byte $C9,$04,$D0,$15,$BD,$40,$08,$18,$69,$08,$9D,$40,$08,$BD,$50,$08
-    .byte $69,$00,$9D,$50,$08,$20,$7E,$F0,$60,$20,$F9,$EC,$20,$ED,$ED,$A5
-    .byte $0E,$29,$07,$C9,$01,$D0,$04,$20,$57,$F0,$60,$20,$32,$ED,$20,$ED
-    .byte $ED,$A5,$0E,$29,$07,$C9,$01,$D0,$04,$20,$57,$F0,$60,$18,$60
+    .byte $0F,$A8,$B1,$04,$85,$0E,$60,$A9,$00,$20
+; data region $30EF62-$30EF7F (unused): instructions of the collision routines at $EF62-$EF7F: part of the kernel object-against-map collision code ($EC3E.. $F2AB: point ahead of the object, metatile lookup through the map pointers ($7C)/($78) with MapRom8000, class & 7 through JumpTableA, snap or stop the object), which nothing in this game calls (no operand, data word or immediate pair in banks 180-187 for its entries $EF5F, $EF9D, $EFC2, $EFE7, $F00C, $F031, $F043, $F099, $F0B6, $F134, $F26F, $F289, $F298); other bytes of it are copies of identified code or library code
+    .byte $3E,$EC,$20,$ED,$ED,$A5,$0E,$29,$07,$20,$E9,$E1,$78,$EF,$57,$F0
+    .byte $61,$F0,$63,$F0,$7E,$F0,$A9,$F8,$20,$3E,$EC,$20,$ED,$ED,$A5,$0E
+    .byte $29,$07,$C9,$03,$D0,$15,$BD,$40,$08,$18,$69,$F8,$9D,$40,$08,$BD
+    .byte $50,$08,$69,$FF,$9D,$50,$08,$20
+; data region $30EF9A-$30EFA4 (unused): instructions of the collision routines at $EF9A-$EFA4: part of the kernel object-against-map collision code ($EC3E.. $F2AB: point ahead of the object, metatile lookup through the map pointers ($7C)/($78) with MapRom8000, class & 7 through JumpTableA, snap or stop the object), which nothing in this game calls (no operand, data word or immediate pair in banks 180-187 for its entries $EF5F, $EF9D, $EFC2, $EFE7, $F00C, $F031, $F043, $F099, $F0B6, $F134, $F26F, $F289, $F298); other bytes of it are copies of identified code or library code
+    .byte $63,$F0,$60,$A9,$F8,$20,$3E,$EC,$20,$ED,$ED,$A5,$0E,$29,$07,$C9
+    .byte $04,$D0,$15,$BD,$40,$08,$18,$69,$F8,$9D,$40,$08,$BD,$50,$08,$69
+    .byte $FF,$9D,$50,$08,$20
+; data region $30EFBF-$30EFC9 (unused): instructions of the collision routines at $EFBF-$EFC9: part of the kernel object-against-map collision code ($EC3E.. $F2AB: point ahead of the object, metatile lookup through the map pointers ($7C)/($78) with MapRom8000, class & 7 through JumpTableA, snap or stop the object), which nothing in this game calls (no operand, data word or immediate pair in banks 180-187 for its entries $EF5F, $EF9D, $EFC2, $EFE7, $F00C, $F031, $F043, $F099, $F0B6, $F134, $F26F, $F289, $F298); other bytes of it are copies of identified code or library code
+    .byte $7E,$F0,$60,$A9,$08,$20,$3E,$EC,$20,$ED,$ED,$A5,$0E,$29,$07,$C9
+    .byte $01,$D0,$15,$BD,$40,$08,$18,$69,$08,$9D,$40,$08,$BD,$50,$08,$69
+    .byte $00,$9D,$50,$08,$20
+; data region $30EFE4-$30EFEE (unused): instructions of the collision routines at $EFE4-$EFEE: part of the kernel object-against-map collision code ($EC3E.. $F2AB: point ahead of the object, metatile lookup through the map pointers ($7C)/($78) with MapRom8000, class & 7 through JumpTableA, snap or stop the object), which nothing in this game calls (no operand, data word or immediate pair in banks 180-187 for its entries $EF5F, $EF9D, $EFC2, $EFE7, $F00C, $F031, $F043, $F099, $F0B6, $F134, $F26F, $F289, $F298); other bytes of it are copies of identified code or library code
+    .byte $57,$F0,$60,$A9,$08,$20,$3E,$EC,$20,$ED,$ED,$A5,$0E,$29,$07,$C9
+    .byte $03,$D0,$15,$BD,$40,$08,$18,$69,$08,$9D,$40,$08,$BD,$50,$08,$69
+    .byte $00,$9D,$50,$08,$20
+; data region $30F009-$30F013 (unused): instructions of the collision routines at $F009-$F013: part of the kernel object-against-map collision code ($EC3E.. $F2AB: point ahead of the object, metatile lookup through the map pointers ($7C)/($78) with MapRom8000, class & 7 through JumpTableA, snap or stop the object), which nothing in this game calls (no operand, data word or immediate pair in banks 180-187 for its entries $EF5F, $EF9D, $EFC2, $EFE7, $F00C, $F031, $F043, $F099, $F0B6, $F134, $F26F, $F289, $F298); other bytes of it are copies of identified code or library code
+    .byte $63,$F0,$60,$A9,$08,$20,$3E,$EC,$20,$ED,$ED,$A5,$0E,$29,$07,$C9
+    .byte $04,$D0,$15,$BD,$40,$08,$18,$69,$08,$9D,$40,$08,$BD,$50,$08,$69
+    .byte $00,$9D,$50,$08,$20
+; data region $30F02E-$30F053 (unused): instructions of the collision routines at $F02E-$F053: part of the kernel object-against-map collision code ($EC3E.. $F2AB: point ahead of the object, metatile lookup through the map pointers ($7C)/($78) with MapRom8000, class & 7 through JumpTableA, snap or stop the object), which nothing in this game calls (no operand, data word or immediate pair in banks 180-187 for its entries $EF5F, $EF9D, $EFC2, $EFE7, $F00C, $F031, $F043, $F099, $F0B6, $F134, $F26F, $F289, $F298); other bytes of it are copies of identified code or library code
+    .byte $7E,$F0,$60,$20,$F9,$EC,$20,$ED,$ED,$A5,$0E,$29,$07,$C9,$01,$D0
+    .byte $04,$20,$57,$F0,$60,$20,$32,$ED,$20,$ED,$ED,$A5,$0E,$29,$07,$C9
+    .byte $01,$D0,$04,$20,$57,$F0,$60,$18,$60
     LDA EVTYPosiL,X             ; F057
     AND #$F8                    ; F05A
     STA EVTYPosiL,X             ; F05C
@@ -1885,6 +1916,7 @@ LEED6:
     STA EVTYPosiL,X             ; F094
     SEC                         ; F097
     RTS                         ; F098
+; data region $30F099-$30F0CD (unused): instructions of the collision routines at $F099-$F0CD: part of the kernel object-against-map collision code ($EC3E.. $F2AB: point ahead of the object, metatile lookup through the map pointers ($7C)/($78) with MapRom8000, class & 7 through JumpTableA, snap or stop the object), which nothing in this game calls (no operand, data word or immediate pair in banks 180-187 for its entries $EF5F, $EF9D, $EFC2, $EFE7, $F00C, $F031, $F043, $F099, $F0B6, $F134, $F26F, $F289, $F298); other bytes of it are copies of identified code or library code
     .byte $BD,$20,$0B,$C9,$80,$B0,$16,$20,$F9,$EC,$20,$ED,$ED,$A5,$0E,$29
     .byte $07,$C9,$02,$D0,$1E,$20,$A6,$EA,$20,$88,$EA,$38,$60,$20,$32,$ED
     .byte $20,$ED,$ED,$A5,$0E,$29,$07,$C9,$02,$D0,$08,$20,$A6,$EA,$20,$88
@@ -1941,6 +1973,7 @@ LF11A:
     STA ObjFlags,X              ; F130
 LF133:
     RTS                         ; F133
+; data region $30F134-$30F185 (unused): instructions of the collision routines at $F134-$F185: part of the kernel object-against-map collision code ($EC3E.. $F2AB: point ahead of the object, metatile lookup through the map pointers ($7C)/($78) with MapRom8000, class & 7 through JumpTableA, snap or stop the object), which nothing in this game calls (no operand, data word or immediate pair in banks 180-187 for its entries $EF5F, $EF9D, $EFC2, $EFE7, $F00C, $F031, $F043, $F099, $F0B6, $F134, $F26F, $F289, $F298); other bytes of it are copies of identified code or library code
     .byte $A5,$87,$C9,$80,$D0,$1D,$20,$58,$F1,$BD,$70,$09,$29,$40,$F0,$13
     .byte $20,$86,$F1,$20,$BC,$F1,$BD,$F0,$0A,$85,$7E,$BD,$20,$0B,$85,$7F
     .byte $20,$F2,$F1,$60,$BD,$20,$0B,$C9,$80,$B0,$10,$20,$F9,$EC,$A5,$12
@@ -2007,14 +2040,16 @@ LF1EC:
     STA ObjStepXLo,X            ; F1EE
 LF1F1:
     RTS                         ; F1F1
+; data region $30F1F2-$30F20F (unused): instructions of the collision routines at $F1F2-$F20F: part of the kernel object-against-map collision code ($EC3E.. $F2AB: point ahead of the object, metatile lookup through the map pointers ($7C)/($78) with MapRom8000, class & 7 through JumpTableA, snap or stop the object), which nothing in this game calls (no operand, data word or immediate pair in banks 180-187 for its entries $EF5F, $EF9D, $EFC2, $EFE7, $F00C, $F031, $F043, $F099, $F0B6, $F134, $F26F, $F289, $F298); other bytes of it are copies of identified code or library code
     .byte $A5,$80,$29,$04,$F0,$13,$BD,$40,$08,$38,$E5,$7E,$C9,$78,$F0,$09
-    .byte $90,$07,$A5,$7E,$18,$69,$01,$85,$7E,$A5,$80,$29,$08,$F0,$11,$BD
-    .byte $40,$08,$38,$E5,$7E,$C9,$78,$B0,$07,$A5,$7E,$38,$E9,$01,$85,$7E
-    .byte $A5,$80,$29,$04,$F0,$13,$BD,$70,$08,$38,$E5,$7F,$C9,$80,$F0,$09
-    .byte $90,$07,$A5,$7F,$18,$69,$01,$85,$7F,$A5,$80,$29,$02,$F0,$11,$BD
-    .byte $70,$08,$38,$E5,$7F,$C9,$80,$B0,$07,$A5,$7F,$38,$E9,$01,$85,$7F
-    .byte $60,$20,$88,$EA,$A5,$36,$29,$01,$F0,$12,$A9,$00,$9D,$40,$09,$A9
-    .byte $01,$9D,$50,$09,$A9,$00,$9D,$60,$09,$20,$00,$F1,$60
+    .byte $90,$07,$A5,$7E,$18,$69,$01,$85,$7E,$A5,$80,$29,$08,$F0,$11
+; data region $30F211-$30F26E (unused): instructions of the collision routines at $F211-$F26E: part of the kernel object-against-map collision code ($EC3E.. $F2AB: point ahead of the object, metatile lookup through the map pointers ($7C)/($78) with MapRom8000, class & 7 through JumpTableA, snap or stop the object), which nothing in this game calls (no operand, data word or immediate pair in banks 180-187 for its entries $EF5F, $EF9D, $EFC2, $EFE7, $F00C, $F031, $F043, $F099, $F0B6, $F134, $F26F, $F289, $F298); other bytes of it are copies of identified code or library code
+    .byte $BD,$40,$08,$38,$E5,$7E,$C9,$78,$B0,$07,$A5,$7E,$38,$E9,$01,$85
+    .byte $7E,$A5,$80,$29,$04,$F0,$13,$BD,$70,$08,$38,$E5,$7F,$C9,$80,$F0
+    .byte $09,$90,$07,$A5,$7F,$18,$69,$01,$85,$7F,$A5,$80,$29,$02,$F0,$11
+    .byte $BD,$70,$08,$38,$E5,$7F,$C9,$80,$B0,$07,$A5,$7F,$38,$E9,$01,$85
+    .byte $7F,$60,$20,$88,$EA,$A5,$36,$29,$01,$F0,$12,$A9,$00,$9D,$40,$09
+    .byte $A9,$01,$9D,$50,$09,$A9,$00,$9D,$60,$09,$20,$00,$F1,$60
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA ObjSpeedYLo,X           ; F26F
     AND #$80                    ; F272
@@ -2465,6 +2500,7 @@ DrawSpriteByIndex:
 LF5E3:
     JSR DrawObjectSprites       ; F5E3
     RTS                         ; F5E6
+; data region $30F5E7-$30F613 (unused): five routines that nothing calls: $F5E7 (JSR $F5F4, $F5FC, $F604, $F60C, RTS) and those four, each JSR CopyPaletteBlock with Y = $00/$10/$20/$30 and X = 0/4/8/$C (copy four 16-byte palettes from ($04)); no operand, data word or immediate lo/hi pair for it in banks 180-187
     .byte $20,$F4,$F5,$20,$FC,$F5,$20,$04,$F6,$20,$0C,$F6,$60,$A0,$00,$A2
     .byte $00,$20,$14,$F6,$60,$A0,$10,$A2,$04,$20,$14,$F6,$60,$A0,$20,$A2
     .byte $08,$20,$14,$F6,$60,$A0,$30,$A2,$0C,$20,$14,$F6,$60
@@ -2746,6 +2782,7 @@ NMI:
     RTI                         ; F827
 JmpNMIFunPtr:
     JMP (NMIFunPtr)             ; F828
+; data region $30F82B-$30F82B (unused): RTS after JMP (NMIFunPtr) at $F828: never reached
     .byte $60
 NMIAPPFun:
     LDA PPUSTATUS               ; F82C
@@ -2842,4 +2879,5 @@ LF8BB:
     .incbin "baserom.bin", $30F8E2, $0718   ; 0% drawn as graphics
     .addr NMI                   ; FFFA
     .addr ProMain               ; FFFC
+; data region $30FFFE-$30FFFF (table): IRQ/BRK vector word, read by the CPU on an IRQ, not by code
     .addr IRQ                   ; FFFE
