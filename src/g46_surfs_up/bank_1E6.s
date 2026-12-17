@@ -2,6 +2,7 @@
 ; code 4828 bytes, CPU data 168, graphics 0, untouched 6785
 .segment "BANK_1E6"
 
+; data region $3CC000-$3CC000 (unused): bank number byte $0C (twice the bank's place in the program block, like $08 at $1E4:$A000 and $0A at $1E5:$8000); no code reads $C000 (no operand or word for it in banks 1E4-1E7)
     .byte $0C
 LC001:
     .addr LC003                 ; C001
@@ -66,6 +67,7 @@ LC0CD:
     .word StateMajor2           ; C0DA
     .word StateMajor3           ; C0DC
     .word StateMajor4           ; C0DE
+; data region $3CC0E0-$3CC0E3 (table): entries 5 and 6 (words StateMajor5 $C1BE and StateMajor6 $C1BF, each an RTS) of the jump table after JSR JumpTableA at $C0D3, indexed by StateMajor >> 4 (0-6); states 5 and 6 did not occur in recorded play
     .word StateMajor5           ; C0E0
     .word StateMajor6           ; C0E2
 StateMajor0:
@@ -95,6 +97,7 @@ StateMajor3:
     LDA StateMajor              ; C10C
     AND #$0F                    ; C10E
     JSR JumpTableA              ; C110
+; data region $3CC113-$3CC116 (table): entries 0 and 1 (words State30 $C117 and State31 $C1B2) of the jump table after JSR JumpTableA at $C110 in StateMajor3, indexed by StateMajor & $0F (State30 sets $31 at $C146); state $3x did not occur in recorded play
     .word State30               ; C113
     .word State31               ; C115
 State30:
@@ -413,8 +416,10 @@ DrawStageNametables:
     LDA StageLayout             ; C363
     AND #$03                    ; C365
     JSR JumpTableA              ; C367
+; data region $3CC36A-$3CC36B (table): entry 0 (word DrawNametablesLayout0 $C372) of the jump table after JSR JumpTableA at $C367 in DrawStageNametables, indexed by StageLayout & 3 (StageLayout is byte +0 of the stage record, $C1FE); layout 0 did not occur in recorded play
     .word DrawNametablesLayout0 ; C36A
     .word DrawNametablesLayout1 ; C36C
+; data region $3CC36E-$3CC371 (table): entries 2 and 3 (words DrawNametablesLayout2 $C3A1 and DrawNametablesLayout3 $C3C0) of the jump table after JSR JumpTableA at $C367 in DrawStageNametables, indexed by StageLayout & 3; layouts 2 and 3 did not occur in recorded play
     .word DrawNametablesLayout2 ; C36E
     .word DrawNametablesLayout3 ; C370
 DrawNametablesLayout0:
@@ -1515,16 +1520,20 @@ GetMapMetatile:
     INY                         ; CB23
 LCB24:
     RTS                         ; CB24
+; data region $3CCB25-$3CCB32 (unused): never-run code from $CB25 (after the RTS at $CB24): LDA $17, TAY, LDA ($78),Y, STA $04, INY, LDA ($78),Y, STA $05, LDY $16 (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 1E0-1E7 outside this run gives $CB25, and no decoded code branches into it
     .byte $A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05,$A4,$16,$B1,$04
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
-    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5,$68,$29,$01,$0A
-    .byte $A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8,$B1,$04,$48,$A5
-    .byte $68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06
-    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$69
-    .byte $85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00,$91,$04,$68,$A0
-    .byte $01,$91,$04,$60,$A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05
-    .byte $A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04
-    .byte $26,$05,$A5,$04,$18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+; data region $3CCB51-$3CCBA6 (unused): never-run code inside a routine whose bytes before $CB51 are identified: (operand of LDA $68), AND #$01, ASL, TAY, LDA $69, AND #$01, BEQ $CB5D, INY, LDA ($04),Y, PHA, INY, LDA ($04),Y, PHA, LDA $68, STA $04, LDA #$00, STA $05, ASL $04, ROL $05, ASL $04, ROL $05, ASL $04, ROL $05, ASL $04, ROL $05 ... (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 1E0-1E7 outside this run gives $CB99, and no decoded code branches into it
+    .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
+    .byte $B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06
+    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5
+    .byte $04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00
+    .byte $91,$04,$68,$A0,$01,$91,$04,$60,$A5,$17,$A8,$B1,$78,$85,$04,$C8
+    .byte $B1,$78,$85,$05,$A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04
+    .byte $26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$7C,$85,$04,$A5,$05,$65
+    .byte $7D,$85,$05,$A5
+; data region $3CCBC5-$3CCC0D (unused): never-run code inside a routine whose bytes before $CBC5 are identified: (operand of LDA $68), AND #$01, ASL, TAY, LDA $69, AND #$01, BEQ $CBD1, INY, LDA ($04),Y, PHA, INY, INY, LDA ($04),Y, PHA, LDA $68, STA $04, LDA #$00, STA $05, ASL $04, ROL $05, ASL $04, ROL $05, ASL $04, ROL $05, ASL $04 ...; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 1E0-1E7 outside this run gives an address in it, and no decoded code branches into it
     .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
     .byte $C8,$B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
@@ -2434,6 +2443,7 @@ SpawnMapRecord:
     LSR A                       ; D266
     LSR A                       ; D267
     JSR JumpTableA              ; D268
+; data region $3CD26B-$3CD272 (unused): the four words $D273, $D28A, $D28A, $D2A1 (SpawnMapRecordSlots1to13, SpawnMapRecordSlot15 twice, SpawnMapRecordSlot14) after JSR JumpTableA at $D268 in the library routine SpawnMapRecord ($D25F, index bits 4-5 of SpawnHitClass); SpawnMapRecord is called only at $D255 in the kernel's map-object loop, which never runs in Surf's Up (no byte of $D1E0-$D25E was executed in recorded play)
     .word SpawnMapRecordSlots1to13; D26B
     .word SpawnMapRecordSlot15  ; D26D
     .word SpawnMapRecordSlot15  ; D26F
@@ -2739,12 +2749,16 @@ LD48A:
     CPX #$01                    ; D48B
     BNE LD460                   ; D48D
     RTS                         ; D48F
+; data region $3CD490-$3CD491 (unused): never-run code from $D490 (after the RTS at $D48F): LDX #$01 (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 1E0-1E7 outside this run gives $D490, and no decoded code branches into it
     .byte $A2,$01,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$B8,$D2,$A0,$0F,$98,$45
     .byte $26,$29,$01,$D0,$12,$B9,$D0,$09,$29,$0F,$F0,$0B,$20,$0F,$D3,$20
-    .byte $66,$D3,$90,$03,$20,$C9,$D3,$C8,$C0,$0F,$D0,$E2,$E8,$E0,$0E,$D0
-    .byte $D1,$60,$A2,$01,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$B8,$D2,$A0,$0E
-    .byte $98,$45,$26,$29,$01,$D0,$12,$B9,$D0,$09,$29,$0F,$F0,$0B,$20,$0F
-    .byte $D3,$20,$66,$D3,$90,$03,$20,$C9,$D3,$C8,$C0,$0F,$D0,$E2,$E8,$E0
+    .byte $66,$D3,$90,$03,$20,$C9,$D3,$C8,$C0,$0F,$D0,$E2,$E8,$E0
+; data region $3CD4BE-$3CD4C3 (unused): never-run code inside a routine whose bytes before $D4BE are identified: (operand of CPX #$0E), BNE $D492, RTS, LDX #$01 (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 1E0-1E7 outside this run gives $D4C2, and no decoded code branches into it
+    .byte $0E,$D0,$D1,$60,$A2,$01,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$B8,$D2
+    .byte $A0,$0E,$98,$45,$26,$29,$01,$D0,$12,$B9,$D0,$09,$29,$0F,$F0,$0B
+    .byte $20,$0F,$D3,$20,$66,$D3,$90,$03,$20,$C9,$D3,$C8,$C0,$0F,$D0,$E2
+    .byte $E8,$E0
+; data region $3CD4F0-$3CD52D (unused): never-run code inside a routine whose bytes before $D4F0 are identified: (operand of CPX #$0E), BNE $D4C4, RTS, LDX #$00, LDA $09D0,X, AND #$0F, BEQ $D52B, LDA #$FF, STA $0BE0,X, JSR $D2B8, LDY #$0F, LDA $09D0,Y, AND #$0F, BEQ $D526, LDA #$FF, STA $0BE0,Y, JSR $D30F, JSR $D366, BCC $D526, JSR $D3C9 ... (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 1E0-1E7 outside this run gives $D4F4, and no decoded code branches into it
     .byte $0E,$D0,$D1,$60,$A2,$00,$BD,$D0,$09,$29,$0F,$F0,$2E,$A9,$FF,$9D
     .byte $E0,$0B,$20,$B8,$D2,$A0,$0F,$B9,$D0,$09,$29,$0F,$F0,$18,$A9,$FF
     .byte $99,$E0,$0B,$20,$0F,$D3,$20,$66,$D3,$90,$0B,$20,$C9,$D3,$98,$9D
@@ -2778,8 +2792,10 @@ SilenceSquare1:
     STA SQ1_HI                  ; D562
     STA Sq1HiCopy               ; D565
     RTS                         ; D568
-    .byte $AD,$50,$05,$8D,$4F,$05,$A2,$00,$BD,$20,$09,$49,$FF,$18,$69,$01
-    .byte $85,$01,$BD,$10,$09,$49,$FF,$69,$00,$85,$00
+    .byte $AD
+; data region $3CD56A-$3CD583 (unused): never-run code inside a routine whose bytes before $D56A are identified: (operand of LDA $0550), STA $054F, LDX #$00, LDA $0920,X, EOR #$FF, CLC, ADC #$01, STA $01, LDA $0910,X, EOR #$FF, ADC #$00, STA $00 (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 1E0-1E7 outside this run gives an address in it, and no decoded code branches into it
+    .byte $50,$05,$8D,$4F,$05,$A2,$00,$BD,$20,$09,$49,$FF,$18,$69,$01,$85
+    .byte $01,$BD,$10,$09,$49,$FF,$69,$00,$85,$00
     LSR $01                     ; D584
     ROR $00                     ; D586
     LSR $01                     ; D588
@@ -2789,4 +2805,81 @@ SilenceSquare1:
     LDA $00                     ; D590
     STA NegSpeedEighth          ; D592
     RTS                         ; D595
-    .incbin "baserom.bin", $3CD596, $0A6A   ; never accessed in recorded play
+; data region $3CD596-$3CD5A6 (unused): never-run code from $D596 (after the RTS at $D595): LDY #$00, LDA $0840,X, SEC, SBC $0840,Y, STA $00, LDA $0850,X, SBC $0850,Y (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 1E0-1E7 outside this run gives $D596, and no decoded code branches into it
+    .byte $A0,$00,$BD,$40,$08,$38,$F9,$40,$08,$85,$00,$BD,$50,$08,$F9,$50
+    .byte $08,$85,$01,$10,$11,$A5,$00,$49,$FF,$18,$69,$01,$85,$00,$A5,$01
+    .byte $49,$FF,$69,$00,$85,$01,$A5,$01,$D0
+; data region $3CD5BF-$3CD644 (unused): never-run code (a small sound-effect engine that writes $4000-$4003 directly, with its variables at $0550-$056B, like the one in Free Throws $13E:$D967): the operand of BNE at $D5BE, LDA $00, CMP #$48, BCS, STA $0551, JSR $D5CD, RTS; routines that set flags in $0555 and call $D90E with effect numbers 1, 1, 3, 4, 5, 6 ($D5CD, $D5DB, $D5E9, $D5FD, $D60B, $D611, $D61F; RTS at $D5CC, $D5DA, $D5E8, $D5FC, $D60A, $D610, $D61E, $D62C, $D62D) and the dispatcher $D62E (JSR $D935; unless $056B or bit 7 of $0555 is set, JSR JumpTableA on $0555 & $7F); decodes with legal opcodes; the only words or JSR operands for these entries are inside the engine
+    .byte $0C,$A5,$00,$C9,$48,$B0,$06,$8D,$51,$05,$20,$CD,$D5,$60,$AD,$6B
+    .byte $05,$D0,$08,$AD,$55,$05,$09,$01,$8D,$55,$05,$60,$AD,$55,$05,$09
+    .byte $80,$8D,$55,$05,$A9,$01,$20,$0E,$D9,$60,$AD,$55,$05,$09,$80,$8D
+    .byte $55,$05,$A5,$26,$29,$0F,$D0,$05,$A9,$01,$20,$0E,$D9,$60,$AD,$55
+    .byte $05,$09,$80,$8D,$55,$05,$A9,$03,$20,$0E,$D9,$60,$A9,$04,$20,$0E
+    .byte $D9,$60,$AD,$55,$05,$09,$80,$8D,$55,$05,$A9,$05,$20,$0E,$D9,$60
+    .byte $AD,$55,$05,$09,$80,$8D,$55,$05,$A9,$06,$20,$0E,$D9,$60,$60,$20
+    .byte $35,$D9,$AD,$6B,$05,$D0,$F7,$AD,$55,$05,$29,$80,$D0,$F0,$AD,$55
+    .byte $05,$29,$7F,$20,$49,$E1
+; data region $3CD645-$3CD648 (unused): the two words $D649 and $D89C after JSR JumpTableA at $D642 in the never-run effect dispatcher $D62E (index $0555 & $7F)
+    .byte $49,$D6,$9C,$D8
+; data region $3CD649-$3CD69A (unused): never-run code of the same effect engine: $D649 (entry 0 of the dispatcher: square 1 sweep tone from the tables $D69C/$D79C indexed by $054F / 2, scaled by $D67D: $4000 = $BF, $4001 = $7F, $4002/$4003; RTS $D67C) and $D67D (A / 4 times ($0550 & 3) + 1 into $0554; its RTS at $D69B is identified)
+    .byte $AD,$4F,$05,$4A,$AA,$BD,$9C,$D6,$38,$FD,$9D,$D6,$20,$7D,$D6,$A9
+    .byte $BF,$8D,$00,$40,$A9,$7F,$8D,$01,$40,$BD,$9C,$D6,$38,$ED,$54,$05
+    .byte $8D,$02,$40,$BD,$9C,$D7,$E9,$00,$CD,$59,$05,$F0,$06,$8D,$03,$40
+    .byte $8D,$59,$05,$60,$8D,$54,$05,$AD,$50,$05,$29,$03,$A8,$4E,$54,$05
+    .byte $4E,$54,$05,$AD,$54,$05,$88,$30,$06,$18,$6D,$54,$05,$90,$F7,$8D
+    .byte $54,$05,$60,$7E,$63,$48,$2D,$12,$F8,$DF,$C6,$AD,$94,$7C,$64,$4D
+    .byte $36,$1F,$08,$F2,$DC,$C7,$B2,$9D,$88,$74,$60,$4C,$38,$25,$12,$00
+    .byte $ED,$DB,$C9,$B8,$A6,$95,$85,$74,$64,$53,$44,$34,$24,$15,$06,$F7
+    .byte $E9,$DA,$CC,$BE,$B1,$A3,$96,$88,$7B,$6F,$62,$56,$49,$3D,$31,$26
+    .byte $1A,$0F,$03,$F8,$ED,$E3,$D8,$CE,$C3,$B9,$AF,$A5,$9B,$92,$88,$7F
+    .byte $76,$6D,$64,$5B,$52,$4A,$42,$39,$31,$29,$21,$19,$11,$0A,$02,$FB
+    .byte $F4,$EC,$E5,$DE,$D8,$D1,$CA,$C3,$BD,$B7,$B0,$AA,$A4,$9E,$98,$92
+    .byte $8C,$87,$81,$7B,$76,$71,$6B,$66,$61,$5C,$57,$52,$4D,$48,$43,$3F
+    .byte $3A,$36,$31,$2D,$28,$24,$20,$1C,$18,$14,$10,$0C,$08,$04,$00,$FD
+    .byte $F9,$F5,$F2,$EE,$EB,$E8,$E4,$E1,$DE,$DB,$D7,$D4,$D1,$CE,$CB,$C8
+    .byte $C5,$C3,$C0,$BD,$BA,$B8,$B5,$B2,$B0,$AD,$AB,$A8,$A6,$A3,$A1,$9F
+    .byte $9C,$9A,$98,$96,$93,$91,$8F,$8D,$8B,$89,$87,$85,$83,$81,$7F,$7E
+    .byte $7C,$7A,$78,$76,$75,$73,$71,$70,$6E,$6D,$6B,$69,$68,$66,$65,$63
+    .byte $62,$61,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F
+    .byte $5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F
+    .byte $5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F
+    .byte $5F,$5F,$5F,$07,$07,$07,$07,$07,$06,$06,$06,$06,$06,$06,$06,$06
+    .byte $06,$06,$06,$05,$05,$05,$05,$05,$05,$05,$05,$05,$05,$05,$05,$05
+    .byte $04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$03
+    .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
+    .byte $03,$03,$03,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02
+    .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$01
+    .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
+    .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
+    .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00
+; data region $3CD89C-$3CD8C4 (unused): never-run code: entry 1 of the effect dispatcher $D62E (word at $D647): LDX $0551, $4000 from the table $D8C6,X, $4001 = $7F, $4002 = $48 - $0551 + $AC, $4003 = 1 unless $0559 is already 1; RTS at $D8C5 identified
+    .byte $AE,$51,$05,$BD,$C6,$D8,$8D,$00,$40,$A9,$7F,$8D,$01,$40,$A9,$48
+    .byte $38,$ED,$51,$05,$18,$69,$AC,$8D,$02,$40,$AD,$59,$05,$C9,$01,$F0
+    .byte $08,$A9,$01,$8D,$03,$40,$8D,$59,$05,$60,$B1,$B1,$B2,$B2,$B3,$B3
+    .byte $B4,$B4,$B5,$B5,$B6,$B6,$B7,$B7,$B8,$B8,$B9,$B9,$BA,$BA,$BB,$BB
+    .byte $BC,$BC,$BD,$BD,$BE,$BE,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF
+    .byte $BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF
+    .byte $BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BC,$B8
+    .byte $B4,$B0,$48
+; data region $3CD90F-$3CD9BD (unused): never-run code of the same effect engine: the rest of $D90E (PHA; unless an effect plays ($056B), start effect A: pointer from the table $D9BE into $0552/$0553, $056A = 1; RTS $D932/$D934), $D935 (step the effect: each byte from ($04) either sets a square period from the table $DA32/$DA33, a wait, or a register value for $4000,X; RTS $D94E/$D990/$D9AA/$D9B0) and $D9B1 (advance the pointer; RTS $D9BD); called only from the never-run code above (JSR $D90E at $D5E5 ... $D629, JSR $D935 at $D62E)
+    .byte $AD,$6B,$05,$D0,$1F,$68,$8D,$6B,$05,$98,$48,$AD,$6B,$05,$0A,$A8
+    .byte $B9,$BE,$D9,$8D,$52,$05,$B9,$BF,$D9,$8D,$53,$05,$A9,$01,$8D,$6A
+    .byte $05,$68,$A8,$60,$68,$60,$AD,$52,$05,$85,$04,$AD,$53,$05,$85,$05
+    .byte $AD,$6B,$05,$F0,$6C,$AD,$6A,$05,$F0,$62,$CE,$6A,$05,$F0,$04,$60
+    .byte $20,$B1,$D9,$A0,$00,$B1,$04,$29,$C0,$F0,$28,$38,$E9,$40,$4A,$4A
+    .byte $4A,$4A,$AA,$B1,$04,$29,$3F,$0A,$A8,$B9,$33,$DA,$9D,$02,$40,$9D
+    .byte $58,$05,$B9,$32,$DA,$DD,$59,$05,$F0,$D6,$9D,$03,$40,$9D,$59,$05
+    .byte $4C,$4F,$D9,$B1,$04,$29,$20,$D0,$09,$B1,$04,$8D,$6A,$05,$20,$B1
+    .byte $D9,$60,$B1,$04,$29,$10,$D0,$13,$B1,$04,$29,$0F,$AA,$20,$B1,$D9
+    .byte $B1,$04,$9D,$00,$40,$9D,$56,$05,$4C,$4F,$D9,$60,$A9,$00,$8D,$6B
+    .byte $05,$60,$EE,$52,$05,$E6,$04,$D0,$05,$EE,$53,$05,$E6,$05,$60
+; data region $3CD9BE-$3CD9DA (unused): the effect pointer table of the never-run effect engine: 8 words ($D9CE, $D9CF, $D9E1, $D9F2, $D9FF, $DA0C, $DA25, $DA18) read by $D91F/$D925 (LDA $D9BE,Y / $D9BF,Y, Y = effect*2), then the first bytes of effects 0 and 1 at $D9CE-$D9DA (the rest of the effect data after them is a copy of data read in the shared engine)
+    .incbin "baserom.bin", $3CD9BE, $0642   ; never accessed in recorded play

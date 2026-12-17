@@ -2,6 +2,7 @@
 ; code 3142 bytes, CPU data 859, graphics 0, untouched 5471
 .segment "BANK_062"
 
+; data region $0C4000-$0C4000 (unused): bank number byte $04 (twice the bank's place in the program block: $02 at $061:$8000, $06 at $063:$A000, $3C at $07E:$C000, $3E at $07F:$E000); the sound code in this bank starts at $8001 and no code reads $8000 (no operand or word for it in banks 060-07F; the immediate pairs that give $8000 are spawn coordinates and register values)
     .byte $04
 StopAllSoundChannels:
 ; clears the six channel flags, then SilenceApu
@@ -131,7 +132,9 @@ B062_80F1:
     LDY SndScratch+1            ; 80F3
     RTS                         ; 80F5
     .byte $8D,$6F,$0E,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$1D,$0E,$D0,$0C,$AD
-    .byte $19,$0E,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$81,$60
+    .byte $19,$0E,$F0,$07,$A2,$00,$A0
+; data region $0C410D-$0C4111 (unused): never-run code inside a routine whose bytes before $810D are identified: (operand of LDY #$00), JSR $811C, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 060-07F outside this run gives an address in it, and no decoded code branches into it
+    .byte $00,$20,$1C,$81,$60
 B062_8112:
     LDA #$30                    ; 8112
     STA SQ1_VOL,X               ; 8114
@@ -154,6 +157,7 @@ B062_812E:
     ORA #$08                    ; 813A
     STA SQ1_HI,Y                ; 813C
     JMP SoundDelay              ; 813F
+; data region $0C4142-$0C4162 (unused): never-run code from $8142 (after the JMP at $813F): LDA $0E7C, BEQ $8158, INC $0E82, LDA $0E82, CMP $0E7C, BNE $8158, LDA #$00, STA $0E82, RTS, LDA $0E12, CMP $0E7B, BEQ $8163, JSR $80F6 (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 060-07F outside this run gives its entry points $8142, $8158 (the instructions after each RTS/JMP), and no decoded code branches into it
     .byte $AD,$7C,$0E,$F0,$11,$EE,$82,$0E,$AD,$82,$0E,$CD,$7C,$0E,$D0,$06
     .byte $A9,$00,$8D,$82,$0E,$60,$AD,$12,$0E,$CD,$7B,$0E,$F0,$03,$20,$F6
     .byte $80
@@ -1992,6 +1996,7 @@ B062_9132:
     .byte $77,$91,$51,$91,$51,$27,$41,$71,$51,$41,$21,$01,$E4,$B1,$91,$71
     .byte $91,$B1,$E3,$01,$21,$41,$51,$71,$71,$51,$41,$21,$07,$FE,$FF
     .addr B062_9132             ; 9171
+; data region $0C5173-$0C5173 (unused): $FD byte (the driver's call/return command) after the stream command FE FF $9132 (jump back to the start) that ends the music stream $9132 of sound $28: the parser reloads the stream pointer on FE FF, so it never reaches this byte
     .byte $FD
 B062_9174:
     .byte $EA,$06,$D5,$B1,$17,$72,$E3,$71,$E2,$03,$41,$01,$E3,$71,$41,$51
@@ -2001,8 +2006,10 @@ B062_9174:
     .byte $21,$21,$21,$51,$B1,$B1,$B1,$B1,$E4,$B1,$B1,$B1,$B1,$E3,$01,$01
     .byte $01,$01,$FE,$FF
     .addr B062_9174             ; 91C8
+; data region $0C51CA-$0C51CA (unused): $FD byte after the stream command FE FF $9174 that ends the second stream of sound $28: never reached by the parser
     .byte $FD
 B062_91CB:
+; data region $0C51CB-$0C5214 (unused): an unused third (triangle) part of music sound $28: the stream $91CB (notes, ending FE FF $91CB and a $FD byte at $9214); the sound header $9128 (pointer table $90CC entry $28) lists it as a third track (channel 2, $91CB) but its count byte is $01, and StartSoundTracks ($8073-$80EE, DEC SndTrackCount / BMI) starts only count + 1 = 2 tracks, so the third entry and this stream are never read
     .byte $EA,$06,$D5,$02,$E3,$01,$C1,$01,$C1,$41,$C1,$C1,$41,$71,$C1,$71
     .byte $C1,$21,$C1,$21,$C1,$51,$C1,$51,$C1,$51,$C1,$01,$C1,$21,$C1,$21
     .byte $21,$21,$C1,$21,$C1,$21,$C1,$51,$C1,$21,$C1,$51,$C1,$41,$C1,$21
@@ -2015,6 +2022,7 @@ B062_9215:
     .addr B062_921F             ; 9217
     .byte $01
     .addr B062_9261             ; 921A
+; data region $0C521C-$0C521E (unused): the third track entry (channel 2, stream $92C2) of the sound header $9215 (sound $29): the header's count byte is $01, so StartSoundTracks reads only the first two entries ($9217, $921A); the stream $92C2 it points at is never started
     .byte $02,$C2,$92
 B062_921F:
     .byte $E9,$30,$EA,$04,$D5,$B1,$17,$72,$E4,$91,$E3,$01,$41,$03,$E4,$91
@@ -2022,6 +2030,7 @@ B062_921F:
     .byte $B1,$73,$41,$B1,$71,$93,$93,$93,$93,$B1,$91,$71,$B1,$B7,$91,$41
     .byte $01,$91,$97,$51,$21,$91,$51,$41,$21,$E4,$B1,$71,$9F,$FE,$FF
     .addr B062_921F             ; 925E
+; data region $0C5260-$0C5260 (unused): $FD byte after the stream command FE FF $921F that ends the first stream of sound $29: never reached by the parser
     .byte $FD
 B062_9261:
     .byte $EA,$04,$D5,$B1,$17,$72,$E4,$91,$E3,$41,$01,$41,$E4,$91,$E3,$41
@@ -2031,6 +2040,7 @@ B062_9261:
     .byte $41,$91,$41,$01,$E4,$91,$E2,$21,$E3,$91,$51,$21,$B1,$71,$41,$E4
     .byte $B1,$91,$E3,$01,$41,$91,$E4,$91,$E3,$01,$41,$91,$FE,$FF
     .addr B062_9261             ; 92BF
+; data region $0C52C1-$0C52C1 (unused): $FD byte after the stream command FE FF $9261 that ends the second stream of sound $29: never reached by the parser
     .byte $FD
 B062_92C2:
     .byte $EA,$04,$D5,$02,$E3,$41,$C1,$41,$C1,$41,$C1,$41,$C1,$21,$C1,$21
@@ -2038,6 +2048,7 @@ B062_92C2:
     .byte $41,$41,$C1,$C1,$41,$41,$C1,$C1,$41,$41,$C1,$41,$41,$41,$41,$C1
     .byte $41,$41,$41,$C1,$41,$21,$21,$C1,$21,$41,$41,$C1,$41,$E4,$91,$C1
     .byte $E3,$01,$C1,$41,$C1,$91,$C1,$FE,$FF
+; data region $0C530B-$0C530D (unused): the end of the never-started third stream $92C2 of sound $29 (see $921C): the jump target word $92C2 of its final FE FF and the $FD byte after it
     .addr B062_92C2             ; 930B
     .byte $FD
 B062_930E:

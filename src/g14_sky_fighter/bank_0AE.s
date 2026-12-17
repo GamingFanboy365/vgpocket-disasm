@@ -2,6 +2,7 @@
 ; code 5077 bytes, CPU data 931, graphics 0, untouched 2534
 .segment "BANK_0AE"
 
+; data region $15C000-$15C000 (unused): bank number byte $0E (the bank's place in the program block, $0AE - $A0); no code reads $C000
     .byte $0E
 LC001:
     .addr LC003                 ; C001
@@ -24,14 +25,17 @@ LC08F:
 LC095:
     .byte $0B,$12
     .addr $8001                 ; C097
+; data region $15C099-$15C09C (unused): bytes +4..+7 of map record 0 at $C095 (words $9568/$9569): LoadMap reads only +0..+3 of the LC08F/LC18F records (bank, graphics bits, header pointer, LDY #$00..INY x3 at $EB76-$EB87); nothing else reads $C099
     .byte $68,$95,$69,$95
 LC09D:
     .byte $0B,$12
     .addr $8A60                 ; C09F
+; data region $15C0A1-$15C0A4 (unused): bytes +4..+7 of map record 1 at $C09D (words $956A/$956B), not read by LoadMap (+0..+3 only)
     .byte $6A,$95,$6B,$95
 LC0A5:
     .byte $0B,$12
     .addr B0AB_956C             ; C0A7
+; data region $15C0A9-$15C0AC (unused): bytes +4..+7 of map record 2 at $C0A5 (words $9D37/$9D38, the block table bytes at $9D37), not read by LoadMap (+0..+3 only)
     .byte $37,$9D,$38,$9D
 RunGame:
 ; called by MainLoop (0AF:FBF7) and jumped to after game over (0AD:AE9E): sets 8x16 sprites and the $A000 bank, then StartStage, which never returns
@@ -47,6 +51,7 @@ RunGame:
     JSR DoNothing               ; C0C2
     JSR StartStage              ; C0C5
     JMP RunGame                 ; C0C8
+; data region $15C0CB-$15C0CB (unused): RTS after the JMP $C0AD at $C0C8 that ends the routine before it: never reached (no branch, JSR/JMP operand or word gives $C0CB)
     .byte $60
 ReadPadsAndEndFrame:
 ; JmpBiosKeyFun then EndFrame
@@ -281,8 +286,9 @@ LC2B6:
     JSR EndFrame                ; C2B6
     JMP GameFrameLoop           ; C2B9
     .byte $A9,$00,$8D,$00,$0D,$8D,$01,$0D,$8D,$02,$0D,$8D,$03,$0D,$8D,$04
-    .byte $0D,$8D,$05,$0D,$8D,$06,$0D,$8D,$07,$0D,$8D,$08,$0D,$20,$1D,$E5
-    .byte $20,$F6,$E4,$20,$23,$E5,$4C,$AD,$C0,$60,$60
+    .byte $0D,$8D,$05,$0D,$8D,$06,$0D,$8D,$07,$0D,$8D,$08,$0D,$20
+; data region $15C2DA-$15C2E6 (unused): never-run code inside a routine whose bytes before $C2DA are identified: (operand of JSR $E51D), JSR $E4F6, JSR $E523, JMP $C0AD, RTS, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 0A0-0AF outside this run gives its entry points $C2E5, $C2E6 (the instructions after each RTS/JMP), and no decoded code branches into it
+    .byte $1D,$E5,$20,$F6,$E4,$20,$23,$E5,$4C,$AD,$C0,$60,$60
 SetUpwardScrollSpeed:
 ; $7F = 0, $7E = $FF, $87 = $80 (map scroll speeds, see ApplyMapScroll); called every second frame
     LDA #$00                    ; C2E7
@@ -294,8 +300,10 @@ SetUpwardScrollSpeed:
     LDA #$FF                    ; C2F3
     STA MapSpeedY               ; C2F5
     RTS                         ; C2F7
-    .byte $A5,$40,$29,$03,$20,$49,$E1,$07,$C3,$08,$C3,$09,$C3,$0A,$C3,$60
-    .byte $60,$60,$60
+    .byte $A5
+; data region $15C2F9-$15C30A (unused): rest of an uncalled routine at $C2F8: LDA $40, AND #$03, JSR JumpTableA ($E149) with the inline words $C307/$C308/$C309/$C30A, each pointing at one of the four RTS bytes $C307-$C30A; no JSR/JMP operand, word or immediate pair in banks 0A0-0AF gives $C2F8
+    .byte $40,$29,$03,$20,$49,$E1,$07,$C3,$08,$C3,$09,$C3,$0A,$C3,$60,$60
+    .byte $60,$60
 ResetObjectRam:
 ; zeroes $0600-$06FE, $0800 (EVTType), $0900, $0A00, $0B00, $0C00 pages; player X $0600 = $80, Y $0601 = $D0; energy digits $0867 = 9, $0868 = 6
     LDY #$00                    ; C30B
@@ -411,6 +419,7 @@ LC3F3:
     LDA CurrentStage            ; C3FA
     CMP #$00                    ; C3FD
     BNE LC407                   ; C3FF
+; data region $15C401-$15C406 (code): JSR $ACFF (MoveFanShots), JMP $C41E at $C401: the stage-0 case of the big-enemy death handling (BigEnemyDeathTimer non-zero, CurrentStage = 0: BNE $C407 at $C3FF falls through); not run in recorded play
     .byte $20,$FF,$AC,$4C,$1E,$C4
 LC407:
     CMP #$01                    ; C407
@@ -598,7 +607,9 @@ LC5A7:
     LDA AimShotX,X              ; C5B1
     STA EnemyIndex              ; C5B4
     LDA AimShotY,X              ; C5B7
-    .byte $8D,$46,$08,$AD,$4A,$DF,$AE,$45,$08,$AC,$46,$08,$20,$96,$E4
+    .byte $8D
+; data region $15C5BB-$15C5C8 (code): aimed-shot drawing at $C5BA: STA $0846, LDA $DF4A (sprite), LDX $0845, LDY $0846, JSR $E496 for each AimShotActive,X that is not 0 (BEQ $C5C9 at $C5AF not taken); not run in recorded play
+    .byte $46,$08,$AD,$4A,$DF,$AE,$45,$08,$AC,$46,$08,$20,$96,$E4
 LC5C9:
     INC LoopIndex               ; C5C9
     LDA LoopIndex               ; C5CC
@@ -2344,7 +2355,95 @@ LD4BE:
     STA EnemyMoveY,X            ; D4D0
 LD4D3:
     JMP StepToNextEnemy         ; D4D3
-    .incbin "baserom.bin", $15D4D6, $0541   ; 1% read by CPU
+    .byte $00,$00,$FA,$FF,$F4,$FF,$EE,$FF,$E7,$FF,$E1,$FF,$DB,$FF,$D5,$FF
+    .byte $CF,$FF,$C8,$FF,$C2,$FF,$BC,$FF,$B6,$FF,$B0,$FF,$AA,$FF,$A4,$FF
+    .byte $9F,$FF,$99,$FF,$93,$FF,$8D,$FF,$88,$FF,$82,$FF,$7D,$FF,$78,$FF
+    .byte $72,$FF,$6D,$FF,$68,$FF,$63,$FF,$5E,$FF,$59,$FF,$55,$FF,$50,$FF
+    .byte $4B,$FF,$47,$FF,$43,$FF,$3F,$FF,$3B,$FF,$37,$FF,$33,$FF,$2F,$FF
+    .byte $2C,$FF,$28,$FF,$25,$FF,$22,$FF,$1F,$FF,$1C,$FF,$19,$FF,$16,$FF
+    .byte $14,$FF,$12,$FF,$0F,$FF,$0D,$FF,$0C,$FF,$0A,$FF,$08,$FF,$07,$FF
+    .byte $05,$FF,$04,$FF,$03,$FF,$02,$FF,$02,$FF,$01,$FF,$01,$FF,$01,$FF
+    .byte $00,$FF,$01,$FF,$01,$FF,$01,$FF,$02,$FF,$02,$FF,$03,$FF,$04,$FF
+    .byte $05,$FF,$07,$FF,$08,$FF,$0A,$FF,$0C,$FF,$0D,$FF,$0F,$FF,$12,$FF
+    .byte $14,$FF,$16,$FF,$19,$FF,$1C,$FF,$1F,$FF,$22,$FF,$25,$FF,$28,$FF
+    .byte $2C,$FF,$2F,$FF,$33,$FF,$37,$FF,$3B,$FF,$3F,$FF,$43,$FF,$47,$FF
+    .byte $4B,$FF,$50,$FF,$55,$FF,$59,$FF,$5E,$FF,$63,$FF,$68,$FF,$6D,$FF
+    .byte $72,$FF,$78,$FF,$7D,$FF,$82,$FF,$88,$FF,$8D,$FF,$93,$FF,$99,$FF
+    .byte $9F,$FF,$A4,$FF,$AA,$FF,$B0,$FF,$B6,$FF,$BC,$FF,$C2,$FF,$C8,$FF
+    .byte $CF,$FF,$D5,$FF,$DB,$FF,$E1,$FF,$E7,$FF,$EE,$FF,$F4,$FF,$FA,$FF
+    .byte $00,$00,$06,$00,$0C,$00,$12,$00,$19,$00,$1F,$00,$25,$00,$2B,$00
+    .byte $31,$00,$38,$00,$3E,$00,$44,$00,$4A,$00,$50,$00,$56,$00,$5C,$00
+    .byte $61,$00,$67,$00,$6D,$00,$73,$00,$78,$00,$7E,$00,$83,$00,$88,$00
+    .byte $8E,$00,$93,$00,$98,$00,$9D,$00,$A2,$00,$A7,$00,$AB,$00,$B0,$00
+    .byte $B5,$00,$B9,$00,$BD,$00,$C1,$00,$C5,$00,$C9,$00,$CD,$00,$D1,$00
+    .byte $D4,$00,$D8,$00,$DB,$00,$DE,$00,$E1,$00,$E4,$00,$E7,$00,$EA,$00
+    .byte $EC,$00,$EE,$00,$F1,$00,$F3,$00,$F4,$00,$F6,$00,$F8,$00,$F9,$00
+    .byte $FB,$00,$FC,$00,$FD,$00,$FE,$00,$FE,$00,$FF,$00,$FF,$00,$FF,$00
+; data region $15D656-$15D657 (unused): two bytes ($0100) of a 256-entry, 4-byte speed table $D4D6-$D8D5 (X/Y speed words around a circle, Pool Pro's $10F:$E001 table with $0100 for its $00FF peaks), which nothing in Sky Fighter reads (no operand, word or immediate pair gives an address in $D4D6-$D8D5 in banks 0AC-0AF); the rest of it is identified as a copy
+    .byte $00,$01,$FF,$00,$FF,$00,$FF,$00,$FE,$00,$FE,$00,$FD,$00,$FC,$00
+    .byte $FB,$00,$F9,$00,$F8,$00,$F6,$00,$F4,$00,$F3,$00,$F1,$00,$EE,$00
+    .byte $EC,$00,$EA,$00,$E7,$00,$E4,$00,$E1,$00,$DE,$00,$DB,$00,$D8,$00
+    .byte $D4,$00,$D1,$00,$CD,$00,$C9,$00,$C5,$00,$C1,$00,$BD,$00,$B9,$00
+    .byte $B5,$00,$B0,$00,$AB,$00,$A7,$00,$A2,$00,$9D,$00,$98,$00,$93,$00
+    .byte $8E,$00,$88,$00,$83,$00,$7E,$00,$78,$00,$73,$00,$6D,$00,$67,$00
+    .byte $61,$00,$5C,$00,$56,$00,$50,$00,$4A,$00,$44,$00,$3E,$00,$38,$00
+    .byte $31,$00,$2B,$00,$25,$00,$1F,$00,$19,$00,$12,$00,$0C,$00,$06,$00
+; data region $15D6D6-$15D6D7 (unused): two more bytes ($0100) of the never-read speed table $D4D6-$D8D5 (see $D656)
+    .byte $00,$01,$FF,$00,$FF,$00,$FF,$00,$FE,$00,$FE,$00,$FD,$00,$FC,$00
+    .byte $FB,$00,$F9,$00,$F8,$00,$F6,$00,$F4,$00,$F3,$00,$F1,$00,$EE,$00
+    .byte $EC,$00,$EA,$00,$E7,$00,$E4,$00,$E1,$00,$DE,$00,$DB,$00,$D8,$00
+    .byte $D4,$00,$D1,$00,$CD,$00,$C9,$00,$C5,$00,$C1,$00,$BD,$00,$B9,$00
+    .byte $B5,$00,$B0,$00,$AB,$00,$A7,$00,$A2,$00,$9D,$00,$98,$00,$93,$00
+    .byte $8E,$00,$88,$00,$83,$00,$7E,$00,$78,$00,$73,$00,$6D,$00,$67,$00
+    .byte $61,$00,$5C,$00,$56,$00,$50,$00,$4A,$00,$44,$00,$3E,$00,$38,$00
+    .byte $31,$00,$2B,$00,$25,$00,$1F,$00,$19,$00,$12,$00,$0C,$00,$06,$00
+    .byte $00,$00,$FA,$FF,$F4,$FF,$EE,$FF,$E7,$FF,$E1,$FF,$DB,$FF,$D5,$FF
+    .byte $CF,$FF,$C8,$FF,$C2,$FF,$BC,$FF,$B6,$FF,$B0,$FF,$AA,$FF,$A4,$FF
+    .byte $9F,$FF,$99,$FF,$93,$FF,$8D,$FF,$88,$FF,$82,$FF,$7D,$FF,$78,$FF
+    .byte $72,$FF,$6D,$FF,$68,$FF,$63,$FF,$5E,$FF,$59,$FF,$55,$FF,$50,$FF
+    .byte $4B,$FF,$47,$FF,$43,$FF,$3F,$FF,$3B,$FF,$37,$FF,$33,$FF,$2F,$FF
+    .byte $2C,$FF,$28,$FF,$25,$FF,$22,$FF,$1F,$FF,$1C,$FF,$19,$FF,$16,$FF
+    .byte $14,$FF,$12,$FF,$0F,$FF,$0D,$FF,$0C,$FF,$0A,$FF,$08,$FF,$07,$FF
+    .byte $05,$FF,$04,$FF,$03,$FF,$02,$FF,$02,$FF,$01,$FF,$01,$FF,$01,$FF
+    .byte $00,$FF,$01,$FF,$01,$FF,$01,$FF,$02,$FF,$02,$FF,$03,$FF,$04,$FF
+    .byte $05,$FF,$07,$FF,$08,$FF,$0A,$FF,$0C,$FF,$0D,$FF,$0F,$FF,$12,$FF
+    .byte $14,$FF,$16,$FF,$19,$FF,$1C,$FF,$1F,$FF,$22,$FF,$25,$FF,$28,$FF
+    .byte $2C,$FF,$2F,$FF,$33,$FF,$37,$FF,$3B,$FF,$3F,$FF,$43,$FF,$47,$FF
+    .byte $4B,$FF,$50,$FF,$55,$FF,$59,$FF,$5E,$FF,$63,$FF,$68,$FF,$6D,$FF
+    .byte $72,$FF,$78,$FF,$7D,$FF,$82,$FF,$88,$FF,$8D,$FF,$93,$FF,$99,$FF
+    .byte $9F,$FF,$A4,$FF,$AA,$FF,$B0,$FF,$B6,$FF,$BC,$FF,$C2,$FF,$C8,$FF
+    .byte $CF,$FF,$D5,$FF,$DB,$FF,$E1,$FF,$E7,$FF,$EE,$FF,$F4,$FF,$FA,$FF
+    .byte $00,$00,$06,$00,$0C,$00,$12,$00,$19,$00,$1F,$00,$25,$00,$2B,$00
+    .byte $31,$00,$38,$00,$3E,$00,$44,$00,$4A,$00,$50,$00,$56,$00,$5C,$00
+    .byte $61,$00,$67,$00,$6D,$00,$73,$00,$78,$00,$7E,$00,$83,$00,$88,$00
+    .byte $8E,$00,$93,$00,$98,$00,$9D,$00,$A2,$00,$A7,$00,$AB,$00,$B0,$00
+    .byte $B5,$00,$B9,$00,$BD,$00,$C1,$00,$C5,$00,$C9,$00,$CD,$00,$D1,$00
+    .byte $D4,$00,$D8,$00,$DB,$00,$DE,$00,$E1,$00,$E4,$00,$E7,$00,$EA,$00
+    .byte $EC,$00,$EE,$00,$F1,$00,$F3,$00,$F4,$00,$F6,$00,$F8,$00,$F9,$00
+    .byte $FB,$00,$FC,$00,$FD,$00,$FE,$00,$FE,$00,$FF,$00,$FF,$00,$FF,$00
+; data region $15D8D6-$15D9D6 (unused): a 257-byte arctangent table rising from 0 to $20 (angle for the ratio smaller/larger x 256): byte for byte Earth'sstarfighter's aim-angle table $040:$8E28 read by GetAimAngle; nothing in Sky Fighter reads it (no operand, word or immediate pair gives $D8D6-$D9D6 in banks 0AC-0AF; the word hits are in graphics data)
+    .byte $00,$00,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$02,$02,$02
+    .byte $02,$02,$02,$03,$03,$03,$03,$03,$03,$03,$04,$04,$04,$04,$04,$04
+    .byte $05,$05,$05,$05,$05,$05,$06,$06,$06,$06,$06,$06,$06,$07,$07,$07
+    .byte $07,$07,$07,$08,$08,$08,$08,$08,$08,$08,$09,$09,$09,$09,$09,$09
+    .byte $09,$0A,$0A,$0A,$0A,$0A,$0A,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0C,$0C
+    .byte $0C,$0C,$0C,$0C,$0C,$0D,$0D,$0D,$0D,$0D,$0D,$0D,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$10,$10,$10,$10,$10
+    .byte $10,$10,$11,$11,$11,$11,$11,$11,$11,$11,$12,$12,$12,$12,$12,$12
+    .byte $12,$13,$13,$13,$13,$13,$13,$13,$13,$14,$14,$14,$14,$14,$14,$14
+    .byte $14,$14,$15,$15,$15,$15,$15,$15,$15,$15,$16,$16,$16,$16,$16,$16
+    .byte $16,$16,$16,$17,$17,$17,$17,$17,$17,$17,$17,$17,$18,$18,$18,$18
+    .byte $18,$18,$18,$18,$18,$19,$19,$19,$19,$19,$19,$19,$19,$19,$1A,$1A
+    .byte $1A,$1A,$1A,$1A,$1A,$1A,$1A,$1A,$1B,$1B,$1B,$1B,$1B,$1B,$1B,$1B
+    .byte $1B,$1B,$1B,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1D,$1D,$1D
+    .byte $1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1E,$1E,$1E,$1E,$1E,$1E,$1E
+    .byte $1E,$1E,$1E,$1E,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F
+    .byte $20
+; data region $15D9D7-$15D9FF (unused): first 41 bytes of the 64-byte table $D9D7-$DA16 after the arctangent table (two runs of 32 values stepping by 8: $FC down to $04, with $04 in place of $34 at $D9F0, and $84 up to $7C), a variant of the table that follows the same arctangent table in Fungi ($02E:$DEB5); no operand, word or immediate pair gives $D9D7-$DA16; the CDL read flags on $DA00-$DA25 are the page-crossing dummy reads of LDA $DAE7,Y at $A545 (Y = $19-$3E)
+    .byte $FC,$F4,$EC,$E4,$DC,$D4,$CC,$C4,$BC,$B4,$AC,$A4,$9C,$94,$8C,$84
+    .byte $7C,$74,$6C,$64,$5C,$54,$4C,$44,$3C,$04,$2C,$24,$1C,$14,$0C,$04
+    .byte $84,$8C,$94,$9C,$A4,$AC,$B4,$BC,$C4,$CC,$D4,$DC,$E4,$EC,$F4,$FC
+    .byte $04,$0C,$14,$1C,$24,$2C,$34,$3C,$44,$4C,$54,$5C,$64,$6C,$74,$7C
 LDA17:
     .byte $00
 LDA18:
@@ -2370,22 +2469,30 @@ LDA21:
 LDA22:
     .byte $1D
 LDA23:
-    .byte $1A,$1B,$1C,$1D
+    .byte $1A,$1B,$1C
+; data region $15DA26-$15DA26 (unused): last of the four frame numbers $1A-$1D at $DA23: only $DA23 is read (LDA $DA23 at $CAA5); $DA24/$DA25 carry CDL read flags only from the dummy reads of LDA $DAE7,Y at $A545
+    .byte $1D
 LDA27:
     .byte $10,$10,$10,$10,$11,$11,$11,$11,$11,$11,$11,$11,$12,$12,$12,$12
     .byte $12,$12,$12,$12,$13,$13,$13,$13,$13,$13,$13,$13,$14,$14,$14,$14
     .byte $14,$14,$14,$14,$15,$15,$15,$15,$15,$15,$15,$15,$16,$16,$16,$16
-    .byte $16,$16,$16,$16,$17,$17,$17,$17,$17,$17,$17,$17,$10,$10,$10,$10
+    .byte $16,$16,$16,$16,$17,$17,$17,$17,$17,$17,$17,$17,$10,$10,$10
+; data region $15DA66-$15DA66 (unused): entry $3F of the 64-byte frame table $DA27 (read by LDA $DA27,Y at $A51E with Y = EVTAction 0-$3E: StepEnemy30Path's caller resets it at $3F, CMP #$3F at $CF23)
+    .byte $10
 LDA67:
     .byte $3A,$3A,$3A,$3A,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3C,$3C,$3C,$3C
     .byte $3C,$3C,$3C,$3C,$3D,$3D,$3D,$3D,$3D,$3D,$3D,$3D,$3E,$3E,$3E,$3E
     .byte $3E,$3E,$3E,$3E,$3F,$3F,$3F,$3F,$3F,$3F,$3F,$3F,$40,$40,$40,$40
-    .byte $40,$40,$40,$40,$41,$41,$41,$41,$41,$41,$41,$41,$3A,$3A,$3A,$3A
+    .byte $40,$40,$40,$40,$41,$41,$41,$41,$41,$41,$41,$41,$3A,$3A,$3A
+; data region $15DAA6-$15DAA6 (unused): entry $3F of the 64-byte frame table $DA67 (LDA $DA67,Y at $A515, Y = 0-$3E as for $DA27)
+    .byte $3A
 LDAA7:
     .byte $14,$14,$14,$14,$13,$13,$13,$13,$13,$13,$13,$13,$12,$12,$12,$12
     .byte $12,$12,$12,$12,$11,$11,$11,$11,$11,$11,$11,$11,$10,$10,$10,$10
     .byte $10,$10,$10,$10,$17,$17,$17,$17,$17,$17,$17,$17,$16,$16,$16,$16
-    .byte $16,$16,$16,$16,$15,$15,$15,$15,$15,$15,$15,$15,$14,$14,$14,$14
+    .byte $16,$16,$16,$16,$15,$15,$15,$15,$15,$15,$15,$15,$14,$14,$14
+; data region $15DAE6-$15DAE6 (unused): entry $3F of the 64-byte frame table $DAA7 (LDA $DAA7,Y at $A54E, Y = 0-$3E: CMP #$3F at $CFA2)
+    .byte $14
 LDAE7:
     .byte $3E,$3E,$3E,$3E,$3D,$3D,$3D,$3D,$3D,$3D,$3D,$3D,$3C,$3C,$3C,$3C
     .byte $3C,$3C,$3C,$3C,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3A,$3A,$3A,$3A
@@ -2418,14 +2525,20 @@ LDB48:
 LDB49:
     .byte $0F
 LDB4A:
+; data region $15DB4A-$15DB4A (table): energy item sprite number at $DB4A, read by LDA $DB4A at $C4A9 while EnergyItemActive ($0885) is set (an energy drop, not seen in recorded play)
     .byte $34
 LDB4B:
-    .byte $04,$05,$06,$07,$07,$0C
+    .byte $04,$05,$06,$07
+; data region $15DB4F-$15DB50 (unused): entries 4-5 of the player shot sprite table $DB4B (LDA $DB4B,Y at $C4F6, Y = ShotLevel $0D07): ShotLevel is 0 at start and goes up by 1 per weapon pickup, which only drops while it is below 3 (CMP #$03 at $A427), so it stays 0-3
+    .byte $07,$0C
 LDB51:
+; data region $15DB51-$15DB51 (unused): entry 0 of the explosion sprite table $DB51 (LDA $DB51,X at $C51E/$C659, LDA $DB51,Y at $C6C2): all three readers skip a counter of 0 (BEQ at $C513, $C627, $C6B8), the counters start at 7, 2 and 6-7 and count down to 1
     .byte $49,$48,$47,$46,$45,$44,$43,$42
 LDB59:
+; data region $15DB59-$15DB59 (unused): entry 0 of the 34-byte sprite table $DB59 (LDA $DB59,Y at $C75C, Y = EVTXPosiL after DEC: set to $20, read with $1F down to 1, 0 and 1 skip the read at $C746/$C74A)
     .byte $54,$54,$55,$55,$56,$56,$57,$57,$20,$21,$22,$23,$20,$21,$22,$23
     .byte $23,$54,$54,$55,$55,$56,$56,$57,$57,$20,$21,$22,$23,$20,$21,$22
+; data region $15DB79-$15DB7A (unused): entries $20-$21 of the sprite table $DB59: the index is at most $1F when read (EVTXPosiL is set to $20 and decremented before LDA $DB59,Y at $C75C)
     .byte $23,$23
 LDB7B:
     .byte $65,$68,$6B,$6D,$70,$72,$75,$77,$79,$7A,$7C,$7C,$7D,$7D,$7E,$7D
@@ -2450,6 +2563,7 @@ LDC38:
 LDC77:
     .byte $0C
 LDC78:
+; data region $15DC78-$15DC79 (table): sprite numbers $DC78 (falling shot, LDA $DC78 at $C58C for each FallShotActive slot) and $DC79 (weapon item, LDA $DC79 at $C3E7 while WeaponItemActive), drawn in paths not taken in recorded play
     .byte $58
 LDC79:
     .byte $35
@@ -2467,43 +2581,74 @@ LDCBC:
     .byte $70
 LDCFD:
     .byte $0B,$04,$05,$0A,$08,$09,$03,$04,$00,$0C,$05,$07,$04,$0D,$01,$0B
-    .byte $05,$04,$00,$01,$02,$08,$03,$00,$01,$04,$05,$0C,$0B,$03,$04,$05
-    .byte $02,$0A,$08,$06,$07,$0C,$0A,$0D,$01,$09,$05,$04,$08,$03,$0A,$02
-    .byte $07,$06,$0B,$0D,$04,$05,$08,$09,$0C,$00,$03,$04,$06,$0B,$05,$08
-    .byte $0A,$FF
+    .byte $05,$04
+; data region $15DD0F-$15DD3E (table): stage 1 enemy wave list $DCFD entries $12-$41 (ending $FF at $DD3E), read by LDA $DCFD,Y at $C78C in UpdateEnemyWaves with Y = WaveIndex ($0864, + 1 per wave at $CA30; $FF holds); recorded play did not get further than entry $11
+    .byte $00,$01,$02,$08,$03,$00,$01,$04,$05,$0C,$0B,$03,$04,$05,$02,$0A
+    .byte $08,$06,$07,$0C,$0A,$0D,$01,$09,$05,$04,$08,$03,$0A,$02,$07,$06
+    .byte $0B,$0D,$04,$05,$08,$09,$0C,$00,$03,$04,$06,$0B,$05,$08,$0A,$FF
 LDD3F:
-    .byte $08,$03,$0A,$02,$0C,$07,$06,$0B,$0D,$04,$05,$08,$09,$0C,$00,$03
-    .byte $04,$06,$0B,$05,$08,$0A,$08,$0B,$04,$05,$0A,$08,$09,$03,$04,$00
-    .byte $0C,$05,$07,$04,$0D,$01,$0B,$05,$04,$00,$01,$02,$00,$01,$04,$05
-    .byte $0C,$0B,$03,$04,$05,$02,$0A,$08,$06,$07,$0C,$0A,$0D,$01,$09,$05
-    .byte $04,$FF
+    .byte $08,$03,$0A,$02,$0C,$07,$06,$0B,$0D,$04,$05,$08,$09,$0C,$00
+; data region $15DD4E-$15DD80 (table): stage 2 enemy wave list $DD3F entries $0F-$41 (ending $FF at $DD80), read by LDA $DD3F,Y at $C79C with Y = WaveIndex
+    .byte $03,$04,$06,$0B,$05,$08,$0A,$08,$0B,$04,$05,$0A,$08,$09,$03,$04
+    .byte $00,$0C,$05,$07,$04,$0D,$01,$0B,$05,$04,$00,$01,$02,$00,$01,$04
+    .byte $05,$0C,$0B,$03,$04,$05,$02,$0A,$08,$06,$07,$0C,$0A,$0D,$01,$09
+    .byte $05,$04,$FF
 LDD81:
-    .byte $00,$01,$04,$05,$0C,$0B,$03,$04,$05,$02,$0A,$08,$06,$07,$0C,$0A
-    .byte $0D,$01,$09,$05,$04,$08,$0B,$04,$05,$0A,$08,$09,$03,$04,$00,$0C
-    .byte $05,$07,$04,$0D,$01,$0B,$05,$04,$00,$01,$02,$0C,$08,$03,$0A,$02
-    .byte $07,$06,$0B,$0D,$04,$05,$08,$09,$0C,$00,$03,$04,$06,$0B,$05,$08
-    .byte $0A,$FF
+    .byte $00,$01,$04,$05,$0C,$0B,$03,$04,$05,$02,$0A
+; data region $15DD8C-$15DDC2 (table): stage 3 enemy wave list $DD81 entries $0B-$41 (ending $FF at $DDC2), read by LDA $DD81,Y at $C7A8 with Y = WaveIndex
+    .byte $08,$06,$07,$0C,$0A,$0D,$01,$09,$05,$04,$08,$0B,$04,$05,$0A,$08
+    .byte $09,$03,$04,$00,$0C,$05,$07,$04,$0D,$01,$0B,$05,$04,$00,$01,$02
+    .byte $0C,$08,$03,$0A,$02,$07,$06,$0B,$0D,$04,$05,$08,$09,$0C,$00,$03
+    .byte $04,$06,$0B,$05,$08,$0A,$FF
 LDDC3:
-    .byte $59,$59,$5A,$5A,$59,$59,$5A,$5A,$59,$59,$5A,$5A,$59,$59,$5A,$5A
-    .byte $59,$59
+; data region $15DDC3-$15DDC3 (unused): entry 0 of the 18-byte muzzle sprite table $DDC3 (LDA $DDC3,Y at $C55E, Y = StreamWarmup $0884: set to $10 at $AECC, read $10 down to 1, BEQ at $C559 skips 0)
+    .byte $59
+; data region $15DDC4-$15DDD3 (table): muzzle sprite table $DDC3 entries 1-$10, read by LDA $DDC3,Y at $C55E with Y = StreamWarmup ($10 down to 1) while the big enemy's shot stream warms up (UpdateShotStream, not run in recorded play)
+    .byte $59,$5A,$5A,$59,$59,$5A,$5A,$59,$59,$5A,$5A,$59,$59,$5A,$5A,$59
+; data region $15DDD4-$15DDD4 (unused): entry $11 of the muzzle sprite table $DDC3 (StreamWarmup starts at $10)
+    .byte $59
 LDDD5:
     .byte $4A,$4B,$4C,$4D,$4E,$4F,$50,$51,$52,$53
 LDDDF:
-    .byte $5E,$62,$64,$62,$5E,$57,$4D,$40,$32,$22,$11,$00,$11,$22,$32,$80
+; data region $15DDDF-$15DDED (table): mirrored fan-shot X step table $DDDF, read by LDA $DDDF,X at $AD27 in MoveFanShots with X = shot slot 0-$0E (CMP #$0F at $AE29) when FanMirror ($087A) is set; fans are fired by FireLargeEnemyFan ($ACA8-$ACFE), not seen in recorded play
+    .byte $5E,$62,$64,$62,$5E,$57,$4D,$40,$32,$22,$11,$00,$11,$22,$32
+; data region $15DDEE-$15DDEE (unused): entry $0F ($80) of the fan-shot table $DDDF: MoveFanShots and the fan spawner use slots 0-$0E only (CMP #$0F at $AE29 and $ACF2)
+    .byte $80
 LDDEF:
-    .byte $22,$11,$00,$11,$22,$32,$40,$4D,$57,$5E,$62,$64,$62,$5E,$57,$80
+; data region $15DDEF-$15DDFD (table): mirrored fan-shot Y step table $DDEF, read by LDA $DDEF,X at $AD2D with X = slot 0-$0E when FanMirror is set
+    .byte $22,$11,$00,$11,$22,$32,$40,$4D,$57,$5E,$62,$64,$62,$5E,$57
+; data region $15DDFE-$15DDFE (unused): entry $0F ($80) of the fan-shot table $DDEF (slots 0-$0E only)
+    .byte $80
 LDDFF:
+; data region $15DDFF-$15DDFF (table): entry 0 of the mirrored fan-shot X sign table $DDFF, read by LDA $DDFF,X at $AD76 (X = slot 0-$0E) when FanMirror is set
     .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00
 LDE0F:
-    .byte $FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $FF
+; data region $15DE10-$15DE1D (table): entries 1-$0E of the mirrored fan-shot Y sign table $DE0F, read by LDA $DE0F,X at $ADC3 (X = slot 0-$0E)
+    .byte $FF,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $15DE1E-$15DE1E (unused): entry $0F of the fan-shot table $DE0F (slots 0-$0E only)
+    .byte $00
 LDE1F:
-    .byte $64,$62,$5E,$32,$22,$11,$00,$11,$22,$32,$40,$4D,$57,$5E,$62,$80
+; data region $15DE1F-$15DE2D (table): fan-shot X step table $DE1F, read by LDA $DE1F,X at $AD18 in MoveFanShots with X = slot 0-$0E when FanMirror is 0
+    .byte $64,$62,$5E,$32,$22,$11,$00,$11,$22,$32,$40,$4D,$57,$5E,$62
+; data region $15DE2E-$15DE2E (unused): entry $0F ($80) of the fan-shot table $DE1F (slots 0-$0E only)
+    .byte $80
 LDE2F:
-    .byte $00,$11,$22,$57,$5E,$62,$64,$62,$5E,$57,$4D,$40,$32,$22,$11,$80
+; data region $15DE2F-$15DE3D (table): fan-shot Y step table $DE2F, read by LDA $DE2F,X at $AD1E with X = slot 0-$0E when FanMirror is 0
+    .byte $00,$11,$22,$57,$5E,$62,$64,$62,$5E,$57,$4D,$40,$32,$22,$11
+; data region $15DE3E-$15DE3E (unused): entry $0F ($80) of the fan-shot table $DE2F (slots 0-$0E only)
+    .byte $80
 LDE3F:
-    .byte $00,$00,$00,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $15DE3F-$15DE4D (table): fan-shot X sign table $DE3F ($00/$FF), read by LDA $DE3F,X at $AD6C with X = slot 0-$0E when FanMirror is 0
+    .byte $00,$00,$00,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $15DE4E-$15DE4E (unused): entry $0F of the fan-shot table $DE3F (slots 0-$0E only)
+    .byte $00
 LDE4F:
-    .byte $00,$0F,$0F,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $15DE4F-$15DE5D (table): fan-shot Y sign table $DE4F, read by LDA $DE4F,X at $ADB9 with X = slot 0-$0E
+    .byte $00,$0F,$0F,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $15DE5E-$15DE5E (unused): entry $0F of the fan-shot table $DE4F (slots 0-$0E only)
+    .byte $00
+; data region $15DE5F-$15DEFD (unused): 159 bytes after the fan-shot tables that nothing reads (no label, operand, word or immediate pair gives $DE5F-$DEFD in banks 0AC-0AF; the word hits are misaligned operand bytes): three 21-byte rows (a repeating $0D $15 $1A $1F $13 $1A $1F pattern, 21 x $2C, and a repeating 4 x $00 / 3 x $FF sign pattern), then a row of the circle step values $00-$64 used by the fan tables (each twice), alternating $00/$FF sign bytes, $00s and $FF $FF
     .byte $0D,$15,$1A,$1F,$13,$1A,$1F,$0D,$15,$1A,$1F,$13,$1A,$1F,$0D,$15
     .byte $1A,$1F,$13,$1A,$1F,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
     .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$00,$00,$00,$00,$FF,$FF
@@ -2529,23 +2674,34 @@ LDF34:
 LDF46:
     .byte $5B
 LDF47:
+; data region $15DF47-$15DF49 (table): big enemy sprite numbers for stages 1-3 at $DF47-$DF49, read by LDA $DF47/$DF48/$DF49 at $AB3C/$AB45/$AB4E (CurrentStage 1-3; recorded play only had stage 0's $DF46)
     .byte $5C
 LDF48:
     .byte $5D
 LDF49:
-    .byte $5E,$1E
+    .byte $5E
+; data region $15DF4A-$15DF4A (table): aimed enemy shot sprite number $DF4A, read by LDA $DF4A at $C5BB in the aimed-shot drawing loop (not run in recorded play)
+    .byte $1E
 LDF4B:
     .byte $64
 LDF4C:
     .byte $65
 LDF4D:
+; data region $15DF4D-$15DF71 (table): big enemy death animation frame list $DF4D, entries 0-$24, read by LDA $DF4D,Y at $C446 with Y = DeathAnimFrame (wraps at $25, CMP #$25 at $C43A)
     .byte $5F,$60,$5F,$60,$20,$21,$5F,$60,$5F,$60,$23,$23,$5F,$60,$20,$22
     .byte $21,$61,$63,$61,$61,$20,$21,$61,$63,$61,$61,$23,$23,$61,$63,$20
-    .byte $22,$21,$63,$63,$63,$63,$63,$63
+    .byte $22,$21,$63,$63,$63
+; data region $15DF72-$15DF74 (unused): entries $25-$27 ($63) of the death animation frame list $DF4D: DeathAnimFrame wraps to 0 at $25 (CMP #$25 at $C43A)
+    .byte $63,$63,$63
 LDF75:
-    .byte $25,$26,$27
+    .byte $25
+; data region $15DF76-$15DF77 (unused): the two sprite numbers after $DF75 ($26, $27): LDA $DF75 at $CDFA reads only the first; no operand, word or immediate pair gives $DF76/$DF77
+    .byte $26,$27
 LDF78:
-    .byte $24,$24,$24,$24,$24,$24,$24,$24,$24,$24,$00,$00,$00,$00,$00,$00
+    .byte $24
+; data region $15DF79-$15DF81 (unused): nine more copies of the pause sprite number $24 after $DF78: LDA $DF78 at $A1E3 reads only the first; no operand gives $DF79-$DF81
+    .byte $24,$24,$24,$24,$24,$24,$24,$24,$24
+; data region $15DF82-$15DFFF (other): $00 fill from the end of the bank 0AE tables to the end of the bank (126 bytes)
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -2553,4 +2709,4 @@ LDF78:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

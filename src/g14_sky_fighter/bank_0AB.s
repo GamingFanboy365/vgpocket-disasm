@@ -2,6 +2,7 @@
 ; code 0 bytes, CPU data 6084, graphics 0, untouched 2108
 .segment "BANK_0AB"
 
+; data region $156000-$156000 (unused): bank number byte $0B (the bank's place in the program block, $0AB - $A0); the map headers start at $8001 (LC08F records point at $8001/$8A60/$956C) and no code reads $8000 of this bank
     .byte $0B
 ; data region $156001-$156016 (map): Sky Fighter map 0 (map table LC08F; StartStage loads it for stage $0D01 = 2 and 3) header (LoadMap reads +0..+$15: size 15x1 screens, CHR banks, table pointers)
     .byte $0F,$01,$F0,$00,$10,$00,$00,$FF,$00,$00,$17,$80,$35,$85,$E0,$89
@@ -112,6 +113,7 @@ B0AB_8435:
     .byte $16,$1F,$1F,$CC,$1F,$1F,$CC,$BD,$CC,$3D,$CC,$BD,$1F,$CC,$41,$16
     .byte $10,$10,$41,$16,$41,$16,$1F,$16,$41,$CC,$BD,$41,$41,$41,$16,$16
     .byte $10,$16,$16,$16,$16,$41,$10,$16,$16,$1F,$41,$1F,$16,$16,$16,$10
+; data region $156535-$156539 (unused): Sky Fighter map 0 metatile 0 (5 bytes at $8535, the first entry of the metatile table): GetMapMetatile reads entry n at $8535 + 5n, and the map 0 screens ($8035-$8534) hold only numbers 1-238, so entry 0 is never read
     .byte $00,$00,$00,$00,$00
 ; data region $15653A-$1569DF (map): Sky Fighter map 0 (map table LC08F; StartStage loads it for stage $0D01 = 2 and 3) metatiles 1-238 (table $8535, 5 bytes each: 4 tiles + attribute), numbers used in its screens, read by GetMapMetatile/SetMetatileAttribute
     .incbin "baserom.bin", $15653A, $0526   ; 89% read by CPU
@@ -224,6 +226,7 @@ B0AB_8E94:
     .byte $5E,$5E,$5E,$5E,$5E,$5E,$5E,$5E,$5E,$5E,$5E,$5E,$A0,$01,$01,$01
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$32,$01,$01,$01
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$63,$01,$01,$01
+; data region $156F94-$156F98 (unused): Sky Fighter map 1 metatile 0 (5 bytes at $8F94, the first entry of the metatile table): the map 1 screens ($8A94-$8F93) hold only numbers 1-161, so entry 0 is never read
     .byte $00,$00,$00,$00,$00
 ; data region $156F99-$1572BD (map): Sky Fighter map 1 (map table LC08F; StartStage loads it for stage $0D01 = 1) metatiles 1-161 (table $8F94, 5 bytes each: 4 tiles + attribute), numbers used in its screens, read by GetMapMetatile/SetMetatileAttribute
     .byte $01,$01,$01,$01,$00,$01,$02,$03,$04,$00,$05,$06,$07,$08,$00,$09
@@ -286,8 +289,9 @@ B0AB_8E94:
     .byte $00,$0E,$00,$0E,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20
     .byte $00,$20,$00,$20,$00
 ; data region $15733E-$15734C (map): Sky Fighter map 0 (map table LC08F; StartStage loads it for stage $0D01 = 2 and 3) screen info bytes $933E (rows*cols), read by GetMapScreenInfo
-    .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$4F
-    .byte $93,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F
+; data region $15734D-$15734E (unused): Sky Fighter map 0 header word +$12 points here ($934D, loaded into MapHeaderWord78 at $EBEE): the per-screen block pointer table, first word $934F (the 256 $00 bytes after it are padding); read only by LDA ($78),Y at $F5FF/$F604 in the routine at $F5E3 (and the copy at $EF95), which nothing calls (no JSR/JMP operand, word or immediate pair gives $F5E3 or $EF95)
+    .byte $4F,$93,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -303,10 +307,11 @@ B0AB_8E94:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00
 ; data region $157453-$157461 (map): Sky Fighter map 1 (map table LC08F; StartStage loads it for stage $0D01 = 1) screen info bytes $9453 (rows*cols), read by GetMapScreenInfo
-    .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$64
-    .byte $94,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F
+; data region $157462-$157463 (unused): Sky Fighter map 1 header word +$12 table at $9462 (first word $9464), the per-screen block pointer table read only by the never-called routine at $F5E3 (LDA ($78),Y at $F5FF/$F604), as for map 0 at $934D
+    .byte $64,$94,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -322,7 +327,7 @@ B0AB_8E94:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$FF,$FF,$FF,$FF
+    .byte $00,$00,$00,$00,$00,$00,$FF,$FF,$FF,$FF
 B0AB_956C:
     .byte $0F,$01,$F0,$00,$10,$00,$02,$FF,$00,$00
     .addr B0AB_9582             ; 9576
@@ -465,9 +470,11 @@ B0AB_9B9F:
     .byte $20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00,$20,$00
 B0AB_9C1F:
 ; data region $157C1F-$157C2A (map): Sky Fighter map 2 (map table LC08F; StartStage loads it for stage $0D01 = 0) screen info bytes $9C1F (rows*cols), read by GetMapScreenInfo
-    .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F
-    .byte $0F,$0F
+    .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F
+; data region $157C2E-$157C30 (unused): three more $0F screen-info bytes of Sky Fighter map 2 ($9C2E-$9C30): its screen info table at $9C1F holds 18 bytes but the map is 15x1 screens (header bytes $0F, $01 = MapHeight, MapWidth), and GetMapScreenInfo ($F391) indexes it with row * MapWidth + col (0-14)
+    .byte $0F,$0F,$0F
 B0AB_9C31:
+; data region $157C31-$157C32 (unused): Sky Fighter map 2 header word +$12 table at $9C31 (first word $9C33), the per-screen block pointer table read only by the never-called routine at $F5E3 (LDA ($78),Y at $F5FF/$F604), as for map 0 at $934D
     .addr B0AB_9C33             ; 9C31
 B0AB_9C33:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -486,7 +493,9 @@ B0AB_9C33:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00
+; data region $157D37-$157D38 (unused): bytes 0-1 ($FF $FF) of block 1 of Sky Fighter map 2's block table $9D33 (header +$14, MapHeaderWord7C): read only by the never-called routine at $F5E3 (ADC $7C at $F62B, LDA ($04),Y at $F648); the unread words $9D37/$9D38 at bytes +4..+7 of map 2's record at $C0A5 point here
+    .byte $FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -530,4 +539,4 @@ B0AB_9C33:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00

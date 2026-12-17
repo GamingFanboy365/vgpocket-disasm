@@ -8,6 +8,7 @@ B13B_A001:
     .addr B13B_A132             ; A003
     .addr B13B_A1BD             ; A005
     .addr B13B_A227             ; A007
+; data region $276009-$27600A (table): entry 4 of the object type table $A001 (word $A2A3, the pause object's animation set table): EVTCVTFun ($E94A, LDA $A001,Y with Y = EVTType*2) reads it for the type-4 object that SpawnPauseObject ($A8D9, record $0C02 type 4) creates when HandlePause ($E8F6) sees Start; pause was not used in recorded play
     .addr B13B_A2A3             ; A009
 B13B_A00B:
     .addr B13B_A00D             ; A00B
@@ -27,6 +28,7 @@ B13B_A00F:
     .addr B13B_A0E7             ; A023
     .addr B13B_A0F0             ; A025
     .addr B13B_A0F9             ; A027
+; data region $276029-$27602E (table): entries 13-15 of the action table $A00F (words $A117, $A120, $A129), read by EVTCVTFun ($E99C, LDA ($02),Y with Y = EVTAction*2) when an object of this set takes action 13-15; the 16-word table runs from $A00F to $A02E
     .addr B13B_A117             ; A029
     .addr B13B_A120             ; A02B
     .addr B13B_A129             ; A02D
@@ -150,7 +152,9 @@ B13B_A11F:
     .byte $60
 B13B_A120:
     .addr B13B_A128             ; A120
-    .byte $10,$03,$40,$00,$00,$00
+    .byte $10,$03,$40,$00,$00
+; data region $276127-$276131 (table): action record 15 ($A129) of the action table $A00F (and the RTS $A131 its handler word points at): handler word, ticks $10, 3 frames, flags $40; read by EVTCVTFun ($E9A7-$E9BB) for action 15
+    .byte $00
 B13B_A128:
     .byte $60
 B13B_A129:
@@ -317,10 +321,13 @@ B13B_A25C:
     STA EVTConvert,X            ; A275
 B13B_A278:
     RTS                         ; A278
-    .byte $20,$11,$EA,$AD,$92,$05,$38,$E9,$01,$8D,$92,$05,$C9,$FF,$F0,$11
-    .byte $A9,$00,$8D,$70,$05,$20,$94,$A7,$A9,$01,$8D,$95,$05,$20,$A7,$A8
-    .byte $60,$A9,$44,$20,$5E,$E1,$20,$75,$A8,$60
+    .byte $20
+; data region $27627A-$2762A2 (unused): rest of a routine at $A279 that nothing calls (its first byte is identified): JSR $EA11, $0592 minus 1; unless it wraps to $FF clear $0570, JSR $A794, $0595 = 1, JSR $A8A7, RTS; else LDA #$44, JSR $E15E, JSR $A875, RTS ($A2A2); no JSR/JMP operand, word or immediate pair in banks 138-13F gives $A279 or $A29A
+    .byte $11,$EA,$AD,$92,$05,$38,$E9,$01,$8D,$92,$05,$C9,$FF,$F0,$11,$A9
+    .byte $00,$8D,$70,$05,$20,$94,$A7,$A9,$01,$8D,$95,$05,$20,$A7,$A8,$60
+    .byte $A9,$44,$20,$5E,$E1,$20,$75,$A8,$60
 B13B_A2A3:
+; data region $2762A3-$2762B1 (table): the pause object's (type 4) tables: animation set table $A2A3 (word $A2A5), animation table $A2A5 (word $A2A7), action table $A2A7 (word $A2A9) and action record $A2A9 (handler $A2B2, ticks $80, 1 frame, flags 0, frame $FF); read by EVTCVTFun ($E94A-$E9BB) through entry 4 of the type table $A001 once SpawnPauseObject has created the object (Start pressed; not in recorded play)
     .addr B13B_A2A5             ; A2A3
 B13B_A2A5:
     .addr B13B_A2A7             ; A2A5
@@ -330,38 +337,42 @@ B13B_A2A9:
     .addr B13B_A2B2             ; A2A9
     .byte $80,$01,$00,$00,$00,$00,$FF
 B13B_A2B2:
+; data region $2762B2-$2762CD (code): the handler of the pause object's action record $A2A9 (its word at $A2A9), run by the kernel's object loop for that object: LDA PauseState $3F, BNE; JSR $EA11, RTS; else speed $80 into $0990,X, position $60/$70 into $0890,X/$08A0,X, PauseState = $80, RTS ($A2CD)
     .byte $A5,$3F,$D0,$04,$20,$11,$EA,$60,$A9,$80,$9D,$90,$09,$A9,$60,$9D
-    .byte $90,$08,$A9,$70,$9D,$A0,$08,$A9,$80,$85,$3F,$60,$AD,$70,$05,$18
-    .byte $69,$01,$8D,$70,$05,$60,$A9,$40,$9D,$40,$0B,$A9,$00,$9D,$50,$0B
-    .byte $A9,$00,$9D,$60,$0B,$60,$20,$FB,$A2,$20,$1B,$A3,$20,$3F,$A3,$20
-    .byte $63,$A3,$20,$87,$A3,$20,$AB,$A3,$60,$AD,$7F,$05,$18,$6D,$8C,$05
-    .byte $C9,$0A,$B0,$09,$8D,$7F,$05,$A9,$00,$8D,$8B,$05,$60,$38,$E9,$0A
-    .byte $8D,$7F,$05,$A9,$01,$8D,$8B,$05,$60,$AD,$80,$05,$18,$6D,$8D,$05
-    .byte $18,$6D,$8B,$05,$C9,$0A,$B0,$09,$8D,$80,$05,$A9,$00,$8D,$8B,$05
-    .byte $60,$38,$E9,$0A,$8D,$80,$05,$A9,$01,$8D,$8B,$05,$60,$AD,$81,$05
-    .byte $18,$6D,$8E,$05,$18,$6D,$8B,$05,$C9,$0A,$B0,$09,$8D,$81,$05,$A9
-    .byte $00,$8D,$8B,$05,$60,$38,$E9,$0A,$8D,$81,$05,$A9,$01,$8D,$8B,$05
-    .byte $60,$AD,$82,$05,$18,$6D,$8F,$05,$18,$6D,$8B,$05,$C9,$0A,$B0,$09
-    .byte $8D,$82,$05,$A9,$00,$8D,$8B,$05,$60,$38,$E9,$0A,$8D,$82,$05,$A9
-    .byte $01,$8D,$8B,$05,$60,$AD,$83,$05,$18,$6D,$90,$05,$18,$6D,$8B,$05
-    .byte $C9,$0A,$B0,$09,$8D,$83,$05,$A9,$00,$8D,$8B,$05,$60,$38,$E9,$0A
-    .byte $8D,$83,$05,$A9,$01,$8D,$8B,$05,$60,$AD,$84,$05,$18,$6D,$91,$05
-    .byte $18,$6D,$8B,$05,$C9,$0A,$B0,$09,$8D,$84,$05,$A9,$00,$8D,$8B,$05
-    .byte $60,$38,$E9,$0A,$8D,$84,$05,$A9,$01,$8D,$8B,$05,$60,$A9,$00,$8D
-    .byte $8C,$05,$8D,$8D,$05,$8D,$8E,$05,$8D,$8F,$05,$8D,$90,$05,$8D,$91
-    .byte $05,$60,$AD,$8A,$05,$CD,$84,$05,$90,$38,$F0,$01,$60,$AD,$89,$05
-    .byte $CD,$83,$05,$90,$2D,$F0,$01,$60,$AD,$88,$05,$CD,$82,$05,$90,$22
-    .byte $F0,$01,$60,$AD,$87,$05,$CD,$81,$05,$90,$17,$F0,$01,$60,$AD,$86
-    .byte $05,$CD,$80,$05,$90,$0C,$F0,$01,$60,$AD,$85,$05,$CD,$7F,$05,$90
-    .byte $01,$60,$AD,$83,$05,$8D,$89,$05,$AD,$82,$05,$8D,$88,$05,$AD,$81
-    .byte $05,$8D,$87,$05,$AD,$80,$05,$8D,$86,$05,$AD,$7F,$05,$8D,$85,$05
-    .byte $60,$AD,$99,$05,$18,$69,$01,$8D,$99,$05,$AD,$99,$05,$C9,$03,$F0
-    .byte $01,$60,$A9,$11,$8D,$DF,$0C,$A9,$00,$8D,$99,$05,$AD,$92,$05,$18
-    .byte $69,$01,$8D,$92,$05,$60,$E1,$D9,$D0,$C9,$C1,$BA,$B2,$A6,$9A,$8C
-    .byte $7D,$6B,$61,$59,$53,$4E,$47,$41,$3A,$34,$2E,$25,$1E,$1A,$16,$10
-    .byte $0E,$0A,$05,$FE,$FF,$42,$3B,$34,$2E,$27,$22,$1B,$15,$0F,$0B,$08
-    .byte $0A,$11,$1A,$24,$2F,$3F,$4F,$5F,$6D,$77,$84,$8A,$90,$96,$90,$8B
-    .byte $83,$79,$FE,$FF
+    .byte $90,$08,$A9,$70,$9D,$A0,$08,$A9,$80,$85,$3F,$60
+; data region $2762CE-$2762F9 (unused): three routines that nothing calls after the pause handler: $A2CE ($0570 plus 1, RTS), $A2D8 ($40/$00/$00 into $0B40,X/$0B50,X/$0B60,X, RTS) and $A2E8 (JSR $A2FB, $A31B, $A33F, $A363, $A387, $A3AB; its RTS at $A2FA is identified); no JSR/JMP operand, word or immediate pair in banks 138-13F gives $A2CE, $A2D8 or $A2E8
+    .byte $AD,$70,$05,$18,$69,$01,$8D,$70,$05,$60,$A9,$40,$9D,$40,$0B,$A9
+    .byte $00,$9D,$50,$0B,$A9,$00,$9D,$60,$0B,$60,$20,$FB,$A2,$20,$1B,$A3
+    .byte $20,$3F,$A3,$20,$63,$A3,$20,$87,$A3,$20,$AB,$A3,$60,$AD,$7F,$05
+    .byte $18,$6D,$8C,$05,$C9,$0A,$B0,$09,$8D,$7F,$05,$A9,$00,$8D,$8B,$05
+    .byte $60,$38,$E9,$0A,$8D,$7F,$05,$A9,$01,$8D,$8B,$05,$60,$AD,$80,$05
+    .byte $18,$6D,$8D,$05,$18,$6D,$8B,$05,$C9,$0A,$B0,$09,$8D,$80,$05,$A9
+    .byte $00,$8D,$8B,$05,$60,$38,$E9,$0A,$8D,$80,$05,$A9,$01,$8D,$8B,$05
+    .byte $60,$AD,$81,$05,$18,$6D,$8E,$05,$18,$6D,$8B,$05,$C9,$0A,$B0,$09
+    .byte $8D,$81,$05,$A9,$00,$8D,$8B,$05,$60,$38,$E9,$0A,$8D,$81,$05,$A9
+    .byte $01,$8D,$8B,$05,$60,$AD,$82,$05,$18,$6D,$8F,$05,$18,$6D,$8B,$05
+    .byte $C9,$0A,$B0,$09,$8D,$82,$05,$A9,$00,$8D,$8B,$05,$60,$38,$E9,$0A
+    .byte $8D,$82,$05,$A9,$01,$8D,$8B,$05,$60,$AD,$83,$05,$18,$6D,$90,$05
+    .byte $18,$6D,$8B,$05,$C9,$0A,$B0,$09,$8D,$83,$05,$A9,$00,$8D,$8B,$05
+    .byte $60,$38,$E9,$0A,$8D,$83,$05,$A9,$01,$8D,$8B,$05,$60,$AD,$84,$05
+    .byte $18,$6D,$91,$05,$18,$6D,$8B,$05,$C9,$0A,$B0,$09,$8D,$84,$05,$A9
+    .byte $00,$8D,$8B,$05,$60,$38,$E9,$0A,$8D,$84,$05,$A9,$01,$8D,$8B,$05
+    .byte $60,$A9,$00,$8D,$8C,$05,$8D,$8D,$05,$8D,$8E,$05,$8D,$8F,$05,$8D
+    .byte $90,$05,$8D,$91,$05,$60,$AD,$8A,$05,$CD,$84,$05,$90,$38,$F0,$01
+    .byte $60,$AD,$89,$05,$CD,$83,$05,$90,$2D,$F0,$01,$60,$AD,$88,$05,$CD
+    .byte $82,$05,$90,$22,$F0,$01,$60,$AD,$87,$05,$CD,$81,$05,$90,$17,$F0
+    .byte $01,$60,$AD,$86,$05,$CD,$80,$05,$90,$0C,$F0,$01,$60,$AD,$85,$05
+    .byte $CD,$7F,$05,$90,$01,$60,$AD,$83,$05,$8D,$89,$05,$AD,$82,$05,$8D
+    .byte $88,$05,$AD,$81,$05,$8D,$87,$05,$AD,$80,$05,$8D,$86,$05,$AD,$7F
+    .byte $05,$8D,$85,$05,$60
+; data region $276443-$276467 (unused): a routine at $A443 that nothing calls (after the RTS at $A442): $0599 plus 1; when it reaches 3, sound request $11 ($0CDF), $0599 = 0 and $0592 plus 1; RTS at $A453 and $A467; no JSR/JMP operand, word or immediate pair in banks 138-13F gives $A443
+    .byte $AD,$99,$05,$18,$69,$01,$8D,$99,$05,$AD,$99,$05,$C9,$03,$F0,$01
+    .byte $60,$A9,$11,$8D,$DF,$0C,$A9,$00,$8D,$99,$05,$AD,$92,$05,$18,$69
+    .byte $01,$8D,$92,$05,$60,$E1,$D9,$D0,$C9,$C1,$BA,$B2,$A6,$9A,$8C,$7D
+    .byte $6B,$61,$59,$53,$4E,$47,$41,$3A,$34,$2E,$25,$1E,$1A,$16,$10,$0E
+    .byte $0A,$05,$FE,$FF,$42,$3B,$34,$2E,$27,$22,$1B,$15,$0F,$0B,$08,$0A
+    .byte $11,$1A,$24,$2F,$3F,$4F,$5F,$6D,$77,$84,$8A,$90,$96,$90,$8B,$83
+    .byte $79,$FE,$FF
 B13B_A4A6:
     .addr B13B_A4AE             ; A4A6
     .addr B13B_A4B8             ; A4A8
@@ -386,36 +397,45 @@ B13B_A4C2:
     .addr B13B_A6B8             ; A4C8
     .addr B13B_A6DE             ; A4CA
 B13B_A4CC:
+; data region $2764CC-$2764CD (unused): point 0 ($72,$3B) of the ball path $A4CC (x,y byte pairs ending $FF): the ball handler ($A1EC) adds 1 to BallPathStep before it reads the pair at 2*step, so the first read is point 1 and point 0 of every path is never read
     .byte $72,$3B,$6C,$2B,$65,$1F,$5C,$11,$54,$10,$49,$1E,$45,$2F,$43,$41
     .byte $3E,$57,$39,$6E,$31,$7F,$25,$8E,$16,$82,$0C,$79,$04,$77,$FF,$FE
     .byte $FF,$FF
 B13B_A4EE:
+; data region $2764EE-$2764EF (unused): point 0 ($72,$3D) of the ball path $A4EE (x,y byte pairs ending $FF): the ball handler ($A1EC) adds 1 to BallPathStep before it reads the pair at 2*step, so point 0 of every path is never read
     .byte $72,$3D,$6C,$32,$61,$24,$58,$18,$4B,$12,$41,$19,$3C,$27,$3A,$3C
     .byte $37,$51,$32,$66,$2B,$7A,$26,$88,$1E,$90,$13,$89,$07,$80,$FF,$FE
     .byte $FF,$FF
 B13B_A510:
+; data region $276510-$276511 (unused): point 0 ($72,$3E) of the ball path $A510 (x,y byte pairs ending $FF): the ball handler ($A1EC) adds 1 to BallPathStep before it reads the pair at 2*step, so point 0 of every path is never read
     .byte $72,$3E,$6A,$32,$62,$26,$58,$18,$49,$0E,$3C,$15,$34,$23,$2F,$34
     .byte $2F,$46,$3E,$3C,$4B,$2D,$57,$1E,$61,$10,$6A,$03,$FF,$FE,$FF,$FF
 B13B_A530:
+; data region $276530-$276531 (unused): point 0 ($70,$40) of the ball path $A530 (x,y byte pairs ending $FF): the ball handler ($A1EC) adds 1 to BallPathStep before it reads the pair at 2*step, so point 0 of every path is never read
     .byte $70,$40,$65,$35,$5B,$2C,$50,$23,$42,$1D,$33,$1E,$29,$31,$26,$44
     .byte $23,$5B,$20,$73,$1E,$84,$19,$8E,$0E,$83,$02,$7D,$FF,$FE,$FF,$FF
 B13B_A550:
+; data region $276550-$276551 (unused): point 0 ($6F,$3F) of the ball path $A550 (x,y byte pairs ending $FF): the ball handler ($A1EC) adds 1 to BallPathStep before it reads the pair at 2*step, so point 0 of every path is never read
     .byte $6F,$3F,$65,$34,$5B,$2B,$4F,$21,$42,$17,$35,$13,$2A,$1A,$23,$27
     .byte $21,$35,$22,$46,$2F,$3E,$38,$33,$40,$29,$48,$1F,$51,$14,$58,$0B
     .byte $5E,$02,$FF,$FE,$FF,$FF
 B13B_A576:
+; data region $276576-$276577 (unused): point 0 ($A9,$3D) of the ball path $A576 (x,y byte pairs ending $FF): the ball handler ($A1EC) adds 1 to BallPathStep before it reads the pair at 2*step, so point 0 of every path is never read
     .byte $A9,$3D,$A1,$30,$96,$24,$8B,$19,$7C,$10,$6D,$0A,$5B,$08,$4E,$10
     .byte $46,$21,$43,$35,$41,$48,$3D,$5C,$39,$6F,$32,$80,$26,$8E,$1A,$84
     .byte $0C,$79,$FF,$FE,$FF,$FF
 B13B_A59C:
+; data region $27659C-$27659D (unused): point 0 ($A7,$3E) of the ball path $A59C (x,y byte pairs ending $FF): the ball handler ($A1EC) adds 1 to BallPathStep before it reads the pair at 2*step, so point 0 of every path is never read
     .byte $A7,$3E,$9B,$2F,$8F,$24,$83,$18,$74,$0E,$63,$07,$4E,$0C,$41,$1B
     .byte $3B,$2E,$38,$41,$35,$52,$31,$63,$2C,$72,$27,$81,$1D,$8E,$12,$86
     .byte $04,$7D,$FF,$FE,$FF,$FF
 B13B_A5C2:
+; data region $2765C2-$2765C3 (unused): point 0 ($A6,$3D) of the ball path $A5C2 (x,y byte pairs ending $FF): the ball handler ($A1EC) adds 1 to BallPathStep before it reads the pair at 2*step, so point 0 of every path is never read
     .byte $A6,$3D,$9C,$33,$92,$29,$87,$20,$7B,$17,$6E,$0F,$5D,$09,$4B,$0D
     .byte $3E,$17,$35,$29,$2E,$40,$30,$47,$42,$3A,$52,$2D,$5F,$1F,$6A,$13
     .byte $74,$07,$FF,$FE,$FF,$FF
 B13B_A5E8:
+; data region $2765E8-$2765E9 (unused): point 0 ($A6,$3F) of the ball path $A5E8 (x,y byte pairs ending $FF): the ball handler ($A1EC) adds 1 to BallPathStep before it reads the pair at 2*step, so point 0 of every path is never read
     .byte $A6,$3F,$99,$34,$90,$2B,$82,$1F,$73,$14,$64,$0D,$51,$09,$3F,$11
     .byte $32,$20,$2D,$2F,$28,$3F,$24,$50,$1F,$65,$1A,$79,$14,$8A,$0E,$91
     .byte $03,$85,$FF,$FE,$FF,$FF
@@ -424,22 +444,27 @@ B13B_A60E:
     .byte $43,$0F,$38,$17,$2F,$23,$28,$2F,$24,$3A,$22,$46,$2D,$3F,$38,$36
     .byte $46,$2C,$53,$20,$61,$14,$6C,$0A,$75,$01,$FF,$FE,$FF,$FF
 B13B_A63C:
+; data region $27663C-$27663D (unused): point 0 of the ball path $A63C (x,y byte pairs ending $FF): the ball handler ($A1EC) adds 1 to BallPathStep before it reads the pair at 2*step, so point 0 of every path is never read
     .byte $DF,$41,$D3,$36,$C6,$2D,$B8,$20,$A5,$15,$96,$0D,$80,$09,$6A,$0A
     .byte $5B,$17,$51,$28,$49,$3B,$3F,$54,$36,$68,$2D,$7B,$1E,$90,$12,$85
     .byte $03,$7E,$FF,$FE,$FF,$FF
 B13B_A662:
+; data region $276662-$276663 (unused): point 0 of the ball path $A662 (x,y byte pairs ending $FF): the ball handler ($A1EC) adds 1 to BallPathStep before it reads the pair at 2*step, so point 0 of every path is never read
     .byte $D2,$3E,$C5,$32,$B8,$27,$AB,$1D,$9D,$15,$8E,$0E,$80,$0A,$6E,$07
     .byte $5F,$0E,$55,$1B,$4E,$29,$45,$39,$3D,$49,$35,$59,$30,$69,$2A,$79
     .byte $24,$87,$1F,$8C,$16,$85,$0F,$7F,$03,$79,$FF,$FE,$FF,$FF
 B13B_A690:
+; data region $276690-$276691 (unused): point 0 of the ball path $A690 (x,y byte pairs ending $FF): the ball handler ($A1EC) adds 1 to BallPathStep before it reads the pair at 2*step, so point 0 of every path is never read
     .byte $DB,$3E,$CD,$35,$C0,$2B,$B3,$22,$A3,$18,$94,$11,$81,$09,$6B,$06
     .byte $56,$0C,$45,$16,$3B,$23,$33,$35,$2F,$46,$44,$3C,$5A,$2D,$6F,$1D
     .byte $82,$0E,$8F,$02,$FF,$FE,$FF,$FF
 B13B_A6B8:
+; data region $2766B8-$2766B9 (unused): point 0 of the ball path $A6B8 (x,y byte pairs ending $FF): the ball handler ($A1EC) adds 1 to BallPathStep before it reads the pair at 2*step, so point 0 of every path is never read
     .byte $DB,$3B,$CE,$2F,$C0,$24,$B3,$1B,$A1,$10,$8D,$09,$7A,$06,$5F,$08
     .byte $4C,$10,$3E,$20,$32,$32,$29,$46,$23,$5B,$1D,$6F,$1A,$7D,$12,$8F
     .byte $04,$84,$FF,$FE,$FF,$FF
 B13B_A6DE:
+; data region $2766DE-$2766DF (unused): point 0 of the ball path $A6DE (x,y byte pairs ending $FF): the ball handler ($A1EC) adds 1 to BallPathStep before it reads the pair at 2*step, so point 0 of every path is never read
     .byte $DD,$3E,$D6,$37,$D0,$30,$C7,$28,$C0,$23,$B2,$19,$A2,$10,$8E,$09
     .byte $7D,$06,$69,$06,$52,$09,$43,$13,$39,$1D,$2F,$29,$26,$37,$22,$47
     .byte $2F,$41,$39,$3A,$47,$30,$52,$27,$5E,$1D,$6B,$13,$77,$08,$81,$00
@@ -569,12 +594,14 @@ PickShootingSpot:
     STA BallPathStep            ; A813
     STA TimerTick               ; A816
     RTS                         ; A819
-    .byte $AD,$74,$05,$D0,$17,$AD,$73,$05,$C9,$01,$F0,$0B,$AD,$73,$05,$D0
-    .byte $0B,$A9,$00,$8D,$75,$05,$60,$A9,$01,$8D,$DF,$0C,$AD,$73,$05,$38
-    .byte $E9,$01,$8D,$73,$05,$AD,$74,$05,$E9,$00,$8D,$74,$05,$A9,$01,$8D
-    .byte $75,$05,$60,$AD,$7B,$05,$C9,$00,$F0,$04,$20,$75,$A8,$60,$20,$80
-    .byte $A8,$AD,$7E,$05,$C9,$00,$F0,$01,$60,$A9,$43,$20,$5E,$E1,$20,$CF
-    .byte $EC,$AD,$71,$05,$18,$69,$01,$8D,$71,$05,$60
+    .byte $AD
+; data region $27681B-$276874 (unused): never-run code inside a routine whose bytes before $A81B are identified: (operand of LDA $0574), BNE $A836, LDA $0573, CMP #$01, BEQ $A831, LDA $0573, BNE $A836, LDA #$00, STA $0575, RTS, LDA #$01, STA $0CDF, LDA $0573, SEC, SBC #$01, STA $0573, LDA $0574, SBC #$00, STA $0574, LDA #$01, STA $0575, RTS ...; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 138-13F outside this run gives its entry points $A831, $A84D, $A858, $A863 (the instructions after each RTS/JMP), and no decoded code branches into it
+    .byte $74,$05,$D0,$17,$AD,$73,$05,$C9,$01,$F0,$0B,$AD,$73,$05,$D0,$0B
+    .byte $A9,$00,$8D,$75,$05,$60,$A9,$01,$8D,$DF,$0C,$AD,$73,$05,$38,$E9
+    .byte $01,$8D,$73,$05,$AD,$74,$05,$E9,$00,$8D,$74,$05,$A9,$01,$8D,$75
+    .byte $05,$60,$AD,$7B,$05,$C9,$00,$F0,$04,$20,$75,$A8,$60,$20,$80,$A8
+    .byte $AD,$7E,$05,$C9,$00,$F0,$01,$60,$A9,$43,$20,$5E,$E1,$20,$CF,$EC
+    .byte $AD,$71,$05,$18,$69,$01,$8D,$71,$05,$60
 StartRoundEndDelay:
 ; 16-bit counter $057C/$057D = 600 frames
     LDA #$58                    ; A875
@@ -608,28 +635,34 @@ B13B_A890:
     .byte $05,$60
 SpawnPauseObject:
 ; called by HandlePause ($E8F6) when Start pauses: record $0C02 type 4 at object 0's position ($0840/$0850, $0870/$0880), SpawnObjectSlots1to3
+; data region $2768D9-$2768DC (code): first instructions of SpawnPauseObject $A8D9 (LDY #0, LDA #4: the type of the pause object); HandlePause calls it ($E8F6, JSR $A8D9) when Start is pressed, which recorded play never did; the rest of the routine is a copy of identified code
     .byte $A0,$00,$A9,$04,$8D,$02,$0C,$A9,$00,$8D,$03,$0C,$A9,$00,$8D,$04
     .byte $0C,$A9,$00,$8D,$05,$0C,$B9,$40,$08,$8D,$06,$0C,$B9,$50,$08,$8D
     .byte $07,$0C,$B9,$70,$08,$8D,$08,$0C,$B9,$80,$08,$8D,$09,$0C,$A9,$00
     .byte $8D,$0A,$0C,$A9,$00,$8D,$0B,$0C,$A9,$FF,$8D,$0C,$0C,$A9,$00,$8D
-    .byte $0D,$0C,$A9,$06,$8D,$0E,$0C,$A9,$08,$8D,$0F,$0C,$A9,$62,$8D,$10
-    .byte $0C,$A9,$00,$8D,$11,$0C,$A9,$02,$85,$04,$A9,$0C,$85,$05,$20,$12
-    .byte $EE,$20,$18,$ED,$60,$01,$02,$03,$04,$05,$06,$07,$08,$09,$0A,$AD
-    .byte $99,$05,$20,$49,$E1,$56,$A9,$8B,$A9,$C0,$A9,$F5,$A9,$A6,$2D,$A9
+    .byte $0D,$0C,$A9
+; data region $27691C-$27693D (code): rest of SpawnPauseObject $A8D9 (record bytes $0C0E-$0C11 = 6, 8, $62, 0, then SpawnObjectSlots1to3 with the record $0C02: JSR $EE12, JSR $ED18, RTS at $A93D), called by HandlePause ($E8F6) when Start is pressed
+    .byte $06,$8D,$0E,$0C,$A9,$08,$8D,$0F,$0C,$A9,$62,$8D,$10,$0C,$A9,$00
+    .byte $8D,$11,$0C,$A9,$02,$85,$04,$A9,$0C,$85,$05,$20,$12,$EE,$20,$18
+    .byte $ED,$60,$01,$02,$03,$04,$05,$06,$07,$08,$09,$0A
+; data region $276948-$276A29 (unused): a routine at $A948 that nothing calls: LDA $0599, JSR JumpTableA with the four words $A94E-$A955 ($A956, $A98B, $A9C0, $A9F5); each queues a 3-tile row at PPU $2089 into the VRAM queue $0300 (write pointer $2D) from the two-entry tile table $AA2A (patterns 0-0-0, 0-0-1, 0-1-1, 1-1-1: a 3-step meter for $0599 = 0-3), RTS at $AA29; no JSR/JMP operand, word or immediate pair in banks 138-13F gives $A948
+    .byte $AD,$99,$05,$20,$49,$E1,$56,$A9,$8B,$A9,$C0,$A9,$F5,$A9,$A6,$2D
+    .byte $A9,$20,$9D,$00,$03,$E8,$A9,$89,$9D,$00,$03,$E8,$A9,$42,$9D,$00
+    .byte $03,$E8,$A9,$00,$A8,$B9,$2A,$AA,$9D,$00,$03,$A9,$00,$A8,$E8,$B9
+    .byte $2A,$AA,$9D,$00,$03,$A9,$00,$A8,$E8,$B9,$2A,$AA,$9D,$00,$03,$E8
+    .byte $86,$2D,$60,$A6,$2D,$A9,$20,$9D,$00,$03,$E8,$A9,$89,$9D,$00,$03
+    .byte $E8,$A9,$42,$9D,$00,$03,$E8,$A9,$00,$A8,$B9,$2A,$AA,$9D,$00,$03
+    .byte $A9,$00,$A8,$E8,$B9,$2A,$AA,$9D,$00,$03,$A9,$01,$A8,$E8,$B9,$2A
+    .byte $AA,$9D,$00,$03,$E8,$86,$2D,$60,$A6,$2D,$A9,$20,$9D,$00,$03,$E8
+    .byte $A9,$89,$9D,$00,$03,$E8,$A9,$42,$9D,$00,$03,$E8,$A9,$00,$A8,$B9
+    .byte $2A,$AA,$9D,$00,$03,$A9,$01,$A8,$E8,$B9,$2A,$AA,$9D,$00,$03,$A9
+    .byte $01,$A8,$E8,$B9,$2A,$AA,$9D,$00,$03,$E8,$86,$2D,$60,$A6,$2D,$A9
     .byte $20,$9D,$00,$03,$E8,$A9,$89,$9D,$00,$03,$E8,$A9,$42,$9D,$00,$03
-    .byte $E8,$A9,$00,$A8,$B9,$2A,$AA,$9D,$00,$03,$A9,$00,$A8,$E8,$B9,$2A
-    .byte $AA,$9D,$00,$03,$A9,$00,$A8,$E8,$B9,$2A,$AA,$9D,$00,$03,$E8,$86
-    .byte $2D,$60,$A6,$2D,$A9,$20,$9D,$00,$03,$E8,$A9,$89,$9D,$00,$03,$E8
-    .byte $A9,$42,$9D,$00,$03,$E8,$A9,$00,$A8,$B9,$2A,$AA,$9D,$00,$03,$A9
-    .byte $00,$A8,$E8,$B9,$2A,$AA,$9D,$00,$03,$A9,$01,$A8,$E8,$B9,$2A,$AA
-    .byte $9D,$00,$03,$E8,$86,$2D,$60,$A6,$2D,$A9,$20,$9D,$00,$03,$E8,$A9
-    .byte $89,$9D,$00,$03,$E8,$A9,$42,$9D,$00,$03,$E8,$A9,$00,$A8,$B9,$2A
-    .byte $AA,$9D,$00,$03,$A9,$01,$A8,$E8,$B9,$2A,$AA,$9D,$00,$03,$A9,$01
-    .byte $A8,$E8,$B9,$2A,$AA,$9D,$00,$03,$E8,$86,$2D,$60,$A6,$2D,$A9,$20
-    .byte $9D,$00,$03,$E8,$A9,$89,$9D,$00,$03,$E8,$A9,$42,$9D,$00,$03,$E8
-    .byte $A9,$01,$A8,$B9,$2A,$AA,$9D,$00,$03,$A9,$01,$A8,$E8,$B9,$2A,$AA
-    .byte $9D,$00,$03,$A9,$01,$A8,$E8,$B9,$2A,$AA,$9D,$00,$03,$E8,$86,$2D
-    .byte $60,$00,$13
+    .byte $E8,$A9,$01,$A8,$B9,$2A,$AA,$9D,$00,$03,$A9,$01,$A8,$E8,$B9,$2A
+    .byte $AA,$9D,$00,$03,$A9,$01,$A8,$E8,$B9,$2A,$AA,$9D,$00,$03,$E8,$86
+    .byte $2D,$60
+; data region $276A2A-$276A2B (unused): the two-entry tile table of the unused meter routine $A948 ($00 and $13), read only by its LDA $AA2A,Y (Y = 0 or 1)
+    .byte $00,$13
 SpawnBasket:
 ; object type 1 at X $28, Y $50, hit class 2, slots 1-3; touched by the ball with gauge level 3 ($059D) it counts a hit ($05A0, sound $10, UpdateRecord), otherwise sound $14
     LDA #$01                    ; AA2C

@@ -447,6 +447,7 @@ LC311:
     ADC #$01                    ; C313
     JMP LC2DC                   ; C315
 LC318:
+; data region $0BC318-$0BC319 (unused): object type table LC318 entry 0: object types used are 1-$12 (spawn lists), $13-$1C (made by code) and $1D; type 0 marks a free slot and its handler word is never read
     .addr LC354                 ; C318
     .addr LC354                 ; C31A
     .addr LC370                 ; C31C
@@ -722,6 +723,7 @@ LC504:
 LC516:
     .addr LCDA6                 ; C516
     .addr LCDA9                 ; C518
+; data region $0BC51A-$0BC527 (table): type $12 state-handler words for states 2-8, read by LDA ($08),Y at $C305 (Y = ObjState*2); MoveObjectThenTurn sets state 2 when its timer runs out and state 2 leads on
     .addr LCDAC                 ; C51A
     .addr LCDAF                 ; C51C
     .addr LCDB2                 ; C51E
@@ -732,16 +734,19 @@ LC516:
 LC528:
     .addr LCDC1                 ; C528
     .addr LCDC4                 ; C52A
+; data region $0BC52C-$0BC52F (table): type $13 state-handler words for states 2-3, read by LDA ($08),Y at $C305 (MoveObjectThenTurn sets state 2, state 2 sets 3)
     .addr LCDC7                 ; C52C
     .addr LCDCA                 ; C52E
 LC530:
     .addr LCDCD                 ; C530
     .addr LCDD0                 ; C532
+; data region $0BC534-$0BC537 (table): type $14 state-handler words for states 2-3, read at $C305
     .addr LCDD3                 ; C534
     .addr LCDD6                 ; C536
 LC538:
     .addr LCDD9                 ; C538
     .addr LCDDC                 ; C53A
+; data region $0BC53C-$0BC53F (table): type $15 state-handler words for states 2-3, read at $C305
     .addr LCDDF                 ; C53C
     .addr LCDE2                 ; C53E
 LC540:
@@ -842,6 +847,7 @@ LC5DB:
 LC5EB:
     .byte $03
 LC5EC:
+; data region $0BC5EC-$0BC5EC (code): lone RTS: the state-3 handler (word at $C35A) and the target of the JMP $C5EC stubs
     .byte $60
 StartHitFlicker:
 ; object state handler: hides the object ($0800 = 3) for 4 frames, then state 5
@@ -896,7 +902,9 @@ LC641:
 LC642:
     .byte $00
 LC643:
-    .byte $05,$03
+    .byte $05
+; data region $0BC644-$0BC644 (unused): 4th byte ($03) after the 3-byte parameter block of WaitThenState5For10: the routine reads only 3 bytes; no operand or word gives $C644
+    .byte $03
 WaitThenState5For16:
 ; object state handler: timer 16, state 5
     LDY CurObject               ; C645
@@ -912,7 +920,9 @@ LC65B:
 LC65C:
     .byte $00
 LC65D:
-    .byte $05,$03
+    .byte $05
+; data region $0BC65E-$0BC65E (unused): 4th byte ($03) after the 3-byte parameter block of WaitThenState5For16; only 3 bytes are read, no reference to $C65E
+    .byte $03
 WaitThenState5For22:
 ; object state handler: timer 22, state 5
     LDY CurObject               ; C65F
@@ -928,7 +938,9 @@ LC675:
 LC676:
     .byte $00
 LC677:
-    .byte $05,$03
+    .byte $05
+; data region $0BC678-$0BC678 (unused): 4th byte ($03) after the 3-byte parameter block of WaitThenState5For22; only 3 bytes are read, no reference to $C678
+    .byte $03
 StartObjectExplosion:
 ; object state handler: sound $11, frame $24, timer 8, state 10
     LDA #$11                    ; C679
@@ -1390,6 +1402,7 @@ LC98E:
 LC991:
     JMP WaitThenState5For10     ; C991
 LC994:
+; data region $0BC994-$0BC994 (code): RTS, the type 6 handler for states 7/8 (words at $C3EE/$C3F0 point at $C994)
     .byte $60
 LC995:
     JMP StartObjectExplosion    ; C995
@@ -1440,6 +1453,7 @@ LC9E8:
 LC9E9:
     JMP MoveObjectThenState3    ; C9E9
 LC9EC:
+; data region $0BC9EC-$0BC9EE (code): JMP $C5EC stub: type 7 state 3 handler (word at $C402)
     .byte $4C,$EC,$C5
 LC9EF:
     JMP StartHitFlicker         ; C9EF
@@ -1450,6 +1464,7 @@ LC9F5:
 LC9F8:
     JMP WaitThenState5For16     ; C9F8
 LC9FB:
+; data region $0BC9FB-$0BC9FD (code): JMP $C65F stub: type 7 state 8 handler (word at $C40C)
     .byte $4C,$5F,$C6
 LC9FE:
     LDY CurObject               ; C9FE
@@ -1500,8 +1515,11 @@ LCA59:
 LCA5A:
     .byte $16
 LCA5B:
+; data region $0BCA5B-$0BCA76 (code): type 7 state 11 handler (word in the table at $C412-$C41C)
     .byte $AC,$08,$06,$AD,$77,$CA,$99,$90,$09,$AD,$78,$CA,$99,$B8,$09,$AD
-    .byte $79,$CA,$99,$18,$09,$AD,$7A,$CA,$99,$00,$08,$60,$04,$00,$0C,$03
+    .byte $79,$CA,$99,$18,$09,$AD,$7A,$CA,$99,$00,$08,$60
+; data region $0BCA77-$0BCA7A (table): parameter bytes of the type 7 state 11 handler (04 00 0C 03), read by the handler code before it
+    .byte $04,$00,$0C,$03
 LCA7B:
     LDY CurObject               ; CA7B
     LDA ObjTimerLo,Y            ; CA7E
@@ -1516,18 +1534,28 @@ LCA93:
     JSR DecrementObjectTimer    ; CA93
     RTS                         ; CA96
 LCA97:
+; data region $0BCA97-$0BCA98 (table): parameter bytes of LCA7B (type 7 state 12), read at $CA86/$CA8C
     .byte $09
 LCA98:
     .byte $01
 LCA99:
+; data region $0BCA99-$0BCAB4 (code): type 7 state 13 handler (word in the table at $C412-$C41C)
     .byte $AC,$08,$06,$AD,$B5,$CA,$99,$90,$09,$AD,$B6,$CA,$99,$B8,$09,$AD
-    .byte $B7,$CA,$99,$18,$09,$AD,$B8,$CA,$99,$00,$08,$60,$0A,$00,$0C,$03
+    .byte $B7,$CA,$99,$18,$09,$AD,$B8,$CA,$99,$00,$08,$60
+; data region $0BCAB5-$0BCAB8 (table): parameter bytes of the type 7 state 13 handler
+    .byte $0A,$00,$0C,$03
 LCAB9:
+; data region $0BCAB9-$0BCAD4 (code): type 7 state 14 handler (word in the table at $C412-$C41C)
     .byte $AC,$08,$06,$AD,$D5,$CA,$99,$90,$09,$AD,$D6,$CA,$99,$B8,$09,$AD
-    .byte $D7,$CA,$99,$18,$09,$AD,$D8,$CA,$99,$00,$08,$60,$10,$00,$0C,$03
+    .byte $D7,$CA,$99,$18,$09,$AD,$D8,$CA,$99,$00,$08,$60
+; data region $0BCAD5-$0BCAD8 (table): parameter bytes of the type 7 state 14 handler
+    .byte $10,$00,$0C,$03
 LCAD9:
+; data region $0BCAD9-$0BCAF4 (code): type 7 state 15 handler (word in the table at $C412-$C41C)
     .byte $AC,$08,$06,$AD,$F5,$CA,$99,$90,$09,$AD,$F6,$CA,$99,$B8,$09,$AD
-    .byte $F7,$CA,$99,$18,$09,$AD,$F8,$CA,$99,$00,$08,$60,$16,$00,$0C,$03
+    .byte $F7,$CA,$99,$18,$09,$AD,$F8,$CA,$99,$00,$08,$60
+; data region $0BCAF5-$0BCAF8 (table): parameter bytes of the type 7 state 15 handler
+    .byte $16,$00,$0C,$03
 LCAF9:
     LDA #$11                    ; CAF9
     STA SndRequest              ; CAFB
@@ -1691,6 +1719,7 @@ LCBFD:
 LCC00:
     JMP MoveObjectThenState3    ; CC00
 LCC03:
+; data region $0BCC03-$0BCC05 (code): JMP $C5EC stub: type $A state 3 handler (word at $C464)
     .byte $4C,$EC,$C5
 LCC06:
     JMP StartHitFlicker         ; CC06
@@ -1721,6 +1750,7 @@ LCC2A:
 LCC2D:
     JMP MoveObjectAlongDirection; CC2D
 LCC30:
+; data region $0BCC30-$0BCC3E (code): JMP stubs: type $B state 4-8 handlers (words at $C482-$C48A)
     .byte $4C,$04,$C8
 LCC33:
     .byte $4C,$07,$C8
@@ -1801,6 +1831,7 @@ LCCA2:
 LCCA5:
     JMP MoveObjectThenTurn      ; CCA5
 LCCA8:
+; data region $0BCCA8-$0BCCAD (code): JMP $C5C6 / JMP $C5EC stubs: type $E state 2-3 handlers (state table words)
     .byte $4C,$C6,$C5
 LCCAB:
     .byte $4C,$EC,$C5
@@ -1907,6 +1938,7 @@ LCD55:
 LCD58:
     JMP MoveObjectThenTurn      ; CD58
 LCD5B:
+; data region $0BCD5B-$0BCD60 (code): JMP $C5C6 / JMP $C5EC stubs: type $F state 2-3 handlers
     .byte $4C,$C6,$C5
 LCD5E:
     .byte $4C,$EC,$C5
@@ -1925,6 +1957,7 @@ LCD70:
 LCD73:
     JMP MoveObjectThenTurn      ; CD73
 LCD76:
+; data region $0BCD76-$0BCD7B (code): JMP $C5C6 / JMP $C5EC stubs: type $10 state 2-3 handlers
     .byte $4C,$C6,$C5
 LCD79:
     .byte $4C,$EC,$C5
@@ -1943,6 +1976,7 @@ LCD8B:
 LCD8E:
     JMP MoveObjectThenTurn      ; CD8E
 LCD91:
+; data region $0BCD91-$0BCD96 (code): JMP $C5C6 / JMP $C5EC stubs: type $11 state 2-3 handlers
     .byte $4C,$C6,$C5
 LCD94:
     .byte $4C,$EC,$C5
@@ -1961,6 +1995,7 @@ LCDA6:
 LCDA9:
     JMP MoveObjectThenTurn      ; CDA9
 LCDAC:
+; data region $0BCDAC-$0BCDB7 (code): JMP stubs: type $12 state 2-5 handlers (words at $C51A-$C520)
     .byte $4C,$C6,$C5
 LCDAF:
     .byte $4C,$EC,$C5
@@ -1987,6 +2022,7 @@ LCDCD:
 LCDD0:
     JMP MoveObjectThenTurn      ; CDD0
 LCDD3:
+; data region $0BCDD3-$0BCDD8 (code): JMP $C5C6 / JMP $C5EC stubs: type $14 state 2-3 handlers (words at $C534-$C536)
     .byte $4C,$C6,$C5
 LCDD6:
     .byte $4C,$EC,$C5
@@ -1995,6 +2031,7 @@ LCDD9:
 LCDDC:
     JMP MoveObjectThenTurn      ; CDDC
 LCDDF:
+; data region $0BCDDF-$0BCDE4 (code): JMP $C5C6 / JMP $C5EC stubs: type $15 state 2-3 handlers (words at $C53C-$C53E)
     .byte $4C,$C6,$C5
 LCDE2:
     .byte $4C,$EC,$C5
@@ -2995,7 +3032,9 @@ GetTurnDirectionPlus:
     RTS                         ; D508
 LD509:
     .byte $44,$48,$4C,$50,$54,$58,$5C,$60,$84,$88,$8C,$90,$94,$98,$9C,$A0
-    .byte $C4,$C4,$CC,$D0,$D4,$D8,$DC,$E0,$04,$08,$0C,$10,$14,$18,$1C,$20
+    .byte $C4,$C4,$CC,$D0,$D4,$D8,$DC,$E0,$04
+; data region $0BD522-$0BD528 (table): turn table $D509 entries $19-$1F, read by LDA $D509,Y at $D502 (Y = ObjDirection/8, 0-31)
+    .byte $08,$0C,$10,$14,$18,$1C,$20
 LD529:
     .byte $BC,$E0,$E4,$E8,$EC,$F0,$F4,$F8,$FC,$20,$24,$28,$2C,$30,$34,$38
     .byte $3C,$60,$64,$68,$6C,$70,$74,$78,$7C,$A0,$A4,$A8,$AC,$B0,$B4,$B8
@@ -3651,7 +3690,9 @@ LDA0A:
 LDA0B:
     .byte $01
 LDA0C:
-    .byte $01,$03
+    .byte $01
+; data region $0BDA0D-$0BDA0D (unused): $03 after the table LDA0C: the only reader is LDA $DA0C at $D9E1 (no index), so $DA0D is never read; no operand or word gives $DA0D
+    .byte $03
 LDA0E:
     RTS                         ; DA0E
 CheckShotHits:
@@ -4168,6 +4209,7 @@ LDE0B:
     JSR ClearPaletteToBlack     ; DE1C
     JMP RunScene                ; DE1F
 LDE22:
+; data region $0BDE22-$0BDE22 (unused): entry 0 of the table LDE22: it is read with Y = Round after the BEQ at $DD8E skips round 0, so only entries 1-3 are read
     .byte $00,$01,$02,$03
 LDE26:
     .byte $01,$02,$03,$00
@@ -4379,9 +4421,11 @@ LoadSceneChrBanks:
     JSR MapSceneBank            ; DFA4
     JSR LoadChrBankList         ; DFA7
     RTS                         ; DFAA
+    .byte $00
+; data region $0BDFAC-$0BDFFF (other): 84 bytes of $00 fill to the end of bank 05E
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00

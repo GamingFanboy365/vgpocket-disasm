@@ -128,8 +128,10 @@ B054_80F0:
     LDX SndScratch              ; 80F0
     LDY SndScratch+1            ; 80F2
     RTS                         ; 80F4
-    .byte $8D,$5D,$0E,$C9,$00,$F0,$03,$4C,$12,$80,$AD,$0B,$0E,$D0,$0C,$AD
-    .byte $07,$0E,$F0,$07,$A2,$00,$A0,$00,$20,$1B,$81,$60
+    .byte $8D
+; data region $0A80F6-$0A8110 (unused): never-run code inside a routine whose bytes before $80F6 are identified: (operand of STA $0E5D), CMP #$00, BEQ $80FF, JMP $8012, LDA $0E0B, BNE $8110, LDA $0E07, BEQ $8110, LDX #$00, LDY #$00, JSR $811B, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 040-05F outside this run gives $80FF, and no decoded code branches into it
+    .byte $5D,$0E,$C9,$00,$F0,$03,$4C,$12,$80,$AD,$0B,$0E,$D0,$0C,$AD,$07
+    .byte $0E,$F0,$07,$A2,$00,$A0,$00,$20,$1B,$81,$60
 B054_8111:
     LDA #$30                    ; 8111
     STA SQ1_VOL,X               ; 8113
@@ -152,6 +154,7 @@ B054_812D:
     ORA #$08                    ; 8139
     STA SQ1_HI,Y                ; 813B
     JMP DelayAfterApuWrite      ; 813E
+; data region $0A8141-$0A8161 (unused): never-run code from $8141 (after the JMP at $813E): LDA $0E6A, BEQ $8157, INC $0E70, LDA $0E70, CMP $0E6A, BNE $8157, LDA #$00, STA $0E70, RTS, LDA $0E00, CMP $0E69, BEQ $8162, JSR $80F5 (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 040-05F outside this run gives its entry points $8141, $8157 (the instructions after each RTS/JMP), and no decoded code branches into it
     .byte $AD,$6A,$0E,$F0,$11,$EE,$70,$0E,$AD,$70,$0E,$CD,$6A,$0E,$D0,$06
     .byte $A9,$00,$8D,$70,$0E,$60,$AD,$00,$0E,$CD,$69,$0E,$F0,$03,$20,$F5
     .byte $80
@@ -268,6 +271,7 @@ B054_821C:
     SBC #$40                    ; 823A
     BCC B054_8247               ; 823C
     STA SndTriLinear            ; 823E
+; data region $0A8241-$0A8246 (code): STA $4008 / JSR $8CAA after STA SndTriLinear at $823E: the path when the BCC at $823C is not taken (triangle channel set-up)
     .byte $8D,$08,$40,$20,$AA,$8C
 B054_8247:
     RTS                         ; 8247
@@ -365,6 +369,7 @@ B054_82EB:
     STA SndVolEnvStep,X         ; 82EE
     JMP B054_8258               ; 82F1
 B054_82F4:
+; data region $0A82F4-$0A8307 (code): volume-envelope handler: entry 1 of the jump table $8DCC (word at $8DCE, indexed by channel flags &6); DEC $0E9B,X ... INC $0E5B,X / RTS
     .byte $DE,$9B,$0E,$30,$49,$DE,$5B,$0E,$30,$06,$BD,$5B,$0E,$4C,$82,$82
     .byte $FE,$5B,$0E,$60
 B054_8308:
@@ -666,6 +671,7 @@ B054_8521:
     BMI B054_855F               ; 8525
     LDA B054_8DBA,X             ; 8527
     LDX SndCurChannel           ; 852A
+; data region $0A852D-$0A8533 (code): CMP #$37 / BCS / JMP $8CF9: the noise-drum path of the note handler (sounds $37 and up go to PlayDmcSample, others to PlayDrumSound)
     .byte $C9,$37,$B0,$35,$4C,$F9,$8C
 B054_8534:
     LDA SndChanFlags,X          ; 8534
@@ -1576,7 +1582,9 @@ B054_8C80:
     LDX SndCurChannel           ; 8C80
     RTS                         ; 8C83
 B054_8C84:
-    .byte $A9,$30,$8D,$0C,$40,$20,$AA,$8C,$60
+    .byte $A9
+; data region $0A8C85-$0A8C8C (code): noise end-of-sound handler $8C84 (entry 3 of the per-channel table $8DD4, word at $8DDA): LDA #$30 / STA $400C / JSR $8CAA / RTS
+    .byte $30,$8D,$0C,$40,$20,$AA,$8C,$60
 AdvanceChannelPointer:
 ; channel data pointer $0E25/$0E2B,X = ($A0) + Y + 1
     INY                         ; 8C8D
@@ -1644,8 +1652,10 @@ PlayRequestedSound:
     LDA B054_909B,Y             ; 8CF2
     JSR StartSound              ; 8CF5
     RTS                         ; 8CF8
-    .byte $8D,$CB,$0E,$A9,$3D,$20,$0B,$8D,$AD,$CB,$0E,$20,$44,$80,$A8,$A9
-    .byte $07,$60
+    .byte $8D
+; data region $0A8CFA-$0A8D0A (code): PlayDrumSound $8CF9, reached by the JMP at $8531
+    .byte $CB,$0E,$A9,$3D,$20,$0B,$8D,$AD,$CB,$0E,$20,$44,$80,$A8,$A9,$07
+    .byte $60
 SelectSoundStubY:
 ; Y = $31 if A is $32 or $36, else $3D; A = 7; UpdateSoundChannel reloads A right after the call
     LDY #$31                    ; 8D0B
@@ -1957,10 +1967,14 @@ B054_9084:
 B054_9091:
     .byte $01,$EE,$86,$34,$33,$24,$13,$12,$12,$FF
 B054_909B:
-    .byte $28,$29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37
-    .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
-    .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
+    .byte $28,$29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36
+; data region $0A90AA-$0A90AA (unused): sound request table $909B entry $0F (sound $37): requests written to $0ECD are $00, $11-$15, $FE/$FF and Round+2 = 2-5 at $EDC4, so entry $0F is never read
+    .byte $37,$06,$07,$08,$09,$0A,$0B
+; data region $0A90B1-$0A90CA (unused): sound request table $909B entries $16-$2F: no code writes requests above $15 (except $FE/$FF, handled before the table)
+    .byte $0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$1A,$1B
+    .byte $1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B054_90CB:
+; data region $0A90CB-$0A90CC (unused): sound pointer table $90CB entry 0 (word $0000), read at $8061 with Y = sound*2: StartSound gets sound numbers only from the request table $909B ($28-$37) and from the noise-note table $8DBA via PlayDrumSound (1-5; $37-$3B go to PlayDmcSample first), so sound 0 is never started
     .byte $00,$00
 ; data region $0A90CD-$0A90D6 (table): sound pointer table at $90CB (read at $8061 in StartSound), entries 1-5: the drum sounds selected by noise notes through the table $8DBA
     .addr B054_8E30             ; 90CD
@@ -1999,6 +2013,7 @@ B054_9131:
     .byte $C1,$E4,$B1,$C1,$E3,$71,$C1,$51,$C1,$21,$C1,$07,$C3,$C3,$C3,$C3
     .byte $FE,$FF
     .addr B054_9131             ; 9183
+; data region $0A9185-$0A9185 (unused): $FD after the FE FF jump word that ends the sound stream before it: the stream reader jumps at FE FF and never reaches this byte
     .byte $FD
 B054_9186:
     .byte $EA,$03,$D6,$70,$02,$12,$E3,$40,$00,$40,$00,$E4,$B0,$E3,$00,$20
@@ -2014,6 +2029,7 @@ B054_9186:
     .byte $70,$B0,$70,$00,$40,$70,$E3,$00,$40,$70,$E2,$01,$C3,$C3,$C3,$C3
     .byte $FE,$FF
     .addr B054_9186             ; 9238
+; data region $0A923A-$0A923A (unused): $FD after an FE FF jump word ending a sound stream; never reached
     .byte $FD
 B054_923B:
     .byte $EA,$03,$D6,$02,$E3,$01,$01,$01,$C1,$41,$41,$41,$C1,$21,$21,$21
@@ -2022,6 +2038,7 @@ B054_923B:
     .byte $C1,$41,$C1,$41,$C1,$21,$C1,$91,$C1,$71,$C1,$21,$C1,$51,$C1,$21
     .byte $C1,$01,$C1,$01,$01,$C3,$C3,$C3,$C3,$FE,$FF
     .addr B054_923B             ; 9286
+; data region $0A9288-$0A9288 (unused): $FD after an FE FF jump word ending a sound stream; never reached
     .byte $FD
 B054_9289:
     .byte $02,$00
@@ -2053,6 +2070,7 @@ B054_9293:
     .byte $00,$90,$00,$90,$00,$70,$C0,$50,$40,$70,$00,$70,$00,$50,$00,$50
     .byte $00,$FE,$FF
     .addr B054_9293             ; 93D6
+; data region $0A93D8-$0A93D8 (unused): $FD after an FE FF jump word ending a sound stream; never reached
     .byte $FD
 B054_93D9:
     .byte $EA,$03,$D5,$70,$02,$12,$E4,$70,$70,$70,$70,$E3,$00,$00,$00,$00
@@ -2077,6 +2095,7 @@ B054_93D9:
     .byte $00,$90,$00,$70,$C0,$50,$40,$70,$00,$70,$00,$50,$00,$50,$00,$FE
     .byte $FF
     .addr B054_93D9             ; 951A
+; data region $0A951C-$0A951C (unused): $FD after an FE FF jump word ending a sound stream; never reached
     .byte $FD
 B054_951D:
     .byte $EA,$03,$D5,$02,$E3,$01,$01,$41,$41,$71,$71,$41,$41,$41,$41,$71
@@ -2089,6 +2108,7 @@ B054_951D:
     .byte $C1,$71,$C1,$71,$C1,$71,$C1,$71,$71,$C1,$71,$71,$C1,$71,$C1,$71
     .byte $C1,$71,$C1,$71,$C1,$FE,$FF
     .addr B054_951D             ; 95A4
+; data region $0A95A6-$0A95A6 (unused): $FD after an FE FF jump word ending a sound stream; never reached
     .byte $FD
 B054_95A7:
     .byte $02,$00
@@ -2110,6 +2130,7 @@ B054_95B1:
     .byte $C3,$C3,$E4,$70,$91,$70,$41,$C1,$C3,$C3,$C3,$C3,$E3,$01,$C1,$21
     .byte $C1,$41,$21,$03,$FE,$FF
     .addr B054_95B1             ; 9657
+; data region $0A9659-$0A9659 (unused): $FD after an FE FF jump word ending a sound stream; never reached
     .byte $FD
 B054_965A:
     .byte $EA,$04,$D6,$70,$02,$12,$E2,$05,$E3,$41,$41,$51,$73,$E4,$90,$C0
@@ -2123,6 +2144,7 @@ B054_965A:
     .byte $C3,$C3,$C3,$C3,$E4,$01,$C1,$21,$21,$40,$50,$71,$01,$C1,$01,$C1
     .byte $21,$21,$40,$50,$71,$01,$C1,$FE,$FF
     .addr B054_965A             ; 96F3
+; data region $0A96F5-$0A96F5 (unused): $FD after an FE FF jump word ending a sound stream; never reached
     .byte $FD
 B054_96F6:
     .byte $EA,$04,$D6,$02,$E3,$01,$01,$41,$C1,$41,$41,$71,$C1,$41,$C1,$41
@@ -2135,6 +2157,7 @@ B054_96F6:
     .byte $21,$20,$20,$41,$40,$40,$51,$C1,$01,$C1,$21,$C1,$41,$C1,$01,$C1
     .byte $01,$C1,$21,$C1,$41,$C1,$01,$C1,$FE,$FF
     .addr B054_96F6             ; 9780
+; data region $0A9782-$0A9782 (unused): $FD after an FE FF jump word ending a sound stream; never reached
     .byte $FD
 B054_9783:
     .byte $02,$00
@@ -2157,6 +2180,7 @@ B054_978D:
     .byte $E4,$B0,$E3,$40,$80,$B0,$E2,$40,$80,$B0,$80,$40,$E3,$B0,$80,$40
     .byte $E4,$90,$E3,$00,$40,$90,$E2,$00,$40,$95,$FE,$FF
     .addr B054_978D             ; 9849
+; data region $0A984B-$0A984B (unused): $FD after an FE FF jump word ending a sound stream; never reached
     .byte $FD
 B054_984C:
     .byte $EA,$03,$D7,$70,$02,$12,$E3,$01,$E4,$91,$E3,$01,$E4,$91,$E3,$01
@@ -2169,6 +2193,7 @@ B054_984C:
     .byte $40,$E4,$B0,$81,$C1,$90,$C0,$E3,$00,$C0,$40,$C0,$E4,$90,$C0,$E3
     .byte $40,$C0,$00,$C0,$FE,$FF
     .addr B054_984C             ; 98D2
+; data region $0A98D4-$0A98D4 (unused): $FD after an FE FF jump word ending a sound stream; never reached
     .byte $FD
 B054_98D5:
     .byte $EA,$03,$D7,$02,$E3,$41,$C1,$C1,$91,$C1,$C1,$21,$C1,$C1,$51,$C1
@@ -2177,6 +2202,7 @@ B054_98D5:
     .byte $C1,$C1,$71,$C1,$41,$91,$C1,$C1,$41,$C1,$C1,$21,$C1,$C1,$21,$C1
     .byte $21,$41,$C1,$41,$41,$41,$41,$41,$41,$41,$91,$C1,$91,$FE,$FF
     .addr B054_98D5             ; 9924
+; data region $0A9926-$0A9926 (unused): $FD after an FE FF jump word ending a sound stream; never reached
     .byte $FD
 B054_9927:
     .byte $02,$00
@@ -2197,6 +2223,7 @@ B054_9931:
     .byte $B1,$71,$41,$E4,$B1,$E3,$B1,$71,$41,$E4,$B1,$E3,$71,$51,$21,$E4
     .byte $B1,$E3,$71,$51,$21,$E4,$B1,$E3,$0F,$FE,$FF
     .addr B054_9931             ; 99CC
+; data region $0A99CE-$0A99CE (unused): $FD after an FE FF jump word ending a sound stream; never reached
     .byte $FD
 B054_99CF:
     .byte $EA,$05,$D6,$70,$02,$12,$E4,$71,$91,$E3,$01,$41,$21,$41,$E4,$71
@@ -2215,6 +2242,7 @@ B054_99CF:
     .byte $71,$E2,$41,$E3,$B1,$71,$E4,$20,$20,$21,$70,$70,$71,$B0,$B0,$B1
     .byte $E3,$20,$20,$21,$0F,$FE,$FF
     .addr B054_99CF             ; 9AB6
+; data region $0A9AB8-$0A9AB8 (unused): $FD after an FE FF jump word ending a sound stream; never reached
     .byte $FD
 B054_9AB9:
     .byte $EA,$05,$D6,$02,$E3,$01,$C1,$41,$C1,$21,$21,$21,$21,$41,$01,$41
@@ -2227,6 +2255,7 @@ B054_9AB9:
     .byte $C1,$41,$C1,$41,$41,$21,$C1,$21,$C1,$21,$21,$21,$21,$01,$01,$01
     .byte $01,$01,$C1,$01,$C1,$FE,$FF
     .addr B054_9AB9             ; 9B40
+; data region $0A9B42-$0A9B42 (unused): $FD after an FE FF jump word ending a sound stream; never reached
     .byte $FD
 B054_9B43:
     .byte $02,$00
@@ -2247,6 +2276,7 @@ B054_9B4D:
     .byte $71,$21,$E4,$71,$E3,$22,$70,$22,$70,$A2,$70,$E4,$B2,$70,$E3,$01
     .byte $C1,$01,$C1,$01,$C1,$01,$C1,$FE,$FF
     .addr B054_9B4D             ; 9BE6
+; data region $0A9BE8-$0A9BE8 (unused): $FD after an FE FF jump word ending a sound stream; never reached
     .byte $FD
 B054_9BE9:
     .byte $EA,$03,$D6,$70,$02,$12,$E3,$02,$20,$02,$20,$41,$51,$71,$E2,$01
@@ -2260,6 +2290,7 @@ B054_9BE9:
     .byte $21,$E4,$A1,$C1,$E3,$21,$C1,$E4,$71,$C1,$71,$C1,$72,$70,$72,$70
     .byte $E3,$01,$01,$01,$01,$01,$01,$01,$01,$FE,$FF
     .addr B054_9BE9             ; 9C84
+; data region $0A9C86-$0A9C86 (unused): $FD after an FE FF jump word ending a sound stream; never reached
     .byte $FD
 B054_9C87:
     .byte $EA,$03,$D6,$02,$E3,$01,$C1,$01,$C1,$41,$C1,$71,$C1,$01,$C1,$01
@@ -2272,6 +2303,7 @@ B054_9C87:
     .byte $21,$21,$C1,$21,$21,$71,$C1,$71,$C1,$71,$71,$71,$71,$01,$C1,$01
     .byte $C1,$01,$01,$01,$01,$FE,$FF
     .addr B054_9C87             ; 9D0E
+; data region $0A9D10-$0A9D10 (unused): $FD after an FE FF jump word ending a sound stream; never reached
     .byte $FD
 B054_9D11:
     .byte $00,$04

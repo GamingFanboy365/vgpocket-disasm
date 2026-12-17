@@ -2,6 +2,7 @@
 ; code 4926 bytes, CPU data 17, graphics 0, untouched 4797
 .segment "BANK_0AD"
 
+; data region $15A000-$15A000 (unused): bank number byte $0D (the bank's place in the program block, $0AD - $A0); bank 0AD code starts at $A001 and no code reads $A000 (no operand or immediate pair gives it in banks 0AC-0AF)
     .byte $0D
 MoveEnemyKindsC0Up:
 ; MoveEnemySlot's kind chain continued from $D46B: kinds $C0, $D0, $D2, $D4, $D5 and $E0 move by their own rules, each ends in StepToNextEnemy
@@ -379,6 +380,7 @@ B0AD_A311:
     BCC B0AD_A2DB               ; A31A
 B0AD_A31C:
     JMP B0AD_A320               ; A31C
+; data region $15A31F-$15A31F (unused): RTS after the JMP $A320 at $A31C that ends the routine before it: never reached (no branch, JSR/JMP operand or word gives $A31F)
     .byte $60
 B0AD_A320:
     LDA #$00                    ; A320

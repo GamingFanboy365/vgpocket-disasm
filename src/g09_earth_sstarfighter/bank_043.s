@@ -34,6 +34,7 @@ B043_8000:
     .addr B043_83C0             ; 8038
     .addr B043_83E0             ; 803A
     .addr B043_8400             ; 803C
+; data region $08603E-$08605F (unused): round 0 spawn page table entry $1F (word at $803E) and the page-0 row table it is followed by: scroll starts at $1EF0 and only moves down (ScrollDirection is only set to $80 at $C0F3, so ScrollMapDown never runs); on page 0 the scroll stops at ScrollYPos $00FF where the &$0F test fails, so SpawnEnemyList never reads page $1F or page 0 rows (CDL shows no read)
     .addr B043_8420             ; 803E
 B043_8040:
     .addr B043_8440             ; 8040
@@ -563,6 +564,7 @@ B043_8400:
     .addr B043_8CFF             ; 841C
     .addr B043_8CFF             ; 841E
 B043_8420:
+; data region $086420-$086440 (unused): round 0 page $1F row table and the empty spawn list $8440 that only page-0 rows point to; same reasoning as the page $1F/page 0 entries at $803E (no read in code paths, CDL unread)
     .addr B043_8D00             ; 8420
     .addr B043_8D00             ; 8422
     .addr B043_8D00             ; 8424
@@ -650,6 +652,7 @@ B043_857E:
     .byte $FF
 B043_857F:
     .byte $11,$B0,$08,$C0,$00,$8C,$02,$03,$00,$06,$01,$20,$11,$01,$00,$FF
+; data region $08658F-$08658F (unused): lone $FF between the end of spawn list $857F and list $8590: no row pointer of rounds 0/1 points at $858F (spawn09 scan of all page/row tables)
     .byte $FF
 B043_8590:
     .byte $FF

@@ -131,8 +131,9 @@ B13D_80F1:
     LDY SndScratch+1            ; 80F3
     RTS                         ; 80F5
     .byte $8D,$6F,$0C,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$1D,$0C,$D0,$0C,$AD
-    .byte $19,$0C,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$81,$60,$A9,$30,$9D,$00
-    .byte $40,$20,$AB,$8C,$D0,$12
+    .byte $19,$0C,$F0,$07,$A2,$00,$A0
+; data region $27A10D-$27A111 (unused): the operand of LDY #0 at $810C, JSR $811C (RestoreMusicChannel), RTS: the end of the driver routine at $80F6 (STA $0C6F; if not 0 JMP $8013; unless channel 0 is busy RestoreMusicChannel for channel 0), the same code as ApplySoundMute in other games; it never ran, its only caller is the JSR $80F6 at $8160 (no other operand, word or immediate pair in banks 138-13F gives $80F6); the bytes before it are identified
+    .byte $00,$20,$1C,$81,$60,$A9,$30,$9D,$00,$40,$20,$AB,$8C,$D0,$12
 RestoreMusicChannel:
 ; (in a data region here, same bytes as the decoded copies) volume $30 if the channel is resting or muted (flags & $41, mute byte), else ApplyChannelVolume, then rewrites the square-1 period (same code as RestoreMusicChannel/RestoreChannelVolume in other games)
     .byte $BD,$25,$0C,$29,$41,$0D,$7B,$0C,$D0,$EC,$BD,$6D,$0C,$20,$86,$82
@@ -2027,6 +2028,7 @@ B13D_936D:
     .byte $E3,$B1,$E4,$B1,$B1,$B1,$E3,$B1,$E4,$B1,$B1,$E3,$01,$21,$71,$01
     .byte $01,$01,$01,$FE,$FF
     .addr B13D_936D             ; 93D2
+; data region $27B3D4-$27B3D4 (unused): $FD byte (the driver's call/return command) after the stream command FE FF $936D (jump) that ends the stream before it: the handler at $8B24 reloads the stream pointer on FE FF, so the parser never reaches this byte; the next stream or sound header starts right after it; the same FE FF/FD ending as the other streams of this bank
     .byte $FD
 B13D_93D5:
     .byte $EA,$05,$D6,$B1,$17,$72,$E4,$71,$E3,$41,$01,$41,$01,$71,$41,$71
@@ -2035,6 +2037,7 @@ B13D_93D5:
     .byte $C3,$53,$C3,$73,$C3,$73,$C1,$E4,$71,$C1,$71,$C1,$E3,$01,$C1,$01
     .byte $FE,$FF
     .addr B13D_93D5             ; 9417
+; data region $27B419-$27B419 (unused): $FD byte (the driver's call/return command) after the stream command FE FF $93D5 (jump) that ends the stream before it: the handler at $8B24 reloads the stream pointer on FE FF, so the parser never reaches this byte; the next stream or sound header starts right after it; the same FE FF/FD ending as the other streams of this bank
     .byte $FD
 B13D_941A:
     .byte $EA,$05,$D6,$02,$E3,$01,$C1,$01,$C1,$01,$C1,$01,$C1,$41,$C1,$41
@@ -2043,6 +2046,7 @@ B13D_941A:
     .byte $C1,$51,$C1,$51,$C1,$21,$C1,$21,$C1,$21,$C1,$21,$C1,$21,$C1,$21
     .byte $C1,$01,$C1,$01,$C1,$FE,$FF
     .addr B13D_941A             ; 9461
+; data region $27B463-$27B463 (unused): $FD byte (the driver's call/return command) after the stream command FE FF $941A (jump) that ends the stream before it: the handler at $8B24 reloads the stream pointer on FE FF, so the parser never reaches this byte; the next stream or sound header starts right after it; the same FE FF/FD ending as the other streams of this bank
     .byte $FD
 B13D_9464:
     .byte $02,$00
@@ -2060,6 +2064,7 @@ B13D_946E:
     .byte $E3,$B1,$00,$E4,$B0,$E3,$00,$E4,$B0,$E3,$01,$21,$41,$71,$91,$B1
     .byte $FE,$FF
     .addr B13D_946E             ; 94D0
+; data region $27B4D2-$27B4D2 (unused): $FD byte (the driver's call/return command) after the stream command FE FF $946E (jump) that ends the stream before it: the handler at $8B24 reloads the stream pointer on FE FF, so the parser never reaches this byte; the next stream or sound header starts right after it; the same FE FF/FD ending as the other streams of this bank
     .byte $FD
 B13D_94D3:
     .byte $EA,$03,$D6,$B1,$17,$72,$E3,$01,$E4,$71,$E3,$41,$E4,$71,$E3,$41
@@ -2068,6 +2073,7 @@ B13D_94D3:
     .byte $C1,$91,$C1,$E4,$71,$E3,$21,$71,$21,$71,$21,$01,$C1,$01,$C1,$01
     .byte $C1,$FE,$FF
     .addr B13D_94D3             ; 9516
+; data region $27B518-$27B518 (unused): $FD byte (the driver's call/return command) after the stream command FE FF $94D3 (jump) that ends the stream before it: the handler at $8B24 reloads the stream pointer on FE FF, so the parser never reaches this byte; the next stream or sound header starts right after it; the same FE FF/FD ending as the other streams of this bank
     .byte $FD
 B13D_9519:
     .byte $EA,$03,$D6,$02,$E3,$01,$C1,$41,$C1,$41,$C1,$01,$C1,$51,$C1,$51
@@ -2075,6 +2081,7 @@ B13D_9519:
     .byte $C1,$41,$C1,$41,$C1,$41,$C1,$41,$C1,$21,$C1,$21,$C1,$21,$C1,$01
     .byte $C1,$01,$C1,$01,$01,$FE,$FF
     .addr B13D_9519             ; 9550
+; data region $27B552-$27B552 (unused): $FD byte (the driver's call/return command) after the stream command FE FF $9519 (jump) that ends the stream before it: the handler at $8B24 reloads the stream pointer on FE FF, so the parser never reaches this byte; the next stream or sound header starts right after it; the same FE FF/FD ending as the other streams of this bank
     .byte $FD
 B13D_9553:
     .byte $02,$00
@@ -2094,6 +2101,7 @@ B13D_955D:
     .byte $E4,$B0,$E3,$90,$E4,$90,$E3,$70,$E4,$B0,$E3,$01,$20,$E2,$20,$40
     .byte $20,$E3,$B0,$B0,$90,$B0,$E2,$01,$C1,$C3,$FE,$FF
     .addr B13D_955D             ; 95E9
+; data region $27B5EB-$27B5EB (unused): $FD byte (the driver's call/return command) after the stream command FE FF $955D (jump) that ends the stream before it: the handler at $8B24 reloads the stream pointer on FE FF, so the parser never reaches this byte; the next stream or sound header starts right after it; the same FE FF/FD ending as the other streams of this bank
     .byte $FD
 B13D_95EC:
     .byte $EA,$04,$D6,$B1,$17,$72,$E4,$91,$E3,$41,$01,$41,$21,$01,$21,$41
@@ -2103,6 +2111,7 @@ B13D_95EC:
     .byte $01,$01,$E4,$41,$41,$71,$71,$71,$71,$71,$E3,$21,$01,$71,$41,$71
     .byte $FE,$FF
     .addr B13D_95EC             ; 963E
+; data region $27B640-$27B640 (unused): $FD byte (the driver's call/return command) after the stream command FE FF $95EC (jump) that ends the stream before it: the handler at $8B24 reloads the stream pointer on FE FF, so the parser never reaches this byte; the next stream or sound header starts right after it; the same FE FF/FD ending as the other streams of this bank
     .byte $FD
 B13D_9641:
     .byte $EA,$04,$D6,$02,$E3,$41,$C1,$41,$C1,$41,$C1,$C1,$41,$41,$C1,$41
@@ -2111,6 +2120,7 @@ B13D_9641:
     .byte $C1,$21,$C1,$21,$C1,$21,$C1,$41,$C1,$E4,$71,$C1,$E3,$21,$C1,$21
     .byte $C1,$41,$C1,$01,$C1,$01,$C1,$FE,$FF
     .addr B13D_9641             ; 968A
+; data region $27B68C-$27B68C (unused): $FD byte (the driver's call/return command) after the stream command FE FF $9641 (jump) that ends the stream before it: the handler at $8B24 reloads the stream pointer on FE FF, so the parser never reaches this byte; the next stream or sound header starts right after it; the same FE FF/FD ending as the other streams of this bank
     .byte $FD
 B13D_968D:
     .byte $02,$00
@@ -2129,6 +2139,7 @@ B13D_9697:
     .byte $B1,$90,$91,$E3,$50,$70,$50,$40,$20,$41,$41,$41,$41,$93,$C3,$C3
     .byte $C3,$FE,$FF
     .addr B13D_9697             ; 970A
+; data region $27B70C-$27B70C (unused): $FD byte (the driver's call/return command) after the stream command FE FF $9697 (jump) that ends the stream before it: the handler at $8B24 reloads the stream pointer on FE FF, so the parser never reaches this byte; the next stream or sound header starts right after it; the same FE FF/FD ending as the other streams of this bank
     .byte $FD
 B13D_970D:
     .byte $EA,$02,$D7,$B1,$17,$72,$E4,$91,$E3,$41,$01,$41,$E4,$91,$E3,$41
@@ -2138,6 +2149,7 @@ B13D_970D:
     .byte $21,$51,$41,$71,$01,$41,$01,$41,$E4,$91,$E3,$41,$01,$41,$91,$41
     .byte $01,$41,$FE,$FF
     .addr B13D_970D             ; 9761
+; data region $27B763-$27B763 (unused): $FD byte (the driver's call/return command) after the stream command FE FF $970D (jump) that ends the stream before it: the handler at $8B24 reloads the stream pointer on FE FF, so the parser never reaches this byte; the next stream or sound header starts right after it; the same FE FF/FD ending as the other streams of this bank
     .byte $FD
 B13D_9764:
     .byte $EA,$02,$D7,$02,$E3,$41,$C1,$41,$C1,$41,$C1,$41,$C1,$21,$C1,$21
@@ -2146,6 +2158,7 @@ B13D_9764:
     .byte $C1,$41,$C1,$41,$C1,$21,$C1,$41,$C1,$01,$C1,$C1,$01,$01,$C1,$41
     .byte $C1,$01,$C1,$C1,$41,$FE,$FF
     .addr B13D_9764             ; 97AB
+; data region $27B7AD-$27B7AD (unused): $FD byte (the driver's call/return command) after the stream command FE FF $9764 (jump) that ends the stream before it: the handler at $8B24 reloads the stream pointer on FE FF, so the parser never reaches this byte; the next stream or sound header starts right after it; the same FE FF/FD ending as the other streams of this bank
     .byte $FD
 B13D_97AE:
     .byte $00,$04
@@ -2171,7 +2184,9 @@ B13D_9811:
     .addr B13D_9815             ; 9813
 B13D_9815:
     .byte $01,$4E,$6E,$9E,$CE,$EE,$EE,$DE,$CE,$BE,$AE,$9E,$8E,$7E,$7E,$6E
-    .byte $5E,$4E,$3E,$2E,$2E,$2E,$06,$FF,$FD
+    .byte $5E,$4E,$3E,$2E,$2E,$2E,$06,$FF
+; data region $27B82D-$27B82D (unused): $FD byte (the driver's call/return command) after the $FF that ends the stream before it: the parser stops the channel at the $FF and never reads it; the next sound header ($982E) starts right after it
+    .byte $FD
 B13D_982E:
     .byte $01,$04
     .addr B13D_9835             ; 9830

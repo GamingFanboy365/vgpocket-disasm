@@ -10,3 +10,116 @@
 0A8E44 0A8F9F table ; envelope pointer table ($8E44, 49 words, up to the first record) and the 49 envelope records it points at (contiguous up to $900D, each ending with $FF or $FE count), read through ($A2),Y by the volume and pitch envelope code ($824D)
 0A9027 0A90AA table ; DMC sample table at $900E, 4 bytes ($4010-$4013) per entry, read at $8577 with X = (noise note 0-B + $0E84 (3, $0F or $1B)) * 4 or (sound - $35) * 4 for sounds $37-$3B: entries 0-$26; the last entries overlap the request table at $909B
 0A90CD 0A90D7 table ; sound pointer table at $90CB (read at $8061 in StartSound), entries 1-5: the drum sounds selected by noise notes through the table $8DBA
+08009C 08009E unused ; MetaspriteTable ($8000) entry $4E word: metasprite $4E is set only by the round-4 intro handlers ($E382 LDA #$4E, $E44E LDA #$4E), which are never reached because Round is 0-3 (LE2D4/LE3A0 entries for round 4 are unread)
+08094B 080981 sprite ; metasprite records $46/$47 (player power-ship blink frames): the routine at $C24C sets PlayerMetasprite 1/2 and adds #$45 (ADC at $C266) to give $46/$47; item pickup at $D67C/$D688 sets metasprite 1/2; drawn through MetaspriteTable entries $46/$47
+080981 0809AB unused ; metasprite records $48/$49, pointed to only by MetaspriteTable entries $48/$49: no code makes frame $48/$49 (immediates written to object frames are $29,$35,$37-$3B,$4A-$4D (+$4E round 4); spawn-list frames are 3-27,43,61,65 and animation +-1 / flash +2 keep them <=$44; code-made frames $1C-$28,$20-$23; player 0-2,$36,$45-$47)
+080E26 080E28 table ; speed table $8A28 entry $FF (X word): SetVelocityFromDirection ($D048) reads ($0C),Y at $D07A/$D080 with Y = direction*4, direction up to $FF
+080F26 080F28 table ; arctangent table $8E28 entries $FE-$FF, read by LDA $8E28,Y at $D92B (GetAimAngle, Y = low byte of the quotient, 0-$FF)
+080F28 080F29 unused ; 257th byte of the arctangent table $8E28 (same 257-byte library table as Fungi/SB): the reader at $D92B uses an 8-bit Y, so $8F28 is never read; no operand or word gives $8F28
+08603E 086060 unused ; round 0 spawn page table entry $1F (word at $803E) and the page-0 row table it is followed by: scroll starts at $1EF0 and only moves down (ScrollDirection is only set to $80 at $C0F3, so ScrollMapDown never runs); on page 0 the scroll stops at ScrollYPos $00FF where the &$0F test fails, so SpawnEnemyList never reads page $1F or page 0 rows (CDL shows no read)
+086420 086441 unused ; round 0 page $1F row table and the empty spawn list $8440 that only page-0 rows point to; same reasoning as the page $1F/page 0 entries at $803E (no read in code paths, CDL unread)
+08658F 086590 unused ; lone $FF between the end of spawn list $857F and list $8590: no row pointer of rounds 0/1 points at $858F (spawn09 scan of all page/row tables)
+092000 092001 other ; lone $EA at $8000 of the empty bank 049 (rest of the bank is $00 padding); no code maps bank 049 or reads it (CDL unread)
+095466 095486 table ; round 3 spawn lists ($9466-$9485) pointed to by the round 3 row tables of pages $17-$19 ($8FB3-$8FF9); read by SpawnEnemyList at $D2A2 (15-byte records ending $FF)
+0954A7 0954C6 table ; round 3 spawn lists ($94A7-$94C5), pointed to by the round 3 page $17-$19 row tables; read by SpawnEnemyList at $D2A2
+0954E8 095500 table ; round 3 spawn lists ($94E8-$94FF), pointed to by the round 3 page $17-$19 row tables; read by SpawnEnemyList at $D2A2
+0956A0 0956A1 unused ; spawn list $96A0 (a lone $FF end mark), pointed to only by round 3 page $1F rows, which are never read (scroll starts at $1EF0 and moves down)
+0A80F6 0A8111 unused ; never-run code inside a routine whose bytes before $80F6 are identified: (operand of STA $0E5D), CMP #$00, BEQ $80FF, JMP $8012, LDA $0E0B, BNE $8110, LDA $0E07, BEQ $8110, LDX #$00, LDY #$00, JSR $811B, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 040-05F outside this run gives $80FF, and no decoded code branches into it
+0A8141 0A8162 unused ; never-run code from $8141 (after the JMP at $813E): LDA $0E6A, BEQ $8157, INC $0E70, LDA $0E70, CMP $0E6A, BNE $8157, LDA #$00, STA $0E70, RTS, LDA $0E00, CMP $0E69, BEQ $8162, JSR $80F5 (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 040-05F outside this run gives its entry points $8141, $8157 (the instructions after each RTS/JMP), and no decoded code branches into it
+0A8241 0A8247 code ; STA $4008 / JSR $8CAA after STA SndTriLinear at $823E: the path when the BCC at $823C is not taken (triangle channel set-up)
+0A82F4 0A8308 code ; volume-envelope handler: entry 1 of the jump table $8DCC (word at $8DCE, indexed by channel flags &6); DEC $0E9B,X ... INC $0E5B,X / RTS
+0A852D 0A8534 code ; CMP #$37 / BCS / JMP $8CF9: the noise-drum path of the note handler (sounds $37 and up go to PlayDmcSample, others to PlayDrumSound)
+0A8C85 0A8C8D code ; noise end-of-sound handler $8C84 (entry 3 of the per-channel table $8DD4, word at $8DDA): LDA #$30 / STA $400C / JSR $8CAA / RTS
+0A8CFA 0A8D0B code ; PlayDrumSound $8CF9, reached by the JMP at $8531
+0A90AA 0A90AB unused ; sound request table $909B entry $0F (sound $37): requests written to $0ECD are $00, $11-$15, $FE/$FF and Round+2 = 2-5 at $EDC4, so entry $0F is never read
+0A90B1 0A90CB unused ; sound request table $909B entries $16-$2F: no code writes requests above $15 (except $FE/$FF, handled before the table)
+0A90CB 0A90CD unused ; sound pointer table $90CB entry 0 (word $0000), read at $8061 with Y = sound*2: StartSound gets sound numbers only from the request table $909B ($28-$37) and from the noise-note table $8DBA via PlayDrumSound (1-5; $37-$3B go to PlayDmcSample first), so sound 0 is never started
+0A9185 0A9186 unused ; $FD after the FE FF jump word that ends the sound stream before it: the stream reader jumps at FE FF and never reaches this byte
+0A923A 0A923B unused ; $FD after an FE FF jump word ending a sound stream; never reached
+0A9288 0A9289 unused ; $FD after an FE FF jump word ending a sound stream; never reached
+0A93D8 0A93D9 unused ; $FD after an FE FF jump word ending a sound stream; never reached
+0A951C 0A951D unused ; $FD after an FE FF jump word ending a sound stream; never reached
+0A95A6 0A95A7 unused ; $FD after an FE FF jump word ending a sound stream; never reached
+0A9659 0A965A unused ; $FD after an FE FF jump word ending a sound stream; never reached
+0A96F5 0A96F6 unused ; $FD after an FE FF jump word ending a sound stream; never reached
+0A9782 0A9783 unused ; $FD after an FE FF jump word ending a sound stream; never reached
+0A984B 0A984C unused ; $FD after an FE FF jump word ending a sound stream; never reached
+0A98D4 0A98D5 unused ; $FD after an FE FF jump word ending a sound stream; never reached
+0A9926 0A9927 unused ; $FD after an FE FF jump word ending a sound stream; never reached
+0A99CE 0A99CF unused ; $FD after an FE FF jump word ending a sound stream; never reached
+0A9AB8 0A9AB9 unused ; $FD after an FE FF jump word ending a sound stream; never reached
+0A9B42 0A9B43 unused ; $FD after an FE FF jump word ending a sound stream; never reached
+0A9BE8 0A9BE9 unused ; $FD after an FE FF jump word ending a sound stream; never reached
+0A9C86 0A9C87 unused ; $FD after an FE FF jump word ending a sound stream; never reached
+0A9D10 0A9D11 unused ; $FD after an FE FF jump word ending a sound stream; never reached
+0B4000 0B4001 other ; lone $EA at $8000 of the empty bank 05A (rest $00 padding, CDL unread)
+0B6000 0B6001 other ; lone $EA at $8000 of the empty bank 05B (rest $00 padding, CDL unread)
+0B8000 0B8001 other ; lone $EA at $8000 of the empty bank 05C (rest $00 padding, CDL unread)
+0BA000 0BA001 other ; lone $EA at $8000 of the empty bank 05D (rest $00 padding, CDL unread)
+0BC318 0BC31A unused ; object type table LC318 entry 0: object types used are 1-$12 (spawn lists), $13-$1C (made by code) and $1D; type 0 marks a free slot and its handler word is never read
+0BC51A 0BC528 table ; type $12 state-handler words for states 2-8, read by LDA ($08),Y at $C305 (Y = ObjState*2); MoveObjectThenTurn sets state 2 when its timer runs out and state 2 leads on
+0BC52C 0BC530 table ; type $13 state-handler words for states 2-3, read by LDA ($08),Y at $C305 (MoveObjectThenTurn sets state 2, state 2 sets 3)
+0BC534 0BC538 table ; type $14 state-handler words for states 2-3, read at $C305
+0BC53C 0BC540 table ; type $15 state-handler words for states 2-3, read at $C305
+0BC5EC 0BC5ED code ; lone RTS: the state-3 handler (word at $C35A) and the target of the JMP $C5EC stubs
+0BC644 0BC645 unused ; 4th byte ($03) after the 3-byte parameter block of WaitThenState5For10: the routine reads only 3 bytes; no operand or word gives $C644
+0BC65E 0BC65F unused ; 4th byte ($03) after the 3-byte parameter block of WaitThenState5For16; only 3 bytes are read, no reference to $C65E
+0BC678 0BC679 unused ; 4th byte ($03) after the 3-byte parameter block of WaitThenState5For22; only 3 bytes are read, no reference to $C678
+0BC994 0BC995 code ; RTS, the type 6 handler for states 7/8 (words at $C3EE/$C3F0 point at $C994)
+0BC9EC 0BC9EF code ; JMP $C5EC stub: type 7 state 3 handler (word at $C402)
+0BC9FB 0BC9FE code ; JMP $C65F stub: type 7 state 8 handler (word at $C40C)
+0BCA5B 0BCA77 code ; type 7 state 11 handler (word in the table at $C412-$C41C)
+0BCA77 0BCA7B table ; parameter bytes of the type 7 state 11 handler (04 00 0C 03), read by the handler code before it
+0BCA97 0BCA99 table ; parameter bytes of LCA7B (type 7 state 12), read at $CA86/$CA8C
+0BCA99 0BCAB5 code ; type 7 state 13 handler (word in the table at $C412-$C41C)
+0BCAB5 0BCAB9 table ; parameter bytes of the type 7 state 13 handler
+0BCAB9 0BCAD5 code ; type 7 state 14 handler (word in the table at $C412-$C41C)
+0BCAD5 0BCAD9 table ; parameter bytes of the type 7 state 14 handler
+0BCAD9 0BCAF5 code ; type 7 state 15 handler (word in the table at $C412-$C41C)
+0BCAF5 0BCAF9 table ; parameter bytes of the type 7 state 15 handler
+0BCC03 0BCC06 code ; JMP $C5EC stub: type $A state 3 handler (word at $C464)
+0BCC30 0BCC3F code ; JMP stubs: type $B state 4-8 handlers (words at $C482-$C48A)
+0BCCA8 0BCCAE code ; JMP $C5C6 / JMP $C5EC stubs: type $E state 2-3 handlers (state table words)
+0BCD5B 0BCD61 code ; JMP $C5C6 / JMP $C5EC stubs: type $F state 2-3 handlers
+0BCD76 0BCD7C code ; JMP $C5C6 / JMP $C5EC stubs: type $10 state 2-3 handlers
+0BCD91 0BCD97 code ; JMP $C5C6 / JMP $C5EC stubs: type $11 state 2-3 handlers
+0BCDAC 0BCDB8 code ; JMP stubs: type $12 state 2-5 handlers (words at $C51A-$C520)
+0BCDD3 0BCDD9 code ; JMP $C5C6 / JMP $C5EC stubs: type $14 state 2-3 handlers (words at $C534-$C536)
+0BCDDF 0BCDE5 code ; JMP $C5C6 / JMP $C5EC stubs: type $15 state 2-3 handlers (words at $C53C-$C53E)
+0BD522 0BD529 table ; turn table $D509 entries $19-$1F, read by LDA $D509,Y at $D502 (Y = ObjDirection/8, 0-31)
+0BDA0D 0BDA0E unused ; $03 after the table LDA0C: the only reader is LDA $DA0C at $D9E1 (no index), so $DA0D is never read; no operand or word gives $DA0D
+0BDE22 0BDE23 unused ; entry 0 of the table LDE22: it is read with Y = Round after the BEQ at $DD8E skips round 0, so only entries 1-3 are read
+0BDFAC 0BE000 other ; 84 bytes of $00 fill to the end of bank 05E
+0BE148 0BE14D unused ; never-run code from $E148 (after the JMP at $E145): LDA #$FE, STA $0ECD (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 040-05F outside this run gives $E148, and no decoded code branches into it
+0BE2DC 0BE2DE unused ; entry 4 of the round-intro table LE2D4 (Y = Round*2, rounds 0-3)
+0BE383 0BE38D unused ; tail of the round-4 intro handler LE36A (LDA #$4E / STA $40 / JSR $FAEE / JSR $EDAB...): reached only through the round 4 entries of LE2D4/LE3A0, which are never read (Round is 0-3)
+0BE3A2 0BE3A8 table ; LE3A0 entries 1-3 (player 2 intro handlers for rounds 1-3), read by LDA $E3A0,Y at $E392
+0BE3A8 0BE3AA unused ; LE3A0 entry 4 (round 4): Round is 0-3
+0BE3E6 0BE3F0 code ; player 2 round-1 intro handler tail (DrawRoundIntroMessage $E2A7 -> LE2BD by CurrentPlayer -> LE38D -> LE3A0)
+0BE409 0BE40B code ; player 2 round-2 intro handler (reached through LE3A0)
+0BE40C 0BE413 code ; player 2 round-2 intro handler tail: JSR $FAEE / JSR $EDAB / RTS
+0BE42C 0BE436 code ; player 2 round-3 intro handler tail (reached through LE3A0)
+0BE44F 0BE459 unused ; tail of the player 2 round-4 intro handler (LDA #$4E ...): round 4 is never reached
+0BE52D 0BE52E unused ; timer byte of demo input entry 0: DemoInputIndex is set to 0 at $E06B and raised by 2 at $E500 before the first LDA $E52D,Y at $E505, so entry 0's timer is skipped
+0BE626 0BE62C table ; last entries ($00/$F0 x3) of the demo input table read by $E505 as the demo goes on (the table has no end mark; the demo ends on a timer)
+0BE6DD 0BE700 other ; 35 bytes of $00 fill before $E700
+0BEDB4 0BEDBE unused ; never-run code inside a routine whose bytes before $EDB4 are identified: (operand of LDA #$FE), STA $0ECD, LDA #$01, STA $0645, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 040-05F outside this run gives an address in it, and no decoded code branches into it
+0BEDC9 0BEDCE unused ; never-run code inside a routine whose bytes before $EDC9 are identified: (operand of LDA #$00), STA $0645, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 040-05F outside this run gives an address in it, and no decoded code branches into it
+0BEF78 0BF000 other ; 136 bytes of $00 fill before $F000
+0BF2CA 0BF300 other ; 54 bytes of $00 fill before the aligned $F300
+0BF300 0BF301 unused ; RTS pointed to only by entry 0 of the jump table $F57E, which is never used (Y = PlayerCount*2, PlayerCount is 1 or 2)
+0BF57F 0BF580 unused ; high byte of entry 0 of the jump table $F57E (LDA $F57E,Y / $F57F,Y at $F56D/$F572, Y = PlayerCount*2 = 2 or 4)
+0BF8D9 0BF8E1 table ; digit 9 (8 bytes) of the big-digit table $F891, read by DrawBigScore (Y = digit*8)
+0BF903 0BF907 table ; LF8FB entries 4-5 (Player1Rank 0-5)
+0BF926 0BF93A code ; rank 4/5 handlers for player 1 (words in LF8FB entries 4-5)
+0BF93A 0BF93B unused ; RTS after the JMP that ends the rank-5 handler: no branch or word gives $F93A
+0BF965 0BF969 table ; LF95D entries 4-5 (Player2Rank 0-5)
+0BF974 0BF97E code ; rank 2 handler for player 2 (word in LF95D)
+0BF988 0BF99C code ; rank 4/5 handlers for player 2 (words in LF95D entries 4-5)
+0BFA4B 0BFA80 other ; 53 bytes of $00 fill after JMP ($FFFC)
+0BFA80 0BFA95 unused ; uncalled routine $FA80: fills OAM buffer with $F8 then does OAM DMA via $4014; no JSR/JMP operand, word or pointer gives $FA80
+0BFACF 0BFAEE unused ; never-run code inside a routine whose bytes before $FACF are identified: (operand of LDA $45), CMP #$40, BCS $FACD, LDA $41, SEC, SBC $50, STA $46, LDA $42, SBC $51, STA $47, LDA $43, SEC, SBC $52, STA $48, LDA $44, SBC $53, STA $49 (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 040-05F outside this run gives an address in it, and no decoded code branches into it
+0BFC3C 0BFC44 unused ; never-run code inside a routine whose bytes before $FC3C are identified: (operand of LSR $0502), BCC $FC43, JSR $FD45, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 040-05F outside this run gives an address in it, and no decoded code branches into it
+0BFC69 0BFC87 unused ; routine $FC68, called only by the JSRs at $FDD5 and $FE13 inside the uncalled library block $FD5F-$FE7B
+0BFD3F 0BFD45 unused ; LoadChrBankList register table $FD39 entries 3-5 ($2013-$2015): its only callers ($DFA7 scene lists from $8F45, $E84F round lists from $8F71) use lists that name registers 0 and 2 only (rounds: 0,6/2,11 and 0,8/2,11; scenes in bank 041: 0,2 / 0,2+2,12 / 0,4+2,11)
+0BFE00 0BFE7C unused ; rest of the uncalled library block $FD5F-$FE7B: entry points $FD5F,$FD89,$FDB8,$FDDF,$FDEF,$FE25,$FE5E have no JSR/JMP/word refs; the code is not used anywhere in the ROM

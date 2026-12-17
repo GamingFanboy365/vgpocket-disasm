@@ -31,8 +31,10 @@ State40:
     JSR ResetScoreAndLives      ; A032
     RTS                         ; A035
     .byte $20,$79,$ED,$A9,$A8,$85,$18,$A5,$19,$09,$1E,$85,$19,$A9,$00,$85
-    .byte $8C,$85,$8D,$85,$8E,$85,$8F,$85,$55,$85,$58,$85,$59,$A9,$00,$85
-    .byte $52,$20,$E6,$CA,$A9,$00,$8D,$DF,$0E,$A9,$41,$20,$FE,$E1,$60
+    .byte $8C,$85,$8D,$85,$8E,$85,$8F,$85,$55,$85,$58,$85,$59
+; data region $0C0053-$0C0064 (unused): never-run code inside a routine whose bytes before $A053 are identified: LDA #$00, STA $52, JSR $CAE6, LDA #$00, STA $0EDF, LDA #$41, JSR $E1FE, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 060-07F outside this run gives an address in it, and no decoded code branches into it
+    .byte $A9,$00,$85,$52,$20,$E6,$CA,$A9,$00,$8D,$DF,$0E,$A9,$41,$20,$FE
+    .byte $E1,$60
 State41:
     JSR RandomNext              ; A065
     JSR BlinkPaletteEntry0460   ; A068

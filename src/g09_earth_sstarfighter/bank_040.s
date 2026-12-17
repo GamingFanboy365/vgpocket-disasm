@@ -61,7 +61,9 @@ Bank040 = *                  ; bank start, for the .assert lines below
     .addr B040_8981             ; 8090
     .addr B040_8996             ; 8092
     .addr B040_89AB             ; 8094
-    .byte $C4,$89,$DD,$89,$F6,$89,$0F,$8A
+    .byte $C4,$89,$DD,$89,$F6,$89
+; data region $08009C-$08009D (unused): MetaspriteTable ($8000) entry $4E word: metasprite $4E is set only by the round-4 intro handlers ($E382 LDA #$4E, $E44E LDA #$4E), which are never reached because Round is 0-3 (LE2D4/LE3A0 entries for round 4 are unread)
+    .byte $0F,$8A
 B040_809E:
     .byte $F4,$01,$02,$F8,$F4,$02,$02,$00,$FC,$03,$00,$F8,$FC,$04,$00,$00
     .byte $04,$05,$00,$F8,$04,$06,$00,$00,$80
@@ -294,11 +296,14 @@ B040_88D8:
     .byte $10,$10,$33,$17,$F8,$10,$34,$17,$00,$80
 B040_8932:
     .byte $F4,$01,$02,$F8,$F4,$02,$02,$00,$FC,$03,$02,$F8,$FC,$04,$02,$00
-    .byte $04,$05,$02,$F8,$04,$06,$02,$00,$80,$F4,$07,$02,$F8,$F4,$08,$02
-    .byte $00,$FC,$09,$02,$F8,$FC,$0A,$02,$00,$04,$0B,$02,$F8,$04,$0C,$02
-    .byte $00,$80,$F4,$0D,$02,$FC,$FC,$0E,$02,$F4,$FC,$0F,$02,$FC,$FC,$10
-    .byte $02,$04,$04,$11,$02,$F4,$04,$12,$02,$FC,$04,$13,$02,$04,$80
+    .byte $04,$05,$02,$F8,$04,$06,$02,$00,$80
+; data region $08094B-$080980 (sprite): metasprite records $46/$47 (player power-ship blink frames): the routine at $C24C sets PlayerMetasprite 1/2 and adds #$45 (ADC at $C266) to give $46/$47; item pickup at $D67C/$D688 sets metasprite 1/2; drawn through MetaspriteTable entries $46/$47
+    .byte $F4,$07,$02,$F8,$F4,$08,$02,$00,$FC,$09,$02,$F8,$FC,$0A,$02,$00
+    .byte $04,$0B,$02,$F8,$04,$0C,$02,$00,$80,$F4,$0D,$02,$FC,$FC,$0E,$02
+    .byte $F4,$FC,$0F,$02,$FC,$FC,$10,$02,$04,$04,$11,$02,$F4,$04,$12,$02
+    .byte $FC,$04,$13,$02,$04,$80
 B040_8981:
+; data region $080981-$0809AA (unused): metasprite records $48/$49, pointed to only by MetaspriteTable entries $48/$49: no code makes frame $48/$49 (immediates written to object frames are $29,$35,$37-$3B,$4A-$4D (+$4E round 4); spawn-list frames are 3-27,43,61,65 and animation +-1 / flash +2 keep them <=$44; code-made frames $1C-$28,$20-$23; player 0-2,$36,$45-$47)
     .byte $FC,$24,$11,$EC,$FC,$1E,$11,$F4,$FC,$35,$15,$FC,$FC,$36,$15,$04
     .byte $FC,$20,$11,$0C,$80
 B040_8996:
@@ -388,7 +393,9 @@ B040_8E0C:
     .byte $2B,$00,$FC,$00,$25
 B040_8E11:
     .byte $00,$FD,$00,$1F,$00,$FE,$00,$19,$00,$FE,$00,$12,$00,$FF,$00,$0C
-    .byte $00,$FF,$00,$06,$00,$FF,$00
+    .byte $00,$FF,$00,$06,$00
+; data region $080E26-$080E27 (table): speed table $8A28 entry $FF (X word): SetVelocityFromDirection ($D048) reads ($0C),Y at $D07A/$D080 with Y = direction*4, direction up to $FF
+    .byte $FF,$00
 B040_8E28:
     .byte $00,$00,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$02,$02,$02
     .byte $02,$02,$02,$03,$03,$03,$03,$03,$03,$03,$04,$04,$04,$04,$04,$04
@@ -407,7 +414,11 @@ B040_8E49:
     .byte $1A,$1A,$1A,$1A,$1A,$1A,$1A,$1B,$1B,$1B,$1B,$1B,$1B,$1B,$1B,$1B
     .byte $1B,$1B,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1D,$1D,$1D,$1D
     .byte $1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1E,$1E,$1E,$1E,$1E,$1E,$1E,$1E
-    .byte $1E,$1E,$1E,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$20
+    .byte $1E,$1E,$1E,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F
+; data region $080F26-$080F27 (table): arctangent table $8E28 entries $FE-$FF, read by LDA $8E28,Y at $D92B (GetAimAngle, Y = low byte of the quotient, 0-$FF)
+    .byte $1F,$1F
+; data region $080F28-$080F28 (unused): 257th byte of the arctangent table $8E28 (same 257-byte library table as Fungi/SB): the reader at $D92B uses an 8-bit Y, so $8F28 is never read; no operand or word gives $8F28
+    .byte $20
 B040_8F29:
     .byte $01,$01,$01,$01
 B040_8F2D:

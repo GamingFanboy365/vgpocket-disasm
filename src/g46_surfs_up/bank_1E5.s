@@ -164,10 +164,13 @@ B1E5_83BB:
     .byte $F8,$E0,$25,$00,$F8,$E8,$27,$00,$F8,$F0,$29,$00,$F8,$F8,$2B,$00
     .byte $F8,$00,$2D,$00,$F8,$08,$2F,$00,$F8,$10,$31,$00,$F8,$18,$33,$00
 B1E5_83EF:
+; data region $3CA3EF-$3CA3EF (unused): byte +0 ($01) of the palette record $83EF (pointer at +2 of the frame records $805F-$83BB): SetObjectPalettes ($F607-$F60B: LDY #$00, INY, ... LDA ($00),Y) starts reading at +1, so +0 is never read
     .byte $01,$2C,$22,$02,$0E,$20,$08,$16,$18,$28,$13,$32,$37,$38,$14,$1A
     .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
     .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
-    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0E
+; data region $3CA423-$3CA42E (other): $0E fill: bytes +$34..+$3F of the 64-byte palette record $83EF (SetObjectPalettes reads only +1..+$0F; every palette record of this bank is padded to 64 bytes with $0E), up to the frame record $842F
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
 B1E5_842F:
     .byte $40,$01
     .addr B1E5_85B7             ; 8431
@@ -175,23 +178,30 @@ B1E5_842F:
     .byte $F0,$F0,$01,$00,$F0,$F8,$03,$00,$F0,$00,$05,$00,$F0,$08,$07,$00
     .byte $00,$F8,$09,$00,$00,$00,$0B,$00,$00,$08,$0D,$00
 B1E5_845F:
+; data region $3CA45F-$3CA470 (sprite): frame record $845F (entry 18 of the frame table $8001) header +$0..+$11: CHR address $0140, palette pointers $85B7/$0000/$0000/$0000, hitbox bytes $08/$08/$04/$04/$10/$10/$10/$10; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject ($F526: only when ObjHitClass bit 7 marks a frame change, a path not taken for this frame in recorded play); its sprite list from +$13 is identified
     .byte $40,$01
     .addr B1E5_85B7             ; 8461
-    .byte $00,$00,$00,$00,$00,$00,$08,$08,$04,$04,$10,$10,$10,$10,$1D,$07
-    .byte $F0,$F0,$0F,$00,$F0,$F8,$11,$00,$F0,$00,$13,$00,$F0,$08,$15,$00
-    .byte $00,$F8,$17,$00,$00,$00,$19,$00,$00,$08,$1B,$00
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$04,$04,$10,$10,$10,$10
+; data region $3CA471-$3CA471 (unused): byte +$12 ($1D) of frame record $845F (entry 18 of the frame table $8001): the one header byte no code reads (SetObjectHitbox reads +$0A..+$11, DrawSpriteRecord ($F698 LDY #$13) starts at the sprite count +$13); the bytes around it are identified
+    .byte $1D,$07,$F0,$F0,$0F,$00,$F0,$F8,$11,$00,$F0,$00,$13,$00,$F0,$08
+    .byte $15,$00,$00,$F8,$17,$00,$00,$00,$19,$00,$00,$08,$1B,$00
 B1E5_848F:
+; data region $3CA48F-$3CA4A0 (sprite): frame record $848F (entry 19 of the frame table $8001) header +$0..+$11: CHR address $0140, palette pointers $85B7/$0000/$0000/$0000, hitbox bytes $08/$08/$04/$04/$10/$10/$10/$10; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject ($F526: only when ObjHitClass bit 7 marks a frame change, a path not taken for this frame in recorded play); its sprite list from +$13 is identified
     .byte $40,$01
     .addr B1E5_85B7             ; 8491
-    .byte $00,$00,$00,$00,$00,$00,$08,$08,$04,$04,$10,$10,$10,$10,$1D,$07
-    .byte $F0,$F0,$1D,$00,$F0,$F8,$1F,$00,$F0,$00,$21,$00,$00,$F0,$23,$00
-    .byte $00,$F8,$25,$00,$00,$00,$27,$00,$00,$08,$29,$00
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$04,$04,$10,$10,$10,$10
+; data region $3CA4A1-$3CA4A1 (unused): byte +$12 ($1D) of frame record $848F (entry 19 of the frame table $8001): the one header byte no code reads (SetObjectHitbox reads +$0A..+$11, DrawSpriteRecord ($F698 LDY #$13) starts at the sprite count +$13); the bytes around it are identified
+    .byte $1D,$07,$F0,$F0,$1D,$00,$F0,$F8,$1F,$00,$F0,$00,$21,$00,$00,$F0
+    .byte $23,$00,$00,$F8,$25,$00,$00,$00,$27,$00,$00,$08,$29,$00
 B1E5_84BF:
+; data region $3CA4BF-$3CA4D0 (sprite): frame record $84BF (entry 20 of the frame table $8001) header +$0..+$11: CHR address $0140, palette pointers $85B7/$0000/$0000/$0000, hitbox bytes $08/$08/$04/$04/$10/$10/$10/$10; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject ($F526: only when ObjHitClass bit 7 marks a frame change, a path not taken for this frame in recorded play); its sprite list from +$13 is identified
     .byte $40,$01
     .addr B1E5_85B7             ; 84C1
-    .byte $00,$00,$00,$00,$00,$00,$08,$08,$04,$04,$10,$10,$10,$10,$1D,$08
-    .byte $F0,$F0,$2B,$00,$F0,$F8,$2D,$00,$F0,$00,$2F,$00,$F0,$08,$31,$00
-    .byte $00,$F0,$33,$00,$00,$F8,$35,$00,$00,$00,$37,$00,$00,$08,$39,$00
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$04,$04,$10,$10,$10,$10
+; data region $3CA4D1-$3CA4D1 (unused): byte +$12 ($1D) of frame record $84BF (entry 20 of the frame table $8001): the one header byte no code reads (SetObjectHitbox reads +$0A..+$11, DrawSpriteRecord ($F698 LDY #$13) starts at the sprite count +$13); the bytes around it are identified
+    .byte $1D,$08,$F0,$F0,$2B,$00,$F0,$F8,$2D,$00,$F0,$00,$2F,$00,$F0,$08
+    .byte $31,$00,$00,$F0,$33,$00,$00,$F8,$35,$00,$00,$00,$37,$00,$00,$08
+    .byte $39,$00
 B1E5_84F3:
     .byte $40,$01
     .addr B1E5_85B7             ; 84F5
@@ -199,25 +209,34 @@ B1E5_84F3:
     .byte $F0,$F0,$0D,$C0,$F0,$F8,$0B,$C0,$F0,$00,$09,$C0,$00,$F0,$07,$C0
     .byte $00,$F8,$05,$C0,$00,$00,$03,$C0,$00,$08,$01,$C0
 B1E5_8523:
+; data region $3CA523-$3CA534 (sprite): frame record $8523 (entry 22 of the frame table $8001) header +$0..+$11: CHR address $0140, palette pointers $85B7/$0000/$0000/$0000, hitbox bytes $08/$08/$04/$04/$10/$10/$10/$10; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject ($F526: only when ObjHitClass bit 7 marks a frame change, a path not taken for this frame in recorded play); its sprite list from +$13 is identified
     .byte $40,$01
     .addr B1E5_85B7             ; 8525
-    .byte $00,$00,$00,$00,$00,$00,$08,$08,$04,$04,$10,$10,$10,$10,$1D,$07
-    .byte $F0,$F0,$1B,$C0,$F0,$F8,$19,$C0,$F0,$00,$17,$C0,$00,$F0,$15,$C0
-    .byte $00,$F8,$13,$C0,$00,$00,$11,$C0,$00,$08,$0F,$C0
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$04,$04,$10,$10,$10,$10
+; data region $3CA535-$3CA535 (unused): byte +$12 ($1D) of frame record $8523 (entry 22 of the frame table $8001): the one header byte no code reads (SetObjectHitbox reads +$0A..+$11, DrawSpriteRecord ($F698 LDY #$13) starts at the sprite count +$13); the bytes around it are identified
+    .byte $1D,$07,$F0,$F0,$1B,$C0,$F0,$F8,$19,$C0,$F0,$00,$17,$C0,$00,$F0
+    .byte $15,$C0,$00,$F8,$13,$C0,$00,$00,$11,$C0,$00,$08,$0F,$C0
 B1E5_8553:
+; data region $3CA553-$3CA564 (sprite): frame record $8553 (entry 23 of the frame table $8001) header +$0..+$11: CHR address $0140, palette pointers $85B7/$0000/$0000/$0000, hitbox bytes $08/$08/$04/$04/$10/$10/$10/$10; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject ($F526: only when ObjHitClass bit 7 marks a frame change, a path not taken for this frame in recorded play); its sprite list from +$13 is identified
     .byte $40,$01
     .addr B1E5_85B7             ; 8555
-    .byte $00,$00,$00,$00,$00,$00,$08,$08,$04,$04,$10,$10,$10,$10,$1D,$07
-    .byte $F0,$F0,$29,$C0,$F0,$F8,$27,$C0,$F0,$00,$25,$C0,$F0,$08,$23,$C0
-    .byte $00,$F8,$21,$C0,$00,$00,$1F,$C0,$00,$08,$1D,$C0
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$04,$04,$10,$10,$10,$10
+; data region $3CA565-$3CA565 (unused): byte +$12 ($1D) of frame record $8553 (entry 23 of the frame table $8001): the one header byte no code reads (SetObjectHitbox reads +$0A..+$11, DrawSpriteRecord ($F698 LDY #$13) starts at the sprite count +$13); the bytes around it are identified
+    .byte $1D,$07,$F0,$F0,$29,$C0,$F0,$F8,$27,$C0,$F0,$00,$25,$C0,$F0,$08
+    .byte $23,$C0,$00,$F8,$21,$C0,$00,$00,$1F,$C0,$00,$08,$1D,$C0
 B1E5_8583:
+; data region $3CA583-$3CA594 (sprite): frame record $8583 (entry 24 of the frame table $8001) header +$0..+$11: CHR address $0140, palette pointers $85B7/$0000/$0000/$0000, hitbox bytes $08/$08/$04/$04/$10/$10/$10/$10; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject ($F526: only when ObjHitClass bit 7 marks a frame change, a path not taken for this frame in recorded play); its sprite list from +$13 is identified
     .byte $40,$01
     .addr B1E5_85B7             ; 8585
-    .byte $00,$00,$00,$00,$00,$00,$08,$08,$04,$04,$10,$10,$10,$10,$1D,$08
-    .byte $F0,$F0,$39,$C0,$F0,$F8,$37,$C0,$F0,$00,$35,$C0,$F0,$08,$33,$C0
-    .byte $00,$F0,$31,$C0,$00,$F8,$2F,$C0,$00,$00,$2D,$C0,$00,$08,$2B,$C0
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$04,$04,$10,$10,$10,$10
+; data region $3CA595-$3CA595 (unused): byte +$12 ($1D) of frame record $8583 (entry 24 of the frame table $8001): the one header byte no code reads (SetObjectHitbox reads +$0A..+$11, DrawSpriteRecord ($F698 LDY #$13) starts at the sprite count +$13); the bytes around it are identified
+    .byte $1D,$08,$F0,$F0,$39,$C0,$F0,$F8,$37,$C0,$F0,$00,$35,$C0,$F0,$08
+    .byte $33,$C0,$00,$F0,$31,$C0,$00,$F8,$2F,$C0,$00,$00,$2D,$C0,$00,$08
+    .byte $2B,$C0
 B1E5_85B7:
+; data region $3CA5B7-$3CA5B7 (unused): byte +0 ($01) of the palette record $85B7 (pointer at +2 of frame records $842F-$8583): SetObjectPalettes ($F607-$F60B) starts reading at +1, so +0 is never read
     .byte $01,$2C,$22,$02,$0E,$20,$08,$16,$18,$28,$13,$32,$37,$38,$14,$1A
+; data region $3CA5C7-$3CA5F6 (other): $0E fill: bytes +$10..+$3F of the 64-byte palette record $85B7 (SetObjectPalettes reads only +1..+$0F; every palette record of this bank is padded to 64 bytes with $0E), up to the frame record $85F7
     .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
     .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
     .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
@@ -232,35 +251,45 @@ B1E5_8613:
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$1C,$02
     .byte $F8,$F8,$05,$00,$F8,$00,$07,$00
 B1E5_862F:
+; data region $3CA62F-$3CA640 (sprite): frame record $862F (entry 27 of the frame table $8001) header +$0..+$11: CHR address $0180, palette pointers $87CF/$0000/$0000/$0000, hitbox bytes $08/$08/$08/$08/$08/$08/$08/$08; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject ($F526: only when ObjHitClass bit 7 marks a frame change, a path not taken for this frame in recorded play); its sprite list from +$13 is identified
     .byte $80,$01
     .addr B1E5_87CF             ; 8631
-    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$1C,$02
-    .byte $F8,$F8,$09,$00,$F8,$00,$0B,$00
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08
+; data region $3CA641-$3CA641 (unused): byte +$12 ($1C) of frame record $862F (entry 27 of the frame table $8001): the one header byte no code reads (SetObjectHitbox reads +$0A..+$11, DrawSpriteRecord ($F698 LDY #$13) starts at the sprite count +$13); the bytes around it are identified
+    .byte $1C,$02,$F8,$F8,$09,$00,$F8,$00,$0B,$00
 B1E5_864B:
+; data region $3CA64B-$3CA65C (sprite): frame record $864B (entry 28 of the frame table $8001) header +$0..+$11: CHR address $0180, palette pointers $87CF/$0000/$0000/$0000, hitbox bytes $08/$08/$08/$08/$08/$08/$08/$08; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject ($F526: only when ObjHitClass bit 7 marks a frame change, a path not taken for this frame in recorded play); its sprite list from +$13 is identified
     .byte $80,$01
     .addr B1E5_87CF             ; 864D
-    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$1C,$02
-    .byte $F8,$F8,$0D,$00,$F8,$00,$0F,$00
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08
+; data region $3CA65D-$3CA65D (unused): byte +$12 ($1C) of frame record $864B (entry 28 of the frame table $8001): the one header byte no code reads (SetObjectHitbox reads +$0A..+$11, DrawSpriteRecord ($F698 LDY #$13) starts at the sprite count +$13); the bytes around it are identified
+    .byte $1C,$02,$F8,$F8,$0D,$00,$F8,$00,$0F,$00
 B1E5_8667:
     .byte $80,$01
     .addr B1E5_87CF             ; 8669
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$1C,$02
     .byte $F8,$F8,$11,$00,$F8,$00,$13,$00
 B1E5_8683:
+; data region $3CA683-$3CA694 (sprite): frame record $8683 (entry 30 of the frame table $8001) header +$0..+$11: CHR address $0180, palette pointers $87CF/$0000/$0000/$0000, hitbox bytes $08/$08/$08/$08/$08/$08/$08/$08; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject ($F526: only when ObjHitClass bit 7 marks a frame change, a path not taken for this frame in recorded play); its sprite list from +$13 is identified
     .byte $80,$01
     .addr B1E5_87CF             ; 8685
-    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$1C,$02
-    .byte $F8,$F8,$15,$00,$F8,$00,$17,$00
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08
+; data region $3CA695-$3CA695 (unused): byte +$12 ($1C) of frame record $8683 (entry 30 of the frame table $8001): the one header byte no code reads (SetObjectHitbox reads +$0A..+$11, DrawSpriteRecord ($F698 LDY #$13) starts at the sprite count +$13); the bytes around it are identified
+    .byte $1C,$02,$F8,$F8,$15,$00,$F8,$00,$17,$00
 B1E5_869F:
+; data region $3CA69F-$3CA6B0 (sprite): frame record $869F (entry 31 of the frame table $8001) header +$0..+$11: CHR address $0180, palette pointers $87CF/$0000/$0000/$0000, hitbox bytes $08/$08/$08/$08/$08/$08/$08/$08; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject ($F526: only when ObjHitClass bit 7 marks a frame change, a path not taken for this frame in recorded play); its sprite list from +$13 is identified
     .byte $80,$01
     .addr B1E5_87CF             ; 86A1
-    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$1C,$02
-    .byte $F8,$F8,$19,$00,$F8,$00,$1B,$00
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08
+; data region $3CA6B1-$3CA6B1 (unused): byte +$12 ($1C) of frame record $869F (entry 31 of the frame table $8001): the one header byte no code reads (SetObjectHitbox reads +$0A..+$11, DrawSpriteRecord ($F698 LDY #$13) starts at the sprite count +$13); the bytes around it are identified
+    .byte $1C,$02,$F8,$F8,$19,$00,$F8,$00,$1B,$00
 B1E5_86BB:
+; data region $3CA6BB-$3CA6CC (sprite): frame record $86BB (entry 32 of the frame table $8001) header +$0..+$11: CHR address $0180, palette pointers $87CF/$0000/$0000/$0000, hitbox bytes $08/$08/$08/$08/$08/$08/$08/$08; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject ($F526: only when ObjHitClass bit 7 marks a frame change, a path not taken for this frame in recorded play); its sprite list from +$13 is identified
     .byte $80,$01
     .addr B1E5_87CF             ; 86BD
-    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$1C,$02
-    .byte $F8,$F8,$1D,$00,$F8,$00,$1F,$00
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08
+; data region $3CA6CD-$3CA6CD (unused): byte +$12 ($1C) of frame record $86BB (entry 32 of the frame table $8001): the one header byte no code reads (SetObjectHitbox reads +$0A..+$11, DrawSpriteRecord ($F698 LDY #$13) starts at the sprite count +$13); the bytes around it are identified
+    .byte $1C,$02,$F8,$F8,$1D,$00,$F8,$00,$1F,$00
 B1E5_86D7:
     .byte $80,$01
     .addr B1E5_87CF             ; 86D9
@@ -277,10 +306,12 @@ B1E5_871F:
     .byte $00,$00,$00,$00,$00,$00,$10,$08,$10,$08,$10,$08,$10,$08,$1C,$04
     .byte $F0,$F8,$2D,$00,$F0,$00,$2F,$00,$00,$F8,$31,$00,$00,$00,$33,$00
 B1E5_8743:
+; data region $3CA743-$3CA754 (sprite): frame record $8743 (entry 36 of the frame table $8001) header +$0..+$11: CHR address $0180, palette pointers $87CF/$0000/$0000/$0000, hitbox bytes $10/$08/$10/$08/$10/$08/$10/$08; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject ($F526: only when ObjHitClass bit 7 marks a frame change, a path not taken for this frame in recorded play); its sprite list from +$13 is identified
     .byte $80,$01
     .addr B1E5_87CF             ; 8745
-    .byte $00,$00,$00,$00,$00,$00,$10,$08,$10,$08,$10,$08,$10,$08,$1C,$02
-    .byte $F0,$F8,$35,$00,$F0,$00,$37,$00
+    .byte $00,$00,$00,$00,$00,$00,$10,$08,$10,$08,$10,$08,$10,$08
+; data region $3CA755-$3CA755 (unused): byte +$12 ($1C) of frame record $8743 (entry 36 of the frame table $8001): the one header byte no code reads (SetObjectHitbox reads +$0A..+$11, DrawSpriteRecord ($F698 LDY #$13) starts at the sprite count +$13); the bytes around it are identified
+    .byte $1C,$02,$F0,$F8,$35,$00,$F0,$00,$37,$00
 B1E5_875F:
     .byte $80,$01
     .addr B1E5_87CF             ; 8761
@@ -288,24 +319,34 @@ B1E5_875F:
 ; data region $3CA772-$3CA77A (sprite): frame 37 (pointer $875F): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $F698 (LDY #$13)
     .byte $02,$F8,$F8,$1F,$C0,$F8,$00,$1D,$C0
 B1E5_877B:
+; data region $3CA77B-$3CA78C (sprite): frame record $877B (entry 38 of the frame table $8001) header +$0..+$11: CHR address $0180, palette pointers $87CF/$0000/$0000/$0000, hitbox bytes $08/$08/$08/$08/$08/$08/$08/$08; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject ($F526: only when ObjHitClass bit 7 marks a frame change, a path not taken for this frame in recorded play); its sprite list from +$13 is identified
     .byte $80,$01
     .addr B1E5_87CF             ; 877D
-    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$1C
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08
+; data region $3CA78D-$3CA78D (unused): byte +$12 ($1C) of frame record $877B (entry 38 of the frame table $8001): the one header byte no code reads (SetObjectHitbox reads +$0A..+$11, DrawSpriteRecord ($F698 LDY #$13) starts at the sprite count +$13); the bytes around it are identified
+    .byte $1C
 ; data region $3CA78E-$3CA796 (sprite): frame 38 (pointer $877B): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $F698 (LDY #$13)
     .byte $02,$F8,$F8,$1B,$C0,$F8,$00,$19,$C0
 B1E5_8797:
+; data region $3CA797-$3CA7A8 (sprite): frame record $8797 (entry 39 of the frame table $8001) header +$0..+$11: CHR address $0180, palette pointers $87CF/$0000/$0000/$0000, hitbox bytes $08/$08/$08/$08/$08/$08/$08/$08; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject ($F526: only when ObjHitClass bit 7 marks a frame change, a path not taken for this frame in recorded play); its sprite list from +$13 is identified
     .byte $80,$01
     .addr B1E5_87CF             ; 8799
-    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$1C
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08
+; data region $3CA7A9-$3CA7A9 (unused): byte +$12 ($1C) of frame record $8797 (entry 39 of the frame table $8001): the one header byte no code reads (SetObjectHitbox reads +$0A..+$11, DrawSpriteRecord ($F698 LDY #$13) starts at the sprite count +$13); the bytes around it are identified
+    .byte $1C
 ; data region $3CA7AA-$3CA7B2 (sprite): frame 39 (pointer $8797): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $F698 (LDY #$13)
     .byte $02,$F8,$F8,$17,$C0,$F8,$00,$15,$C0
 B1E5_87B3:
+; data region $3CA7B3-$3CA7C4 (sprite): frame record $87B3 (entry 40 of the frame table $8001) header +$0..+$11: CHR address $0180, palette pointers $87CF/$0000/$0000/$0000, hitbox bytes $08/$08/$08/$08/$08/$08/$08/$08; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject ($F526: only when ObjHitClass bit 7 marks a frame change, a path not taken for this frame in recorded play); its sprite list from +$13 is identified
     .byte $80,$01
     .addr B1E5_87CF             ; 87B5
-    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$1C
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08
+; data region $3CA7C5-$3CA7C5 (unused): byte +$12 ($1C) of frame record $87B3 (entry 40 of the frame table $8001): the one header byte no code reads (SetObjectHitbox reads +$0A..+$11, DrawSpriteRecord ($F698 LDY #$13) starts at the sprite count +$13); the bytes around it are identified
+    .byte $1C
 ; data region $3CA7C6-$3CA7CE (sprite): frame 40 (pointer $87B3): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $F698 (LDY #$13)
     .byte $02,$F8,$F8,$13,$C0,$F8,$00,$11,$C0
 B1E5_87CF:
+; data region $3CA7CF-$3CA7CF (unused): byte +0 ($01) of the palette record $87CF (pointer at +2 of frame records $85F7-$87B3): SetObjectPalettes ($F607-$F60B) starts reading at +1, so +0 is never read
     .byte $01,$2C,$22,$02,$0E,$20,$08,$16,$18,$28,$13,$32,$37,$38,$14,$1A
     .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
     .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
@@ -313,14 +354,20 @@ B1E5_87CF:
 B1E5_880F:
     .byte $C0,$01
     .addr B1E5_8913             ; 8811
-    .byte $00,$00,$00,$00,$00,$00,$08,$08,$04,$08,$10,$10,$10,$10,$18
+; data region $3CA813-$3CA820 (sprite): frame record $880F (entry 41 of the frame table $8001) header +$4..+$11: palette pointers 2-4 $0000/$0000/$0000, hitbox bytes $08/$08/$04/$08/$10/$10/$10/$10; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject ($F526: only when ObjHitClass bit 7 marks a frame change, a path not taken for this frame in recorded play); its sprite list from +$13 is identified
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$04,$08,$10,$10,$10,$10
+; data region $3CA821-$3CA821 (unused): byte +$12 ($18) of frame record $880F (entry 41 of the frame table $8001): the one header byte no code reads (SetObjectHitbox reads +$0A..+$11, DrawSpriteRecord ($F698 LDY #$13) starts at the sprite count +$13); the bytes around it are identified
+    .byte $18
 ; data region $3CA822-$3CA83A (sprite): frame 41 (pointer $880F): sprite count at +$13 and 6 four-byte sprite entries, read by DrawSpriteRecord $F698 (LDY #$13)
     .byte $06,$F0,$F8,$01,$00,$F0,$00,$03,$00,$00,$F0,$05,$00,$00,$F8,$07
     .byte $00,$00,$00,$09,$00,$00,$08,$0B,$00
 B1E5_883B:
+; data region $3CA83B-$3CA84C (sprite): frame record $883B (entry 42 of the frame table $8001) header +$0..+$11: CHR address $01C0, palette pointers $8913/$0000/$0000/$0000, hitbox bytes $08/$08/$04/$08/$10/$10/$10/$10; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject ($F526: only when ObjHitClass bit 7 marks a frame change, a path not taken for this frame in recorded play); its sprite list from +$13 is identified
     .byte $C0,$01
     .addr B1E5_8913             ; 883D
-    .byte $00,$00,$00,$00,$00,$00,$08,$08,$04,$08,$10,$10,$10,$10,$18
+    .byte $00,$00,$00,$00,$00,$00,$08,$08,$04,$08,$10,$10,$10,$10
+; data region $3CA84D-$3CA84D (unused): byte +$12 ($18) of frame record $883B (entry 42 of the frame table $8001): the one header byte no code reads (SetObjectHitbox reads +$0A..+$11, DrawSpriteRecord ($F698 LDY #$13) starts at the sprite count +$13); the bytes around it are identified
+    .byte $18
 ; data region $3CA84E-$3CA86A (sprite): frame 42 (pointer $883B): sprite count at +$13 and 7 four-byte sprite entries, read by DrawSpriteRecord $F698 (LDY #$13)
     .byte $07,$F0,$F0,$0D,$00,$F0,$F8,$0F,$00,$F0,$00,$11,$00,$00,$F0,$13
     .byte $00,$00,$F8,$15,$00,$00,$00,$17,$00,$00,$08,$19,$00
@@ -331,25 +378,33 @@ B1E5_886B:
     .byte $F0,$F4,$1B,$00,$F0,$FC,$1D,$00,$F0,$04,$1F,$00,$00,$F4,$21,$00
     .byte $00,$FC,$23,$00,$00,$04,$25,$00
 B1E5_8897:
+; data region $3CA897-$3CA8A8 (sprite): frame record $8897 (entry 44 of the frame table $8001) header +$0..+$11: CHR address $01C0, palette pointers $8913/$0000/$0000/$0000, hitbox bytes $08/$04/$04/$09/$10/$0C/$10/$0C; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject ($F526: only when ObjHitClass bit 7 marks a frame change, a path not taken for this frame in recorded play); its sprite list from +$13 is identified
     .byte $C0,$01
     .addr B1E5_8913             ; 8899
-    .byte $00,$00,$00,$00,$00,$00,$08,$04,$04,$09,$10,$0C,$10,$0C,$18,$05
-    .byte $F0,$F4,$27,$00,$F0,$FC,$29,$00,$F0,$04,$2B,$00,$00,$FC,$2D,$00
-    .byte $00,$04,$2F,$00
+    .byte $00,$00,$00,$00,$00,$00,$08,$04,$04,$09,$10,$0C,$10,$0C
+; data region $3CA8A9-$3CA8A9 (unused): byte +$12 ($18) of frame record $8897 (entry 44 of the frame table $8001): the one header byte no code reads (SetObjectHitbox reads +$0A..+$11, DrawSpriteRecord ($F698 LDY #$13) starts at the sprite count +$13); the bytes around it are identified
+    .byte $18,$05,$F0,$F4,$27,$00,$F0,$FC,$29,$00,$F0,$04,$2B,$00,$00,$FC
+    .byte $2D,$00,$00,$04,$2F,$00
 B1E5_88BF:
+; data region $3CA8BF-$3CA8D0 (sprite): frame record $88BF (entry 45 of the frame table $8001) header +$0..+$11: CHR address $01C0, palette pointers $8913/$0000/$0000/$0000, hitbox bytes $08/$04/$04/$09/$10/$0C/$10/$0C; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject ($F526: only when ObjHitClass bit 7 marks a frame change, a path not taken for this frame in recorded play); its sprite list from +$13 is identified
     .byte $C0,$01
     .addr B1E5_8913             ; 88C1
-    .byte $00,$00,$00,$00,$00,$00,$08,$04,$04,$09,$10,$0C,$10,$0C,$18,$05
-    .byte $F0,$F4,$2B,$40,$F0,$FC,$29,$40,$F0,$04,$27,$40,$00,$F4,$2F,$40
-    .byte $00,$FC,$2D,$40
+    .byte $00,$00,$00,$00,$00,$00,$08,$04,$04,$09,$10,$0C,$10,$0C
+; data region $3CA8D1-$3CA8D1 (unused): byte +$12 ($18) of frame record $88BF (entry 45 of the frame table $8001): the one header byte no code reads (SetObjectHitbox reads +$0A..+$11, DrawSpriteRecord ($F698 LDY #$13) starts at the sprite count +$13); the bytes around it are identified
+    .byte $18,$05,$F0,$F4,$2B,$40,$F0,$FC,$29,$40,$F0,$04,$27,$40,$00,$F4
+    .byte $2F,$40,$00,$FC,$2D,$40
 B1E5_88E7:
+; data region $3CA8E7-$3CA8F8 (sprite): frame record $88E7 (entry 46 of the frame table $8001) header +$0..+$11: CHR address $01C0, palette pointers $8913/$0000/$0000/$0000, hitbox bytes $08/$04/$04/$09/$10/$0C/$10/$0C; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject ($F526: only when ObjHitClass bit 7 marks a frame change, a path not taken for this frame in recorded play); its sprite list from +$13 is identified
     .byte $C0,$01
     .addr B1E5_8913             ; 88E9
-    .byte $00,$00,$00,$00,$00,$00,$08,$04,$04,$09,$10,$0C,$10,$0C,$18,$06
-    .byte $F0,$F4,$1F,$40,$F0,$FC,$1D,$40,$F0,$04,$1B,$40,$00,$F4,$25,$40
-    .byte $00,$FC,$23,$40,$00,$04,$21,$40
+    .byte $00,$00,$00,$00,$00,$00,$08,$04,$04,$09,$10,$0C,$10,$0C
+; data region $3CA8F9-$3CA8F9 (unused): byte +$12 ($18) of frame record $88E7 (entry 46 of the frame table $8001): the one header byte no code reads (SetObjectHitbox reads +$0A..+$11, DrawSpriteRecord ($F698 LDY #$13) starts at the sprite count +$13); the bytes around it are identified
+    .byte $18,$06,$F0,$F4,$1F,$40,$F0,$FC,$1D,$40,$F0,$04,$1B,$40,$00,$F4
+    .byte $25,$40,$00,$FC,$23,$40,$00,$04,$21,$40
 B1E5_8913:
+; data region $3CA913-$3CA913 (unused): byte +0 ($01) of the palette record $8913 (pointer at +2 of frame records $880F-$88E7): SetObjectPalettes ($F607-$F60B) starts reading at +1, so +0 is never read
     .byte $01,$2C,$22,$02,$0E,$20,$08,$16,$18,$28,$13,$32,$37,$38,$14,$1A
+; data region $3CA923-$3CA93D (other): $0E fill: bytes +$10..+$2A of the 64-byte palette record $8913 (SetObjectPalettes reads only +1..+$0F; the record is padded to 64 bytes with $0E like the others of this bank)
     .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
     .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
     .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
@@ -480,8 +535,10 @@ B1E5_8A43:
     LDX SndScratch              ; 8A43
     LDY SndScratch+1            ; 8A45
     RTS                         ; 8A47
-    .byte $8D,$6F,$0C,$C9,$00,$F0,$03,$4C,$65,$89,$AD,$1D,$0C,$D0,$0C,$AD
-    .byte $19,$0C,$F0,$07,$A2,$00,$A0,$00,$20,$6E,$8A,$60
+    .byte $8D
+; data region $3CAA49-$3CAA63 (unused): never-run code inside a routine whose bytes before $8A49 are identified: (operand of STA $0C6F), CMP #$00, BEQ $8A52, JMP $8965, LDA $0C1D, BNE $8A63, LDA $0C19, BEQ $8A63, LDX #$00, LDY #$00, JSR $8A6E, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 1E0-1E7 outside this run gives $8A52, and no decoded code branches into it
+    .byte $6F,$0C,$C9,$00,$F0,$03,$4C,$65,$89,$AD,$1D,$0C,$D0,$0C,$AD,$19
+    .byte $0C,$F0,$07,$A2,$00,$A0,$00,$20,$6E,$8A,$60
 B1E5_8A64:
     LDA #$30                    ; 8A64
     STA SQ1_VOL,X               ; 8A66
@@ -504,6 +561,7 @@ B1E5_8A80:
     ORA #$08                    ; 8A8C
     STA SQ1_HI,Y                ; 8A8E
     JMP SoundRegisterDelay      ; 8A91
+; data region $3CAA94-$3CAAB4 (unused): never-run code from $8A94 (after the JMP at $8A91): LDA $0C7C, BEQ $8AAA, INC $0C82, LDA $0C82, CMP $0C7C, BNE $8AAA, LDA #$00, STA $0C82, RTS, LDA $0C12, CMP $0C7B, BEQ $8AB5, JSR $8A48 (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 1E0-1E7 outside this run gives its entry points $8A94, $8AAA (the instructions after each RTS/JMP), and no decoded code branches into it
     .byte $AD,$7C,$0C,$F0,$11,$EE,$82,$0C,$AD,$82,$0C,$CD,$7C,$0C,$D0,$06
     .byte $A9,$00,$8D,$82,$0C,$60,$AD,$12,$0C,$CD,$7B,$0C,$F0,$03,$20,$48
     .byte $8A
@@ -668,7 +726,9 @@ B1E5_8BFE:
     LDX SndCurChannel           ; 8BFE
     RTS                         ; 8C01
 B1E5_8C02:
-    .byte $A9,$01,$D0,$DF
+    .byte $A9,$01
+; data region $3CAC04-$3CAC05 (unused): never-run code inside a routine whose bytes before $8C04 are identified: BNE $8BE5 (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 1E0-1E7 outside this run gives an address in it, and no decoded code branches into it
+    .byte $D0,$DF
 B1E5_8C06:
     LDA SndAltDuty,X            ; 8C06
     AND #$F0                    ; 8C09
@@ -1346,7 +1406,9 @@ B1E5_90F4:
     BEQ B1E5_9120               ; 9103
     LDA SndEchoMode,X           ; 9105
     BMI B1E5_910D               ; 9108
-    .byte $20,$84,$91
+    .byte $20,$84
+; data region $3CB10C-$3CB10C (unused): never-run code inside a routine whose bytes before $910C are identified: (operand of JSR $9184) (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 1E0-1E7 outside this run gives an address in it, and no decoded code branches into it
+    .byte $91
 B1E5_910D:
     LDA SndChanMode,X           ; 910D
     AND #$10                    ; 9110
@@ -2280,6 +2342,7 @@ B1E5_9964:
     .byte $2C,$0D,$00,$3A,$2C,$0D,$00,$3A,$2C,$0D,$00,$45,$2C,$0D,$00,$50
     .byte $2C,$0D,$00,$5B,$2C,$0D,$00,$66,$2C,$0D,$00,$71,$2C
 B1E5_99D1:
+; data region $3CB9D1-$3CB9ED (sound): the streams of drum sounds 1-5 ($99D1: 6 bytes, $99D7: 13 bytes, $99E4: 10 bytes, each ending $FF), pointed at by the sound headers $9783-$9796 (channel 5) that the sound pointer table $9A1E gives for sounds 1-5; read by the sound driver once PlayDrumSound ($964C, JSR StartSound at $9657) starts one for a noise-channel note
     .byte $01,$45,$24,$21,$11,$FF
 B1E5_99D7:
     .byte $01,$A2,$A1,$71,$61,$51,$50,$51,$50,$51,$50,$41,$FF
@@ -2335,6 +2398,7 @@ B1E5_9A84:
     .byte $20,$40,$51,$00,$20,$41,$E4,$B0,$E3,$00,$41,$E4,$B0,$E3,$00,$41
     .byte $E4,$9F,$FE,$FF
     .addr B1E5_9A84             ; 9B08
+; data region $3CBB0A-$3CBB0A (unused): $FD byte (the driver's call/return command) after the stream command FE FF $9A84 (jump back to the start) that ends the music stream $9A84: the parser reloads the stream pointer on FE FF, so it never reaches this byte; the next stream $9B0B starts right after it
     .byte $FD
 B1E5_9B0B:
     .byte $EA,$05,$D7,$B1,$17,$72,$E4,$41,$91,$41,$91,$41,$91,$41,$91,$21
@@ -2344,6 +2408,7 @@ B1E5_9B0B:
     .byte $41,$01,$91,$41,$01,$91,$41,$21,$51,$41,$91,$41,$71,$41,$71,$91
     .byte $41,$01,$91,$91,$41,$01,$91,$FE,$FF
     .addr B1E5_9B0B             ; 9B64
+; data region $3CBB66-$3CBB66 (unused): $FD byte (the driver's call/return command) after the stream command FE FF $9B0B (jump back to the start) that ends the music stream $9B0B: the parser reloads the stream pointer on FE FF, so it never reaches this byte; the next stream $9B67 starts right after it
     .byte $FD
 B1E5_9B67:
     .byte $EA,$05,$D7,$02,$E3,$41,$C1,$41,$C1,$41,$C1,$C1,$41,$21,$C1,$21
@@ -2353,6 +2418,7 @@ B1E5_9B67:
     .byte $C1,$41,$C1,$C1,$41,$21,$C1,$C1,$21,$41,$C1,$C1,$41,$41,$C1,$41
     .byte $C1,$41,$C1,$C1,$41,$FE,$FF
     .addr B1E5_9B67             ; 9BBE
+; data region $3CBBC0-$3CBBC0 (unused): $FD byte (the driver's call/return command) after the stream command FE FF $9B67 (jump back to the start) that ends the music stream $9B67: the parser reloads the stream pointer on FE FF, so it never reaches this byte; the sound header $9BC1 starts right after it
     .byte $FD
 B1E5_9BC1:
 ; data region $3CBBC1-$3CBBC4 (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $9A1E and read by StartSound $8997

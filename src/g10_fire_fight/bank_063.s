@@ -28,6 +28,7 @@ B063_A001:
     .addr B063_AAFE             ; A02B
     .addr B063_AB52             ; A02D
     .addr B063_AC45             ; A02F
+; data region $0C6031-$0C6032 (unused): entry 24 (word $AC77) of the object type table $A001 (EVTCVTFun reads it with Y = type*2): no object of type 24 ($18) is ever created: every write of SpawnType in banks 060-07F stores a constant $00-$17 (or $FF), InitObject ($EE19) copies SpawnType into EVTType, and nothing else writes EVTType
     .addr B063_AC77             ; A031
 B063_A033:
     .addr B063_A035             ; A033
@@ -186,6 +187,7 @@ B063_A175:
     .addr B063_A1D6             ; A17B
     .addr B063_A1E4             ; A17D
     .addr B063_A1F8             ; A17F
+; data region $0C6181-$0C6182 (unused): entry 6 (word $A226) of the action list $A175 of object type 3 (the player): type 3 is spawned with action 0 ($A1D4) and its actions are set only to 1 ($A1C8), 2 or 5 (CheckType3Hit $B9BC, CheckType0EHit $B413) and 4 ($A218); the other ObjAction writes are for other types (type 5 $B071, type 7 $AFC4/$AFE8, +12 for carried and window objects $B141/$B1AD)
     .addr B063_A226             ; A181
 B063_A183:
     .addr B063_A18D             ; A183
@@ -262,6 +264,7 @@ B063_A238:
     .addr B063_A240             ; A238
     .addr B063_A2BC             ; A23A
     .addr B063_A2D6             ; A23C
+; data region $0C623E-$0C623F (unused): entry 3 (word $A2E9) of the action list $A238 of object type 4: type 4 is spawned with action 0 ($A206) and set only to 1 and 2 ($A29C, $A2AE); no other ObjAction write gives a type-4 object action 3
     .addr B063_A2E9             ; A23E
 B063_A240:
     .addr B063_A249             ; A240
@@ -884,7 +887,9 @@ B063_A7A7:
     .addr B063_A7C7             ; A7A9
 B063_A7AB:
     .addr B063_A7B4             ; A7AB
-    .byte $80,$01,$00,$00,$00,$00,$1B
+    .byte $80,$01,$00,$00,$00,$00
+; data region $0C67B3-$0C67B3 (unused): frame list byte ($1B) of the action-0 record $A7AB of object type 9 (count 1): its handler $A7B4 switches the object to action 1 on its first call (LDA #$01, STA ObjAction, conversion bit set at $A7B7-$A7C3), so EVTActFun never reads this list; the handler ran in recorded play and this byte was not read
+    .byte $1B
 B063_A7B4:
     JSR StartObjectFall         ; A7B4
     LDA #$01                    ; A7B7
@@ -911,7 +916,9 @@ B063_A7DE:
     .addr B063_A7FE             ; A7E0
 B063_A7E2:
     .addr B063_A7EB             ; A7E2
-    .byte $80,$01,$00,$00,$00,$00,$1C
+    .byte $80,$01,$00,$00,$00,$00
+; data region $0C67EA-$0C67EA (unused): frame list byte ($1C) of the action-0 record $A7E2 of object type 10 (count 1): its handler $A7EB switches to action 1 on its first call ($A7F0), so EVTActFun never reads it (not read in recorded play, where the handler ran)
+    .byte $1C
 B063_A7EB:
     JSR StartObjectFall         ; A7EB
     LDA #$01                    ; A7EE
@@ -938,7 +945,9 @@ B063_A815:
     .addr B063_A835             ; A817
 B063_A819:
     .addr B063_A822             ; A819
-    .byte $80,$01,$00,$00,$00,$00,$1D
+    .byte $80,$01,$00,$00,$00,$00
+; data region $0C6821-$0C6821 (unused): frame list byte ($1D) of the action-0 record $A819 of object type 11 (count 1): its handler $A822 switches to action 1 on its first call ($A827), so EVTActFun never reads it (not read in recorded play, where the handler ran)
+    .byte $1D
 B063_A822:
     JSR StartObjectFall         ; A822
     LDA #$01                    ; A825
@@ -965,7 +974,9 @@ B063_A84C:
     .addr B063_A86C             ; A84E
 B063_A850:
     .addr B063_A859             ; A850
-    .byte $80,$01,$00,$00,$00,$00,$1E
+    .byte $80,$01,$00,$00,$00,$00
+; data region $0C6858-$0C6858 (unused): frame list byte ($1E) of the action-0 record $A850 of object type 12 (count 1): its handler $A859 switches to action 1 on its first call ($A85E), so EVTActFun never reads it (not read in recorded play, where the handler ran)
+    .byte $1E
 B063_A859:
     JSR StartObjectFall         ; A859
     LDA #$01                    ; A85C
@@ -992,7 +1003,9 @@ B063_A883:
     .addr B063_A8A4             ; A885
 B063_A887:
     .addr B063_A891             ; A887
-    .byte $08,$02,$00,$00,$00,$00,$1F,$20
+    .byte $08,$02,$00,$00,$00,$00
+; data region $0C688F-$0C6890 (unused): frame list ($1F,$20) of the action-0 record $A887 of object type 13 (count 2): its handler $A891 switches to action 1 on its first call ($A896), so EVTActFun never reads it (not read in recorded play, where the handler ran)
+    .byte $1F,$20
 B063_A891:
     JSR StartObjectFall         ; A891
     LDA #$01                    ; A894
@@ -1019,7 +1032,9 @@ B063_A8BC:
     .addr B063_A8DC             ; A8BE
 B063_A8C0:
     .addr B063_A8C9             ; A8C0
-    .byte $80,$01,$00,$00,$00,$00,$23
+    .byte $80,$01,$00,$00,$00,$00
+; data region $0C68C8-$0C68C8 (unused): frame list byte ($23) of the action-0 record $A8C0 of object type 14 (count 1): its handler $A8C9 switches to action 1 on its first call ($A8CE), so EVTActFun never reads it (not read in recorded play, where the handler ran)
+    .byte $23
 B063_A8C9:
     JSR StartObjectFall         ; A8C9
     LDA #$01                    ; A8CC
@@ -1039,9 +1054,12 @@ B063_A8E5:
     RTS                         ; A8EE
 B063_A8EF:
     .byte $F1,$A8,$F3,$A8,$F5,$A8,$FE,$A8,$10,$01,$00,$00,$80,$FF,$24,$8E
-    .byte $B2,$05,$A9,$00,$9D,$C0,$08,$9D,$78,$08,$BD,$A8,$08,$C9,$10,$B0
-    .byte $08,$20,$BB,$EA,$A9,$00,$8D,$76,$05,$60
+    .byte $B2,$05,$A9,$00,$9D,$C0,$08,$9D
+; data region $0C6907-$0C6918 (code): the rest of the type-15 action-0 handler $A8FE (record $A8F5): the operand of STA $0878,X at $A906, LDA $08A8,X, CMP #$10, BCS $A918, JSR $EABB, LDA #$00, STA $0576, RTS; the handler is called through ObjHandler for every type-15 object
+    .byte $78,$08,$BD,$A8,$08,$C9,$10,$B0,$08,$20,$BB,$EA,$A9,$00,$8D,$76
+    .byte $05,$60
 B063_A919:
+; data region $0C6919-$0C6920 (table): the object tables of type 16 ($10): its set list $A919 (word $A91B), subset list $A91B (word $A91D) and action list $A91D (words $A921, $A972), read by EVTCVTFun ($EA1A-$EA46) for a type-16 object; SpawnType10 ($B62D, called by the type-13 hit code at $B3E4) creates it; no type-16 object was created in recorded play
     .addr B063_A91B             ; A919
 B063_A91B:
     .addr B063_A91D             ; A91B
@@ -1049,18 +1067,22 @@ B063_A91D:
     .addr B063_A921             ; A91D
     .addr B063_A972             ; A91F
 B063_A921:
+; data region $0C6921-$0C6929 (table): the type-16 action-0 record $A921: handler word $A92A, ticks $08, count 1, flags, frame $FF; read by EVTCVTFun ($EA4C-$EA58) and EVTActFun when a type-16 object is in action 0
     .addr B063_A92A             ; A921
     .byte $08,$01,$00,$00,$00,$00,$FF
 B063_A92A:
+; data region $0C692A-$0C6971 (code): the type-16 action-0 handler $A92A (word at $A921): JSR $EE94, BNE $A971, LDA $0576, BNE $A940, JSR $EABB, JSR $BA02, LDA #$4A, JSR $E1FE, RTS; $A940 copies Y from the object $05B2 and X + $10, then action 1 with conversion ($A962-$A96E), RTS $A971
     .byte $20,$94,$EE,$D0,$42,$AD,$76,$05,$D0,$0C,$20,$BB,$EA,$20,$02,$BA
     .byte $A9,$4A,$20,$FE,$E1,$60,$AC,$B2,$05,$B9,$A8,$08,$9D,$A8,$08,$C9
     .byte $E0,$B0,$24,$B9,$60,$08,$18,$69,$10,$9D,$60,$08,$C9,$A0,$B0,$17
     .byte $A9,$00,$9D,$C0,$08,$9D,$78,$08,$A9,$01,$9D,$18,$08,$BD,$28,$0A
     .byte $29,$8F,$09,$A0,$9D,$28,$0A,$60
 B063_A972:
+; data region $0C6972-$0C697B (table): the type-16 action-1 record $A972: handler word $A97C, ticks $02, count 2, flags, frames $25,$26; read by EVTCVTFun and EVTActFun (count 2) when a type-16 object is in action 1 (set at $A962)
     .addr B063_A97C             ; A972
     .byte $02,$02,$00,$00,$00,$00,$25,$26
 B063_A97C:
+; data region $0C697C-$0C69AB (code): the type-16 action-1 handler $A97C (word at $A972): JSR $EE94, BNE $A99B, Y + 8 and X + $20 per call until Y >= $E0 or X >= $A0, then action 0 with conversion ($A99C-$A9AB), RTS
     .byte $20,$94,$EE,$D0,$1A,$BD,$A8,$08,$18,$69,$08,$9D,$A8,$08,$C9,$E0
     .byte $B0,$0E,$BD,$60,$08,$18,$69,$20,$9D,$60,$08,$C9,$A0,$B0,$01,$60
     .byte $A9,$00,$9D,$18,$08,$BD,$28,$0A,$29,$8F,$09,$A0,$9D,$28,$0A,$60
@@ -1203,7 +1225,9 @@ B063_AACE:
     RTS                         ; AADC
 B063_AADD:
     .addr B063_AAEF             ; AADD
-    .byte $80,$01,$00,$00,$00,$00,$7A,$7B,$7C,$7D,$7E,$7F,$80,$81,$82,$83
+    .byte $80,$01,$00,$00,$00,$00,$7A,$7B,$7C
+; data region $0C6AE8-$0C6AEE (table): frame entries 3-9 ($7D-$83) of the 10-entry frame list of the record $AADD (tens digit of the arrival counter): its handler $AAEF freezes the animation (ObjConvert bit 4) and sets ObjAnimFrame = ArrivalTens (0-9, held at 9 by IncrementArrivalCount $B798), and EVTActFun reads the frame with Y = ObjAnimFrame; tens digits 3-9 did not occur in recorded play
+    .byte $7D,$7E,$7F,$80,$81,$82,$83
 B063_AAEF:
     LDA ObjConvert,X            ; AAEF
     ORA #$10                    ; AAF2
@@ -1389,17 +1413,22 @@ B063_AC5C:
 B063_AC76:
     RTS                         ; AC76
 B063_AC77:
-    .byte $79,$AC,$7B,$AC,$81,$AC,$95,$AC,$ED,$AC,$8B,$AC,$10,$02,$00,$01
-    .byte $00,$00,$12,$13,$8E,$B4,$05,$20,$4C,$BB,$20,$D5,$BB,$60,$B1,$AC
-    .byte $10,$14,$00,$00,$00,$00,$14,$15,$14,$15,$14,$15,$14,$15,$14,$15
-    .byte $14,$15,$14,$15,$14,$15,$14,$15,$14,$15,$AC,$B0,$05,$B9,$A8,$08
+    .byte $79
+; data region $0C6C78-$0C6CB0 (unused): the object tables of type 24 ($18), which is never created (see $A031): the high byte of its set list word $AC79, the subset list $AC79 ($AC7B), the action list $AC7B ($AC81, $AC95, $ACED), the action-0 record $AC81 (handler $AC8B, ticks $10, count 2, flags, frames $12,$13), its handler $AC8B (STX $05B4, JSR $BB4C, JSR $BBD5, RTS) and the action-1 record $AC95 (handler $ACB1, ticks $10, count $14, frames $14/$15 ten times)
+    .byte $AC,$7B,$AC,$81,$AC,$95,$AC,$ED,$AC,$8B,$AC,$10,$02,$00,$01,$00
+    .byte $00,$12,$13,$8E,$B4,$05,$20,$4C,$BB,$20,$D5,$BB,$60,$B1,$AC,$10
+    .byte $14,$00,$00,$00,$00,$14,$15,$14,$15,$14,$15,$14,$15,$14,$15,$14
+    .byte $15,$14,$15,$14,$15,$14,$15,$14,$15,$AC,$B0,$05,$B9,$A8,$08,$9D
+    .byte $A8,$08,$B9,$C0,$08,$9D,$C0,$08,$B9,$60,$08,$38,$E9,$08,$9D,$60
+    .byte $08,$B9,$78,$08,$9D,$78,$08
+; data region $0C6CCF-$0C6D08 (unused): more of the never-created type 24: the end of the action-1 handler $ACB1 (LDA $0580, BEQ $ACD8, JSR $EABB, RTS; $ACD8 JSR $EE94, BNE, action 2 with conversion, RTS $ACEC; its first bytes $ACB1-$ACCE are identified as a copy of other code) and the action-2 record $ACED (handler $AD09, ticks $08, count $14, frames $16/$15 ten times)
+    .byte $AD,$80,$05,$F0,$04,$20,$BB,$EA,$60,$20,$94,$EE,$D0,$0F,$A9,$02
+    .byte $9D,$18,$08,$BD,$28,$0A,$29,$8F,$09,$80,$9D,$28,$0A,$60,$09,$AD
+    .byte $08,$14,$00,$00,$00,$00,$16,$15,$16,$15,$16,$15,$16,$15,$16,$15
+    .byte $16,$15,$16,$15,$16,$15,$16,$15,$16,$15,$AC,$B0,$05,$B9,$A8,$08
     .byte $9D,$A8,$08,$B9,$C0,$08,$9D,$C0,$08,$B9,$60,$08,$38,$E9,$08,$9D
-    .byte $60,$08,$B9,$78,$08,$9D,$78,$08,$AD,$80,$05,$F0,$04,$20,$BB,$EA
-    .byte $60,$20,$94,$EE,$D0,$0F,$A9,$02,$9D,$18,$08,$BD,$28,$0A,$29,$8F
-    .byte $09,$80,$9D,$28,$0A,$60,$09,$AD,$08,$14,$00,$00,$00,$00,$16,$15
-    .byte $16,$15,$16,$15,$16,$15,$16,$15,$16,$15,$16,$15,$16,$15,$16,$15
-    .byte $16,$15,$AC,$B0,$05,$B9,$A8,$08,$9D,$A8,$08,$B9,$C0,$08,$9D,$C0
-    .byte $08,$B9,$60,$08,$38,$E9,$08,$9D,$60,$08,$B9,$78,$08,$9D,$78,$08
+    .byte $60,$08,$B9,$78,$08,$9D,$78,$08
+; data region $0C6D27-$0C6D47 (unused): the end of the action-2 handler $AD09 of the never-created type 24: LDA $0580, BEQ $AD30, JSR $EABB, RTS; $AD30 JSR $EE94, BNE $AD47, TXA, PHA, LDX $05B1, JSR $B8B2, PLA, TAX, LDA #$FF, STA $0580, JSR $EABB, RTS (its first bytes $AD09-$AD26 are identified as a copy of other code)
     .byte $AD,$80,$05,$F0,$04,$20,$BB,$EA,$60,$20,$94,$EE,$D0,$12,$8A,$48
     .byte $AE,$B1,$05,$20,$B2,$B8,$68,$AA,$A9,$FF,$8D,$80,$05,$20,$BB,$EA
     .byte $60
@@ -3248,21 +3277,24 @@ RestoreWindowBlock:
     JSR QueueScreenBlockX2      ; BB45
     JSR WaitFrameRunObjects     ; BB48
     RTS                         ; BB4B
-    .byte $AD,$80,$05,$D0,$16,$BD,$D0,$0A,$29,$40,$F0,$0F,$BD,$D0,$0A,$29
-    .byte $3F,$A8,$B9,$B8,$0A,$29,$0F,$C9,$02,$F0,$01,$60,$20,$E5,$BB,$20
-    .byte $BB,$EA,$60,$AD,$83,$05,$D0,$60,$A9,$FF,$8D,$83,$05,$A9,$18,$8D
-    .byte $02,$0E,$A9,$00,$8D,$03,$0E,$A9,$08,$8D,$10,$0E,$A9,$0E,$8D,$0A
-    .byte $0E,$A9,$00,$8D,$09,$0E,$8D,$07,$0E,$BD,$A8,$08,$8D,$08,$0E,$BD
-    .byte $60,$08,$8D,$06,$0E,$A9,$00,$8D,$04,$0E,$A9,$00,$8D,$05,$0E,$A9
-    .byte $00,$8D,$0B,$0E,$A9,$FF,$8D,$0C,$0E,$A9,$00,$8D,$0D,$0E,$A9,$06
-    .byte $8D,$0E,$0E,$A9,$02,$8D,$0F,$0E,$A9,$00,$8D,$11,$0E,$A9,$02,$85
-    .byte $04,$A9,$0E,$85,$05,$20,$C2,$ED,$60,$BD,$60,$08,$C9,$E0,$90,$08
-    .byte $A9,$00,$8D,$83,$05,$20,$BB,$EA,$60,$A9,$18,$8D,$02,$0E,$A9,$01
-    .byte $8D,$03,$0E,$A9,$08,$8D,$10,$0E,$A9,$00,$8D,$0A,$0E,$A9,$00,$8D
-    .byte $04,$0E,$A9,$00,$8D,$05,$0E,$A9,$00,$8D,$0B,$0E,$A9,$FF,$8D,$0C
-    .byte $0E,$A9,$00,$8D,$0D,$0E,$A9,$06,$8D,$0E,$0E,$A9,$02,$8D,$0F,$0E
-    .byte $A9,$00,$8D,$11,$0E,$A9,$02,$85,$04,$A9,$0E,$85,$05,$20,$C2,$ED
-    .byte $60
+    .byte $AD
+; data region $0C7B4D-$0C7B89 (unused): never-run code inside a routine whose bytes before $BB4D are identified: (operand of LDA $0580), BNE $BB67, LDA $0AD0,X, AND #$40, BEQ $BB67, LDA $0AD0,X, AND #$3F, TAY, LDA $0AB8,Y, AND #$0F, CMP #$02, BEQ $BB68, RTS, JSR $BBE5, JSR $EABB, RTS, LDA $0583, BNE $BBD4, LDA #$FF, STA $0583, LDA #$18 ... (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 060-07F outside this run gives its entry points $BB68, $BB6F (the instructions after each RTS/JMP), and no decoded code branches into it
+    .byte $80,$05,$D0,$16,$BD,$D0,$0A,$29,$40,$F0,$0F,$BD,$D0,$0A,$29,$3F
+    .byte $A8,$B9,$B8,$0A,$29,$0F,$C9,$02,$F0,$01,$60,$20,$E5,$BB,$20,$BB
+    .byte $EA,$60,$AD,$83,$05,$D0,$60,$A9,$FF,$8D,$83,$05,$A9,$18,$8D,$02
+    .byte $0E,$A9,$00,$8D,$03,$0E,$A9,$08,$8D,$10,$0E,$A9,$0E,$8D,$0A,$0E
+    .byte $A9,$00,$8D,$09,$0E,$8D,$07,$0E,$BD,$A8,$08,$8D,$08,$0E,$BD,$60
+    .byte $08,$8D,$06,$0E,$A9,$00,$8D,$04,$0E,$A9,$00,$8D,$05,$0E,$A9,$00
+    .byte $8D,$0B,$0E,$A9,$FF,$8D,$0C,$0E,$A9,$00,$8D,$0D,$0E,$A9,$06,$8D
+    .byte $0E,$0E,$A9,$02,$8D,$0F,$0E,$A9
+; data region $0C7BC5-$0C7BF7 (unused): never-run code inside a routine whose bytes before $BBC5 are identified: (operand of LDA #$00), STA $0E11, LDA #$02, STA $04, LDA #$0E, STA $05, JSR $EDC2, RTS, LDA $0860,X, CMP #$E0, BCC $BBE4, LDA #$00, STA $0583, JSR $EABB, RTS, LDA #$18, STA $0E02, LDA #$01, STA $0E03, LDA #$08, STA $0E10 ... (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 060-07F outside this run gives its entry points $BBD5, $BBE5 (the instructions after each RTS/JMP) other than JSRs in never-run code at $AC91, $BB68, and no decoded code branches into it
+    .byte $00,$8D,$11,$0E,$A9,$02,$85,$04,$A9,$0E,$85,$05,$20,$C2,$ED,$60
+    .byte $BD,$60,$08,$C9,$E0,$90,$08,$A9,$00,$8D,$83,$05,$20,$BB,$EA,$60
+    .byte $A9,$18,$8D,$02,$0E,$A9,$01,$8D,$03,$0E,$A9,$08,$8D,$10,$0E,$A9
+    .byte $00,$8D,$0A,$0E,$A9,$00,$8D,$04,$0E,$A9,$00,$8D,$05,$0E,$A9,$00
+    .byte $8D,$0B,$0E,$A9,$FF,$8D,$0C,$0E,$A9,$00,$8D,$0D,$0E,$A9,$06,$8D
+    .byte $0E,$0E,$A9,$02,$8D,$0F,$0E,$A9,$00,$8D,$11,$0E,$A9,$02,$85,$04
+    .byte $A9,$0E,$85,$05,$20,$C2,$ED,$60
 WaitFrameRunObjects:
 ; keeps X and Y; with NMIFlag bit 7 set runs ClrACTFun, AllEVTCVTFun, AllEVTPosiFun, AllEVTActFunBanked and DrawObjects, then WaitNMI
     TXA                         ; BC2D

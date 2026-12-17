@@ -2,6 +2,7 @@
 ; code 2770 bytes, CPU data 431, graphics 0, untouched 5219
 .segment "BANK_1E4"
 
+; data region $3C8000-$3C8000 (unused): bank number byte $08 (twice the bank's place in the program block: $0A at $1E5:$8000, $0C at $1E6:$C000, $0E at $1E7:$E000); no code reads $A000 (no operand or word for it in banks 1E4-1E7; the object type table that the kernel reads starts at $A001)
     .byte $08
 B1E4_A001:
     .addr B1E4_A019             ; A001
@@ -33,7 +34,9 @@ B1E4_A02D:
 B1E4_A02F:
     .byte $00,$01
 B1E4_A031:
-    .byte $02,$03,$06,$06
+    .byte $02,$03
+; data region $3C8033-$3C8034 (unused): a two-entry animation list (frames $06,$06) after the lists $A02D, $A02F and $A031 that the player handler $A035 stores into ObjAnimListLo/Hi with immediate pairs ($A05D, $A09A, $A0BF, $A0DE); no immediate pair, word or operand gives $A033 in banks 1E4-1E7 (the same frames $06,$06 are the inline list of the record $A0EC)
+    .byte $06,$06
 B1E4_A035:
     LDA PauseState              ; A035
     BEQ B1E4_A04F               ; A037
@@ -157,7 +160,9 @@ B1E4_A128:
 B1E4_A138:
     .addr B1E4_A14D             ; A138
     .byte $10,$0C,$00,$00,$00,$00,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$0E
-    .byte $0F,$0E,$0F
+    .byte $0F,$0E
+; data region $3C814C-$3C814C (unused): a 13th frame byte ($0F) after the 12 frame entries $A140-$A14B of the crash action record $A138 (count $0C at +3): EVTActFun ($EAA5-$EAAC) wraps ObjAnimFrame to 0 when it reaches ObjAnimFrames, so entry 12 is never read
+    .byte $0F
 B1E4_A14D:
     LDA #$01                    ; A14D
     STA PlayerCrashing          ; A14F
@@ -170,8 +175,11 @@ B1E4_A158:
     RTS                         ; A15D
 B1E4_A15E:
     .addr B1E4_A174             ; A15E
-    .byte $10,$0C,$00,$00,$00,$00,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
-    .byte $FF,$FF,$FF,$FF
+    .byte $10,$0C,$00,$00,$00,$00,$FF,$FF
+; data region $3C8168-$3C8171 (table): frame entries 2-11 ($FF) of the pause action record $A15E (count $0C at +3, ticks $10): read by EVTActFun ($EA61 LDA ($04),Y, Y = ObjAnimFrame, 0-11) as the animation steps; recorded play did not step past entry 1
+    .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+; data region $3C8172-$3C8173 (unused): two more $FF frame bytes after the 12 entries of the pause action record $A15E (count $0C): EVTActFun wraps ObjAnimFrame at ObjAnimFrames ($EAA7), so entries 12 and 13 are never read
+    .byte $FF,$FF
 B1E4_A174:
     LDA EVTConvert,X            ; A174
     ORA #$10                    ; A177
@@ -192,6 +200,7 @@ B1E4_A193:
     .addr B1E4_A195             ; A193
 B1E4_A195:
     .addr B1E4_A199             ; A195
+; data region $3C8197-$3C8198 (table): entry 1 (word $A1E3) of the action list $A195 of object type 2: EVTCVTFun ($E99C/$E9A1, LDA ($02),Y with Y = EVTAction*2) reads it when the type-2 handler $A1A2 sets EVTAction = 1 ($A1D3), which it does only when Difficulty is not 0 (it returns at $A1A5 otherwise); recorded play used difficulty 0
     .addr B1E4_A1E3             ; A197
 B1E4_A199:
     .addr B1E4_A1A2             ; A199
@@ -230,10 +239,13 @@ B1E4_A1E3:
     .addr B1E4_A1ED             ; A1E3
     .byte $10,$02,$00,$00,$00,$00,$29,$2A
 B1E4_A1ED:
+; data region $3C81ED-$3C81FF (code): start of the type-2 action-1 handler $A1ED (word at $A1E3, called through ObjHandlerLo/Hi once EVTCVTFun has loaded that record): LDA $0840,X, CMP #$50, BCC $A210, LDA $0870,X, CMP #$10, BCC $A210, LDA #$FE, STA $0920,X (then LDA #$FF at $A200, identified); the record is selected only with difficulty above 0
     .byte $BD,$40,$08,$C9,$50,$90,$1C,$BD,$70,$08,$C9,$10,$90,$15,$A9,$FE
-    .byte $9D,$20,$09,$A9,$FF,$9D,$30,$09,$A9,$FE,$9D,$50,$09,$A9,$FF,$9D
-    .byte $60,$09,$60,$20,$51,$A7,$A9,$00,$9D,$D0,$09,$A9,$00,$9D,$10,$08
-    .byte $BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60
+    .byte $9D,$20,$09,$A9,$FF
+; data region $3C8202-$3C8206 (code): more of the type-2 action-1 handler $A1ED: STA $0930,X, LDA #$FE (the rest, STA $0950,X ... RTS $A20F and $A210 JSR $A751 ... RTS $A227, is identified)
+    .byte $9D,$30,$09,$A9,$FE,$9D,$50,$09,$A9,$FF,$9D,$60,$09,$60,$20,$51
+    .byte $A7,$A9,$00,$9D,$D0,$09,$A9,$00,$9D,$10,$08,$BD,$70,$09,$29,$8F
+    .byte $09,$80,$9D,$70,$09,$60
 B1E4_A228:
     .addr B1E4_A22A             ; A228
 B1E4_A22A:
@@ -817,7 +829,9 @@ B1E4_A715:
     RTS                         ; A715
 B1E4_A716:
     .addr B1E4_A722             ; A716
-    .byte $10,$04,$00,$00,$00,$00,$25,$26,$27,$28
+    .byte $10,$04,$00,$00,$00,$00,$25,$26
+; data region $3C8720-$3C8721 (table): frame entries 2-3 ($27,$28) of the action record $A716 (count $04 at +3, ticks $10): read by EVTActFun ($EA61, Y = ObjAnimFrame 0-3) as the animation steps; recorded play did not step past entry 1 of this record
+    .byte $27,$28
 B1E4_A722:
     LDA EVTXPosiL,X             ; A722
     CMP #$F0                    ; A725
@@ -928,6 +942,7 @@ DispatchGameState:
     .word State40               ; A7F0
     .word State41               ; A7F2
     .word State42               ; A7F4
+; data region $3C87F6-$3C87F9 (table): entries 3 and 4 (words State43 $A86A and State44 $A86B, each an RTS) of the jump table after JSR JumpTableA at $A7ED in DispatchGameState, indexed by StateMajor & $0F (0-4); states $43/$44 did not occur in recorded play
     .word State43               ; A7F6
     .word State44               ; A7F8
 State40:
@@ -1483,7 +1498,9 @@ B1E4_AC5E:
 ; data region $3C8C70-$3C8C76 (table): LoadDifficulty $AC26: level 3 entry (bytes +0..+6 of 8) of the table at $AC58 indexed by $058D*8 ($058D only 0-4)
     .byte $C0,$A0,$A0,$C0,$B0,$F0,$78,$00
 ; data region $3C8C78-$3C8C7E (table): LoadDifficulty $AC26: level 4 entry (bytes +0..+6 of 8) of the table at $AC58 indexed by $058D*8 ($058D only 0-4)
-    .byte $A0,$A0,$A0,$C0,$B0,$F0,$60,$00
+    .byte $A0,$A0,$A0,$C0,$B0,$F0,$60
+; data region $3C8C7F-$3C8C7F (unused): byte +7 ($00) of the level-4 entry of the 8-byte difficulty table $AC58: LoadDifficulty ($AC26) reads only bytes +0..+6 of an entry (the last read is LDA $AC5E,Y at $AC51); the +7 bytes of the other entries are the same $00
+    .byte $00
 SpawnPauseObject:
 ; called only by HandlePause (JSR $AC80 at $E8F6) when $3F is 0 and PadPressed bit 4 is set; object type 10 at X $80, Y $88, HP $FF
     LDY #$00                    ; AC80

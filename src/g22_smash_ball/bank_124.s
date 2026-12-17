@@ -2,6 +2,7 @@
 ; code 3205 bytes, CPU data 1734, graphics 0, untouched 4555
 .segment "BANK_124"
 
+; data region $248000-$248000 (unused): bank number byte $04 (twice the bank's place in the program block: $06 at $126:$C000, $07 at $127:$E000); the sound code of this bank starts at $8001 and no code reads $8000 (no operand or word for it in banks 124-127)
     .byte $04
 StopAllSounds:
 ; clears the six channel priorities $0507-$050C and $056A, then SilenceSoundChannels
@@ -134,7 +135,9 @@ B124_80F1:
 ApplySoundMute:
 ; sound driver, called when the mute request differs from the mute flag (CMP at $815B): A nonzero -> JMP $8013 (silence the APU); zero -> RestoreChannelVolume-style rewrite of channel 0 (JSR $811C, X = Y = 0) if channel 0 has a sound and channel 4 none; stores A in the channel register-offset byte, not in the mute flag
     .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$0B,$05,$D0,$0C,$AD
-    .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$81,$60
+    .byte $07,$05,$F0,$07,$A2,$00,$A0
+; data region $24810D-$248111 (unused): never-run code inside a routine whose bytes before $810D are identified: (operand of LDY #$00), JSR $811C, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 120-127 outside this run gives an address in it, and no decoded code branches into it
+    .byte $00,$20,$1C,$81,$60
 B124_8112:
     LDA #$30                    ; 8112
     STA SQ1_VOL,X               ; 8114
@@ -382,6 +385,7 @@ B124_82EC:
     STA SndVolEnvStep,X         ; 82EF
     JMP B124_8259               ; 82F2
 B124_82F5:
+; data region $2482F5-$248308 (unused): never-run code from $82F5 (after the JMP at $82F2): DEC $059B,X, BMI $8343, DEC $055B,X, BMI $8305, LDA $055B,X, JMP $8283, INC $055B,X, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 120-127 outside this run gives its entry points $82F5, $8305 (the instructions after each RTS/JMP), and no decoded code branches into it
     .byte $DE,$9B,$05,$30,$49,$DE,$5B,$05,$30,$06,$BD,$5B,$05,$4C,$83,$82
     .byte $FE,$5B,$05,$60
 B124_8309:
@@ -1597,7 +1601,9 @@ B124_8C81:
     LDX SndCurChannel           ; 8C81
     RTS                         ; 8C84
 B124_8C85:
-    .byte $A9,$30,$8D,$0C,$40,$20,$AB,$8C,$60
+    .byte $A9
+; data region $248C86-$248C8D (unused): never-run code inside a routine whose bytes before $8C86 are identified: (operand of LDA #$30), STA $400C, JSR $8CAB, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 120-127 outside this run gives an address in it, and no decoded code branches into it
+    .byte $30,$8D,$0C,$40,$20,$AB,$8C,$60
 AdvanceChannelPointer:
 ; channel stream pointer $0525/$052B,X = ($F0) + Y + 1
     INY                         ; 8C8E
@@ -1980,9 +1986,12 @@ B124_9085:
 B124_9092:
     .byte $01,$EE,$86,$34,$33,$24,$13,$12,$12,$FF
 B124_909C:
-    .byte $28,$29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37
-    .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
-    .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
+    .byte $28,$29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36
+; data region $2490AB-$2490AB (table): entry $0F of the sound request table $909C (48 entries up to $90CB), read by PlayRequestedSound (LDA $909C,Y at $8CF3, Y = SndRequest)
+    .byte $37,$06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E
+; data region $2490B5-$2490CD (table): entries $19-$31 of the sound request table $909C, read by PlayRequestedSound (LDA $909C,Y at $8CF3, Y = SndRequest); these requests did not occur in recorded play
+    .byte $0F,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E
+    .byte $1F,$20,$21,$22,$23,$24,$25
 B124_90CC:
     .byte $00,$00
 ; data region $2490CE-$2490D7 (table): sound pointer table at $90CC (read at $8062 in StartSound), entries 1-5: the drum sounds selected by noise notes through the table $8DBB
@@ -2027,8 +2036,11 @@ B124_912E:
     .byte $C1,$A1,$C1,$71,$C1,$81,$C1,$91,$C1,$A1,$C1,$E4,$21,$C1,$31,$C1
     .byte $41,$C1,$51,$C1,$21,$C1,$31,$C1,$41,$C1,$51,$E3,$51,$C1,$21,$C1
     .byte $E4,$B1,$C1,$71,$C1,$E3,$71,$C1,$51,$C1,$21,$C1,$E4,$B1,$C1,$E3
-    .byte $B1,$C1,$71,$C1,$51,$C1,$21,$C1,$03,$C3,$E2,$03,$C3,$FE,$FF
+    .byte $B1,$C1,$71,$C1,$51,$C1,$21,$C1,$03,$C3,$E2,$03,$C3
+; data region $2491EB-$2491EE (sound): the stream command FE FF $912E (jump back to the start) that ends the stream $912E: read by the stream parser ($8B24-$8B34 reads FF and the new pointer) when the stream gets there; recorded play stopped this song before its end
+    .byte $FE,$FF
     .addr B124_912E             ; 91ED
+; data region $2491EF-$2491EF (unused): $FD byte (the driver's call/return command) after the FE FF jump that ends the stream $912E: the parser reloads the stream pointer on FE FF, so it never reaches this byte; the next stream $91F0 starts right after it
     .byte $FD
 B124_91F0:
     .byte $EA,$05,$D5,$B1,$17,$72,$E4,$01,$71,$41,$71,$21,$71,$21,$71,$21
@@ -2043,7 +2055,9 @@ B124_91F0:
     .byte $51,$21,$E4,$B1,$71,$E3,$71,$51,$21,$E4,$B1,$E3,$71,$51,$21,$E4
     .byte $B1,$E3,$B1,$71,$51,$21,$B1,$71,$51,$21,$01,$41,$71,$41,$01,$41
     .byte $71,$E2,$01,$FE,$FF
+; data region $2492A5-$2492A6 (sound): the jump target word $91F0 of the stream command FE FF that ends the stream $91F0, read by the parser at $8B2C/$8B34 when the stream gets to its end
     .addr B124_91F0             ; 92A5
+; data region $2492A7-$2492A7 (unused): $FD byte after the FE FF jump that ends the stream $91F0: never reached by the parser; the stream $92A8 starts right after it
     .byte $FD
 B124_92A8:
     .byte $EA,$05,$D5,$02,$E3,$01,$C1,$71,$C1,$21,$C1,$71,$C1,$21,$C1,$21
@@ -2052,12 +2066,15 @@ B124_92A8:
     .byte $C1,$01,$C1,$01,$C1,$21,$C1,$21,$C1,$21,$C1,$21,$C1,$21,$C1,$21
     .byte $C1,$21,$C1,$21,$C1,$71,$C1,$71,$C1,$71,$C1,$71,$C1,$21,$C1,$21
     .byte $C1,$21,$C1,$21,$C1,$21,$C1,$21,$C1,$21,$C1,$21,$C1,$01,$C1,$41
-    .byte $C1,$21,$C1,$C1,$41,$21,$C1,$21,$C1,$21,$C1,$21,$C1,$71,$C1,$71
-    .byte $C1,$71,$C1,$71,$C1,$21,$C1,$21,$C1,$21,$C1,$21,$C1,$71,$C1,$71
-    .byte $C1,$71,$C1,$71,$C1,$71,$C1,$71,$C1,$71,$C1,$C1,$71,$21,$C1,$21
-    .byte $C1,$21,$C1,$C1,$21,$71,$C1,$71,$71,$71,$C1,$C1,$71,$01,$C1,$01
-    .byte $01,$01,$01,$01,$01,$FE,$FF
+    .byte $C1,$21,$C1,$C1,$41,$21,$C1,$21
+; data region $249310-$24932D (sound): notes in the middle of the stream $92A8 (one channel of a song), read by the stream parser as the song plays; recorded play did not get this far into the song
+    .byte $C1,$21,$C1,$21,$C1,$71,$C1,$71,$C1,$71,$C1,$71,$C1,$21,$C1,$21
+    .byte $C1,$21,$C1,$21,$C1,$71,$C1,$71,$C1,$71,$C1,$71,$C1,$71,$C1,$71
+    .byte $C1,$71,$C1,$C1,$71,$21,$C1,$21,$C1,$21,$C1,$C1,$21,$71,$C1,$71
+    .byte $71,$71,$C1,$C1,$71,$01,$C1,$01,$01,$01,$01,$01,$01,$FE,$FF
+; data region $24934F-$249350 (sound): the jump target word $92A8 of the stream command FE FF that ends the stream $92A8, read by the parser at $8B2C/$8B34 when the stream gets to its end
     .addr B124_92A8             ; 934F
+; data region $249351-$249351 (unused): $FD byte after the FE FF jump that ends the stream $92A8: never reached by the parser; the sound header $9352 starts right after it
     .byte $FD
 B124_9352:
     .byte $02,$00
@@ -2077,6 +2094,7 @@ B124_935C:
     .byte $B1,$91,$C1,$B1,$91,$81,$C1,$91,$41,$51,$21,$41,$01,$21,$E4,$B1
     .byte $9F,$FE,$FF
     .addr B124_935C             ; 93DF
+; data region $2493E1-$2493E1 (unused): $FD byte (the driver's call/return command) after the stream command FE FF $935C that ends the stream $935C: the parser reloads the stream pointer on FE FF, so it never reaches this byte
     .byte $FD
 B124_93E2:
     .byte $EA,$03,$D5,$B1,$17,$72,$E4,$91,$E3,$41,$01,$41,$E4,$91,$E3,$41
@@ -2090,6 +2108,7 @@ B124_93E2:
     .byte $B1,$21,$41,$51,$81,$91,$51,$41,$21,$41,$C1,$71,$71,$01,$91,$41
     .byte $91,$01,$91,$41,$91,$FE,$FF
     .addr B124_93E2             ; 9479
+; data region $24947B-$24947B (unused): $FD byte after the stream command FE FF $93E2 that ends the stream $93E2: never reached by the parser
     .byte $FD
 B124_947C:
     .byte $EA,$03,$D5,$02,$E3,$01,$01,$41,$C1,$01,$01,$41,$C1,$41,$C1,$21
@@ -2102,6 +2121,7 @@ B124_947C:
     .byte $C1,$41,$C1,$C1,$41,$41,$C1,$21,$C1,$41,$C1,$21,$C1,$91,$C1,$C1
     .byte $91,$91,$C1,$91,$91,$FE,$FF
     .addr B124_947C             ; 9503
+; data region $249505-$249505 (unused): $FD byte after the stream command FE FF $947C that ends the stream $947C: never reached by the parser
     .byte $FD
 B124_9506:
     .byte $02,$00
@@ -2118,6 +2138,7 @@ B124_9510:
     .byte $C1,$E3,$00,$92,$90,$52,$50,$22,$73,$E4,$70,$E3,$42,$40,$02,$23
     .byte $03,$FE,$FF
     .addr B124_9510             ; 9563
+; data region $249565-$249565 (unused): $FD byte after the stream command FE FF $9510 that ends the stream $9510: never reached by the parser
     .byte $FD
 B124_9566:
     .byte $EA,$03,$D6,$B1,$17,$72,$E4,$00,$70,$40,$70,$00,$90,$50,$90,$00
@@ -2128,6 +2149,7 @@ B124_9566:
     .byte $71,$41,$71,$71,$41,$01,$71,$01,$91,$51,$91,$21,$51,$21,$71,$01
     .byte $71,$41,$71,$71,$41,$01,$41,$FE,$FF
     .addr B124_9566             ; 95CF
+; data region $2495D1-$2495D1 (unused): $FD byte after the stream command FE FF $9566 that ends the stream $9566: never reached by the parser
     .byte $FD
 B124_95D2:
     .byte $EA,$03,$D6,$02,$E3,$01,$C1,$91,$C1,$01,$C1,$51,$C1,$91,$51,$41
@@ -2136,6 +2158,7 @@ B124_95D2:
     .byte $C1,$71,$C1,$01,$C1,$01,$91,$51,$91,$51,$C1,$21,$C1,$01,$C1,$71
     .byte $C1,$01,$C1,$01,$01,$FE,$FF
     .addr B124_95D2             ; 9619
+; data region $24961B-$24961B (unused): $FD byte after the stream command FE FF $95D2 that ends the stream $95D2: never reached by the parser
     .byte $FD
 B124_961C:
     .byte $02,$00
@@ -2153,6 +2176,7 @@ B124_9626:
     .byte $20,$40,$50,$70,$90,$70,$50,$40,$21,$01,$E4,$B1,$91,$73,$E3,$23
     .byte $0F,$FE,$FF
     .addr B124_9626             ; 9689
+; data region $24968B-$24968B (unused): $FD byte after the stream command FE FF $9626 that ends the stream $9626: never reached by the parser
     .byte $FD
 B124_968C:
     .byte $EA,$02,$D6,$B1,$17,$72,$E4,$71,$71,$E3,$00,$20,$41,$E4,$71,$71
@@ -2163,6 +2187,7 @@ B124_968C:
     .byte $E3,$01,$41,$01,$E4,$71,$B1,$E3,$21,$E4,$B1,$E3,$01,$71,$41,$71
     .byte $01,$71,$41,$71,$FE,$FF
     .addr B124_968C             ; 96F2
+; data region $2496F4-$2496F4 (unused): $FD byte after the stream command FE FF $968C that ends the stream $968C: never reached by the parser
     .byte $FD
 B124_96F5:
     .byte $EA,$02,$D6,$02,$E3,$01,$C1,$C1,$01,$01,$C1,$C1,$21,$01,$C1,$01
@@ -2171,6 +2196,7 @@ B124_96F5:
     .byte $21,$21,$C1,$51,$C1,$01,$C1,$41,$C1,$21,$C1,$C1,$71,$01,$C1,$71
     .byte $C1,$01,$C1,$71,$71,$FE,$FF
     .addr B124_96F5             ; 973C
+; data region $24973E-$24973E (unused): $FD byte after the stream command FE FF $96F5 that ends the stream $96F5: never reached by the parser
     .byte $FD
 B124_973F:
     .byte $01,$04

@@ -48,6 +48,7 @@ LC123:
     CMP #$02                    ; C130
     BEQ LC123                   ; C132
     JMP RunGame                 ; C134
+; data region $24C137-$24C137 (unused): RTS after the JMP $C11D at $C134 that ends the routine before it: never reached (no branch, JSR/JMP operand or word gives $C137)
     .byte $60
 InitGame:
 ; clears the score $0618-$061A, round $061C = 1, ResetMatchState, 8x16 sprites, InitBracket
@@ -562,6 +563,7 @@ LC581:
     LDA #$01                    ; C585
     STA MatchResult             ; C587
     RTS                         ; C58A
+; data region $24C58B-$24C58C (unused): never-run code from $C58B (after the RTS at $C58A): RTS, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 120-127 outside this run gives its entry points $C58B, $C58C (the instructions after each RTS/JMP), and no decoded code branches into it
     .byte $60,$60
 CopyTopBandForEvenRound:
 ; when the round $061C is even: 15 frames, each QueueScreenBlock of a 2 x 6 tile piece from stage-screen offset $0400 + 2i to offset 2i
@@ -3390,11 +3392,14 @@ LDC54:
 LDC5C:
     .byte $48,$49,$4A,$4B,$4C,$4D,$4E,$4F,$57,$58
 LDC66:
+; data region $24DC66-$24DC71 (table): the 12-entry digit tile table $DC66 ($10-$19 for 0-9, then $10, $1A), read by DrawBonusCount ($C64F LDA $DC66,X with X = the count, and $C67A with X = 1 or $0B for the tens digit); the bonus count was not drawn in recorded play
     .byte $10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$10,$1A
 LDC72:
     .byte $44,$45,$46,$47,$48,$49,$4A,$4B
 LDC7A:
-    .byte $51,$52,$53
+    .byte $51,$52
+; data region $24DC7C-$24DC7C (table): entry 2 ($53) of the sprite table $DC7A, read at $C528 (LDX #$02, LDA $DC7A,X) when RoundNumber is 4 or more (the champion screen); entries 0-1 are the pause sprites read at $C33E/$C34A
+    .byte $53
 LDC7D:
     .byte $00,$01,$00,$01,$00,$00
 LDC83:
@@ -3410,12 +3415,17 @@ LDC8D:
 LDC8F:
     .byte $0D,$0E,$0D,$0E,$0D,$0D
 LDC95:
+; data region $24DC95-$24DC98 (table): entries 0-3 of the set-over sprite table $DC95, read at $C493 with X = SetWinner*2 + (GameFrameCount & 8)/8 (0-3 here; entries 4-5 are identified)
     .byte $00,$01,$06,$07,$08,$09
 LDC9B:
     .byte $10,$1D,$2A,$37,$11,$1E,$2B,$38,$10,$1D,$2A,$37,$11,$1E,$2B,$37
-    .byte $10,$1D,$2A,$37,$10,$1D,$2B,$37
+    .byte $10,$1D,$2A,$37,$10
+; data region $24DCB0-$24DCB2 (table): entries 21-23 of the opponent sprite table $DC9B (24 entries), read by DrawOpponent ($D65C) with X = OpponentCharacter - 1 + ((GameFrameCount + $0F) & $28)/2, i.e. 0-3, 4-7, 16-19 or 20-23 for characters 1-4; entries 21-23 are for characters 2-4
+    .byte $1D,$2B,$37
 LDCB3:
-    .byte $1A,$27,$34,$41,$1B,$28,$35,$42
+    .byte $1A,$27,$34,$41,$1B
+; data region $24DCB8-$24DCBA (table): entries 5-7 of the opponent sprite table $DCB3 (8 entries), read by DrawOpponent ($D67D, action 1) with X = OpponentCharacter - 1 + (GameFrameCount & 8)/2 (0-7)
+    .byte $28,$35,$42
 LDCBB:
     .byte $12
 ; data region $24DCBC-$24DCDA (table): sprite tables $DCBB (8 bytes, read at $D6DC with X = $0642 - 1 + ($0626 & 8)/2, character $0642 1-4) and $DCC3 (24 bytes, read at $C4CB with X = $066E*8 + ($0600 & 8)/2 + $0642 - 1; $066E is set to 0, 1 or 2 at $C758-$C7A5)
@@ -3424,13 +3434,23 @@ LDCC3:
     .byte $10,$1D,$2A,$37,$11,$1E,$2B,$38,$14,$21,$2E,$3B,$15,$22,$2F,$3C
     .byte $10,$1D,$2A,$37,$11,$1E,$2B,$38
 LDCDB:
-    .byte $16,$23,$30,$3D,$17,$24,$31,$3E,$18,$25,$32,$3F
+    .byte $16
+; data region $24DCDC-$24DCDE (table): entries 1-3 of the opponent sprite table $DCDB, read by DrawOpponent ($D697, action 2) with X = OpponentCharacter - 1 (characters 1-4)
+    .byte $23,$30,$3D
+; data region $24DCDF-$24DCE6 (unused): two more groups of four sprite numbers ($17,$24,$31,$3E and $18,$25,$32,$3F) after the first group of the table $DCDB, in the same per-character layout; its only reader, DrawOpponent at $D697, indexes it with OpponentCharacter - 1 (0-3), and no other operand or word gives $DCDF-$DCE6
+    .byte $17,$24,$31,$3E,$18,$25,$32,$3F
 LDCE7:
-    .byte $19,$26,$33,$40
+    .byte $19
+; data region $24DCE8-$24DCEA (table): entries 1-3 of the opponent sprite table $DCE7, read by DrawOpponent ($D6A8, action 3) with X = OpponentCharacter - 1 (characters 1-4)
+    .byte $26,$33,$40
 LDCEB:
-    .byte $1C,$29,$36,$43
+    .byte $1C
+; data region $24DCEC-$24DCEE (table): entries 1-3 of the opponent sprite table $DCEB, read by DrawOpponent ($D6B9, action 4) with X = OpponentCharacter - 1 (characters 1-4)
+    .byte $29,$36,$43
 LDCEF:
+; data region $24DCEF-$24DCF0 (unused): entry 0 (word $DCF7) of the bracket pointer table $DCEF: its reader ($C55C/$C561, Y = RoundNumber*2) runs only for rounds 1-3 ($061C starts at 1 at $C145 and the loop at $C551 runs only while it is below 4), so entry 0 is never read
     .addr LDCF7                 ; DCEF
+; data region $24DCF1-$24DCF6 (table): entries 1-3 (words $DD07, $DD17, $DD27) of the bracket pointer table $DCEF, read at $C55C/$C561 with Y = RoundNumber*2 (rounds 1-3), the records then copied to $0710 by the loop at $C56B
     .addr LDD07                 ; DCF1
     .addr LDD17                 ; DCF3
     .addr LDD27                 ; DCF5
