@@ -82,6 +82,7 @@ LD15A:
     .word StateMajor2           ; D167
     .word StateMajor3           ; D169
     .word StateMajor4           ; D16B
+; data region $36D16D-$36D170 (unused): bank 1B6 $D16D-$D170: entries 5 and 6 (StateMajor5, StateMajor6) of the StateMajor JumpTableA table at $D163; the game sets major states $1x, $2x, $3x and $4x only (SetStateMajor with $10, $20, $31, $40-$43), so they are never read; SetStateMajor is given only $10, $20, $31, $40-$43 in the module and NextStateMajor/IncStateMajor are never called
     .word StateMajor5           ; D16D
     .word StateMajor6           ; D16F
 StateMajor0:
@@ -110,6 +111,7 @@ StateMajor3:
     LDA StateMajor              ; D199
     AND #$0F                    ; D19B
     JSR JumpTableA              ; D19D
+; data region $36D1A0-$36D1A3 (unused): bank 1B6 $D1A0-$D1A3: the two entries (State30, State31) of the JumpTableA table of StateMajor3; major state 3 is entered with $31 at $D1D3 only from State30 itself, which nothing reaches (no SetStateMajor with $30)
     .word State30               ; D1A0
     .word State31               ; D1A2
 State30:
@@ -415,6 +417,7 @@ DrawStageNametables:
     JSR JumpTableA              ; D3F4
     .word DrawNametablesLayout0 ; D3F7
     .word DrawNametablesLayout1 ; D3F9
+; data region $36D3FB-$36D3FE (unused): bank 1B6 $D3FB-$D3FE: entries 2 and 3 (DrawNametablesLayout2/3) of the JumpTableA table of DrawStageNametables (StageLayout & 3); the stage table $D000 has two records ($D004, $D090) whose layout bytes are 0 and 1, and StageNumber is only set to 0 or 1 (A5E3, A696, D1B2), so the entries are never read
     .word DrawNametablesLayout2 ; D3FB
     .word DrawNametablesLayout3 ; D3FD
 DrawNametablesLayout0:
@@ -1041,6 +1044,7 @@ SpawnMapObjectByClass:
     LSR A                       ; D83F
     LSR A                       ; D840
     JSR JumpTableA              ; D841
+; data region $36D844-$36D84B (unused): bank 1B6 $D844-$D84B: the JumpTableA table of the spawn-record dispatcher at $D83A (SpawnRecordSlots1to13, SpawnRecordSlot15 twice, SpawnRecordSlot14 by bits 4-5 of SpawnHitClass); its only caller is $D82E in the body of SpawnMapObjects ($D75A), which runs only when MapScrollRequest is $80, and the only store of $80 there is at $D124 in the routine at $D11C that nothing calls (no JSR/JMP operand or word gives $D11C), so it is never read
     .word SpawnRecordSlots1to13 ; D844
     .word SpawnRecordSlot15     ; D846
     .word SpawnRecordSlot15     ; D848
@@ -1095,8 +1099,10 @@ SilenceSquare1:
     STA SQ1_HI                  ; D8AB
     STA Sq1RegCopy+3            ; D8AE
     RTS                         ; D8B1
-    .byte $AD,$50,$05,$8D,$4F,$05,$A2,$00,$BD,$20,$09,$49,$FF,$18,$69,$01
-    .byte $85,$01,$BD,$10,$09,$49,$FF,$69,$00,$85,$00
+    .byte $AD
+; data region $36D8B3-$36D8CC (unused): bank 1B6 $D8B3-$D8CC: a copy of the shared engine10 car-sound library (the same bytes as Fun Moves $0FE:$D72D-$DB9F, shifted by +$185): the rest of UpdateEngineSpeed ($D8B2: $0550 minus object 0's Y speed / 8 into $054F; engine10 $D4B7), up to the decoded code at $D8CD; nothing calls $D8B2 (no JSR/JMP operand, word or immediate pair gives it)
+    .byte $50,$05,$8D,$4F,$05,$A2,$00,$BD,$20,$09,$49,$FF,$18,$69,$01,$85
+    .byte $01,$BD,$10,$09,$49,$FF,$69,$00,$85,$00
     LSR $01                     ; D8CD
     ROR $00                     ; D8CF
     LSR $01                     ; D8D1
@@ -1106,7 +1112,114 @@ SilenceSquare1:
     LDA $00                     ; D8D9
     STA SpeedYEighth            ; D8DB
     RTS                         ; D8DE
-    .incbin "baserom.bin", $36D8DF, $051C   ; never accessed in recorded play
+; data region $36D8DF-$36D8EF (unused): bank 1B6 $D8DF-$D8EF: engine10 car-sound copy (as Fun Moves $D75A): CheckCarNearPlayer ($D8DF; |Y of object X - Y of object 0| < $48, variables at $0551+); nothing calls $D8DF
+    .byte $A0,$00,$BD,$40,$08,$38,$F9,$40,$08,$85,$00,$BD,$50,$08,$F9,$50
+    .byte $08,$85,$01,$10,$11,$A5,$00,$49,$FF,$18,$69,$01,$85,$00,$A5,$01
+    .byte $49,$FF,$69,$00,$85,$01,$A5,$01,$D0
+; data region $36D908-$36D9E3 (unused): bank 1B6 $D908-$D9E3: engine10 car-sound copy (as Fun Moves $D783-$D85F): end of CheckCarNearPlayer, SetEngineSoundNear, PlaySfx1Every16Frames, PlaySfx3-6 (each LDA #n / JSR PlaySfx $DC57 / RTS), UpdateEngineSound with its JumpTableA table at $D98E ($D992 EngineToneSpeed, $DBE5 EngineToneNear), EngineToneSpeed (square 1 period to $4000-$4003) and ScaleEngineWobble; code that decodes cleanly, nothing in the module calls it
+    .byte $0C,$A5,$00,$C9,$48,$B0,$06,$8D,$51,$05,$20,$16,$D9,$60,$AD,$6B
+    .byte $05,$D0,$08,$AD,$55,$05,$09,$01,$8D,$55,$05,$60,$AD,$55,$05,$09
+    .byte $80,$8D,$55,$05,$A9,$01,$20,$57,$DC,$60,$AD,$55,$05,$09,$80,$8D
+    .byte $55,$05,$A5,$26,$29,$0F,$D0,$05,$A9,$01,$20,$57,$DC,$60,$AD,$55
+    .byte $05,$09,$80,$8D,$55,$05,$A9,$03,$20,$57,$DC,$60,$A9,$04,$20,$57
+    .byte $DC,$60,$AD,$55,$05,$09,$80,$8D,$55,$05,$A9,$05,$20,$57,$DC,$60
+    .byte $AD,$55,$05,$09,$80,$8D,$55,$05,$A9,$06,$20,$57,$DC,$60,$60,$20
+    .byte $7E,$DC,$AD,$6B,$05,$D0,$F7,$AD,$55,$05,$29,$80,$D0,$F0,$AD,$55
+    .byte $05,$29,$7F,$20,$49,$E1,$92,$D9,$E5,$DB,$AD,$4F,$05,$4A,$AA,$BD
+    .byte $E5,$D9,$38,$FD,$E6,$D9,$20,$C6,$D9,$A9,$BF,$8D,$00,$40,$A9,$7F
+    .byte $8D,$01,$40,$BD,$E5,$D9,$38,$ED,$54,$05,$8D,$02,$40,$BD,$E5,$DA
+    .byte $E9,$00,$CD,$59,$05,$F0,$06,$8D,$03,$40,$8D,$59,$05,$60,$8D,$54
+    .byte $05,$AD,$50,$05,$29,$03,$A8,$4E,$54,$05,$4E,$54,$05,$AD,$54,$05
+    .byte $88,$30,$06,$18,$6D,$54,$05,$90,$F7,$8D,$54,$05,$60,$7E,$63,$48
+    .byte $2D,$12,$F8,$DF,$C6,$AD,$94,$7C,$64,$4D,$36,$1F,$08,$F2,$DC,$C7
+    .byte $B2,$9D,$88,$74,$60,$4C,$38,$25,$12,$00,$ED,$DB,$C9,$B8,$A6,$95
+    .byte $85,$74,$64,$53,$44,$34,$24,$15,$06,$F7,$E9,$DA,$CC,$BE,$B1,$A3
+    .byte $96,$88,$7B,$6F,$62,$56,$49,$3D,$31,$26,$1A,$0F,$03,$F8,$ED,$E3
+    .byte $D8,$CE,$C3,$B9,$AF,$A5,$9B,$92,$88,$7F,$76,$6D,$64,$5B,$52,$4A
+    .byte $42,$39,$31,$29,$21,$19,$11,$0A,$02,$FB,$F4,$EC,$E5,$DE,$D8,$D1
+    .byte $CA,$C3,$BD,$B7,$B0,$AA,$A4,$9E,$98,$92,$8C,$87,$81,$7B,$76,$71
+    .byte $6B,$66,$61,$5C,$57,$52,$4D,$48,$43,$3F,$3A,$36,$31,$2D,$28,$24
+    .byte $20,$1C,$18,$14,$10,$0C,$08,$04,$00,$FD,$F9,$F5,$F2,$EE,$EB,$E8
+    .byte $E4,$E1,$DE,$DB,$D7,$D4,$D1,$CE,$CB,$C8,$C5,$C3,$C0,$BD,$BA,$B8
+    .byte $B5,$B2,$B0,$AD,$AB,$A8,$A6,$A3,$A1,$9F,$9C,$9A,$98,$96,$93,$91
+    .byte $8F,$8D,$8B,$89,$87,$85,$83,$81,$7F,$7E,$7C,$7A,$78,$76,$75,$73
+    .byte $71,$70,$6E,$6D,$6B,$69,$68,$66,$65,$63,$62,$61,$5F,$5F,$5F,$5F
+    .byte $5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F
+    .byte $5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F
+    .byte $5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$07,$07,$07
+    .byte $07,$07,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$05,$05,$05
+    .byte $05,$05,$05,$05,$05,$05,$05,$05,$05,$05,$04,$04,$04,$04,$04,$04
+    .byte $04,$04,$04,$04,$04,$04,$04,$04,$04,$03,$03,$03,$03,$03,$03,$03
+    .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$02,$02,$02
+    .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02
+    .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$01,$01,$01,$01,$01,$01,$01
+    .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
+    .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
+    .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $36DBE5-$36DC0D (unused): bank 1B6 $DBE5-$DC0D: engine10 car-sound copy (as Fun Moves $DA60): EngineToneNear (entry 1 of the table at $D98E; square 1 volume from the table at $DC0F, period $1AC + $48 - $0551)
+    .byte $AE,$51,$05,$BD,$0F,$DC,$8D,$00,$40,$A9,$7F,$8D,$01,$40,$A9,$48
+    .byte $38,$ED,$51,$05,$18,$69,$AC,$8D,$02,$40,$AD,$59,$05,$C9,$01,$F0
+    .byte $08,$A9,$01,$8D,$03,$40,$8D,$59,$05,$60,$B1,$B1,$B2,$B2,$B3,$B3
+    .byte $B4,$B4,$B5,$B5,$B6,$B6,$B7,$B7,$B8,$B8,$B9,$B9,$BA,$BA,$BB,$BB
+    .byte $BC,$BC,$BD,$BD,$BE,$BE,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF
+    .byte $BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF
+    .byte $BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BC,$B8
+    .byte $B4,$B0,$48
+; data region $36DC58-$36DD06 (unused): bank 1B6 $DC58-$DD06: engine10 car-sound copy (as Fun Moves $DAD3-$DB81): the rest of PlaySfx ($DC57), UpdateSfx and NextSfxByte (period, volume and wait commands written to $4000-$4003; sound number in $056B); PlaySfx is called only from $D973 inside the copy, which nothing calls
+    .byte $AD,$6B,$05,$D0,$1F,$68,$8D,$6B,$05,$98,$48,$AD,$6B,$05,$0A,$A8
+    .byte $B9,$07,$DD,$8D,$52,$05,$B9,$08,$DD,$8D,$53,$05,$A9,$01,$8D,$6A
+    .byte $05,$68,$A8,$60,$68,$60,$AD,$52,$05,$85,$04,$AD,$53,$05,$85,$05
+    .byte $AD,$6B,$05,$F0,$6C,$AD,$6A,$05,$F0,$62,$CE,$6A,$05,$F0,$04,$60
+    .byte $20,$FA,$DC,$A0,$00,$B1,$04,$29,$C0,$F0,$28,$38,$E9,$40,$4A,$4A
+    .byte $4A,$4A,$AA,$B1,$04,$29,$3F,$0A,$A8,$B9,$7C,$DD,$9D,$02,$40,$9D
+    .byte $58,$05,$B9,$7B,$DD,$DD,$59,$05,$F0,$D6,$9D,$03,$40,$9D,$59,$05
+    .byte $4C,$98,$DC,$B1,$04,$29,$20,$D0,$09,$B1,$04,$8D,$6A,$05,$20,$FA
+    .byte $DC,$60,$B1,$04,$29,$10,$D0,$13,$B1,$04,$29,$0F,$AA,$20,$FA,$DC
+    .byte $B1,$04,$9D,$00,$40,$9D,$56,$05,$4C,$98,$DC,$60,$A9,$00,$8D,$6B
+    .byte $05,$60,$EE,$52,$05,$E6,$04,$D0,$05,$EE,$53,$05,$E6,$05,$60
+; data region $36DD07-$36DD16 (unused): bank 1B6 $DD07-$DD16: engine10 car-sound copy: the sound effect pointer table (8 words: $DD17, $DD18, $DD2A, $DD3B, $DD48, $DD55, $DD6E, $DD61) read by the copy's PlaySfx (LDA $DD07,Y at $DC68), as Fun Moves $DB82
+    .addr LDD17                 ; DD07
+    .addr LDD18                 ; DD09
+    .addr LDD2A                 ; DD0B
+    .addr LDD3B                 ; DD0D
+    .addr LDD48                 ; DD0F
+    .addr LDD55                 ; DD11
+    .addr LDD6E                 ; DD13
+    .addr LDD61                 ; DD15
+LDD17:
+; data region $36DD17-$36DD23 (unused): bank 1B6 $DD17-$DD23: start of the engine10 car-sound copy's effect streams ($DD17, $DD18 from the table at $DD07; period and volume commands), the rest of them identified as copies; as Fun Moves $DB92
+    .byte $00
+LDD18:
+    .byte $20,$9D,$21,$7F,$6A,$01,$6C,$01,$69,$01,$6C,$01,$69,$01,$6B,$23
+    .byte $28,$00
+LDD2A:
+    .byte $20,$3F,$21,$7F,$5E,$01,$7C,$5D,$01,$7C,$5F,$01,$7C,$65,$01,$5C
+    .byte $00
+LDD3B:
+    .byte $20,$AF,$21,$C0,$7D,$18,$18,$20,$30,$21,$00,$7C,$00
+LDD48:
+    .byte $20,$7F,$21,$A3,$7E,$10,$10,$20,$30,$21,$00,$7C,$00
+LDD55:
+    .byte $20,$1F,$21,$AA,$7D,$18,$20,$30,$21,$00,$7C,$00
+LDD61:
+    .byte $20,$1F,$21,$96,$7D,$18,$18,$20,$30,$21,$00,$7C,$00
+LDD6E:
+    .byte $20,$1F,$21,$8B,$7D,$18,$18,$20,$30,$21,$00,$7C,$00,$06,$AE,$06
+    .byte $4E,$05,$F3,$05,$9E,$05,$4D,$05,$01,$04,$B9,$04,$75,$04,$35,$03
+    .byte $F8,$03,$BF,$03,$89,$03,$57,$03,$27,$02,$F9,$02,$CF,$02,$A6,$02
+    .byte $80,$02,$5C,$02,$3A,$02,$1A,$01,$FC,$01,$DF,$01,$C4,$01,$AB,$01
+    .byte $93,$01,$7C,$01,$67,$01,$52,$01,$3F,$01,$2D,$01,$1C,$01,$0C,$00
+    .byte $FD,$00,$EE,$00,$E1,$00,$D4,$00,$C8,$00,$BD,$00,$B2,$00,$A8,$00
+    .byte $9F,$00,$96,$00,$8D,$00,$85,$00,$7E,$00,$76,$00,$70,$00,$69,$00
+    .byte $63,$00,$5E,$00,$58,$00,$53,$00,$4F,$00,$4A,$00,$46,$00,$42,$00
+    .byte $3E,$00,$24,$00,$20,$00,$00,$08,$EF,$0A,$BA,$00,$00
 LoadPointerFromTable:
 ; ($14) = the word at ($14) + A*2
     ASL A                       ; DDFB

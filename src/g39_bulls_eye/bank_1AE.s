@@ -66,6 +66,7 @@ LC8CD:
     .word StateMajor2           ; C8DA
     .word StateMajor3           ; C8DC
     .word StateMajor4           ; C8DE
+; data region $35C8E0-$35C8E3 (unused): entries 5 and 6 (StateMajor5, StateMajor6) of the state jump table read by RunStateMachine ($C8D3) with StateMajor >> 4: StateMajor is only ever set to $10, $20 and $40-$4A (SetStateMajor calls) or cleared by ProMain; NextStateMajor/IncStateMajor are never called
     .word StateMajor5           ; C8E0
     .word StateMajor6           ; C8E2
 StateMajor0:
@@ -94,6 +95,7 @@ StateMajor3:
     LDA #$40                    ; C90C
     JSR SetStateMajor           ; C90E
     RTS                         ; C911
+; data region $35C912-$35C912 (unused): a lone RTS after StateMajor3's RTS ($C911): no branch, call or word reaches $C912
     .byte $60
 StateMajor4:
     LDY MapWrap                 ; C913
@@ -104,10 +106,13 @@ StateMajor4:
     AND #$0F                    ; C921
     JSR JumpTableA              ; C923
     .addr DispatchGameState     ; C926
+; data region $35C928-$35C92B (unused): entries 1 and 2 of StateMajor4's jump table at $C926, indexed by MapWrap AND #$0F: MapWrap ($0500) is only written by the RAM clear in ProMain ($F6EC, 0), so only entry 0 is used
     .addr DispatchGameState     ; C928
     .addr DispatchGameState     ; C92A
 LC92C:
-    .byte $02,$02,$02
+    .byte $02
+; data region $35C92D-$35C92E (unused): entries 1 and 2 of the 3-byte bank table $C92C read by StateMajor4 (LDA $C92C,Y at $C916 with Y = MapWrap, always 0)
+    .byte $02,$02
 StateMajor5:
     RTS                         ; C92F
 StateMajor6:
@@ -349,8 +354,10 @@ DrawStageNametables:
     LDA StageLayout             ; CAD4
     AND #$03                    ; CAD6
     JSR JumpTableA              ; CAD8
+; data region $35CADB-$35CADC (unused): entry 0 of DrawStageNametables' jump table (StageLayout AND #$03): StageLayout is byte 0 of the stage record, and the only stage (StageNumber is only set to 0, at $A55D) has its record at $C802 with $01, so only entry 1 is used
     .word DrawNametablesLayout0 ; CADB
     .word DrawNametablesLayout1 ; CADD
+; data region $35CADF-$35CAE2 (unused): entries 2 and 3 of DrawStageNametables' jump table (StageLayout is always $01, see $CADB)
     .word DrawNametablesLayout2 ; CADF
     .word DrawNametablesLayout3 ; CAE1
 DrawNametablesLayout0:
@@ -1460,16 +1467,20 @@ GetMapMetatile:
     INY                         ; D294
 LD295:
     RTS                         ; D295
+; data region $35D296-$35D2A3 (unused): start of the map routine at $D296 (LDA $17 / TAY / LDA ($78),Y ...: reads a metatile through the map pointer table at ($78) and stores two tile bytes into the $7C00 buffer at a position from $68/$69), which nothing calls; byte-identical to Bounce's $F381-$F469 block and Globs' $EF9A; its middle $D2A4-$D2C1 is identified as a copy; no JSR/JMP operand, word or immediate pair for $D296 in banks 1A9-1AF
     .byte $A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05,$A4,$16,$B1,$04
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
-    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5,$68,$29,$01,$0A
-    .byte $A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8,$B1,$04,$48,$A5
-    .byte $68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06
-    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$69
-    .byte $85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00,$91,$04,$68,$A0
-    .byte $01,$91,$04,$60,$A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05
-    .byte $A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04
-    .byte $26,$05,$A5,$04,$18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+; data region $35D2C2-$35D317 (unused): rest of the map routine $D296 (ends RTS at $D309) and the start of a second one at $D30A (the same, storing the two bytes 32 apart), which nothing calls; decode cleanly; no JSR/JMP operand, word or immediate pair for $D30A in banks 1A9-1AF
+    .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
+    .byte $B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06
+    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5
+    .byte $04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00
+    .byte $91,$04,$68,$A0,$01,$91,$04,$60,$A5,$17,$A8,$B1,$78,$85,$04,$C8
+    .byte $B1,$78,$85,$05,$A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04
+    .byte $26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$7C,$85,$04,$A5,$05,$65
+    .byte $7D,$85,$05,$A5
+; data region $35D336-$35D37E (unused): rest of the map routine at $D30A (ends RTS at $D37E), which nothing calls; decodes cleanly
     .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
     .byte $C8,$B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
@@ -2379,6 +2390,7 @@ SpawnMapRecord:
     LSR A                       ; D9D7
     LSR A                       ; D9D8
     JSR JumpTableA              ; D9D9
+; data region $35D9DC-$35D9E3 (table): jump table of 4 words after JSR JumpTableA at $D9D9 in SpawnMapRecord (index = bits 4-5 of the map record's $0C0A: 0-3), targets $D9E4, $D9FB, $D9FB, $DA12 decoded as code; SpawnMapRecord is called from SpawnMapObjects ($D9C6) and did not run in recorded play
     .word SpawnMapRecordSlots1to11; D9DC
     .word SpawnMapRecordSlot15  ; D9DE
     .word SpawnMapRecordSlot15  ; D9E0
@@ -2681,12 +2693,16 @@ LDBFB:
     CPX #$01                    ; DBFC
     BNE LDBD1                   ; DBFE
     RTS                         ; DC00
+; data region $35DC01-$35DC0E (unused): start of the routine at $DC01 that nothing calls: hit checks of slots 1-11 against slot 13 on alternate frames (HitCenterYOfX $DA29, HitCenterYOfY $DA80, TestHitOverlap $DAD7, RecordHit $DB3A), like the live CheckPlayerHits $DB9D; its middle is identified as a copy; no JSR/JMP operand, word or immediate pair for $DC01 in program banks 1A9-1AF (the words at $3590C4-$3590C8 are in graphics bank 1AC)
     .byte $A2,$01,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$29,$DA,$A0,$0D,$98,$45
     .byte $26,$29,$01,$D0,$12,$B9,$D0,$09,$29,$0F,$F0,$0B,$20,$80,$DA,$20
-    .byte $D7,$DA,$90,$03,$20,$3A,$DB,$C8,$C0,$0E,$D0,$E2,$E8,$E0,$0C,$D0
-    .byte $D1,$60,$A2,$01,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$29,$DA,$A0,$0C
-    .byte $98,$45,$26,$29,$01,$D0,$12,$B9,$D0,$09,$29,$0F,$F0,$0B,$20,$80
-    .byte $DA,$20,$D7,$DA,$90,$03,$20,$3A,$DB,$C8,$C0,$0D,$D0,$E2,$E8,$E0
+    .byte $D7,$DA,$90,$03,$20,$3A,$DB,$C8,$C0
+; data region $35DC2A-$35DC34 (unused): end of $DC01 (RTS at $DC32) and start of the routine at $DC33 that nothing calls (the same checks of slots 1-11 against slot 12); no JSR/JMP operand, word or immediate pair for $DC33
+    .byte $0E,$D0,$E2,$E8,$E0,$0C,$D0,$D1,$60,$A2,$01,$BD,$D0,$09,$29,$0F
+    .byte $F0,$23,$20,$29,$DA,$A0,$0C,$98,$45,$26,$29,$01,$D0,$12,$B9,$D0
+    .byte $09,$29,$0F,$F0,$0B,$20,$80,$DA,$20,$D7,$DA,$90,$03,$20,$3A,$DB
+    .byte $C8,$C0,$0D,$D0,$E2,$E8,$E0
+; data region $35DC61-$35DC9E (unused): end of $DC33 (RTS at $DC64) and the routine at $DC65 that nothing calls (slot 0 against slot 15, marking a hit pair in $0BE0,X/$0BE0,Y; RTS at $DCA1); decode cleanly; no JSR/JMP operand, word or immediate pair for $DC65
     .byte $0C,$D0,$D1,$60,$A2,$00,$BD,$D0,$09,$29,$0F,$F0,$2E,$A9,$FF,$9D
     .byte $E0,$0B,$20,$29,$DA,$A0,$0F,$B9,$D0,$09,$29,$0F,$F0,$18,$A9,$FF
     .byte $99,$E0,$0B,$20,$80,$DA,$20,$D7,$DA,$90,$0B,$20,$3A,$DB,$98,$9D

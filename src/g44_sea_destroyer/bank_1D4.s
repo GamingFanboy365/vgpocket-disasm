@@ -2,6 +2,7 @@
 ; code 2886 bytes, CPU data 574, graphics 0, untouched 4813
 .segment "BANK_1D4"
 
+; data region $3A8000-$3A8000 (unused): bank number byte: $08, this bank's number in the game's Addr8000Bank/AddrA000Bank units (StateMajor4 maps it with LDA #$08 / STA AddrA000Bank at $C5B4), like $0A at $1D5:$8000, $0C at $1D6:$C000 and $0E at $1D7:$E000 (the first byte of each program bank; other games do the same); no instruction operand, word or immediate pair in banks 1D0-1D7 reads $A000
     .byte $08
 B1D4_A001:
     .addr B1D4_A033             ; A001
@@ -538,7 +539,11 @@ B1D4_A3B3:
 B1D4_A3CF:
     RTS                         ; A3CF
 B1D4_A3D0:
-    .byte $D2,$A3,$D4,$A3,$D6,$A3,$DF,$A3,$10,$01,$00,$00,$00,$00,$08,$60
+    .byte $D2
+; data region $3A83D1-$3A83DE (table): object type 22's records: entry 22 ($A02D) of the object type table at $A001 (read by EVTCVTFun $E94A) points at $A3D0, which chains type -> state $A3D2 -> animation $A3D4 -> action record $A3D6 (handler $A3DF, ticks $10, 1 frame: frame list +8 at $A3DE; +4..+7 are zero and no code reads them); read by EVTCVTFun ($E975-$E9B9) and EVTActFun ($EA61) when an object of type 22 runs
+    .byte $A3,$D4,$A3,$D6,$A3,$DF,$A3,$10,$01,$00,$00,$00,$00,$08
+; data region $3A83DF-$3A83DF (code): handler of object type 22: a lone RTS at $A3DF, the handler address in its action record at $A3D6, run through JMP ($0004) in EVTRunFun ($EA12)
+    .byte $60
 B1D4_A3E0:
     .addr B1D4_A3E2             ; A3E0
 B1D4_A3E2:
@@ -547,7 +552,9 @@ B1D4_A3E4:
     .addr B1D4_A3E6             ; A3E4
 B1D4_A3E6:
     .addr B1D4_A3F6             ; A3E6
-    .byte $10,$08,$00,$00,$00,$00,$21,$FF,$21,$FF,$21,$FF,$21,$FF
+    .byte $10,$08,$00,$00,$00,$00,$21
+; data region $3A83EF-$3A83F5 (table): frames 2-8 of the 8-entry frame list (+8, count 8 at +3) of object type 23's action record at $A3E6 (type table entry $A02F -> $A3E0 -> $A3E2 -> $A3E4 -> $A3E6), read by EVTActFun (LDA ($04),Y at $EA61, Y = ObjAnimFrame) as the object animates
+    .byte $FF,$21,$FF,$21,$FF,$21,$FF
 B1D4_A3F6:
     LDA PauseState              ; A3F6
     BNE B1D4_A3FE               ; A3F8
@@ -1241,12 +1248,16 @@ SpawnPlayerShip:
     STA $05                     ; A9BC
     JSR SpawnObjectSlot0        ; A9BE
     RTS                         ; A9C1
-    .byte $A9,$17,$8D,$02,$0E,$A9,$00,$8D,$03,$0E,$A9,$00,$8D,$04,$0E,$A9
-    .byte $00,$8D,$05,$0E,$A9,$80,$8D,$06,$0E,$A9,$00,$8D,$07,$0E,$A9,$80
-    .byte $8D,$08,$0E,$A9,$00,$8D,$09,$0E,$A9,$00,$8D,$0A,$0E,$A9,$00,$8D
-    .byte $0B,$0E,$A9,$FF,$8D,$0C,$0E,$A9,$00,$8D,$0D,$0E,$A9,$08,$8D,$0E
-    .byte $0E,$A9,$0A,$8D,$0F,$0E,$A9,$6A,$8D,$10,$0E,$A9,$00,$8D,$11,$0E
-    .byte $A9,$02,$85,$04,$A9,$0E,$85,$05,$20,$1D,$ED,$60
+    .byte $A9
+; data region $3A89C3-$3A89C3 (unused): routine at $A9C2 that nothing calls: LDA #$17 / STA $0E02 ... JSR $ED1D / RTS, the same code as SpawnGameOverObject ($AA1E) but for object type $17 (copies.py matches $A9C4-$AA08 to it); decodes cleanly to its RTS at $AA1D; no JSR/JMP operand, word or immediate pair for $A9C2 in banks 1D0-1D7
+    .byte $17,$8D,$02,$0E,$A9,$00,$8D,$03,$0E,$A9,$00,$8D,$04,$0E,$A9,$00
+    .byte $8D,$05,$0E,$A9,$80,$8D,$06,$0E,$A9,$00,$8D,$07,$0E,$A9,$80,$8D
+    .byte $08,$0E,$A9,$00,$8D,$09,$0E,$A9,$00,$8D,$0A,$0E,$A9,$00,$8D,$0B
+    .byte $0E,$A9,$FF,$8D,$0C,$0E,$A9,$00,$8D,$0D,$0E,$A9,$08,$8D,$0E,$0E
+    .byte $A9,$0A,$8D,$0F,$0E,$A9
+; data region $3A8A09-$3A8A1D (unused): the end of the uncalled routine at $A9C2 (see $A9C3): ... JSR $ED1D / RTS at $AA1D
+    .byte $6A,$8D,$10,$0E,$A9,$00,$8D,$11,$0E,$A9,$02,$85,$04,$A9,$0E,$85
+    .byte $05,$20,$1D,$ED,$60
 SpawnGameOverObject:
 ; type $18 at ($80,$80) in slots 1-6, when the lives $058A reach 0
     LDA #$18                    ; AA1E
@@ -1442,7 +1453,9 @@ B1D4_ABB1:
     .byte $00,$80,$F8,$04,$00,$90,$00,$05,$00,$90,$F8,$05,$00,$A0,$00,$06
     .byte $00,$A0,$F8,$06,$00,$B0,$00,$07,$00,$B0,$F8,$07,$00,$C0,$00,$08
     .byte $00,$C0,$F8,$08,$00,$D0,$00,$09,$00,$D0,$F8,$09,$00,$E0,$00,$0A
-    .byte $00,$E0,$F8,$0A,$00
+    .byte $00
+; data region $3A8C02-$3A8C05 (unused): entry 21 of the enemy spawn position table at $ABAE (4 bytes: Y $E0, X $F8, row $0A, 0), the right-hand twin of entry 20 like every pair of the table; SpawnEnemyOnTimer ($AABF) picks the entry RandomSeed mod $15 (0-20), so entry 21 is never read
+    .byte $E0,$F8,$0A,$00
 B1D4_AC06:
     .byte $03,$05,$07,$09,$0B,$0D
 B1D4_AC0C:
@@ -1674,4 +1687,6 @@ DrawStatusTile:
     STA $07                     ; ADF0
     JSR QueueScreenBlockX2      ; ADF2
     RTS                         ; ADF5
-    .incbin "baserom.bin", $3A8DF6, $120A   ; 0% read by CPU
+    .byte $A9
+; data region $3A8DF7-$3A8E46 (unused): routine at $ADF6 that nothing calls (LDA #0 / STA $30 / JSR MapRom8000, sets $0E06-$0E10, copies 4 bytes from $81C5 with CopyMemory $E039, JSR $F583 and $F7BA, RTS at $AE46): decodes cleanly; no JSR/JMP operand, word or immediate pair for $ADF6 in banks 1D0-1D7
+    .incbin "baserom.bin", $3A8DF7, $1209   ; never accessed in recorded play

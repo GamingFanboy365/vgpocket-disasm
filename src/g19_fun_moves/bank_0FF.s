@@ -2,9 +2,12 @@
 ; code 4900 bytes, CPU data 86, graphics 0, untouched 5433
 .segment "BANK_0FF"
 
-    .byte $1E,$A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6
-    .byte $0D,$BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60
-    .byte $A4,$0D,$B9,$00,$06,$E6,$0D,$60
+; data region $1FE000-$1FE000 (unused): bank 0FF $E000: bank ID byte, the bank's offset in the module in 4 KB units ($1E; banks $0FC-$0FE hold $18, $1A, $1C at $A000/$8000, the same scheme as Lawn Gems and Jewels); nothing reads it
+    .byte $1E
+; data region $1FE001-$1FE027 (unused): bank 0FF: five routines on a byte stack at $0600 indexed by $0D that decode cleanly, each ending RTS: $E001 init ($0D = $FF), $E006 push A (DEX/STA $0600,X), $E00F pop (LDA $0600,X/INC), $E017 push and $E020 pop through Y; no JSR/JMP or pointer to $E001-$E027 in the module; the same bytes are unread in Quick Shot, Leap and Free Throws
+    .byte $A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6,$0D
+    .byte $BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60,$A4
+    .byte $0D,$B9,$00,$06,$E6,$0D,$60
 RandomNext:
     LDA RandomSeed              ; E028
     ASL A                       ; E02A
@@ -202,6 +205,7 @@ IncStateMajor:
     LDA #$00                    ; E175
     STA StateMinor              ; E177
     RTS                         ; E179
+; data region $1FE17A-$1FE189 (unused): bank 0FF: SetStateMinor ($E17A STA $2E / RTS), NextStateMinor ($E17D: $2E & $F0 + $10) and IncStateMinor ($E187 INC $2E), the kernel routines of docs/kernel.md; nothing in Fun Moves calls them
     .byte $85,$2E,$60,$A5,$2E,$29,$F0,$18,$69,$10,$85,$2E,$60,$E6,$2E,$60
 MapRom8000:
     LDA Addr8000Bank            ; E18A
@@ -577,9 +581,84 @@ LE452:
     BNE LE452                   ; E479
     RTS                         ; E47B
 LE47C:
+; data region $1FE47C-$1FE485 (table): bank 0FF: low bytes ($E47C) and high bytes ($E481) of 10000, 1000, 100, 10, 1, read by the library routine at $E450 (LDA $E47C,Y / LDA $E481,Y, Y = 0-4, dividing by each with Divide32by16), which itself never runs
     .byte $10,$E8,$64,$0A,$01
 LE481:
-    .incbin "baserom.bin", $1FE481, $0466   ; never accessed in recorded play
+    .byte $27,$03,$00,$00,$00
+; data region $1FE486-$1FE658 (unused): bank 0FF: library routines that decode cleanly, each ending RTS: $E486 (add $0E/$0F to the word at $0514 + 2 * $0502), $E49D (insert $00/$01 into the sorted word list at $0516), $E504 (adds $0545/$0546 into $0528-$052B, flipping $18 on each carry) and $E5C5 (fills $7900,X and $7B00,X from a ROM table at ($04) and the row patterns at $E659); no JSR/JMP or pointer to them in the module; the same 1131 bytes are unread in Leap and Free Throws
+    .byte $AD,$02,$05,$0A,$A8,$B9,$14,$05,$18,$65,$0E,$99,$14,$05,$B9,$15
+    .byte $05,$65,$0F,$99,$15,$05,$60,$A9,$05,$85,$17,$A5,$17,$0A,$A8,$A5
+    .byte $01,$D9,$17,$05,$90,$0D,$D0,$07,$A5,$00,$D9,$16,$05,$90,$04,$C6
+    .byte $17,$10,$E8,$E6,$17,$A5,$17,$C9,$06,$F0,$42,$A9,$05,$85,$16,$A5
+    .byte $16,$C5,$17,$F0,$2A,$A5,$16,$38,$E9,$01,$0A,$A8,$B9,$16,$05,$48
+    .byte $A5,$16,$0A,$A8,$68,$99,$16,$05,$A5,$16,$38,$E9,$01,$0A,$A8,$B9
+    .byte $17,$05,$48,$A5,$16,$0A,$A8,$68,$99,$17,$05,$C6,$16,$D0,$D0,$A5
+    .byte $17,$0A,$A8,$A5,$00,$99,$16,$05,$A5,$01,$99,$17,$05,$60,$AD,$28
+    .byte $05,$18,$6D,$45,$05,$8D,$28,$05,$A9,$00,$69,$00,$85,$0F,$AD,$43
+    .byte $05,$29,$01,$D0,$11,$AD,$29,$05,$38,$E5,$0F,$8D,$29,$05,$B0,$06
+    .byte $A5,$18,$49,$01,$85,$18,$AD,$43,$05,$29,$01,$F0,$11,$AD,$29,$05
+    .byte $18,$65,$0F,$8D,$29,$05,$90,$06,$A5,$18,$49,$01,$85,$18,$A2,$00
+    .byte $BD,$20,$0B,$30,$12,$AD,$29,$05,$38,$FD,$20,$0B,$8D,$29,$05,$B0
+    .byte $06,$A5,$18,$49,$01,$85,$18,$BD,$20,$0B,$10,$14,$BD,$20,$0B,$49
+    .byte $FF,$38,$6D,$29,$05,$8D,$29,$05,$90,$06,$A5,$18,$49,$01,$85,$18
+    .byte $AD,$29,$05,$85,$1A,$AD,$2A,$05,$18,$6D,$46,$05,$8D,$2A,$05,$A9
+    .byte $00,$69,$00,$85,$0F,$AD,$44,$05,$29,$08,$D0,$12,$AD,$44,$05,$29
+    .byte $01,$D0,$0B,$AD,$2B,$05,$F0,$06,$38,$E5,$0F,$8D,$2B,$05,$AD,$44
+    .byte $05,$29,$08,$D0,$14,$AD,$44,$05,$29,$01,$F0,$0D,$AD,$2B,$05,$C9
+    .byte $10,$B0,$06,$18,$65,$0F,$8D,$2B,$05,$AD,$2B,$05,$85,$1B,$60,$AD
+    .byte $3B,$05,$18,$6D,$3C,$05,$8D,$3B,$05,$AD,$3B,$05,$29,$0F,$0A,$A8
+    .byte $B9,$59,$E6,$85,$02,$C8,$B9,$59,$E6,$85,$03,$AD,$36,$05,$85,$00
+    .byte $AD,$37,$05,$85,$01,$10,$11,$A5,$00,$49,$FF,$18,$69,$01,$85,$00
+    .byte $A5,$01,$49,$FF,$69,$00,$85,$01,$A5,$01,$29,$0F,$18,$69,$30,$85
+    .byte $30,$20,$8A,$E1,$A5,$00,$29,$FC,$85,$04,$A9,$00,$85,$05,$06,$04
+    .byte $26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$05
+    .byte $09,$80,$85,$05,$A0,$00,$AE,$2E,$05,$B1,$04,$85,$0F,$AD,$37,$05
+    .byte $C9,$80,$A5,$0F,$90,$05,$49,$FF,$18,$69,$01,$18,$6D,$30,$05,$9D
+    .byte $00,$79,$A5,$18,$29,$FC,$11,$02,$9D,$00,$7B,$C8,$E8,$EC,$2F,$05
+    .byte $D0,$D7,$60
+; data region $1FE659-$1FE878 (unused): bank 0FF: table of 16 words $E679 + 32 * k read by the unused routine $E5C5 (LDA $E659,Y with ($053B & $0F) * 2), and the 16 rows of 32 bytes of 0/1 they point to ($E679-$E878)
+    .byte $79,$E6,$99,$E6,$B9,$E6,$D9,$E6,$F9,$E6,$19,$E7,$39,$E7,$59,$E7
+    .byte $79,$E7,$99,$E7,$B9,$E7,$D9,$E7,$F9,$E7,$19,$E8,$39,$E8,$59,$E8
+    .byte $00,$00,$00,$00,$00,$00,$00,$01,$00,$01,$00,$01,$01,$00,$00,$01
+    .byte $01,$00,$00,$00,$00,$01,$01,$01,$01,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$01,$00,$01,$00,$01,$01,$00,$00,$01
+    .byte $01,$00,$00,$00,$00,$01,$01,$01,$01,$01,$00,$00,$00,$00,$00,$00
+    .byte $00,$01,$00,$00,$00,$00,$00,$01,$00,$01,$00,$01,$01,$00,$00,$01
+    .byte $01,$01,$00,$00,$00,$00,$01,$01,$01,$01,$01,$00,$00,$00,$00,$00
+    .byte $00,$01,$00,$00,$00,$00,$00,$01,$00,$01,$00,$01,$01,$00,$00,$01
+    .byte $01,$01,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$00,$00,$00,$00
+    .byte $00,$01,$00,$01,$00,$00,$00,$01,$00,$01,$00,$00,$01,$00,$00,$00
+    .byte $01,$01,$01,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$00,$00,$00
+    .byte $00,$01,$00,$01,$00,$00,$01,$01,$00,$01,$00,$00,$01,$01,$00,$00
+    .byte $01,$01,$01,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$00,$00,$00
+    .byte $00,$01,$00,$01,$00,$00,$01,$01,$00,$01,$01,$00,$01,$01,$00,$00
+    .byte $01,$01,$01,$01,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$00,$00
+    .byte $00,$01,$00,$01,$00,$00,$01,$01,$00,$01,$01,$00,$01,$01,$00,$00
+    .byte $00,$01,$01,$01,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$00
+    .byte $01,$01,$01,$01,$01,$01,$01,$00,$01,$00,$01,$00,$00,$01,$01,$00
+    .byte $00,$01,$01,$01,$01,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$01
+    .byte $01,$01,$01,$01,$01,$01,$01,$00,$01,$00,$01,$00,$00,$01,$01,$00
+    .byte $00,$01,$01,$01,$01,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01
+    .byte $01,$00,$01,$01,$01,$01,$01,$00,$01,$00,$01,$00,$00,$01,$01,$00
+    .byte $00,$00,$01,$01,$01,$01,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01
+    .byte $01,$00,$01,$01,$01,$01,$01,$00,$01,$00,$01,$00,$00,$01,$01,$00
+    .byte $00,$00,$01,$01,$01,$01,$00,$00,$00,$00,$00,$00,$01,$01,$01,$01
+    .byte $01,$00,$01,$00,$01,$01,$01,$00,$01,$00,$01,$01,$00,$01,$01,$01
+    .byte $00,$00,$00,$01,$01,$01,$01,$00,$00,$00,$00,$00,$00,$01,$01,$01
+    .byte $01,$00,$01,$00,$01,$01,$00,$00,$01,$00,$01,$01,$00,$00,$01,$01
+    .byte $00,$00,$00,$01,$01,$01,$01,$00,$00,$00,$00,$00,$00,$01,$01,$01
+    .byte $01,$00,$01,$00,$01,$01,$00,$00,$01,$00,$00,$01,$00,$00,$01,$01
+    .byte $00,$00,$00,$00,$01,$01,$01,$01,$00,$00,$00,$00,$00,$00,$01,$01
+    .byte $01,$00,$01,$00,$01,$01,$00,$00,$01,$00,$00,$01,$00,$00,$01,$01
+    .byte $01,$00,$00,$00,$01,$01,$01,$01,$01,$00,$00,$00,$00,$00,$00,$01
+; data region $1FE879-$1FE8E6 (unused): bank 0FF: library routines $E879, $E89D, $E8B4 and $E8CB that decode cleanly to RTS (object screen position from a table in bank ($01 >> 4) + $20 mapped with MapRom8000, read at ($00)); called only by each other; nothing else refers to $E879-$E8E6
+    .byte $BD,$80,$08,$0A,$BD,$70,$08,$5D,$80,$08,$69,$00,$85,$01,$BD,$40
+    .byte $08,$38,$ED,$34,$05,$85,$00,$20,$CB,$E8,$5D,$80,$08,$18,$69,$80
+    .byte $9D,$A0,$08,$60,$BD,$90,$08,$38,$E9,$70,$4A,$18,$6D,$2E,$05,$A8
+    .byte $BD,$A0,$08,$38,$F9,$00,$79,$9D,$A0,$08,$60,$A9,$48,$85,$01,$BD
+    .byte $40,$08,$38,$ED,$34,$05,$85,$00,$20,$CB,$E8,$18,$69,$68,$9D,$90
+    .byte $08,$60,$A5,$01,$4A,$4A,$4A,$4A,$18,$69,$20,$85,$30,$20,$8A,$E1
+    .byte $A5,$01,$29,$0F,$18,$69,$80,$85,$01,$A0,$00,$B1,$00,$60
 HandlePause:
     LDA PauseState              ; E8E7
     BEQ LE8F0                   ; E8E9
@@ -740,6 +819,7 @@ EVTRunFun:
     LDA ObjHandlerHi,X          ; EA1E
     STA $05                     ; EA21
     JMP ($0004)                 ; EA23
+; data region $1FEA26-$1FEA26 (unused): bank 0FF: a lone RTS after the JMP ($0004) that ends EVTRunFun; no branch or call reaches it
     .byte $60
 ClearObject:
     LDA #$FF                    ; EA27
@@ -998,6 +1078,7 @@ LEC45:
     STA ObjAccelXLo,X           ; EC6A
     STA ObjAccelXHi,X           ; EC6D
     RTS                         ; EC70
+; data region $1FEC71-$1FEC77 (unused): bank 0FF: library routine $EC71 (JSR $EC59 / JSR $EC59 / RTS, clearing the Y acceleration twice); nothing calls it
     .byte $20,$59,$EC,$20,$59,$EC,$60
 StopObjectY:
     LDA #$00                    ; EC78
@@ -1011,13 +1092,16 @@ StopObjectX:
     STA ObjSpeedXLo,X           ; EC89
     STA ObjSpeedXHi,X           ; EC8C
     RTS                         ; EC8F
-    .byte $20,$78,$EC,$20,$78,$EC,$60,$BD,$40,$08,$38,$FD,$F0,$0A,$9D,$40
-    .byte $08,$60
+    .byte $20
+; data region $1FEC91-$1FECA1 (unused): bank 0FF: library routines $EC90 (JSR StopObjectY twice / RTS) and $EC97 (EVTYPosiL - $0AF0,X / RTS), decoding cleanly; nothing calls them
+    .byte $78,$EC,$20,$78,$EC,$60,$BD,$40,$08,$38,$FD,$F0,$0A,$9D,$40,$08
+    .byte $60
     LDA EVTXPosiL,X             ; ECA2
     SEC                         ; ECA5
     SBC ObjStepXLo,X            ; ECA6
     STA EVTXPosiL,X             ; ECA9
     RTS                         ; ECAC
+; data region $1FECAD-$1FECB3 (unused): bank 0FF: library routine $ECAD (JSR $EC97 / JSR $ECA2 / RTS); nothing calls it
     .byte $20,$97,$EC,$20,$A2,$EC,$60
 SetObjectSpeed:
     LDA #$00                    ; ECB4
@@ -1063,8 +1147,10 @@ LECF4:
     TAX                         ; ECFD
     BNE LECF4                   ; ECFE
     RTS                         ; ED00
-    .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
-    .byte $18,$85,$04,$A5,$05,$85,$05,$A0,$00,$20,$B4,$EC,$60
+    .byte $85
+; data region $1FED02-$1FED1D (unused): bank 0FF: library routine $ED01 (A * 4 into $04/$05, LDY #0, JSR SetObjectSpeed, RTS; its first byte is identified as a copy); nothing calls it
+    .byte $04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18
+    .byte $85,$04,$A5,$05,$85,$05,$A0,$00,$20,$B4,$EC,$60
 SpawnObjectSlot0:
     LDA #$00                    ; ED1E
     STA $06                     ; ED20
@@ -1086,6 +1172,7 @@ SpawnObjectSlot14:
     STA $07                     ; ED3C
     JSR SpawnObject             ; ED3E
     RTS                         ; ED41
+; data region $1FED42-$1FED59 (unused): bank 0FF: two library routines $ED42 and $ED4E (slot range $06 = $07 = $0F, JSR $ED66 / RTS), like the SpawnObjectSlot routines after them; nothing calls them
     .byte $A9,$0F,$85,$06,$A9,$0F,$85,$07,$20,$66,$ED,$60,$A9,$0F,$85,$06
     .byte $A9,$0F,$85,$07,$20,$66,$ED,$60
 SpawnObjectSlot15:
@@ -1185,6 +1272,7 @@ InitObject:
     CMP ObjAnimTicks,X          ; EE0D
 LEE10:
     RTS                         ; EE10
+; data region $1FEE11-$1FEE23 (unused): bank 0FF: library routine $EE11 (OR of $0910-$0960,X / RTS), the same bytes as decoded code in Leap, Free Throws, Egg Catcher and Bull's Eye; nothing in Fun Moves calls it
     .byte $BD,$10,$09,$1D,$20,$09,$1D,$30,$09,$1D,$40,$09,$1D,$50,$09,$1D
     .byte $60,$09,$60
 EmptyRoutine:
@@ -1243,10 +1331,12 @@ LEE87:
     LDA ObjXHi,X                ; EE9D
     STA HitCenterX+1            ; EEA0
     RTS                         ; EEA2
+; data region $1FEEA3-$1FEEAA (unused): bank 0FF: the start of library routine $EEA3 (hitbox centre of object X: $0840/$0850 into $12/$13, then X from $0A70/$0A90 by the facing bit), which falls into the decoded RTS at $EEC9; nothing calls $EEA3
     .byte $BD,$40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$C0,$08,$29,$40,$C9
     .byte $40,$BD,$90,$0A,$90,$03,$BD,$70,$0A,$18,$7D,$70,$08,$85,$14,$BD
     .byte $80,$08,$69,$00,$85,$15
     RTS                         ; EEC9
+; data region $1FEECA-$1FEED1 (unused): bank 0FF: the start of library routine $EECA (the mirror of $EEA3, RTS at $EEF4); nothing calls $EECA
     .byte $BD,$40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$C0,$08,$29,$40,$C9
     .byte $40,$BD,$70,$0A,$90,$03,$BD,$90,$0A,$85,$0F,$BD,$70,$08,$38,$E5
     .byte $0F,$85,$14,$BD,$80,$08,$E9,$00,$85,$15,$60
@@ -1366,6 +1456,7 @@ LEFD7:
     SBC #$00                    ; EFE4
     STA HitCenterX+1            ; EFE6
     RTS                         ; EFE8
+; data region $1FEFE9-$1FEFF3 (unused): bank 0FF: library routine $EFE9 (LDA #0 / STA $0E / JSR $EFF6 / BCS / JSR $F0F4 / RTS: the map tile class under an object), called only by the unused collision routines at $F15B-$F2C9
     .byte $A9,$00,$85,$0E,$20,$F6,$EF,$B0,$03,$20,$F4,$F0,$60
     LDA ObjClearMark,X          ; EFF6
     CMP #$FF                    ; EFF9
@@ -1574,22 +1665,31 @@ LF0D2:
     LDA ($04),Y                 ; F156
     STA $0E                     ; F158
     RTS                         ; F15A
+; data region $1FF15B-$1FF17A (unused): bank 0FF: library routine $F15B (map tile class under the object by $EE3A/$EFE9, then JumpTableA on it with its table at $F16A: $F174, $F253, $F25D, $F25F, $F27A) and the start of $F174; nothing calls $F15B
     .byte $A9,$00,$20,$3A,$EE,$20,$E9,$EF,$A5,$0E,$29,$07,$20,$49,$E1,$74
     .byte $F1,$53,$F2,$5D,$F2,$5F,$F2,$7A,$F2,$A9,$F8,$20,$3A,$EE,$20,$E9
     .byte $EF,$A5,$0E,$29,$07,$C9,$03,$D0,$15,$BD,$40,$08,$18,$69,$F8,$9D
-    .byte $40,$08,$BD,$50,$08,$69,$FF,$9D,$50,$08,$20,$5F,$F2,$60,$A9,$F8
-    .byte $20,$3A,$EE,$20,$E9,$EF,$A5,$0E,$29,$07,$C9,$04,$D0,$15,$BD,$40
-    .byte $08,$18,$69,$F8,$9D,$40,$08,$BD,$50,$08,$69,$FF,$9D,$50,$08,$20
+    .byte $40,$08,$BD,$50,$08,$69,$FF,$9D,$50,$08,$20
+; data region $1FF196-$1FF19F (unused): bank 0FF: part of the unused map collision routines $F174-$F252 (snap the object 8 pixels up/down and JSR $F25F/$F27A/$F253 by the tile class); the other bytes of them are identified as copies
+    .byte $5F,$F2,$60,$A9,$F8,$20,$3A,$EE,$20,$E9,$EF,$A5,$0E,$29,$07,$C9
+    .byte $04,$D0,$15,$BD,$40,$08,$18,$69,$F8,$9D,$40,$08,$BD,$50,$08,$69
+    .byte $FF,$9D,$50,$08,$20
+; data region $1FF1BB-$1FF1C4 (unused): bank 0FF: part of the unused map collision routines $F174-$F252 (see $F196)
     .byte $7A,$F2,$60,$A9,$08,$20,$3A,$EE,$20,$E9,$EF,$A5,$0E,$29,$07,$C9
     .byte $01,$D0,$15,$BD,$40,$08,$18,$69,$08,$9D,$40,$08,$BD,$50,$08,$69
-    .byte $00,$9D,$50,$08,$20,$53,$F2,$60,$A9,$08,$20,$3A,$EE,$20,$E9,$EF
-    .byte $A5,$0E,$29,$07,$C9,$03,$D0,$15,$BD,$40,$08,$18,$69,$08,$9D,$40
-    .byte $08,$BD,$50,$08,$69,$00,$9D,$50,$08,$20,$5F,$F2,$60,$A9,$08,$20
-    .byte $3A,$EE,$20,$E9,$EF,$A5,$0E,$29,$07,$C9,$04,$D0,$15,$BD,$40,$08
-    .byte $18,$69,$08,$9D,$40,$08,$BD,$50,$08,$69,$00,$9D,$50,$08,$20,$7A
-    .byte $F2,$60,$20,$F5,$EE,$20,$E9,$EF,$A5,$0E,$29,$07,$C9,$01,$D0,$04
-    .byte $20,$53,$F2,$60,$20,$2E,$EF,$20,$E9,$EF,$A5,$0E,$29,$07,$C9,$01
-    .byte $D0,$04,$20,$53,$F2,$60,$18,$60
+    .byte $00,$9D,$50,$08,$20
+; data region $1FF1E0-$1FF1E9 (unused): bank 0FF: part of the unused map collision routines $F174-$F252 (see $F196)
+    .byte $53,$F2,$60,$A9,$08,$20,$3A,$EE,$20,$E9,$EF,$A5,$0E,$29,$07,$C9
+    .byte $03,$D0,$15,$BD,$40,$08,$18,$69,$08,$9D,$40,$08,$BD,$50,$08,$69
+    .byte $00,$9D,$50,$08,$20
+; data region $1FF205-$1FF20E (unused): bank 0FF: part of the unused map collision routines $F174-$F252 (see $F196)
+    .byte $5F,$F2,$60,$A9,$08,$20,$3A,$EE,$20,$E9,$EF,$A5,$0E,$29,$07,$C9
+    .byte $04,$D0,$15,$BD,$40,$08,$18,$69,$08,$9D,$40,$08,$BD,$50,$08,$69
+    .byte $00,$9D,$50,$08,$20
+; data region $1FF22A-$1FF24E (unused): bank 0FF: part of the unused map collision routines: $F208 (tile class 4 below) and $F22D (class 1 left or right by $EEF5/$EF2E, CLC/RTS at $F251); nothing calls them
+    .byte $7A,$F2,$60,$20,$F5,$EE,$20,$E9,$EF,$A5,$0E,$29,$07,$C9,$01,$D0
+    .byte $04,$20,$53,$F2,$60,$20,$2E,$EF,$20,$E9,$EF,$A5,$0E,$29,$07,$C9
+    .byte $01,$D0,$04,$20,$53,$F2,$60,$18,$60
     LDA EVTYPosiL,X             ; F253
     AND #$F8                    ; F256
     STA EVTYPosiL,X             ; F258
@@ -1624,6 +1724,7 @@ LF0D2:
     STA EVTYPosiL,X             ; F290
     SEC                         ; F293
     RTS                         ; F294
+; data region $1FF295-$1FF2C9 (unused): bank 0FF: library routine $F295 (by the sign of $0B20,X test the tile class 2 on the left or right, JSR $ECA2/$EC84, SEC or CLC / RTS); nothing calls it
     .byte $BD,$20,$0B,$C9,$80,$B0,$16,$20,$F5,$EE,$20,$E9,$EF,$A5,$0E,$29
     .byte $07,$C9,$02,$D0,$1E,$20,$A2,$EC,$20,$84,$EC,$38,$60,$20,$2E,$EF
     .byte $20,$E9,$EF,$A5,$0E,$29,$07,$C9,$02,$D0,$08,$20,$A2,$EC,$20,$84
@@ -1680,6 +1781,7 @@ LF316:
     STA ObjFlags,X              ; F32C
 LF32F:
     RTS                         ; F32F
+; data region $1FF330-$1FF381 (unused): bank 0FF: library routines $F330 (camera follow: only while $87 = $80, JSR $F354/$F382/$F3B8/$F3EE) and $F354 (stop at the map's side edge); decode cleanly to RTS; nothing calls $F330 (the JSRs to $F354 come from it)
     .byte $A5,$87,$C9,$80,$D0,$1D,$20,$54,$F3,$BD,$70,$09,$29,$40,$F0,$13
     .byte $20,$82,$F3,$20,$B8,$F3,$BD,$F0,$0A,$85,$7E,$BD,$20,$0B,$85,$7F
     .byte $20,$EE,$F3,$60,$BD,$20,$0B,$C9,$80,$B0,$10,$20,$F5,$EE,$A5,$12
@@ -1746,14 +1848,16 @@ LF3E8:
     STA ObjStepXLo,X            ; F3EA
 LF3ED:
     RTS                         ; F3ED
+; data region $1FF3EE-$1FF40B (unused): bank 0FF: library routine $F3EE (move the camera speed $7E/$7F toward the object by scroll request bits $80), decoding cleanly to RTS at $F44E; called only by the unused $F330
     .byte $A5,$80,$29,$04,$F0,$13,$BD,$40,$08,$38,$E5,$7E,$C9,$78,$F0,$09
-    .byte $90,$07,$A5,$7E,$18,$69,$01,$85,$7E,$A5,$80,$29,$08,$F0,$11,$BD
-    .byte $40,$08,$38,$E5,$7E,$C9,$78,$B0,$07,$A5,$7E,$38,$E9,$01,$85,$7E
-    .byte $A5,$80,$29,$04,$F0,$13,$BD,$70,$08,$38,$E5,$7F,$C9,$80,$F0,$09
-    .byte $90,$07,$A5,$7F,$18,$69,$01,$85,$7F,$A5,$80,$29,$02,$F0,$11,$BD
-    .byte $70,$08,$38,$E5,$7F,$C9,$80,$B0,$07,$A5,$7F,$38,$E9,$01,$85,$7F
-    .byte $60,$20,$84,$EC,$A5,$36,$29,$01,$F0,$12,$A9,$00,$9D,$40,$09,$A9
-    .byte $01,$9D,$50,$09,$A9,$00,$9D,$60,$09,$20,$FC,$F2,$60
+    .byte $90,$07,$A5,$7E,$18,$69,$01,$85,$7E,$A5,$80,$29,$08,$F0,$11
+; data region $1FF40D-$1FF46A (unused): bank 0FF: the rest of $F3EE and library routine $F44F (StopObjectX, then with pad bit 0 held: $0940/$0950/$0960 = 0/1/0 and JSR $F2FC; RTS at $F46A); nothing calls $F44F
+    .byte $BD,$40,$08,$38,$E5,$7E,$C9,$78,$B0,$07,$A5,$7E,$38,$E9,$01,$85
+    .byte $7E,$A5,$80,$29,$04,$F0,$13,$BD,$70,$08,$38,$E5,$7F,$C9,$80,$F0
+    .byte $09,$90,$07,$A5,$7F,$18,$69,$01,$85,$7F,$A5,$80,$29,$02,$F0,$11
+    .byte $BD,$70,$08,$38,$E5,$7F,$C9,$80,$B0,$07,$A5,$7F,$38,$E9,$01,$85
+    .byte $7F,$60,$20,$84,$EC,$A5,$36,$29,$01,$F0,$12,$A9,$00,$9D,$40,$09
+    .byte $A9,$01,$9D,$50,$09,$A9,$00,$9D,$60,$09,$20,$FC,$F2,$60
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA ObjSpeedYLo,X           ; F46B
     AND #$80                    ; F46E
@@ -1776,6 +1880,7 @@ LF485:
     STA ObjSpeedYHi,X           ; F490
 LF493:
     RTS                         ; F493
+; data region $1FF494-$1FF49A (unused): bank 0FF: the entry of a library routine at $F494 (LDA $0920,X / AND #$80 / BNE $F4A7) that falls into the decoded code at $F49B; nothing calls $F494
     .byte $BD,$20,$09,$29,$80,$D0,$0C
 LF49B:
     LDA ObjSpeedYLo,X           ; F49B
@@ -2203,6 +2308,7 @@ DrawSpriteByIndex:
 LF7DF:
     JSR DrawObjectSprites       ; F7DF
     RTS                         ; F7E2
+; data region $1FF7E3-$1FF80F (unused): bank 0FF: library routines $F7E3 (JSR $F7F0/$F7F8/$F800/$F808) and those four (Y = $00/$10/$20/$30, X = 0/4/8/12, JSR CopyPaletteBlock), all RTS; no JSR/JMP or pointer to $F7E3-$F80F in the module
     .byte $20,$F0,$F7,$20,$F8,$F7,$20,$00,$F8,$20,$08,$F8,$60,$A0,$00,$A2
     .byte $00,$20,$10,$F8,$60,$A0,$10,$A2,$04,$20,$10,$F8,$60,$A0,$20,$A2
     .byte $08,$20,$10,$F8,$60,$A0,$30,$A2,$0C,$20,$10,$F8,$60
@@ -2484,6 +2590,7 @@ NMI:
     RTI                         ; FA24
 JmpNMIFunPtr:
     JMP (NMIFunPtr)             ; FA25
+; data region $1FFA28-$1FFA28 (unused): bank 0FF: a lone RTS after JmpNMIFunPtr's JMP (NMIFunPtr); no branch or call reaches it
     .byte $60
 NMIAPPFun:
     LDA PPUSTATUS               ; FA29
@@ -2650,4 +2757,5 @@ LFB53:
     .incbin "baserom.bin", $1FFB53, $04A7   ; 3% read by CPU
     .addr NMI                   ; FFFA
     .addr ProMain               ; FFFC
+; data region $1FFFFE-$1FFFFF (table): bank 0FF: the IRQ/BRK vector ($FFFE -> IRQ $FAA2), read by the CPU only when an IRQ or BRK happens, which no recording did
     .addr IRQ                   ; FFFE

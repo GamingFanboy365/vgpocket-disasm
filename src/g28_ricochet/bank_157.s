@@ -2,7 +2,96 @@
 ; code 6230 bytes, CPU data 37, graphics 0, untouched 5651
 .segment "BANK_157"
 
-    .incbin "baserom.bin", $2AE000, $0529   ; never accessed in recorded play
+; data region $2AE000-$2AE000 (unused): bank 157 $E000: bank number byte $07 (like $04-$06 at the start of banks 154-156), just before the sine table at $E001; no instruction operand reads $E000
+    .byte $07,$00,$00,$FA,$FF,$F4,$FF,$EE,$FF,$E7,$FF,$E1,$FF,$DB,$FF,$D5
+    .byte $FF,$CF,$FF,$C8,$FF,$C2,$FF,$BC,$FF,$B6,$FF,$B0,$FF,$AA,$FF,$A4
+    .byte $FF,$9F,$FF,$99,$FF,$93,$FF,$8D,$FF,$88,$FF,$82,$FF,$7D,$FF,$78
+    .byte $FF,$72,$FF,$6D,$FF,$68,$FF,$63,$FF,$5E,$FF,$59,$FF,$55,$FF,$50
+    .byte $FF,$4B,$FF,$47,$FF,$43,$FF,$3F,$FF,$3B,$FF,$37,$FF,$33,$FF,$2F
+    .byte $FF,$2C,$FF,$28,$FF,$25,$FF,$22,$FF,$1F,$FF,$1C,$FF,$19,$FF,$16
+    .byte $FF,$14,$FF,$12,$FF,$0F,$FF,$0D,$FF,$0C,$FF,$0A,$FF,$08,$FF,$07
+    .byte $FF,$05,$FF,$04,$FF,$03,$FF,$02,$FF,$02,$FF,$01,$FF,$01,$FF,$01
+    .byte $FF,$00,$FF,$01,$FF,$01,$FF,$01,$FF,$02,$FF,$02,$FF,$03,$FF,$04
+    .byte $FF,$05,$FF,$07,$FF,$08,$FF,$0A,$FF,$0C,$FF,$0D,$FF,$0F,$FF,$12
+    .byte $FF,$14,$FF,$16,$FF,$19,$FF,$1C,$FF,$1F,$FF,$22,$FF,$25,$FF,$28
+    .byte $FF,$2C,$FF,$2F,$FF,$33,$FF,$37,$FF,$3B,$FF,$3F,$FF,$43,$FF,$47
+    .byte $FF,$4B,$FF,$50,$FF,$55,$FF,$59,$FF,$5E,$FF,$63,$FF,$68,$FF,$6D
+    .byte $FF,$72,$FF,$78,$FF,$7D,$FF,$82,$FF,$88,$FF,$8D,$FF,$93,$FF,$99
+    .byte $FF,$9F,$FF,$A4,$FF,$AA,$FF,$B0,$FF,$B6,$FF,$BC,$FF,$C2,$FF,$C8
+    .byte $FF,$CF,$FF,$D5,$FF,$DB,$FF,$E1,$FF,$E7,$FF,$EE,$FF,$F4,$FF,$FA
+    .byte $FF,$00,$00,$06,$00,$0C,$00,$12,$00,$19,$00,$1F,$00,$25,$00,$2B
+    .byte $00,$31,$00,$38,$00,$3E,$00,$44,$00,$4A,$00,$50,$00,$56,$00,$5C
+    .byte $00,$61,$00,$67,$00,$6D,$00,$73,$00,$78,$00,$7E,$00,$83,$00,$88
+    .byte $00,$8E,$00,$93,$00,$98,$00,$9D,$00,$A2,$00,$A7,$00,$AB,$00,$B0
+    .byte $00,$B5,$00,$B9,$00,$BD,$00,$C1,$00,$C5,$00,$C9,$00,$CD,$00,$D1
+    .byte $00,$D4,$00,$D8,$00,$DB,$00,$DE,$00,$E1,$00,$E4,$00,$E7,$00,$EA
+    .byte $00,$EC,$00,$EE,$00,$F1,$00,$F3,$00,$F4,$00,$F6,$00,$F8,$00,$F9
+    .byte $00,$FB,$00,$FC,$00,$FD,$00,$FE,$00,$FE,$00,$FF,$00,$FF,$00,$FF
+    .byte $00
+; data region $2AE181-$2AE182 (unused): entry 192 ($0100) of the kernel's 256-word sine table at $E001 (the same bytes as Bounce's table at $E001, all other entries match identified copies), which no code in Ricochet reads (no absolute operand into $E001-$E528 in banks 154-157; the $01 $E0 at $94D4 is sound period data)
+    .byte $00,$01,$FF,$00,$FF,$00,$FF,$00,$FE,$00,$FE,$00,$FD,$00,$FC,$00
+    .byte $FB,$00,$F9,$00,$F8,$00,$F6,$00,$F4,$00,$F3,$00,$F1,$00,$EE,$00
+    .byte $EC,$00,$EA,$00,$E7,$00,$E4,$00,$E1,$00,$DE,$00,$DB,$00,$D8,$00
+    .byte $D4,$00,$D1,$00,$CD,$00,$C9,$00,$C5,$00,$C1,$00,$BD,$00,$B9,$00
+    .byte $B5,$00,$B0,$00,$AB,$00,$A7,$00,$A2,$00,$9D,$00,$98,$00,$93,$00
+    .byte $8E,$00,$88,$00,$83,$00,$7E,$00,$78,$00,$73,$00,$6D,$00,$67,$00
+    .byte $61,$00,$5C,$00,$56,$00,$50,$00,$4A,$00,$44,$00,$3E,$00,$38,$00
+    .byte $31,$00,$2B,$00,$25,$00,$1F,$00,$19,$00,$12,$00,$0C,$00,$06,$00
+; data region $2AE201-$2AE202 (unused): entry 0 ($0100) of the 256-word cosine table at $E201 that follows the sine table (the rest match identified copies); nothing in Ricochet refers to it
+    .byte $00,$01,$FF,$00,$FF,$00,$FF,$00,$FE,$00,$FE,$00,$FD,$00,$FC,$00
+    .byte $FB,$00,$F9,$00,$F8,$00,$F6,$00,$F4,$00,$F3,$00,$F1,$00,$EE,$00
+    .byte $EC,$00,$EA,$00,$E7,$00,$E4,$00,$E1,$00,$DE,$00,$DB,$00,$D8,$00
+    .byte $D4,$00,$D1,$00,$CD,$00,$C9,$00,$C5,$00,$C1,$00,$BD,$00,$B9,$00
+    .byte $B5,$00,$B0,$00,$AB,$00,$A7,$00,$A2,$00,$9D,$00,$98,$00,$93,$00
+    .byte $8E,$00,$88,$00,$83,$00,$7E,$00,$78,$00,$73,$00,$6D,$00,$67,$00
+    .byte $61,$00,$5C,$00,$56,$00,$50,$00,$4A,$00,$44,$00,$3E,$00,$38,$00
+    .byte $31,$00,$2B,$00,$25,$00,$1F,$00,$19,$00,$12,$00,$0C,$00,$06,$00
+    .byte $00,$00,$FA,$FF,$F4,$FF,$EE,$FF,$E7,$FF,$E1,$FF,$DB,$FF,$D5,$FF
+    .byte $CF,$FF,$C8,$FF,$C2,$FF,$BC,$FF,$B6,$FF,$B0,$FF,$AA,$FF,$A4,$FF
+    .byte $9F,$FF,$99,$FF,$93,$FF,$8D,$FF,$88,$FF,$82,$FF,$7D,$FF,$78,$FF
+    .byte $72,$FF,$6D,$FF,$68,$FF,$63,$FF,$5E,$FF,$59,$FF,$55,$FF,$50,$FF
+    .byte $4B,$FF,$47,$FF,$43,$FF,$3F,$FF,$3B,$FF,$37,$FF,$33,$FF,$2F,$FF
+    .byte $2C,$FF,$28,$FF,$25,$FF,$22,$FF,$1F,$FF,$1C,$FF,$19,$FF,$16,$FF
+    .byte $14,$FF,$12,$FF,$0F,$FF,$0D,$FF,$0C,$FF,$0A,$FF,$08,$FF,$07,$FF
+    .byte $05,$FF,$04,$FF,$03,$FF,$02,$FF,$02,$FF,$01,$FF,$01,$FF,$01,$FF
+    .byte $00,$FF,$01,$FF,$01,$FF,$01,$FF,$02,$FF,$02,$FF,$03,$FF,$04,$FF
+    .byte $05,$FF,$07,$FF,$08,$FF,$0A,$FF,$0C,$FF,$0D,$FF,$0F,$FF,$12,$FF
+    .byte $14,$FF,$16,$FF,$19,$FF,$1C,$FF,$1F,$FF,$22,$FF,$25,$FF,$28,$FF
+    .byte $2C,$FF,$2F,$FF,$33,$FF,$37,$FF,$3B,$FF,$3F,$FF,$43,$FF,$47,$FF
+    .byte $4B,$FF,$50,$FF,$55,$FF,$59,$FF,$5E,$FF,$63,$FF,$68,$FF,$6D,$FF
+    .byte $72,$FF,$78,$FF,$7D,$FF,$82,$FF,$88,$FF,$8D,$FF,$93,$FF,$99,$FF
+    .byte $9F,$FF,$A4,$FF,$AA,$FF,$B0,$FF,$B6,$FF,$BC,$FF,$C2,$FF,$C8,$FF
+    .byte $CF,$FF,$D5,$FF,$DB,$FF,$E1,$FF,$E7,$FF,$EE,$FF,$F4,$FF,$FA,$FF
+    .byte $00,$00,$06,$00,$0C,$00,$12,$00,$19,$00,$1F,$00,$25,$00,$2B,$00
+    .byte $31,$00,$38,$00,$3E,$00,$44,$00,$4A,$00,$50,$00,$56,$00,$5C,$00
+    .byte $61,$00,$67,$00,$6D,$00,$73,$00,$78,$00,$7E,$00,$83,$00,$88,$00
+    .byte $8E,$00,$93,$00,$98,$00,$9D,$00,$A2,$00,$A7,$00,$AB,$00,$B0,$00
+    .byte $B5,$00,$B9,$00,$BD,$00,$C1,$00,$C5,$00,$C9,$00,$CD,$00,$D1,$00
+    .byte $D4,$00,$D8,$00,$DB,$00,$DE,$00,$E1,$00,$E4,$00,$E7,$00,$EA,$00
+    .byte $EC,$00,$EE,$00,$F1,$00,$F3,$00,$F4,$00,$F6,$00,$F8,$00,$F9,$00
+    .byte $FB,$00,$FC,$00,$FD,$00,$FE,$00,$FE,$00,$FF,$00,$FF,$00,$FF,$00
+; data region $2AE401-$2AE501 (unused): arctangent table ($E401-$E501, 257 bytes rising from $00 to $20), the same bytes as Earth'sstarfighter's table at $8E28 that its GetAimAngle reads; no code in Ricochet reads it (no absolute operand into $E001-$E528 in banks 154-157; the $01 $E4 at $9A29 is sound stream data)
+    .byte $00,$00,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$02,$02,$02
+    .byte $02,$02,$02,$03,$03,$03,$03,$03,$03,$03,$04,$04,$04,$04,$04,$04
+    .byte $05,$05,$05,$05,$05,$05,$06,$06,$06,$06,$06,$06,$06,$07,$07,$07
+    .byte $07,$07,$07,$08,$08,$08,$08,$08,$08,$08,$09,$09,$09,$09,$09,$09
+    .byte $09,$0A,$0A,$0A,$0A,$0A,$0A,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0C,$0C
+    .byte $0C,$0C,$0C,$0C,$0C,$0D,$0D,$0D,$0D,$0D,$0D,$0D,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$10,$10,$10,$10,$10
+    .byte $10,$10,$11,$11,$11,$11,$11,$11,$11,$11,$12,$12,$12,$12,$12,$12
+    .byte $12,$13,$13,$13,$13,$13,$13,$13,$13,$14,$14,$14,$14,$14,$14,$14
+    .byte $14,$14,$15,$15,$15,$15,$15,$15,$15,$15,$16,$16,$16,$16,$16,$16
+    .byte $16,$16,$16,$17,$17,$17,$17,$17,$17,$17,$17,$17,$18,$18,$18,$18
+    .byte $18,$18,$18,$18,$18,$19,$19,$19,$19,$19,$19,$19,$19,$19,$1A,$1A
+    .byte $1A,$1A,$1A,$1A,$1A,$1A,$1A,$1A,$1B,$1B,$1B,$1B,$1B,$1B,$1B,$1B
+    .byte $1B,$1B,$1B,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1D,$1D,$1D
+    .byte $1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1E,$1E,$1E,$1E,$1E,$1E,$1E
+    .byte $1E,$1E,$1E,$1E,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F
+    .byte $20
+; data region $2AE502-$2AE528 (unused): five stack helpers on a byte stack at $0600 with its pointer in $0D ($E502 init, $E507 push, $E510 pop, $E518 push with Y, $E521 pop with Y), byte-identical to Bounce's $E502-$E528; no JSR/JMP operand, word or immediate pair for them in banks 154-157 (the $07 $E5 at $E92B is LDA $07 and the next opcode)
+    .byte $A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6,$0D
+    .byte $BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60,$A4
+    .byte $0D,$B9,$00,$06,$E6,$0D,$60
 RandomNext:
     LDA RandomSeed              ; E529
     ASL A                       ; E52B
@@ -194,6 +283,7 @@ IncStateMajor:
     LDA #$00                    ; E676
     STA StateMinor              ; E678
     RTS                         ; E67A
+; data region $2AE67B-$2AE68A (unused): three tiny state helpers that nothing calls ($E67B STA StateMinor, $E67E StateMinor = (StateMinor AND #$F0) + $10, $E688 INC StateMinor; RTS each), byte-identical to Bounce's $E67B-$E68A; no JSR/JMP operand, word or immediate pair for them in banks 154-157
     .byte $85,$2E,$60,$A5,$2E,$29,$F0,$18,$69,$10,$85,$2E,$60,$E6,$2E,$60
 MapRom8000:
     LDA Addr8000Bank            ; E68B
@@ -217,7 +307,9 @@ WriteChrBanks:
     LDA ChrBank1C00             ; E6B0
     STA VT_CHR_1C00             ; E6B2
     RTS                         ; E6B5
-    .byte $20,$BA,$E6,$60
+    .byte $20
+; data region $2AE6B7-$2AE6B9 (unused): rest of $E6B6 (JSR ReadPadsTwice / RTS) that nothing calls; no JSR/JMP operand, word or immediate pair for it in banks 154-157
+    .byte $BA,$E6,$60
 ReadPadsTwice:
     LDX #$00                    ; E6BA
     JSR ReadPadsRaw             ; E6BC
@@ -549,10 +641,13 @@ LE93F:
     BNE LE93F                   ; E962
     RTS                         ; E964
 LE965:
+; data region $2AE965-$2AE96E (unused): place values 10000, 1000, 100, 10, 1 (low bytes $E965, high bytes $E96A), read only by LDA $E965,Y / LDA $E96A,Y at $E94D/$E952 in the decimal conversion $E93D, which is library code that never runs (no caller)
     .byte $10,$E8,$64,$0A,$01
 LE96A:
-    .byte $27,$03,$00,$00,$00,$A5,$96,$0A,$A8,$B9,$9C,$00,$18,$65,$0E,$99
-    .byte $9C,$00,$B9,$9D,$00,$65,$0F,$99,$9D,$00,$60
+    .byte $27,$03,$00,$00,$00
+; data region $2AE96F-$2AE984 (unused): routine at $E96F that nothing calls: adds $0E/$0F to the word $009C + 2 * $96 (Bounce's $E96F, the same bytes); decodes cleanly to RTS; no JSR/JMP operand, word or immediate pair for it in banks 154-157
+    .byte $A5,$96,$0A,$A8,$B9,$9C,$00,$18,$65,$0E,$99,$9C,$00,$B9,$9D,$00
+    .byte $65,$0F,$99,$9D,$00,$60
 RestartIrqTimer:
 ; if IRQEnable, writes PortC000Val ($1F) to $4101/$4102 (bytes undecoded here); then writes to $4103 + IRQEnable
     LDX IRQEnable               ; E985
@@ -600,6 +695,7 @@ LoadStageNumber:
     STA CamMetaCol              ; E9CB
     JSR LoadMap                 ; E9CD
     RTS                         ; E9D0
+; data region $2AE9D1-$2AE9D3 (unused): a JMP $F4A1 after the RTS at $E9D0 that nothing reaches: no branch, call or word for $E9D1
     .byte $4C,$A1,$F4
 ScreenOn:
     LDA PPUMASK_Shadow          ; E9D4
@@ -623,6 +719,7 @@ SetSprites8x8:
     AND #$DF                    ; E9F0
     STA PPUCTRL_Shadow          ; E9F2
     RTS                         ; E9F4
+; data region $2AE9F5-$2AE9FE (unused): two tiny routines that nothing calls: $E9F5 LDA #$FE / STA $05CD / RTS (request $FE, stop sound) and $E9FA STA $05CD / RTS (sound request A); no JSR/JMP operand, word or immediate pair for them in banks 154-157
     .byte $A9,$FE,$8D,$CD,$05,$60,$8D,$CD,$05,$60
 JmpClrACTFun:
 ; JMP ClrACTFun
@@ -2013,16 +2110,20 @@ GetMapMetatile:
     INY                         ; F3B6
 LF3B7:
     RTS                         ; F3B7
+; data region $2AF3B8-$2AF3C5 (unused): start of the map routine at $F3B8 (LDA $17 / TAY / LDA ($78),Y ...: reads a metatile through the map pointer table at ($78) and stores two tile bytes into the $7C00 buffer at a position from $68/$69), which nothing calls; byte-identical to Bounce's $F381-$F469 block; its middle $F3C6-$F3E3 is identified as a copy; no JSR/JMP operand, word or immediate pair for $F3B8 in banks 154-157
     .byte $A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05,$A4,$16,$B1,$04
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
-    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5,$68,$29,$01,$0A
-    .byte $A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8,$B1,$04,$48,$A5
-    .byte $68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06
-    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$69
-    .byte $85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00,$91,$04,$68,$A0
-    .byte $01,$91,$04,$60,$A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05
-    .byte $A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04
-    .byte $26,$05,$A5,$04,$18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+; data region $2AF3E4-$2AF439 (unused): rest of the map routine $F3B8 (ends RTS at $F42B) and the start of a second one at $F42C (the same, storing the two bytes 32 apart), which nothing calls; decode cleanly; no JSR/JMP operand, word or immediate pair for $F42C in banks 154-157
+    .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
+    .byte $B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06
+    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5
+    .byte $04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00
+    .byte $91,$04,$68,$A0,$01,$91,$04,$60,$A5,$17,$A8,$B1,$78,$85,$04,$C8
+    .byte $B1,$78,$85,$05,$A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04
+    .byte $26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$7C,$85,$04,$A5,$05,$65
+    .byte $7D,$85,$05,$A5
+; data region $2AF458-$2AF4A0 (unused): rest of the map routine at $F42C (ends RTS at $F4A0), which nothing calls; decodes cleanly
     .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
     .byte $C8,$B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
@@ -3429,6 +3530,7 @@ NMI:
     RTI                         ; FEC4
 JmpNMIFunPtr:
     JMP (NMIFunPtr)             ; FEC5
+; data region $2AFEC8-$2AFEC8 (unused): a lone RTS after JmpNMIFunPtr's JMP (NMIFunPtr): no branch, call or word reaches $FEC8 (the $C8 $FE pairs at $8977/$8B22 are INY and the next opcode)
     .byte $60
 NMIAPPFun:
     LDA PPUSTATUS               ; FEC9
@@ -3522,6 +3624,7 @@ LFF58:
     LDA IrqPPUMASK              ; FF79
     STA PPUMASK                 ; FF7B
     RTS                         ; FF7E
+; data region $2AFF7F-$2AFFF9 (other): $00 fill between the last routine (RTS at $FF7E) and the NMI/reset/IRQ vectors at $FFFA
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -3532,4 +3635,5 @@ LFF58:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .addr NMI                   ; FFFA
     .addr ProMain               ; FFFC
+; data region $2AFFFE-$2AFFFF (table): the 6502 IRQ/BRK vector at $FFFE (the word IRQ, after the NMI and reset vectors that the CPU read); the CPU fetches it only on an IRQ or BRK, which no recording had
     .addr IRQ                   ; FFFE

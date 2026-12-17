@@ -49,26 +49,31 @@ B15D_8001:
     .addr B15D_86EB             ; 8053
     .addr B15D_870F             ; 8055
 B15D_8057:
+; data region $2BA057-$2BA069 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $8057 (frame 0 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 8059
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$6C,$04
     .byte $F8,$F8,$00,$00,$F8,$00,$01,$00,$00,$F8,$02,$00,$00,$00,$03,$00
 B15D_807B:
+; data region $2BA07B-$2BA08D (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $807B (frame 1 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 807D
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$6C,$04
     .byte $F8,$F8,$04,$00,$F8,$00,$05,$00,$00,$F8,$06,$00,$00,$00,$07,$00
 B15D_809F:
+; data region $2BA09F-$2BA0B1 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $809F (frame 2 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 80A1
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$6C,$04
     .byte $F8,$F8,$08,$00,$F8,$00,$09,$00,$00,$F8,$0A,$00,$00,$00,$0B,$00
 B15D_80C3:
+; data region $2BA0C3-$2BA0D5 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $80C3 (frame 3 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 80C5
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$6C,$04
     .byte $F8,$F8,$0C,$00,$F8,$00,$0D,$00,$00,$F8,$0E,$00,$00,$00,$0F,$00
 B15D_80E7:
+; data region $2BA0E7-$2BA0F9 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $80E7 (frame 4 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 80E9
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$6C,$04
@@ -78,61 +83,73 @@ B15D_8101:
 B15D_8102:
     .byte $00,$00,$F8,$12,$00,$00,$00,$13,$00
 B15D_810B:
+; data region $2BA10B-$2BA11D (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $810B (frame 5 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 810D
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$6C,$04
     .byte $F8,$F8,$14,$00,$F8,$00,$15,$00,$00,$F8,$16,$00,$00,$00,$17,$00
 B15D_812F:
+; data region $2BA12F-$2BA141 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $812F (frame 6 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 8131
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$6C,$04
     .byte $F8,$F8,$18,$00,$F8,$00,$19,$00,$00,$F8,$1A,$00,$00,$00,$1B,$00
 B15D_8153:
+; data region $2BA153-$2BA165 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $8153 (frame 7 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 8155
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$6C,$04
     .byte $F8,$F8,$1C,$00,$F8,$00,$1D,$00,$00,$F8,$1E,$00,$00,$00,$1F,$00
 B15D_8177:
+; data region $2BA177-$2BA189 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $8177 (frame 8 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 8179
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$6C,$04
     .byte $F8,$F8,$20,$00,$F8,$00,$21,$00,$00,$F8,$22,$00,$00,$00,$23,$00
 B15D_819B:
+; data region $2BA19B-$2BA1AD (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $819B (frame 9 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 819D
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$6C,$04
     .byte $F8,$F8,$24,$00,$F8,$00,$25,$00,$00,$F8,$26,$00,$00,$00,$27,$00
 B15D_81BF:
+; data region $2BA1BF-$2BA1D1 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $81BF (frame 10 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 81C1
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$6C,$04
     .byte $F8,$F8,$28,$00,$F8,$00,$29,$00,$00,$F8,$2A,$00,$00,$00,$2B,$00
 B15D_81E3:
+; data region $2BA1E3-$2BA1F5 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $81E3 (frame 11 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 81E5
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$6C,$04
     .byte $F8,$F8,$2C,$00,$F8,$00,$2D,$00,$00,$F8,$2E,$00,$00,$00,$2F,$00
 B15D_8207:
+; data region $2BA207-$2BA219 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $8207 (frame 12 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 8209
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$6C,$04
     .byte $F8,$F8,$30,$00,$F8,$00,$31,$00,$00,$F8,$32,$00,$00,$00,$33,$00
 B15D_822B:
+; data region $2BA22B-$2BA23D (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $822B (frame 13 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 822D
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$6C,$04
     .byte $F8,$F8,$34,$00,$F8,$00,$35,$00,$00,$F8,$36,$00,$00,$00,$37,$00
 B15D_824F:
+; data region $2BA24F-$2BA261 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $824F (frame 14 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 8251
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$6C,$04
     .byte $F8,$F8,$38,$00,$F8,$00,$39,$00,$00,$F8,$3A,$00,$00,$00,$3B,$00
 B15D_8273:
+; data region $2BA273-$2BA285 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $8273 (frame 15 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 8275
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$6C,$04
     .byte $F8,$F8,$3C,$00,$F8,$00,$3D,$00,$00,$F8,$3E,$00,$00,$00,$3F,$00
 B15D_8297:
+; data region $2BA297-$2BA2A9 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $8297 (frame 16 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 8299
     .byte $00,$00,$00,$00,$00,$00,$01,$00,$0F,$30,$01,$00,$0F,$30,$6C
@@ -142,6 +159,7 @@ B15D_8297:
     .byte $00,$07,$10,$43,$00,$07,$18,$43,$00,$07,$20,$43,$00,$07,$28,$42
     .byte $40
 B15D_82DB:
+; data region $2BA2DB-$2BA2ED (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $82DB (frame 17 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 82DD
     .byte $00,$00,$00,$00,$00,$00,$0E,$00,$02,$30,$0E,$00,$02,$30,$6C
@@ -151,6 +169,7 @@ B15D_82DB:
     .byte $80,$FA,$10,$41,$80,$FA,$18,$41,$80,$FA,$20,$41,$80,$FA,$28,$40
     .byte $C0
 B15D_831F:
+; data region $2BA31F-$2BA331 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $831F (frame 18 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 8321
     .byte $00,$00,$00,$00,$00,$00,$01,$00,$0F,$28,$01,$00,$0F,$28,$6C,$0A
@@ -158,6 +177,7 @@ B15D_831F:
     .byte $FF,$20,$40,$40,$07,$00,$42,$00,$07,$08,$43,$00,$07,$10,$43,$00
     .byte $07,$18,$43,$00,$07,$20,$42,$40
 B15D_835B:
+; data region $2BA35B-$2BA36D (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $835B (frame 19 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 835D
     .byte $00,$00,$00,$00,$00,$00,$0F,$00,$01,$28,$0F,$00,$01,$28,$6C,$0A
@@ -165,6 +185,7 @@ B15D_835B:
     .byte $F1,$20,$42,$C0,$F9,$00,$40,$80,$F9,$08,$41,$80,$F9,$10,$41,$80
     .byte $F9,$18,$41,$80,$F9,$20,$40,$C0
 B15D_8397:
+; data region $2BA397-$2BA3A9 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $8397 (frame 20 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 8399
     .byte $00,$00,$00,$00,$00,$00,$01,$00,$0F,$20,$01,$00,$0F,$20,$6C
@@ -173,6 +194,7 @@ B15D_8397:
     .byte $40,$07,$00,$42,$00,$07,$08,$43,$00,$07,$10,$43,$00,$07,$18,$42
     .byte $40
 B15D_83CB:
+; data region $2BA3CB-$2BA3DD (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $83CB (frame 21 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 83CD
     .byte $00,$00,$00,$00,$00,$00,$0E,$00,$02,$20,$0E,$00,$02,$20,$6C
@@ -181,6 +203,7 @@ B15D_83CB:
     .byte $C0,$FA,$00,$40,$80,$FA,$08,$41,$80,$FA,$10,$41,$80,$FA,$18,$40
     .byte $C0
 B15D_83FF:
+; data region $2BA3FF-$2BA411 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $83FF (frame 22 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 8401
     .byte $00,$00,$00,$00,$00,$00,$00,$0E,$30,$02,$00,$0E,$30,$02,$6C
@@ -190,6 +213,7 @@ B15D_83FF:
     .byte $00,$20,$F2,$46,$00,$20,$FA,$47,$00,$28,$F2,$44,$80,$28,$FA,$45
     .byte $80
 B15D_8443:
+; data region $2BA443-$2BA455 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $8443 (frame 23 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 8445
     .byte $00,$00,$00,$00,$00,$00,$00,$01,$30,$0F,$00,$01,$30,$0F,$6C
@@ -199,6 +223,7 @@ B15D_8443:
     .byte $40,$20,$FF,$47,$40,$20,$07,$46,$40,$28,$FF,$45,$C0,$28,$07,$44
     .byte $C0
 B15D_8487:
+; data region $2BA487-$2BA499 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $8487 (frame 24 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 8489
     .byte $00,$00,$00,$00,$00,$00,$00,$0E,$28,$02,$00,$0E,$28,$02,$6C,$0A
@@ -213,6 +238,7 @@ B15D_84C3:
     .byte $10,$FF,$47,$40,$10,$07,$46,$40,$18,$FF,$47,$40,$18,$07,$46,$40
     .byte $20,$FF,$45,$C0,$20,$07,$44,$C0
 B15D_84FF:
+; data region $2BA4FF-$2BA511 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $84FF (frame 26 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 8501
     .byte $00,$00,$00,$00,$00,$00,$00,$0E,$20,$02,$00,$0E,$20,$02,$6C
@@ -221,6 +247,7 @@ B15D_84FF:
     .byte $00,$10,$F2,$46,$00,$10,$FA,$47,$00,$18,$F2,$44,$80,$18,$FA,$45
     .byte $80
 B15D_8533:
+; data region $2BA533-$2BA545 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $8533 (frame 27 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 8535
     .byte $00,$00,$00,$00,$00,$00,$00,$01,$20,$0F,$00,$01,$20,$0F,$6C
@@ -229,65 +256,77 @@ B15D_8533:
     .byte $40,$10,$FF,$47,$40,$10,$07,$46,$40,$18,$FF,$45,$C0,$18,$07,$44
     .byte $C0
 B15D_8567:
+; data region $2BA567-$2BA579 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $8567 (frame 28 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 8569
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$6C,$02
     .byte $F8,$FC,$48,$00,$00,$FC,$49,$00
 B15D_8583:
+; data region $2BA583-$2BA595 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $8583 (frame 29 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 8585
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$6C,$02
     .byte $F8,$FC,$4A,$00,$00,$FC,$4B,$00
 B15D_859F:
+; data region $2BA59F-$2BA5B1 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $859F (frame 30 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 85A1
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$6C,$02
     .byte $F8,$FC,$4C,$00,$00,$FC,$4D,$00
 B15D_85BB:
+; data region $2BA5BB-$2BA5CD (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $85BB (frame 31 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 85BD
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$6C
 ; data region $2BA5CE-$2BA5D6 (sprite): frame 31 (pointer $85BB): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FBC3 (LDY #$13)
     .byte $02,$F8,$FC,$4C,$00,$00,$FC,$4E,$00
 B15D_85D7:
+; data region $2BA5D7-$2BA5E9 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $85D7 (frame 32 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 85D9
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$6C,$02
     .byte $F8,$FC,$4F,$00,$00,$FC,$50,$00
 B15D_85F3:
+; data region $2BA5F3-$2BA605 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $85F3 (frame 33 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 85F5
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$6C
 ; data region $2BA606-$2BA60E (sprite): frame 33 (pointer $85F3): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FBC3 (LDY #$13)
     .byte $02,$F8,$FC,$51,$00,$00,$FC,$52,$00
 B15D_860F:
+; data region $2BA60F-$2BA621 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $860F (frame 34 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 8611
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$6C,$02
     .byte $F8,$FC,$53,$00,$00,$FC,$49,$00
 B15D_862B:
+; data region $2BA62B-$2BA63D (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $862B (frame 35 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 862D
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$6C
 ; data region $2BA63E-$2BA646 (sprite): frame 35 (pointer $862B): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FBC3 (LDY #$13)
     .byte $02,$F8,$FC,$54,$00,$00,$FC,$55,$00
 B15D_8647:
+; data region $2BA647-$2BA659 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $8647 (frame 36 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 8649
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$6C,$02
     .byte $F8,$FC,$48,$00,$00,$FC,$56,$00
 B15D_8663:
+; data region $2BA663-$2BA675 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $8663 (frame 37 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 8665
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$6C
 ; data region $2BA676-$2BA67E (sprite): frame 37 (pointer $8663): sprite count at +$13 and 2 four-byte sprite entries, read by DrawSpriteRecord $FBC3 (LDY #$13)
     .byte $02,$F8,$FC,$48,$00,$00,$FC,$57,$00
 B15D_867F:
+; data region $2BA67F-$2BA691 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $867F (frame 38 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 8681
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$6C,$04
     .byte $F8,$F8,$58,$00,$F8,$00,$59,$00,$00,$F8,$5A,$00,$00,$00,$5B,$00
 B15D_86A3:
+; data region $2BA6A3-$2BA6B5 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $86A3 (frame 39 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 86A5
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$6C
@@ -295,6 +334,7 @@ B15D_86A3:
     .byte $04,$F8,$F8,$5C,$00,$F8,$00,$5D,$00,$00,$F8,$5E,$00,$00,$00,$5F
     .byte $00
 B15D_86C7:
+; data region $2BA6C7-$2BA6D9 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $86C7 (frame 40 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 86C9
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$6C
@@ -302,6 +342,7 @@ B15D_86C7:
     .byte $04,$F8,$F8,$60,$00,$F8,$00,$61,$00,$00,$F8,$62,$00,$00,$00,$63
     .byte $00
 B15D_86EB:
+; data region $2BA6EB-$2BA6FD (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $86EB (frame 41 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 86ED
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$6C
@@ -309,6 +350,7 @@ B15D_86EB:
     .byte $04,$F8,$F8,$64,$00,$F8,$00,$65,$00,$00,$F8,$66,$00,$00,$00,$67
     .byte $00
 B15D_870F:
+; data region $2BA70F-$2BA721 (unused): header (+0..+$12: CHR word, four palette pointers, hitbox, last byte) of frame record $870F (frame 42 of the 43-word table at $8001): Bounce draws frames only with DrawSpriteAt/DrawSpriteByIndex ($FCD9) -> DrawSpriteRecord ($FBC3), which starts at the sprite count at +$13; the header readers SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox are called only from DrawObject ($FA38), which only DrawObjects ($F9C8) calls, and nothing calls DrawObjects (no JSR/JMP operand or word for $F9C8 in banks 15D-15F)
     .byte $00,$00
     .addr B15D_8733             ; 8711
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$6C
@@ -447,8 +489,10 @@ B15D_8863:
     LDX SndScratch              ; 8863
     LDY SndScratch+1            ; 8865
     RTS                         ; 8867
-    .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$85,$87,$AD,$0B,$05,$D0,$0C,$AD
-    .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$8E,$88,$60
+    .byte $8D
+; data region $2BA869-$2BA883 (unused): rest of the sound driver routine at $8868 (STA $055D, JMP $8785 when A is not 0, else JSR $888E when $050B = 0 and $0507 is not 0; RTS), called only from $88D2 in the routine at $88B4, which nothing calls (same as Sea Destroyer's $8722)
+    .byte $5D,$05,$C9,$00,$F0,$03,$4C,$85,$87,$AD,$0B,$05,$D0,$0C,$AD,$07
+    .byte $05,$F0,$07,$A2,$00,$A0,$00,$20,$8E,$88,$60
 B15D_8884:
     LDA #$30                    ; 8884
     STA SQ1_VOL,X               ; 8886
@@ -471,6 +515,7 @@ B15D_88A0:
     ORA #$08                    ; 88AC
     STA SQ1_HI,Y                ; 88AE
     JMP ApuWriteDelay           ; 88B1
+; data region $2BA8B4-$2BA8D4 (unused): sound driver routine at $88B4 that nothing calls: a frame divider on $056A/$0570, then JSR $8868 when $0500 differs from $0569, falling into UpdateSoundChannels ($88D5); decodes cleanly; no JSR/JMP operand, word or immediate pair for it in banks 15D-15F (same as Sea Destroyer's $876E)
     .byte $AD,$6A,$05,$F0,$11,$EE,$70,$05,$AD,$70,$05,$CD,$6A,$05,$D0,$06
     .byte $A9,$00,$8D,$70,$05,$60,$AD,$00,$05,$CD,$69,$05,$F0,$03,$20,$68
     .byte $88
@@ -2275,6 +2320,7 @@ B15D_9784:
     .byte $2C,$0D,$00,$3A,$2C,$0D,$00,$3A,$2C,$0D,$00,$45,$2C,$0D,$00,$50
     .byte $2C,$0D,$00,$5B,$2C,$0D,$00,$66,$2C,$0D,$00,$71,$2C
 B15D_97F1:
+; data region $2BB7F1-$2BB80D (sound): sound headers and stream data at $97F1 read by the driver (StartSound $87B7, pointer table $983E) for sound $01 $02 $03 $04 $05 (drum sound, played by the noise channel through the drum table; no request leads to it): traced by starting each sound of the pointer table in the 6502 of tools/musiclist.py (up to 4000 frames)
     .byte $01,$45,$24,$21,$11,$FF
 B15D_97F7:
     .byte $01,$A2,$A1,$71,$61,$51,$50,$51,$50,$51,$50,$41,$FF
@@ -2326,7 +2372,9 @@ B15D_989C:
     .byte $C1,$93,$81,$97,$C1,$51,$21,$91,$C1,$81,$41,$B1,$C1,$E2,$01,$E3
     .byte $B1,$91,$C1,$B1,$91,$81,$C1,$91,$41,$51,$21,$41,$01,$21,$E4,$B1
     .byte $9F,$FE,$FF
+; data region $2BB91F-$2BB920 (sound): sound headers and stream data at $991F read by the driver (StartSound $87B7, pointer table $983E) for sound $28 (request $00): traced by starting each sound of the pointer table in the 6502 of tools/musiclist.py (up to 4000 frames)
     .addr B15D_989C             ; 991F
+; data region $2BB921-$2BB921 (unused): $FD byte after the closing $FE $FF $989C jump of a song stream: the driver jumps before reaching it (the same $FD follows the streams ending at $99B9 and $9A43)
     .byte $FD
 B15D_9922:
     .byte $EA,$03,$D5,$B1,$17,$72,$E4,$91,$E3,$41,$01,$41,$E4,$91,$E3,$41
@@ -2339,7 +2387,9 @@ B15D_9922:
     .byte $41,$91,$41,$01,$41,$21,$51,$91,$51,$41,$81,$B1,$81,$51,$81,$91
     .byte $B1,$21,$41,$51,$81,$91,$51,$41,$21,$41,$C1,$71,$71,$01,$91,$41
     .byte $91,$01,$91,$41,$91,$FE,$FF
+; data region $2BB9B9-$2BB9BA (sound): sound headers and stream data at $99B9 read by the driver (StartSound $87B7, pointer table $983E) for sound $28 (request $00): traced by starting each sound of the pointer table in the 6502 of tools/musiclist.py (up to 4000 frames)
     .addr B15D_9922             ; 99B9
+; data region $2BB9BB-$2BB9BB (unused): $FD byte after the closing $FE $FF $9922 jump of a song stream: the driver jumps before reaching it
     .byte $FD
 B15D_99BC:
     .byte $EA,$03,$D5,$02,$E3,$01,$01,$41,$C1,$01,$01,$41,$C1,$41,$C1,$21
@@ -2351,7 +2401,9 @@ B15D_99BC:
     .byte $C1,$41,$C1,$C1,$41,$21,$21,$21,$C1,$41,$41,$41,$C1,$41,$C1,$41
     .byte $C1,$41,$C1,$C1,$41,$41,$C1,$21,$C1,$41,$C1,$21,$C1,$91,$C1,$C1
     .byte $91,$91,$C1,$91,$91,$FE,$FF
+; data region $2BBA43-$2BBA44 (sound): sound headers and stream data at $9A43 read by the driver (StartSound $87B7, pointer table $983E) for sound $28 (request $00): traced by starting each sound of the pointer table in the 6502 of tools/musiclist.py (up to 4000 frames)
     .addr B15D_99BC             ; 9A43
+; data region $2BBA45-$2BBA45 (unused): $FD byte after the closing $FE $FF $99BC jump of a song stream: the driver jumps before reaching it
     .byte $FD
 B15D_9A46:
     .byte $02,$00
@@ -2368,6 +2420,7 @@ B15D_9A50:
     .byte $C1,$E3,$00,$92,$90,$52,$50,$22,$73,$E4,$70,$E3,$42,$40,$02,$23
     .byte $03,$FE,$FF
     .addr B15D_9A50             ; 9AA3
+; data region $2BBAA5-$2BBAA5 (unused): $FD byte after the closing $FE $FF $9A50 jump of a song stream: the driver jumps before reaching it (the same $FD follows the streams ending at $9B0F and $9B59)
     .byte $FD
 B15D_9AA6:
     .byte $EA,$03,$D6,$B1,$17,$72,$E4,$00,$70,$40,$70,$00,$90,$50,$90,$00
@@ -2378,6 +2431,7 @@ B15D_9AA6:
     .byte $71,$41,$71,$71,$41,$01,$71,$01,$91,$51,$91,$21,$51,$21,$71,$01
     .byte $71,$41,$71,$71,$41,$01,$41,$FE,$FF
     .addr B15D_9AA6             ; 9B0F
+; data region $2BBB11-$2BBB11 (unused): $FD byte after the closing $FE $FF $9AA6 jump of a song stream: the driver jumps before reaching it
     .byte $FD
 B15D_9B12:
     .byte $EA,$03,$D6,$02,$E3,$01,$C1,$91,$C1,$01,$C1,$51,$C1,$91,$51,$41
@@ -2386,6 +2440,7 @@ B15D_9B12:
     .byte $C1,$71,$C1,$01,$C1,$01,$91,$51,$91,$51,$C1,$21,$C1,$01,$C1,$71
     .byte $C1,$01,$C1,$01,$01,$FE,$FF
     .addr B15D_9B12             ; 9B59
+; data region $2BBB5B-$2BBB5B (unused): $FD byte after the closing $FE $FF $9B12 jump of a song stream: the driver jumps before reaching it
     .byte $FD
 B15D_9B5C:
 ; data region $2BBB5C-$2BBB5F (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $983E and read by StartSound $87B7
@@ -2398,14 +2453,17 @@ B15D_9B66:
     .byte $00,$04
     .addr B15D_9B6A             ; 9B68
 B15D_9B6A:
-    .byte $08,$50,$8B,$00,$00,$51,$05,$60,$52,$FF
+    .byte $08,$50,$8B,$00,$00,$51,$05
+; data region $2BBB71-$2BBB73 (sound): sound headers and stream data at $9B71 read by the driver (StartSound $87B7, pointer table $983E) for sound $07 (request $11): traced by starting each sound of the pointer table in the 6502 of tools/musiclist.py (up to 4000 frames)
+    .byte $60,$52,$FF
 B15D_9B74:
 ; data region $2BBB74-$2BBB77 (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $983E and read by StartSound $87B7
     .byte $00,$04
     .addr B15D_9B78             ; 9B76
 B15D_9B78:
-    .byte $03,$B0,$8B,$A3,$FA,$B1,$7D,$70,$7F,$50,$5F,$40,$5F,$30,$5F,$20
-    .byte $5F,$10,$5F,$FF
+    .byte $03,$B0,$8B,$A3,$FA,$B1,$7D,$70,$7F,$50,$5F,$40,$5F,$30,$5F
+; data region $2BBB87-$2BBB8B (sound): sound headers and stream data at $9B87 read by the driver (StartSound $87B7, pointer table $983E) for sound $08 (request $12): traced by starting each sound of the pointer table in the 6502 of tools/musiclist.py (up to 4000 frames)
+    .byte $20,$5F,$10,$5F,$FF
 B15D_9B8C:
     .byte $01,$04
     .addr B15D_9B93             ; 9B8E
@@ -2421,8 +2479,9 @@ B15D_9BB5:
     .byte $00,$04
     .addr B15D_9BB9             ; 9BB7
 B15D_9BB9:
-    .byte $08,$B0,$8B,$A3,$FA,$B1,$7D,$70,$7F,$50,$5F,$40,$5F,$30,$5F,$20
-    .byte $5F,$10,$5F,$FF
+    .byte $08,$B0,$8B,$A3,$FA,$B1,$7D,$70,$7F
+; data region $2BBBC2-$2BBBCC (sound): sound headers and stream data at $9BC2 read by the driver (StartSound $87B7, pointer table $983E) for sound $0A (request $14): traced by starting each sound of the pointer table in the 6502 of tools/musiclist.py (up to 4000 frames)
+    .byte $50,$5F,$40,$5F,$30,$5F,$20,$5F,$10,$5F,$FF
 B15D_9BCD:
     .byte $00,$04
     .addr B15D_9BD1             ; 9BCF
@@ -2457,7 +2516,9 @@ B15D_9C7C:
     .byte $02,$FB,$6E,$5E,$FE,$03,$02,$FB,$EA,$EF,$FE,$02,$0A,$EE,$01,$EF
     .byte $02,$FB,$EA,$EF,$FE,$04,$0A,$ED,$01,$EF,$0A,$ED,$ED,$03,$FB,$E9
     .byte $EF,$FE,$04,$0A,$ED,$01,$EF,$03,$EA,$EF,$0A,$ED,$01,$EF,$07,$EC
-    .byte $EB,$DB,$CB,$BB,$AB,$9B,$8B,$7B,$6B,$5C,$4B,$3B,$2C,$1C,$FF
+    .byte $EB,$DB
+; data region $2BBCAE-$2BBCBA (sound): sound headers and stream data at $9CAE read by the driver (StartSound $87B7, pointer table $983E) for sound $0D (request $17): traced by starting each sound of the pointer table in the 6502 of tools/musiclist.py (up to 4000 frames)
+    .byte $CB,$BB,$AB,$9B,$8B,$7B,$6B,$5C,$4B,$3B,$2C,$1C,$FF
 B15D_9CBB:
     .byte $00,$04
     .addr B15D_9CBF             ; 9CBD

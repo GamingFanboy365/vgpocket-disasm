@@ -2,6 +2,7 @@
 ; code 2659 bytes, CPU data 3074, graphics 96, untouched 3640
 .segment "BANK_1C6"
 
+; data region $38C000-$38C000 (unused): bank 1C6 $C000: bank ID byte ($0C, the bank's offset in the module in 4 KB units, see $380000); nothing reads it
     .byte $0C
 LC001:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -65,6 +66,7 @@ LC001:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $03,$03,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 LC3C1:
+; data region $38C3C1-$38C3C4 (unused): bank 1C6 $C3C1-$C3C4: entry 0 of the 4-byte round table $C3C1 (timer digits and stage number, read at $B96F-$B981 with RoundNumber * 4); RoundNumber starts at 1 (STA at $B909) and only counts up (INC at $B88D), so entry 0 is never read
     .byte $03
 LC3C2:
     .byte $00
@@ -78,7 +80,9 @@ LC3C4:
     .byte $00,$01,$02,$03,$00,$01,$01,$04,$00,$01,$01,$05,$00,$01,$01,$06
     .byte $00,$01,$00,$07,$00,$01,$00,$08,$00,$01,$00,$09,$00,$00,$09,$0A
     .byte $05,$00,$09,$0B,$05,$00,$09,$0C,$00,$00,$09,$02,$00,$00,$08,$05
-    .byte $05,$00,$08,$00,$05,$00,$08,$01,$00,$00,$08,$07,$00
+    .byte $05,$00,$08,$00,$05,$00,$08,$01,$00
+; data region $38C43D-$38C440 (unused): bank 1C6 $C43D-$C440: entry $1F of the round table $C3C1; State41 returns to the menu when RoundNumber reaches $1F (CMP #$1F / JMP ReturnToMenu at $B92B-$B92F) before it reads the table at $B96F, so only entries 1-$1E are read
+    .byte $00,$08,$07,$00
 DrawScore:
 ; seven digits $05C1-$05C7 drawn down one column (PPU $00C4, $0104, ... by $40) with QueueDigitTile
     LDA ScoreDigits             ; C441
@@ -487,6 +491,7 @@ LD133:
     .word StateMajor2           ; D140
     .word StateMajor3           ; D142
     .word StateMajor4           ; D144
+; data region $38D146-$38D149 (unused): bank 1C6 $D146-$D149: entries 5 and 6 (StateMajor5, StateMajor6, two RTS at $D195/$D196) of the StateMajor JumpTableA table at $D13C; SetStateMajor is given only $10, $20, $40, $41, $42 in the module and NextStateMajor/IncStateMajor are never called, so they are never read
     .word StateMajor5           ; D146
     .word StateMajor6           ; D148
 StateMajor0:
@@ -515,6 +520,7 @@ StateMajor3:
     LDA #$40                    ; D172
     JSR SetStateMajor           ; D174
     RTS                         ; D177
+; data region $38D178-$38D178 (unused): bank 1C6 $D178: a lone RTS after the RTS of StateMajor3 ($D172-$D177); nothing jumps to $D178
     .byte $60
 StateMajor4:
     LDY PlayModeIndex           ; D179
@@ -525,10 +531,13 @@ StateMajor4:
     AND #$0F                    ; D187
     JSR JumpTableA              ; D189
     .addr B1C1_B8E4             ; D18C
+; data region $38D18E-$38D191 (unused): bank 1C6 $D18E-$D191: entries 1 and 2 of the JumpTableA table of StateMajor4 (PlayModeIndex & $0F at $D184), both $B8E4 like entry 0; PlayModeIndex ($0512) is only cleared by ProMain and never written by the game, so only entry 0 is read
     .addr B1C1_B8E4             ; D18E
     .addr B1C1_B8E4             ; D190
 LD192:
-    .byte $02,$02,$02
+    .byte $02
+; data region $38D193-$38D194 (unused): bank 1C6 $D193-$D194: entries 1 and 2 of the $A000 bank table $D192 (LDA $D192,Y at $D17C with Y = PlayModeIndex), never read since PlayModeIndex is always 0 (see $38D18E)
+    .byte $02,$02
 StateMajor5:
     RTS                         ; D195
 StateMajor6:
@@ -770,8 +779,10 @@ DrawStageNametables:
     LDA StageLayout             ; D33A
     AND #$03                    ; D33C
     JSR JumpTableA              ; D33E
+; data region $38D341-$38D342 (unused): bank 1C6 $D341-$D342: entry 0 (DrawNametablesLayout0) of the JumpTableA table of DrawStageNametables (StageLayout & 3); all 13 stage records of the table $C9BE (stages 0-12, the only ones the round table gives) have layout byte 1, so entry 0 is never read
     .word DrawNametablesLayout0 ; D341
     .word DrawNametablesLayout1 ; D343
+; data region $38D345-$38D348 (unused): bank 1C6 $D345-$D348: entries 2 and 3 (DrawNametablesLayout2/3) of the JumpTableA table of DrawStageNametables; every stage record has layout 1 (see $38D341)
     .word DrawNametablesLayout2 ; D345
     .word DrawNametablesLayout3 ; D347
 DrawNametablesLayout0:
@@ -1766,6 +1777,7 @@ LDA1D:
     CPX #$0C                    ; DA1E
     BNE LD9F3                   ; DA20
     RTS                         ; DA22
+; data region $38DA23-$38DA5C (unused): bank 1C6 $DA23-$DA5C: a hit-check loop at $DA23 that decodes cleanly to RTS at $DA5F: for object 0 when its hit class ($09D0 & $0F) is set, mark $0BE0,X = $FF and test it against object 15 (HitCenterOfX $D7E7, HitCenterOfY $D83E, TestHitOverlap $D895, RecordHit $D8F8, partners into $0BE0), between the RTS of CheckPlayerHitsSlots1to11 and ClearHitFlags; no JSR/JMP operand, word or immediate pair gives $DA23 (Chuck Holes $D98E)
     .byte $A2,$00,$BD,$D0,$09,$29,$0F,$F0,$2E,$A9,$FF,$9D,$E0,$0B,$20,$E7
     .byte $D7,$A0,$0F,$B9,$D0,$09,$29,$0F,$F0,$18,$A9,$FF,$99,$E0,$0B,$20
     .byte $3E,$D8,$20,$95,$D8,$90,$0B,$20,$F8,$D8,$98,$9D,$E0,$0B,$8A,$99

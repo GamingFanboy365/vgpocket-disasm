@@ -290,8 +290,10 @@ StateMajor3:
     LDA PpuCtrlCopy             ; C24E
     STA PPUCTRL                 ; C250
     RTS                         ; C253
+SubGameTitleStage:
+; 10 bytes $00, $01, $FF x8, never read; fits a title stage per sub-game (FAST RUNNER for 0, Rally RACER for 1), inferred
     .byte $00
-; data region $03C255-$03C25D (unused): 10 bytes after the RTS at $C253 ($00, $01, then $FF eight times), the size of the per-sub-game tables around them (SubGameIRQHooks follows at $C25E); no operand, data word or immediate lo/hi pair for it in banks 010-01F (the first byte is only touched by the dummy read of the RTS)
+; data region $03C255-$03C25D (unused): SubGameTitleStage $C254-$C25D: one byte per sub-game ($00, $01, then $FF eight times), nothing reads it (no $C254 operand, no indexed read); fits the title stage of each sub-game (stage 0 FAST RUNNER for sub-game 0, stage 1 Rally RACER for 1), inferred from its values; SubGameIRQHooks follows at $C25E
     .byte $01,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
 SubGameIRQHooks:
     .addr DefaultIRQHook        ; C25E

@@ -2,6 +2,7 @@
 ; code 7843 bytes, CPU data 24, graphics 0, untouched 1167
 .segment "BANK_10D"
 
+; data region $21A000-$21A000 (unused): bank 10D $A000: bank ID byte ($0D, the bank's number in the module in 8 KB units, see $218000); nothing reads it
     .byte $0D
 RunGame:
 ; entered by JMP $A001 from StartGameBank: TitleScreen, two empty routines, PlayGame, forever
@@ -10,6 +11,7 @@ RunGame:
     JSR EmptyRoutineA1C1        ; A007
     JSR PlayGame                ; A00A
     JMP RunGame                 ; A00D
+; data region $21A010-$21A010 (unused): bank 10D $A010: a lone RTS after the JMP RunGame at $A00D that closes the RunGame loop; nothing jumps to $A010
     .byte $60
 TitleScreen:
 ; loads stage 3; Up/Down/Select move the cursor $0801 between two lines (sound $10) and copy it to $09E0 each frame; A ends the screen
@@ -959,7 +961,9 @@ B10D_A849:
     LDA BallY                   ; A850
     CMP #$90                    ; A853
     BCC B10D_A85A               ; A855
-    .byte $4C,$BF,$A9
+    .byte $4C,$BF
+; data region $21A859-$21A859 (code): bank 10D $A859: high byte of the JMP $A9BF at $A857, taken when BallX is below $2F and BallY is $90 or more (the BCS at $A84E and BCC at $A855 fall through); its other bytes are identified
+    .byte $A9
 B10D_A85A:
     DEC BallX                   ; A85A
     LDX #$01                    ; A85D
@@ -1923,6 +1927,7 @@ B10D_B083:
     STA CurrentPlayer           ; B0C3
 B10D_B0C6:
     JMP RespotBallsAndPlaceCue  ; B0C6
+; data region $21B0C9-$21B0CB (unused): bank 10D $B0C9-$B0CB: a JMP $AAA4 right after the JMP RespotBallsAndPlaceCue at $B0C6; nothing jumps to $B0C9 (no JSR/JMP operand, branch, word or immediate pair gives it)
     .byte $4C,$A4,$AA
 B10D_B0CC:
     LDA PadPressed              ; B0CC
@@ -3491,11 +3496,15 @@ B10D_BEAD:
     LDA LD24B,Y                 ; BEB0
     STA CollisionAngle          ; BEB3
     JMP TurnCollidingBalls      ; BEB6
+; data region $21BEB9-$21BEBA (unused): bank 10D $BEB9-$BEBA: two lone RTS bytes after the JMP TurnCollidingBalls at $BEB6; nothing jumps to $BEB9 or $BEBA
     .byte $60,$60,$A9,$00,$85,$7E,$A9,$00,$85,$7F,$A9,$80,$85,$87,$A5,$36
     .byte $29,$01,$F0,$04,$A9,$02,$85,$7F,$A5,$36,$29,$02,$F0,$04,$A9,$FE
     .byte $85,$7F,$A5,$36,$29,$04,$F0,$04,$A9,$02,$85,$7E,$A5,$36,$29,$08
-    .byte $F0,$04,$A9,$FE,$85,$7E,$60,$A5,$40,$29,$03,$20,$4A,$E6,$FF,$BE
-    .byte $00,$BF,$01,$BF,$02,$BF,$60,$60,$60,$60,$00,$00,$00,$00,$00,$00
+    .byte $F0,$04,$A9,$FE,$85,$7E,$60,$A5
+; data region $21BEF1-$21BF02 (unused): bank 10D $BEF1-$BF02: the rest of a routine at $BEEF (LDA $40 / AND #3 / JSR JumpTableA $E64A, its first bytes identified) with its table at $BEF7 ($BEFF, $BF00, $BF01, $BF02) and those four targets, each a lone RTS; no JSR/JMP operand, word or immediate pair gives $BEEF
+    .byte $40,$29,$03,$20,$4A,$E6,$FF,$BE,$00,$BF,$01,$BF,$02,$BF,$60,$60
+    .byte $60,$60
+; data region $21BF03-$21BFFF (other): bank 10D $BF03-$BFFF: $00 fill after the last routine to the end of the bank
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -3511,4 +3520,4 @@ B10D_BEAD:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

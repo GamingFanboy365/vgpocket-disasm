@@ -2,7 +2,39 @@
 ; code 3142 bytes, CPU data 594, graphics 1664, untouched 3915
 .segment "BANK_1EB"
 
-    .incbin "baserom.bin", $3D6000, $0800   ; 81% drawn as graphics
+    .byte $33,$08,$37,$10,$27,$00,$1F,$10,$3F,$08,$13,$00,$0C,$00,$07,$00
+    .byte $0C,$00,$08,$00,$18,$18,$20,$20,$00,$00,$0C,$00,$13,$00,$00,$00
+    .byte $FF,$27,$E3,$01,$EF,$00,$FB,$10,$F8,$20,$F0,$60,$E0,$80,$C0,$00
+    .byte $27,$27,$1C,$0C,$10,$00,$00,$00,$00,$00,$00,$00,$10,$00,$00,$00
+    .byte $9F,$80,$9F,$41,$FB,$01,$F3,$01,$03,$00,$01,$00,$03,$03,$00,$00
+    .byte $E0,$E0,$60,$20,$00,$00,$00,$00,$00,$00,$00,$00,$03,$03,$00,$00
+    .byte $3D,$80,$7E,$00,$7E,$00,$FF,$01,$CF,$C2,$FF,$C6,$CE,$0C,$7C,$00
+    .byte $C2,$00,$81,$00,$81,$00,$00,$00,$70,$70,$C0,$C0,$3D,$0C,$00,$00
+    .byte $8B,$00,$82,$01,$87,$00,$80,$01,$BF,$00,$00,$00,$08,$08,$00,$00
+    .byte $04,$00,$01,$00,$10,$10,$03,$00,$00,$00,$02,$02,$0C,$0C,$00,$00
+    .byte $F3,$03,$C1,$01,$80,$00,$C0,$00,$CA,$0C,$00,$00,$20,$20,$00,$00
+    .byte $03,$03,$01,$01,$02,$02,$00,$00,$34,$00,$00,$00,$20,$20,$00,$00
+    .byte $0F,$00,$13,$0F,$2F,$1F,$2F,$1F,$5F,$3F,$7F,$3C,$7F,$3C,$7E,$3D
+    .byte $00,$00,$0C,$03,$10,$0F,$10,$0F,$20,$1F,$00,$3C,$00,$3C,$01,$3C
+    .byte $80,$00,$C0,$80,$E1,$C0,$F2,$E1,$F7,$E3,$F7,$E3,$F7,$E3,$F7,$E3
+    .byte $00,$00,$00,$80,$00,$C0,$01,$E0,$00,$E3,$00,$E3,$00,$E3,$00,$E3
+    .byte $70,$00,$98,$70,$7C,$F8,$FE,$FC,$FF,$FE,$FF,$DE,$FF,$8E,$FF,$8E
+    .byte $00,$00,$60,$10,$80,$78,$00,$FC,$00,$FE,$00,$DE,$00,$8E,$00,$8E
+; data region $3D6120-$3D615F (unused): bank 1EB $8120-$815F: two 4bpp 16-colour tiles (32 bytes each) inside the 2 KB title-lettering CHR block $3D6000-$3D67FF; rendered with the neighbouring tiles they are pieces of the same yellow outlined title letters; the tiles on both sides are fetched by the PPU in the recordings, these two never are; their bytes occur nowhere else in the ROM
+    .byte $01,$00,$02,$01,$05,$03,$0F,$03,$0F,$07,$0F,$07,$0F,$07,$0F,$07
+    .byte $00,$00,$01,$00,$02,$01,$00,$03,$00,$07,$00,$07,$00,$07,$00,$07
+    .byte $F0,$00,$70,$E0,$F0,$E0,$F1,$E0,$F1,$E0,$F1,$C0,$E1,$C0,$E1,$C0
+    .byte $00,$00,$80,$60,$00,$E0,$00,$E0,$00,$E0,$00,$C0,$00,$C0,$00,$C0
+    .byte $3E,$00,$4E,$3C,$BE,$7C,$FE,$7C,$FE,$FC,$FE,$F8,$FC,$F8,$FC,$F8
+    .byte $00,$00,$30,$0C,$40,$3C,$00,$7C,$00,$FC,$00,$F8,$00,$F8,$00,$F8
+    .byte $7F,$3D,$7F,$3D,$7F,$3C,$7E,$3C,$7E,$3C,$7E,$3C,$7E,$3C,$7E,$00
+    .byte $00,$3D,$00,$3D,$00,$3C,$00,$3C,$00,$3C,$00,$3C,$00,$3C,$00,$00
+    .byte $F7,$E3,$E7,$C3,$C7,$03,$07,$03,$07,$03,$07,$03,$07,$03,$07,$00
+    .byte $00,$E3,$00,$C3,$00,$03,$00,$03,$00,$03,$00,$03,$00,$03,$00,$00
+    .byte $9F,$EE,$FF,$EE,$FF,$EE,$FF,$EE,$FF,$8E,$FF,$8E,$FF,$8E,$FF,$00
+    .byte $60,$8E,$00,$EE,$00,$EE,$00,$EE,$00,$8E,$00,$8E,$00,$8E,$00,$00
+; data region $3D61E0-$3D621F (unused): bank 1EB $81E0-$821F: two more never-fetched 4bpp 16-colour title-letter tiles in the same CHR block (see $3D6120), between fetched tiles
+    .incbin "baserom.bin", $3D61E0, $0620   ; 79% drawn as graphics
 StopAllSoundChannels:
 ; clears the six channel flags, then SilenceApu
     LDA #$00                    ; 8800
@@ -131,7 +163,9 @@ B1EB_88F0:
     LDY SndScratch+1            ; 88F2
     RTS                         ; 88F4
     .byte $8D,$6F,$0C,$C9,$00,$F0,$03,$4C,$12,$88,$AD,$1D,$0C,$D0,$0C,$AD
-    .byte $19,$0C,$F0,$07,$A2,$00,$A0,$00,$20,$1B,$89,$60
+    .byte $19,$0C,$F0,$07,$A2,$00,$A0
+; data region $3D690C-$3D6910 (unused): bank 1EB $890C-$8910: the end of the sound driver routine at $88F5 (STA $0C6F, CMP #0, BEQ, JMP $8812, else unless channel 0 is busy JSR RestoreChannelVolume $891B for channel 0, RTS), the same code as ApplySoundMute in Fun Moves ($0FD:$80F6); its only caller is the JSR $88F5 at $895F inside the uncalled entry at $8941; the bytes before it are identified
+    .byte $00,$20,$1B,$89,$60
 B1EB_8911:
     LDA #$30                    ; 8911
     STA SQ1_VOL,X               ; 8913
@@ -154,6 +188,7 @@ B1EB_892D:
     ORA #$08                    ; 8939
     STA SQ1_HI,Y                ; 893B
     JMP SoundDelay              ; 893E
+; data region $3D6941-$3D6961 (unused): bank 1EB $8941-$8961: sound driver entry that nothing calls: frame divider ($0C7C, counter $0C82), then the mute check with JSR $88F5 when $0C12 differs from $0C7B, then runs into UpdateSoundChannels $8962; the same library code as the never-run entry at $8142 in Fun Moves; no JSR/JMP operand, word or immediate pair for $8941 in banks 1E8-1EF
     .byte $AD,$7C,$0C,$F0,$11,$EE,$82,$0C,$AD,$82,$0C,$CD,$7C,$0C,$D0,$06
     .byte $A9,$00,$8D,$82,$0C,$60,$AD,$12,$0C,$CD,$7B,$0C,$F0,$03,$20,$F5
     .byte $88
@@ -1985,32 +2020,33 @@ B1EB_98CB:
     .byte $99,$02
     .addr B1EB_9AC0             ; 992D
 B1EB_992F:
-    .byte $FF,$E9,$30,$EA,$04,$D5,$70,$02,$12,$E3,$01,$C1,$C1,$01,$E4,$41
-    .byte $71,$91,$C1,$E3,$01,$C1,$C1,$01,$E4,$41,$81,$91,$C1,$E3,$01,$C1
-    .byte $C1,$01,$E4,$41,$71,$91,$C1,$E3,$01,$C1,$C1,$01,$E4,$41,$81,$91
-    .byte $C1,$E3,$01,$C1,$C1,$01,$E4,$41,$71,$91,$C1,$E3,$01,$C1,$C1,$01
-    .byte $E4,$41,$81,$91,$C1,$E3,$01,$C1,$C1,$01,$E4,$41,$71,$91,$C1,$E3
-    .byte $01,$C1,$C1,$01,$E4,$41,$81,$91,$C1,$E3,$21,$C1,$C1,$21,$E4,$51
+    .byte $FF,$E9,$30,$EA,$04,$D5,$70,$02,$12,$E3
+; data region $3D7939-$3D79F6 (sound): bank 1EB $9939-$99F6: the rest of the music channel stream at $992F (pointer word at $9927 in the sound table $98CB), read by the driver's stream reader as the song goes on; the recordings stop the song after its first 10 bytes; the stream runs on through the loop command $FE $FF -> $9930 at $99F2 and its closing $FD byte at $99F6, and the next stream starts at $99F7
+    .byte $01,$C1,$C1,$01,$E4,$41,$71,$91,$C1,$E3,$01,$C1,$C1,$01,$E4,$41
+    .byte $81,$91,$C1,$E3,$01,$C1,$C1,$01,$E4,$41,$71,$91,$C1,$E3,$01,$C1
+    .byte $C1,$01,$E4,$41,$81,$91,$C1,$E3,$01,$C1,$C1,$01,$E4,$41,$71,$91
+    .byte $C1,$E3,$01,$C1,$C1,$01,$E4,$41,$81,$91,$C1,$E3,$01,$C1,$C1,$01
+    .byte $E4,$41,$71,$91,$C1,$E3,$01,$C1,$C1,$01,$E4,$41,$81,$91,$C1,$E3
+    .byte $21,$C1,$C1,$21,$E4,$51,$91,$E3,$21,$C1,$21,$C1,$C1,$21,$E4,$51
     .byte $91,$E3,$21,$C1,$21,$C1,$C1,$21,$E4,$51,$91,$E3,$21,$C1,$21,$C1
-    .byte $C1,$21,$E4,$51,$91,$E3,$21,$C1,$21,$C1,$C1,$21,$E4,$51,$91,$E3
-    .byte $21,$C1,$E4,$B1,$C1,$20,$52,$C1,$71,$C1,$71,$B1,$C1,$20,$51,$C1
-    .byte $71,$C1,$71,$B1,$C1,$20,$52,$C1,$71,$C1,$71,$B1,$C1,$20,$51,$C1
-    .byte $71,$C1,$71,$B1,$C1,$20,$52,$C1,$71,$C1,$71,$B1,$C1,$20,$51,$C1
-    .byte $71,$C1,$71,$B1,$C1,$20,$52,$C1,$71,$C1,$71,$B1,$C1,$20,$51,$C1
-    .byte $71,$C1,$71,$FE,$FF,$30,$99,$FD,$EA,$04,$D5,$B1,$17,$72,$E3,$01
-    .byte $21,$41,$01,$41,$C1,$C1,$41,$01,$E4,$93,$E3,$01,$41,$43,$41,$01
-    .byte $E2,$03,$E3,$41,$41,$41,$41,$41,$41,$03,$E4,$71,$41,$41,$91,$91
-    .byte $41,$21,$E3,$43,$71,$91,$41,$E2,$01,$E3,$41,$43,$41,$41,$43,$41
-    .byte $01,$41,$41,$E2,$01,$E3,$41,$41,$51,$71,$91,$E2,$01,$41,$01,$E3
-    .byte $41,$C1,$41,$C1,$21,$93,$51,$91,$51,$21,$E4,$91,$E3,$21,$93,$E2
-    .byte $21,$51,$53,$51,$51,$53,$51,$51,$53,$51,$21,$E3,$91,$51,$21,$53
-    .byte $93,$E4,$B1,$E3,$21,$E4,$20,$52,$E3,$21,$E4,$71,$C1,$71,$B1,$E3
-    .byte $70,$50,$E4,$20,$51,$21,$71,$E3,$21,$E4,$71,$B1,$E3,$00,$20,$E4
-    .byte $20,$52,$E3,$20,$20,$E4,$71,$C1,$71,$71,$71,$20,$51,$71,$71,$C1
-    .byte $71,$B1,$C1,$20,$52,$C1,$71,$C1,$71,$B1,$C1,$20,$51,$C1,$71,$C1
-    .byte $71,$B1,$E3,$21,$E4,$20,$52,$C1,$71,$E3,$21,$E4,$71,$B1,$E3,$01
-    .byte $E4,$20,$51,$E3,$20,$00,$E4,$71,$E3,$21,$E4,$71,$FE,$FF,$F7,$99
-    .byte $FD
+    .byte $C1,$21,$E4,$51,$91,$E3,$21,$C1,$E4,$B1,$C1,$20,$52,$C1,$71,$C1
+    .byte $71,$B1,$C1,$20,$51,$C1,$71,$C1,$71,$B1,$C1,$20,$52,$C1,$71,$C1
+    .byte $71,$B1,$C1,$20,$51,$C1,$71,$C1,$71,$B1,$C1,$20,$52,$C1,$71,$C1
+    .byte $71,$B1,$C1,$20,$51,$C1,$71,$C1,$71,$B1,$C1,$20,$52,$C1,$71,$C1
+    .byte $71,$B1,$C1,$20,$51,$C1,$71,$C1,$71,$FE,$FF,$30,$99,$FD,$EA,$04
+    .byte $D5,$B1,$17,$72,$E3,$01,$21,$41,$01,$41,$C1,$C1,$41,$01,$E4,$93
+    .byte $E3,$01,$41,$43,$41,$01,$E2,$03,$E3,$41,$41,$41,$41,$41,$41,$03
+    .byte $E4,$71,$41,$41,$91,$91,$41,$21,$E3,$43,$71,$91,$41,$E2,$01,$E3
+    .byte $41,$43,$41,$41,$43,$41,$01,$41,$41,$E2,$01,$E3,$41,$41,$51,$71
+    .byte $91,$E2,$01,$41,$01,$E3,$41,$C1,$41,$C1,$21,$93,$51,$91,$51,$21
+    .byte $E4,$91,$E3,$21,$93,$E2,$21,$51,$53,$51,$51,$53,$51,$51,$53,$51
+    .byte $21,$E3,$91,$51,$21,$53,$93,$E4,$B1,$E3,$21,$E4,$20,$52,$E3,$21
+    .byte $E4,$71,$C1,$71,$B1,$E3,$70,$50,$E4,$20,$51,$21,$71,$E3,$21,$E4
+    .byte $71,$B1,$E3,$00,$20,$E4,$20,$52,$E3,$20,$20,$E4,$71,$C1,$71,$71
+    .byte $71,$20,$51,$71,$71,$C1,$71,$B1,$C1,$20,$52,$C1,$71,$C1,$71,$B1
+    .byte $C1,$20,$51,$C1,$71,$C1,$71,$B1,$E3,$21,$E4,$20,$52,$C1,$71,$E3
+    .byte $21,$E4,$71,$B1,$E3,$01,$E4,$20,$51,$E3,$20,$00,$E4,$71,$E3,$21
+    .byte $E4,$71,$FE,$FF,$F7,$99,$FD
 B1EB_9AC0:
     .byte $EA,$04,$D5,$02,$E3,$01,$C1,$01,$C1,$41,$C1,$C1,$41,$01,$01,$C1
     .byte $01,$41,$C1,$C1,$41,$41,$C1,$41,$C1,$41,$41,$C1,$41,$41,$C1,$41
@@ -2036,6 +2072,7 @@ B1EB_9B74:
     .byte $B1,$73,$41,$B1,$71,$93,$93,$93,$93,$B1,$91,$71,$B1,$B7,$91,$41
     .byte $01,$91,$97,$51,$21,$91,$51,$41,$21,$E4,$B1,$71,$9F,$FE,$FF
     .addr B1EB_9B74             ; 9BB3
+; data region $3D7BB5-$3D7BB5 (sound): bank 1EB $9BB5: a $FD byte after the loop command ($FE $FF -> $9B74) that ends a channel stream; the driver always jumps back and never reads it (as in Fun Moves $0FD:$91B8)
     .byte $FD
 B1EB_9BB6:
     .byte $EA,$04,$D5,$B1,$17,$72,$E4,$91,$E3,$41,$01,$41,$E4,$91,$E3,$41
@@ -2045,6 +2082,7 @@ B1EB_9BB6:
     .byte $41,$91,$41,$01,$E4,$91,$E2,$21,$E3,$91,$51,$21,$B1,$71,$41,$E4
     .byte $B1,$91,$E3,$01,$41,$91,$E4,$91,$E3,$01,$41,$91,$FE,$FF
     .addr B1EB_9BB6             ; 9C14
+; data region $3D7C16-$3D7C16 (sound): bank 1EB $9C16: a $FD byte after the loop command ($FE $FF -> $9BB6), never reached by the driver
     .byte $FD
 B1EB_9C17:
     .byte $EA,$04,$D5,$02,$E3,$41,$C1,$41,$C1,$41,$C1,$41,$C1,$21,$C1,$21
@@ -2053,6 +2091,7 @@ B1EB_9C17:
     .byte $41,$41,$41,$C1,$41,$21,$21,$C1,$21,$41,$41,$C1,$41,$E4,$91,$C1
     .byte $E3,$01,$C1,$41,$C1,$91,$C1,$FE,$FF
     .addr B1EB_9C17             ; 9C60
+; data region $3D7C62-$3D7C62 (sound): bank 1EB $9C62: a $FD byte after the loop command ($FE $FF -> $9C17), never reached by the driver
     .byte $FD
 B1EB_9C63:
     .byte $00,$04

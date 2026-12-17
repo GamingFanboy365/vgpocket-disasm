@@ -16,8 +16,8 @@ Bank011 = *                  ; bank start, for the .assert lines below
     .addr B011_AA6C             ; A00F
     .addr B011_AB08             ; A011
     .addr B011_AB40             ; A013
-    .addr B011_AB72             ; A015
-    .addr B011_AC4D             ; A017
+    .addr TvTiltBoyCursorType   ; A015
+    .addr TvTiltBoyControlMarkerType; A017
 B011_A019:
     .addr B011_A01B             ; A019
 B011_A01B:
@@ -1237,16 +1237,19 @@ B011_AB4F:
     .byte $A5,$3D,$D0,$04,$20,$A8,$E7,$60,$A9,$80,$9D,$C8,$04,$A9,$60,$9D
     .byte $48,$04,$A9,$80,$9D,$50,$04,$BD,$58,$04,$C9,$FF,$F0,$04,$A9,$80
     .byte $85,$3D,$60
-B011_AB72:
+TvTiltBoyCursorType:
+; object record of type 10 ($A015): chain to action $AB78, handler $AB81, frame $33
+; data region $022B72-$022C8B (unused): the TV TILT BOY menu objects: object records and handlers of types 10 and 11 of bank $11's object table ($A015 -> $AB72 cursor, $A017 -> $AC4D control marker) and their position tables; no LDA #$0A/#$0B stored as an object type and no spawn record of type 10/11 anywhere in the engine; shown running in a patched copy (docs/unused.md)
     .addr B011_AB74             ; AB72
 B011_AB74:
     .addr B011_AB76             ; AB74
 B011_AB76:
     .addr B011_AB78             ; AB76
 B011_AB78:
-    .addr B011_AB81             ; AB78
+    .addr TvTiltBoyMoveCursor   ; AB78
     .byte $08,$01,$00,$00,$00,$00,$33
-B011_AB81:
+TvTiltBoyMoveCursor:
+; moves the sub-game number in $90 with the pad (Up/Down in a column of five, Left/Right between columns, Select +1), sound $14, places the arrow beside the name
     .byte $A5,$90,$29,$0F,$85,$0F,$A5,$32,$29,$20,$F0,$12,$A5,$0F,$18,$69
     .byte $01,$C9,$0A,$90,$02,$A9,$00,$85,$0F,$A9,$14,$8D,$CD,$07,$A5,$32
     .byte $29,$02,$F0,$10,$A5,$0F,$C9,$05,$90,$0A,$38,$E9,$05,$85,$0F,$A9
@@ -1258,21 +1261,34 @@ B011_AB81:
     .byte $F0,$19,$A5,$00,$18,$69,$01,$C9,$05,$90,$02,$A9,$00,$85,$00,$A5
     .byte $00,$18,$65,$01,$85,$0F,$A9,$14,$8D,$CD,$07,$A9,$80,$9D,$C8,$04
     .byte $A5,$90,$29,$F0,$05,$0F,$85,$90,$29,$0F,$A8,$B9,$39,$AC,$9D,$48
-    .byte $04,$B9,$43,$AC,$9D,$50,$04,$60,$84,$94,$A4,$B4,$C4,$84,$94,$A4
-    .byte $B4,$C4,$0C,$0C,$0C,$0C,$0C,$8C,$8C,$8C,$8C,$8C
-B011_AC4D:
+    .byte $04,$B9,$43,$AC,$9D,$50,$04,$60
+TvTiltBoyCursorY:
+; 10 bytes: Y $84-$C4 per sub-game
+    .byte $84,$94,$A4,$B4,$C4,$84,$94,$A4,$B4,$C4
+TvTiltBoyCursorX:
+; 10 bytes: X $0C (sub-games 0-4) or $8C (5-9)
+    .byte $0C,$0C,$0C,$0C,$0C,$8C,$8C,$8C,$8C,$8C
+TvTiltBoyControlMarkerType:
+; object record of type 11 ($A017): handler $AC5C, frame $32
     .addr B011_AC4F             ; AC4D
 B011_AC4F:
     .addr B011_AC51             ; AC4F
 B011_AC51:
     .addr B011_AC53             ; AC51
 B011_AC53:
-    .addr B011_AC5C             ; AC53
+    .addr TvTiltBoyToggleControl; AC53
     .byte $08,$01,$00,$00,$00,$00,$32
-B011_AC5C:
+TvTiltBoyToggleControl:
+; Select flips bit 4 of $90 (Joypad/Tilt), sound $14, places the marker on the chosen box
     .byte $A5,$32,$29,$20,$F0,$0B,$A5,$90,$49,$10,$85,$90,$A9,$14,$8D,$CD
     .byte $07,$A9,$80,$9D,$C8,$04,$A5,$90,$29,$10,$4A,$4A,$4A,$4A,$A8,$B9
-    .byte $88,$AC,$9D,$48,$04,$B9,$8A,$AC,$9D,$50,$04,$60,$D7,$D7,$40,$C0
+    .byte $88,$AC,$9D,$48,$04,$B9,$8A,$AC,$9D,$50,$04,$60
+TvTiltBoyMarkerY:
+; 2 bytes: Y $D7
+    .byte $D7,$D7
+TvTiltBoyMarkerX:
+; 2 bytes: X $40 (Joypad) or $C0 (Tilt)
+    .byte $40,$C0
 BanditRacerMain:
     LDA MajorState              ; AC8C
     AND #$0F                    ; AC8E

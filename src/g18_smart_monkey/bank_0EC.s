@@ -2,6 +2,7 @@
 ; code 3175 bytes, CPU data 2169, graphics 0, untouched 4003
 .segment "BANK_0EC"
 
+; data region $1D8000-$1D8000 (unused): bank 0EC $8000: bank ID byte ($0C, see $1C2000); nothing reads it
     .byte $0C
 StopAllSounds:
 ; clears the six channel priorities $0507-$050C and $056A, then falls into SilenceSoundChannels
@@ -132,7 +133,9 @@ B0EC_80F1:
 ApplySoundMute:
 ; sound driver, called when the mute request differs from the mute flag (CMP at $815B): A nonzero -> JMP $8013 (silence the APU); zero -> RestoreChannelVolume-style rewrite of channel 0 (JSR $811C, X = Y = 0) if channel 0 has a sound and channel 4 none; stores A in the channel register-offset byte, not in the mute flag
     .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$0B,$05,$D0,$0C,$AD
-    .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$81,$60
+    .byte $07,$05,$F0,$07,$A2,$00,$A0
+; data region $1D810D-$1D8111 (unused): bank 0EC $810D-$8111: the end of the driver routine ApplySoundMute ($80F6: operand of LDY #$00, JSR $811C, RTS); its only caller is the JSR $80F6 at $8160 inside the driver entry at $8142 (frame divider, then the mute check), which nothing calls (no JSR/JMP operand, word or immediate pair gives $8142)
+    .byte $00,$20,$1C,$81,$60
 B0EC_8112:
     LDA #$30                    ; 8112
     STA SQ1_VOL,X               ; 8114
@@ -283,7 +286,10 @@ B0EC_821D:
     SBC #$40                    ; 823B
     BCC B0EC_8248               ; 823D
     STA SndTriLinear            ; 823F
-    .byte $8D,$08,$40,$20,$AB,$8C
+; data region $1D8242-$1D8242 (code): bank 0EC $8242: the first byte of STA $4008 after STA SndTriLinear at $823F, in the triangle-release step at $8237 (SndTriLinear - $40, then write it to the triangle linear counter and JSR $8CAB); the BCC at $823D was always taken in the recordings, so this straight-line code never ran
+    .byte $8D,$08
+; data region $1D8244-$1D8247 (code): bank 0EC $8244-$8247: the rest of STA $4008 and JSR $8CAB in the same never-run triangle-release step (see $1D8242); $8243 is identified
+    .byte $40,$20,$AB,$8C
 B0EC_8248:
     RTS                         ; 8248
 StepVolumeEnvelope:
@@ -2019,6 +2025,7 @@ B0EC_9130:
     .byte $41,$21,$51,$91,$C1,$01,$51,$91,$C1,$E4,$B1,$E3,$21,$73,$07,$FE
     .byte $FF
     .addr B0EC_9130             ; 91A1
+; data region $1D91A3-$1D91A3 (sound): bank 0EC $91A3: a $FD byte after the loop command ($FE $FF -> $9130) that ends a channel stream; the driver always jumps back and never reads it
     .byte $FD
 B0EC_91A4:
     .byte $EA,$03,$D5,$B1,$17,$72,$E3,$01,$C1,$41,$C1,$51,$C1,$91,$C1,$21
@@ -2031,6 +2038,7 @@ B0EC_91A4:
     .byte $21,$21,$21,$C1,$C1,$41,$01,$C1,$41,$C1,$41,$C1,$71,$C1,$21,$C1
     .byte $C1,$51,$01,$C1,$C1,$51,$21,$C1,$71,$71,$01,$C1,$41,$71,$FE,$FF
     .addr B0EC_91A4             ; 9215
+; data region $1D9217-$1D9217 (sound): bank 0EC $9217: a $FD byte after the loop command ($FE $FF -> $91A4), never reached by the driver
     .byte $FD
 B0EC_9218:
     .byte $EA,$03,$D5,$02,$E3,$01,$C1,$41,$C1,$51,$C1,$91,$C1,$21,$C1,$21
@@ -2043,6 +2051,7 @@ B0EC_9218:
     .byte $41,$71,$21,$91,$51,$91,$01,$91,$51,$91,$21,$21,$71,$71,$01,$71
     .byte $41,$71,$FE,$FF
     .addr B0EC_9218             ; 928B
+; data region $1D928D-$1D928D (sound): bank 0EC $928D: a $FD byte after the loop command ($FE $FF -> $9218), never reached by the driver
     .byte $FD
 B0EC_928E:
     .byte $02,$00
@@ -2061,6 +2070,7 @@ B0EC_9298:
 ; data region $1D92F8-$1D92FC (sound): sound data read by the driver for sound $28* (pointer table $90CC, $37 entries, CMP #$37 at $8048)
     .byte $0F,$FE,$FF
     .addr B0EC_9298             ; 92FB
+; data region $1D92FD-$1D92FD (sound): bank 0EC $92FD: a $FD byte after the loop command ($FE $FF -> $9298), never reached by the driver
     .byte $FD
 B0EC_92FE:
     .byte $EA,$02,$D6,$B1,$17,$72,$E4,$71,$71,$E3,$00,$20,$41,$E4,$71,$71
@@ -2072,6 +2082,7 @@ B0EC_92FE:
 ; data region $1D9357-$1D9365 (sound): sound data read by the driver for sound $28* (pointer table $90CC, $37 entries, CMP #$37 at $8048)
     .byte $E4,$B1,$E3,$01,$71,$41,$71,$01,$71,$41,$71,$FE,$FF
     .addr B0EC_92FE             ; 9364
+; data region $1D9366-$1D9366 (sound): bank 0EC $9366: a $FD byte after the loop command ($FE $FF -> $92FE), never reached by the driver
     .byte $FD
 B0EC_9367:
     .byte $EA,$02,$D6,$02,$E3,$01,$C1,$C1,$01,$01,$C1,$C1,$21,$01,$C1,$01
@@ -2081,6 +2092,7 @@ B0EC_9367:
 ; data region $1D93A3-$1D93AF (sound): sound data read by the driver for sound $28* (pointer table $90CC, $37 entries, CMP #$37 at $8048)
     .byte $71,$01,$C1,$71,$C1,$01,$C1,$71,$71,$FE,$FF
     .addr B0EC_9367             ; 93AE
+; data region $1D93B0-$1D93B0 (sound): bank 0EC $93B0: a $FD byte after the loop command ($FE $FF -> $9367), never reached by the driver
     .byte $FD
 B0EC_93B1:
     .byte $02,$00
@@ -2098,6 +2110,7 @@ B0EC_93BB:
 ; data region $1D9404-$1D940F (sound): sound data read by the driver for sound $2C* (pointer table $90CC, $37 entries, CMP #$37 at $8048)
     .byte $E4,$70,$E3,$42,$40,$02,$23,$03,$FE,$FF
     .addr B0EC_93BB             ; 940E
+; data region $1D9410-$1D9410 (sound): bank 0EC $9410: a $FD byte after the loop command ($FE $FF -> $93BB), never reached by the driver
     .byte $FD
 B0EC_9411:
     .byte $EA,$03,$D6,$B1,$17,$72,$E4,$00,$70,$40,$70,$00,$90,$50,$90,$00
@@ -2109,6 +2122,7 @@ B0EC_9411:
 ; data region $1D946F-$1D947B (sound): sound data read by the driver for sound $2C* (pointer table $90CC, $37 entries, CMP #$37 at $8048)
     .byte $71,$01,$71,$41,$71,$71,$41,$01,$41,$FE,$FF
     .addr B0EC_9411             ; 947A
+; data region $1D947C-$1D947C (sound): bank 0EC $947C: a $FD byte after the loop command ($FE $FF -> $9411), never reached by the driver
     .byte $FD
 B0EC_947D:
     .byte $EA,$03,$D6,$02,$E3,$01,$C1,$91,$C1,$01,$C1,$51,$C1,$91,$51,$41
@@ -2118,6 +2132,7 @@ B0EC_947D:
 ; data region $1D94B9-$1D94C5 (sound): sound data read by the driver for sound $2C* (pointer table $90CC, $37 entries, CMP #$37 at $8048)
     .byte $C1,$01,$C1,$71,$C1,$01,$C1,$01,$01,$FE,$FF
     .addr B0EC_947D             ; 94C4
+; data region $1D94C6-$1D94C6 (sound): bank 0EC $94C6: a $FD byte after the loop command ($FE $FF -> $947D), never reached by the driver
     .byte $FD
 B0EC_94C7:
     .byte $02,$00
@@ -2141,6 +2156,7 @@ B0EC_94D1:
     .byte $E4,$B0,$E3,$00,$20,$40,$20,$40,$50,$70,$50,$70,$90,$B0,$E2,$0F
     .byte $FE,$FF
     .addr B0EC_94D1             ; 9580
+; data region $1D9582-$1D9582 (sound): bank 0EC $9582: a $FD byte after the loop command ($FE $FF -> $94D1), never reached by the driver
     .byte $FD
 B0EC_9583:
     .byte $EA,$03,$D5,$B1,$17,$72,$E4,$01,$71,$41,$71,$01,$71,$41,$71,$01
@@ -2155,6 +2171,7 @@ B0EC_9583:
     .byte $E3,$92,$90,$91,$71,$51,$41,$21,$01,$E4,$21,$71,$21,$71,$71,$21
     .byte $21,$71,$01,$41,$71,$E3,$01,$E4,$01,$41,$71,$E3,$01,$FE,$FF
     .addr B0EC_9583             ; 961F
+; data region $1D9621-$1D9621 (sound): bank 0EC $9621: a $FD byte after the loop command ($FE $FF -> $9583), never reached by the driver
     .byte $FD
 B0EC_9622:
     .byte $EA,$03,$D5,$02,$E3,$01,$C1,$01,$C1,$41,$C1,$01,$C1,$01,$01,$41
@@ -2169,6 +2186,7 @@ B0EC_9622:
     .byte $51,$41,$51,$C1,$21,$C1,$21,$C1,$41,$C1,$21,$C1,$71,$C1,$01,$C1
     .byte $01,$C1,$01,$01,$01,$01,$FE,$FF
     .addr B0EC_9622             ; 96B1
+; data region $1D96B3-$1D96B3 (sound): bank 0EC $96B3: a $FD byte after the loop command ($FE $FF -> $9622), never reached by the driver
     .byte $FD
 B0EC_96B4:
     .byte $02,$00
@@ -2191,6 +2209,7 @@ B0EC_96BE:
 ; data region $1D9750-$1D9755 (sound): sound data read by the driver for sound $2B* (pointer table $90CC, $37 entries, CMP #$37 at $8048)
     .byte $81,$91,$FE,$FF
     .addr B0EC_96BE             ; 9754
+; data region $1D9756-$1D9756 (sound): bank 0EC $9756: a $FD byte after the loop command ($FE $FF -> $96BE), never reached by the driver
     .byte $FD
 B0EC_9757:
     .byte $EA,$05,$D5,$B1,$17,$72,$C1,$E4,$91,$E3,$41,$E4,$41,$E3,$41,$E4
@@ -2204,6 +2223,7 @@ B0EC_9757:
 ; data region $1D97CC-$1D97D1 (sound): sound data read by the driver for sound $2B* (pointer table $90CC, $37 entries, CMP #$37 at $8048)
     .byte $C1,$41,$FE,$FF
     .addr B0EC_9757             ; 97D0
+; data region $1D97D2-$1D97D2 (sound): bank 0EC $97D2: a $FD byte after the loop command ($FE $FF -> $9757), never reached by the driver
     .byte $FD
 B0EC_97D3:
     .byte $EA,$05,$D5,$02,$C1,$E4,$91,$E3,$41,$E4,$41,$E3,$41,$E4,$91,$E3
@@ -2217,6 +2237,7 @@ B0EC_97D3:
 ; data region $1D9846-$1D984B (sound): sound data read by the driver for sound $2B* (pointer table $90CC, $37 entries, CMP #$37 at $8048)
     .byte $C1,$41,$FE,$FF
     .addr B0EC_97D3             ; 984A
+; data region $1D984C-$1D984C (sound): bank 0EC $984C: a $FD byte after the loop command ($FE $FF -> $97D3), never reached by the driver
     .byte $FD
 B0EC_984D:
     .byte $00,$04
@@ -2342,4 +2363,7 @@ B0EC_9A7F:
     .byte $00,$05
     .addr B0EC_9A83             ; 9A81
 B0EC_9A83:
-    .incbin "baserom.bin", $1D9A83, $057D   ; 1% read by CPU
+    .byte $01,$4E,$6E,$9E,$CE,$EE,$EE,$DE,$CE,$BE,$AE,$9E,$8E,$7E,$7E,$6E
+    .byte $5E,$4E,$3E,$2E,$2E,$2E,$06,$FF
+; data region $1D9A9B-$1D9A9B (sound): bank 0EC $9A9B: a $FD byte after the $FF end command at $9A9A of the stream $9A83 (sound header $9A7F); the driver stops at $FF and never reads it
+    .incbin "baserom.bin", $1D9A9B, $0565   ; never accessed in recorded play

@@ -2,6 +2,7 @@
 ; code 3652 bytes, CPU data 62, graphics 0, untouched 4589
 .segment "BANK_0E1"
 
+; data region $1C2000-$1C2000 (unused): bank 0E1 $A000: bank ID byte, the bank's number in the module in 8 KB units ($01; banks 0E4-0E7 hold $04-$07, 0EC $0C, 0EE $0E, 0EF $0F at their first byte); nothing reads it
     .byte $01
 CheckShot1HitsFox:
 ; shot 1 ($0746/$0747) within 8 px of fox X $071A,X and 0-16 px above its Y $071E,X while the fox can be hit ($0736,X): shot removed (X $E0), fox starts falling ($0732, sprite $11, timer $073E = $20, $0742), points display $076A,X at the fox, sound $11

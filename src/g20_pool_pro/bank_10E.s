@@ -1532,18 +1532,27 @@ LD002:
 LD006:
     .byte $CA,$CA,$CB,$CB,$CC,$CC,$CD,$CD
 LD00E:
-    .byte $C9,$C0,$C1,$C2,$C3,$C4,$C5,$C6,$C7,$C8
+    .byte $C9,$C0,$C1,$C2,$C3,$C4,$C5
+; data region $21D015-$21D017 (table): bank 10E $D015-$D017: entries 7-9 of the digit sprite table $D00E (sprite numbers of the digits 0-9), read with a digit as the index by the shot and shot-clock displays (LDA $D00E,Y at $AA00, $AA0D, $AA1D, $AE7D, $B0E5, $B0F2, $B37F, $BD1B ... with Y = ShotsOnes/ShotsTens/ShotClockOnes, 0-9)
+    .byte $C6,$C7,$C8
 LD018:
-    .byte $40,$40,$60,$80,$A0,$40,$60,$80,$A0,$40,$60,$80,$A0,$40,$60,$80
+    .byte $40,$40,$60
+; data region $21D01B-$21D027 (table): bank 10E $D01B-$D027: entries 3-15 of the per-ball sprite number table $D018, read with a ball number as the index (LDA $D018,Y at $AA3C with TargetBall, $CC6F with a PocketedList entry, also $AEB9, $B3BB, $BD57); balls up to 15 exist in the cups with 11 and 16 balls (BallCount from the cup table $D0D0: 7, 10, 11, 16)
+    .byte $80,$A0,$40,$60,$80,$A0,$40,$60,$80,$A0,$40,$60,$80
 LD028:
     .byte $0C,$0D,$0E,$0F
 LD02C:
     .byte $00,$01,$02,$03,$04,$05,$06,$07,$08,$09,$0A,$0B
 LD038:
-    .byte $10,$30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$3A,$3B,$3C,$3D,$3E
+    .byte $10,$30,$31,$32,$33,$34,$35,$36,$37,$38
+; data region $21D042-$21D047 (table): bank 10E $D042-$D047: entries 10-15 of the per-ball sprite table $D038, read by the ball drawing loop at $B10A (LDA $D038,X at $B120, X = DrawBall from 0 up to BallCount, CMP BallCount at $B132), which reaches balls 10-15 in the cups with 11 and 16 balls
+    .byte $39,$3A,$3B,$3C,$3D,$3E
+; data region $21D048-$21D04C (unused): bank 10E $D048-$D04C: five bytes after the 16 entries of the per-ball sprite table $D038; its only reader $B120 indexes it with a ball number below BallCount, and BallCount is at most 16 (cup table bytes +2 at $D0D2/$D0D8/$D0DE/$D0E4: 7, 10, 11, 16); no other operand, word or immediate pair gives $D048-$D04C
     .byte $3F,$40,$40,$4B,$B4
 LD04D:
-    .byte $84,$9C,$60,$60
+    .byte $84,$9C
+; data region $21D04F-$21D050 (unused): bank 10E $D04F-$D050: entries 2 and 3 of the title cursor sprite Y table $D04D (LDY $D04D,X at $A0C6 with X = TitleCursor); TitleCursor ($0801) is only 0 or 1 (cleared at $A04C, INC at $A0FD with the wrap to 0 at $A103-$A109), so they are never read
+    .byte $60,$60
 LD051:
     .byte $2E
 LD052:
@@ -1557,29 +1566,41 @@ LD069:
 LD073:
     .byte $60,$60,$5C,$64,$58,$60,$68,$5C,$64,$60
 LD07D:
-    .byte $4B,$A0,$A7,$A7,$AF,$AF,$AF,$B7,$B7,$B7,$B7,$BF,$BF,$BF,$BF,$BF
+    .byte $4B,$A0,$A7,$A7,$AF,$AF,$AF
+; data region $21D084-$21D08C (table): bank 10E $D084-$D08C: entries 7-15 of the rack X table $D07D, read by the rack set-up loop at $A434 (LDA $D07D,Y for Y = 0 up to BallCount) for the cups 0, 2 and 3; the cups with 11 and 16 balls reach these entries
+    .byte $B7,$B7,$B7,$B7,$BF,$BF,$BF,$BF,$BF
 LD08D:
-    .byte $60,$60,$5C,$64,$58,$60,$68,$54,$5C,$64,$6C,$50,$58,$60,$68,$70
+    .byte $60,$60,$5C,$64,$58,$60,$68
+; data region $21D094-$21D09C (table): bank 10E $D094-$D09C: entries 7-15 of the rack Y table $D08D, read by the same loop (LDA $D08D,Y at $A43A, see $21D084)
+    .byte $54,$5C,$64,$6C,$50,$58,$60,$68,$70
 LD09D:
     .byte $00,$40
 LD09F:
+; data region $21D09F-$21D0A8 (table): bank 10E $D09F-$D0A8: the digit tile source table $D09F (low bytes, digits 0-9), read by ShowRoundTally (LDA $D09F,Y at $CE05 with Y = one of the eight tally digits $0920-$0927), which runs after a cup (JMP ShowRoundTally at $AB5F and $ACE5) and did not run in the recordings
     .byte $00,$01,$02,$03,$04,$05,$06,$07,$08,$09
 LD0A9:
     .byte $04,$04
 LD0AB:
+; data region $21D0AB-$21D0B4 (table): bank 10E $D0AB-$D0B4: the digit tile source table $D0AB (high bytes, digits 0-9), read by ShowRoundTally at $CE0A with the same digit index (see $21D09F)
     .byte $04,$04,$04,$04,$04,$04,$04,$04,$04,$04
 LD0B5:
     .byte $0A,$6A
 LD0B7:
+; data region $21D0B7-$21D0BE (table): bank 10E $D0B7-$D0BE: the PPU address low bytes of the eight tally digits, read by ShowRoundTally (LDA $D0B7,X at $CE0F, X = 0-7, CMP #$08 at $CE2B)
     .byte $57,$56,$97,$96,$38,$37,$36,$35
 LD0BF:
     .byte $02,$02
 LD0C1:
+; data region $21D0C1-$21D0C8 (table): bank 10E $D0C1-$D0C8: the PPU address high bytes of the eight tally digits, read by ShowRoundTally (LDA $D0C1,X at $CE14, X = 0-7)
     .byte $01,$01,$02,$02,$03,$03,$03,$03
 LD0C9:
-    .byte $0A,$0B,$01
+    .byte $0A,$0B
+; data region $21D0CB-$21D0CB (unused): bank 10E $D0CB: entry 2 of the title block width table $D0C9 (LDA $D0C9,X at $A09F with X = TitleCursor); TitleCursor is only 0 or 1 (see $21D04F), so it is never read
+    .byte $01
 LD0CC:
-    .byte $01,$01,$02,$00
+    .byte $01,$01
+; data region $21D0CE-$21D0CF (unused): bank 10E $D0CE-$D0CF: entries 2 and 3 of the title block height table $D0CC (LDA $D0CC,X at $A0A4 with X = TitleCursor 0-1, see $21D04F); never read
+    .byte $02,$00
 LD0D0:
     .byte $0B
 LD0D1:
@@ -1589,7 +1610,9 @@ LD0D2:
 LD0D3:
     .byte $06
 LD0D4:
-    .byte $07,$00
+    .byte $07
+; data region $21D0D5-$21D0D5 (unused): bank 10E $D0D5: byte +5 ($00) of the 6-byte settings group of cup 0 at $D0D0; PlayGame reads only +0..+4 of it (LDA $D0D0-$D0D4 at $A363-$A37B into ContactBoostLimit, CollideDelayValue, BallCount, LastBallIndex, BallsLeft)
+    .byte $00
 LD0D6:
     .byte $12
 LD0D7:
@@ -1599,7 +1622,9 @@ LD0D8:
 LD0D9:
     .byte $09
 LD0DA:
-    .byte $0A,$00
+    .byte $0A
+; data region $21D0DB-$21D0DB (unused): bank 10E $D0DB: byte +5 ($00) of the 6-byte settings group of cup 1 at $D0D6; PlayGame reads only +0..+4 (LDA $D0D6-$D0DA at $A38E-$A3A6)
+    .byte $00
 LD0DC:
 ; data region $21D0DC-$21D0E0 (table): cup 2 settings, single bytes read by LDA $D0DC-$D0E0 at $A3B9-$A3D1 when cup $09C3 = 2
     .byte $15
@@ -1610,7 +1635,9 @@ LD0DE:
 LD0DF:
     .byte $0A
 LD0E0:
-    .byte $0B,$00
+    .byte $0B
+; data region $21D0E1-$21D0E1 (unused): bank 10E $D0E1: byte +5 ($00) of the 6-byte settings group of cup 2 at $D0DC; PlayGame reads only +0..+4 (LDA $D0DC-$D0E0 at $A3B9-$A3D1); cup 3's group at $D0E2 has five bytes and is followed by the cup target table $D0E7
+    .byte $00
 LD0E2:
 ; data region $21D0E2-$21D0E6 (table): cup 3 settings, single bytes read by LDA $D0E2-$D0E6 at $A3DD-$A3F5 when cup $09C3 = 3
     .byte $30
@@ -1752,7 +1779,9 @@ LD242:
 LD24B:
     .byte $00,$00,$00,$00,$00,$20,$1C,$19,$16
 LD254:
-    .byte $00,$00,$00,$00,$00,$01,$01,$01,$01,$02,$02,$02,$02,$03,$03,$03
+    .byte $00,$00,$00,$00,$00,$01,$01,$01,$01,$02
+; data region $21D25E-$21D263 (table): bank 10E $D25E-$D263: entries 10-15 of the per-ball sprite flip table $D254, read with a ball number as the index (LDA $D254,X at $AA5C, $AEDE, $B304, $BC92 in the ball loops, LDA $D254,Y at $AA37, $CC6A ...); balls 10-15 exist in the cups with 11 and 16 balls
+    .byte $02,$02,$02,$03,$03,$03
 LD264:
     .addr LD284                 ; D264
     .addr LD2C4                 ; D266
@@ -1764,6 +1793,7 @@ LD264:
     .addr LD344                 ; D272
     .addr LD384                 ; D274
     .addr LD2C4                 ; D276
+; data region $21D278-$21D283 (table): bank 10E $D278-$D283: entries 10-15 of the per-ball frame table pointer words $D264, read by the ball drawing code (LDA $D264,X / $D265,X at $AA78, $AEFA, $B320, $BCAE with X = ball number * 2); balls 10-15 exist in the cups with 11 and 16 balls
     .addr LD304                 ; D278
     .addr LD344                 ; D27A
     .addr LD384                 ; D27C

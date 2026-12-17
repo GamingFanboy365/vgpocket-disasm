@@ -2,6 +2,7 @@
 ; code 2357 bytes, CPU data 2720, graphics 0, untouched 3316
 .segment "BANK_143"
 
+; data region $286000-$286000 (unused): bank 143 $A000: bank ID byte ($06, the bank's offset in the module in 4 KB units, see $282000); nothing reads it
     .byte $06
 DispatchGameState:
 ; called by StateMajor4 ($D247): JumpTableA on the low nibble of StateMajor ($2F) to the State4x handlers
@@ -683,14 +684,19 @@ B143_A5C7:
     .byte $0A,$02,$0A,$04,$0A,$06,$0A,$08,$0A,$0A,$0A,$0C,$0A,$0E,$0A,$10
     .byte $0A,$12,$0A
 B143_A5DA:
+; data region $2865DA-$2865DA (unused): bank 143 $A5DA: the level-0 entry of the 1-byte-per-level table $A5DA (read at $A06B with LevelIndex); levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107), so it is never read
     .byte $00,$01,$04,$02,$00,$01,$03,$02,$03,$02
 ; data region $2865E4-$2865E4 (table): level 10 entry of $A5DA (bank 143, 1 byte per level), read at $A06B with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
     .byte $03
 B143_A5E5:
+; data region $2865E5-$2865E5 (unused): bank 143 $A5E5: the level-0 entry of the 1-byte-per-level table $A5E5 (read at $A08C with LevelIndex); never read (levels 1-10)
     .byte $00,$03,$03,$04,$04,$05,$05,$06,$06,$07
 ; data region $2865EF-$2865EF (table): level 10 entry of $A5E5 (bank 143, 1 byte per level), read at $A08C with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
-    .byte $07,$08,$08
+    .byte $07
+; data region $2865F0-$2865F1 (unused): bank 143 $A5F0-$A5F1: two entries past level 10 of the table $A5E5 (values 8 and 8, continuing its 3, 3, 4, 4 ... 7, 7 progression for levels 11 and 12); the game ends after level 10 (CMP #$0B at $A107), so they are never read
+    .byte $08,$08
 B143_A5F2:
+; data region $2865F2-$2865F5 (unused): bank 143 $A5F2-$A5F5: the level-0 entry of the 4-byte-per-level table $A5F2 (SpawnObjectTypeB, $A411 with LevelIndex * 4); never read (levels 1-10)
     .byte $00
 B143_A5F3:
     .byte $00
@@ -709,17 +715,23 @@ B143_A620:
 B143_A621:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$28,$C8,$02
     .byte $0C,$E8,$78,$0E,$07,$18,$C8,$01,$0C,$E8,$48,$0E,$04,$E8,$98,$0E
-    .byte $09,$00,$00,$00,$00
+    .byte $09,$00
+; data region $286643-$286645 (unused): bank 143 $A643-$A645: bytes 2-4 of the level-9 entry of the table $A61E (SpawnObjectTypeC, $A452 with LevelIndex * 4); the entry's first byte is 0, so SpawnObjectTypeC returns at $A457 without reading them
+    .byte $00,$00,$00
 ; data region $286646-$286649 (table): level 10 entry of $A61E (bank 143, 4 bytes per level; this entry starts non-zero, so all 4 are read), read at $A452 with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
     .byte $C8,$38,$0C,$03
 B143_A64A:
+; data region $28664A-$28664B (unused): bank 143 $A64A-$A64B: the level-0 entry of the 2-byte-per-level table $A64A (SpawnObjectType10, $A492 with LevelIndex * 2); never read (levels 1-10)
     .byte $00
 B143_A64B:
     .byte $00,$00,$00,$00,$00,$00,$00,$E8,$88,$28,$38,$58,$B8,$00,$00,$58
     .byte $58,$88,$C8
 ; data region $28665E-$28665E (table): level 10 entry of $A64A (bank 143, 2 bytes per level; this entry starts with 0, so only that byte is read), read at $A492 with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
-    .byte $00,$00
+    .byte $00
+; data region $28665F-$28665F (unused): bank 143 $A65F: the second byte of the level-10 entry of $A64A; the entry's first byte is 0, so SpawnObjectType10 returns at $A497 without reading it
+    .byte $00
 B143_A660:
+; data region $286660-$286661 (unused): bank 143 $A660-$A661: the level-0 entry of the 2-byte-per-level table $A660 (SpawnObjectType11, $A4C5 with LevelIndex * 2); never read (levels 1-10)
     .byte $00
 B143_A661:
     .byte $00,$C8,$98,$B8,$D8,$E8,$88,$18,$D8,$18,$D8,$C8,$D8,$B8,$D8,$D8
@@ -727,6 +739,7 @@ B143_A661:
 ; data region $286674-$286675 (table): level 10 entry of $A660 (bank 143, 2 bytes per level), read at $A4C5 with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
     .byte $68,$D8
 B143_A676:
+; data region $286676-$286679 (unused): bank 143 $A676-$A679: the level-0 entry of the player start table $A676 (SpawnPlayerObject, $A153 with LevelIndex * 4); never read (levels 1-10)
     .byte $00
 B143_A677:
     .byte $00
@@ -739,6 +752,7 @@ B143_A679:
 ; data region $28669E-$2866A1 (table): level 10 entry of $A676 (bank 143, 4 bytes per level), read at $A153 with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
     .byte $18,$C8,$01,$0C
 B143_A6A2:
+; data region $2866A2-$2866B1 (unused): bank 143 $A6A2-$A6B1: the level-0 entry of the 16-byte-per-level table $A6A2 (SpawnObjectType1 and the next spawners, $A197-$A25A with LevelIndex * 16); never read (levels 1-10)
     .byte $00
 B143_A6A3:
     .byte $00
@@ -782,6 +796,7 @@ B143_A6B1:
 ; data region $286742-$286751 (table): level 10 entry of $A6A2 (bank 143, 16 bytes per level), read at $A197 and the three routines after it with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
     .byte $28,$58,$02,$05,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 B143_A752:
+; data region $286752-$286761 (unused): bank 143 $A752-$A761: the level-0 entry of the 16-byte-per-level table $A752 (read at $A283-$A2FB with LevelIndex * 16); never read (levels 1-10)
     .byte $00
 B143_A753:
     .byte $00
@@ -825,6 +840,7 @@ B143_A761:
 ; data region $2867F2-$286801 (table): level 10 entry of $A752 (bank 143, 16 bytes per level), read at $A283 and the three routines after it with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
     .byte $78,$68,$07,$06,$98,$68,$09,$06,$B8,$68,$0B,$06,$00,$00,$00,$00
 B143_A802:
+; data region $286802-$286811 (unused): bank 143 $A802-$A811: the level-0 entry of the 16-byte-per-level table $A802 (read at $A367-$A3EB with LevelIndex * 16); never read (levels 1-10)
     .byte $00
 B143_A803:
     .byte $00
@@ -856,9 +872,13 @@ B143_A80D:
     .byte $08,$00,$00,$00,$00,$18,$C8,$01,$0C,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$28,$38,$02,$03,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$A8,$48,$0A,$04,$D8,$48,$0D,$04,$B8,$88,$0B
-    .byte $08,$00,$00,$00,$00
+    .byte $08
+; data region $28689E-$2868A1 (unused): bank 143 $A89E-$A8A1: bytes 12-15 of the level-9 entry of $A802; the readers take only bytes 0-11 ($A802-$A80D,Y), so the last 4 of every entry are never read
+    .byte $00,$00,$00,$00
 ; data region $2868A2-$2868AD (table): level 10 entry of $A802 (bank 143, 16 bytes per level, the first 12 read), read at $A367, $A3A0, $A3D9 with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $2868AE-$2868B1 (unused): bank 143 $A8AE-$A8B1: bytes 12-15 of the level-10 entry of $A802, never read (see $A89E)
+    .byte $00,$00,$00,$00
 LoadLevelGrid:
 ; CopyMemory of $E8 bytes from the level's entry (pointer table $A8DC by $057C) to the grid at $0600
     LDA #<B143_A8DC             ; A8B2
@@ -888,7 +908,9 @@ B143_A8DC:
 ; data region $2868F0-$2868F1 (table): level 10 entry of $A8DC (bank 143, pointer per level), read at LoadLevelGrid $A8BD with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
     .byte $62,$B1
 B143_A8F2:
-    .incbin "baserom.bin", $2868F2, $0870   ; 96% read by CPU
+    .incbin "baserom.bin", $2868F2, $0868   ; 97% read by CPU
+; data region $28715A-$287161 (unused): bank 143 $B15A-$B161: the last 8 bytes of the $F0-byte level-9 grid block at $B072 (pointer table $A8DC); LoadLevelGrid copies only $E8 bytes of each grid to $0600 (LDA #$E8 at $A8D0), so they are never read
+    .byte $00,$00,$00,$00,$00,$00,$00,$00
 ; data region $287162-$287249 (table): level 10 entry of (pointer $A8F0) (bank 143, level grid), read at LoadLevelGrid $A8D8 (CopyMemory of $E8 bytes to $0600) with the level $057C; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107); recordings of levels 2-9 read the same entries for those levels
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -904,7 +926,9 @@ B143_A8F2:
     .byte $00,$01,$05,$01,$05,$01,$00,$05,$01,$01,$01,$01,$05,$00,$01,$00
     .byte $00,$01,$05,$01,$05,$01,$02,$02,$02,$02,$02,$02,$02,$02,$01,$00
     .byte $00,$00,$00,$00,$00,$00,$11,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00
+; data region $28724A-$287251 (unused): bank 143 $B24A-$B251: the last 8 bytes of the $F0-byte level-10 grid block at $B162, beyond the $E8 bytes LoadLevelGrid copies (see $B15A)
+    .byte $00,$00,$00,$00,$00,$00,$00,$00
 LoadWordFromTable:
 ; ($14) = word A of the pointer table at ($14)
     ASL A                       ; B252
@@ -943,6 +967,7 @@ DrawLives:
 B143_B28C:
     .byte $09
 B143_B28D:
+; data region $28728D-$28728D (unused): bank 143 $B28D: the low byte of the 0-lives entry of the lives-block table $B28C (DrawLives, $B265/$B26A with LivesLeft * 2); DrawLives runs only at a level start with 1-3 lives (lives start at 3, and at 0 the game goes to game over at $A12E), so entry 0 is never read ($B28C is marked read only by the dummy read after the RTS at $B28B)
     .byte $80,$09,$00,$08,$80,$08,$00
 DrawScore:
 ; score digits $05A3-$05A6 with QueueDigit1x2 at $00A6, $00A8, $00AA, $00AC
@@ -1299,6 +1324,7 @@ B143_B53E:
     ADC #$00                    ; B54A
     STA GridCellPpuAddr+1       ; B54C
     JMP B143_B4E0               ; B54F
+; data region $287552-$287552 (unused): bank 143 $B552: a lone RTS after the JMP $B4E0 that ends the cell-drawing loop; no branch or call reaches it
     .byte $60
 GetCellBlockSource:
 ; ($02) = PPU position $05D6/$05D7; ($04) = screen offset of cell $0577 ($11 and $15 fixed, else table $B58F by low nibble)

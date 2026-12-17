@@ -2,6 +2,7 @@
 ; code 2775 bytes, CPU data 1276, graphics 0, untouched 4510
 .segment "BANK_1B3"
 
+; data region $366000-$366000 (unused): bank 1B3 $A000: bank ID byte, the bank's offset in the module in 4 KB units ($06; bank 1B5 holds $0A at $8000, 1B7 $0E at $E000); nothing reads it; the object type table follows at $A001
     .byte $06
 B1B3_A001:
     .addr B1B3_A00B             ; A001
@@ -718,6 +719,7 @@ RunGameStates:
     .word State41               ; A5B1
     .word State42               ; A5B3
     .word State43               ; A5B5
+; data region $3665B7-$3665B8 (unused): bank 1B3 $A5B7-$A5B8: entry 4 (State44, a lone RTS at $A682) of the JumpTableA table of the game's states $40-$44; the game only sets states $40-$43 (SetStateMajor with $40/$41/$42/$43 at $A6A0, $A5DB, $A64F, $A9B0, $A60E, $A9C0) and never $44, so it is never read
     .word State44               ; A5B7
 State41:
     LDA PadPressed              ; A5B9
@@ -1261,7 +1263,9 @@ DrawGameOverBlock:
 ; QueueScreenBlockX2 14x2 from stage-screen offset $0C00, then WaitNMI; shown when the clock runs out with no lives left
     .byte $A9,$00,$85,$04,$A9,$0C,$85,$05,$A9,$D2,$85,$02,$A9,$03,$85,$03
     .byte $A9,$0E,$85,$06,$A9,$02,$85,$07,$20,$10,$D5,$A5,$3E,$29,$7F,$85
-    .byte $3E,$20,$94,$E0,$60
+    .byte $3E,$20,$94,$E0
+; data region $366A2C-$366A2D (code): bank 1B3 $AA2C-$AA2D: the RTS that ends DrawGameOverBlock ($AA08, JSR at $A67B when the clock runs out with no lives) and the first byte (LDA #$80) of DrawEndingBlock ($AA2D, JSR at $A655 after the last level); neither ran in the recordings; the bytes around them are marked read 6 of every 8 bytes, as data
+    .byte $60
 DrawEndingBlock:
 ; QueueScreenBlockX2 11x2 from stage-screen offset $0D80, then WaitNMI; shown after level 10
     .byte $A9,$80,$85,$04,$A9,$0D,$85,$05,$A9,$D4,$85,$02,$A9,$03,$85,$03
@@ -1282,14 +1286,18 @@ B1B3_AA66:
     .byte $04,$08,$A8,$01,$06,$02,$00,$00,$C8,$08,$88,$01,$04,$04,$00,$00
     .byte $D0,$08,$98,$03,$04,$04,$00,$00,$C0,$08,$30,$03,$04,$04,$00,$00
     .byte $14,$08,$2C,$05,$06,$02,$00,$00,$C0,$09,$84,$05,$06,$06,$00,$00
-    .byte $04,$08,$90,$06,$08,$02,$00,$00
+    .byte $04,$08,$90,$06,$08,$02
+; data region $366A9C-$366A9D (unused): bank 1B3 $AA9C-$AA9D: bytes +6/+7 ($00 $00) of the last 8-byte block record of the list $AA66 (pointer table $AA52 by Level); DrawLevelBlocks ($A959) reads only +0 to +5 of each record (screen offset, PPU position, width, height for QueueScreenBlockX2)
+    .byte $00,$00
 B1B3_AA9E:
     .byte $04,$08,$84,$01,$04,$02,$00,$00,$04,$08,$08,$02,$06,$02,$00,$00
     .byte $04,$08,$B4,$01,$04,$02,$00,$00,$C8,$08,$30,$02,$04,$04,$00,$00
     .byte $04,$08,$38,$02,$02,$02,$00,$00,$14,$08,$A0,$03,$02,$02,$00,$00
     .byte $14,$08,$1C,$03,$02,$02,$00,$00,$C0,$08,$98,$03,$04,$04,$00,$00
     .byte $CC,$09,$04,$05,$06,$08,$00,$00,$04,$08,$90,$06,$08,$02,$00,$00
-    .byte $04,$08,$2C,$05,$06,$02,$00,$00,$14,$08,$AC,$05,$02,$02,$00,$00
+    .byte $04,$08,$2C,$05,$06,$02,$00,$00,$14,$08,$AC,$05,$02,$02
+; data region $366AFC-$366AFD (unused): bank 1B3 $AAFC-$AAFD: bytes +6/+7 of the last 8-byte record of the block list $AA9E, never read by DrawLevelBlocks (see $AA9C)
+    .byte $00,$00
 B1B3_AAFE:
     .byte $04,$08,$84,$01,$04,$02,$00,$00,$04,$08,$08,$02,$02,$02,$00,$00
     .byte $04,$08,$AC,$02,$02,$02,$00,$00,$04,$08,$30,$02,$02,$02,$00,$00
@@ -1300,8 +1308,11 @@ B1B3_AAFE:
     .byte $14,$08,$1C,$03,$02,$02,$00,$00,$14,$08,$98,$04,$02,$02,$00,$00
     .byte $14,$08,$1C,$05,$02,$02,$00,$00,$C0,$08,$B4,$01,$04,$04,$00,$00
     .byte $C0,$09,$84,$05,$06,$06,$00,$00,$D0,$08,$98,$03,$04,$04,$00,$00
-    .byte $C8,$08,$34,$05,$04,$04,$00,$00
+    .byte $C8,$08,$34,$05,$04,$04
+; data region $366B94-$366B95 (unused): bank 1B3 $AB94-$AB95: bytes +6/+7 of the last 8-byte record of the block list $AAFE, never read by DrawLevelBlocks (see $AA9C)
+    .byte $00,$00
 B1B3_AB96:
+; data region $366B96-$366B97 (unused): bank 1B3 $AB96-$AB97: the level-0 entry of the lawn grid pointer table $AB96 (LoadLevelLawn $A7F0 with Level); Level starts at 1 (STA at $A5D0) and only counts up (INC at $A52B), so entry 0 is never read
     .addr B1B3_ABAA             ; AB96
     .addr B1B3_ABAA             ; AB98
     .addr B1B3_AC9A             ; AB9A
@@ -1327,7 +1338,9 @@ B1B3_ABAA:
     .byte $00,$00,$00,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$00
     .byte $00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$01,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00
+; data region $366C92-$366C99 (unused): bank 1B3 $AC92-$AC99: the last 8 bytes of the $F0-byte lawn grid block at $ABAA; LoadLevelLawn copies only $E8 bytes of a grid to $0600 (LDA #$E8 at $A80E), so they are never read
+    .byte $00,$00,$00,$00,$00,$00,$00,$00
 B1B3_AC9A:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -1343,7 +1356,9 @@ B1B3_AC9A:
     .byte $00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$01,$00,$01,$01,$01,$00
     .byte $00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$01,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00
+; data region $366D82-$366D89 (unused): bank 1B3 $AD82-$AD89: the last 8 bytes of the $F0-byte lawn grid block at $AC9A, beyond the $E8 bytes LoadLevelLawn copies (see $AC92)
+    .byte $00,$00,$00,$00,$00,$00,$00,$00
 B1B3_AD8A:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -1359,8 +1374,11 @@ B1B3_AD8A:
     .byte $00,$00,$00,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$00,$00,$00
     .byte $00,$00,$00,$00,$01,$01,$01,$01,$01,$00,$00,$00,$01,$01,$01,$00
     .byte $00,$00,$00,$00,$00,$01,$01,$01,$00,$00,$01,$01,$01,$01,$01,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00
+; data region $366E72-$366E79 (unused): bank 1B3 $AE72-$AE79: the last 8 bytes of the $F0-byte lawn grid block at $AD8A, beyond the $E8 bytes LoadLevelLawn copies (see $AC92)
+    .byte $00,$00,$00,$00,$00,$00,$00,$00
 B1B3_AE7A:
+; data region $366E7A-$366E7D (unused): bank 1B3 $AE7A-$AE7D: the level-0 entry of the 4-byte-per-level settings table $AE7A (LoadLevelSettings $A85B-$A86D with Level * 4); Level is never 0 (see $AB96)
     .byte $03
 B1B3_AE7B:
     .byte $00
@@ -1371,6 +1389,7 @@ B1B3_AE7D:
     .byte $07,$00,$07,$00,$0C,$00,$07,$00,$13,$00,$05,$00,$07,$00,$05,$00
     .byte $0C,$00,$05,$00,$13
 B1B3_AEA2:
+; data region $366EA2-$366EA2 (unused): bank 1B3 $AEA2: the level-0 entry of the 1-byte-per-level table $AEA2 (LoadLevelSettings $A84F with Level); Level is never 0 (see $AB96)
     .byte $00,$14,$12,$10,$08,$06,$04,$02,$01,$01
 B1B3_AEAC:
     .byte $28

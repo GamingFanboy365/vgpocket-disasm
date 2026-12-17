@@ -92,10 +92,13 @@ B195_A091:
 B195_A093:
     .addr B195_A099             ; A093
     .addr B195_A0B8             ; A095
+; data region $32A097-$32A098 (unused): action table entry 2 (word $A0CB) of object type 3 (action table $A093): type 3 is spawned only by TrySpawnRandomObject with SpawnAction 0 and SpawnAnimSet 0, its action-0 handler $A0A2 sets ObjAction 1, and no code sets action 2 for it (the only LDA #$02 / STA ObjAction,X are in the type 7 and 8 handlers at $A226/$A2FA; InitObject takes action 0 from the spawn record)
     .addr B195_A0CB             ; A097
 B195_A099:
     .addr B195_A0A2             ; A099
-    .byte $10,$01,$00,$00,$00,$00,$06
+    .byte $10,$01,$00,$00,$00,$00
+; data region $32A0A1-$32A0A1 (unused): frame list (+8, one frame $06) of type 3's action-0 record $A099: on its first run, which comes after EVTCVTFun and before AllEVTActFunBanked in the frame loop, the handler sets ObjAction 1 and ObjConvert $A0 (bit 6 clear), so EVTActFun (needs bit 6) never reads this list; the next conversion loads the action-1 record
+    .byte $06
 B195_A0A2:
     JSR LoadTypeMotionSet1      ; A0A2
     JSR SpawnType5AtTypePos     ; A0A5
@@ -126,10 +129,13 @@ B195_A0D7:
 B195_A0D9:
     .addr B195_A0DF             ; A0D9
     .addr B195_A0FE             ; A0DB
+; data region $32A0DD-$32A0DE (unused): action table entry 2 (word $A111) of object type 4 (action table $A0D9): type 4 is spawned only by TrySpawnRandomObject with action 0, its handler $A0E8 sets 1, and no code sets action 2 for it (see $A097)
     .addr B195_A111             ; A0DD
 B195_A0DF:
     .addr B195_A0E8             ; A0DF
-    .byte $10,$01,$00,$00,$00,$00,$08
+    .byte $10,$01,$00,$00,$00,$00
+; data region $32A0E7-$32A0E7 (unused): frame list (+8, one frame $08) of type 4's action-0 record $A0DF: on its first run, which comes after EVTCVTFun and before AllEVTActFunBanked in the frame loop, the handler sets ObjAction 1 and ObjConvert $A0 (bit 6 clear), so EVTActFun (needs bit 6) never reads this list; the next conversion loads the action-1 record
+    .byte $08
 B195_A0E8:
     JSR LoadTypeMotionSet1      ; A0E8
     JSR SpawnType6AtTypePos     ; A0EB
@@ -146,6 +152,7 @@ B195_A0FE:
 B195_A101:
     .byte $01
 B195_A102:
+; data region $32A102-$32A105 (unused): bytes +4..+7 (zero) of type 4's action-1 record $A0FE, which no code reads (EVTCVTFun reads +0..+3, EVTActFun the frame list from +8 at $A106); the labels $A101/$A102 are EVTCVTFun's second type table for types $80 and up (LDA $A101,Y / $A102,Y when type * 2 carries), which no object type reaches (types 0-$15)
     .byte $00,$00,$00,$00,$08
 B195_A107:
     JSR CheckObjectInBand64     ; A107
@@ -166,7 +173,9 @@ B195_A11F:
     .addr B195_A13F             ; A121
 B195_A123:
     .addr B195_A12C             ; A123
-    .byte $10,$01,$00,$00,$00,$00,$07
+    .byte $10,$01,$00,$00,$00,$00
+; data region $32A12B-$32A12B (unused): frame list (+8, one frame $07) of type 5's action-0 record $A123 (handler $A12C): on its first run, which comes after EVTCVTFun and before AllEVTActFunBanked in the frame loop, the handler sets ObjAction 1 and ObjConvert $A0 (bit 6 clear), so EVTActFun (needs bit 6) never reads this list; the next conversion loads the action-1 record
+    .byte $07
 B195_A12C:
     JSR LoadTypeMotionSet2      ; A12C
     LDA #$01                    ; A12F
@@ -213,7 +222,9 @@ B195_A17A:
     .addr B195_A19A             ; A17C
 B195_A17E:
     .addr B195_A187             ; A17E
-    .byte $10,$01,$00,$00,$00,$00,$07
+    .byte $10,$01,$00,$00,$00,$00
+; data region $32A186-$32A186 (unused): frame list (+8, one frame $07) of type 6's action-0 record $A17E (handler $A187): on its first run, which comes after EVTCVTFun and before AllEVTActFunBanked in the frame loop, the handler sets ObjAction 1 and ObjConvert $A0 (bit 6 clear), so EVTActFun (needs bit 6) never reads this list; the next conversion loads the action-1 record
+    .byte $07
 B195_A187:
     JSR LoadTypeMotionSet2      ; A187
     LDA #$01                    ; A18A
@@ -342,7 +353,9 @@ B195_A28B:
     RTS                         ; A28B
 B195_A28C:
     .addr B195_A295             ; A28C
-    .byte $18,$01,$00,$00,$00,$00,$04
+    .byte $18,$01,$00,$00,$00,$00
+; data region $32A294-$32A294 (unused): frame list (+8, one frame $04) of type 7's action-0 record $A28C (handler $A295): on its first run, which comes after EVTCVTFun and before AllEVTActFunBanked in the frame loop, the handler sets ObjAction 1 and ObjConvert $A0 (bit 6 clear), so EVTActFun (needs bit 6) never reads this list; the next conversion loads the action-1 record
+    .byte $04
 B195_A295:
     LDA #$01                    ; A295
     STA ObjAction,X             ; A297
@@ -442,7 +455,9 @@ B195_A35F:
     RTS                         ; A35F
 B195_A360:
     .addr B195_A369             ; A360
-    .byte $18,$01,$00,$00,$00,$00,$04
+    .byte $18,$01,$00,$00,$00,$00
+; data region $32A368-$32A368 (unused): frame list (+8, one frame $04) of type 8's action-0 record $A360 (handler $A369): on its first run, which comes after EVTCVTFun and before AllEVTActFunBanked in the frame loop, the handler sets ObjAction 1 and ObjConvert $A0 (bit 6 clear), so EVTActFun (needs bit 6) never reads this list; the next conversion loads the action-1 record
+    .byte $04
 B195_A369:
     LDA #$01                    ; A369
     STA ObjAction,X             ; A36B
@@ -534,7 +549,9 @@ B195_A3FF:
     .addr B195_A401             ; A3FF
 B195_A401:
     .addr B195_A411             ; A401
-    .byte $10,$08,$00,$00,$00,$00,$1E,$FF,$1E,$FF,$1E,$FF,$1E,$FF
+    .byte $10,$08,$00,$00,$00,$00,$1E
+; data region $32A40A-$32A410 (unused): frames 1-7 of the 8-entry frame list of the pause object's (type $0E) action record $A401 (ticks $10): the object gets EVTActFun on two frames at most (the frame after SpawnPauseObject and the next, when its handler sets PauseState $80), then HandlePause loops at $ED22 without the object update until Start, and the handler clears the object ($A415) on the first frame after; ObjAnimTick never reaches $10, so only frame 0 ($A409) is read
+    .byte $FF,$1E,$FF,$1E,$FF,$1E,$FF
 B195_A411:
     LDA PauseState              ; A411
     BNE B195_A419               ; A413
@@ -583,6 +600,7 @@ B195_A459:
     .addr B195_A481             ; A45D
     .addr B195_A48B             ; A45F
     .addr B195_A495             ; A461
+; data region $32A463-$32A46C (table): entries 5-9 of the digit object's (type $10) action table $A459, read by EVTCVTFun with ObjAction = DigitValue (record byte 1 of SpawnDigitObject/SpawnDigitObjectAlt: a decimal digit 0-9 of a round score, or the level number + 1)
     .addr B195_A49F             ; A463
     .addr B195_A4A9             ; A465
     .addr B195_A4B3             ; A467
@@ -602,11 +620,14 @@ B195_A481:
     .addr B195_A48A             ; A481
     .byte $10,$01,$00,$00,$00,$00,$15
 B195_A48A:
+; data region $32A48A-$32A48A (code): handler of digit 2's action record $A481: a lone RTS, run through JMP ($0004) in EVTRunFun
     .byte $60
 B195_A48B:
+; data region $32A48B-$32A493 (table): action record $A48B of digit 3 (handler $A494, ticks, count 1, frame $16), read by EVTCVTFun/EVTActFun when a digit object shows 3
     .addr B195_A494             ; A48B
     .byte $10,$01,$00,$00,$00,$00,$16
 B195_A494:
+; data region $32A494-$32A494 (code): handler of digit 3's action record $A48B: a lone RTS, run through JMP ($0004) in EVTRunFun
     .byte $60
 B195_A495:
     .addr B195_A49E             ; A495
@@ -617,26 +638,35 @@ B195_A49F:
     .addr B195_A4A8             ; A49F
     .byte $10,$01,$00,$00,$00,$00,$18
 B195_A4A8:
+; data region $32A4A8-$32A4A8 (code): handler of digit 5's action record $A49F: a lone RTS, run through JMP ($0004) in EVTRunFun
     .byte $60
 B195_A4A9:
+; data region $32A4A9-$32A4B1 (table): action record $A4A9 of digit 6 (frame $19), read by EVTCVTFun/EVTActFun when a digit object shows 6
     .addr B195_A4B2             ; A4A9
     .byte $10,$01,$00,$00,$00,$00,$19
 B195_A4B2:
+; data region $32A4B2-$32A4B2 (code): handler of digit 6's action record: a lone RTS, run through JMP ($0004) in EVTRunFun
     .byte $60
 B195_A4B3:
+; data region $32A4B3-$32A4BB (table): action record $A4B3 of digit 7 (frame $1A), read by EVTCVTFun/EVTActFun when a digit object shows 7
     .addr B195_A4BC             ; A4B3
     .byte $10,$01,$00,$00,$00,$00,$1A
 B195_A4BC:
+; data region $32A4BC-$32A4BC (code): handler of digit 7's action record: a lone RTS, run through JMP ($0004) in EVTRunFun
     .byte $60
 B195_A4BD:
+; data region $32A4BD-$32A4C5 (table): action record $A4BD of digit 8 (frame $1B), read by EVTCVTFun/EVTActFun when a digit object shows 8
     .addr B195_A4C6             ; A4BD
     .byte $10,$01,$00,$00,$00,$00,$1B
 B195_A4C6:
+; data region $32A4C6-$32A4C6 (code): handler of digit 8's action record: a lone RTS, run through JMP ($0004) in EVTRunFun
     .byte $60
 B195_A4C7:
+; data region $32A4C7-$32A4CF (table): action record $A4C7 of digit 9 (frame $1C), read by EVTCVTFun/EVTActFun when a digit object shows 9
     .addr B195_A4D0             ; A4C7
     .byte $10,$01,$00,$00,$00,$00,$1C
 B195_A4D0:
+; data region $32A4D0-$32A4D0 (code): handler of digit 9's action record: a lone RTS, run through JMP ($0004) in EVTRunFun
     .byte $60
 B195_A4D1:
     .addr B195_A4D3             ; A4D1
@@ -686,10 +716,13 @@ B195_A520:
 B195_A529:
     RTS                         ; A529
 B195_A52A:
-    .byte $2C,$A5,$2E,$A5,$30,$A5,$40,$A5,$20,$08,$00,$00,$00,$00,$0F,$FF
-    .byte $0F,$FF,$0F,$FF,$0F,$FF,$20,$FA,$F2,$D0,$0F,$20,$25,$EF,$AD,$8F
-    .byte $05,$C9,$09,$F0,$06,$A9,$41,$20,$F5,$E8,$60,$20,$7E,$AB,$A9,$47
-    .byte $20,$F5,$E8,$60
+    .byte $2C
+; data region $32A52B-$32A53F (table): object type $14's tables (entry 20 of the type table $A001 -> $A52A): rest of the per-type word, state table $A52C, action table $A52E, action record $A530 (handler $A540, ticks $20, 8 frames: list $A538-$A53F of $0F/$FF), read by EVTCVTFun and EVTActFun when the object spawned by SpawnType14Object ($B442, from StartNextLevel $AA40 after a passed level) runs
+    .byte $A5,$2E,$A5,$30,$A5,$40,$A5,$20,$08,$00,$00,$00,$00,$0F,$FF,$0F
+    .byte $FF,$0F,$FF,$0F,$FF
+; data region $32A540-$32A55D (code): handler of object type $14 ($A540-$A55D): at the end of its animation (CheckObjectAnimEnd) ClearObject, then state $41 (next level), or when LevelNumber is 9 JSR $AB7E and state $47; run through JMP ($0004) in EVTRunFun
+    .byte $20,$FA,$F2,$D0,$0F,$20,$25,$EF,$AD,$8F,$05,$C9,$09,$F0,$06,$A9
+    .byte $41,$20,$F5,$E8,$60,$20,$7E,$AB,$A9,$47,$20,$F5,$E8,$60
 B195_A55E:
     .addr B195_A560             ; A55E
 B195_A560:
@@ -1065,6 +1098,7 @@ AddToRoundScore:
     .word AddToRound1Score      ; A886
     .word AddToRound2Score      ; A888
     .word AddToRound3Score      ; A88A
+; data region $32A88C-$32A88C (unused): RTS after AddToRoundScore's 3-word jump table: JumpTableA jumps through the table and never returns here (TryNumber is 0-2)
     .byte $60
 AddToRound1Score:
 ; AddToRoundScore, round 0: digit $0586 + $0590 with carry into $0587, DrawRound1Score
@@ -1198,9 +1232,12 @@ CheckBestRoundPasses:
     LDA TryNumber               ; A979
     AND #$03                    ; A97C
     JSR JumpTableA              ; A97E
+; data region $32A981-$32A982 (table): entry 0 (CheckRound1Passes) of the jump table after JSR JumpTableA at $A97E, indexed by TryNumber AND #$03, which SelectBestRound sets to 0-2
     .word CheckRound1Passes     ; A981
     .word CheckRound2Passes     ; A983
+; data region $32A985-$32A986 (table): entry 2 (CheckRound3Passes) of the jump table after JSR JumpTableA at $A97E (TryNumber 0-2 from SelectBestRound)
     .word CheckRound3Passes     ; A985
+; data region $32A987-$32A987 (unused): RTS after the 3-word jump table of CheckBestRoundPasses: JumpTableA never returns here
     .byte $60
 B195_A988:
     JSR SpawnTypeFObject        ; A988
@@ -1371,9 +1408,12 @@ SpawnRoundScoreDigits:
     LDA TryNumber               ; AACA
     AND #$03                    ; AACD
     JSR JumpTableA              ; AACF
+; data region $32AAD2-$32AAD3 (table): entry 0 (SpawnRound1ScoreDigits) of the jump table after JSR JumpTableA at $AACF, indexed by TryNumber AND #$03 (0-2; SelectBestRound picks it before SpawnRoundScoreDigits)
     .word SpawnRound1ScoreDigits; AAD2
     .word SpawnRound2ScoreDigits; AAD4
+; data region $32AAD6-$32AAD7 (table): entry 2 (SpawnRound3ScoreDigits) of the jump table after JSR JumpTableA at $AACF (TryNumber 0-2)
     .word SpawnRound3ScoreDigits; AAD6
+; data region $32AAD8-$32AAD8 (unused): RTS after SpawnRoundScoreDigits' 3-word jump table: JumpTableA never returns here
     .byte $60
 SpawnRound1ScoreDigits:
 ; SpawnRoundScoreDigits for round 0: digits $0587, $0586, 0, 0 at X $74/$7C/$84/$8C (SpawnDigitObject)
@@ -1444,6 +1484,7 @@ SpawnRound3ScoreDigits:
     STA DigitX                  ; AB77
     JSR SpawnDigitObject        ; AB7A
     RTS                         ; AB7D
+; data region $32AB7E-$32ABBD (code): routine called by JSR $AB7E at $A555 in type $14's handler when the last level (LevelNumber 9) is passed: two 12 x 2 screen blocks from $0980 to PPU $0394 (JSR $D729 and $D7BC), clears bit 7 of $3E, JSR $E82B, RTS
     .byte $A9,$80,$85,$04,$A9,$09,$85,$05,$A9,$94,$85,$02,$A9,$03,$85,$03
     .byte $A9,$0C,$85,$06,$A9,$02,$85,$07,$20,$29,$D7,$A9,$80,$85,$04,$A9
     .byte $09,$85,$05,$A9,$94,$85,$02,$A9,$03,$85,$03,$A9,$0C,$85,$06,$A9
@@ -1459,6 +1500,7 @@ B195_ABBE:
     .word State44               ; ABCD
     .word State45               ; ABCF
     .word State46               ; ABD1
+; data region $32ABD3-$32ABD4 (table): entry 7 (State47) of the state jump table read with StateMajor AND #$0F (State40-State47): state $47 is set at $A55A after the last level
     .word State47               ; ABD3
 State40:
     JSR InitGameVars            ; ABD5
@@ -1706,8 +1748,9 @@ SpawnType13InSlot0:
 B195_ADF4:
     .byte $14
 B195_ADF5:
-    .byte $00,$16,$00,$18,$00,$1A,$00,$52,$00,$54,$00,$56,$00,$58,$00,$5A
-    .byte $00,$36,$00
+    .byte $00,$16,$00,$18,$00,$1A,$00,$52,$00
+; data region $32ADFE-$32AE07 (table): entries 5-9 of the 10-word digit tile table $ADF4, read by the score and required-score drawers ($B10C, $B12E, ... $B26E: LDA $ADF4,Y / $ADF5,Y with Y = digit * 2)
+    .byte $54,$00,$56,$00,$58,$00,$5A,$00,$36,$00
 CountDownClock:
 ; clock digits $057D (lowest) to $0580 - 1 with decimal borrow, stopping at 0000 (State44, every frame)
     LDA ClockDigits             ; AE08
@@ -1975,9 +2018,13 @@ SpawnTypeFObject:
     JSR SpawnObjectSlots1to19   ; B04B
     RTS                         ; B04E
 B195_B04F:
-    .byte $03,$03,$03,$04,$03,$03,$03,$04
+    .byte $03,$03,$03,$04,$03,$03,$03
+; data region $32B056-$32B056 (unused): entry 7 of the 8-byte random type table $B04F: TrySpawnRandomObject reads it with Y = RandomSeed mod 7 (DivideByteVars by 7 at $AEB6), so Y stays 0-6
+    .byte $04
 B195_B057:
-    .byte $03,$03,$03,$04,$03,$03,$03,$04
+    .byte $03,$03,$03,$04,$03,$03,$03
+; data region $32B05E-$32B05E (unused): entry 7 of the 8-byte hit class table $B057, read by TrySpawnRandomObject with the same Y (0-6) as $B04F
+    .byte $04
 B195_B05F:
     .addr B195_B06F             ; B05F
     .addr B195_B082             ; B061
@@ -1986,6 +2033,7 @@ B195_B05F:
     .addr B195_B0BB             ; B067
     .addr B195_B0CE             ; B069
     .addr B195_B0E1             ; B06B
+; data region $32B06D-$32B06E (unused): entry 7 (word $B0F4) of the 8-word start record table $B05F: SpawnStartIndex is RandomSeed mod 7 (0-6) and goes to ObjInitByte15, which LoadTypeMotionSet1/2 and LoadTypeFields8to10 use as the index; other spawns set 0
     .addr B195_B0F4             ; B06D
 B195_B06F:
     .byte $E6,$90,$20,$FE,$FF,$80,$FD,$FF,$0A,$00,$00,$E6,$94,$20,$FE,$FF
@@ -2009,6 +2057,7 @@ B195_B0E1:
     .byte $1A,$98,$40,$01,$00,$20,$FD,$FF,$0C,$00,$00,$1A,$9C,$40,$01,$00
     .byte $D0,$FF,$FF
 B195_B0F4:
+; data region $32B0F4-$32B106 (unused): 19-byte start record (position, two speed sets, acceleration, like the seven records $B06F-$B0E1) pointed at only by the unused entry 7 of $B05F
     .byte $1A,$9C,$C0,$01,$00,$20,$FD,$FF,$0D,$00,$00,$1A,$A0,$C0,$01,$00
     .byte $F0,$FF,$FF
 DrawRequiredScore:
@@ -2215,9 +2264,10 @@ B195_B28D:
 B195_B28E:
     .byte $01
 B195_B28F:
-    .byte $02,$03,$00,$01,$06,$03,$00,$02,$00,$02,$05,$02,$00,$02,$05,$02
-    .byte $04,$02,$05,$02,$08,$02,$00,$02,$08,$02,$00,$03,$00,$02,$00,$03
     .byte $02
+; data region $32B290-$32B2AF (table): entries 1-8 of the 4-byte level table $B28C (clock digits, required score digits), read by LoadLevelTimer ($B2B0, Y = LevelNumber * 4) from State41; LevelNumber goes 0-8 (StartNextLevel increments it, and type $14's handler ends the game with state $47 when it reaches 9)
+    .byte $03,$00,$01,$06,$03,$00,$02,$00,$02,$05,$02,$00,$02,$05,$02,$04
+    .byte $02,$05,$02,$08,$02,$00,$02,$08,$02,$00,$03,$00,$02,$00,$03,$02
 LoadLevelTimer:
 ; evidence: from the 4-byte entry of level $058F in table $B28C: clock digits $0580/$057F and required score digits $0582/$0581; clears the clock's low digits $057D/$057E
     LDA LevelNumber             ; B2B0

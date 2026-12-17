@@ -2,7 +2,96 @@
 ; code 6161 bytes, CPU data 29, graphics 0, untouched 6042
 .segment "BANK_0EF"
 
-    .incbin "baserom.bin", $1DE000, $0529   ; never accessed in recorded play
+; data region $1DE000-$1DE000 (unused): bank 0EF $E000: bank ID byte ($0F, see $1C2000); nothing reads it
+    .byte $0F,$00,$00,$FA,$FF,$F4,$FF,$EE,$FF,$E7,$FF,$E1,$FF,$DB,$FF,$D5
+    .byte $FF,$CF,$FF,$C8,$FF,$C2,$FF,$BC,$FF,$B6,$FF,$B0,$FF,$AA,$FF,$A4
+    .byte $FF,$9F,$FF,$99,$FF,$93,$FF,$8D,$FF,$88,$FF,$82,$FF,$7D,$FF,$78
+    .byte $FF,$72,$FF,$6D,$FF,$68,$FF,$63,$FF,$5E,$FF,$59,$FF,$55,$FF,$50
+    .byte $FF,$4B,$FF,$47,$FF,$43,$FF,$3F,$FF,$3B,$FF,$37,$FF,$33,$FF,$2F
+    .byte $FF,$2C,$FF,$28,$FF,$25,$FF,$22,$FF,$1F,$FF,$1C,$FF,$19,$FF,$16
+    .byte $FF,$14,$FF,$12,$FF,$0F,$FF,$0D,$FF,$0C,$FF,$0A,$FF,$08,$FF,$07
+    .byte $FF,$05,$FF,$04,$FF,$03,$FF,$02,$FF,$02,$FF,$01,$FF,$01,$FF,$01
+    .byte $FF,$00,$FF,$01,$FF,$01,$FF,$01,$FF,$02,$FF,$02,$FF,$03,$FF,$04
+    .byte $FF,$05,$FF,$07,$FF,$08,$FF,$0A,$FF,$0C,$FF,$0D,$FF,$0F,$FF,$12
+    .byte $FF,$14,$FF,$16,$FF,$19,$FF,$1C,$FF,$1F,$FF,$22,$FF,$25,$FF,$28
+    .byte $FF,$2C,$FF,$2F,$FF,$33,$FF,$37,$FF,$3B,$FF,$3F,$FF,$43,$FF,$47
+    .byte $FF,$4B,$FF,$50,$FF,$55,$FF,$59,$FF,$5E,$FF,$63,$FF,$68,$FF,$6D
+    .byte $FF,$72,$FF,$78,$FF,$7D,$FF,$82,$FF,$88,$FF,$8D,$FF,$93,$FF,$99
+    .byte $FF,$9F,$FF,$A4,$FF,$AA,$FF,$B0,$FF,$B6,$FF,$BC,$FF,$C2,$FF,$C8
+    .byte $FF,$CF,$FF,$D5,$FF,$DB,$FF,$E1,$FF,$E7,$FF,$EE,$FF,$F4,$FF,$FA
+    .byte $FF,$00,$00,$06,$00,$0C,$00,$12,$00,$19,$00,$1F,$00,$25,$00,$2B
+    .byte $00,$31,$00,$38,$00,$3E,$00,$44,$00,$4A,$00,$50,$00,$56,$00,$5C
+    .byte $00,$61,$00,$67,$00,$6D,$00,$73,$00,$78,$00,$7E,$00,$83,$00,$88
+    .byte $00,$8E,$00,$93,$00,$98,$00,$9D,$00,$A2,$00,$A7,$00,$AB,$00,$B0
+    .byte $00,$B5,$00,$B9,$00,$BD,$00,$C1,$00,$C5,$00,$C9,$00,$CD,$00,$D1
+    .byte $00,$D4,$00,$D8,$00,$DB,$00,$DE,$00,$E1,$00,$E4,$00,$E7,$00,$EA
+    .byte $00,$EC,$00,$EE,$00,$F1,$00,$F3,$00,$F4,$00,$F6,$00,$F8,$00,$F9
+    .byte $00,$FB,$00,$FC,$00,$FD,$00,$FE,$00,$FE,$00,$FF,$00,$FF,$00,$FF
+    .byte $00
+; data region $1DE181-$1DE182 (unused): bank 0EF $E181-$E182: the word $0100 at entry 192 of the 256-word sine table at $E001 (library data, as in Matching Diamonds at $CEC8); nothing in Smart Monkey reads it (the $E000-$E528 block is never accessed); the rest of the table is counted as a copy
+    .byte $00,$01,$FF,$00,$FF,$00,$FF,$00,$FE,$00,$FE,$00,$FD,$00,$FC,$00
+    .byte $FB,$00,$F9,$00,$F8,$00,$F6,$00,$F4,$00,$F3,$00,$F1,$00,$EE,$00
+    .byte $EC,$00,$EA,$00,$E7,$00,$E4,$00,$E1,$00,$DE,$00,$DB,$00,$D8,$00
+    .byte $D4,$00,$D1,$00,$CD,$00,$C9,$00,$C5,$00,$C1,$00,$BD,$00,$B9,$00
+    .byte $B5,$00,$B0,$00,$AB,$00,$A7,$00,$A2,$00,$9D,$00,$98,$00,$93,$00
+    .byte $8E,$00,$88,$00,$83,$00,$7E,$00,$78,$00,$73,$00,$6D,$00,$67,$00
+    .byte $61,$00,$5C,$00,$56,$00,$50,$00,$4A,$00,$44,$00,$3E,$00,$38,$00
+    .byte $31,$00,$2B,$00,$25,$00,$1F,$00,$19,$00,$12,$00,$0C,$00,$06,$00
+; data region $1DE201-$1DE202 (unused): bank 0EF $E201-$E202: the first word ($0100) of the 16-bit cosine-shaped table at $E201 (library data, as in Matching Diamonds at $D0C8); nothing in Smart Monkey reads it; the rest is counted as a copy
+    .byte $00,$01,$FF,$00,$FF,$00,$FF,$00,$FE,$00,$FE,$00,$FD,$00,$FC,$00
+    .byte $FB,$00,$F9,$00,$F8,$00,$F6,$00,$F4,$00,$F3,$00,$F1,$00,$EE,$00
+    .byte $EC,$00,$EA,$00,$E7,$00,$E4,$00,$E1,$00,$DE,$00,$DB,$00,$D8,$00
+    .byte $D4,$00,$D1,$00,$CD,$00,$C9,$00,$C5,$00,$C1,$00,$BD,$00,$B9,$00
+    .byte $B5,$00,$B0,$00,$AB,$00,$A7,$00,$A2,$00,$9D,$00,$98,$00,$93,$00
+    .byte $8E,$00,$88,$00,$83,$00,$7E,$00,$78,$00,$73,$00,$6D,$00,$67,$00
+    .byte $61,$00,$5C,$00,$56,$00,$50,$00,$4A,$00,$44,$00,$3E,$00,$38,$00
+    .byte $31,$00,$2B,$00,$25,$00,$1F,$00,$19,$00,$12,$00,$0C,$00,$06,$00
+    .byte $00,$00,$FA,$FF,$F4,$FF,$EE,$FF,$E7,$FF,$E1,$FF,$DB,$FF,$D5,$FF
+    .byte $CF,$FF,$C8,$FF,$C2,$FF,$BC,$FF,$B6,$FF,$B0,$FF,$AA,$FF,$A4,$FF
+    .byte $9F,$FF,$99,$FF,$93,$FF,$8D,$FF,$88,$FF,$82,$FF,$7D,$FF,$78,$FF
+    .byte $72,$FF,$6D,$FF,$68,$FF,$63,$FF,$5E,$FF,$59,$FF,$55,$FF,$50,$FF
+    .byte $4B,$FF,$47,$FF,$43,$FF,$3F,$FF,$3B,$FF,$37,$FF,$33,$FF,$2F,$FF
+    .byte $2C,$FF,$28,$FF,$25,$FF,$22,$FF,$1F,$FF,$1C,$FF,$19,$FF,$16,$FF
+    .byte $14,$FF,$12,$FF,$0F,$FF,$0D,$FF,$0C,$FF,$0A,$FF,$08,$FF,$07,$FF
+    .byte $05,$FF,$04,$FF,$03,$FF,$02,$FF,$02,$FF,$01,$FF,$01,$FF,$01,$FF
+    .byte $00,$FF,$01,$FF,$01,$FF,$01,$FF,$02,$FF,$02,$FF,$03,$FF,$04,$FF
+    .byte $05,$FF,$07,$FF,$08,$FF,$0A,$FF,$0C,$FF,$0D,$FF,$0F,$FF,$12,$FF
+    .byte $14,$FF,$16,$FF,$19,$FF,$1C,$FF,$1F,$FF,$22,$FF,$25,$FF,$28,$FF
+    .byte $2C,$FF,$2F,$FF,$33,$FF,$37,$FF,$3B,$FF,$3F,$FF,$43,$FF,$47,$FF
+    .byte $4B,$FF,$50,$FF,$55,$FF,$59,$FF,$5E,$FF,$63,$FF,$68,$FF,$6D,$FF
+    .byte $72,$FF,$78,$FF,$7D,$FF,$82,$FF,$88,$FF,$8D,$FF,$93,$FF,$99,$FF
+    .byte $9F,$FF,$A4,$FF,$AA,$FF,$B0,$FF,$B6,$FF,$BC,$FF,$C2,$FF,$C8,$FF
+    .byte $CF,$FF,$D5,$FF,$DB,$FF,$E1,$FF,$E7,$FF,$EE,$FF,$F4,$FF,$FA,$FF
+    .byte $00,$00,$06,$00,$0C,$00,$12,$00,$19,$00,$1F,$00,$25,$00,$2B,$00
+    .byte $31,$00,$38,$00,$3E,$00,$44,$00,$4A,$00,$50,$00,$56,$00,$5C,$00
+    .byte $61,$00,$67,$00,$6D,$00,$73,$00,$78,$00,$7E,$00,$83,$00,$88,$00
+    .byte $8E,$00,$93,$00,$98,$00,$9D,$00,$A2,$00,$A7,$00,$AB,$00,$B0,$00
+    .byte $B5,$00,$B9,$00,$BD,$00,$C1,$00,$C5,$00,$C9,$00,$CD,$00,$D1,$00
+    .byte $D4,$00,$D8,$00,$DB,$00,$DE,$00,$E1,$00,$E4,$00,$E7,$00,$EA,$00
+    .byte $EC,$00,$EE,$00,$F1,$00,$F3,$00,$F4,$00,$F6,$00,$F8,$00,$F9,$00
+    .byte $FB,$00,$FC,$00,$FD,$00,$FE,$00,$FE,$00,$FF,$00,$FF,$00,$FF,$00
+; data region $1DE401-$1DE501 (unused): bank 0EF $E401-$E501: arctangent table, 257 bytes rising from 0 to $20 for the ratio smaller/larger x 256; the same bytes as the aim-angle table at $8E28 of bank 040 (file $080E28), which GetAimAngle ($D929) reads in that game; nothing in Smart Monkey refers to $E401
+    .byte $00,$00,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$02,$02,$02
+    .byte $02,$02,$02,$03,$03,$03,$03,$03,$03,$03,$04,$04,$04,$04,$04,$04
+    .byte $05,$05,$05,$05,$05,$05,$06,$06,$06,$06,$06,$06,$06,$07,$07,$07
+    .byte $07,$07,$07,$08,$08,$08,$08,$08,$08,$08,$09,$09,$09,$09,$09,$09
+    .byte $09,$0A,$0A,$0A,$0A,$0A,$0A,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0C,$0C
+    .byte $0C,$0C,$0C,$0C,$0C,$0D,$0D,$0D,$0D,$0D,$0D,$0D,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$10,$10,$10,$10,$10
+    .byte $10,$10,$11,$11,$11,$11,$11,$11,$11,$11,$12,$12,$12,$12,$12,$12
+    .byte $12,$13,$13,$13,$13,$13,$13,$13,$13,$14,$14,$14,$14,$14,$14,$14
+    .byte $14,$14,$15,$15,$15,$15,$15,$15,$15,$15,$16,$16,$16,$16,$16,$16
+    .byte $16,$16,$16,$17,$17,$17,$17,$17,$17,$17,$17,$17,$18,$18,$18,$18
+    .byte $18,$18,$18,$18,$18,$19,$19,$19,$19,$19,$19,$19,$19,$19,$1A,$1A
+    .byte $1A,$1A,$1A,$1A,$1A,$1A,$1A,$1A,$1B,$1B,$1B,$1B,$1B,$1B,$1B,$1B
+    .byte $1B,$1B,$1B,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1D,$1D,$1D
+    .byte $1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1E,$1E,$1E,$1E,$1E,$1E,$1E
+    .byte $1E,$1E,$1E,$1E,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F
+    .byte $20
+; data region $1DE502-$1DE528 (unused): bank 0EF $E502-$E528: five routines on a byte stack at $0600 indexed by $0D, each ending RTS (init, push A, pop, push and pop through Y), the same bytes as the unread ones at $E001 in Fun Moves; no JSR/JMP or pointer to $E502-$E528 in the module
+    .byte $A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6,$0D
+    .byte $BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60,$A4
+    .byte $0D,$B9,$00,$06,$E6,$0D,$60
 RandomNext:
     LDA RandomSeed              ; E529
     ASL A                       ; E52B
@@ -194,6 +283,7 @@ IncStateMajor:
     LDA #$00                    ; E676
     STA StateMinor              ; E678
     RTS                         ; E67A
+; data region $1DE67B-$1DE68A (unused): bank 0EF $E67B-$E68A: SetStateMinor ($E67B STA $2E / RTS), NextStateMinor ($E67E) and IncStateMinor ($E688), the kernel routines of docs/kernel.md (at $E17A in the later kernel); nothing in Smart Monkey calls them
     .byte $85,$2E,$60,$A5,$2E,$29,$F0,$18,$69,$10,$85,$2E,$60,$E6,$2E,$60
 MapRom8000:
     LDA Addr8000Bank            ; E68B
@@ -217,7 +307,9 @@ WriteChrBanks:
     LDA ChrBank1C00             ; E6B0
     STA VT_CHR_1C00             ; E6B2
     RTS                         ; E6B5
-    .byte $20,$BA,$E6,$60
+    .byte $20
+; data region $1DE6B7-$1DE6B9 (unused): bank 0EF $E6B7-$E6B9: the rest of library routine $E6B6 (JSR ReadPadsTwice / RTS; its first byte is identified); nothing calls $E6B6
+    .byte $BA,$E6,$60
 ReadPadsTwice:
     LDX #$00                    ; E6BA
     JSR ReadPadsRaw             ; E6BC
@@ -550,10 +642,13 @@ LE93F:
     BNE LE93F                   ; E962
     RTS                         ; E964
 LE965:
+; data region $1DE965-$1DE96E (table): bank 0EF $E965-$E96E: low bytes ($E965) and high bytes ($E96A) of 10000, 1000, 100, 10, 1, read by the library routine at $E93D (LDA $E965,Y / LDA $E96A,Y, Y = 0-4, dividing by each with Divide32by16), which itself never runs (Fun Moves $E47C)
     .byte $10,$E8,$64,$0A,$01
 LE96A:
-    .byte $27,$03,$00,$00,$00,$A5,$96,$0A,$A8,$B9,$9C,$00,$18,$65,$0E,$99
-    .byte $9C,$00,$B9,$9D,$00,$65,$0F,$99,$9D,$00,$60
+    .byte $27,$03,$00,$00,$00
+; data region $1DE96F-$1DE984 (unused): bank 0EF $E96F-$E984: library routine $E96F (add $0E/$0F to the word at $9C + 2 * $96 / RTS), the same code as $E486 in Fun Moves with this kernel's addresses; no JSR/JMP or pointer to $E96F
+    .byte $A5,$96,$0A,$A8,$B9,$9C,$00,$18,$65,$0E,$99,$9C,$00,$B9,$9D,$00
+    .byte $65,$0F,$99,$9D,$00,$60
 RestartIrqTimer:
 ; if IRQEnable, writes PortC000Val ($1F) to $4101/$4102; then writes to $4103 + IRQEnable (IRQ off or on)
     LDX IRQEnable               ; E985
@@ -601,6 +696,7 @@ LoadStageNumber:
     STA CamMetaCol              ; E9CB
     JSR LoadMap                 ; E9CD
     RTS                         ; E9D0
+; data region $1DE9D1-$1DE9D3 (unused): bank 0EF $E9D1-$E9D3: a JMP $F46A (the map scroll update) after the RTS of $E9B3; no JSR/JMP operand, word or immediate pair gives $E9D1
     .byte $4C,$6A,$F4
 ScreenOn:
     LDA PPUMASK_Shadow          ; E9D4
@@ -624,6 +720,7 @@ SetSprites8x8:
     AND #$DF                    ; E9F0
     STA PPUCTRL_Shadow          ; E9F2
     RTS                         ; E9F4
+; data region $1DE9F5-$1DE9FE (unused): bank 0EF $E9F5-$E9FE: library routines $E9F5 (LDA #$FE / STA $05CD / RTS) and $E9FB (STA $05CD / RTS); nothing calls them
     .byte $A9,$FE,$8D,$CD,$05,$60,$8D,$CD,$05,$60
 JmpClrACTFun:
 ; JMP ClrACTFun
@@ -882,6 +979,7 @@ DrawStageNametables:
     JSR JumpTableA              ; EBC6
     .word DrawNametablesLayout0 ; EBC9
     .word DrawNametablesLayout1 ; EBCB
+; data region $1DEBCD-$1DEBCE (unused): bank 0EF $EBCD-$EBCE: entry 2 (DrawNametablesLayout2 $EC00) of the JumpTableA table after DrawStageNametables (StageLayout & 3); the module's two stage records ($C005 and $C091, pointer table $C001 of bank 0EE, loaded by LoadStageNumber with stage 0 and 1) have layouts 1 and 0, so it is never read
     .word DrawNametablesLayout2 ; EBCD
     .word DrawNametablesLayout3 ; EBCF
 DrawNametablesLayout0:
@@ -1987,16 +2085,20 @@ GetMapMetatile:
     INY                         ; F37F
 LF380:
     RTS                         ; F380
+; data region $1DF381-$1DF38E (unused): bank 0EF $F381-$F38E: library routine $F381 (a map metatile from the map at ($78) by $16/$17, two of its tiles from ($7C) written into the $7Cxx row buffer at $68 * 32 + $69 horizontally); decodes cleanly to RTS at $F3F4; nothing calls it; the bytes between are identified as copies
     .byte $A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05,$A4,$16,$B1,$04
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
-    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5,$68,$29,$01,$0A
-    .byte $A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8,$B1,$04,$48,$A5
-    .byte $68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06
-    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$69
-    .byte $85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00,$91,$04,$68,$A0
-    .byte $01,$91,$04,$60,$A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05
-    .byte $A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04
-    .byte $26,$05,$A5,$04,$18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+; data region $1DF3AD-$1DF402 (unused): bank 0EF $F3AD-$F402: the rest of $F381 and the start of library routine $F3F5, its vertical twin (tiles at +0 and +$20, RTS at $F469); nothing calls $F3F5
+    .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
+    .byte $B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06
+    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5
+    .byte $04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00
+    .byte $91,$04,$68,$A0,$01,$91,$04,$60,$A5,$17,$A8,$B1,$78,$85,$04,$C8
+    .byte $B1,$78,$85,$05,$A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04
+    .byte $26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$7C,$85,$04,$A5,$05,$65
+    .byte $7D,$85,$05,$A5
+; data region $1DF421-$1DF469 (unused): bank 0EF $F421-$F469: the rest of the unused library routine $F3F5 (see $1DF3AD)
     .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
     .byte $C8,$B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
@@ -3394,6 +3496,7 @@ NMI:
     RTI                         ; FE7F
 JmpNMIFunPtr:
     JMP (NMIFunPtr)             ; FE80
+; data region $1DFE83-$1DFE83 (unused): bank 0EF: a lone RTS after JmpNMIFunPtr's JMP (NMIFunPtr); no branch or call reaches it
     .byte $60
 NMIAPPFun:
     LDA PPUSTATUS               ; FE84
@@ -3487,6 +3590,7 @@ LFF13:
     LDA IrqPPUMASK              ; FF34
     STA PPUMASK                 ; FF36
     RTS                         ; FF39
+; data region $1DFF3A-$1DFFF9 (other): bank 0EF $FF3A-$FFF9: $00 fill between the last routine (RTS at $FF39) and the CPU vectors
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -3501,4 +3605,5 @@ LFF13:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .addr NMI                   ; FFFA
     .addr ProMain               ; FFFC
+; data region $1DFFFE-$1DFFFF (table): bank 0EF: the IRQ/BRK vector ($FFFE -> IRQ $FEFD), read by the CPU only when an IRQ or BRK happens; Smart Monkey never enables the timer IRQ (IRQEnable only set to 0 at $FE25)
     .addr IRQ                   ; FFFE

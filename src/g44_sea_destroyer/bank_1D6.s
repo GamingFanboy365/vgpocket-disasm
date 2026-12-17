@@ -2,6 +2,7 @@
 ; code 4947 bytes, CPU data 168, graphics 0, untouched 6763
 .segment "BANK_1D6"
 
+; data region $3AC000-$3AC000 (unused): bank number byte: $0C, this bank's number in the game's bank units, like $08 at $1D4:$A000, $0A at $1D5:$8000 and $0E at $1D7:$E000 (the first byte of each program bank); the stage table follows at $C001 (LDA $C001,Y); no instruction operand, word or immediate pair reads $C000
     .incbin "baserom.bin", $3AC000, $0401   ; never accessed in recorded play
 LC401:
     .addr LC403                 ; C401
@@ -66,6 +67,7 @@ LC4CE:
     .word StateMajor2           ; C4DB
     .word StateMajor3           ; C4DD
     .word StateMajor4           ; C4DF
+; data region $3AC4E1-$3AC4E4 (unused): entries 5 and 6 of the StateMajor dispatch table at $C4D7 (JumpTableA after StateMajor >> 4 at $C4D4): words for StateMajor5/StateMajor6, which are lone RTS stubs; StateMajor is only ever set to $10, $20, $31 and $40-$45 (every LDA #imm / JSR SetStateMajor), so the index never reaches 5 or 6
     .word StateMajor5           ; C4E1
     .word StateMajor6           ; C4E3
 StateMajor0:
@@ -94,6 +96,7 @@ StateMajor3:
     LDA StateMajor              ; C50D
     AND #$0F                    ; C50F
     JSR JumpTableA              ; C511
+; data region $3AC514-$3AC517 (unused): jump table of StateMajor3 (JumpTableA after StateMajor AND #$0F at $C50F): words State30 and State31; StateMajor3 runs only in states $30-$3F, and the only store of a $3x value is LDA #$31 / JSR SetStateMajor inside State30 itself ($C547), so nothing enters state 3 and the table is never read
     .word State30               ; C514
     .word State31               ; C516
 State30:
@@ -414,6 +417,7 @@ DrawStageNametables:
     AND #$03                    ; C766
     JSR JumpTableA              ; C768
     .word DrawNametablesLayout0 ; C76B
+; data region $3AC76D-$3AC772 (table): entries 1-3 of the jump table after JumpTableA at $C768, index StageLayout AND #$03 (0-3): DrawNametablesLayout1-3
     .word DrawNametablesLayout1 ; C76D
     .word DrawNametablesLayout2 ; C76F
     .word DrawNametablesLayout3 ; C771
@@ -1521,16 +1525,20 @@ GetMapMetatile:
     INY                         ; CF24
 LCF25:
     RTS                         ; CF25
+; data region $3ACF26-$3ACF33 (unused): first part of a map scroller routine at $CF26 (metatile attribute write from ($78) and ($04), RTS at $CF99) that nothing calls; its other bytes are copies.py matches; decodes cleanly; the same routine is in many other games (Quick Shot $CDEC, Leap $CFA1, Fun Moves $CCE9 ...); no JSR/JMP operand, word or immediate pair for $CF26 in banks 1D0-1D7
     .byte $A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05,$A4,$16,$B1,$04
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
-    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5,$68,$29,$01,$0A
-    .byte $A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8,$B1,$04,$48,$A5
-    .byte $68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06
-    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$69
-    .byte $85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00,$91,$04,$68,$A0
-    .byte $01,$91,$04,$60,$A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05
-    .byte $A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04
-    .byte $26,$05,$A5,$04,$18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+; data region $3ACF52-$3ACFA7 (unused): the rest of the uncalled map scroller routine at $CF26 (to its RTS at $CF99) and the start of the next one at $CF9A (the same with ($04),Y +$20; RTS at $D00E): both decode cleanly, nothing calls $CF26 or $CF9A (no operand, word or immediate pair in banks 1D0-1D7); byte-identical in Quick Shot, Leap, Fun Moves and 20 other games
+    .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
+    .byte $B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06
+    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5
+    .byte $04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00
+    .byte $91,$04,$68,$A0,$01,$91,$04,$60,$A5,$17,$A8,$B1,$78,$85,$04,$C8
+    .byte $B1,$78,$85,$05,$A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04
+    .byte $26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$7C,$85,$04,$A5,$05,$65
+    .byte $7D,$85,$05,$A5
+; data region $3ACFC6-$3AD00E (unused): the rest of the uncalled map scroller routine at $CF9A (to its RTS at $D00E); see $CF52
     .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
     .byte $C8,$B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
@@ -2438,6 +2446,7 @@ SpawnMapObjectByClass:
     LSR A                       ; D667
     LSR A                       ; D668
     JSR JumpTableA              ; D669
+; data region $3AD66C-$3AD673 (table): jump table after JumpTableA at $D669, index (A AND #$30) >> 4 (0-3): SpawnMapObjectSlots1to6, SpawnMapObjectSlots22to23 (twice), SpawnMapObjectSlots7to9
     .word SpawnMapObjectSlots1to6; D66C
     .word SpawnMapObjectSlots22to23; D66E
     .word SpawnMapObjectSlots22to23; D670
@@ -2802,6 +2811,7 @@ LD8EF:
     CPX #$07                    ; D8F0
     BNE LD8C5                   ; D8F2
     RTS                         ; D8F4
+; data region $3AD8F5-$3AD931 (unused): routine at $D8F5 that nothing calls: for object 0, tests objects 22-23 with the hit routines $D6B9/$D710/$D767/$D7CA and records the pair in $0DD0 (like CheckPlayerHits in other games); decodes cleanly to RTS at $D931; no JSR/JMP operand, word or immediate pair for $D8F5 in banks 1D0-1D7
     .byte $A2,$00,$BD,$B8,$0A,$29,$0F,$F0,$2E,$A9,$FF,$9D,$D0,$0D,$20,$B9
     .byte $D6,$A0,$16,$B9,$B8,$0A,$29,$0F,$F0,$18,$A9,$FF,$99,$D0,$0D,$20
     .byte $10,$D7,$20,$67,$D7,$90,$0B,$20,$CA,$D7,$98,$9D,$D0,$0D,$8A,$99
@@ -2835,8 +2845,10 @@ SilenceSquare1:
     STA SQ1_HI                  ; D963
     STA Sq1HiCopy               ; D966
     RTS                         ; D969
-    .byte $AD,$50,$05,$8D,$4F,$05,$A2,$00,$BD,$B0,$09,$49,$FF,$18,$69,$01
-    .byte $85,$01,$BD,$98,$09,$49,$FF,$69,$00,$85,$00
+    .byte $AD
+; data region $3AD96B-$3AD984 (unused): start of a routine at $D96A that nothing calls (copies $0550 to $054F, then negates the speed $0998/$09B0,X into $00/$01 and goes on into the code at $D985); decodes cleanly; no JSR/JMP operand, word or immediate pair for $D96A in banks 1D0-1D7; the same bytes are at $D427 in Fire Fight
+    .byte $50,$05,$8D,$4F,$05,$A2,$00,$BD,$B0,$09,$49,$FF,$18,$69,$01,$85
+    .byte $01,$BD,$98,$09,$49,$FF,$69,$00,$85,$00
     LSR $01                     ; D985
     ROR $00                     ; D987
     LSR $01                     ; D989
@@ -2846,4 +2858,111 @@ SilenceSquare1:
     LDA $00                     ; D991
     STA NegSpeedYOver8          ; D993
     RTS                         ; D996
-    .incbin "baserom.bin", $3AD997, $0669   ; never accessed in recorded play
+; data region $3AD997-$3AD9A7 (unused): uncalled library block $D997-$DDDB (its other bytes are copies.py matches): a distance test at $D997 (JSR $D9CE), sound-effect starters $D9DC-$DA2D that call $DD0F, $DA2F (JSR $DD36, then JumpTableA $E149 with the words $DA4A and $DC9D), square-1 pitch code $DA4A/$DA7E with the tables $DA9D/$DB9D, $DC9D with the table $DCC7, the effect starter $DD0F with its pointer table $DDBF and the effect data from $DDCF; all decode cleanly; no JSR/JMP operand, word or immediate pair in banks 1D0-1D7 reaches $D997, $D9DC, $D9EA, $D9FE, $DA0C, $DA12, $DA20 or $DA2F, and the other entries are reached only from these
+    .byte $A0,$00,$BD,$60,$08,$38,$F9,$60,$08,$85,$00,$BD,$78,$08,$F9,$78
+    .byte $08,$85,$01,$10,$11,$A5,$00,$49,$FF,$18,$69,$01,$85,$00,$A5,$01
+    .byte $49,$FF,$69,$00,$85,$01,$A5,$01,$D0
+; data region $3AD9C0-$3ADA9B (unused): part of the uncalled library block $D997-$DDDB (see $D997): the end of $D997, $D9CE and the effect starters $D9DC-$DA2D, $DA2F with its jump table at $DA46, $DA4A and $DA7E (RTS at $DA9C)
+    .byte $0C,$A5,$00,$C9,$48,$B0,$06,$8D,$51,$05,$20,$CE,$D9,$60,$AD,$6B
+    .byte $05,$D0,$08,$AD,$55,$05,$09,$01,$8D,$55,$05,$60,$AD,$55,$05,$09
+    .byte $80,$8D,$55,$05,$A9,$01,$20,$0F,$DD,$60,$AD,$55,$05,$09,$80,$8D
+    .byte $55,$05,$A5,$26,$29,$0F,$D0,$05,$A9,$01,$20,$0F,$DD,$60,$AD,$55
+    .byte $05,$09,$80,$8D,$55,$05,$A9,$03,$20,$0F,$DD,$60,$A9,$04,$20,$0F
+    .byte $DD,$60,$AD,$55,$05,$09,$80,$8D,$55,$05,$A9,$05,$20,$0F,$DD,$60
+    .byte $AD,$55,$05,$09,$80,$8D,$55,$05,$A9,$06,$20,$0F,$DD,$60,$60,$20
+    .byte $36,$DD,$AD,$6B,$05,$D0,$F7,$AD,$55,$05,$29,$80,$D0,$F0,$AD,$55
+    .byte $05,$29,$7F,$20,$49,$E1,$4A,$DA,$9D,$DC,$AD,$4F,$05,$4A,$AA,$BD
+    .byte $9D,$DA,$38,$FD,$9E,$DA,$20,$7E,$DA,$A9,$BF,$8D,$00,$40,$A9,$7F
+    .byte $8D,$01,$40,$BD,$9D,$DA,$38,$ED,$54,$05,$8D,$02,$40,$BD,$9D,$DB
+    .byte $E9,$00,$CD,$59,$05,$F0,$06,$8D,$03,$40,$8D,$59,$05,$60,$8D,$54
+    .byte $05,$AD,$50,$05,$29,$03,$A8,$4E,$54,$05,$4E,$54,$05,$AD,$54,$05
+    .byte $88,$30,$06,$18,$6D,$54,$05,$90,$F7,$8D,$54,$05,$60,$7E,$63,$48
+    .byte $2D,$12,$F8,$DF,$C6,$AD,$94,$7C,$64,$4D,$36,$1F,$08,$F2,$DC,$C7
+    .byte $B2,$9D,$88,$74,$60,$4C,$38,$25,$12,$00,$ED,$DB,$C9,$B8,$A6,$95
+    .byte $85,$74,$64,$53,$44,$34,$24,$15,$06,$F7,$E9,$DA,$CC,$BE,$B1,$A3
+    .byte $96,$88,$7B,$6F,$62,$56,$49,$3D,$31,$26,$1A,$0F,$03,$F8,$ED,$E3
+    .byte $D8,$CE,$C3,$B9,$AF,$A5,$9B,$92,$88,$7F,$76,$6D,$64,$5B,$52,$4A
+    .byte $42,$39,$31,$29,$21,$19,$11,$0A,$02,$FB,$F4,$EC,$E5,$DE,$D8,$D1
+    .byte $CA,$C3,$BD,$B7,$B0,$AA,$A4,$9E,$98,$92,$8C,$87,$81,$7B,$76,$71
+    .byte $6B,$66,$61,$5C,$57,$52,$4D,$48,$43,$3F,$3A,$36,$31,$2D,$28,$24
+    .byte $20,$1C,$18,$14,$10,$0C,$08,$04,$00,$FD,$F9,$F5,$F2,$EE,$EB,$E8
+    .byte $E4,$E1,$DE,$DB,$D7,$D4,$D1,$CE,$CB,$C8,$C5,$C3,$C0,$BD,$BA,$B8
+    .byte $B5,$B2,$B0,$AD,$AB,$A8,$A6,$A3,$A1,$9F,$9C,$9A,$98,$96,$93,$91
+    .byte $8F,$8D,$8B,$89,$87,$85,$83,$81,$7F,$7E,$7C,$7A,$78,$76,$75,$73
+    .byte $71,$70,$6E,$6D,$6B,$69,$68,$66,$65,$63,$62,$61,$5F,$5F,$5F,$5F
+    .byte $5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F
+    .byte $5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F
+    .byte $5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$07,$07,$07
+    .byte $07,$07,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$05,$05,$05
+    .byte $05,$05,$05,$05,$05,$05,$05,$05,$05,$05,$04,$04,$04,$04,$04,$04
+    .byte $04,$04,$04,$04,$04,$04,$04,$04,$04,$03,$03,$03,$03,$03,$03,$03
+    .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$02,$02,$02
+    .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02
+    .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$01,$01,$01,$01,$01,$01,$01
+    .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
+    .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
+    .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $3ADC9D-$3ADCC5 (unused): part of the uncalled library block $D997-$DDDB (see $D997): the routine at $DC9D (jump table entry at $DA48; reads the table at $DCC7)
+    .byte $AE,$51,$05,$BD,$C7,$DC,$8D,$00,$40,$A9,$7F,$8D,$01,$40,$A9,$48
+    .byte $38,$ED,$51,$05,$18,$69,$AC,$8D,$02,$40,$AD,$59,$05,$C9,$01,$F0
+    .byte $08,$A9,$01,$8D,$03,$40,$8D,$59,$05,$60,$B1,$B1,$B2,$B2,$B3,$B3
+    .byte $B4,$B4,$B5,$B5,$B6,$B6,$B7,$B7,$B8,$B8,$B9,$B9,$BA,$BA,$BB,$BB
+    .byte $BC,$BC,$BD,$BD,$BE,$BE,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF
+    .byte $BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF
+    .byte $BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BC,$B8
+    .byte $B4,$B0,$48
+; data region $3ADD10-$3ADDDB (unused): part of the uncalled library block $D997-$DDDB (see $D997): the effect starter $DD0F (called only from $D9DC-$DA2D), $DD36 and $DDB2, the 8-word effect pointer table at $DDBF (read by LDA $DDBF,Y at $DD20) and the start of the effect data at $DDCF
+    .byte $AD,$6B,$05,$D0,$1F,$68,$8D,$6B,$05,$98,$48,$AD,$6B,$05,$0A,$A8
+    .byte $B9,$BF,$DD,$8D,$52,$05,$B9,$C0,$DD,$8D,$53,$05,$A9,$01,$8D,$6A
+    .byte $05,$68,$A8,$60,$68,$60,$AD,$52,$05,$85,$04,$AD,$53,$05,$85,$05
+    .byte $AD,$6B,$05,$F0,$6C,$AD,$6A,$05,$F0,$62,$CE,$6A,$05,$F0,$04,$60
+    .byte $20,$B2,$DD,$A0,$00,$B1,$04,$29,$C0,$F0,$28,$38,$E9,$40,$4A,$4A
+    .byte $4A,$4A,$AA,$B1,$04,$29,$3F,$0A,$A8,$B9,$34,$DE,$9D,$02,$40,$9D
+    .byte $58,$05,$B9,$33,$DE,$DD,$59,$05,$F0,$D6,$9D,$03,$40,$9D,$59,$05
+    .byte $4C,$50,$DD,$B1,$04,$29,$20,$D0,$09,$B1,$04,$8D,$6A,$05,$20,$B2
+    .byte $DD,$60,$B1,$04,$29,$10,$D0,$13,$B1,$04,$29,$0F,$AA,$20,$B2,$DD
+    .byte $B1,$04,$9D,$00,$40,$9D,$56,$05,$4C,$50,$DD,$60,$A9,$00,$8D,$6B
+    .byte $05,$60,$EE,$52,$05,$E6,$04,$D0,$05,$EE,$53,$05,$E6,$05,$60,$CF
+    .byte $DD,$D0,$DD,$E2,$DD,$F3,$DD,$00,$DE,$0D,$DE,$26,$DE,$19,$DE,$00
+    .byte $20,$9D,$21,$7F,$6A,$01,$6C,$01,$69,$01,$6C,$01,$69,$01,$6B,$23
+    .byte $28,$00,$20,$3F,$21,$7F,$5E,$01,$7C,$5D,$01,$7C,$5F,$01,$7C,$65
+    .byte $01,$5C,$00,$20,$AF,$21,$C0,$7D,$18,$18,$20,$30,$21,$00,$7C,$00
+    .byte $20,$7F,$21,$A3,$7E,$10,$10,$20,$30,$21,$00,$7C,$00,$20,$1F,$21
+    .byte $AA,$7D,$18,$20,$30,$21,$00,$7C,$00,$20,$1F,$21,$96,$7D,$18,$18
+    .byte $20,$30,$21,$00,$7C,$00,$20,$1F,$21,$8B,$7D,$18,$18,$20,$30,$21
+    .byte $00,$7C,$00,$06,$AE,$06,$4E,$05,$F3,$05,$9E,$05,$4D,$05,$01,$04
+    .byte $B9,$04,$75,$04,$35,$03,$F8,$03,$BF,$03,$89,$03,$57,$03,$27,$02
+    .byte $F9,$02,$CF,$02,$A6,$02,$80,$02,$5C,$02,$3A,$02,$1A,$01,$FC,$01
+    .byte $DF,$01,$C4,$01,$AB,$01,$93,$01,$7C,$01,$67,$01,$52,$01,$3F,$01
+    .byte $2D,$01,$1C,$01,$0C,$00,$FD,$00,$EE,$00,$E1,$00,$D4,$00,$C8,$00
+    .byte $BD,$00,$B2,$00,$A8,$00,$9F,$00,$96,$00,$8D,$00,$85,$00,$7E,$00
+    .byte $76,$00,$70,$00,$69,$00,$63,$00,$5E,$00,$58,$00,$53,$00,$4F,$00
+    .byte $4A,$00,$46,$00,$42,$00,$3E,$00,$24,$00,$20,$00,$00,$08,$EF,$0A
+    .byte $BA,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

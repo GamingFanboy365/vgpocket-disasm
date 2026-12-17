@@ -877,6 +877,7 @@ B1A9_A710:
     RTS                         ; A728
 B1A9_A729:
     JMP ReturnToMenu            ; A729
+; data region $35272C-$35272C (unused): a lone RTS after JMP ReturnToMenu at $A729: no branch, call or word reaches $A72C
     .byte $60
 State4A:
     LDA PadPressed              ; A72D

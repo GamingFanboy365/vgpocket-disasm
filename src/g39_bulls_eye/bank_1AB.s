@@ -70,11 +70,15 @@ B1AB_8102:
     .byte $01,$00,$F0,$14,$01,$00,$F8,$15,$01,$00,$00,$16,$01,$00,$08,$14
     .byte $41
 B1AB_8125:
+; data region $356125-$356125 (unused): byte +0 of the sprite palette at $8125 (slot 0 of frame 2): SetObjectPalettes copies 15 bytes from pointer+1 (LDY #$00 / INY before the first LDA ($00),Y at $F42A), so no code reads it
     .byte $1C,$20,$28,$12,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C
 B1AB_8135:
+; data region $356135-$356135 (unused): byte +0 of the sprite palette at $8135 (slot 1 of frames 0, 1, 3, 5, 6), which SetObjectPalettes skips (it copies from pointer+1)
     .byte $1C,$20,$16,$37,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C
 B1AB_8145:
+; data region $356145-$356145 (unused): byte +0 of the sprite palette at $8145 (slot 2 of frames 0, 1, 4), which SetObjectPalettes skips (it copies from pointer+1)
     .byte $1C,$37,$16,$0E,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C
+; data region $356155-$356164 (unused): 16-byte palette block for slot 3 of frames 0-6 (after slot 0 $8125, slot 1 $8135, slot 2 $8145; the same bytes as $8145), which no header points at (their slot 3 pointers are 0); no word or immediate pair for $8155 in banks 1A9-1AF; ends at frame record $8165
     .byte $1C,$37,$16,$0E,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C
 B1AB_8165:
     .byte $40,$00,$00,$00,$00,$00,$00,$00
@@ -97,9 +101,10 @@ B1AB_81CD:
     .byte $03,$F8,$08,$14,$03,$F8,$10,$15,$03,$00,$E8,$16,$03,$00,$F0,$17
     .byte $03,$00,$F8,$18,$03,$00,$00,$19,$03,$00,$08,$1A,$03,$00,$10,$1B
     .byte $03,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C
-    .byte $1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C
-    .byte $1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C
     .byte $1C
+; data region $356221-$356241 (unused): two 16-byte $1C palette blocks for slots 1 and 2 of frames 7-9 (before their slot 3 palette $8241; slot 0 $8211), which no header points at (slot 0-2 pointers are 0), and byte +0 of $8241, which SetObjectPalettes skips (it copies from pointer+1)
+    .byte $1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C
+    .byte $1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C
 B1AB_8241:
     .byte $1C,$20,$16,$0E,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C
 B1AB_8251:
@@ -112,6 +117,7 @@ B1AB_8251:
     .byte $01,$00,$F8,$04,$01,$00,$00,$05,$01,$08,$F8,$06,$01,$08,$00,$07
     .byte $01
 B1AB_8285:
+; data region $356285-$356297 (unused): header (+0..+$12) of frame record $8285 (frame 11, the second entry of type 6's list $0A,$0B,$0A,$0B,$0A,$0B at $A27E): DrawObject reads a header only when ObjHitClass bit 7 is set, which EVTActFun ($E872) does for an object with ObjSpriteAttr bit 3 (type 6 spawns with $4A at $A9BB) only while ObjFrame is $FF, i.e. on the first frame after the conversion ($E821); each of type 6's three actions runs once from frame 0 and ends with ClearObject, so frame 11's header (the same bytes as frame 10's) is read only if the first header load is held back 16 frames by other objects (one load per frame, NMIFlag bit 3), which no recording had
     .byte $80,$00,$00,$00
     .addr B1AB_8399             ; 8289
     .addr B1AB_83A9             ; 828B
@@ -128,6 +134,7 @@ B1AB_82B9:
     .byte $F0,$00,$01,$02,$F8,$F8,$0D,$01,$F8,$00,$0E,$01,$00,$F8,$04,$01
     .byte $00,$00,$05,$01,$08,$F8,$06,$01,$08,$00,$07,$01
 B1AB_82ED:
+; data region $3562ED-$3562FF (unused): header (+0..+$12) of frame record $82ED (frame 13, the second entry of type 6's list $0C,$0D,... at $A29A): never the first frame of a list, so DrawObject does not read its header (see $8285)
     .byte $80,$00,$00,$00
     .addr B1AB_8399             ; 82F1
     .addr B1AB_83A9             ; 82F3
@@ -147,12 +154,15 @@ B1AB_8355:
     .addr B1AB_83A9             ; 835B
     .byte $00,$00,$10,$08,$10,$08,$10,$08,$10,$08,$1C,$08,$F0,$F8,$11,$02
     .byte $F0,$00,$12,$02,$F8,$F8,$13,$01,$F8,$00,$19,$02,$00,$F8,$15,$01
-    .byte $00,$00,$1A,$01,$08,$F8,$17,$01,$08,$00,$1B,$01,$1C,$20,$0E,$0E
-    .byte $1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C
+    .byte $00,$00,$1A,$01,$08,$F8,$17,$01,$08,$00,$1B,$01
+; data region $356389-$35638C (unused): first four bytes of the 16-byte palette block at $8389 for slot 0 of frames 10-15 (before their slot 1 palette $8399; the rest of the block is identified as a copy), which no header points at (slot 0 pointers are 0)
+    .byte $1C,$20,$0E,$0E,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C
 B1AB_8399:
     .byte $1C,$20,$16,$37,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C
 B1AB_83A9:
+; data region $3563A9-$3563A9 (unused): byte +0 of the sprite palette at $83A9 (slot 2 of frames 10-15), which SetObjectPalettes skips (it copies from pointer+1)
     .byte $1C,$37,$16,$0E,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C
+; data region $3563B9-$3563C8 (unused): 16-byte palette block for slot 3 of frames 10-15 (after slot 2 $83A9), which no header points at (slot 3 pointers are 0); ends at frame record $83C9
     .byte $1C,$20,$16,$0E,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C
 B1AB_83C9:
     .byte $C0,$00,$00,$00,$00,$00,$00,$00
@@ -168,10 +178,11 @@ B1AB_8405:
     .byte $08,$14,$08,$14,$08,$14,$08,$14,$14,$0A,$F8,$EC,$0A,$03,$F8,$F4
     .byte $0B,$03,$F8,$FC,$0C,$03,$F8,$04,$0D,$03,$F8,$0C,$0E,$03,$00,$EC
     .byte $0F,$03,$00,$F4,$10,$03,$00,$FC,$11,$03,$00,$04,$12,$03,$00,$0C
-    .byte $13,$03,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C
+    .byte $13,$03
+; data region $356441-$356471 (unused): three 16-byte $1C palette blocks for slots 0-2 of frames 16-17 (before their slot 3 palette $8471), which no header points at (slot 0-2 pointers are 0; no word or immediate pair for $8441/$8451/$8461 in banks 1A9-1AF), and byte +0 of $8471, which SetObjectPalettes skips
     .byte $1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C
     .byte $1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C
-    .byte $1C,$1C
+    .byte $1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C
 B1AB_8471:
     .byte $1C,$20,$16,$0E,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C
 B1AB_8481:
@@ -390,6 +401,7 @@ B1AB_86D8:
     .byte $2C,$0D,$00,$3A,$2C,$0D,$00,$3A,$2C,$0D,$00,$45,$2C,$0D,$00,$50
     .byte $2C,$0D,$00,$5B,$2C,$0D,$00,$66,$2C,$0D,$00,$71,$2C
 B1AB_8745:
+; data region $356745-$356761 (sound): sound headers and stream data at $8745 read by the driver (StartSound $8834, pointer table $8792) for sound $01 $02 $03 $04 $05 (drum sound, played by the noise channel through the drum table; no request leads to it): traced by starting each sound of the pointer table in the 6502 of tools/musiclist.py (up to 4000 frames)
     .byte $01,$45,$24,$21,$11,$FF
 B1AB_874B:
     .byte $01,$A2,$A1,$71,$61,$51,$50,$51,$50,$51,$50,$41,$FF
@@ -546,8 +558,10 @@ B1AB_88E0:
     LDX SndScratch              ; 88E0
     LDY SndScratch+1            ; 88E2
     RTS                         ; 88E4
-    .byte $8D,$6F,$0C,$C9,$00,$F0,$03,$4C,$02,$88,$AD,$1D,$0C,$D0,$0C,$AD
-    .byte $19,$0C,$F0,$07,$A2,$00,$A0,$00,$20,$0B,$89,$60
+    .byte $8D
+; data region $3568E6-$356900 (unused): rest of ApplySoundMute $88E5 (STA $0C6F, JMP $8802 for a nonzero A, else JSR $890B when channel 4 is silent and channel 0 plays; RTS), called only by the JSR at $894F in the routine at $8931, which nothing calls (same as Globs' $80F6/$8142 and Bounce's $8868/$88B4)
+    .byte $6F,$0C,$C9,$00,$F0,$03,$4C,$02,$88,$AD,$1D,$0C,$D0,$0C,$AD,$19
+    .byte $0C,$F0,$07,$A2,$00,$A0,$00,$20,$0B,$89,$60
 B1AB_8901:
     LDA #$30                    ; 8901
     STA SQ1_VOL,X               ; 8903
@@ -570,6 +584,7 @@ B1AB_891D:
     ORA #$08                    ; 8929
     STA SQ1_HI,Y                ; 892B
     JMP SoundRegisterDelay      ; 892E
+; data region $356931-$356951 (unused): sound driver routine at $8931 that nothing calls: a frame divider on $0C7C/$0C82, then JSR $88E5 when $0C12 differs from $0C7B, falling into UpdateSoundChannels ($8952); decodes cleanly; no JSR/JMP operand, word or immediate pair for it in banks 1A9-1AF (same as Bounce's $88B4)
     .byte $AD,$7C,$0C,$F0,$11,$EE,$82,$0C,$AD,$82,$0C,$CD,$7C,$0C,$D0,$06
     .byte $A9,$00,$8D,$82,$0C,$60,$AD,$12,$0C,$CD,$7B,$0C,$F0,$03,$20,$E5
     .byte $88
@@ -2199,6 +2214,7 @@ B1AB_961E:
     .byte $21,$21,$21,$21,$41,$21,$01,$E4,$B1,$B1,$B1,$B1,$B1,$E3,$41,$81
     .byte $B1,$9F,$FE,$FF
     .addr B1AB_961E             ; 96A2
+; data region $3576A4-$3576A4 (unused): $FD byte after the closing $FE $FF $961E jump of a song stream: the driver jumps before reaching it (the same $FD follows the stream ending at $9735)
     .byte $FD
 B1AB_96A5:
     .byte $EA,$05,$D6,$B1,$17,$72,$E3,$00,$20,$41,$E4,$B0,$E3,$00,$20,$C0
@@ -2211,4 +2227,5 @@ B1AB_96A5:
     .byte $91,$E3,$51,$21,$51,$E4,$91,$E3,$51,$21,$51,$E4,$41,$B1,$81,$B1
     .byte $41,$B1,$81,$B1,$91,$E3,$01,$41,$91,$01,$41,$91,$E2,$01,$FE,$FF
     .addr B1AB_96A5             ; 9735
+; data region $357737-$357737 (unused): $FD byte after the closing $FE $FF $96A5 jump of the last song stream, before the $00 fill to the end of the bank: the driver jumps before reaching it
     .incbin "baserom.bin", $357737, $08C9   ; never accessed in recorded play

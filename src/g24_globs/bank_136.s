@@ -41,6 +41,7 @@ RunGame:
     JSR RunTitleScreen          ; C121
     JSR PlayGame                ; C124
     JMP RunGame                 ; C127
+; data region $26C12A-$26C12A (unused): a lone RTS after JMP RunGame at $C127: no branch, call or word reaches $C12A
     .byte $60
 RunTitleScreen:
 ; stage 0 until A is pressed
@@ -713,6 +714,7 @@ LC68B:
     LDA #$01                    ; C6D8
     STA BlinkActive             ; C6DA
     JMP LC702                   ; C6DD
+; data region $26C6E0-$26C6FE (unused): code block after JMP $C702 at $C6DD in MatchOrStickBall: if the ball's cell $0900+$0611 is filled, JSR $CAC0 + $C76E (ball X $0601 < $74) or JSR $CAE6 + $C780, then JMP $C702; nothing reaches $C6E0 (no branch, call, word or immediate pair; the label $C6FF is reached by BCS at $C694)
     .byte $AD,$11,$06,$AA,$BD,$00,$09,$F0,$16,$AD,$01,$06,$C9,$74,$B0,$09
     .byte $20,$C0,$CA,$20,$6E,$C7,$4C,$02,$C7,$20,$E6,$CA,$20,$80,$C7
 LC6FF:
@@ -776,11 +778,13 @@ SetBallRingSlot:
     LDA BallColour              ; C767
     STA Ring0Slots,Y            ; C76A
     RTS                         ; C76D
-    .byte $AD,$11,$06,$38,$E9,$01,$AA,$BD,$B4,$D1,$A8,$AD,$18,$06,$99,$00
-    .byte $0B,$60,$AD,$11,$06,$18,$69,$01,$AA,$BD,$B4,$D1,$A8,$AD,$18,$06
-    .byte $99,$00,$0B,$60,$AD,$14,$06,$AA,$A9,$00,$85,$04,$A9,$04,$85,$05
-    .byte $BD,$74,$D2,$85,$02,$BD,$34,$D3,$85,$03,$A9,$01,$85,$06,$A9,$01
-    .byte $85,$07,$20,$F3,$E8,$60
+    .byte $AD
+; data region $26C76F-$26C797 (unused): routines $C76E and $C780 (colour $0618 into the ring slot, table $D1B4, of the cell left / right of the ball's cell $0611) and the start of $C792 (queue tile 0 at the PPU address of the matched cell $0614, tables $D274/$D334, JSR $E8F3); $C76E and $C780 are called only from the dead block at $C6E0, and nothing calls $C792 (no JSR/JMP operand, word or immediate pair)
+    .byte $11,$06,$38,$E9,$01,$AA,$BD,$B4,$D1,$A8,$AD,$18,$06,$99,$00,$0B
+    .byte $60,$AD,$11,$06,$18,$69,$01,$AA,$BD,$B4,$D1,$A8,$AD,$18,$06,$99
+    .byte $00,$0B,$60,$AD,$14,$06,$AA,$A9,$00,$85,$04,$A9,$04,$85,$05,$BD
+    .byte $74,$D2,$85,$02,$BD,$34,$D3,$85,$03,$A9,$01,$85,$06,$A9,$01,$85
+    .byte $07,$20,$F3,$E8,$60
 DrawBallTile:
 ; queues the colour $0618 tile at the PPU address of cell $0611 (tables $D274/$D334)
     LDA BallCell                ; C7B4
@@ -1158,13 +1162,105 @@ BlinkMatchEnd:
     LDA #$01                    ; CABA
     STA LevelEntryPending       ; CABC
     RTS                         ; CABF
-    .byte $AD,$11,$06,$38,$E9,$01,$AA,$AD,$18,$06,$85,$04,$A9,$04,$85,$05
-    .byte $BD,$74,$D2,$85,$02,$BD,$34,$D3,$85,$03,$A9,$01,$85,$06,$A9,$01
-    .byte $85,$07,$20,$F3,$E8,$60,$AD,$11,$06,$18,$69,$01,$AA,$AD,$18,$06
-    .byte $85,$04,$A9,$04,$85,$05,$BD,$74,$D2,$85,$02,$BD,$34,$D3,$85,$03
-    .byte $A9,$01,$85,$06,$A9,$01,$85,$07,$20,$F3,$E8
+    .byte $AD
+; data region $26CAC1-$26CAC5 (unused): part of the routine at $CAC0 (queue colour $0618 at the PPU address of cell $0611 - 1, tables $D274/$D334, JSR $E8F3), called only from the dead block at $C6E0 (JSR $CAC0 at $C6F0)
+    .byte $11,$06,$38,$E9,$01,$AA,$AD,$18,$06,$85,$04,$A9,$04,$85,$05,$BD
+    .byte $74,$D2,$85,$02,$BD,$34,$D3,$85,$03,$A9,$01,$85,$06,$A9,$01,$85
+    .byte $07,$20,$F3,$E8,$60,$AD
+; data region $26CAE7-$26CAEB (unused): part of the routine at $CAE6 (the same for cell $0611 + 1), called only from the dead block at $C6E0 (JSR $CAE6 at $C6F9)
+    .byte $11,$06,$18,$69,$01,$AA,$AD,$18,$06,$85,$04,$A9,$04,$85,$05,$BD
+    .byte $74,$D2,$85,$02,$BD,$34,$D3,$85,$03,$A9,$01,$85,$06,$A9,$01,$85
+    .byte $07,$20,$F3,$E8
     RTS                         ; CB0B
-    .incbin "baserom.bin", $26CB0C, $0541   ; never accessed in recorded play
+    .byte $00,$00,$FA,$FF,$F4,$FF,$EE,$FF,$E7,$FF,$E1,$FF,$DB,$FF,$D5,$FF
+    .byte $CF,$FF,$C8,$FF,$C2,$FF,$BC,$FF,$B6,$FF,$B0,$FF,$AA,$FF,$A4,$FF
+    .byte $9F,$FF,$99,$FF,$93,$FF,$8D,$FF,$88,$FF,$82,$FF,$7D,$FF,$78,$FF
+    .byte $72,$FF,$6D,$FF,$68,$FF,$63,$FF,$5E,$FF,$59,$FF,$55,$FF,$50,$FF
+    .byte $4B,$FF,$47,$FF,$43,$FF,$3F,$FF,$3B,$FF,$37,$FF,$33,$FF,$2F,$FF
+    .byte $2C,$FF,$28,$FF,$25,$FF,$22,$FF,$1F,$FF,$1C,$FF,$19,$FF,$16,$FF
+    .byte $14,$FF,$12,$FF,$0F,$FF,$0D,$FF,$0C,$FF,$0A,$FF,$08,$FF,$07,$FF
+    .byte $05,$FF,$04,$FF,$03,$FF,$02,$FF,$02,$FF,$01,$FF,$01,$FF,$01,$FF
+    .byte $00,$FF,$01,$FF,$01,$FF,$01,$FF,$02,$FF,$02,$FF,$03,$FF,$04,$FF
+    .byte $05,$FF,$07,$FF,$08,$FF,$0A,$FF,$0C,$FF,$0D,$FF,$0F,$FF,$12,$FF
+    .byte $14,$FF,$16,$FF,$19,$FF,$1C,$FF,$1F,$FF,$22,$FF,$25,$FF,$28,$FF
+    .byte $2C,$FF,$2F,$FF,$33,$FF,$37,$FF,$3B,$FF,$3F,$FF,$43,$FF,$47,$FF
+    .byte $4B,$FF,$50,$FF,$55,$FF,$59,$FF,$5E,$FF,$63,$FF,$68,$FF,$6D,$FF
+    .byte $72,$FF,$78,$FF,$7D,$FF,$82,$FF,$88,$FF,$8D,$FF,$93,$FF,$99,$FF
+    .byte $9F,$FF,$A4,$FF,$AA,$FF,$B0,$FF,$B6,$FF,$BC,$FF,$C2,$FF,$C8,$FF
+    .byte $CF,$FF,$D5,$FF,$DB,$FF,$E1,$FF,$E7,$FF,$EE,$FF,$F4,$FF,$FA,$FF
+    .byte $00,$00,$06,$00,$0C,$00,$12,$00,$19,$00,$1F,$00,$25,$00,$2B,$00
+    .byte $31,$00,$38,$00,$3E,$00,$44,$00,$4A,$00,$50,$00,$56,$00,$5C,$00
+    .byte $61,$00,$67,$00,$6D,$00,$73,$00,$78,$00,$7E,$00,$83,$00,$88,$00
+    .byte $8E,$00,$93,$00,$98,$00,$9D,$00,$A2,$00,$A7,$00,$AB,$00,$B0,$00
+    .byte $B5,$00,$B9,$00,$BD,$00,$C1,$00,$C5,$00,$C9,$00,$CD,$00,$D1,$00
+    .byte $D4,$00,$D8,$00,$DB,$00,$DE,$00,$E1,$00,$E4,$00,$E7,$00,$EA,$00
+    .byte $EC,$00,$EE,$00,$F1,$00,$F3,$00,$F4,$00,$F6,$00,$F8,$00,$F9,$00
+    .byte $FB,$00,$FC,$00,$FD,$00,$FE,$00,$FE,$00,$FF,$00,$FF,$00,$FF,$00
+; data region $26CC8C-$26CC8D (unused): entry 192 ($0100) of the 256-word sine table at $CB0C (library math data, the same bytes as Pool Pro's table at file $21E001; all other entries match identified copies); nothing in Globs refers to $CB0C-$D04C (no absolute operand, word or immediate pair in banks 135-137)
+    .byte $00,$01,$FF,$00,$FF,$00,$FF,$00,$FE,$00,$FE,$00,$FD,$00,$FC,$00
+    .byte $FB,$00,$F9,$00,$F8,$00,$F6,$00,$F4,$00,$F3,$00,$F1,$00,$EE,$00
+    .byte $EC,$00,$EA,$00,$E7,$00,$E4,$00,$E1,$00,$DE,$00,$DB,$00,$D8,$00
+    .byte $D4,$00,$D1,$00,$CD,$00,$C9,$00,$C5,$00,$C1,$00,$BD,$00,$B9,$00
+    .byte $B5,$00,$B0,$00,$AB,$00,$A7,$00,$A2,$00,$9D,$00,$98,$00,$93,$00
+    .byte $8E,$00,$88,$00,$83,$00,$7E,$00,$78,$00,$73,$00,$6D,$00,$67,$00
+    .byte $61,$00,$5C,$00,$56,$00,$50,$00,$4A,$00,$44,$00,$3E,$00,$38,$00
+    .byte $31,$00,$2B,$00,$25,$00,$1F,$00,$19,$00,$12,$00,$0C,$00,$06,$00
+; data region $26CD0C-$26CD0D (unused): entry 0 ($0100) of the 256-word cosine table at $CD0C that follows the sine table (the rest match identified copies); nothing in Globs refers to it
+    .byte $00,$01,$FF,$00,$FF,$00,$FF,$00,$FE,$00,$FE,$00,$FD,$00,$FC,$00
+    .byte $FB,$00,$F9,$00,$F8,$00,$F6,$00,$F4,$00,$F3,$00,$F1,$00,$EE,$00
+    .byte $EC,$00,$EA,$00,$E7,$00,$E4,$00,$E1,$00,$DE,$00,$DB,$00,$D8,$00
+    .byte $D4,$00,$D1,$00,$CD,$00,$C9,$00,$C5,$00,$C1,$00,$BD,$00,$B9,$00
+    .byte $B5,$00,$B0,$00,$AB,$00,$A7,$00,$A2,$00,$9D,$00,$98,$00,$93,$00
+    .byte $8E,$00,$88,$00,$83,$00,$7E,$00,$78,$00,$73,$00,$6D,$00,$67,$00
+    .byte $61,$00,$5C,$00,$56,$00,$50,$00,$4A,$00,$44,$00,$3E,$00,$38,$00
+    .byte $31,$00,$2B,$00,$25,$00,$1F,$00,$19,$00,$12,$00,$0C,$00,$06,$00
+    .byte $00,$00,$FA,$FF,$F4,$FF,$EE,$FF,$E7,$FF,$E1,$FF,$DB,$FF,$D5,$FF
+    .byte $CF,$FF,$C8,$FF,$C2,$FF,$BC,$FF,$B6,$FF,$B0,$FF,$AA,$FF,$A4,$FF
+    .byte $9F,$FF,$99,$FF,$93,$FF,$8D,$FF,$88,$FF,$82,$FF,$7D,$FF,$78,$FF
+    .byte $72,$FF,$6D,$FF,$68,$FF,$63,$FF,$5E,$FF,$59,$FF,$55,$FF,$50,$FF
+    .byte $4B,$FF,$47,$FF,$43,$FF,$3F,$FF,$3B,$FF,$37,$FF,$33,$FF,$2F,$FF
+    .byte $2C,$FF,$28,$FF,$25,$FF,$22,$FF,$1F,$FF,$1C,$FF,$19,$FF,$16,$FF
+    .byte $14,$FF,$12,$FF,$0F,$FF,$0D,$FF,$0C,$FF,$0A,$FF,$08,$FF,$07,$FF
+    .byte $05,$FF,$04,$FF,$03,$FF,$02,$FF,$02,$FF,$01,$FF,$01,$FF,$01,$FF
+    .byte $00,$FF,$01,$FF,$01,$FF,$01,$FF,$02,$FF,$02,$FF,$03,$FF,$04,$FF
+    .byte $05,$FF,$07,$FF,$08,$FF,$0A,$FF,$0C,$FF,$0D,$FF,$0F,$FF,$12,$FF
+    .byte $14,$FF,$16,$FF,$19,$FF,$1C,$FF,$1F,$FF,$22,$FF,$25,$FF,$28,$FF
+    .byte $2C,$FF,$2F,$FF,$33,$FF,$37,$FF,$3B,$FF,$3F,$FF,$43,$FF,$47,$FF
+    .byte $4B,$FF,$50,$FF,$55,$FF,$59,$FF,$5E,$FF,$63,$FF,$68,$FF,$6D,$FF
+    .byte $72,$FF,$78,$FF,$7D,$FF,$82,$FF,$88,$FF,$8D,$FF,$93,$FF,$99,$FF
+    .byte $9F,$FF,$A4,$FF,$AA,$FF,$B0,$FF,$B6,$FF,$BC,$FF,$C2,$FF,$C8,$FF
+    .byte $CF,$FF,$D5,$FF,$DB,$FF,$E1,$FF,$E7,$FF,$EE,$FF,$F4,$FF,$FA,$FF
+    .byte $00,$00,$06,$00,$0C,$00,$12,$00,$19,$00,$1F,$00,$25,$00,$2B,$00
+    .byte $31,$00,$38,$00,$3E,$00,$44,$00,$4A,$00,$50,$00,$56,$00,$5C,$00
+    .byte $61,$00,$67,$00,$6D,$00,$73,$00,$78,$00,$7E,$00,$83,$00,$88,$00
+    .byte $8E,$00,$93,$00,$98,$00,$9D,$00,$A2,$00,$A7,$00,$AB,$00,$B0,$00
+    .byte $B5,$00,$B9,$00,$BD,$00,$C1,$00,$C5,$00,$C9,$00,$CD,$00,$D1,$00
+    .byte $D4,$00,$D8,$00,$DB,$00,$DE,$00,$E1,$00,$E4,$00,$E7,$00,$EA,$00
+    .byte $EC,$00,$EE,$00,$F1,$00,$F3,$00,$F4,$00,$F6,$00,$F8,$00,$F9,$00
+    .byte $FB,$00,$FC,$00,$FD,$00,$FE,$00,$FE,$00,$FF,$00,$FF,$00,$FF,$00
+; data region $26CF0C-$26D00C (unused): arctangent table, 257 bytes rising from $00 to $20 (the angle in 1/256 turns for the ratio smaller/larger x 256); the same bytes as Earth'sstarfighter's table at $8E28 (file $080E28) that its GetAimAngle reads, and as Wake the Baby's $25D314; nothing in Globs refers to $CF0C (no absolute operand, word or immediate pair in banks 135-137)
+    .byte $00,$00,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$02,$02,$02
+    .byte $02,$02,$02,$03,$03,$03,$03,$03,$03,$03,$04,$04,$04,$04,$04,$04
+    .byte $05,$05,$05,$05,$05,$05,$06,$06,$06,$06,$06,$06,$06,$07,$07,$07
+    .byte $07,$07,$07,$08,$08,$08,$08,$08,$08,$08,$09,$09,$09,$09,$09,$09
+    .byte $09,$0A,$0A,$0A,$0A,$0A,$0A,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0C,$0C
+    .byte $0C,$0C,$0C,$0C,$0C,$0D,$0D,$0D,$0D,$0D,$0D,$0D,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$10,$10,$10,$10,$10
+    .byte $10,$10,$11,$11,$11,$11,$11,$11,$11,$11,$12,$12,$12,$12,$12,$12
+    .byte $12,$13,$13,$13,$13,$13,$13,$13,$13,$14,$14,$14,$14,$14,$14,$14
+    .byte $14,$14,$15,$15,$15,$15,$15,$15,$15,$15,$16,$16,$16,$16,$16,$16
+    .byte $16,$16,$16,$17,$17,$17,$17,$17,$17,$17,$17,$17,$18,$18,$18,$18
+    .byte $18,$18,$18,$18,$18,$19,$19,$19,$19,$19,$19,$19,$19,$19,$1A,$1A
+    .byte $1A,$1A,$1A,$1A,$1A,$1A,$1A,$1A,$1B,$1B,$1B,$1B,$1B,$1B,$1B,$1B
+    .byte $1B,$1B,$1B,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1D,$1D,$1D
+    .byte $1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1E,$1E,$1E,$1E,$1E,$1E,$1E
+    .byte $1E,$1E,$1E,$1E,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F
+    .byte $20
+; data region $26D00D-$26D04C (unused): two 32-byte tables that follow the arctangent table in the shared math data (Fungi $05DEB5, Wake the Baby $25D415): $BC down to $C4 and $44 up to $3C in steps of 8; nothing in Globs refers to $D00D or $D02D
+    .byte $BC,$B4,$AC,$A4,$9C,$94,$8C,$84,$7C,$74,$6C,$64,$5C,$54,$4C,$44
+    .byte $3C,$04,$2C,$24,$1C,$14,$0C,$04,$FC,$F4,$EC,$E4,$DC,$D4,$CC,$C4
+    .byte $44,$4C,$54,$5C,$64,$6C,$74,$7C,$84,$8C,$94,$9C,$A4,$AC,$B4,$BC
+    .byte $C4,$CC,$D4,$DC,$E4,$EC,$F4,$FC,$04,$0C,$14,$1C,$24,$2C,$34,$3C
 LD04D:
     .byte $AF,$01,$B0,$01,$D1,$01,$F1,$01,$10,$02,$0F,$02,$EE,$01,$CE,$01
 LD05D:
@@ -1194,8 +1290,9 @@ LD143:
     .byte $00,$00,$00,$05,$00,$00,$05,$00,$00,$05,$00,$00,$05,$00,$00,$00
     .byte $00,$00,$00,$06,$00,$00,$06,$00,$00,$06,$00,$00,$06,$00,$00,$00
 LD1A3:
-    .byte $22,$21,$20,$12,$11,$10,$02,$01,$00,$22,$21,$20,$12,$10,$02,$01
-    .byte $00
+    .byte $22,$21,$20,$12,$11,$10,$02,$01,$00,$22
+; data region $26D1AD-$26D1B3 (unused): rest of a second neighbour-offset list at $D1AC ($22 $21 $20 $12 $10 $02 $01 $00: the 3x3 offsets without the centre $11) after the 9-entry list at $D1A3; MatchOrStickBall reads LDA $D1A3,Y only for Y = 0-9 (CPY #$0A at $C692), and no other operand points into $D1AD-$D1B3
+    .byte $21,$20,$12,$10,$02,$01,$00
 LD1B4:
 ; data region $26D1B4-$26D273 (table): bank 136: per-square table at $D1B4, 192 bytes (the next table starts $C0 later), indexed by the square number $0614 (LDA $D1B4,X at $C755, $C763, $C965)
     .byte $00,$00,$00,$80,$81,$82,$83,$84,$85,$86,$87,$88,$89,$00,$00,$00
@@ -1252,6 +1349,7 @@ LD444:
     .byte $7D,$8D,$9D,$AD,$BC,$BB,$BA,$B9,$B8,$B7,$B6,$B5,$B4,$B3,$A2,$92
     .byte $82,$72,$62,$52,$42,$32,$22,$12
 LD46C:
+; data region $26D46C-$26D46C (unused): entry 0 ($20, the 0 tile) of the digit tile table at $D46C: DrawCounterUnits/DrawCounterTens read LDA $D46C,X (at $C8A9/$C8CA) only after INC MatchUnits ($C880) or INC MatchTens ($C893), so X is never 0 (units 10 use the second $20 at entry 10, then the units are cleared)
     .byte $20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$20,$06,$0A,$02,$0A,$10
     .byte $11,$0F,$0F,$08,$06,$04,$12,$0B,$13,$0C,$00,$0C,$01,$03,$07,$13
     .byte $01,$0A,$05,$0E,$09,$0C,$0B,$13,$10,$01,$0B,$0F,$0D,$0E,$0A,$13
@@ -1789,14 +1887,16 @@ LD92A:
     LDA #$01                    ; D95F
     STA Ring3Redraw,X           ; D961
     RTS                         ; D964
-    .byte $A9,$00,$8D,$E5,$06,$EE,$E5,$06,$AD,$E5,$06,$AA,$AD,$E5,$06,$C9
-    .byte $0B,$B0,$08,$BD,$40,$07,$F0,$ED,$20,$81,$D9,$60,$AD,$E5,$06,$8D
-    .byte $E6,$06,$CE,$E6,$06,$AD,$E6,$06,$0A,$0A,$AA,$8E,$E7,$06,$AD,$E7
-    .byte $06,$18,$6D,$E7,$06,$A8,$A9,$00,$8D,$E8,$06,$BD,$80,$0B,$85,$04
-    .byte $A9,$04,$85,$05,$B9,$ED,$D0,$C8,$85,$02,$B9,$ED,$D0,$85,$03,$A9
-    .byte $01,$85,$06,$A9,$01,$85,$07,$20,$F3,$E8,$E8,$C8,$EE,$E8,$06,$AD
-    .byte $E8,$06,$C9,$04,$90,$D5,$AD,$E5,$06,$AA,$A9,$00,$9D,$40,$07,$E8
-    .byte $A9,$01,$9D,$40,$07,$60
+    .byte $A9
+; data region $26D966-$26D9DA (unused): ring-4 draw routines that nothing calls: $D965 (the first set flag of $0741-$074A, ring 4's Ring4Redraw, up to 10 parts) and $D981 (queues 4 ring-4 slot tiles from $0B80 at the PPU addresses of the word table $D0ED, then passes the flag on), the same code as DrawRing3Step/DrawRing3Part with $06E5-$06E8; nothing calls $D965 (no JSR/JMP operand, word or immediate pair) and $D981 is called only at $D97D inside it, so Ring4Redraw is set by RotateRing4Left/Right but never read
+    .byte $00,$8D,$E5,$06,$EE,$E5,$06,$AD,$E5,$06,$AA,$AD,$E5,$06,$C9,$0B
+    .byte $B0,$08,$BD,$40,$07,$F0,$ED,$20,$81,$D9,$60,$AD,$E5,$06,$8D,$E6
+    .byte $06,$CE,$E6,$06,$AD,$E6,$06,$0A,$0A,$AA,$8E,$E7,$06,$AD,$E7,$06
+    .byte $18,$6D,$E7,$06,$A8,$A9,$00,$8D,$E8,$06,$BD,$80,$0B,$85,$04,$A9
+    .byte $04,$85,$05,$B9,$ED,$D0,$C8,$85,$02,$B9,$ED,$D0,$85,$03,$A9,$01
+    .byte $85,$06,$A9,$01,$85,$07,$20,$F3,$E8,$E8,$C8,$EE,$E8,$06,$AD,$E8
+    .byte $06,$C9,$04,$90,$D5,$AD,$E5,$06,$AA,$A9,$00,$9D,$40,$07,$E8,$A9
+    .byte $01,$9D,$40,$07,$60
 CopyRingsToGrid:
 ; writes the five rings $0B00-$0BA7 into the cell grid $0900 through the cell tables at $D3F4-$D444
     LDX #$00                    ; D9DB
@@ -1859,6 +1959,7 @@ RunLevelEntry:
     .word SkipLevelEntry5       ; DA46
     .word StartLevel4           ; DA48
     .word SkipLevelEntry7       ; DA4A
+; data region $26DA4C-$26DA4D (table): entry 8 (word $DAFF) of the jump table after JSR JumpTableA at $DA39, indexed by LevelIndex $0690 = MatchTens (set at $C899 each time the matches counter passes a ten); its target $DAFF (LDA #$01 / STA $0693 / RTS) turns the level entries off; not reached in recorded play
     .byte $FF,$DA
 LDA4E:
     RTS                         ; DA4E

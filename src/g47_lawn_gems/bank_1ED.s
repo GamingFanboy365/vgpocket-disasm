@@ -2,6 +2,7 @@
 ; code 7119 bytes, CPU data 551, graphics 0, untouched 1182
 .segment "BANK_1ED"
 
+; data region $3DA000-$3DA000 (unused): bank 1ED $A000: bank ID byte, the bank's offset in the module in 4 KB units ($0A; bank 1EE holds $0C and 1EF $0E, as Fun Moves' $0FC-$0FF hold $18-$1E); nothing reads it; the object type table follows at $A001
     .byte $0A
 B1ED_A001:
     .addr B1ED_A021             ; A001
@@ -19,6 +20,7 @@ B1ED_A001:
     .addr LD50A                 ; A019
     .addr LD85A                 ; A01B
     .addr LD964                 ; A01D
+; data region $3DA01F-$3DA020 (table): bank 1ED: entry 15 of the object type table at $A001 (16 words up to $A021), read by EVTCVTFun with the object type (EVTType) * 2
     .addr LDB92                 ; A01F
 B1ED_A021:
     .addr B1ED_A023             ; A021
@@ -200,6 +202,7 @@ HandlePlayerPad:
     .word HeldUp                ; A189
     .word HeldOther             ; A18B
     .word HeldOther             ; A18D
+; data region $3DA18F-$3DA198 (table): bank 1ED: entries 11-15 (all HeldOther) of HandlePlayerPad's JumpTableA table at $A179 (16 words up to HeldOther $A199), read with PadHeld & $0F
     .word HeldOther             ; A18F
     .word HeldOther             ; A191
     .word HeldOther             ; A193
@@ -746,6 +749,7 @@ B1ED_A5FA:
     .addr B1ED_A686             ; A5FC
     .addr B1ED_A67C             ; A5FE
     .addr B1ED_A691             ; A600
+; data region $3DA602-$3DA603 (table): bank 1ED: entry 4 of the action table at $A5FA (entry 0 of the set table at $A5F8) (5 words up to $A604), read by EVTCVTFun with EVTAction * 2
     .addr LD9F7                 ; A602
 B1ED_A604:
     .addr B1ED_A611             ; A604
@@ -808,15 +812,22 @@ B1ED_A67C:
     .addr B1ED_A685             ; A67C
     .byte $10,$01,$00,$00,$00,$00,$FF
 B1ED_A685:
+; data region $3DA685-$3DA685 (code): bank 1ED: handler $A685 of action record $A67C (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $A685-$A685)
     .byte $60
 B1ED_A686:
+; data region $3DA686-$3DA68E (table): bank 1ED: bytes +0-+8 of action record $A686 (entry 1 of the action table at $A5FA): handler word, ticks, frame count 1, speeds (+4-+7, SetObjectSpeed), 1 frame number (+8, EVTActFun); read when EVTCVTFun sets up that action
     .addr B1ED_A690             ; A686
-    .byte $10,$01,$00,$00,$00,$00,$FF,$60
+    .byte $10,$01,$00,$00,$00,$00,$FF
+; data region $3DA68F-$3DA68F (unused): bank 1ED: a lone RTS ($60) between action record $A686 (ends at $A68E) and its handler $A690 (also an RTS); no branch, jump or pointer reaches $A68F
+    .byte $60
 B1ED_A690:
+; data region $3DA690-$3DA690 (code): bank 1ED: handler $A690 of action record $A686 (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $A690-$A690)
     .byte $60
 B1ED_A691:
     .addr B1ED_A69A             ; A691
-    .byte $03,$01,$00,$00,$00,$00,$FF
+    .byte $03,$01,$00,$00,$00,$00
+; data region $3DA699-$3DA699 (table): bank 1ED: byte +8 of action record $A691 (entry 3 of the action table at $A5FA): handler word, ticks, frame count 1, speeds (+4-+7, SetObjectSpeed), 1 frame number (+8, EVTActFun); read when EVTCVTFun sets up that action
+    .byte $FF
 B1ED_A69A:
     LDA #$00                    ; A69A
     STA Type1FallTimer          ; A69C
@@ -980,11 +991,14 @@ B1ED_A7F4:
 B1ED_A7F6:
     .addr B1ED_A7FE             ; A7F6
     .addr B1ED_A880             ; A7F8
+; data region $3DA7FA-$3DA7FD (table): bank 1ED: entries 2-3 of the action table at $A7F6 (entry 0 of the set table at $A7F4) (4 words up to $A7FE), read by EVTCVTFun with EVTAction * 2
     .addr B1ED_A8AA             ; A7FA
     .addr B1ED_A8D4             ; A7FC
 B1ED_A7FE:
     .addr B1ED_A836             ; A7FE
-    .byte $08,$04,$00,$00,$00,$00,$03,$09,$0F,$15
+    .byte $08,$04,$00,$00,$00,$00,$03
+; data region $3DA807-$3DA809 (table): bank 1ED: bytes +9-+11 of action record $A7FE (entry 0 of the action table at $A7F6): handler word, ticks, frame count 4, speeds (+4-+7, SetObjectSpeed), 4 frame numbers (+8, EVTActFun); read when EVTCVTFun sets up that action
+    .byte $09,$0F,$15
 FinishBlockPush:
 ; pushed block (object type 2): position into $05C4/$05C5, FindCellAtXY05C4, PlacePushedBlock
     LDA EVTXPosiL,X             ; A80A
@@ -1016,6 +1030,7 @@ B1ED_A836:
     LDA PlayerStepDir           ; A847
     AND #$03                    ; A84A
     JSR JumpTableA              ; A84C
+; data region $3DA84F-$3DA850 (table): bank 1ED: entry 0 (PushedBlockNoMove) of the JumpTableA table at $A84F (3 words up to PushedBlockNoMove $A855), read with PlayerStepDir & 3
     .word PushedBlockNoMove     ; A84F
     .word SetPushedBlockSpeedLeft; A851
     .word SetPushedBlockSpeedRight; A853
@@ -1046,7 +1061,9 @@ SetPushedBlockSpeedRight:
     RTS                         ; A87F
 B1ED_A880:
     .addr B1ED_A88C             ; A880
-    .byte $03,$04,$00,$00,$00,$00,$03,$09,$0F,$15
+    .byte $03,$04,$00,$00,$00,$00,$03,$09,$0F
+; data region $3DA88B-$3DA88B (table): bank 1ED: byte +11 of action record $A880 (entry 1 of the action table at $A7F6): handler word, ticks, frame count 4, speeds (+4-+7, SetObjectSpeed), 4 frame numbers (+8, EVTActFun); read when EVTCVTFun sets up that action
+    .byte $15
 B1ED_A88C:
     INC FallStepTimer           ; A88C
     LDA FallStepTimer           ; A88F
@@ -1066,12 +1083,15 @@ B1ED_A8AA:
     .addr B1ED_A8B6             ; A8AA
     .byte $03,$04,$00,$00,$00,$00,$03,$09,$0F,$15
 B1ED_A8B6:
+; data region $3DA8B6-$3DA8D3 (code): bank 1ED: handler $A8B6 of action record $A8AA (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $A8B6-$A8D3)
     .byte $EE,$76,$05,$AD,$76,$05,$C9,$09,$B0,$10,$A9,$00,$9D,$10,$09,$A9
     .byte $02,$9D,$20,$09,$A9,$00,$9D,$30,$09,$60,$20,$D1,$AA,$60
 B1ED_A8D4:
+; data region $3DA8D4-$3DA8DC (table): bank 1ED: bytes +0-+8 of action record $A8D4 (entry 3 of the action table at $A7F6): handler word, ticks, frame count 1, speeds (+4-+7, SetObjectSpeed), 1 frame number (+8, EVTActFun); read when EVTCVTFun sets up that action
     .addr B1ED_A8DD             ; A8D4
     .byte $08,$01,$00,$00,$00,$00,$FF
 B1ED_A8DD:
+; data region $3DA8DD-$3DA8E0 (code): bank 1ED: handler $A8DD of action record $A8D4 (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $A8DD-$A8E0)
     .byte $20,$16,$EA,$60
 B1ED_A8E1:
     .addr B1ED_A8E3             ; A8E1
@@ -1109,6 +1129,7 @@ B1ED_A916:
     ASL A                       ; A922
     TAY                         ; A923
     LDA B1ED_B3AC,Y             ; A924
+; data region $3DA927-$3DA934 (code): bank 1ED: the rest of the routine at $A916 after the decoded LDA $B3AC,Y at $A924, which falls into it: CMP $05C4 / BNE $A8F6 / LDA $B3AB,Y / CMP $05C5 / BNE $A8F6 / RTS
     .byte $CD,$C4,$05,$D0,$CA,$B9,$AB,$B3,$CD,$C5,$05,$D0,$C2,$60
 FindType4AtPosition:
 ; $05C6 = index of the type-4 list entry at Y $05C3, X $05C2 ($05E7 when there is none)
@@ -1308,12 +1329,15 @@ B1ED_AAA2:
     STA BlockListY,Y            ; AACA
     JSR ClearObject             ; AACD
     RTS                         ; AAD0
-    .byte $AD,$74,$05,$18,$69,$0E,$8D,$74,$05,$C9,$8D,$B0,$20,$AD,$74,$05
-    .byte $A8,$B9,$6D,$06,$C9,$02,$D0,$15,$A9,$00,$8D,$76,$05,$A9,$02,$9D
-    .byte $10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60,$A9,$16,$8D
-    .byte $DF,$0C,$AD,$74,$05,$38,$E9,$0E,$8D,$74,$05,$A8,$A9,$04,$99,$6D
-    .byte $06,$20,$D2,$A9,$AC,$78,$05,$BD,$70,$08,$99,$E8,$05,$BD,$40,$08
-    .byte $99,$FE,$05,$20,$16,$EA,$60
+    .byte $AD
+; data region $3DAAD2-$3DAADE (code): bank 1ED: routine $AAD1, called by JSR $AAD1 at $A8D1 in the handler $A8B6 of action record $A8AA; decodes cleanly to RTS at $AAFD (its middle bytes are identified as table gaps)
+    .byte $74,$05,$18,$69,$0E,$8D,$74,$05,$C9,$8D,$B0,$20,$AD,$74,$05,$A8
+    .byte $B9,$6D,$06,$C9,$02,$D0,$15,$A9,$00,$8D,$76,$05,$A9,$02,$9D,$10
+    .byte $08,$BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60,$A9,$16,$8D,$DF
+; data region $3DAB02-$3DAB27 (code): bank 1ED: the rest of routine $AAD1 (branch target $AAFE: sound request $16, cell $0574 - 14 becomes type 4, JSR $A9D2, JSR $EA16, RTS at $AB27)
+    .byte $0C,$AD,$74,$05,$38,$E9,$0E,$8D,$74,$05,$A8,$A9,$04,$99,$6D,$06
+    .byte $20,$D2,$A9,$AC,$78,$05,$BD,$70,$08,$99,$E8,$05,$BD,$40,$08,$99
+    .byte $FE,$05,$20,$16,$EA,$60
 CheckSecondType4Above:
 ; cell $05B7 - 28: if type 4 and the cell above it is type 4 too, $05C8 = 2; else that cell becomes type 2 ($0622) and FindType4TwoAbovePlayer
     LDA BlockAboveCell          ; AB28
@@ -2010,7 +2034,9 @@ B1ED_B19C:
     LDA #$00                    ; B1A4
     STA CellAnimPhase           ; B1A6
     RTS                         ; B1A9
-    .byte $20,$D1,$B1,$60
+    .byte $20
+; data region $3DB1AB-$3DB1AD (unused): bank 1ED: routine $B1AA (JSR $B1D1 / RTS); its first byte is identified as a copy; no JSR/JMP or pointer to $B1AA in the module
+    .byte $D1,$B1,$60
 FlipType7Cells:
 ; DrawCellsType7 with the block choice $0587 flipped (StateMajor3, every 16 frames)
     LDA CellAnimPhase           ; B1AE
@@ -2029,9 +2055,11 @@ B1ED_B1C3:
     LDA #$00                    ; B1CB
     STA CellAnimPhase           ; B1CD
     RTS                         ; B1D0
-    .byte $AD,$87,$05,$C9,$00,$F0,$0E,$A9,$00,$8D,$87,$05,$20,$34,$D7,$A9
-    .byte $01,$8D,$87,$05,$60,$A9,$01,$8D,$87,$05,$20,$34,$D7,$A9,$00,$8D
-    .byte $87,$05,$60
+    .byte $AD
+; data region $3DB1D2-$3DB1F3 (unused): bank 1ED: routine $B1D1, called only by the unused $B1AA: like FlipType7Cells $B1AE, flips the block choice $0587 around a JSR $D734 (instead of $B700); RTS at $B1F3
+    .byte $87,$05,$C9,$00,$F0,$0E,$A9,$00,$8D,$87,$05,$20,$34,$D7,$A9,$01
+    .byte $8D,$87,$05,$60,$A9,$01,$8D,$87,$05,$20,$34,$D7,$A9,$00,$8D,$87
+    .byte $05,$60
 StateMajor5:
     JSR ClearAllObjects         ; B1F4
     LDA #$10                    ; B1F7
@@ -3180,7 +3208,9 @@ B1ED_BBD3:
     .byte $12
 B1ED_BBD4:
     .byte $08,$00,$08,$02,$08,$04,$08,$06,$08,$08,$08,$0A,$08,$0C,$08,$0E
-    .byte $08,$10,$08,$12,$08
+    .byte $08,$10,$08
+; data region $3DBBE7-$3DBBE8 (unused): bank 1ED: entry 10 ($0812, the same as entry 0) of the digit tile table at $BBD3 (low bytes) / $BBD4 (high); DecrementGemsLeft $BB95 and DecrementGemsLeftTens $BBE9 read it with the digit * 2 after a DEC, and only set the digit to $0A when it is 0, so they read entries 0-9
+    .byte $12,$08
 DecrementGemsLeftTens:
 ; $05D5 - 1 drawn at PPU $06B8; at 0 it becomes $0A
     DEC GemsLeftDigits+1        ; BBE9
@@ -3208,6 +3238,7 @@ B1ED_BC16:
     LDA #$0A                    ; BC16
     STA GemsLeftDigits+1        ; BC18
     RTS                         ; BC1B
+; data region $3DBC1C-$3DBC1C (unused): bank 1ED: a lone RTS ($60) after the RTS at $BC1B; no branch, jump or pointer reaches it
     .byte $60
 IncrementGemsTaken:
 ; units digit $05D6 + 1 drawn at PPU $06FA; at 10 back to 0 and IncrementGemsTakenTens
@@ -3547,6 +3578,7 @@ B1ED_BE7F:
     LDA #$0A                    ; BEAB
     STA ClockDigits             ; BEAD
     JMP DecrementCounter05D1    ; BEB0
+; data region $3DBEB3-$3DBEB3 (unused): bank 1ED: a lone RTS ($60) after the JMP at $BEB0; no branch, jump or pointer reaches it
     .byte $60
 B1ED_BEB4:
     LDA ClockDigits+2           ; BEB4
@@ -3572,6 +3604,7 @@ B1ED_BEB4:
     LDA #$06                    ; BEE0
     STA ClockDigits+1           ; BEE2
     JMP B1ED_BE7F               ; BEE5
+; data region $3DBEE8-$3DBEE8 (unused): bank 1ED: a lone RTS ($60) after the JMP at $BEE5; no branch, jump or pointer reaches it
     .byte $60
 B1ED_BEE9:
     JSR ClearAllObjects         ; BEE9

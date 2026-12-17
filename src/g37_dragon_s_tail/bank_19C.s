@@ -2,6 +2,7 @@
 ; code 3172 bytes, CPU data 551, graphics 0, untouched 5738
 .segment "BANK_19C"
 
+; data region $338000-$338000 (unused): bank number byte: $08, the first byte of program bank 19C, like $0C at 19E:$C000 and $0E at 19F:$E000 (the same scheme as Sea Destroyer's $08/$0A/$0C/$0E); no instruction operand, word or immediate pair in banks 19C-19F reads $8000 (the only hits are inside sound data, a table at $D1B8 and operands of LDA #$00 / STA)
     .byte $08
 StopAllSound:
 ; clears the six channel priorities $0707-$070C and $076A, then SilenceApu
@@ -131,8 +132,10 @@ B19C_80F1:
     LDX SndScratch              ; 80F1
     LDY SndScratch+1            ; 80F3
     RTS                         ; 80F5
-    .byte $8D,$5D,$07,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$0B,$07,$D0,$0C,$AD
-    .byte $07,$07,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$81,$60
+    .byte $8D
+; data region $3380F7-$338111 (unused): rest of the sound driver routine at $80F6 (STA $075D, JMP $8013 when A is not 0, else JSR $811C when $070B = 0 and $0707 is not 0; RTS), called only from $8160 in the routine at $8142 below, which nothing calls; decodes cleanly; the words $80F6 at $334A5F/$336A5F are in graphics banks (same routine as Sea Destroyer's $8722)
+    .byte $5D,$07,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$0B,$07,$D0,$0C,$AD,$07
+    .byte $07,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$81,$60
 B19C_8112:
     LDA #$30                    ; 8112
     STA SQ1_VOL,X               ; 8114
@@ -155,6 +158,7 @@ B19C_812E:
     ORA #$08                    ; 813A
     STA SQ1_HI,Y                ; 813C
     JMP ApuWriteDelay           ; 813F
+; data region $338142-$338162 (unused): sound driver routine at $8142 that nothing calls: a frame divider on $076A/$0770, then JSR $80F6 when $0700 differs from $0769, falling into UpdateSoundChannels ($8163); decodes cleanly; no JSR/JMP operand, word or immediate pair for it in banks 19C-19F (same routine as Sea Destroyer's $876E)
     .byte $AD,$6A,$07,$F0,$11,$EE,$70,$07,$AD,$70,$07,$CD,$6A,$07,$D0,$06
     .byte $A9,$00,$8D,$70,$07,$60,$AD,$00,$07,$CD,$69,$07,$F0,$03,$20,$F6
     .byte $80
@@ -2013,6 +2017,7 @@ B19C_9130:
     .byte $45,$41,$73,$E2,$71,$41,$E3,$03,$71,$B1,$E2,$03,$23,$E3,$53,$43
     .byte $25,$21,$E4,$71,$91,$71,$93,$E3,$01,$21,$51,$FE,$FF
     .addr B19C_9130             ; 919D
+; data region $33919F-$33919F (unused): $FD byte after the closing $FE $FF $9130 jump of a song stream: the driver jumps before reaching it (the same $FD follows the streams ending at $921E and $92A8)
     .byte $FD
 B19C_91A0:
     .byte $EA,$03,$D5,$70,$02,$12,$E9,$31,$E3,$03,$E4,$71,$71,$E3,$01,$21
@@ -2024,6 +2029,7 @@ B19C_91A0:
     .byte $E3,$77,$E2,$25,$01,$E3,$71,$41,$01,$71,$45,$E4,$03,$43,$73,$21
     .byte $41,$53,$01,$21,$73,$73,$21,$41,$21,$41,$73,$23,$FE,$FF
     .addr B19C_91A0             ; 921E
+; data region $339220-$339220 (unused): $FD byte after the closing $FE $FF $91A0 jump of a song stream: the driver jumps before reaching it (the same $FD follows the streams ending at $919D and $92A8)
     .byte $FD
 B19C_9221:
     .byte $EA,$03,$D5,$02,$E3,$01,$C1,$21,$C1,$21,$21,$21,$51,$41,$01,$21
@@ -2036,6 +2042,7 @@ B19C_9221:
     .byte $01,$71,$C1,$71,$C1,$71,$C1,$71,$C1,$71,$C1,$71,$C1,$71,$C1,$71
     .byte $C1,$71,$C1,$C1,$71,$FE,$FF
     .addr B19C_9221             ; 92A8
+; data region $3392AA-$3392AA (unused): $FD byte after the closing $FE $FF $9221 jump of a song stream: the driver jumps before reaching it (the same $FD follows the streams ending at $919D and $921E)
     .byte $FD
 B19C_92AB:
     .byte $00,$05

@@ -91,7 +91,7 @@
 008C-008D MapRightLimit ; LoadMap header bytes 4-5: CheckMapRightEdge subtracts it
 008E MapObjectIndex ; SpawnMapObjects: index of the next object record of the map (INC); LoadMap 0
 008F MapObjectIndexHi ; cleared by LoadMap next to MapObjectIndex, not read
-0090 SubGameNumber ; ProMain copies the menu's byte $01FF here; low nibble = sub-game (StartSubGame, StateMajor3/4 pick bank, entry and hooks; PlaySubGameMusic requests it as song); ClearGameRAM keeps it
+0090 SubGameNumber ; ProMain copies the menu's byte $01FF here; low nibble = sub-game (StartSubGame, StateMajor3/4 pick bank, entry and hooks; PlaySubGameMusic requests it as song); ClearGameRAM keeps it; bit 4 = control mode (Joypad/Tilt) toggled by the unused TV TILT BOY marker object (bank $11 $AC5C), kept by StateMajor4's AND #$1F, read by nothing else
 0092 MotorRallyPlayer ; Motor Rally: index into MotorRallyCourse (LDY $92 / LDA $0093,Y); MotorRallyState0 stores 0, nothing else writes it
 0093 MotorRallyCourse ; Motor Rally: course number (MotorRallyPlayer is always 0, so the LDY $92 / LDA $0093,Y read is this byte itself): MotorRallyInitCourse indexes the per-course table at $B6B9 with it; State3 adds 1 when bit 6 is held, at 4 SetStateMajor $30
 0098 ShooterPlayerFlags ; Air War/Aero Engine player record $98-$9D (InitShooterPlayer: flags $8A, type 0, frame 5, X=$80, Y=$80): bit 7 alive (AirWarCheckPause), bit 0 blink (AirWarUpdateInvincibility)

@@ -31,42 +31,57 @@ B1B5_8029:
     .byte $00,$00,$00,$00,$00,$00,$07,$08,$19,$08,$07,$08,$19,$08,$08,$04
     .byte $F9,$F8,$01,$00,$F9,$00,$03,$00,$09,$F8,$05,$00,$09,$00,$07,$00
 B1B5_804D:
+; data region $36A04D-$36A05E (sprite): bank 1B5: bytes $804D-$805E of frame record $804D (entry $01 of the sprite frame table at $8001; DrawObject reads the record: CHR address +0, palette pointers +2-+9, hitbox +$0A-+$11 when the frame is set up (+$12 is not read), then the sprite count +$13 and 4 bytes per sprite, $14 + 4 * count bytes in all)
     .byte $08,$00
     .addr B1B5_81F1             ; 804F
-    .byte $00,$00,$00,$00,$00,$00,$07,$08,$19,$08,$07,$08,$19,$08,$10,$04
-    .byte $F9,$F8,$09,$00,$F9,$00,$0B,$00,$09,$F8,$0D,$00,$09,$00,$0F,$00
+    .byte $00,$00,$00,$00,$00,$00,$07,$08,$19,$08,$07,$08,$19,$08
+; data region $36A05F-$36A05F (unused): bank 1B5 $805F: byte +$12 of the frame record at $804D (entry $01 of the sprite frame table at $8001), the one header byte no routine reads: SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox read +0..+$11 and the sprite drawer starts at the count +$13 (LDY #$13 at $F698)
+    .byte $10,$04,$F9,$F8,$09,$00,$F9,$00,$0B,$00,$09,$F8,$0D,$00,$09,$00
+    .byte $0F,$00
 B1B5_8071:
     .byte $10,$00
     .addr B1B5_81F1             ; 8073
     .byte $00,$00,$00,$00,$00,$00,$17,$08,$09,$08,$17,$08,$09,$08,$10,$04
     .byte $E9,$F8,$0F,$C0,$E9,$00,$0D,$C0,$F9,$F8,$0B,$C0,$F9,$00,$09,$C0
 B1B5_8095:
+; data region $36A095-$36A0A6 (sprite): bank 1B5: bytes $8095-$80A6 of frame record $8095 (entry $03 of the sprite frame table at $8001; DrawObject reads the record: CHR address +0, palette pointers +2-+9, hitbox +$0A-+$11 when the frame is set up (+$12 is not read), then the sprite count +$13 and 4 bytes per sprite, $14 + 4 * count bytes in all)
     .byte $10,$00
     .addr B1B5_81F1             ; 8097
-    .byte $00,$00,$00,$00,$00,$00,$17,$08,$09,$08,$17,$08,$09,$08,$10,$04
-    .byte $E9,$F8,$07,$C0,$E9,$00,$05,$C0,$F9,$F8,$03,$C0,$F9,$00,$01,$C0
+    .byte $00,$00,$00,$00,$00,$00,$17,$08,$09,$08,$17,$08,$09,$08
+; data region $36A0A7-$36A0A7 (unused): bank 1B5 $80A7: byte +$12 of the frame record at $8095 (entry $03 of the sprite frame table at $8001), the one header byte no routine reads: SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox read +0..+$11 and the sprite drawer starts at the count +$13 (LDY #$13 at $F698)
+    .byte $10,$04,$E9,$F8,$07,$C0,$E9,$00,$05,$C0,$F9,$F8,$03,$C0,$F9,$00
+    .byte $01,$C0
 B1B5_80B9:
     .byte $10,$00
     .addr B1B5_81F1             ; 80BB
     .byte $00,$00,$00,$00,$00,$00,$07,$17,$09,$09,$07,$17,$09,$09,$18,$04
     .byte $F9,$E9,$11,$00,$F9,$F1,$13,$00,$F9,$F9,$15,$00,$F9,$01,$17,$00
 B1B5_80DD:
+; data region $36A0DD-$36A0EE (sprite): bank 1B5: bytes $80DD-$80EE of frame record $80DD (entry $05 of the sprite frame table at $8001; DrawObject reads the record: CHR address +0, palette pointers +2-+9, hitbox +$0A-+$11 when the frame is set up (+$12 is not read), then the sprite count +$13 and 4 bytes per sprite, $14 + 4 * count bytes in all)
     .byte $18,$00
     .addr B1B5_81F1             ; 80DF
-    .byte $00,$00,$00,$00,$00,$00,$07,$17,$09,$09,$07,$17,$09,$09,$20,$04
-    .byte $F9,$E9,$19,$00,$F9,$F1,$1B,$00,$F9,$F9,$1D,$00,$F9,$01,$1F,$00
+    .byte $00,$00,$00,$00,$00,$00,$07,$17,$09,$09,$07,$17,$09,$09
+; data region $36A0EF-$36A0EF (unused): bank 1B5 $80EF: byte +$12 of the frame record at $80DD (entry $05 of the sprite frame table at $8001), the one header byte no routine reads: SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox read +0..+$11 and the sprite drawer starts at the count +$13 (LDY #$13 at $F698)
+    .byte $20,$04,$F9,$E9,$19,$00,$F9,$F1,$1B,$00,$F9,$F9,$1D,$00,$F9,$01
+    .byte $1F,$00
 B1B5_8101:
+; data region $36A101-$36A112 (sprite): bank 1B5: bytes $8101-$8112 of frame record $8101 (entry $06 of the sprite frame table at $8001; DrawObject reads the record: CHR address +0, palette pointers +2-+9, hitbox +$0A-+$11 when the frame is set up (+$12 is not read), then the sprite count +$13 and 4 bytes per sprite, $14 + 4 * count bytes in all)
     .byte $20
 B1B5_8102:
     .byte $00
     .addr B1B5_81F1             ; 8103
-    .byte $00,$00,$00,$00,$00,$00,$07,$07,$09,$19,$07,$07,$09,$19,$20,$04
-    .byte $F9,$F9,$1F,$C0,$F9,$01,$1D,$C0,$F9,$09,$1B,$C0,$F9,$11,$19,$C0
+    .byte $00,$00,$00,$00,$00,$00,$07,$07,$09,$19,$07,$07,$09,$19
+; data region $36A113-$36A113 (unused): bank 1B5 $8113: byte +$12 of the frame record at $8101 (entry $06 of the sprite frame table at $8001), the one header byte no routine reads: SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox read +0..+$11 and the sprite drawer starts at the count +$13 (LDY #$13 at $F698)
+    .byte $20,$04,$F9,$F9,$1F,$C0,$F9,$01,$1D,$C0,$F9,$09,$1B,$C0,$F9,$11
+    .byte $19,$C0
 B1B5_8125:
+; data region $36A125-$36A136 (sprite): bank 1B5: bytes $8125-$8136 of frame record $8125 (entry $07 of the sprite frame table at $8001; DrawObject reads the record: CHR address +0, palette pointers +2-+9, hitbox +$0A-+$11 when the frame is set up (+$12 is not read), then the sprite count +$13 and 4 bytes per sprite, $14 + 4 * count bytes in all)
     .byte $20,$00
     .addr B1B5_81F1             ; 8127
-    .byte $00,$00,$00,$00,$00,$00,$07,$07,$09,$19,$07,$07,$09,$19,$20,$04
-    .byte $F9,$F9,$17,$C0,$F9,$01,$15,$C0,$F9,$09,$13,$C0,$F9,$11,$11,$C0
+    .byte $00,$00,$00,$00,$00,$00,$07,$07,$09,$19,$07,$07,$09,$19
+; data region $36A137-$36A137 (unused): bank 1B5 $8137: byte +$12 of the frame record at $8125 (entry $07 of the sprite frame table at $8001), the one header byte no routine reads: SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox read +0..+$11 and the sprite drawer starts at the count +$13 (LDY #$13 at $F698)
+    .byte $20,$04,$F9,$F9,$17,$C0,$F9,$01,$15,$C0,$F9,$09,$13,$C0,$F9,$11
+    .byte $11,$C0
 B1B5_8149:
     .byte $20,$00
     .addr B1B5_81F1             ; 814B
@@ -79,11 +94,13 @@ B1B5_8165:
     .byte $00,$00,$23,$00,$00,$08,$25,$00,$00,$10,$27,$00,$10,$00,$29,$00
     .byte $10,$08,$2B,$00,$10,$10,$2D,$00
 B1B5_8191:
+; data region $36A191-$36A1A2 (sprite): bank 1B5: bytes $8191-$81A2 of frame record $8191 (entry $0A of the sprite frame table at $8001; DrawObject reads the record: CHR address +0, palette pointers +2-+9, hitbox +$0A-+$11 when the frame is set up (+$12 is not read), then the sprite count +$13 and 4 bytes per sprite, $14 + 4 * count bytes in all)
     .byte $2E,$00
     .addr B1B5_81F1             ; 8193
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$20,$18,$00,$00,$20,$18,$3A,$06
-    .byte $00,$00,$2F,$00,$00,$08,$31,$00,$00,$10,$33,$00,$10,$00,$35,$00
-    .byte $10,$08,$37,$00,$10,$10,$39,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$20,$18,$00,$00,$20,$18
+; data region $36A1A3-$36A1A3 (unused): bank 1B5 $81A3: byte +$12 of the frame record at $8191 (entry $0A of the sprite frame table at $8001), the one header byte no routine reads: SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox read +0..+$11 and the sprite drawer starts at the count +$13 (LDY #$13 at $F698)
+    .byte $3A,$06,$00,$00,$2F,$00,$00,$08,$31,$00,$00,$10,$33,$00,$10,$00
+    .byte $35,$00,$10,$08,$37,$00,$10,$10,$39,$00
 B1B5_81BD:
     .byte $40,$00
     .addr B1B5_81F1             ; 81BF
@@ -91,7 +108,9 @@ B1B5_81BD:
     .byte $F8,$E0,$01,$00,$F8,$E8,$03,$00,$F8,$F0,$05,$00,$F8,$F8,$07,$00
     .byte $F8,$00,$09,$00,$F8,$08,$0B,$00,$F8,$10,$0D,$00,$F8,$18,$0F,$00
 B1B5_81F1:
+; data region $36A1F1-$36A1F1 (palette): bank 1B5: colour 0 of the 16-colour sprite palette at $81F1 that frame records point to (palette pointers +2-+9); SetObjectPalettes reads colours 1-15 only
     .byte $14,$17,$27,$07,$11,$3C,$20,$18,$1A,$09,$29,$28,$2C,$01,$0E,$16
+; data region $36A201-$36A230 (unused): bank 1B5 $8201-$8230: colours of palettes 2-4 of the 64-byte sprite palette block at $81F1 (all $0E, black); frame records point only to its first palette $81F1
     .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
     .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
     .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
@@ -101,9 +120,12 @@ B1B5_8231:
     .byte $00,$00,$00,$00,$00,$00,$08,$18,$08,$18,$08,$18,$08,$18,$08,$04
     .byte $F8,$E8,$01,$00,$F8,$F0,$03,$00,$F8,$08,$05,$00,$F8,$10,$07,$00
 B1B5_8255:
+; data region $36A255-$36A266 (sprite): bank 1B5: bytes $8255-$8266 of frame record $8255 (entry $0D of the sprite frame table at $8001; DrawObject reads the record: CHR address +0, palette pointers +2-+9, hitbox +$0A-+$11 when the frame is set up (+$12 is not read), then the sprite count +$13 and 4 bytes per sprite, $14 + 4 * count bytes in all)
     .byte $88,$00
     .addr B1B5_8351             ; 8257
-    .byte $00,$00,$00,$00,$00,$00,$08,$18,$08,$18,$08,$18,$08,$18,$10
+    .byte $00,$00,$00,$00,$00,$00,$08,$18,$08,$18,$08,$18,$08,$18
+; data region $36A267-$36A267 (unused): bank 1B5 $8267: byte +$12 of the frame record at $8255 (entry $0D of the sprite frame table at $8001), the one header byte no routine reads: SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox read +0..+$11 and the sprite drawer starts at the count +$13 (LDY #$13 at $F698)
+    .byte $10
 ; data region $36A268-$36A278 (sprite): frame 13 (pointer $8255): sprite count at +$13 and 4 four-byte sprite entries, read by DrawSpriteRecord $F698 (LDY #$13)
     .byte $04,$F8,$E8,$09,$00,$F8,$F0,$0B,$00,$F8,$08,$0D,$00,$F8,$10,$0F
     .byte $00
@@ -113,9 +135,12 @@ B1B5_8279:
     .byte $00,$00,$00,$00,$00,$00,$08,$18,$08,$18,$08,$18,$08,$18,$10,$04
     .byte $F8,$E8,$07,$C0,$F8,$F0,$05,$C0,$F8,$08,$03,$C0,$F8,$10,$01,$C0
 B1B5_829D:
+; data region $36A29D-$36A2AE (sprite): bank 1B5: bytes $829D-$82AE of frame record $829D (entry $0F of the sprite frame table at $8001; DrawObject reads the record: CHR address +0, palette pointers +2-+9, hitbox +$0A-+$11 when the frame is set up (+$12 is not read), then the sprite count +$13 and 4 bytes per sprite, $14 + 4 * count bytes in all)
     .byte $90,$00
     .addr B1B5_8351             ; 829F
-    .byte $00,$00,$00,$00,$00,$00,$08,$18,$08,$18,$08,$18,$08,$18,$10
+    .byte $00,$00,$00,$00,$00,$00,$08,$18,$08,$18,$08,$18,$08,$18
+; data region $36A2AF-$36A2AF (unused): bank 1B5 $82AF: byte +$12 of the frame record at $829D (entry $0F of the sprite frame table at $8001), the one header byte no routine reads: SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox read +0..+$11 and the sprite drawer starts at the count +$13 (LDY #$13 at $F698)
+    .byte $10
 ; data region $36A2B0-$36A2C0 (sprite): frame 15 (pointer $829D): sprite count at +$13 and 4 four-byte sprite entries, read by DrawSpriteRecord $F698 (LDY #$13)
     .byte $04,$F8,$E8,$0F,$C0,$F8,$F0,$0D,$C0,$F8,$08,$0B,$C0,$F8,$10,$09
     .byte $C0
@@ -125,9 +150,12 @@ B1B5_82C1:
     .byte $00,$00,$00,$00,$00,$00,$18,$08,$18,$08,$18,$08,$18,$08,$18,$04
     .byte $E8,$F8,$11,$00,$E8,$00,$13,$00,$08,$F8,$15,$00,$08,$00,$17,$00
 B1B5_82E5:
+; data region $36A2E5-$36A2F6 (sprite): bank 1B5: bytes $82E5-$82F6 of frame record $82E5 (entry $11 of the sprite frame table at $8001; DrawObject reads the record: CHR address +0, palette pointers +2-+9, hitbox +$0A-+$11 when the frame is set up (+$12 is not read), then the sprite count +$13 and 4 bytes per sprite, $14 + 4 * count bytes in all)
     .byte $98,$00
     .addr B1B5_8351             ; 82E7
-    .byte $00,$00,$00,$00,$00,$00,$18,$08,$18,$08,$18,$08,$18,$08,$20
+    .byte $00,$00,$00,$00,$00,$00,$18,$08,$18,$08,$18,$08,$18,$08
+; data region $36A2F7-$36A2F7 (unused): bank 1B5 $82F7: byte +$12 of the frame record at $82E5 (entry $11 of the sprite frame table at $8001), the one header byte no routine reads: SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox read +0..+$11 and the sprite drawer starts at the count +$13 (LDY #$13 at $F698)
+    .byte $20
 ; data region $36A2F8-$36A308 (sprite): frame 17 (pointer $82E5): sprite count at +$13 and 4 four-byte sprite entries, read by DrawSpriteRecord $F698 (LDY #$13)
     .byte $04,$E8,$F8,$19,$00,$E8,$00,$1B,$00,$08,$F8,$1D,$00,$08,$00,$1F
     .byte $00
@@ -137,14 +165,19 @@ B1B5_8309:
     .byte $00,$00,$00,$00,$00,$00,$18,$08,$18,$08,$18,$08,$18,$08,$20,$04
     .byte $E8,$F8,$17,$C0,$E8,$00,$15,$C0,$08,$F8,$13,$C0,$08,$00,$11,$C0
 B1B5_832D:
+; data region $36A32D-$36A33E (sprite): bank 1B5: bytes $832D-$833E of frame record $832D (entry $13 of the sprite frame table at $8001; DrawObject reads the record: CHR address +0, palette pointers +2-+9, hitbox +$0A-+$11 when the frame is set up (+$12 is not read), then the sprite count +$13 and 4 bytes per sprite, $14 + 4 * count bytes in all)
     .byte $A0,$00
     .addr B1B5_8351             ; 832F
-    .byte $00,$00,$00,$00,$00,$00,$18,$08,$18,$08,$18,$08,$18,$08,$20
+    .byte $00,$00,$00,$00,$00,$00,$18,$08,$18,$08,$18,$08,$18,$08
+; data region $36A33F-$36A33F (unused): bank 1B5 $833F: byte +$12 of the frame record at $832D (entry $13 of the sprite frame table at $8001), the one header byte no routine reads: SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox read +0..+$11 and the sprite drawer starts at the count +$13 (LDY #$13 at $F698)
+    .byte $20
 ; data region $36A340-$36A350 (sprite): frame 19 (pointer $832D): sprite count at +$13 and 4 four-byte sprite entries, read by DrawSpriteRecord $F698 (LDY #$13)
     .byte $04,$E8,$F8,$1F,$C0,$E8,$00,$1D,$C0,$08,$F8,$1B,$C0,$08,$00,$19
     .byte $C0
 B1B5_8351:
+; data region $36A351-$36A351 (palette): bank 1B5: colour 0 of the 16-colour sprite palette at $8351 that frame records point to (palette pointers +2-+9); SetObjectPalettes reads colours 1-15 only
     .byte $14,$17,$27,$07,$11,$3C,$20,$18,$1A,$09,$29,$28,$2C,$01,$0E,$16
+; data region $36A361-$36A37B (unused): bank 1B5 $8361-$837B: colours of palettes 2 and 3 of the 64-byte sprite palette block at $8351 (all $0E); frame records point only to its first palette $8351 (the rest of the block is identified)
     .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
     .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
     .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
@@ -275,8 +308,10 @@ B1B5_8481:
     LDX SndScratch              ; 8481
     LDY SndScratch+1            ; 8483
     RTS                         ; 8485
-    .byte $8D,$6F,$0C,$C9,$00,$F0,$03,$4C,$A3,$83,$AD,$1D,$0C,$D0,$0C,$AD
-    .byte $19,$0C,$F0,$07,$A2,$00,$A0,$00,$20,$AC,$84,$60
+    .byte $8D
+; data region $36A487-$36A4A1 (unused): bank 1B5 $8487-$84A1: the rest of the sound driver routine at $8486 (STA $0C6F, CMP #0, BEQ, JMP $83A3, else unless channel 0 is busy JSR RestoreMusicChannel $84AC for channel 0, RTS), the same code as ApplySoundMute in Fun Moves ($0FD:$80F6); its only caller is the JSR $8486 at $84EF inside the uncalled entry at $84D2
+    .byte $6F,$0C,$C9,$00,$F0,$03,$4C,$A3,$83,$AD,$1D,$0C,$D0,$0C,$AD,$19
+    .byte $0C,$F0,$07,$A2,$00,$A0,$00,$20,$AC,$84,$60
 B1B5_84A2:
     LDA #$30                    ; 84A2
     STA SQ1_VOL,X               ; 84A4
@@ -299,6 +334,7 @@ B1B5_84BE:
     ORA #$08                    ; 84CA
     STA SQ1_HI,Y                ; 84CC
     JMP ApuWriteDelay           ; 84CF
+; data region $36A4D2-$36A4F2 (unused): bank 1B5 $84D2-$84F2: sound driver entry that nothing calls: frame divider ($0C7C, counter $0C82), then the mute check with JSR $8486 when $0C12 differs from $0C7B, then runs into UpdateSoundChannels $84F3; the same library code as the never-run entry at $8142 in Fun Moves; no JSR/JMP operand, word or immediate pair gives $84D2
     .byte $AD,$7C,$0C,$F0,$11,$EE,$82,$0C,$AD,$82,$0C,$CD,$7C,$0C,$D0,$06
     .byte $A9,$00,$8D,$82,$0C,$60,$AD,$12,$0C,$CD,$7B,$0C,$F0,$03,$20,$86
     .byte $84
@@ -2098,6 +2134,7 @@ B1B5_93A2:
     .byte $2C,$0D,$00,$3A,$2C,$0D,$00,$3A,$2C,$0D,$00,$45,$2C,$0D,$00,$50
     .byte $2C,$0D,$00,$5B,$2C,$0D,$00,$66,$2C,$0D,$00,$71,$2C
 B1B5_940F:
+; data region $36B40F-$36B42B (sound): bank 1B5 $940F-$942B: the channel-5 streams of the drum sounds 1-5 ($940F for sounds 1 and 2, $9415 for 3, $9422 for 4 and 5; headers $91C1-$91D4, which are identified), each running to $FF; read by the driver when PlayDrumNote ($889D) starts one of them for a noise-channel note (note-to-sound table $914B: notes 0-4 give sounds 1-5); StartSound skips a channel that holds a higher sound number (CMP SndChanSound,X / BCS), and the recordings never got a drum onto channel 5
     .byte $01,$45,$24,$21,$11,$FF
 B1B5_9415:
     .byte $01,$A2,$A1,$71,$61,$51,$50,$51,$50,$51,$50,$41,$FF
@@ -2153,6 +2190,7 @@ B1B5_94C2:
     .byte $20,$40,$51,$00,$20,$41,$E4,$B0,$E3,$00,$41,$E4,$B0,$E3,$00,$41
     .byte $E4,$9F,$FE,$FF
     .addr B1B5_94C2             ; 9546
+; data region $36B548-$36B548 (sound): bank 1B5 $9548: a $FD byte after the loop command ($FE $FF -> $94C2) that ends a channel stream; the driver always jumps back and never reads it
     .byte $FD
 B1B5_9549:
     .byte $EA,$05,$D7,$B1,$17,$72,$E4,$41,$91,$41,$91,$41,$91,$41,$91,$21
@@ -2162,6 +2200,7 @@ B1B5_9549:
     .byte $41,$01,$91,$41,$01,$91,$41,$21,$51,$41,$91,$41,$71,$41,$71,$91
     .byte $41,$01,$91,$91,$41,$01,$91,$FE,$FF
     .addr B1B5_9549             ; 95A2
+; data region $36B5A4-$36B5A4 (sound): bank 1B5 $95A4: a $FD byte after the loop command ($FE $FF -> $9549), never reached by the driver
     .byte $FD
 B1B5_95A5:
     .byte $EA,$05,$D7,$02,$E3,$41,$C1,$41,$C1,$41,$C1,$C1,$41,$21,$C1,$21
@@ -2171,18 +2210,21 @@ B1B5_95A5:
     .byte $C1,$41,$C1,$C1,$41,$21,$C1,$C1,$21,$41,$C1,$C1,$41,$41,$C1,$41
     .byte $C1,$41,$C1,$C1,$41,$FE,$FF
     .addr B1B5_95A5             ; 95FC
+; data region $36B5FE-$36B5FE (sound): bank 1B5 $95FE: a $FD byte after the loop command ($FE $FF -> $95A5), never reached by the driver
     .byte $FD
 B1B5_95FF:
 ; data region $36B5FF-$36B602 (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $945C and read by StartSound $83D5
     .byte $00,$04
     .addr B1B5_9603             ; 9601
 B1B5_9603:
+; data region $36B603-$36B608 (unused): bank 1B5 $9603-$9608: the channel-4 stream of sound $06 (header $95FF, pointer table $945C entry 6), to its $FF; the game's only sound requests are $00 and $12 (STA SndRequest at $A69D and $A335/$A5C1/$AEC2; $FE at $D189 stops all), which the request table $942C turns into sounds $28 and $08, so sound $06 never plays
     .byte $0F,$10,$AA,$F0,$EF,$FF
 B1B5_9609:
 ; data region $36B609-$36B60C (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $945C and read by StartSound $83D5
     .byte $00,$04
     .addr B1B5_960D             ; 960B
 B1B5_960D:
+; data region $36B60D-$36B61D (unused): bank 1B5 $960D-$961D: the channel-4 stream of sound $07 (header $9609), to its $FF; never played (no request selects sound $07, see $36B603)
     .byte $02,$30,$02,$F3,$BA,$83,$97,$53,$37,$23,$17,$00,$33,$03,$32,$00
     .byte $FF
 B1B5_961E:
@@ -2196,6 +2238,7 @@ B1B5_963D:
     .byte $00,$04
     .addr B1B5_9641             ; 963F
 B1B5_9641:
+; data region $36B641-$36B646 (unused): bank 1B5 $9641-$9646: the channel-4 stream of sound $09 (header $963D), to its $FF; never played (see $36B603)
     .byte $0F,$A0,$C0,$F0,$EF,$FF
 B1B5_9647:
 ; data region $36B647-$36B64A (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $945C and read by StartSound $83D5
@@ -2229,6 +2272,7 @@ B1B5_969D:
     .byte $05
     .addr B1B5_96B0             ; 96A2
 B1B5_96A4:
+; data region $36B6A4-$36B6B5 (unused): bank 1B5 $96A4-$96B5: the channel-4 ($96A4) and channel-5 ($96B0) streams of sound $0D (header $969D), each to its $FF; never played (see $36B603)
     .byte $01,$70,$A2,$F3,$BA,$83,$97,$53,$37,$23,$17,$FF
 B1B5_96B0:
     .byte $01,$AC,$00,$03,$32,$FF
@@ -2237,6 +2281,7 @@ B1B5_96B6:
     .byte $00,$05
     .addr B1B5_96BA             ; 96B8
 B1B5_96BA:
+; data region $36B6BA-$36B6CB (unused): bank 1B5 $96BA-$96CB: the channel-5 stream of sound $0E (header $96B6), to its $FF; never played (see $36B603)
     .byte $01,$EC,$ED,$ED,$7C,$EE,$EE,$EF,$EE,$BB,$BF,$BD,$BC,$EF,$EF,$EE
     .byte $EF,$FF
 B1B5_96CC:
@@ -2244,6 +2289,7 @@ B1B5_96CC:
     .byte $00,$05
     .addr B1B5_96D0             ; 96CE
 B1B5_96D0:
+; data region $36B6D0-$36B6D3 (unused): bank 1B5 $96D0-$96D3: the channel-5 stream of sound $0F (header $96CC), to its $FF; never played (see $36B603)
     .byte $02,$8E,$7E,$FF
 B1B5_96D4:
 ; data region $36B6D4-$36B6D7 (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $945C and read by StartSound $83D5

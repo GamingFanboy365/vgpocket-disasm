@@ -2,6 +2,7 @@
 ; code 3205 bytes, CPU data 408, graphics 112, untouched 5822
 .segment "BANK_10C"
 
+; data region $218000-$218000 (unused): bank 10C $8000: bank ID byte, the bank's number in the module in 8 KB units ($0C; banks 10B, 10D, 10E, 10F hold $0B, $0D, $0E, $0F at their first byte, as in Smart Monkey); nothing reads it
     .byte $0C
 StopAllSounds:
 ; clears the six channel priorities $0507-$050C and $056A, then SilenceSoundChannels
@@ -132,7 +133,9 @@ B10C_80F1:
 ApplySoundMute:
 ; sound driver, called when the mute request differs from the mute flag (CMP at $815B): A nonzero -> JMP $8013 (silence the APU); zero -> RestoreChannelVolume-style rewrite of channel 0 (JSR $811C, X = Y = 0) if channel 0 has a sound and channel 4 none; stores A in the channel register-offset byte, not in the mute flag
     .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$0B,$05,$D0,$0C,$AD
-    .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$81,$60
+    .byte $07,$05,$F0,$07,$A2,$00,$A0
+; data region $21810D-$218111 (unused): bank 10C $810D-$8111: the end of the driver routine ApplySoundMute ($80F6: operand of LDY #$00, JSR $811C, RTS); its only caller is the JSR $80F6 at $8160 inside the driver entry at $8142 (frame divider, then the mute check), which nothing calls (no JSR/JMP operand, word or immediate pair gives $8142)
+    .byte $00,$20,$1C,$81,$60
 B10C_8112:
     LDA #$30                    ; 8112
     STA SQ1_VOL,X               ; 8114
@@ -2037,6 +2040,7 @@ B10C_914B:
     .byte $E3,$B1,$E4,$B1,$B1,$B1,$E3,$B1,$E4,$B1,$B1,$E3,$01,$21,$71,$01
     .byte $01,$01,$01,$FE,$FF
     .addr B10C_914B             ; 91B0
+; data region $2191B2-$2191B2 (sound): bank 10C $91B2: a $FD byte after the loop command ($FE $FF -> $914B) that ends track 0 of sound $28 (header $9141, pointer table entry at $911C); the driver always jumps back and never reads it
     .byte $FD
 B10C_91B3:
     .byte $EA,$05,$D6,$B1,$17,$72,$E4,$71,$E3,$41,$01,$41,$01,$71,$41,$71
@@ -2045,6 +2049,7 @@ B10C_91B3:
     .byte $C3,$53,$C3,$73,$C3,$73,$C1,$E4,$71,$C1,$71,$C1,$E3,$01,$C1,$01
     .byte $FE,$FF
     .addr B10C_91B3             ; 91F5
+; data region $2191F7-$2191F7 (sound): bank 10C $91F7: a $FD byte after the loop command ($FE $FF -> $91B3) that ends track 1 of sound $28; never reached by the driver
     .byte $FD
 B10C_91F8:
     .byte $EA,$05,$D6,$02,$E3,$01,$C1,$01,$C1,$01,$C1,$01,$C1,$41,$C1,$41
@@ -2053,4 +2058,5 @@ B10C_91F8:
     .byte $C1,$51,$C1,$51,$C1,$21,$C1,$21,$C1,$21,$C1,$21,$C1,$21,$C1,$21
     .byte $C1,$01,$C1,$01,$C1,$FE,$FF
     .addr B10C_91F8             ; 923F
+; data region $219241-$219241 (sound): bank 10C $9241: a $FD byte after the loop command ($FE $FF -> $91F8) that ends track 2 of sound $28; never reached by the driver
     .incbin "baserom.bin", $219241, $0DBF   ; 0% drawn as graphics, 0% read by CPU

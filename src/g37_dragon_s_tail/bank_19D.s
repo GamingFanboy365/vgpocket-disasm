@@ -227,7 +227,9 @@ B19D_B9D2:
 B19D_B9FF:
     .byte $04,$04,$04,$04,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
     .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02
-    .byte $02,$02,$02,$02,$01,$01,$01,$01,$01,$01,$01,$01,$FF
+    .byte $02,$02,$02,$02,$01,$01,$01,$01,$01,$01,$01,$01
+; data region $33BA2B-$33BA2B (unused): $FF end mark of the 44-entry tick list $B9FF, never read: the end-object handler reads $B9FF,Y at $B9A9 only after $B9D2,Y passed CMP #$FF at $B999, and $B9D2 has its $FF at index 44 ($B9FE), so Y stays 0-43
+    .byte $FF
 B19D_BA2C:
     .addr B19D_BA2E             ; BA2C
 B19D_BA2E:
@@ -275,7 +277,9 @@ B19D_BA76:
 B19D_BA86:
     .byte $CC,$B8,$7C,$70,$FF
 B19D_BA8B:
-    .byte $02,$02,$01,$01,$FF
+    .byte $02,$02,$01,$01
+; data region $33BA8F-$33BA8F (unused): $FF end mark of the tick list $BA8B, never read: the pause-object handler reads $BA8B,Y at $BA5B only after $BA86,Y passed CMP #$FF at $BA4B, and $BA86 has its $FF at index 4, so Y stays 0-3
+    .byte $FF
 B19D_BA90:
     .addr B19D_BA9A             ; BA90
     .byte $10,$02,$00,$00,$00,$00,$0C,$0D
@@ -309,7 +313,9 @@ B19D_BAC4:
 ; data region $33BB09-$33BB0E (table): bank 19D: list read at $BACD (run handler $BAC4, type 3) with Y = $05C3 counting up until the $FF entry (index 5)
     .byte $60,$40,$20,$10,$00,$FF
 ; data region $33BB0F-$33BB13 (table): bank 19D: list read at $BAE0 with the same Y as $BB09 (indices 0-4, before $BB09 reaches $FF)
-    .byte $02,$02,$01,$01,$01,$FF
+    .byte $02,$02,$01,$01,$01
+; data region $33BB14-$33BB14 (unused): $FF end mark of the list $BB0F, never read: the handler at $BAC4 reads $BB0F,Y only after $BB09,Y passed CMP #$FF, and $BB09 has its $FF at index 5, so Y stays 0-4
+    .byte $FF
 B19D_BB15:
 ; data region $33BB15-$33BB16 (table): bank 19D: per-type table of type 4 (type table): words indexed by ($0820 & $F0) >> 3 in EVTCVTFun
     .addr B19D_BB17             ; BB15
@@ -355,7 +361,9 @@ B19D_BB34:
     .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
     .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
     .byte $03,$03,$03,$03,$03,$03,$03,$03,$02,$02,$02,$02,$02,$02,$02,$02
-    .byte $02,$02,$02,$02,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$FF
+    .byte $02,$02,$02,$02,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
+; data region $33BC01-$33BC01 (unused): $FF end mark of the list $BBC3, never read: the type 5-8 handlers read $BBC3,Y only after $BB84,Y passed CMP #$FF, and $BB84 has its $FF at index $3E, so Y stays 0-$3D
+    .byte $FF
 B19D_BC02:
 ; data region $33BC02-$33BC03 (table): bank 19D: per-type table of type 6 (type table): words indexed by ($0820 & $F0) >> 3 in EVTCVTFun
     .addr B19D_BC04             ; BC02
@@ -456,7 +464,9 @@ B19D_BE7F:
 B19D_BE8B:
 ; data region $33BE8B-$33BEA8 (code): bank 19D $BE8B-$BEA9: run handler $BE8B of object action record $BE7F (type 9, bank 19D object tables), called through JMP ($0004) in EVTRunFun
     .byte $20,$D0,$ED,$D0,$06,$A9,$40,$20,$5E,$E1,$60,$BD,$64,$06,$09,$80
-    .byte $9D,$64,$06,$A9,$70,$9D,$24,$06,$A9,$90,$9D,$28,$06,$60,$60,$00
+    .byte $9D,$64,$06,$A9,$70,$9D,$24,$06,$A9,$90,$9D,$28,$06,$60
+; data region $33BEA9-$33BEA9 (unused): a lone RTS after the RTS that ends run handler $BE8B ($BEA8), before the $00 fill: no branch, call or word reaches $BEA9 (the bytes $A9 $BE at $F8DB are LDA #<$FABE and the next opcode)
+    .byte $60,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -477,5 +487,4 @@ B19D_BE8B:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00

@@ -80,8 +80,9 @@ LC21E:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$02,$01,$02,$01,$02,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$02,$02,$02,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00
+; data region $2AC2E3-$2AC2F2 (unused): the last 16 bytes ($00) of the 224-byte block of level 1's brick layout at $C213: LoadBrickLayout copies BrickCellCount $060D bytes (set to $D0 at $CBCF and $DB7F, or 0), and the next layout starts $E0 after
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 LC2F3:
 ; data region $2AC2F3-$2AC3C2 (table): bank 156: brick layout of level 2 at $C2F3 (pointer table $C11D): LoadBrickLayout copies $060D = $D0 bytes (set at $CBCF) into $0800
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -97,6 +98,7 @@ LC2F3:
     .byte $00,$04,$03,$03,$03,$03,$04,$00,$04,$03,$03,$03,$03,$04,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $2AC3C3-$2AC3D2 (unused): the last 16 bytes ($00) of level 2's brick layout block at $C2F3, past the $D0 bytes that LoadBrickLayout copies (see $C2E3)
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 LC3D3:
 ; data region $2AC3D3-$2AC4A2 (table): bank 156: brick layout of level 3 at $C3D3 (pointer table $C11D): LoadBrickLayout copies $060D = $D0 bytes (set at $CBCF) into $0800
@@ -113,6 +115,7 @@ LC3D3:
     .byte $03,$00,$03,$00,$03,$01,$01,$03,$01,$01,$03,$00,$03,$00,$03,$00
     .byte $00,$03,$00,$03,$01,$01,$08,$01,$08,$01,$01,$03,$00,$03,$00,$00
     .byte $00,$00,$03,$00,$00,$00,$00,$00,$00,$00,$00,$00,$03,$00,$00,$00
+; data region $2AC4A3-$2AC4B2 (unused): the last 16 bytes ($00) of level 3's brick layout block at $C3D3, past the $D0 bytes that LoadBrickLayout copies (see $C2E3)
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 LC4B3:
 ; data region $2AC4B3-$2AC582 (table): bank 156: brick layout of level 4 at $C4B3 (pointer table $C11D): LoadBrickLayout copies $060D = $D0 bytes (set at $CBCF) into $0800
@@ -129,6 +132,7 @@ LC4B3:
     .byte $03,$03,$03,$03,$03,$03,$01,$01,$01,$03,$03,$03,$03,$03,$03,$00
     .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $2AC583-$2AC592 (unused): the last 16 bytes ($00) of level 4's brick layout block at $C4B3, past the $D0 bytes that LoadBrickLayout copies (see $C2E3)
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 LC593:
 ; data region $2AC593-$2AC662 (table): bank 156: brick layout of level 5 at $C593 (pointer table $C11D): LoadBrickLayout copies $060D = $D0 bytes (set at $CBCF) into $0800
@@ -145,6 +149,7 @@ LC593:
     .byte $04,$04,$00,$04,$04,$05,$05,$05,$05,$05,$04,$04,$00,$04,$04,$00
     .byte $05,$05,$00,$04,$04,$00,$00,$00,$00,$00,$04,$04,$00,$05,$05,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $2AC663-$2AC672 (unused): the last 16 bytes ($00) of level 5's brick layout block at $C593, past the $D0 bytes that LoadBrickLayout copies (see $C2E3)
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 LC673:
 ; data region $2AC673-$2AC742 (table): bank 156: brick layout of level 6 at $C673 (pointer table $C11D): LoadBrickLayout copies $060D = $D0 bytes (set at $CBCF) into $0800
@@ -161,6 +166,7 @@ LC673:
     .byte $05,$00,$05,$01,$00,$01,$05,$00,$05,$01,$00,$01,$05,$00,$05,$00
     .byte $00,$01,$00,$05,$00,$05,$00,$01,$00,$05,$00,$05,$00,$01,$00,$00
     .byte $05,$00,$05,$00,$00,$00,$05,$00,$05,$00,$00,$00,$05,$00,$05,$00
+; data region $2AC743-$2AC752 (unused): the last 16 bytes of level 6's brick layout block at $C673 (a further row of the pattern), past the $D0 bytes that LoadBrickLayout copies (see $C2E3)
     .byte $00,$05,$00,$00,$00,$00,$00,$05,$00,$00,$00,$00,$00,$05,$00,$00
 LC753:
 ; data region $2AC753-$2AC822 (table): bank 156: brick layout of level 7 at $C753 (pointer table $C11D): LoadBrickLayout copies $060D = $D0 bytes (set at $CBCF) into $0800
@@ -177,6 +183,7 @@ LC753:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$00
     .byte $04,$03,$04,$04,$03,$04,$04,$03,$04,$04,$03,$04,$04,$03,$04,$00
+; data region $2AC823-$2AC832 (unused): the last 16 bytes of level 7's brick layout block at $C753 (a further row of the pattern), past the $D0 bytes that LoadBrickLayout copies (see $C2E3)
     .byte $05,$08,$05,$05,$08,$05,$05,$08,$05,$05,$08,$05,$05,$08,$05,$00
 LC833:
 ; data region $2AC833-$2AC902 (table): bank 156: brick layout of level 8 at $C833 (pointer table $C11D): LoadBrickLayout copies $060D = $D0 bytes (set at $CBCF) into $0800
@@ -209,6 +216,7 @@ LC913:
     .byte $00,$00,$05,$02,$02,$02,$08,$05,$08,$02,$02,$02,$05,$00,$00,$00
     .byte $00,$00,$00,$05,$05,$05,$05,$05,$05,$05,$05,$05,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $2AC9E3-$2AC9F2 (unused): the last 16 bytes ($00) of level 9's brick layout block at $C913, past the $D0 bytes that LoadBrickLayout copies (see $C2E3)
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 LC9F3:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -224,6 +232,7 @@ LC9F3:
     .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$01,$00,$00
     .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$01,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $2ACAC3-$2ACAD2 (unused): the last 16 bytes ($00) of the eleventh brick layout block at $C9F3 (pointer table entry 10; levels are 0-9), past the $D0 bytes that LoadBrickLayout would copy
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $65,$45,$74,$89,$6E,$78,$6D,$66,$8A,$7F,$68,$59,$78,$8B,$74,$80
     .byte $6D,$75,$93,$93
@@ -607,6 +616,7 @@ LCE2D:
     STA BlockHeight             ; CE34
     LDA BrickType               ; CE37
     JSR JumpTableA              ; CE3A
+; data region $2ACE3D-$2ACE3E (unused): entry 0 (HitEmptyCell) of the brick-type jump table after JSR JumpTableA at $CE3A: CheckBallHitsBrick jumps away for BrickType 0 before it (CMP #$00 / BNE / JMP $CE58 at $CE26)
     .word HitEmptyCell          ; CE3D
     .word BreakBrickType1       ; CE3F
     .word BreakBrickType2       ; CE41
@@ -617,6 +627,7 @@ LCE2D:
     .word BreakBrick            ; CE4B
     .word HitBrickType8         ; CE4D
     .word HitBrickType9         ; CE4F
+; data region $2ACE51-$2ACE54 (unused): entries 10 and 11 (HitBrickType10, HitBrickType11) of the brick-type jump table at $CE3D: brick types come only from the layouts, which hold types 0-5, 8 and 9, or are stored as 0, 6, 7 or 9 by the hit handlers
     .word HitBrickType10        ; CE51
     .word HitBrickType11        ; CE53
 CheckBallHitsBrickEnd:
@@ -1292,15 +1303,22 @@ LD3FB:
 LD3FD:
     .byte $02,$03
 LD3FF:
+; data region $2AD3FF-$2AD404 (table): paddle sprite pairs for paddle sizes 2, 3 and 4 (normal and flash frame), read by DrawPaddle with LDA $D3FF,Y / $D401,Y / $D403,Y at $D2A1/$D2BA/$D2D3 (Y = PaddleFlashFrame 0-1) when PaddleSize $0610 is 2-4 (ItemWidenPaddle raises it up to 4); not reached in recorded play
     .byte $04,$05
 LD401:
     .byte $06,$07
 LD403:
     .byte $08,$09
 LD405:
-    .byte $0D,$0E,$12,$10,$11,$12,$13,$14,$15,$16,$10,$0E,$12,$10,$11,$12
+    .byte $0D,$0E,$12,$10,$11,$12,$13,$14,$15
+; data region $2AD40E-$2AD414 (table): entries 9-15 of DrawItem's sprite table $D405, read by LDA $D405,Y at $D41B with Y = ItemKind (RandomByte AND #$0F at $D782, 0-15); not reached in recorded play
+    .byte $16,$10,$0E,$12,$10,$11,$12
 LD415:
-    .byte $0A,$0B,$0C
+    .byte $0A
+; data region $2AD416-$2AD416 (unused): entry 1 ($0B) of DrawBall's sprite table $D415 (LDA $D415,Y at $D1A3, Y = BallKind $0699): BallKind is only ever 0 (ResetGameVars) or 2 (ItemStrongBall $AEFD, $AFDA)
+    .byte $0B
+; data region $2AD417-$2AD417 (table): entry 2 ($0C) of DrawBall's sprite table $D415, read at $D1A3 when BallKind is 2 (strong ball, set by items 1 and 10 at $AEFD/$AFDA); not reached in recorded play
+    .byte $0C
 DrawItem:
 ; sprite frame from table $D405 indexed by $069A at item X/Y $068A/$068B
     LDY ItemKind                ; D418

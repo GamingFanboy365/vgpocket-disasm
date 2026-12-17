@@ -12,6 +12,7 @@ B0FC_A001:
     .addr B0FC_A3F9             ; A009
     .addr B0FC_A414             ; A00B
     .addr B0FC_A45B             ; A00D
+; data region $1F800F-$1F8010 (table): bank 0FC: entry 7 ($A50E, the pause object that SpawnPauseObject $B8CD spawns) of the object type table at $A001 (8 words up to the first group table at $A011), read by EVTCVTFun $E95B with EVTType * 2
     .addr B0FC_A50E             ; A00F
 B0FC_A011:
     .addr B0FC_A013             ; A011
@@ -19,6 +20,7 @@ B0FC_A013:
     .addr B0FC_A015             ; A013
 B0FC_A015:
     .addr B0FC_A019             ; A015
+; data region $1F8017-$1F8018 (table): bank 0FC: entry 1 ($A0DA) of type 0's action table $A015 (2 words up to its first action record $A019), read by EVTCVTFun $E9AD with EVTAction * 2
     .addr B0FC_A0DA             ; A017
 B0FC_A019:
     .addr B0FC_A025             ; A019
@@ -114,6 +116,7 @@ B0FC_A0DA:
     .addr B0FC_A0E3             ; A0DA
     .byte $10,$01,$00,$00,$00,$00,$FF
 B0FC_A0E3:
+; data region $1F80E3-$1F80F6 (code): bank 0FC: handler $A0E3 of action record $A0DA (word at +0), run through EVTRunFun's JMP ($0004); decodes to LDA $3F / BNE / ... / RTS at $A0F6
     .byte $A5,$3F,$D0,$0F,$A9,$00,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80
     .byte $9D,$70,$09,$60
 B0FC_A0F7:
@@ -251,7 +254,9 @@ B0FC_A218:
 B0FC_A219:
     .addr B0FC_A234             ; A219
     .byte $10,$01,$00,$00,$00,$00,$0F,$10,$11,$12,$13,$14,$1B,$1C,$1D,$1E
-    .byte $1F,$20,$27,$28,$29,$2A,$2B,$2C,$FF
+    .byte $1F,$20,$27,$28,$29,$2A,$2B,$2C
+; data region $1F8233-$1F8233 (table): bank 0FC: entry 18 ($FF, no sprite) of the frame list $A221 of action record $A219 (19 entries: 6 pieces x 3 piece sets, then $FF), read by EVTActFun at ObjAnimFrame, which the handler at $A2AA sets to SwapPiece1 (+6 or +12 by PieceSet); SwapPiece1 = $12 (MatchPending, $A2A5) with PieceSet 0 selects this entry
+    .byte $FF
 B0FC_A234:
     LDA EVTYPosiL,X             ; A234
     CMP SecondTargetY           ; A237
@@ -387,7 +392,9 @@ B0FC_A356:
 B0FC_A357:
     .addr B0FC_A372             ; A357
     .byte $10,$01,$00,$00,$00,$00,$15,$16,$17,$18,$19,$1A,$21,$22,$23,$24
-    .byte $25,$26,$2D,$2E,$2F,$30,$31,$32,$FF
+    .byte $25,$26,$2D,$2E,$2F,$30,$31
+; data region $1F8370-$1F8371 (table): bank 0FC: entries 17-18 of the frame list $A35F of action record $A357 (19 entries: 6 pieces x 3 piece sets, then $FF), read by EVTActFun at ObjAnimFrame, which the handler at $A3D2-$A3F5 sets from the piece number +0/+6/+12 by PieceSet
+    .byte $32,$FF
 B0FC_A372:
     LDA EVTYPosiL,X             ; A372
     CMP FirstTargetY            ; A375
@@ -517,7 +524,18 @@ B0FC_A469:
 B0FC_A46B:
     .byte $44,$45
 B0FC_A46D:
-    .byte $37,$38,$36,$3C,$47,$4A,$3A,$3B,$3D,$3D,$43,$3D,$40,$3D
+    .byte $37,$38
+B0FC_A46F:
+; data region $1F846F-$1F847A (table): bank 0FC: 2-frame lists $A46F-$A47A for action record $A461: its handler $A47B points ObjAnimList at $A469/$A46B/$A46D (PlayPhase 0), $A46F/$A471/$A473 (PlayPhase 1, immediate pairs at $A497, $A4CB, $A4F8) or $A475/$A477/$A479 (PlayPhase 2, $A4A2, $A4D6, $A503) by PieceSet; EVTActFun reads 2 frames (count +3 = 2)
+    .byte $36,$3C
+B0FC_A471:
+    .byte $47,$4A,$3A,$3B
+B0FC_A475:
+    .byte $3D,$3D
+B0FC_A477:
+    .byte $43,$3D
+B0FC_A479:
+    .byte $40,$3D
 B0FC_A47B:
     LDA PieceSet                ; A47B
     BNE B0FC_A4AD               ; A47E
@@ -532,15 +550,15 @@ B0FC_A490:
     LDA PlayPhase               ; A490
     CMP #$01                    ; A493
     BNE B0FC_A4A2               ; A495
-    LDA #$6F                    ; A497
+    LDA #<B0FC_A46F             ; A497
     STA ObjAnimListLo,X         ; A499
-    LDA #$A4                    ; A49C
+    LDA #>B0FC_A46F             ; A49C
     STA ObjAnimListHi,X         ; A49E
     RTS                         ; A4A1
 B0FC_A4A2:
-    LDA #$75                    ; A4A2
+    LDA #<B0FC_A475             ; A4A2
     STA ObjAnimListLo,X         ; A4A4
-    LDA #$A4                    ; A4A7
+    LDA #>B0FC_A475             ; A4A7
     STA ObjAnimListHi,X         ; A4A9
     RTS                         ; A4AC
 B0FC_A4AD:
@@ -558,15 +576,15 @@ B0FC_A4C4:
     LDA PlayPhase               ; A4C4
     CMP #$01                    ; A4C7
     BNE B0FC_A4D6               ; A4C9
-    LDA #$71                    ; A4CB
+    LDA #<B0FC_A471             ; A4CB
     STA ObjAnimListLo,X         ; A4CD
-    LDA #$A4                    ; A4D0
+    LDA #>B0FC_A471             ; A4D0
     STA ObjAnimListHi,X         ; A4D2
     RTS                         ; A4D5
 B0FC_A4D6:
-    LDA #$77                    ; A4D6
+    LDA #<B0FC_A477             ; A4D6
     STA ObjAnimListLo,X         ; A4D8
-    LDA #$A4                    ; A4DB
+    LDA #>B0FC_A477             ; A4DB
     STA ObjAnimListHi,X         ; A4DD
     RTS                         ; A4E0
 B0FC_A4E1:
@@ -587,12 +605,13 @@ B0FC_A4F1:
 ; data region $1F84FF-$1F8502 (code): code that decoded code at $A4FD (bank 0FC) branches, falls or calls into; not decoded by disasm.py
     .byte $9D,$10,$0A,$60
 B0FC_A503:
-    LDA #$79                    ; A503
+    LDA #<B0FC_A479             ; A503
     STA ObjAnimListLo,X         ; A505
-    LDA #$A4                    ; A508
+    LDA #>B0FC_A479             ; A508
     STA ObjAnimListHi,X         ; A50A
     RTS                         ; A50D
 B0FC_A50E:
+; data region $1F850E-$1F851C (table): bank 0FC: object type 7 (the pause object spawned by SpawnPauseObject $B8CD): group table $A50E -> set table $A510 -> action table $A512 -> action record $A514 (handler $A51D, ticks $80, 1 frame), read by EVTCVTFun $E94F, SetObjectSpeed and EVTActFun
     .addr B0FC_A510             ; A50E
 B0FC_A510:
     .addr B0FC_A512             ; A510
@@ -602,6 +621,7 @@ B0FC_A514:
     .addr B0FC_A51D             ; A514
     .byte $80,$01,$00,$00,$00,$00,$4B
 B0FC_A51D:
+; data region $1F851D-$1F853F (code): bank 0FC: handler $A51D of the pause object's action record $A514, run through EVTRunFun's JMP ($0004): checks PauseState $3F, ClearObject, places the object at $88/$98 and sets $3F = $80; ends RTS at $A53F
     .byte $A5,$3F,$D0,$04,$20,$27,$EA,$60,$A9,$80,$9D,$90,$09,$A9,$88,$9D
     .byte $90,$08,$A9,$98,$9D,$A0,$08,$BD,$B0,$08,$C9,$FF,$F0,$04,$A9,$80
     .byte $85,$3F,$60
@@ -730,9 +750,10 @@ B0FC_A62C:
     .byte $98,$02,$9E,$02,$A4,$02,$AA,$02,$B0,$02,$B6,$03,$52,$03,$58,$03
     .byte $5E,$03,$64,$03,$6A,$03,$70,$03,$76,$04,$12,$04,$18,$04,$1E,$04
     .byte $24,$04,$2A,$04,$30,$04,$36,$04,$D2,$04,$D8,$04,$DE,$04,$E4,$04
-    .byte $EA,$04,$F0,$04,$F6,$05,$92,$05,$98,$05,$9E,$05,$A4,$05,$AA,$05
-    .byte $B0,$05,$B6,$06,$52,$06,$58,$06,$5E,$06,$64,$06,$6A,$06,$70,$06
-    .byte $76
+    .byte $EA
+; data region $1F866D-$1F868C (table): bank 0FC: entries 33-48 of the PPU address table $A62B (49 words, one per board cell 0-48, up to StopObjectMotion $A68D), read by QueueBoardCellBlock $A696 with the cell number * 2
+    .byte $04,$F0,$04,$F6,$05,$92,$05,$98,$05,$9E,$05,$A4,$05,$AA,$05,$B0
+    .byte $05,$B6,$06,$52,$06,$58,$06,$5E,$06,$64,$06,$6A,$06,$70,$06,$76
 StopObjectMotion:
 ; StopObjectY then StopObjectX for object X
     JSR StopObjectY             ; A68D
@@ -1129,7 +1150,9 @@ B0FC_A9D6:
     .byte $40
 B0FC_A9D7:
     .byte $0C,$40,$0C,$40,$0C,$44,$0C,$44,$0C,$44,$0C,$48,$0C,$48,$0C,$48
-    .byte $0C,$4C,$0C,$4C,$0C,$4C,$0C
+    .byte $0C,$4C,$0C,$4C,$0C
+; data region $1F89EC-$1F89ED (unused): bank 0FC: entry 11 ($0C4C, the same value as entries 9-10) of the screen offset table $A9D6 (12 words up to DrawSwapTargetCell $A9EE); DrawMatchFrame reads it with MatchFrame * 2 ($A92A, $A99C), and MatchFrame only runs 0-10 ($A32E sets 0, $A343-$A34E stop at $0A); no other reference to $A9EC
+    .byte $4C,$0C
 DrawSwapTargetCell:
 ; board cell $0581: GetPieceTileOffset of its piece, then QueueBoardCellBlock
     LDA SecondCell              ; A9EE
@@ -1606,8 +1629,9 @@ QueueDigitTile:
 B0FC_ADDD:
     .byte $0B
 B0FC_ADDE:
-    .byte $16,$0B,$18,$0B,$1A,$0B,$1C,$0B,$1E,$0B,$20,$0B,$22,$0B,$24,$0B
-    .byte $26,$0B,$28
+    .byte $16,$0B,$18,$0B,$1A,$0B,$1C,$0B,$1E,$0B,$20
+; data region $1F8DE9-$1F8DF0 (table): bank 0FC: entries for digits 6-9 of the digit tile table $ADDD (10 words up to GetPieceTileOffset $ADF1), read by QueueDigitTile $ADC7 with the digit * 2
+    .byte $0B,$22,$0B,$24,$0B,$26,$0B,$28
 GetPieceTileOffset:
 ; Y = piece * 2: screen offset $058C/$058D from the table of piece set $05A7 (0 $B343, 1 $B34F, else $B35B)
     LDA PieceSet                ; ADF1
@@ -2596,14 +2620,18 @@ B0FC_B65B:
     .byte $3B
 B0FC_B65C:
     .byte $20,$3C,$0E,$16,$20,$3C,$0E,$27,$20,$3C,$0E,$28,$20,$3C,$0E,$12
-    .byte $20,$3C,$0E,$2A,$20,$3C,$0E,$3B,$20,$3C
+    .byte $20,$3C,$0E,$2A,$20,$3C,$0E,$3B,$20
+; data region $1F9675-$1F9675 (table): bank 0FC: 4th byte of entry 6 (the last) of the 4-byte piece palette entries at $B65A (piece set 0, 7 entries up to the set-1 table $B676), which SetSwapSpritePalettes $B43D does not read (it reads bytes 0-2 of each; the 4th bytes of the other entries are table gaps)
+    .byte $3C
 B0FC_B676:
     .byte $0E
 B0FC_B677:
     .byte $16
 B0FC_B678:
     .byte $37,$3C,$0E,$16,$2A,$3C,$0E,$27,$37,$3C,$0E,$28,$20,$3C,$0E,$28
-    .byte $20,$3C,$0E,$35,$2A,$3C
+    .byte $20,$3C,$0E,$35,$2A
+; data region $1F968D-$1F968D (table): bank 0FC: 4th byte of entry 5 (the last) of the 4-byte piece palette entries at $B676 (piece set 1, 6 entries up to the set-2 table $B68E), not read by SetSwapSpritePalettes, like the 4th byte of every entry
+    .byte $3C
 B0FC_B68E:
     .byte $0E
 B0FC_B68F:
@@ -2614,12 +2642,15 @@ B0FC_B690:
 B0FC_B6A5:
     .byte $0A
 B0FC_B6A6:
-    .byte $D6,$0A,$D8,$0A,$DA,$0A,$DC,$0A,$DE,$0A,$E0,$0A,$E2,$0A,$E4,$0A
-    .byte $E6
+    .byte $D6,$0A,$D8,$0A,$DA,$0A,$DC,$0A,$DE,$0A,$E0,$0A,$E2,$0A,$E4
+; data region $1F96B5-$1F96B6 (unused): bank 0FC: entry 8 ($0AE6, next in the $0AD6, $0AD8 ... series) of the screen offset table $B6A5 (9 entries, high byte first, up to the table $B6B7); the time bar code reads it with TimeBarTile * 2 at $B51F, and TimeBarTile only reaches 7 ($B4F5 CMP #$07 / BCC before INC, else $FF and INC to 0)
+    .byte $0A,$E6
 B0FC_B6B7:
     .byte $0A
 B0FC_B6B8:
-    .byte $16,$0A,$56,$0A,$96,$0A,$D6
+    .byte $16,$0A,$56,$0A,$96
+; data region $1F96BD-$1F96BE (unused): bank 0FC: entry 3 ($0AD6, next in the $0A16, $0A56, $0A96 series) of the screen offset table $B6B7 (4 entries up to the table $B6BF); LoseChance $B564 reads it with ChancesLost * 2, and it is only called while ChancesLost < 3 ($B505-$B50C)
+    .byte $0A,$D6
 B0FC_B6BF:
     .byte $08
 B0FC_B6C0:
@@ -3235,13 +3266,17 @@ B0FC_BC72:
 B0FC_BC7B:
     .byte $00
 B0FC_BC7C:
-    .byte $08,$02,$08,$04,$08,$06,$08,$08,$08,$0A,$08,$0C,$08,$0E,$08,$10
-    .byte $08,$12,$08
+    .byte $08
+; data region $1F9C7D-$1F9C82 (table): bank 0FC: entries for digits 1-3 of the digit tile table $BC7B (10 words, digits 0-9, up to the table $BC8F), read with the decimal digit from TakeDecimalDigit * 2 at $BB64 and four other places
+    .byte $02,$08,$04,$08,$06,$08,$08,$08,$0A,$08,$0C,$08,$0E,$08,$10,$08
+    .byte $12,$08
 B0FC_BC8F:
     .byte $40
 B0FC_BC90:
     .byte $08,$42,$08,$44,$08,$46,$08,$48,$08,$4A,$08,$4C,$08,$4E,$08,$50
-    .byte $08,$52,$08
+    .byte $08
+; data region $1F9CA1-$1F9CA2 (table): bank 0FC: entry for digit 9 of the digit tile table $BC8F (10 words up to the table $BCA3), read with the decimal digit from TakeDecimalDigit * 2 at $BA05 and six other places
+    .byte $52,$08
 B0FC_BCA3:
     .byte $58
 B0FC_BCA4:

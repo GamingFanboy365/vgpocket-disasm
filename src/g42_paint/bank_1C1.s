@@ -2,6 +2,7 @@
 ; code 6862 bytes, CPU data 426, graphics 0, untouched 1780
 .segment "BANK_1C1"
 
+; data region $382000-$382000 (unused): bank 1C1 $A000: bank ID byte ($02, the bank's offset in the module in 4 KB units, see $380000); nothing reads it
     .byte $02
 B1C1_A001:
     .addr B1C1_A019             ; A001
@@ -517,11 +518,15 @@ SetEnemy1VelocityRight:
     LDA #$00                    ; A437
     STA ObjSpeedXHi,X           ; A439
     RTS                         ; A43C
-    .byte $20,$F7,$B7,$60
+    .byte $20
+; data region $38243E-$382440 (unused): bank 1C1 $A43E-$A440: the rest of a routine at $A43D (JSR $B7F7 / RTS, its first byte identified) after the RTS of SetEnemy1VelocityRight; no JSR/JMP operand, word or immediate pair gives $A43D
+    .byte $F7,$B7,$60
 B1C1_A441:
 ; data region $382441-$382449 (table): bank 1C1: object action record at $A441 (type 1): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
     .addr B1C1_A451             ; A441
-    .byte $10,$01,$00,$00,$00,$00,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F
+    .byte $10,$01,$00,$00,$00,$00,$08
+; data region $38244A-$382450 (unused): bank 1C1 $A44A-$A450: frame list entries 1-7 of the object action record $A441 (type 1), whose frame count is 1 (+3): EVTActFun wraps the frame index at the count, and nothing else sets ObjAnimFrame for this object, so only entry 0 (+8) is read
+    .byte $09,$0A,$0B,$0C,$0D,$0E,$0F
 B1C1_A451:
 ; data region $382451-$382474 (code): bank 1C1 $A451-$A475: run handler $A451 of object action record $A441 (type 1, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
     .byte $AD,$BB,$05,$D0,$1E,$A9,$00,$8D,$8F,$05,$A9,$68,$9D,$40,$08,$A9
@@ -737,11 +742,15 @@ SetEnemy2VelocityRight:
     LDA #$00                    ; A64D
     STA ObjSpeedXHi,X           ; A64F
     RTS                         ; A652
-    .byte $20,$F7,$B7,$60
+    .byte $20
+; data region $382654-$382656 (unused): bank 1C1 $A654-$A656: the rest of a routine at $A653 (JSR $B7F7 / RTS, its first byte identified) after the RTS of SetEnemy2VelocityRight; no JSR/JMP operand, word or immediate pair gives $A653
+    .byte $F7,$B7,$60
 B1C1_A657:
 ; data region $382657-$38265F (table): bank 1C1: object action record at $A657 (type 2): run handler word (to $0A20/$0A30), frame delay, frame count 1 (to $0900), then the frame list from +8 read by EVTActFun
     .addr B1C1_A667             ; A657
-    .byte $10,$01,$00,$00,$00,$00,$10,$11,$12,$13,$14,$15,$16,$17
+    .byte $10,$01,$00,$00,$00,$00,$10
+; data region $382660-$382666 (unused): bank 1C1 $A660-$A666: frame list entries 1-7 of the object action record $A657 (type 2), whose frame count is 1: only entry 0 is read (see $38244A)
+    .byte $11,$12,$13,$14,$15,$16,$17
 B1C1_A667:
 ; data region $382667-$38268A (code): bank 1C1 $A667-$A68B: run handler $A667 of object action record $A657 (type 2, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
     .byte $AD,$BB,$05,$D0,$1E,$A9,$00,$8D,$8F,$05,$A9,$68,$9D,$40,$08,$A9
@@ -990,7 +999,9 @@ B1C1_A890:
     RTS                         ; A8BC
 B1C1_A8BD:
     .addr B1C1_A8C8             ; A8BD
-    .byte $10,$01,$00,$00,$00,$00,$1D,$1E
+    .byte $10,$01,$00,$00,$00,$00,$1D
+; data region $3828C6-$3828C6 (unused): bank 1C1 $A8C6: frame list entry 1 of the object action record $A8BD (type 5), whose frame count is 1: only entry 0 ($A8C5) is read (see $38244A)
+    .byte $1E
 ; data region $3828C7-$3828DA (code): bank 1C1 $A8C7-$A8DB: run handler $A8C8 of object action record $A8BD (type 5, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
     .byte $60
 B1C1_A8C8:
@@ -1044,7 +1055,9 @@ B1C1_A928:
     RTS                         ; A928
 B1C1_A929:
     .addr B1C1_A93B             ; A929
-    .byte $10,$01,$00,$00,$00,$00,$1F,$20,$21,$22,$23,$24,$25,$26,$27,$28
+    .byte $10,$01,$00,$00,$00,$00,$1F
+; data region $382932-$38293A (table): bank 1C1 $A932-$A93A: frame list entries 1-9 (digit frames) of the object action record $A929 (type 7, frame count 1): its run handler $A93B sets EVTConvert bit 4 (animation held) and copies BonusDigits ($05BC) into ObjAnimFrame (STA $08F0,X at $A94B), so EVTActFun reads entry +8 + digit
+    .byte $20,$21,$22,$23,$24,$25,$26,$27,$28
 B1C1_A93B:
 ; data region $38293B-$382954 (code): bank 1C1 $A93B-$A955: run handler $A93B of object action record $A929 (type 7, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
     .byte $AD,$BB,$05,$F0,$0F,$BD,$70,$09,$09,$10,$9D,$70,$09,$AD,$BC,$05
@@ -1069,7 +1082,9 @@ B1C1_A970:
     RTS                         ; A970
 B1C1_A971:
     .addr B1C1_A983             ; A971
-    .byte $10,$01,$00,$00,$00,$00,$1F,$20,$21,$22,$23,$24,$25,$26,$27,$28
+    .byte $10,$01,$00,$00,$00,$00,$1F
+; data region $38297A-$382982 (table): bank 1C1 $A97A-$A982: frame list entries 1-9 (digit frames) of the object action record $A971 (type 8): its handler $A983 copies BonusDigits+1 ($05BD) into ObjAnimFrame (STA $08F0,X at $A993) with the animation held, so EVTActFun reads entry +8 + digit
+    .byte $20,$21,$22,$23,$24,$25,$26,$27,$28
 B1C1_A983:
 ; data region $382983-$38299C (code): bank 1C1 $A983-$A99D: run handler $A983 of object action record $A971 (type 8, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
     .byte $AD,$BB,$05,$F0,$0F,$BD,$70,$09,$09,$10,$9D,$70,$09,$AD,$BD,$05
@@ -1094,7 +1109,9 @@ B1C1_A9B8:
     RTS                         ; A9B8
 B1C1_A9B9:
     .addr B1C1_A9CB             ; A9B9
-    .byte $10,$01,$00,$00,$00,$00,$1F,$20,$21,$22,$23,$24,$25,$26,$27,$28
+    .byte $10,$01,$00,$00,$00,$00,$1F
+; data region $3829C2-$3829CA (table): bank 1C1 $A9C2-$A9CA: frame list entries 1-9 (digit frames) of the object action record $A9B9 (type 9): its handler copies BonusDigits+2 ($05BE) into ObjAnimFrame (STA $08F0,X at $A9DB) with the animation held, so EVTActFun reads entry +8 + digit
+    .byte $20,$21,$22,$23,$24,$25,$26,$27,$28
 B1C1_A9CB:
 ; data region $3829CB-$3829E4 (code): bank 1C1 $A9CB-$A9E5: run handler $A9CB of object action record $A9B9 (type 9, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
     .byte $AD,$BB,$05,$F0,$0F,$BD,$70,$09,$09,$10,$9D,$70,$09,$AD,$BE,$05
@@ -1119,7 +1136,9 @@ B1C1_AA00:
     RTS                         ; AA00
 B1C1_AA01:
     .addr B1C1_AA13             ; AA01
-    .byte $10,$01,$00,$00,$00,$00,$1F,$20,$21,$22,$23,$24,$25,$26,$27,$28
+    .byte $10,$01,$00,$00,$00,$00,$1F
+; data region $382A0A-$382A12 (table): bank 1C1 $AA0A-$AA12: frame list entries 1-9 (digit frames) of the object action record $AA01 (type 10): its handler copies BonusDigits+3 ($05BF) into ObjAnimFrame (STA $08F0,X at $AA23) with the animation held, so EVTActFun reads entry +8 + digit
+    .byte $20,$21,$22,$23,$24,$25,$26,$27,$28
 B1C1_AA13:
 ; data region $382A13-$382A2C (code): bank 1C1 $AA13-$AA2D: run handler $AA13 of object action record $AA01 (type 10, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
     .byte $AD,$BB,$05,$F0,$0F,$BD,$70,$09,$09,$10,$9D,$70,$09,$AD,$BF,$05
@@ -1692,6 +1711,7 @@ B1C1_AEF3:
     LDA #$01                    ; AEF3
     JSR AddEnemy1Direction      ; AEF5
     JMP B1C1_AF5A               ; AEF8
+; data region $382EFB-$382EFB (unused): bank 1C1 $AEFB: a lone RTS after the JMP $AF5A at $AEF8; nothing jumps to $AEFB
     .byte $60
 B1C1_AEFC:
     LDA PlayerRow               ; AEFC
@@ -1860,6 +1880,7 @@ B1C1_B05A:
     LDA #$04                    ; B05A
     JSR AddEnemy1Direction      ; B05C
     JMP B1C1_B046               ; B05F
+; data region $383062-$383062 (unused): bank 1C1 $B062: a lone RTS after the JMP $B046 at $B05F; nothing jumps to $B062
     .byte $60
 GetEnemy1Delta:
 ; |player - ($0590, $0591)| into $0598/$0599, signs in $05D2/$05D3
@@ -2190,6 +2211,7 @@ B1C1_B305:
     LDA #$04                    ; B305
     JSR AddEnemy2Direction      ; B307
     JMP B1C1_B2F1               ; B30A
+; data region $38330D-$38330D (unused): bank 1C1 $B30D: a lone RTS after the JMP $B2F1 at $B30A; nothing jumps to $B30D
     .byte $60
 GetEnemy2Delta:
 ; |player - ($05A0, $05A1)| into $059E/$059F, signs in $05D4/$05D5
@@ -2304,13 +2326,22 @@ B1C1_B3E1:
 B1C1_B3E2:
     .byte $00
 B1C1_B3E3:
-    .byte $77,$00,$00
+    .byte $77
+; data region $3833E4-$3833E5 (unused): bank 1C1 $B3E4-$B3E5: bytes +$0E/+$0F of start record 0 of PlaceEraserObject ($B35F); the routine reads only +0..+$0D of each 16-byte record (LDA $B3D6,Y .. $B3E3,Y at $B36F-$B3CF)
+    .byte $00,$00
 ; data region $3833E6-$3833F3 (table): bank 1C1: start record 1 of PlaceEraserObject ($B35F, index 0-4 from CMP #$05 at $B366, 16 bytes each, bytes +0..+$0D read at $B36F-$B3CF)
-    .byte $E8,$18,$04,$C0,$08,$C0,$00,$F8,$03,$B8,$00,$7C,$01,$FC,$00,$00
-    .byte $28,$18,$04,$60,$08,$60,$00,$88,$01,$C8,$00,$44,$01,$04,$00,$00
+    .byte $E8,$18,$04,$C0,$08,$C0,$00,$F8,$03,$B8,$00,$7C,$01,$FC
+; data region $3833F4-$3833F5 (unused): bank 1C1 $B3F4-$B3F5: bytes +$0E/+$0F of start record 1 of PlaceEraserObject, never read (see $3833E4)
+    .byte $00,$00,$28,$18,$04,$60,$08,$60,$00,$88,$01,$C8,$00,$44,$01,$04
+; data region $383404-$383405 (unused): bank 1C1 $B404-$B405: bytes +$0E/+$0F of start record 2 of PlaceEraserObject, never read (see $3833E4)
+    .byte $00,$00
 ; data region $383406-$383413 (table): bank 1C1: start record 3 of PlaceEraserObject ($B35F, index 0-4 from CMP #$05 at $B366, 16 bytes each, bytes +0..+$0D read at $B36F-$B3CF)
-    .byte $48,$18,$01,$F0,$02,$F0,$00,$90,$00,$AC,$00,$68,$00,$77,$00,$00
-    .byte $E8,$18,$04,$C0,$08,$C0,$00,$F8,$03,$B8,$00,$7C,$01,$FC,$00,$00
+    .byte $48,$18,$01,$F0,$02,$F0,$00,$90,$00,$AC,$00,$68,$00,$77
+; data region $383414-$383415 (unused): bank 1C1 $B414-$B415: bytes +$0E/+$0F of start record 3 of PlaceEraserObject, never read (see $3833E4)
+    .byte $00,$00,$E8,$18,$04,$C0,$08,$C0,$00,$F8,$03,$B8,$00,$7C,$01,$FC
+; data region $383424-$383425 (unused): bank 1C1 $B424-$B425: bytes +$0E/+$0F of start record 4 of PlaceEraserObject, never read (see $3833E4)
+    .byte $00,$00
+; data region $383426-$383435 (unused): bank 1C1 $B426-$B435: a sixth 16-byte start record (index 5, the same bytes as records 0 and 3) after the five PlaceEraserObject uses; the index is RandomNext & $0F retried until below 5 (CMP #$05 at $B366), so record 5 is never read
     .byte $48,$18,$01,$F0,$02,$F0,$00,$90,$00,$AC,$00,$68,$00,$77,$00,$00
 DrawMazeBlock:
 ; the $0954 2 x 2 block at maze cell ($0589, $058A): row address from table $B468 plus column * 2
@@ -3491,8 +3522,10 @@ QueueGameOverBlock:
     STA $07                     ; BE8C
     JSR QueueScreenBlockX2      ; BE8E
     RTS                         ; BE91
-    .byte $09,$00,$08,$01,$07,$02,$06,$03,$05,$04,$04,$05,$03,$06,$02,$07
-    .byte $01,$08,$00,$09
+    .byte $09
+; data region $383E93-$383EA5 (unused): bank 1C1 $BE93-$BEA5: the rest of a 20-byte table at $BE92 (ten byte pairs 9/0, 8/1, ..., 0/9, each summing to 9; its first byte identified) between QueueGameOverBlock and FillScoreDigits; no absolute or indexed operand, word or immediate pair in the module refers to $BE80-$BEAF, and the bytes occur nowhere else in the module
+    .byte $00,$08,$01,$07,$02,$06,$03,$05,$04,$04,$05,$03,$06,$02,$07,$01
+    .byte $08,$00,$09
 FillScoreDigits:
 ; A to all seven score digits $05C1-$05C7
     STA ScoreDigits             ; BEA6
@@ -3576,6 +3609,8 @@ ShowLastRoundMessage:
     STA NMIFlag                 ; BF57
     JSR WaitNMI                 ; BF59
     RTS                         ; BF5C
+    .byte $00
+; data region $383F5E-$383FFF (other): bank 1C1 $BF5E-$BFFF: $00 fill after the last routine (RTS at $BF5C; $BF5D identified) to the end of the bank
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -3586,4 +3621,4 @@ ShowLastRoundMessage:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00
+    .byte $00,$00

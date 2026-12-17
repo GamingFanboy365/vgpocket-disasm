@@ -218,15 +218,29 @@ Sky Fighter's single record is its play area, which play does show (its record i
 Found while tracing the last unidentified bytes. Each item was checked for readers: no `JSR`,
 `JMP`, jump-table entry or pointer reaches it, and no recording touches it.
 
-* **Shared engine: stages 0-2.** The stage records 0-2 (bank $1E, $C00F-$C062, with palettes at
+* **Shared engine: stages 0-2 and the TV TILT BOY menu.** The stage records 0-2 (bank $1E, $C00F-$C062, with palettes at
   $C01B, $C037 and $C053) and their screens (bank $1D, $8000-$8BFF) are never loaded. The stage
-  number `$4E` is only ever set to 3 (Motor Rally, $A8EB), 4 ($A04C, bank $18), 5 (Bandit Racer,
-  $B55F) and 6 ($BA57, bank $18).
+  number `$4E` is only ever set to 3 (Motor Rally, $A8EB), 4 (Butterfly Catch, $A04C, bank $18), 5 (Bird Droppings,
+  $B55F, bank $11) and 6 (Go Ball, $BA57, bank $18).
   Loaded by patching the stage number at $BA57 in a copy of the ROM, they show a FAST RUNNER
   title (stage 0), a Rally RACER title (stage 1) and a TV TILT BOY menu (stage 2) listing ten games
   in two columns, five "For Joypad Control" (Runner Car, Motor Rally, Ocean Quest, Last Cabra, Aero
   Engine) and five "For Tilt Control" (Insect Chase, Pinball Track, Birdie Nest, Bingo Zap, Spin
-  Ball): a front end from an earlier use of the engine (screenshots in the Shared engine article).
+  Ball). The READY and the lives and timer sprites in those screenshots are Go Ball's own.
+  Two objects of the menu survive in bank $11, types 10 and 11 of its object table ($A015/$A017 ->
+  $AB72 and $AC4D, handlers $AB81 and $AC5C); nothing creates them. The cursor (frame $33) moves
+  the sub-game number in `$90` with the pad (Up/Down within a column of five, Left/Right between the
+  columns, Select to the next game) and sits beside the name (Y from $AC39, X from $AC43), so the
+  columns are sub-games 0-4 and 5-9 in order. The marker (frame $32) toggles bit 4 of `$90` with
+  Select and sits on the "For Joypad Control" or "For Tilt Control" box (Y $D7, X $40/$C0). Checked in
+  a patched copy of the ROM (stage 2 loaded, both objects created, frames taken from bank $10).
+  Missing: anything that loads stages 0-2, creates the objects or starts the chosen game; major
+  states 1, 2, 5 and 6 are single-RTS stubs that are never entered. A ten-byte table at $C254
+  ($00, $01, then $FF eight times) that nothing reads may have given each sub-game's title stage
+  (FAST RUNNER for sub-game 0, Rally RACER for 1); this is inferred from its values only. No tilt input
+  exists: the engine reads only the serial pads (`$4016/$4017` bit 0), every sub-game reads the
+  same pad-1 bytes, and nothing reads bit 4 of `$90` (StateMajor4 keeps it with `AND #$1F`).
+  ([wiki article](../wiki/Shared_engine.wiki))
 * **Paddle Ball and Rainbows: a shared bank neither uses.** File $1A2000-$1A2DF9 (Paddle Ball) and
   $3E2000-$3E2DF9 (Rainbows) are byte for byte the same 3,578 bytes. Neither game ever maps that
   bank, and it is not one of their stage-screen banks.

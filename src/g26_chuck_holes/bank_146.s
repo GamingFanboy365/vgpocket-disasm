@@ -1256,10 +1256,12 @@ LD988:
     CPX #$0E                    ; D989
     BNE LD95E                   ; D98B
     RTS                         ; D98D
-    .byte $A2,$00,$BD,$F2,$0A,$29,$0F,$F0,$2E,$A9,$FF,$9D,$4C,$0E,$20,$59
-    .byte $D7,$A0,$19,$B9,$F2,$0A,$29,$0F,$F0,$18,$A9,$FF,$99,$4C,$0E,$20
-    .byte $B0,$D7,$20,$07,$D8,$90,$0B,$20,$6A,$D8,$98,$9D,$4C,$0E,$8A,$99
-    .byte $4C,$0E,$C8,$C0,$1A,$D0,$DC,$E8,$E0,$01,$D0,$C6,$60
+    .byte $A2
+; data region $28D98F-$28D9CA (unused): bank 146 $D98F-$D9CA: the rest of a hit-check loop at $D98E (its first byte is identified): for object 0 when its hit class is set, mark $0E4C,X = $FF and test it against object 25 (HitCenterOfX $D759, HitCenterOfY $D7B0, TestHitOverlap $D807, RecordHit $D86A, partners into $0E4C), RTS at $D9CA; like CheckPlayerHits of other kernel games; no JSR/JMP operand, word or immediate pair gives $D98E
+    .byte $00,$BD,$F2,$0A,$29,$0F,$F0,$2E,$A9,$FF,$9D,$4C,$0E,$20,$59,$D7
+    .byte $A0,$19,$B9,$F2,$0A,$29,$0F,$F0,$18,$A9,$FF,$99,$4C,$0E,$20,$B0
+    .byte $D7,$20,$07,$D8,$90,$0B,$20,$6A,$D8,$98,$9D,$4C,$0E,$8A,$99,$4C
+    .byte $0E,$C8,$C0,$1A,$D0,$DC,$E8,$E0,$01,$D0,$C6,$60
 ClearHitFlags:
 ; clears bit 6 of $0B0C for all 26 objects
     LDX #$00                    ; D9CB

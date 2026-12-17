@@ -2,6 +2,7 @@
 ; code 5116 bytes, CPU data 22, graphics 0, untouched 3473
 .segment "BANK_155"
 
+; data region $2AA000-$2AA000 (unused): bank 155 $A000: bank number byte $05 (the value RunGame stores in AddrA000Bank for this bank, LDA #$05 at $CAEB; MapRomA000 writes it unchanged), like $04 at 154:$8000; no instruction operand reads $A000 (the $00 $A0 byte pairs in banks 154-157 are inside other instructions)
     .byte $05
 FindHitBrick:
 ; looks at the cells beside the ball's cell ($063E +/- 1, 16 pixels) in EVTType: brick type into $0601, VRAM address $0606, hit-side flags; then SetBallDirectionFromHit
@@ -1586,6 +1587,7 @@ ApplyItem:
 ; caught item: 16-entry jump table by item kind $069A; every handler ends by clearing the item flag $0694
     LDA ItemKind                ; AEB0
     JSR JumpTableA              ; AEB3
+; data region $2AAEB6-$2AAEBB (table): entries 0-2 (ItemNextLevel, ItemStrongBall, ItemLoseBall) of ApplyItem's jump table after JSR JumpTableA at $AEB3, indexed by ItemKind $069A = RandomByte AND #$0F (set at $D782, 0-15); not taken in recorded play
     .word ItemNextLevel         ; AEB6
     .word ItemStrongBall        ; AEB8
     .word ItemLoseBall          ; AEBA
@@ -1593,6 +1595,7 @@ ApplyItem:
     .word ItemWidenPaddle       ; AEBE
     .word ItemLoseBall2         ; AEC0
     .word ItemShrinkPaddle      ; AEC2
+; data region $2AAEC4-$2AAED5 (table): entries 7-15 (ItemFastBall ... ItemLoseBall4) of ApplyItem's jump table at $AEB6 (ItemKind 0-15, see $AEB6); not taken in recorded play
     .word ItemFastBall          ; AEC4
     .word ItemLoseLife          ; AEC6
     .word ItemSlowBall          ; AEC8
@@ -1614,6 +1617,7 @@ ItemNextLevel:
     LDA #$01                    ; AEE8
     STA LevelEnd                ; AEEA
     JMP B155_AEFA               ; AEED
+; data region $2AAEF0-$2AAEF8 (unused): LDA #$01 / STA GameComplete $06EE / LDA #$01 / STA LevelEnd $06D8 after the JMP $AEFA at $AEED in ItemNextLevel: the level-9 test branches past it (BCS $AEFA at $AEDB) and no branch, jump or word reaches $AEF0
     .byte $A9,$01,$8D,$EE,$06,$A9,$01,$8D,$D8,$06
 B155_AEFA:
     JMP B155_B032               ; AEFA
@@ -2074,9 +2078,11 @@ B155_B2CE:
     .byte $14,$A9,$00,$8D,$D3,$06,$EE,$D4,$06,$AD,$D4,$06,$C9,$03,$D0,$05
     .byte $A9,$00,$8D,$D4,$06,$AC,$D4,$06,$B9,$1B,$B4,$AE,$D0,$06,$A0,$C0
     .byte $20,$97,$E9,$AC,$D4,$06,$B9,$1E,$B4,$AE,$D1,$06,$A0,$C0,$20,$97
-    .byte $E9,$4C,$1F,$B3,$AC,$D7,$06,$A9,$24,$A2,$80,$A0,$70,$20,$97,$E9
-    .byte $AD,$D1,$06,$38,$E9,$01,$8D,$D1,$06,$AD,$D0,$06,$38,$E9,$01,$8D
-    .byte $D0,$06,$AD,$D0,$06,$C9,$01,$B0,$05,$A9,$01,$8D,$D2,$06,$60
+    .byte $E9,$4C,$1F,$B3,$AC,$D7,$06
+; data region $2AB316-$2AB33D (unused): rest of the routine at $B2CF that nothing calls (from $B316 to its RTS at $B33D): it moves two sprites from the tables $B41B/$B41E left along Y = $C0 (frame step every 8 frames in $06D3/$06D4, DrawSpriteAt $E997) and draws sprite $24 at $80,$70 once $06D2 is set; no JSR/JMP operand, word or immediate pair for $B2CF in banks 154-157, and its variables $06D0-$06D4 are otherwise only cleared
+    .byte $A9,$24,$A2,$80,$A0,$70,$20,$97,$E9,$AD,$D1,$06,$38,$E9,$01,$8D
+    .byte $D1,$06,$AD,$D0,$06,$38,$E9,$01,$8D,$D0,$06,$AD,$D0,$06,$C9,$01
+    .byte $B0,$05,$A9,$01,$8D,$D2,$06,$60
 FillTopRowsWithBlock:
 ; QueueScreenBlockVars of the 2 x 2 block at screen offset $0344 to offsets $00-$1C, two per frame
     LDA #$00                    ; B33E
@@ -2175,7 +2181,9 @@ B155_B415:
     LDA #$00                    ; B415
     STA LevelRedraw             ; B417
     RTS                         ; B41A
-    .byte $1E,$1F,$20,$21,$22,$23
+    .byte $1E
+; data region $2AB41C-$2AB420 (unused): entries 1-2 of the sprite table $B41B ($1F, $20) and the table $B41E ($21-$23), read only by LDA $B41B,Y / LDA $B41E,Y at $B2F7/$B305 (Y = $06D4, 0-2) in the uncalled routine $B2CF; the byte $B41B itself is only the 6502's dummy read after the RTS at $B41A
+    .byte $1F,$20,$21,$22,$23
 DrawScore:
 ; when $06AC is set: carries the score digits $06A6-$06AB, then six DrawDigit digits at $0358-$035D
     LDA ScoreRedraw             ; B421

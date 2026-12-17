@@ -80,6 +80,7 @@ LC180:
     JMP LC180                   ; C18F
 LC192:
     JMP RunGame                 ; C192
+; data region $1DC195-$1DC195 (unused): bank 0EE $C195: a lone RTS after the JMP RunGame at $C192; no branch or call reaches it
     .byte $60
 PlayTurnPlayer1:
 ; copies player 1's lives and score digits to the working copies, then runs the level routine for level $062A (ten-entry table)
@@ -214,8 +215,10 @@ LC2C0:
     STA P2Lives                 ; C2C5
 LC2C8:
     RTS                         ; C2C8
-    .byte $A9,$55,$8D,$02,$07,$A9,$B0,$8D,$03,$07,$A9,$22,$8D,$06,$07,$A9
-    .byte $00,$8D,$0D,$06,$8D,$31,$06
+    .byte $A9
+; data region $1DC2CA-$1DC2DF (unused): bank 0EE $C2CA-$C2DF: the rest of a routine at $C2C9 (its first byte is marked read only by the dummy read after the RTS at $C2C8): title cursor X $55, Y $B0 and sprite $22 into $0702/$0703/$0706, $060D = $0631 = 0, then it runs into the decoded code at $C2E0; no JSR/JMP operand, word or immediate pair gives $C2C9, so the title cursor sprite stays 0
+    .byte $55,$8D,$02,$07,$A9,$B0,$8D,$03,$07,$A9,$22,$8D,$06,$07,$A9,$00
+    .byte $8D,$0D,$06,$8D,$31,$06
     LDA #$00                    ; C2E0
     STA StageStartScrollY       ; C2E2
     LDA #$00                    ; C2E4

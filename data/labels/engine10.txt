@@ -689,3 +689,13 @@
 ; round 7
 01E DA49 GetDirectionVelocitySpeed4 ; GetDirectionVelocity with Y = 4: table words $DAF1/$DB31[A] shifted left twice into $E0/$E1, $E2/$E3 (saves Y in $D1 but reloads it from $D0)
 01E DA70 GetDirectionVelocitySpeed8 ; GetDirectionVelocity with Y = 8: table words $DAF1/$DB31[A] shifted left three times into $E0/$E1, $E2/$E3 (saves Y in $D0 but reloads it from $D1)
+; ---- unused TV TILT BOY menu objects (bank $11, object types 10 and 11; nothing creates them)
+011 AB72 TvTiltBoyCursorType ; object record of type 10 ($A015): chain to action $AB78, handler $AB81, frame $33
+011 AB81 TvTiltBoyMoveCursor ; moves the sub-game number in $90 with the pad (Up/Down in a column of five, Left/Right between columns, Select +1), sound $14, places the arrow beside the name
+011 AC39 TvTiltBoyCursorY ; 10 bytes: Y $84-$C4 per sub-game
+011 AC43 TvTiltBoyCursorX ; 10 bytes: X $0C (sub-games 0-4) or $8C (5-9)
+011 AC4D TvTiltBoyControlMarkerType ; object record of type 11 ($A017): handler $AC5C, frame $32
+011 AC5C TvTiltBoyToggleControl ; Select flips bit 4 of $90 (Joypad/Tilt), sound $14, places the marker on the chosen box
+011 AC88 TvTiltBoyMarkerY ; 2 bytes: Y $D7
+011 AC8A TvTiltBoyMarkerX ; 2 bytes: X $40 (Joypad) or $C0 (Tilt)
+01E C254 SubGameTitleStage ; 10 bytes $00, $01, $FF x8, never read; fits a title stage per sub-game (FAST RUNNER for 0, Rally RACER for 1), inferred

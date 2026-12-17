@@ -2,6 +2,7 @@
 ; code 5937 bytes, CPU data 508, graphics 0, untouched 4108
 .segment "BANK_141"
 
+; data region $282000-$282000 (unused): bank 141 $A000: bank ID byte, the bank's offset in the module in 4 KB units ($02; bank 143 holds $06 and 147 $0E); nothing reads it; the object type table follows at $A001
     .byte $02
 B141_A001:
     .addr B141_A025             ; A001
@@ -407,9 +408,13 @@ B141_A31E:
     RTS                         ; A345
 B141_A346:
     .addr B141_A350             ; A346
-    .byte $01,$01,$00,$00,$00,$00
+    .byte $01,$01
+; data region $28234A-$28234D (table): bank 141: speed bytes +4-+7 (all zero) of action record $A346 (entry 2 of the action table at $A231), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $28234E-$28234E (table): bank 141: object action record at $A346: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
-    .byte $FF,$FF
+    .byte $FF
+; data region $28234F-$28234F (unused): bank 141 $A34F: a second $FF after the one-entry frame list ($FF at $A34E) of action record $A346, before its handler at $A350; the frame count is 1, so EVTActFun never reads it (every record here whose only frame is $FF has this extra $FF)
+    .byte $FF
 B141_A350:
 ; data region $282350-$282353 (code): bank 141: object handler code from $A350, the handler word of the action record at $A346, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
     .byte $20,$56,$BE,$60
@@ -528,9 +533,13 @@ B141_A436:
     RTS                         ; A45D
 B141_A45E:
     .addr B141_A468             ; A45E
-    .byte $01,$01,$00,$00,$00,$00
+    .byte $01,$01
+; data region $282462-$282465 (table): bank 141: speed bytes +4-+7 (all zero) of action record $A45E (entry 2 of the action table at $A358), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $282466-$282466 (table): bank 141: object action record at $A45E: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
-    .byte $FF,$FF
+    .byte $FF
+; data region $282467-$282467 (unused): bank 141 $A467: a second $FF after the one-entry frame list of action record $A45E, before its handler at $A468; frame count 1, never read (see $A34F)
+    .byte $FF
 B141_A468:
 ; data region $282468-$28246B (code): bank 141: object handler code from $A468, the handler word of the action record at $A45E, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
     .byte $20,$56,$BE,$60
@@ -611,7 +620,9 @@ B141_A4F5:
 B141_A51E:
 ; data region $28251E-$282521 (table): bank 141: object action record at $A51E (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_A527             ; A51E
-    .byte $10,$01,$00,$00,$00,$00
+    .byte $10,$01
+; data region $282522-$282525 (table): bank 141: speed bytes +4-+7 (all zero) of action record $A51E (entry 1 of the action table at $A470), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $282526-$282526 (table): bank 141: object action record at $A51E: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
     .byte $11
 B141_A527:
@@ -624,9 +635,13 @@ B141_A527:
 B141_A576:
 ; data region $282576-$282579 (table): bank 141: object action record at $A576 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_A580             ; A576
-    .byte $01,$01,$00,$00,$00,$00
+    .byte $01,$01
+; data region $28257A-$28257D (table): bank 141: speed bytes +4-+7 (all zero) of action record $A576 (entry 2 of the action table at $A470), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $28257E-$28257E (table): bank 141: object action record at $A576: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
-    .byte $FF,$FF
+    .byte $FF
+; data region $28257F-$28257F (unused): bank 141 $A57F: a second $FF after the one-entry frame list of action record $A576, before its handler at $A580; frame count 1, never read (see $A34F)
+    .byte $FF
 B141_A580:
 ; data region $282580-$282583 (code): bank 141: object handler code from $A580, the handler word of the action record at $A576, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
     .byte $20,$56,$BE,$60
@@ -706,7 +721,9 @@ B141_A60D:
 B141_A636:
 ; data region $282636-$282639 (table): bank 141: object action record at $A636 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_A63F             ; A636
-    .byte $10,$01,$00,$00,$00,$00
+    .byte $10,$01
+; data region $28263A-$28263D (table): bank 141: speed bytes +4-+7 (all zero) of action record $A636 (entry 1 of the action table at $A588), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $28263E-$28263E (table): bank 141: object action record at $A636: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
     .byte $11
 B141_A63F:
@@ -719,9 +736,13 @@ B141_A63F:
 B141_A68E:
 ; data region $28268E-$282691 (table): bank 141: object action record at $A68E (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_A698             ; A68E
-    .byte $01,$01,$00,$00,$00,$00
+    .byte $01,$01
+; data region $282692-$282695 (table): bank 141: speed bytes +4-+7 (all zero) of action record $A68E (entry 2 of the action table at $A588), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $282696-$282696 (table): bank 141: object action record at $A68E: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
-    .byte $FF,$FF
+    .byte $FF
+; data region $282697-$282697 (unused): bank 141 $A697: a second $FF after the one-entry frame list of action record $A68E, before its handler at $A698; frame count 1, never read (see $A34F)
+    .byte $FF
 B141_A698:
 ; data region $282698-$28269B (code): bank 141: object handler code from $A698, the handler word of the action record at $A68E, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
     .byte $20,$56,$BE,$60
@@ -811,7 +832,9 @@ B141_A734:
 B141_A75D:
 ; data region $28275D-$282760 (table): bank 141: object action record at $A75D (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_A766             ; A75D
-    .byte $10,$01,$00,$00,$00,$00
+    .byte $10,$01
+; data region $282761-$282764 (table): bank 141: speed bytes +4-+7 (all zero) of action record $A75D (entry 1 of the action table at $A6A0), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $282765-$282765 (table): bank 141: object action record at $A75D: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
     .byte $24
 B141_A766:
@@ -829,9 +852,13 @@ B141_A766:
 B141_A7F7:
 ; data region $2827F7-$2827FA (table): bank 141: object action record at $A7F7 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_A801             ; A7F7
-    .byte $01,$01,$00,$00,$00,$00
+    .byte $01,$01
+; data region $2827FB-$2827FE (table): bank 141: speed bytes +4-+7 (all zero) of action record $A7F7 (entry 2 of the action table at $A6A0), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $2827FF-$2827FF (table): bank 141: object action record at $A7F7: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
-    .byte $FF,$FF
+    .byte $FF
+; data region $282800-$282800 (unused): bank 141 $A800: a second $FF after the one-entry frame list of action record $A7F7, before its handler at $A801; frame count 1, never read (see $A34F)
+    .byte $FF
 B141_A801:
 ; data region $282801-$282804 (code): bank 141: object handler code from $A801, the handler word of the action record at $A7F7, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
     .byte $20,$56,$BE,$60
@@ -921,26 +948,34 @@ B141_A89D:
 B141_A8C6:
 ; data region $2828C6-$2828C9 (table): bank 141: object action record at $A8C6 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_A8CF             ; A8C6
-    .byte $10,$01,$00,$00,$00,$00
+    .byte $10,$01
+; data region $2828CA-$2828CD (table): bank 141: speed bytes +4-+7 (all zero) of action record $A8C6 (entry 1 of the action table at $A809), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $2828CE-$2828CE (table): bank 141: object action record at $A8C6: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
     .byte $24
 B141_A8CF:
+; data region $2828CF-$282904 (code): bank 141 $A8CF-$A904: handler $A8CF of action record $A8C6 (entry 1 of the action list $A809; the record's other bytes are read in the recordings), run by EVTRunFun's JMP ($0004); decodes cleanly (RTS at $A8F5, then JSR StopObjectY and the level target check against $BF22 by LevelIndex)
     .byte $AD,$A9,$05,$8D,$73,$05,$AD,$A8,$05,$8D,$74,$05,$20,$2E,$BB,$BD
     .byte $68,$08,$CD,$AB,$05,$B0,$10,$A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62
     .byte $0D,$A9,$00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$A9,$05,$8D,$73,$05
-    .byte $AD,$A8,$05,$8D,$74,$05,$AD,$7C,$05,$0A,$A8,$B9,$22,$BF,$CD,$74
-    .byte $05,$D0,$29,$B9,$23,$BF,$CD,$73,$05,$D0,$21,$AD,$CD,$05,$F0,$1B
-    .byte $CE,$CD,$05,$A9,$11,$8D,$94,$05,$20,$4E,$B8,$20,$C1,$BD,$20,$EB
-    .byte $BD,$A9,$12,$8D,$5F,$0F,$A9,$02,$20,$38,$BF,$60,$AD,$AB,$05,$9D
-    .byte $68,$08,$AD,$A9,$05,$8D,$73,$05,$AD,$A8,$05,$8D,$74,$05,$A9,$14
-    .byte $8D,$94,$05,$20,$93,$B3,$A9,$11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF
-    .byte $60
+    .byte $AD,$A8,$05,$8D,$74,$05,$AD,$7C
+; data region $282907-$28295F (code): bank 141 $A907-$A95F: the rest of handler $A8CF (target-cell table $BF22 by LevelIndex, JSR $B84E/$BDC1/$BDEB/$B393/$BF38, RTS at $A93A and $A95F); $A905-$A906 are identified as copies
+    .byte $05,$0A,$A8,$B9,$22,$BF,$CD,$74,$05,$D0,$29,$B9,$23,$BF,$CD,$73
+    .byte $05,$D0,$21,$AD,$CD,$05,$F0,$1B,$CE,$CD,$05,$A9,$11,$8D,$94,$05
+    .byte $20,$4E,$B8,$20,$C1,$BD,$20,$EB,$BD,$A9,$12,$8D,$5F,$0F,$A9,$02
+    .byte $20,$38,$BF,$60,$AD,$AB,$05,$9D,$68,$08,$AD,$A9,$05,$8D,$73,$05
+    .byte $AD,$A8,$05,$8D,$74,$05,$A9,$14,$8D,$94,$05,$20,$93,$B3,$A9,$11
+    .byte $8D,$5F,$0F,$A9,$00,$20,$38,$BF,$60
 B141_A960:
 ; data region $282960-$282963 (table): bank 141: object action record at $A960 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_A96A             ; A960
-    .byte $01,$01,$00,$00,$00,$00
+    .byte $01,$01
+; data region $282964-$282967 (table): bank 141: speed bytes +4-+7 (all zero) of action record $A960 (entry 2 of the action table at $A809), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $282968-$282968 (table): bank 141: object action record at $A960: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
-    .byte $FF,$FF
+    .byte $FF
+; data region $282969-$282969 (unused): bank 141 $A969: a second $FF after the one-entry frame list of action record $A960, before its handler at $A96A; frame count 1, never read (see $A34F)
+    .byte $FF
 B141_A96A:
 ; data region $28296A-$28296D (code): bank 141: object handler code from $A96A, the handler word of the action record at $A960, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
     .byte $20,$56,$BE,$60
@@ -1031,7 +1066,9 @@ B141_AA06:
 B141_AA2F:
 ; data region $282A2F-$282A32 (table): bank 141: object action record at $AA2F (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_AA38             ; AA2F
-    .byte $10,$01,$00,$00,$00,$00
+    .byte $10,$01
+; data region $282A33-$282A36 (table): bank 141: speed bytes +4-+7 (all zero) of action record $AA2F (entry 1 of the action table at $A972), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $282A37-$282A37 (table): bank 141: object action record at $AA2F: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
     .byte $24
 B141_AA38:
@@ -1049,9 +1086,13 @@ B141_AA38:
 B141_AAC9:
 ; data region $282AC9-$282ACC (table): bank 141: object action record at $AAC9 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_AAD3             ; AAC9
-    .byte $01,$01,$00,$00,$00,$00
+    .byte $01,$01
+; data region $282ACD-$282AD0 (table): bank 141: speed bytes +4-+7 (all zero) of action record $AAC9 (entry 2 of the action table at $A972), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $282AD1-$282AD1 (table): bank 141: object action record at $AAC9: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
-    .byte $FF,$FF
+    .byte $FF
+; data region $282AD2-$282AD2 (unused): bank 141 $AAD2: a second $FF after the one-entry frame list of action record $AAC9, before its handler at $AAD3; frame count 1, never read (see $A34F)
+    .byte $FF
 B141_AAD3:
 ; data region $282AD3-$282AD6 (code): bank 141: object handler code from $AAD3, the handler word of the action record at $AAC9, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
     .byte $20,$56,$BE,$60
@@ -1141,7 +1182,9 @@ B141_AB6F:
 B141_AB98:
 ; data region $282B98-$282B9B (table): bank 141: object action record at $AB98 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_ABA1             ; AB98
-    .byte $10,$01,$00,$00,$00,$00
+    .byte $10,$01
+; data region $282B9C-$282B9F (table): bank 141: speed bytes +4-+7 (all zero) of action record $AB98 (entry 1 of the action table at $AADB), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $282BA0-$282BA0 (table): bank 141: object action record at $AB98: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
     .byte $24
 B141_ABA1:
@@ -1159,9 +1202,13 @@ B141_ABA1:
 B141_AC32:
 ; data region $282C32-$282C35 (table): bank 141: object action record at $AC32 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_AC3C             ; AC32
-    .byte $01,$01,$00,$00,$00,$00
+    .byte $01,$01
+; data region $282C36-$282C39 (table): bank 141: speed bytes +4-+7 (all zero) of action record $AC32 (entry 2 of the action table at $AADB), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $282C3A-$282C3A (table): bank 141: object action record at $AC32: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
-    .byte $FF,$FF
+    .byte $FF
+; data region $282C3B-$282C3B (unused): bank 141 $AC3B: a second $FF after the one-entry frame list of action record $AC32, before its handler at $AC3C; frame count 1, never read (see $A34F)
+    .byte $FF
 B141_AC3C:
 ; data region $282C3C-$282C3F (code): bank 141: object handler code from $AC3C, the handler word of the action record at $AC32, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
     .byte $20,$56,$BE,$60
@@ -1272,7 +1319,9 @@ B141_AD08:
     RTS                         ; AD17
 B141_AD18:
     .addr B141_AD22             ; AD18
-    .byte $10,$02,$00,$00,$00,$00
+    .byte $10,$02
+; data region $282D1C-$282D1F (table): bank 141: speed bytes +4-+7 (all zero) of action record $AD18 (entry 2 of the action table at $AC96), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $282D20-$282D21 (table): bank 141: object action record at $AD18: 2 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
     .byte $16,$17
 B141_AD22:
@@ -1282,9 +1331,13 @@ B141_AD22:
 B141_AD38:
 ; data region $282D38-$282D3B (table): bank 141: object action record at $AD38 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_AD42             ; AD38
-    .byte $01,$01,$00,$00,$00,$00
+    .byte $01,$01
+; data region $282D3C-$282D3F (table): bank 141: speed bytes +4-+7 (all zero) of action record $AD38 (entry 3 of the action table at $AC96), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $282D40-$282D40 (table): bank 141: object action record at $AD38: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
-    .byte $FF,$FF
+    .byte $FF
+; data region $282D41-$282D41 (unused): bank 141 $AD41: a second $FF after the one-entry frame list of action record $AD38, before its handler at $AD42; frame count 1, never read (see $A34F)
+    .byte $FF
 B141_AD42:
 ; data region $282D42-$282D47 (code): bank 141: object handler code from $AD42, the handler word of the action record at $AD38, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
     .byte $A9,$00,$9D,$F2,$0A,$60
@@ -1304,7 +1357,10 @@ B141_AD54:
 B141_AD5C:
     .byte $18,$19,$1A
 B141_AD5F:
-    .byte $1B,$1C,$1D,$1E,$1F,$1E
+    .byte $1B,$1C,$1D
+B141_AD62:
+; data region $282D62-$282D64 (unused): bank 141 $AD62-$AD64: frames 4-6 ($1E $1F $1E) of the 6-frame walk list $AD5F that SetTypeCMovingRight ($AEEB) puts in ObjAnimList; the frame count stays that of the action record (3 for $AD54, at most 3 for the type C actions $AD54/$AF69/$AF89) and no code writes ObjAnimFrames, so only $AD5F-$AD61 are ever read
+    .byte $1E,$1F,$1E
 B141_AD65:
     .byte $20,$21,$20
 B141_AD68:
@@ -1387,9 +1443,9 @@ B141_ADED:
     JSR StartTypeCStepDown      ; AE0E
 SetTypeCMovingDown:
 ; animation $AD62, StopObjectX, Y speed +1/2
-    LDA #$62                    ; AE11
+    LDA #<B141_AD62             ; AE11
     STA ObjAnimListLo,X         ; AE13
-    LDA #$AD                    ; AE16
+    LDA #>B141_AD62             ; AE16
     STA ObjAnimListHi,X         ; AE18
     JSR StopObjectX             ; AE1B
     LDA #$80                    ; AE1E
@@ -1542,7 +1598,9 @@ B141_AF61:
 B141_AF69:
 ; data region $282F69-$282F6C (table): bank 141: object action record at $AF69 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_AF73             ; AF69
-    .byte $10,$02,$00,$00,$00,$00
+    .byte $10,$02
+; data region $282F6D-$282F70 (table): bank 141: speed bytes +4-+7 (all zero) of action record $AF69 (entry 2 of the action table at $AD4C), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $282F71-$282F72 (table): bank 141: object action record at $AF69: 2 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
     .byte $22,$23
 B141_AF73:
@@ -1552,7 +1610,9 @@ B141_AF73:
 B141_AF89:
 ; data region $282F89-$282F8C (table): bank 141: object action record at $AF89 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_AF92             ; AF89
-    .byte $05,$01,$00,$00,$00,$00
+    .byte $05,$01
+; data region $282F8D-$282F90 (table): bank 141: speed bytes +4-+7 (all zero) of action record $AF89 (entry 1 of the action table at $AD4C), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $282F91-$282F91 (table): bank 141: object action record at $AF89: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
     .byte $FF
 B141_AF92:
@@ -1617,7 +1677,9 @@ B141_B013:
     RTS                         ; B013
 B141_B014:
     .addr B141_B01D             ; B014
-    .byte $10,$01,$00,$00,$00,$00
+    .byte $10,$01
+; data region $283018-$28301B (table): bank 141: speed bytes +4-+7 (all zero) of action record $B014 (entry 1 of the action table at $AF9C), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $28301C-$28301C (table): bank 141: object action record at $B014: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
     .byte $25
 B141_B01D:
@@ -1630,7 +1692,9 @@ B141_B01D:
 B141_B06C:
 ; data region $28306C-$28306F (table): bank 141: object action record at $B06C (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_B076             ; B06C
-    .byte $10,$02,$00,$00,$00,$00
+    .byte $10,$02
+; data region $283070-$283073 (table): bank 141: speed bytes +4-+7 (all zero) of action record $B06C (entry 2 of the action table at $AF9C), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $283074-$283075 (table): bank 141: object action record at $B06C: 2 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
     .byte $22,$23
 B141_B076:
@@ -1641,7 +1705,9 @@ B141_B076:
 B141_B09B:
 ; data region $28309B-$28309E (table): bank 141: object action record at $B09B (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_B0A4             ; B09B
-    .byte $10,$01,$00,$00,$00,$00
+    .byte $10,$01
+; data region $28309F-$2830A2 (table): bank 141: speed bytes +4-+7 (all zero) of action record $B09B (entry 3 of the action table at $AF9C), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $2830A3-$2830A3 (table): bank 141: object action record at $B09B: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
     .byte $FF
 B141_B0A4:
@@ -1706,7 +1772,9 @@ B141_B120:
     RTS                         ; B120
 B141_B121:
     .addr B141_B12A             ; B121
-    .byte $10,$01,$00,$00,$00,$00
+    .byte $10,$01
+; data region $283125-$283128 (table): bank 141: speed bytes +4-+7 (all zero) of action record $B121 (entry 1 of the action table at $B0A9), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $283129-$283129 (table): bank 141: object action record at $B121: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
     .byte $25
 B141_B12A:
@@ -1719,7 +1787,9 @@ B141_B12A:
 B141_B179:
 ; data region $283179-$28317C (table): bank 141: object action record at $B179 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_B183             ; B179
-    .byte $10,$02,$00,$00,$00,$00
+    .byte $10,$02
+; data region $28317D-$283180 (table): bank 141: speed bytes +4-+7 (all zero) of action record $B179 (entry 2 of the action table at $B0A9), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $283181-$283182 (table): bank 141: object action record at $B179: 2 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
     .byte $22,$23
 B141_B183:
@@ -1730,7 +1800,9 @@ B141_B183:
 B141_B1A8:
 ; data region $2831A8-$2831AB (table): bank 141: object action record at $B1A8 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_B1B1             ; B1A8
-    .byte $10,$01,$00,$00,$00,$00
+    .byte $10,$01
+; data region $2831AC-$2831AF (table): bank 141: speed bytes +4-+7 (all zero) of action record $B1A8 (entry 3 of the action table at $B0A9), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $2831B0-$2831B0 (table): bank 141: object action record at $B1A8: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
     .byte $FF
 B141_B1B1:
@@ -1793,7 +1865,9 @@ B141_B22D:
     RTS                         ; B22D
 B141_B22E:
     .addr B141_B237             ; B22E
-    .byte $10,$01,$00,$00,$00,$00
+    .byte $10,$01
+; data region $283232-$283235 (table): bank 141: speed bytes +4-+7 (all zero) of action record $B22E (entry 1 of the action table at $B1B6), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $283236-$283236 (table): bank 141: object action record at $B22E: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
     .byte $25
 B141_B237:
@@ -1806,7 +1880,9 @@ B141_B237:
 B141_B286:
 ; data region $283286-$283289 (table): bank 141: object action record at $B286 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_B290             ; B286
-    .byte $10,$02,$00,$00,$00,$00
+    .byte $10,$02
+; data region $28328A-$28328D (table): bank 141: speed bytes +4-+7 (all zero) of action record $B286 (entry 2 of the action table at $B1B6), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $28328E-$28328F (table): bank 141: object action record at $B286: 2 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
     .byte $22,$23
 B141_B290:
@@ -1817,7 +1893,9 @@ B141_B290:
 B141_B2B5:
 ; data region $2832B5-$2832B8 (table): bank 141: object action record at $B2B5 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_B2BE             ; B2B5
-    .byte $10,$01,$00,$00,$00,$00
+    .byte $10,$01
+; data region $2832B9-$2832BC (table): bank 141: speed bytes +4-+7 (all zero) of action record $B2B5 (entry 3 of the action table at $B1B6), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $2832BD-$2832BD (table): bank 141: object action record at $B2B5: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
     .byte $FF
 B141_B2BE:
@@ -1839,9 +1917,13 @@ B141_B2D1:
     RTS                         ; B2D4
 B141_B2D5:
     .addr B141_B2DF             ; B2D5
-    .byte $01,$01,$00,$00,$00,$00
+    .byte $01,$01
+; data region $2832D9-$2832DC (table): bank 141: speed bytes +4-+7 (all zero) of action record $B2D5 (entry 1 of the action table at $B2C3), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
+    .byte $00,$00,$00,$00
 ; data region $2832DD-$2832DD (table): bank 141: object action record at $B2D5: 1 animation frame bytes at +8, read by the kernel animation step (EVTActFun) through the record + 8 pointer that EVTCVTFun stores, with the frame index below the count at +3
-    .byte $FF,$FF
+    .byte $FF
+; data region $2832DE-$2832DE (unused): bank 141 $B2DE: a second $FF after the one-entry frame list of action record $B2D5, before its handler at $B2DF; frame count 1, never read (see $A34F)
+    .byte $FF
 B141_B2DF:
 ; data region $2832DF-$2832E4 (code): bank 141: object handler code from $B2DF, the handler word of the action record at $B2D5, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
     .byte $A9,$00,$9D,$F2,$0A,$60
@@ -2052,8 +2134,12 @@ DrawCellType1:
 B141_B458:
     .byte $00
 B141_B459:
-    .byte $00,$00,$80,$01,$00,$01,$80,$02,$00,$02,$80,$03,$00,$03,$80,$04
-    .byte $00,$04,$80,$05,$00,$05,$80,$06,$00,$06,$80,$07,$00,$07,$80
+; data region $283459-$28345D (unused): bank 141 $B459-$B45D: grid rows 0-2 of the row-address table $B458 (word per row, high byte first, row * $80), read by DrawCellBlockA84 and the other cell drawers ($B362/$B367, $B398/$B39D, $B3CE/$B3D3, $B422/$B427) with CellRow * 2; the level grid only has rows 3-13 (DrawLevelGridSlowly walks grid offsets $30-$DE), so these are never read ($B458 is marked read only by the dummy read after the RTS at $B457)
+    .byte $00,$00,$80,$01,$00,$01,$80,$02,$00,$02,$80,$03,$00
+; data region $283466-$283473 (table): bank 141 $B466-$B473: grid rows 7-13 of the row-address table $B458 (see $283459), read with CellRow * 2 by the same cell drawers; the recordings only drew cells in rows 3-6 through them
+    .byte $03,$80,$04,$00,$04,$80,$05,$00,$05,$80,$06,$00,$06,$80
+; data region $283474-$283477 (unused): bank 141 $B474-$B477: rows 14 and 15 of the row-address table $B458, past the last grid row 13 (see $283459); never read
+    .byte $07,$00,$07,$80
 ReadNearCell:
 ; grid cell at the cursor $0571 (row) / $0572 (column) into $0586
     LDA ProbeRow                ; B478
@@ -2967,8 +3053,12 @@ B141_BC00:
 B141_BC01:
     .byte $00
 B141_BC02:
-    .byte $00,$00,$00,$00,$00,$00,$00,$03,$0C,$08,$0B,$06,$03,$00,$00,$0E
-    .byte $04,$06,$08,$00,$00
+; data region $283C02-$283C02 (unused): bank 141 $BC02: the row byte of the level-0 entry of the cell table $BC01 (column, row per level), read by CheckPlayerTouchOpensCell at $BBA3/$BBA9/$BBB7/$BBBD with LevelIndex * 2; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107), so entry 0 is never read ($BC01 is marked read only by the dummy read after the RTS at $BC00)
+    .byte $00
+; data region $283C03-$283C05 (table): bank 141 $BC03-$BC05: level 1 and the column of level 2 of the cell table $BC01 (see $283C02), read by CheckPlayerTouchOpensCell with LevelIndex * 2 when the player touches the object (the path at $BB9E never ran in the recordings)
+    .byte $00,$00,$00,$00
+; data region $283C07-$283C16 (table): bank 141 $BC07-$BC16: levels 3-10 of the cell table $BC01 (see $283C02/$283C03); $BC06 is identified
+    .byte $00,$00,$03,$0C,$08,$0B,$06,$03,$00,$00,$0E,$04,$06,$08,$00,$00
 CountOpenCellsBelowTypeD:
 ; cells of value 1 under $05B7/$05B8 into $05B9/$05BA
     LDA TypeDColumn             ; BC17
@@ -3328,6 +3418,7 @@ B141_BF14:
 B141_BF21:
     RTS                         ; BF21
 B141_BF22:
+; data region $283F22-$283F23 (unused): bank 141 $BF22-$BF23: the level-0 entry of the target-cell table $BF22 (column, row per level), read at $B30B/$B311, $B404/$B40C and $A90A/$A912 with LevelIndex * 2; levels run 1-10, so entry 0 is never read (levels 1-10 at $BF24-$BF37 are identified)
     .byte $00
 B141_BF23:
     .byte $00
@@ -3380,10 +3471,12 @@ LoadSavedTypeCCell:
     LDA TypeCSavedColumn        ; BF93
     STA CellColumn              ; BF96
     RTS                         ; BF99
+    .byte $00
+; data region $283F9B-$283FFF (other): bank 141 $BF9B-$BFFF: $00 fill to the end of the bank after the last routine (RTS at $BF9A)
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00

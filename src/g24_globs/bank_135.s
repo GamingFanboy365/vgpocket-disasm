@@ -2,6 +2,7 @@
 ; code 3188 bytes, CPU data 405, graphics 0, untouched 5965
 .segment "BANK_135"
 
+; data region $26A000-$26A000 (unused): bank 135 $8000: bank number byte $05 (the value the NMI stores in Addr8000Bank for this sound bank, LDA #$05 at $FC1B), just before StopAllChannels at $8001; no instruction operand reads $8000
     .byte $05
 StopAllChannels:
 ; clears the channel sound numbers $0507-$050C and $056A, then SilenceApu
@@ -133,7 +134,9 @@ B135_80F1:
 ApplySoundMute:
 ; sound driver, called when the mute request differs from the mute flag (CMP at $815B): A nonzero -> JMP $8013 (silence the APU); zero -> RestoreChannelVolume-style rewrite of channel 0 (JSR $811C, X = Y = 0) if channel 0 has a sound and channel 4 none; stores A in the channel register-offset byte, not in the mute flag
     .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$0B,$05,$D0,$0C,$AD
-    .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$81,$60
+    .byte $07,$05,$F0,$07,$A2,$00,$A0
+; data region $26A10D-$26A111 (unused): rest of ApplySoundMute $80F6 (operand of LDY #$00, JSR $811C, RTS), called only by the JSR at $8160 in the sound routine at $8142, which is library code that never runs (no JSR/JMP operand, word or immediate pair for $8142 in banks 134-137; the same frame-divider routine as Bounce's $88B4)
+    .byte $00,$20,$1C,$81,$60
 B135_8112:
     LDA #$30                    ; 8112
     STA SQ1_VOL,X               ; 8114
@@ -1976,6 +1979,7 @@ B135_9012:
     .byte $2C,$0D,$00,$3A,$2C,$0D,$00,$3A,$2C,$0D,$00,$45,$2C,$0D,$00,$50
     .byte $2C,$0D,$00,$5B,$2C,$0D,$00,$66,$2C,$0D,$00,$71,$2C
 B135_907F:
+; data region $26B07F-$26B09B (sound): sound headers and stream data at $907F read by the driver (StartSound $8045, pointer table $90CC) for sound $01 $02 $03 $04 $05 (drum sound, played by the noise channel through the drum table; no request leads to it): traced by starting each sound of the pointer table in the 6502 of tools/musiclist.py (up to 4000 frames)
     .byte $01,$45,$24,$21,$11,$FF
 B135_9085:
     .byte $01,$A2,$A1,$71,$61,$51,$50,$51,$50,$51,$50,$41,$FF
@@ -2018,6 +2022,7 @@ B135_9128:
     .byte $20,$40,$50,$70,$90,$70,$50,$40,$21,$01,$E4,$B1,$91,$73,$E3,$23
     .byte $0F,$FE,$FF
     .addr B135_9128             ; 918B
+; data region $26B18D-$26B18D (unused): $FD byte after the closing $FE $FF $9128 jump of a song stream: the driver jumps before reaching it (the same $FD follows the streams ending at $91F4 and $923E)
     .byte $FD
 B135_918E:
     .byte $EA,$02,$D6,$B1,$17,$72,$E4,$71,$71,$E3,$00,$20,$41,$E4,$71,$71
@@ -2028,6 +2033,7 @@ B135_918E:
     .byte $E3,$01,$41,$01,$E4,$71,$B1,$E3,$21,$E4,$B1,$E3,$01,$71,$41,$71
     .byte $01,$71,$41,$71,$FE,$FF
     .addr B135_918E             ; 91F4
+; data region $26B1F6-$26B1F6 (unused): $FD byte after the closing $FE $FF $918E jump of a song stream: the driver jumps before reaching it
     .byte $FD
 B135_91F7:
     .byte $EA,$02,$D6,$02,$E3,$01,$C1,$C1,$01,$01,$C1,$C1,$21,$01,$C1,$01
@@ -2036,6 +2042,7 @@ B135_91F7:
     .byte $21,$21,$C1,$51,$C1,$01,$C1,$41,$C1,$21,$C1,$C1,$71,$01,$C1,$71
     .byte $C1,$01,$C1,$71,$71,$FE,$FF
     .addr B135_91F7             ; 923E
+; data region $26B240-$26B240 (unused): $FD byte after the closing $FE $FF $91F7 jump of a song stream: the driver jumps before reaching it
     .byte $FD
 B135_9241:
     .byte $00,$04

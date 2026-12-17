@@ -110,6 +110,7 @@ LC27A:
     .word StateMajor2           ; C287
     .word StateMajor3           ; C289
     .word StateMajor4           ; C28B
+; data region $1FC28D-$1FC290 (table): bank 0FE: entries 5-6 (StateMajor5 $C3xx, StateMajor6) of the JumpTableA table at $C283 (7 words up to StateMajor0 $C291), read by JumpTableA with StateMajor >> 4
     .word StateMajor5           ; C28D
     .word StateMajor6           ; C28F
 StateMajor0:
@@ -138,6 +139,7 @@ StateMajor3:
     LDA StateMajor              ; C2B9
     AND #$0F                    ; C2BB
     JSR JumpTableA              ; C2BD
+; data region $1FC2C0-$1FC2C3 (table): bank 0FE: the JumpTableA table of StateMajor3 at $C2C0 (2 words, State30 and State31, up to State30 at $C2C4), read with StateMajor & $0F
     .word State30               ; C2C0
     .word State31               ; C2C2
 State30:
@@ -435,6 +437,7 @@ DrawStageNametables:
     JSR JumpTableA              ; C514
     .word DrawNametablesLayout0 ; C517
     .word DrawNametablesLayout1 ; C519
+; data region $1FC51B-$1FC51E (table): bank 0FE: entries 2-3 (DrawNametablesLayout2, DrawNametablesLayout3) of the JumpTableA table at $C517 (4 words up to DrawNametablesLayout0 $C51F), read with the stage layout & 3
     .word DrawNametablesLayout2 ; C51B
     .word DrawNametablesLayout3 ; C51D
 DrawNametablesLayout0:
@@ -1552,16 +1555,20 @@ GetMapMetatile:
     INY                         ; CCE7
 LCCE8:
     RTS                         ; CCE8
+; data region $1FCCE9-$1FCCF6 (unused): bank 0FE: two map-scroller library routines ($CCE9, $CD5C) that decode cleanly to RTS: screen pointer from ($78) at $17, metatile number at $16, its 4-byte entry in the metatile table ($7C/$7D), two tile numbers picked by the parity of $68/$69 stored into the nametable buffer at $7C00 + $68 * 32 + $69 (+0/+1, or +0/+$20 for the second); nothing calls $CCE9 or $CD5C (no JSR/JMP or pointer in the module); the same code is unread in Quick Shot, Leap and Sky Fighter
     .byte $A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05,$A4,$16,$B1,$04
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
-    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5,$68,$29,$01,$0A
-    .byte $A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8,$B1,$04,$48,$A5
-    .byte $68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06
-    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$69
-    .byte $85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00,$91,$04,$68,$A0
-    .byte $01,$91,$04,$60,$A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05
-    .byte $A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04
-    .byte $26,$05,$A5,$04,$18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+; data region $1FCD15-$1FCD6A (unused): bank 0FE: more of the two unused map-scroller routines $CCE9 and $CD5C (see $CCE9); the bytes between are identified as copies
+    .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
+    .byte $B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06
+    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5
+    .byte $04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00
+    .byte $91,$04,$68,$A0,$01,$91,$04,$60,$A5,$17,$A8,$B1,$78,$85,$04,$C8
+    .byte $B1,$78,$85,$05,$A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04
+    .byte $26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$7C,$85,$04,$A5,$05,$65
+    .byte $7D,$85,$05,$A5
+; data region $1FCD89-$1FCDD1 (unused): bank 0FE: the rest of the unused map-scroller routine $CD5C, to its RTS at $CDD1 (see $CCE9)
     .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
     .byte $C8,$B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
@@ -2469,6 +2476,7 @@ SpawnMapObjectByClass:
     LSR A                       ; D42A
     LSR A                       ; D42B
     JSR JumpTableA              ; D42C
+; data region $1FD42F-$1FD436 (table): bank 0FE: the JumpTableA table at $D42F (4 words: SpawnMapObjectSlots1to13, SpawnMapObjectSlot15 twice, SpawnMapObjectSlot14, up to $D437), read with SpawnHitClass >> 4
     .word SpawnMapObjectSlots1to13; D42F
     .word SpawnMapObjectSlot15  ; D431
     .word SpawnMapObjectSlot15  ; D433
@@ -2766,12 +2774,16 @@ LD64E:
     CPX #$01                    ; D64F
     BNE LD624                   ; D651
     RTS                         ; D653
+; data region $1FD654-$1FD655 (unused): bank 0FE: start of a hit-check loop routine at $D654 that decodes cleanly to RTS at $D685 (objects 1-13 with HP $09D0 against object 15 on alternate frames: HitCenterYOfX $D47C, HitCenterYOfY $D4D3, TestHitOverlap $D52A, RecordHit $D58D); its other bytes are identified as copies of the same loop elsewhere; nothing calls $D654
     .byte $A2,$01,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$7C,$D4,$A0,$0F,$98,$45
     .byte $26,$29,$01,$D0,$12,$B9,$D0,$09,$29,$0F,$F0,$0B,$20,$D3,$D4,$20
-    .byte $2A,$D5,$90,$03,$20,$8D,$D5,$C8,$C0,$0F,$D0,$E2,$E8,$E0,$0E,$D0
-    .byte $D1,$60,$A2,$01,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$7C,$D4,$A0,$0E
-    .byte $98,$45,$26,$29,$01,$D0,$12,$B9,$D0,$09,$29,$0F,$F0,$0B,$20,$D3
-    .byte $D4,$20,$2A,$D5,$90,$03,$20,$8D,$D5,$C8,$C0,$0F,$D0,$E2,$E8,$E0
+    .byte $2A,$D5,$90,$03,$20,$8D,$D5,$C8,$C0,$0F,$D0,$E2,$E8,$E0
+; data region $1FD682-$1FD687 (unused): bank 0FE: the end of the routine at $D654 (CPX #$0E / BNE / RTS) and the start of the same loop at $D686 against object 14 (to RTS at $D6B7); nothing calls $D686
+    .byte $0E,$D0,$D1,$60,$A2,$01,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$7C,$D4
+    .byte $A0,$0E,$98,$45,$26,$29,$01,$D0,$12,$B9,$D0,$09,$29,$0F,$F0,$0B
+    .byte $20,$D3,$D4,$20,$2A,$D5,$90,$03,$20,$8D,$D5,$C8,$C0,$0F,$D0,$E2
+    .byte $E8,$E0
+; data region $1FD6B4-$1FD6F1 (unused): bank 0FE: the end of the routine at $D686 and a third hit-check loop at $D6B8 (object 0 against objects 15, recording the partners in $0BE0; RTS at $D6F4), like CheckPlayerHits of the other kernel games; nothing calls $D6B8
     .byte $0E,$D0,$D1,$60,$A2,$00,$BD,$D0,$09,$29,$0F,$F0,$2E,$A9,$FF,$9D
     .byte $E0,$0B,$20,$7C,$D4,$A0,$0F,$B9,$D0,$09,$29,$0F,$F0,$18,$A9,$FF
     .byte $99,$E0,$0B,$20,$D3,$D4,$20,$2A,$D5,$90,$0B,$20,$8D,$D5,$98,$9D
@@ -2806,6 +2818,7 @@ SilenceSquare1:
     STA SQ1_HI                  ; D726
     STA Sq1RegCopy+3            ; D729
     RTS                         ; D72C
+; data region $1FD72D-$1FD747 (unused): bank 0FE: the start of a copy of the shared engine's UpdateEngineSpeed ($D4B7 in engine10: old speed, minus object 0's Y speed / 8) with its variables at $054F/$0550, falling into the decoded code at $D748; nothing calls $D72D
     .byte $AD,$50,$05,$8D,$4F,$05,$A2,$00,$BD,$20,$09,$49,$FF,$18,$69,$01
     .byte $85,$01,$BD,$10,$09,$49,$FF,$69,$00,$85,$00
     LSR $01                     ; D748
@@ -2817,4 +2830,105 @@ SilenceSquare1:
     LDA $00                     ; D754
     STA SpeedYEighth            ; D756
     RTS                         ; D759
-    .incbin "baserom.bin", $1FD75A, $08A6   ; 0% read by CPU
+; data region $1FD75A-$1FD76A (unused): bank 0FE: start of a copy of the shared engine's CheckCarNearPlayer ($D4E0 in engine10: |Y of object X - Y of object 0| < $48), variables at $0551+ instead of zero page; the rest of it is identified as a copy of engine10's code; nothing calls $D75A
+    .byte $A0,$00,$BD,$40,$08,$38,$F9,$40,$08,$85,$00,$BD,$50,$08,$F9,$50
+    .byte $08,$85,$01,$10,$11,$A5,$00,$49,$FF,$18,$69,$01,$85,$00,$A5,$01
+    .byte $49,$FF,$69,$00,$85,$01,$A5,$01,$D0
+; data region $1FD783-$1FD7F6 (unused): bank 0FE: the rest of the engine10 car-sound copy: end of CheckCarNearPlayer, SetEngineSoundNear ($D791), PlaySfx1Every16Frames, PlaySfx3/4/5/6 ($D79F-$D7F0, each LDA #n / JSR PlaySfx $DAD2 / RTS), the start of UpdateEngineSound ($D7F2); code that decodes cleanly, nothing in Fun Moves calls it
+    .byte $0C,$A5,$00,$C9,$48,$B0,$06,$8D,$51,$05,$20,$91,$D7,$60,$AD,$6B
+    .byte $05,$D0,$08,$AD,$55,$05,$09,$01,$8D,$55,$05,$60,$AD,$55,$05,$09
+    .byte $80,$8D,$55,$05,$A9,$01,$20,$D2,$DA,$60,$AD,$55,$05,$09,$80,$8D
+    .byte $55,$05,$A5,$26,$29,$0F,$D0,$05,$A9,$01,$20,$D2,$DA,$60,$AD,$55
+    .byte $05,$09,$80,$8D,$55,$05,$A9,$03,$20,$D2,$DA,$60,$A9,$04,$20,$D2
+    .byte $DA,$60,$AD,$55,$05,$09,$80,$8D,$55,$05,$A9,$05,$20,$D2,$DA,$60
+    .byte $AD,$55,$05,$09,$80,$8D,$55,$05,$A9,$06,$20,$D2,$DA,$60,$60,$20
+    .byte $F9,$DA,$AD,$6B,$05
+; data region $1FD7F8-$1FD85E (unused): bank 0FE: engine10 car-sound copy continued: UpdateEngineSound's JumpTableA call and its table at $D809 ($D80D EngineToneSpeed, $DA60 EngineToneNear), EngineToneSpeed (square 1 period from the table at $D860, written to $4000-$4003) and ScaleEngineWobble; the same code as engine10 $D56A-$D5CB with $05xx variables
+    .byte $D0,$F7,$AD,$55,$05,$29,$80,$D0,$F0,$AD,$55,$05,$29,$7F,$20,$49
+    .byte $E1,$0D,$D8,$60,$DA,$AD,$4F,$05,$4A,$AA,$BD,$60,$D8,$38,$FD,$61
+    .byte $D8,$20,$41,$D8,$A9,$BF,$8D,$00,$40,$A9,$7F,$8D,$01,$40,$BD,$60
+    .byte $D8,$38,$ED,$54,$05,$8D,$02,$40,$BD,$60,$D9,$E9,$00,$CD,$59,$05
+    .byte $F0,$06,$8D,$03,$40,$8D,$59,$05,$60,$8D,$54,$05,$AD,$50,$05,$29
+    .byte $03,$A8,$4E,$54,$05,$4E,$54,$05,$AD,$54,$05,$88,$30,$06,$18,$6D
+    .byte $54,$05,$90,$F7,$8D,$54,$05,$60,$7E,$63,$48,$2D,$12,$F8,$DF,$C6
+    .byte $AD,$94,$7C,$64,$4D,$36,$1F,$08,$F2,$DC,$C7,$B2,$9D,$88,$74,$60
+    .byte $4C,$38,$25,$12,$00,$ED,$DB,$C9,$B8,$A6,$95,$85,$74,$64,$53,$44
+    .byte $34,$24,$15,$06,$F7,$E9,$DA,$CC,$BE,$B1,$A3,$96,$88,$7B,$6F,$62
+    .byte $56,$49,$3D,$31,$26,$1A,$0F,$03,$F8,$ED,$E3,$D8,$CE,$C3,$B9,$AF
+    .byte $A5,$9B,$92,$88,$7F,$76,$6D,$64,$5B,$52,$4A,$42,$39,$31,$29,$21
+    .byte $19,$11,$0A,$02,$FB,$F4,$EC,$E5,$DE,$D8,$D1,$CA,$C3,$BD,$B7,$B0
+    .byte $AA,$A4,$9E,$98,$92,$8C,$87,$81,$7B,$76,$71,$6B,$66,$61,$5C,$57
+    .byte $52,$4D,$48,$43,$3F,$3A,$36,$31,$2D,$28,$24,$20,$1C,$18,$14,$10
+    .byte $0C,$08,$04,$00,$FD,$F9,$F5,$F2,$EE,$EB,$E8,$E4,$E1,$DE,$DB,$D7
+    .byte $D4,$D1,$CE,$CB,$C8,$C5,$C3,$C0,$BD,$BA,$B8,$B5,$B2,$B0,$AD,$AB
+    .byte $A8,$A6,$A3,$A1,$9F,$9C,$9A,$98,$96,$93,$91,$8F,$8D,$8B,$89,$87
+    .byte $85,$83,$81,$7F,$7E,$7C,$7A,$78,$76,$75,$73,$71,$70,$6E,$6D,$6B
+    .byte $69,$68,$66,$65,$63,$62,$61,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F
+    .byte $5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F
+    .byte $5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F
+    .byte $5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$07,$07,$07,$07,$07,$06,$06,$06
+    .byte $06,$06,$06,$06,$06,$06,$06,$06,$05,$05,$05,$05,$05,$05,$05,$05
+    .byte $05,$05,$05,$05,$05,$04,$04,$04,$04,$04,$04,$04,$04,$04,$04,$04
+    .byte $04,$04,$04,$04,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
+    .byte $03,$03,$03,$03,$03,$03,$03,$03,$02,$02,$02,$02,$02,$02,$02,$02
+    .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02
+    .byte $02,$02,$02,$02,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
+    .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
+    .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
+    .byte $01,$01,$01,$01,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00
+; data region $1FDA60-$1FDA88 (unused): bank 0FE: engine10 car-sound copy: EngineToneNear ($DA60, table entry 1 of $D809; engine10 $D7CB): square 1 volume from the table at $DA8A, period $1AC + $48 - $0551
+    .byte $AE,$51,$05,$BD,$8A,$DA,$8D,$00,$40,$A9,$7F,$8D,$01,$40,$A9,$48
+    .byte $38,$ED,$51,$05,$18,$69,$AC,$8D,$02,$40,$AD,$59,$05,$C9,$01,$F0
+    .byte $08,$A9,$01,$8D,$03,$40,$8D,$59,$05,$60,$B1,$B1,$B2,$B2,$B3,$B3
+    .byte $B4,$B4,$B5,$B5,$B6,$B6,$B7,$B7,$B8,$B8,$B9,$B9,$BA,$BA,$BB,$BB
+    .byte $BC,$BC,$BD,$BD,$BE,$BE,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF
+    .byte $BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF
+    .byte $BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BC,$B8
+    .byte $B4,$B0,$48
+; data region $1FDAD3-$1FDB81 (unused): bank 0FE: engine10 car-sound copy: PlaySfx ($DAD2, engine10 $D839), UpdateSfx ($DAF9, engine10 $D85A; period, volume and wait commands written to $4000-$4003) and NextSfxByte ($DB75); called only by the copy's own PlaySfx1-6, which nothing calls
+    .byte $AD,$6B,$05,$D0,$1F,$68,$8D,$6B,$05,$98,$48,$AD,$6B,$05,$0A,$A8
+    .byte $B9,$82,$DB,$8D,$52,$05,$B9,$83,$DB,$8D,$53,$05,$A9,$01,$8D,$6A
+    .byte $05,$68,$A8,$60,$68,$60,$AD,$52,$05,$85,$04,$AD,$53,$05,$85,$05
+    .byte $AD,$6B,$05,$F0,$6C,$AD,$6A,$05,$F0,$62,$CE,$6A,$05,$F0,$04,$60
+    .byte $20,$75,$DB,$A0,$00,$B1,$04,$29,$C0,$F0,$28,$38,$E9,$40,$4A,$4A
+    .byte $4A,$4A,$AA,$B1,$04,$29,$3F,$0A,$A8,$B9,$F7,$DB,$9D,$02,$40,$9D
+    .byte $58,$05,$B9,$F6,$DB,$DD,$59,$05,$F0,$D6,$9D,$03,$40,$9D,$59,$05
+    .byte $4C,$13,$DB,$B1,$04,$29,$20,$D0,$09,$B1,$04,$8D,$6A,$05,$20,$75
+    .byte $DB,$60,$B1,$04,$29,$10,$D0,$13,$B1,$04,$29,$0F,$AA,$20,$75,$DB
+    .byte $B1,$04,$9D,$00,$40,$9D,$56,$05,$4C,$13,$DB,$60,$A9,$00,$8D,$6B
+    .byte $05,$60,$EE,$52,$05,$E6,$04,$D0,$05,$EE,$53,$05,$E6,$05,$60
+; data region $1FDB82-$1FDB91 (unused): bank 0FE: engine10 car-sound copy: the sound effect pointer table (8 words: $DB92, $DB93, $DBA5, $DBB6, $DBC3, $DBD0, $DBE9, $DBDC) read by the copy's PlaySfx ($DAE3 LDA $DB82,Y), like engine10's table at $D8D6
+    .addr LDB92                 ; DB82
+    .addr LDB93                 ; DB84
+    .addr LDBA5                 ; DB86
+    .addr LDBB6                 ; DB88
+    .addr LDBC3                 ; DB8A
+    .addr LDBD0                 ; DB8C
+    .addr LDBE9                 ; DB8E
+    .addr LDBDC                 ; DB90
+LDB92:
+; data region $1FDB92-$1FDB9E (unused): bank 0FE: start of the engine10 car-sound copy's effect streams ($DB92, $DB93 from the table at $DB82: period and volume commands as in engine10's streams at $D8E7), the rest of them identified as copies of engine10's
+    .byte $00
+LDB93:
+    .byte $20,$9D,$21,$7F,$6A,$01,$6C,$01,$69,$01,$6C,$01,$69,$01,$6B,$23
+    .byte $28,$00
+LDBA5:
+    .byte $20,$3F,$21,$7F,$5E,$01,$7C,$5D,$01,$7C,$5F,$01,$7C,$65,$01,$5C
+    .byte $00
+LDBB6:
+    .byte $20,$AF,$21,$C0,$7D,$18,$18,$20,$30,$21,$00,$7C,$00
+LDBC3:
+    .byte $20,$7F,$21,$A3,$7E,$10,$10,$20,$30,$21,$00,$7C,$00
+LDBD0:
+    .byte $20,$1F,$21,$AA,$7D,$18,$20,$30,$21,$00,$7C,$00
+LDBDC:
+    .byte $20,$1F,$21,$96,$7D,$18,$18,$20,$30,$21,$00,$7C,$00
+LDBE9:
+    .incbin "baserom.bin", $1FDBE9, $0417   ; never accessed in recorded play

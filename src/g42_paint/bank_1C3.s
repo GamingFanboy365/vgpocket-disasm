@@ -2,6 +2,7 @@
 ; code 3077 bytes, CPU data 1718, graphics 0, untouched 4527
 .segment "BANK_1C3"
 
+; data region $386000-$386000 (unused): bank 1C3 $8000: bank ID byte ($06, the bank's offset in the module in 4 KB units, see $380000); nothing reads it
     .byte $06
 StopAllChannels:
 ; clears the channel sound numbers $0707-$070C and $076A, then SilenceApu
@@ -132,8 +133,9 @@ B1C3_80F1:
     LDY SndScratch+1            ; 80F3
     RTS                         ; 80F5
     .byte $8D,$5D,$07,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$0B,$07,$D0,$0C,$AD
-    .byte $07,$07,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$81,$60,$A9,$30,$9D,$00
-    .byte $40,$20,$AB,$8C,$D0,$12
+    .byte $07,$07,$F0,$07,$A2,$00,$A0
+; data region $38610D-$386111 (unused): bank 1C3 $810D-$8111: the end of the driver routine ApplySoundMute ($80F6: operand of LDY #$00, JSR $811C, RTS); its only caller is the JSR $80F6 at $8160 inside the driver entry at $8142 (frame divider $076A/$0770, then the mute check), which nothing calls (no JSR/JMP operand, word or immediate pair gives $8142), the same code as the never-run entry $8142 in Fun Moves
+    .byte $00,$20,$1C,$81,$60,$A9,$30,$9D,$00,$40,$20,$AB,$8C,$D0,$12
 RestoreChannelVolume:
 ; (not decoded here, called from $8C7E) volume $30 if the channel is resting or muted ($0713,X & $41, $0769), else RefreshChannelVolume, then rewrites the square-1 period from $07A9/$0755
     .byte $BD,$13,$07,$29,$41,$0D,$69,$07,$D0,$EC,$BD,$5B,$07,$20,$86,$82
@@ -351,6 +353,7 @@ B1C3_82EC:
     STA SndVolEnvStep,X         ; 82EF
     JMP B1C3_8259               ; 82F2
 B1C3_82F5:
+; data region $3862F5-$386304 (code): bank 1C3 $82F5-$8304: sound driver routine $82F5 (DEC $079B,X / BMI, DEC $075B,X, JMP $8283; its INC/RTS at $8305 identified), entry 1 of the jump table $8DCD read at $81FE with SndChanFlags & 6
     .byte $DE,$9B,$07,$30,$49,$DE,$5B,$07,$30,$06,$BD,$5B,$07,$4C,$83,$82
     .byte $FE,$5B,$07,$60
 B1C3_8309:
@@ -1542,7 +1545,9 @@ B1C3_8C81:
     LDX SndCurChannel           ; 8C81
     RTS                         ; 8C84
 B1C3_8C85:
-    .byte $A9,$30,$8D,$0C,$40,$20,$AB,$8C,$60
+    .byte $A9
+; data region $386C86-$386C8D (code): bank 1C3 $8C86-$8C8D: the rest of the sound driver handler at $8C85 (LDA #$30 / STA $400C / JSR ApuWriteDelay / RTS: noise volume off), entry 3 of the per-channel end-of-sound jump table $8DD5 read at $8C26 with channel * 2
+    .byte $30,$8D,$0C,$40,$20,$AB,$8C,$60
 SaveChannelPointer:
 ; ($92)+Y+1 to the channel data pointer $0725/$072B,X
     INY                         ; 8C8E
@@ -1610,8 +1615,10 @@ PlayQueuedSound:
     LDA B1C3_909C,Y             ; 8CF3
     JSR StartSound              ; 8CF6
     RTS                         ; 8CF9
-    .byte $8D,$CB,$07,$A9,$3D,$20,$0C,$8D,$AD,$CB,$07,$20,$45,$80,$A8,$A9
-    .byte $07,$60
+    .byte $8D
+; data region $386CFB-$386D0B (code): bank 1C3 $8CFB-$8D0B: the rest of the sound driver routine $8CFA (STA $07CB, JSR SelectSoundStubY $8D0C, JSR StartSound $8045 with the drum sound, TAY, LDA #7, RTS), reached by the JMP $8CFA at $8532 in PlayDrumNote for drum sounds below $37
+    .byte $CB,$07,$A9,$3D,$20,$0C,$8D,$AD,$CB,$07,$20,$45,$80,$A8,$A9,$07
+    .byte $60
 SelectSoundStubY:
 ; Y = $31 if A is $32 or $36, else $3D; A = 7
     LDY #$31                    ; 8D0C
@@ -1713,11 +1720,13 @@ B1C3_8DCD:
     .addr B1C3_8309             ; 8DD1
     .addr B1C3_835A             ; 8DD3
 B1C3_8DD5:
+; data region $386DD5-$386DDC (table): bank 1C3 $8DD5-$8DDC: entries 0-3 of the per-channel end-of-sound jump table $8DD5 (6 words: $8C37, $8C37, SilenceTriangle, $8C85, $8C58, $8C37), read at $8C26 with channel * 2 when a channel's sound ends
     .addr B1C3_8C37             ; 8DD5
     .addr B1C3_8C37             ; 8DD7
     .addr SilenceTriangle       ; 8DD9
     .addr B1C3_8C85             ; 8DDB
     .addr B1C3_8C58             ; 8DDD
+; data region $386DDF-$386DE0 (table): bank 1C3 $8DDF-$8DE0: entry 5 ($8C37) of the per-channel end-of-sound jump table $8DD5, read at $8C26 with channel * 2
     .addr B1C3_8C37             ; 8DDF
 B1C3_8DE1:
     .addr B1C3_8934             ; 8DE1
@@ -1733,6 +1742,7 @@ B1C3_8E01:
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02
     .byte $A7,$02,$81,$02,$5D,$02,$3B,$02,$1B,$02,$FD,$01,$E0,$01,$C5,$01
 B1C3_8E31:
+; data region $386E31-$386E44 (sound): bank 1C3 $8E31-$8E44: sound headers of the drum sounds 1-5 (one track each, $8E31/$8E35/$8E39/$8E3D/$8E41), pointed at by entries 1-5 of the sound pointer table $90CC (read at $8062); PlayDrumNote starts them through $8CFA from the drum table $8DBB (noise notes 0-4)
     .byte $00,$05
     .addr B1C3_907F             ; 8E33
 B1C3_8E35:
@@ -1898,19 +1908,22 @@ B1C3_8FF0:
 B1C3_9000:
     .byte $FB,$11,$12,$14,$12,$11,$10,$1F,$1E,$2D,$1E,$1F,$10,$FE,$FF
 B1C3_900F:
+; data region $38700F-$387012 (unused): bank 1C3 $900F-$9012: entry 0 of the 4-byte DMC sample table $900F; PlayDmcSample ($8567) indexes it with sound - $35 for sounds $37 and up (CMP #$37 at $8048 and $852E), so at least 2, and the drum-kit path at $8560 jumps in only with a nonzero index (BNE $8570), so entry 0 is never read
     .byte $0F
 B1C3_9010:
     .byte $00
 B1C3_9011:
     .byte $05
 B1C3_9012:
-    .byte $20,$0C,$00,$00,$14,$0D,$00,$00,$14,$0E,$00,$00,$14,$0F,$00,$00
-    .byte $14,$0F,$00,$05,$20,$09,$00,$0D,$01,$0D,$00,$0E,$2C,$0D,$00,$0E
-    .byte $2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E
-    .byte $2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E
-    .byte $2C,$0D,$00,$0E,$2C,$0D,$00,$19,$2C,$0D,$00,$24,$2C,$0D,$00,$2F
-    .byte $2C,$0D,$00,$3A,$2C,$0D,$00,$3A,$2C,$0D,$00,$45,$2C,$0D,$00,$50
-    .byte $2C,$0D,$00,$5B,$2C,$0D,$00,$66,$2C,$0D,$00,$71,$2C
+    .byte $20
+; data region $387013-$38701B (table): bank 1C3 $9013-$901B: entries 1 and 2 and the first byte of entry 3 of the DMC sample table $900F (DMC_FREQ/RAW/START/LEN), read by PlayDmcSample at $8578-$858A (sounds $37/$38 from the drum table $8DBB, or the drum-kit index nibble + SndDrumKitOffset)
+    .byte $0C,$00,$00,$14,$0D,$00,$00,$14,$0E,$00,$00,$14,$0F,$00,$00,$14
+    .byte $0F,$00,$05,$20,$09,$00,$0D,$01,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C
+    .byte $0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C
+    .byte $0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C
+    .byte $0D,$00,$0E,$2C,$0D,$00,$19,$2C,$0D,$00,$24,$2C,$0D,$00,$2F,$2C
+    .byte $0D,$00,$3A,$2C,$0D,$00,$3A,$2C,$0D,$00,$45,$2C,$0D,$00,$50,$2C
+    .byte $0D,$00,$5B,$2C,$0D,$00,$66,$2C,$0D,$00,$71,$2C
 B1C3_907F:
     .byte $01,$45,$24,$21,$11,$FF
 B1C3_9085:
@@ -1919,10 +1932,14 @@ B1C3_9092:
     .byte $01,$EE,$86,$34,$33,$24,$13,$12,$12,$FF
 B1C3_909C:
     .byte $28,$29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37
-    .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
-    .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
+    .byte $06,$07,$08,$09,$0A
+; data region $3870B1-$3870CB (unused): bank 1C3 $90B1-$90CB: entries $15-$2F of the sound request table $909C (read at $8CF3 with the request number); the game only ever requests $00 (at $B91E) and $12 (at $B825), besides $FE (stop all, at $D160) and $FF (none), so these entries are never read
+    .byte $0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$1A
+    .byte $1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
 B1C3_90CC:
+; data region $3870CC-$3870CD (unused): bank 1C3 $90CC-$90CD: entry 0 ($0000) of the sound pointer table $90CC (read at $8062 with sound * 2); no request gives sound 0 (the request table $909C holds $06-$37) and the drum table $8DBB starts at 1, so it is never read
     .byte $00,$00
+; data region $3870CE-$3870D7 (table): bank 1C3 $90CE-$90D7: entries 1-5 of the sound pointer table $90CC (the drum sound headers $8E31-$8E41), read at $8062 when PlayDrumNote starts a drum sound through $8CFA
     .addr B1C3_8E31             ; 90CE
     .addr B1C3_8E35             ; 90D0
     .addr B1C3_8E39             ; 90D2
@@ -1938,6 +1955,7 @@ B1C3_90CC:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .addr B1C3_91AC             ; 911C
+; data region $38711E-$387129 (unused): bank 1C3 $911E-$9129: entries $29-$2E of the sound pointer table $90CC (all $0000), after the entry of sound $28 at $911C; the only sounds started are $28 and $08 (requests $00 and $12 through the table $909C), drums 1-5, and DMC sounds $37 and up (which leave StartSound at $8048 before the table), so they are never read
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 B1C3_912A:
     .byte $00,$04
@@ -1982,6 +2000,7 @@ B1C3_91B6:
     .byte $20,$40,$51,$00,$20,$41,$E4,$B0,$E3,$00,$41,$E4,$B0,$E3,$00,$41
     .byte $E4,$9F,$FE,$FF
     .addr B1C3_91B6             ; 923A
+; data region $38723C-$38723C (sound): bank 1C3 $923C: a $FD byte after the loop command ($FE $FF -> $91B6) that ends track 0 of sound $28 (header $91AC); the driver always jumps back and never reads it
     .byte $FD
 B1C3_923D:
     .byte $EA,$05,$D7,$B1,$17,$72,$E4,$41,$91,$41,$91,$41,$91,$41,$91,$21
@@ -1991,6 +2010,7 @@ B1C3_923D:
     .byte $41,$01,$91,$41,$01,$91,$41,$21,$51,$41,$91,$41,$71,$41,$71,$91
     .byte $41,$01,$91,$91,$41,$01,$91,$FE,$FF
     .addr B1C3_923D             ; 9296
+; data region $387298-$387298 (sound): bank 1C3 $9298: a $FD byte after the loop command ($FE $FF -> $923D) that ends track 1 of sound $28; never reached by the driver
     .byte $FD
 B1C3_9299:
     .byte $EA,$05,$D7,$02,$E3,$41,$C1,$41,$C1,$41,$C1,$C1,$41,$21,$C1,$21
@@ -2000,6 +2020,7 @@ B1C3_9299:
     .byte $C1,$41,$C1,$C1,$41,$21,$C1,$C1,$21,$41,$C1,$C1,$41,$41,$C1,$41
     .byte $C1,$41,$C1,$C1,$41,$FE,$FF
     .addr B1C3_9299             ; 92F0
+; data region $3872F2-$3872F2 (sound): bank 1C3 $92F2: a $FD byte after the loop command ($FE $FF -> $9299) that ends track 2 of sound $28; never reached by the driver
     .byte $FD
 B1C3_92F3:
     .byte $00,$05

@@ -2,6 +2,7 @@
 ; code 4728 bytes, CPU data 192, graphics 0, untouched 4260
 .segment "BANK_15E"
 
+; data region $2BC000-$2BC000 (unused): bank 15E $C000: bank number byte $06 (the bank's place in the module, the value Bounce stores in Addr8000Bank, e.g. LDA #$05 / STA Addr8000Bank for bank 15D at $C17E; MapRom8000 writes it unchanged), like $05 at 15D:$8000 and $07 at 15F:$E000; no instruction operand reads $C000
     .byte $06
 LC001:
     .addr LC003                 ; C001
@@ -24,6 +25,7 @@ GameMain:
     JSR InitGameVars            ; C093
     JSR RunGame                 ; C096
     JMP GameMain                ; C099
+; data region $2BC09C-$2BC09C (unused): a lone RTS after JMP GameMain ($C099): no branch, call or word reaches $C09C
     .byte $60
 InitGameVars:
 ; ball at ($80,$86), paddle positions $0612-$0619, lives $061D = 3, score $0634-$0637 = 0, points $063A = 20, sound request $FE
@@ -399,8 +401,10 @@ LC3EF:
     JSR InitGameVars            ; C3F5
     JSR ScreenOff               ; C3F8
     RTS                         ; C3FB
-    .byte $AD,$01,$04,$8D,$23,$06,$AD,$02,$04,$8D,$01,$04,$AD,$23,$06,$8D
-    .byte $02,$04,$20,$05,$EA,$60
+    .byte $AD
+; data region $2BC3FD-$2BC411 (unused): rest of the routine at $C3FC (swaps $0401 and $0402 through $0623, then JSR $EA05, RTS) that nothing calls; decodes cleanly; no JSR/JMP operand, word or immediate pair for it in banks 15D-15F
+    .byte $01,$04,$8D,$23,$06,$AD,$02,$04,$8D,$01,$04,$AD,$23,$06,$8D,$02
+    .byte $04,$20,$05,$EA,$60
 PlayLevelUpSequence:
 ; sound $14; if $066B: DrawLevelUpBlock 16 times, then RestoreCenterBlock_2 4 times; called when the level $066D goes up (below 10)
     LDA #$14                    ; C412
@@ -870,9 +874,13 @@ LC823:
     BCC LC838                   ; C833
     JMP LC9A0                   ; C835
 LC838:
-    .byte $20,$D3,$D2,$AD,$06,$06,$C9,$01,$D0,$0D,$A9,$00,$8D,$04,$06,$A9
-    .byte $01,$8D,$3D,$06,$4C,$96,$C9,$A9,$01,$8D,$04,$06,$A9,$01,$8D,$3D
-    .byte $06,$4C,$96,$C9,$AD,$02,$06,$C9,$0E,$90,$03,$4C,$A0,$C9
+    .byte $20
+; data region $2BC839-$2BC85B (code): code reachable from executed code but not decoded: target of BCC $C838 at $C833 (ball side check): JSR $D2D3, then by $0606 sets $0604 to 0 or 1 and $063D to 1, and JMP $C996 on both paths
+    .byte $D3,$D2,$AD,$06,$06,$C9,$01,$D0,$0D,$A9,$00,$8D,$04,$06,$A9,$01
+    .byte $8D,$3D,$06,$4C,$96,$C9,$A9,$01,$8D,$04,$06,$A9,$01,$8D,$3D,$06
+    .byte $4C,$96,$C9
+; data region $2BC85C-$2BC865 (unused): dead check after JMP $C996 at $C859 (LDA $0602 / CMP #$0E / BCC $C866 / JMP $C9A0): no branch, jump or word reaches $C85C; the live code reaches $C866 by BCC at $C816
+    .byte $AD,$02,$06,$C9,$0E,$90,$03,$4C,$A0,$C9
 LC866:
     LDA #$01                    ; C866
     STA BallLost                ; C868
@@ -913,6 +921,7 @@ LC8B4:
     LDA #$01                    ; C8B9
     STA SideBehindFlags         ; C8BB
     JMP LC996                   ; C8BE
+; data region $2BC8C1-$2BC8CA (unused): dead check after JMP $C996 at $C8BE (LDA $0602 / CMP #$F4 / BCS $C8CB / JMP $C9A0): no branch, jump or word reaches $C8C1; $C8CB is reached by BCS at $C87B
     .byte $AD,$02,$06,$C9,$F4,$B0,$03,$4C,$A0,$C9
 LC8CB:
     LDA #$01                    ; C8CB
@@ -954,6 +963,7 @@ LC919:
     LDA #$01                    ; C91E
     STA SideBehindFlags+2       ; C920
     JMP LC996                   ; C923
+; data region $2BC926-$2BC92F (unused): dead check after JMP $C996 at $C923 (LDA $0603 / CMP #$E4 / BCS $C930 / JMP $C9A0): no branch, jump or word reaches $C926; $C930 is reached by BCS at $C8E0
     .byte $AD,$03,$06,$C9,$E4,$B0,$03,$4C,$A0,$C9
 LC930:
     LDA #$01                    ; C930
@@ -1062,11 +1072,13 @@ LC9F3:
     .byte $06,$A9,$11,$8D,$CD,$05
 LCA7A:
     RTS                         ; CA7A
-    .byte $AD,$04,$06,$C9,$00,$D0,$0C,$AD,$03,$06,$ED,$1E,$06,$8D,$1F,$06
-    .byte $4C,$BF,$CA,$AD,$04,$06,$C9,$01,$D0,$0D,$AD,$03,$06,$18,$6D,$1E
-    .byte $06,$8D,$1F,$06,$4C,$BF,$CA,$AD,$04,$06,$C9,$02,$D0,$0D,$AD,$03
-    .byte $06,$18,$6D,$1E,$06,$8D,$1F,$06,$4C,$BF,$CA,$AD,$03,$06,$ED,$1E
-    .byte $06,$8D,$1F,$06,$60
+    .byte $AD
+; data region $2BCA7C-$2BCABF (unused): rest of the routine at $CA7B that nothing calls: $061F = $0603 minus or plus $061E depending on the direction $0604 (0-3), RTS at $CABF; decodes cleanly; no JSR/JMP operand, word or immediate pair for it in banks 15D-15F
+    .byte $04,$06,$C9,$00,$D0,$0C,$AD,$03,$06,$ED,$1E,$06,$8D,$1F,$06,$4C
+    .byte $BF,$CA,$AD,$04,$06,$C9,$01,$D0,$0D,$AD,$03,$06,$18,$6D,$1E,$06
+    .byte $8D,$1F,$06,$4C,$BF,$CA,$AD,$04,$06,$C9,$02,$D0,$0D,$AD,$03,$06
+    .byte $18,$6D,$1E,$06,$8D,$1F,$06,$4C,$BF,$CA,$AD,$03,$06,$ED,$1E,$06
+    .byte $8D,$1F,$06,$60
 DrawScore:
 ; score divided down into decimal digits (by $64 = 100, ...), each digit drawn with DrawSpriteAt from the table at $D42A
     LDA #$64                    ; CAC0
@@ -1818,6 +1830,7 @@ DrawAllLevelsBlock:
     JSR EndFrame                ; D157
     JSR CopyScreenBlockStepwise ; D15A
     RTS                         ; D15D
+; data region $2BD15E-$2BD164 (unused): start of the block routine at $D15E that nothing calls (BlockSrc and BlockPpuAddr $01CA, size 6 x 2, then CopyScreenBlockStepwise; its later bytes $D165-$D191 are identified as a copy of the same code elsewhere), like the live RestoreCenterBlock routines; no JSR/JMP operand, word or immediate pair for it in banks 15D-15F
     .byte $A9,$CA,$8D,$42,$06,$A9,$01,$8D,$43,$06,$A9,$CA,$8D,$46,$06,$A9
     .byte $01,$8D,$47,$06,$A9,$06,$8D,$44,$06,$A9,$02,$8D,$45,$06,$AD,$42
     .byte $06,$18,$6D,$44,$06,$8D,$4D,$06,$A9,$40,$8D,$4F,$06,$20,$05,$EA
@@ -2128,9 +2141,13 @@ LD41A:
 LD41E:
     .byte $0C,$0D,$0E,$0F,$01,$02,$03,$04,$01,$01,$02,$02
 LD42A:
-    .byte $1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
+    .byte $1C,$1D,$1E,$1F,$20,$21,$22,$23,$24
+; data region $2BD433-$2BD433 (table): entry 9 of the 10-entry digit sprite table $D42A, read by DrawScore with each decimal digit (0-9) of the score
+    .byte $25
 LD434:
-    .byte $26,$27,$28,$29,$2A
+    .byte $26
+; data region $2BD435-$2BD438 (table): entries 1-4 of the item sprite table $D434, read by UpdateItem (LDA $D434,Y at $CD10) with Y = ItemKind, RandomByte mod ItemKinds (5)
+    .byte $27,$28,$29,$2A
 LD439:
 ; data region $2BD439-$2BD441 (table): item X position table at $D439, 9 entries indexed by $0656 = RandomByte remainder mod $0659 (9, set at $C0FF; division loop $CD8B-$CDA7), read by LDA $D439,Y at $CDBC
     .byte $5A,$7E,$A6,$5E,$80,$A2,$60,$88,$98

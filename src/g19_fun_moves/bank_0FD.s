@@ -133,7 +133,9 @@ B0FD_80F1:
 ApplySoundMute:
 ; sound driver, called when the mute request differs from the mute flag (CMP at $815B): A nonzero -> JMP $8013 (silence the APU); zero -> RestoreChannelVolume-style rewrite of channel 0 (JSR $811C, X = Y = 0) if channel 0 has a sound and channel 4 none; stores A in the channel register-offset byte, not in the mute flag
     .byte $8D,$6F,$0C,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$1D,$0C,$D0,$0C,$AD
-    .byte $19,$0C,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$81,$60
+    .byte $19,$0C,$F0,$07,$A2,$00,$A0
+; data region $1FA10D-$1FA111 (unused): bank 0FD $810D-$8111: the end of the driver routine ApplySoundMute ($80F6: operand of LDY #$00, JSR $811C, RTS); its only caller is the JSR $80F6 at $8160 inside the driver entry at $8142 (frame divider, then the mute check), which nothing calls (no JSR/JMP operand, word or immediate pair gives $8142)
+    .byte $00,$20,$1C,$81,$60
 B0FD_8112:
     LDA #$30                    ; 8112
     STA SQ1_VOL,X               ; 8114
@@ -2014,6 +2016,7 @@ B0FD_9132:
     .byte $20,$40,$51,$00,$20,$41,$E4,$B0,$E3,$00,$41,$E4,$B0,$E3,$00,$41
     .byte $E4,$9F,$FE,$FF
     .addr B0FD_9132             ; 91B6
+; data region $1FB1B8-$1FB1B8 (sound): bank 0FD: a $FD byte after the loop command ($FE $FF -> $9132) that ends the channel stream at $9132; the driver always jumps back and never reads it; every stream of this group ends the same way ($9214, $926E)
     .byte $FD
 B0FD_91B9:
     .byte $EA,$05,$D7,$B1,$17,$72,$E4,$41,$91,$41,$91,$41,$91,$41,$91,$21
@@ -2023,6 +2026,7 @@ B0FD_91B9:
     .byte $41,$01,$91,$41,$01,$91,$41,$21,$51,$41,$91,$41,$71,$41,$71,$91
     .byte $41,$01,$91,$91,$41,$01,$91,$FE,$FF
     .addr B0FD_91B9             ; 9212
+; data region $1FB214-$1FB214 (sound): bank 0FD: a $FD byte after the loop command ($FE $FF -> $91B9) that ends the channel stream at $91B9, never reached by the driver (see $91B8)
     .byte $FD
 B0FD_9215:
     .byte $EA,$05,$D7,$02,$E3,$41,$C1,$41,$C1,$41,$C1,$C1,$41,$21,$C1,$21
@@ -2032,6 +2036,7 @@ B0FD_9215:
     .byte $C1,$41,$C1,$C1,$41,$21,$C1,$C1,$21,$41,$C1,$C1,$41,$41,$C1,$41
     .byte $C1,$41,$C1,$C1,$41,$FE,$FF
     .addr B0FD_9215             ; 926C
+; data region $1FB26E-$1FB26E (sound): bank 0FD: a $FD byte after the loop command ($FE $FF -> $9215) that ends the channel stream at $9215, never reached by the driver (see $91B8)
     .byte $FD
 B0FD_926F:
     .byte $00,$04

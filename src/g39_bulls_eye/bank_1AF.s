@@ -2,6 +2,7 @@
 ; code 5212 bytes, CPU data 87, graphics 4, untouched 5356
 .segment "BANK_1AF"
 
+; data region $35E000-$35E000 (unused): bank 1AF $E000: bank number byte $0E (twice the bank's place in the module, like $02 at 1A9:$A000, $06 at 1AB:$8000 and $0A at 1AD:$8000), before the zero bytes at $E001; no instruction operand reads $E000 (the $00 $E0 pairs in banks 1A9-1AF are inside the data table at $A511 and graphics)
     .byte $0E
 LE001:
     .byte $00
@@ -75,10 +76,11 @@ LE063:
 LE075:
     .byte $68,$8D,$00,$41,$68,$8D,$0B,$41,$68,$8D,$0A,$41,$38,$E9,$02,$8D
     .byte $09,$41,$38,$E9,$01,$8D,$08,$41,$38,$E9,$01,$8D,$07,$41,$68,$8D
-    .byte $1A,$20,$68,$8D,$18,$20,$A2,$FF,$9A,$6C,$FC,$FF,$A9,$FF,$85,$0D
-    .byte $60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6,$0D,$BD,$00,$06,$E6
-    .byte $0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60,$A4,$0D,$B9,$00,$06
-    .byte $E6,$0D,$60
+    .byte $1A,$20,$68,$8D,$18,$20,$A2,$FF,$9A,$6C,$FC,$FF
+; data region $35E0A1-$35E0C7 (unused): five stack helpers on a byte stack at $0600 with its pointer in $0D ($E0A1 init, $E0A6 push, $E0AF pop, $E0B7 push with Y, $E0C0 pop with Y), byte-identical to Sea Destroyer's $E001-$E027; no JSR/JMP operand, word or immediate pair for them in banks 1A9-1AF
+    .byte $A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6,$0D
+    .byte $BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60,$A4
+    .byte $0D,$B9,$00,$06,$E6,$0D,$60
 RandomNext:
     LDA RandomSeed              ; E0C8
     ASL A                       ; E0CA
@@ -272,6 +274,7 @@ IncStateMajor:
     LDA #$00                    ; E215
     STA StateMinor              ; E217
     RTS                         ; E219
+; data region $35E21A-$35E229 (unused): three tiny state helpers that nothing calls ($E21A STA StateMinor, $E21D StateMinor = (StateMinor AND #$F0) + $10, $E227 INC StateMinor; RTS each), byte-identical to Sea Destroyer's $E17A-$E189; no JSR/JMP operand, word or immediate pair for them in banks 1A9-1AF
     .byte $85,$2E,$60,$A5,$2E,$29,$F0,$18,$69,$10,$85,$2E,$60,$E6,$2E,$60
 MapRom8000:
     LDA Addr8000Bank            ; E22A
@@ -765,6 +768,7 @@ LE562:
     BNE LE562                   ; E589
     RTS                         ; E58B
 LE58C:
+; data region $35E58C-$35E613 (unused): place values 10000, 1000, 100, 10, 1 (low bytes $E58C, high bytes $E591), read only by LDA $E58C,Y / LDA $E591,Y at $E570/$E575 in the decimal conversion $E560, which is library code that never runs; then two routines that nothing calls, the same bytes as Target Shoot's $EC8D-$ED0A: $E596 adds $0E/$0F to the word $0514 + 2 * $0502, $E5AD inserts $00/$01 into the sorted 6-word table at $0516 (RTS at $E613); no JSR/JMP operand, word or immediate pair for $E596 or $E5AD
     .byte $10,$E8,$64,$0A,$01
 LE591:
     .byte $27,$03,$00,$00,$00,$AD,$02,$05,$0A,$A8,$B9,$14,$05,$18,$65,$0E
@@ -1056,6 +1060,7 @@ EVTRunFun:
     LDA ObjHandlerHi,X          ; E82C
     STA $05                     ; E82F
     JMP ($0004)                 ; E831
+; data region $35E834-$35E834 (unused): a lone RTS after EVTRunFun's JMP ($0004): no branch, call or word reaches $E834
     .byte $60
 ClearObject:
     LDA #$FF                    ; E835
@@ -1314,6 +1319,7 @@ LEA53:
     STA ObjAccelXLo,X           ; EA78
     STA ObjAccelXHi,X           ; EA7B
     RTS                         ; EA7E
+; data region $35EA7F-$35EA85 (unused): routine at $EA7F (JSR $EA67 twice, RTS) that nothing calls; no JSR/JMP operand, word or immediate pair for it in banks 1A9-1AF (Target Shoot's $F16F)
     .byte $20,$67,$EA,$20,$67,$EA,$60
 StopObjectY:
     LDA #$00                    ; EA86
@@ -1327,6 +1333,7 @@ StopObjectX:
     STA ObjSpeedXLo,X           ; EA97
     STA ObjSpeedXHi,X           ; EA9A
     RTS                         ; EA9D
+; data region $35EA9E-$35EAAF (unused): routine at $EA9E (JSR StopObjectY twice, RTS) that nothing calls, and $EAA5 (ObjYLo - ObjStepYLo, RTS), called only by $EABB; no JSR/JMP operand, word or immediate pair for $EA9E (Target Shoot's $F18E/$F195)
     .byte $20,$86,$EA,$20,$86,$EA,$60,$BD,$40,$08,$38,$FD,$F0,$0A,$9D,$40
     .byte $08,$60
     LDA EVTXPosiL,X             ; EAB0
@@ -1334,6 +1341,7 @@ StopObjectX:
     SBC ObjStepXLo,X            ; EAB4
     STA EVTXPosiL,X             ; EAB7
     RTS                         ; EABA
+; data region $35EABB-$35EAC1 (unused): routine at $EABB (JSR $EAA5 / JSR $EAB0 / RTS) that nothing calls; no JSR/JMP operand, word or immediate pair for it in banks 1A9-1AF
     .byte $20,$A5,$EA,$20,$B0,$EA,$60
 SetObjectSpeed:
     LDA #$00                    ; EAC2
@@ -1379,8 +1387,10 @@ LEB02:
     TAX                         ; EB0B
     BNE LEB02                   ; EB0C
     RTS                         ; EB0E
-    .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
-    .byte $18,$85,$04,$A5,$05,$85,$05,$A0,$00,$20,$C2,$EA,$60
+    .byte $85
+; data region $35EB10-$35EB2B (unused): rest of the routine at $EB0F (A * 4 into $04/$05, LDY #0, JSR SetObjectSpeed, RTS) that nothing calls; the same as Target Shoot's $F1FF; no JSR/JMP operand, word or immediate pair for $EB0F in banks 1A9-1AF
+    .byte $04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18
+    .byte $85,$04,$A5,$05,$85,$05,$A0,$00,$20,$C2,$EA,$60
 SpawnObjectSlot0:
     LDA #$00                    ; EB2C
     STA $06                     ; EB2E
@@ -1402,6 +1412,7 @@ SpawnObjectSlot12:
     STA $07                     ; EB4A
     JSR SpawnObject             ; EB4C
     RTS                         ; EB4F
+; data region $35EB50-$35EB67 (unused): two spawn wrappers that nothing calls, next to the live SpawnObject wrappers: $EB50 (slot 13: $06 = $0D, $07 = $0E, JSR SpawnObject) and $EB5C (slot 14); no JSR/JMP operand, word or immediate pair for them in banks 1A9-1AF
     .byte $A9,$0D,$85,$06,$A9,$0E,$85,$07,$20,$74,$EB,$60,$A9,$0E,$85,$06
     .byte $A9,$0F,$85,$07,$20,$74,$EB,$60
 ; data region $35EB68-$35EB73 (code): code reachable from executed code but not decoded: JSR at $DA0E, reached by BNE fall-through at $D8EA
@@ -1498,8 +1509,10 @@ CheckAnimLastTick:
     CMP ObjAnimTicks,X          ; EC1B
 LEC1E:
     RTS                         ; EC1E
-    .byte $BD,$10,$09,$1D,$20,$09,$1D,$30,$09,$1D,$40,$09,$1D,$50,$09,$1D
-    .byte $60,$09,$60
+    .byte $BD
+; data region $35EC20-$35EC31 (unused): rest of $EC1F (ORs the object's six speed bytes $0910-$0960; RTS), the first routine of the never-run library block $EC1F-$F2B5 (map probe and map collision routines, Target Shoot's $F30F-$F9A5 at +$6F0); nothing outside the block calls into it except EmptyRoutine $EC32 (no JSR/JMP operand or word for its routine starts elsewhere in banks 1A9-1AF; the words at $3524ED and $356DD9 are table and sound data)
+    .byte $10,$09,$1D,$20,$09,$1D,$30,$09,$1D,$40,$09,$1D,$50,$09,$1D,$60
+    .byte $09,$60
 EmptyRoutine:
 ; a lone RTS; called just before the SpawnObject wrappers of the map records
     RTS                         ; EC32
@@ -1556,10 +1569,12 @@ LEC95:
     LDA ObjXHi,X                ; ECAB
     STA HitCenterX+1            ; ECAE
     RTS                         ; ECB0
+; data region $35ECB1-$35ECB8 (unused): start of $ECB1 in the never-run block $EC1F-$F2B5 (ObjYLo/Hi into $12/$13, ObjXLo plus ObjHitRight or ObjHitLeft by ObjFlags bit 6 into $14/$15); the rest is identified as a copy
     .byte $BD,$40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$C0,$08,$29,$40,$C9
     .byte $40,$BD,$90,$0A,$90,$03,$BD,$70,$0A,$18,$7D,$70,$08,$85,$14,$BD
     .byte $80,$08,$69,$00,$85,$15
     RTS                         ; ECD7
+; data region $35ECD8-$35ECDF (unused): start of $ECD8 in the never-run block $EC1F-$F2B5 (the same with ObjXLo minus the other hitbox side); the rest is identified as a copy
     .byte $BD,$40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$C0,$08,$29,$40,$C9
     .byte $40,$BD,$70,$0A,$90,$03,$BD,$90,$0A,$85,$0F,$BD,$70,$08,$38,$E5
     .byte $0F,$85,$14,$BD,$80,$08,$E9,$00,$85,$15,$60
@@ -1679,6 +1694,7 @@ LEDE5:
     SBC #$00                    ; EDF2
     STA HitCenterX+1            ; EDF4
     RTS                         ; EDF6
+; data region $35EDF7-$35EE02 (unused): routine $EDF7 in the never-run block $EC1F-$F2B5 ($0E = 0, JSR $EE04, then JSR $EF02 unless carry is set; RTS), called only from inside the block
     .byte $A9,$00,$85,$0E,$20,$04,$EE,$B0,$03,$20,$02,$EF,$60
     LDA ObjClearMark,X          ; EE04
     CMP #$FF                    ; EE07
@@ -1827,28 +1843,39 @@ LEEE0:
     JSR MapRom8000              ; EEFD
     SEC                         ; EF00
     RTS                         ; EF01
+; data region $35EF02-$35EF13 (unused): start of $EF02 in the never-run block $EC1F-$F2B5 (maps MapBank $81 at $8000, JSR $E49A, then reads the map pointer table at ($78)), called only from $EE00 in $EDF7
     .byte $A5,$81,$85,$30,$20,$2A,$E2,$A5,$13,$85,$00,$A5,$6F,$85,$01,$20
     .byte $9A,$E4,$A5,$02,$18,$65,$15,$0A,$A8,$B1,$78,$85,$04,$C8,$B1,$78
     .byte $85,$05,$A5,$12,$29,$F0,$85,$0F,$A5,$14,$4A,$4A,$4A,$4A,$18,$65
     .byte $0F,$A8,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04
     .byte $26,$05,$A5,$04,$18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
     .byte $12,$29,$08,$4A,$4A,$85,$0F,$A5,$14,$29,$08,$4A,$4A,$4A,$18,$65
-    .byte $0F,$A8,$B1,$04,$85,$0E,$60,$A9,$00,$20,$48,$EC,$20,$F7,$ED,$A5
-    .byte $0E,$29,$07,$20,$E9,$E1,$82,$EF,$61,$F0,$6B,$F0,$6D,$F0,$88,$F0
-    .byte $A9,$F8,$20,$48,$EC,$20,$F7,$ED,$A5,$0E,$29,$07,$C9,$03,$D0,$15
-    .byte $BD,$40,$08,$18,$69,$F8,$9D,$40,$08,$BD,$50,$08,$69,$FF,$9D,$50
-    .byte $08,$20,$6D,$F0,$60,$A9,$F8,$20,$48,$EC,$20,$F7,$ED,$A5,$0E,$29
-    .byte $07,$C9,$04,$D0,$15,$BD,$40,$08,$18,$69,$F8,$9D,$40,$08,$BD,$50
-    .byte $08,$69,$FF,$9D,$50,$08,$20,$88,$F0,$60,$A9,$08,$20,$48,$EC,$20
-    .byte $F7,$ED,$A5,$0E,$29,$07,$C9,$01,$D0,$15,$BD,$40,$08,$18,$69,$08
-    .byte $9D,$40,$08,$BD,$50,$08,$69,$00,$9D,$50,$08,$20,$61,$F0,$60,$A9
-    .byte $08,$20,$48,$EC,$20,$F7,$ED,$A5,$0E,$29,$07,$C9,$03,$D0,$15,$BD
-    .byte $40,$08,$18,$69,$08,$9D,$40,$08,$BD,$50,$08,$69,$00,$9D,$50,$08
-    .byte $20,$6D,$F0,$60,$A9,$08,$20,$48,$EC,$20,$F7,$ED,$A5,$0E,$29,$07
-    .byte $C9,$04,$D0,$15,$BD,$40,$08,$18,$69,$08,$9D,$40,$08,$BD,$50,$08
-    .byte $69,$00,$9D,$50,$08,$20,$88,$F0,$60,$20,$03,$ED,$20,$F7,$ED,$A5
-    .byte $0E,$29,$07,$C9,$01,$D0,$04,$20,$61,$F0,$60,$20,$3C,$ED,$20,$F7
-    .byte $ED,$A5,$0E,$29,$07,$C9,$01,$D0,$04,$20,$61,$F0,$60,$18,$60
+    .byte $0F,$A8,$B1,$04,$85,$0E,$60,$A9,$00,$20
+; data region $35EF6C-$35EF89 (unused): the dispatcher $EF69 in the never-run block $EC1F-$F2B5 (LDA #$00, JSR $EC48, JSR $EDF7, $0E AND #$07, JumpTableA $E1E9 with the inline words $EF82, $F061, $F06B, $F06D, $F088) and the start of $EF82; nothing calls $EF69
+    .byte $48,$EC,$20,$F7,$ED,$A5,$0E,$29,$07,$20,$E9,$E1,$82,$EF,$61,$F0
+    .byte $6B,$F0,$6D,$F0,$88,$F0,$A9,$F8,$20,$48,$EC,$20,$F7,$ED,$A5,$0E
+    .byte $29,$07,$C9,$03,$D0,$15,$BD,$40,$08,$18,$69,$F8,$9D,$40,$08,$BD
+    .byte $50,$08,$69,$FF,$9D,$50,$08,$20
+; data region $35EFA4-$35EFAE (unused): end of $EF82 and start of $EFA7 (probe at -8, move ObjYLo by -8 and JSR $F06D/$F088 on a match) in the never-run block $EC1F-$F2B5
+    .byte $6D,$F0,$60,$A9,$F8,$20,$48,$EC,$20,$F7,$ED,$A5,$0E,$29,$07,$C9
+    .byte $04,$D0,$15,$BD,$40,$08,$18,$69,$F8,$9D,$40,$08,$BD,$50,$08,$69
+    .byte $FF,$9D,$50,$08,$20
+; data region $35EFC9-$35EFD3 (unused): end of $EFA7 and start of $EFCC (the same with +8) in the never-run block $EC1F-$F2B5
+    .byte $88,$F0,$60,$A9,$08,$20,$48,$EC,$20,$F7,$ED,$A5,$0E,$29,$07,$C9
+    .byte $01,$D0,$15,$BD,$40,$08,$18,$69,$08,$9D,$40,$08,$BD,$50,$08,$69
+    .byte $00,$9D,$50,$08,$20
+; data region $35EFEE-$35EFF8 (unused): end of $EFCC and start of $EFF1 (the same pattern) in the never-run block $EC1F-$F2B5
+    .byte $61,$F0,$60,$A9,$08,$20,$48,$EC,$20,$F7,$ED,$A5,$0E,$29,$07,$C9
+    .byte $03,$D0,$15,$BD,$40,$08,$18,$69,$08,$9D,$40,$08,$BD,$50,$08,$69
+    .byte $00,$9D,$50,$08,$20
+; data region $35F013-$35F01D (unused): end of $EFF1 and start of $F016 (the same pattern) in the never-run block $EC1F-$F2B5
+    .byte $6D,$F0,$60,$A9,$08,$20,$48,$EC,$20,$F7,$ED,$A5,$0E,$29,$07,$C9
+    .byte $04,$D0,$15,$BD,$40,$08,$18,$69,$08,$9D,$40,$08,$BD,$50,$08,$69
+    .byte $00,$9D,$50,$08,$20
+; data region $35F038-$35F05D (unused): end of $F016 and the routines $F03B and $F04D (JSR $ED03 / $ED3C, JSR $EDF7, JSR $F061 on result 1) and the CLC / RTS at $F05F, in the never-run block $EC1F-$F2B5
+    .byte $88,$F0,$60,$20,$03,$ED,$20,$F7,$ED,$A5,$0E,$29,$07,$C9,$01,$D0
+    .byte $04,$20,$61,$F0,$60,$20,$3C,$ED,$20,$F7,$ED,$A5,$0E,$29,$07,$C9
+    .byte $01,$D0,$04,$20,$61,$F0,$60,$18,$60
     LDA EVTYPosiL,X             ; F061
     AND #$F8                    ; F064
     STA EVTYPosiL,X             ; F066
@@ -1883,6 +1910,7 @@ LEEE0:
     STA EVTYPosiL,X             ; F09E
     SEC                         ; F0A1
     RTS                         ; F0A2
+; data region $35F0A3-$35F0D7 (unused): routines $F0A3 and $F0C0 (by the sign of ObjStepXLo: JSR $ED03 or $ED3C, JSR $EDF7, on result 2 JSR $EAB0 / JSR StopObjectX and SEC) and the CLC / RTS at $F0D6, in the never-run block $EC1F-$F2B5 (Target Shoot's $F793)
     .byte $BD,$20,$0B,$C9,$80,$B0,$16,$20,$03,$ED,$20,$F7,$ED,$A5,$0E,$29
     .byte $07,$C9,$02,$D0,$1E,$20,$B0,$EA,$20,$92,$EA,$38,$60,$20,$3C,$ED
     .byte $20,$F7,$ED,$A5,$0E,$29,$07,$C9,$02,$D0,$08,$20,$B0,$EA,$20,$92
@@ -1939,6 +1967,7 @@ LF124:
     STA ObjFlags,X              ; F13A
 LF13D:
     RTS                         ; F13D
+; data region $35F13E-$35F18F (unused): routines $F13E (when MapScrollRequest is $80: JSR $F162, then for ObjConvert bit 6 JSR $F190, $F1C6, copies the steps to MapSpeedY/X and JSR $F1FC), $F162 and $F179 (probe left or right by the X step sign, JSR $EAB0 / StopObjectX), in the never-run block $EC1F-$F2B5
     .byte $A5,$87,$C9,$80,$D0,$1D,$20,$62,$F1,$BD,$70,$09,$29,$40,$F0,$13
     .byte $20,$90,$F1,$20,$C6,$F1,$BD,$F0,$0A,$85,$7E,$BD,$20,$0B,$85,$7F
     .byte $20,$FC,$F1,$60,$BD,$20,$0B,$C9,$80,$B0,$10,$20,$03,$ED,$A5,$12
@@ -2005,14 +2034,16 @@ LF1F6:
     STA ObjStepXLo,X            ; F1F8
 LF1FB:
     RTS                         ; F1FB
+; data region $35F1FC-$35F219 (unused): start of $F1FC in the never-run block $EC1F-$F2B5 (by MapScrollFlags $80 bits 2-3 nudges MapSpeedY $7E towards keeping ObjYLo - $7E at $78), called only from $F15E
     .byte $A5,$80,$29,$04,$F0,$13,$BD,$40,$08,$38,$E5,$7E,$C9,$78,$F0,$09
-    .byte $90,$07,$A5,$7E,$18,$69,$01,$85,$7E,$A5,$80,$29,$08,$F0,$11,$BD
-    .byte $40,$08,$38,$E5,$7E,$C9,$78,$B0,$07,$A5,$7E,$38,$E9,$01,$85,$7E
-    .byte $A5,$80,$29,$04,$F0,$13,$BD,$70,$08,$38,$E5,$7F,$C9,$80,$F0,$09
-    .byte $90,$07,$A5,$7F,$18,$69,$01,$85,$7F,$A5,$80,$29,$02,$F0,$11,$BD
-    .byte $70,$08,$38,$E5,$7F,$C9,$80,$B0,$07,$A5,$7F,$38,$E9,$01,$85,$7F
-    .byte $60,$20,$92,$EA,$A5,$36,$29,$01,$F0,$12,$A9,$00,$9D,$40,$09,$A9
-    .byte $01,$9D,$50,$09,$A9,$00,$9D,$60,$09,$20,$0A,$F1,$60
+    .byte $90,$07,$A5,$7E,$18,$69,$01,$85,$7E,$A5,$80,$29,$08,$F0,$11
+; data region $35F21B-$35F278 (unused): rest of $F1FC (the same for MapSpeedX $7F with ObjXLo and $80, RTS at $F25C) and the routine $F25D (JSR StopObjectX, then by $36 bit 0 sets the X speed to $00/$01/$00 and JSR $F10A), in the never-run block $EC1F-$F2B5 (Target Shoot's $F90B-$F969 area)
+    .byte $BD,$40,$08,$38,$E5,$7E,$C9,$78,$B0,$07,$A5,$7E,$38,$E9,$01,$85
+    .byte $7E,$A5,$80,$29,$04,$F0,$13,$BD,$70,$08,$38,$E5,$7F,$C9,$80,$F0
+    .byte $09,$90,$07,$A5,$7F,$18,$69,$01,$85,$7F,$A5,$80,$29,$02,$F0,$11
+    .byte $BD,$70,$08,$38,$E5,$7F,$C9,$80,$B0,$07,$A5,$7F,$38,$E9,$01,$85
+    .byte $7F,$60,$20,$92,$EA,$A5,$36,$29,$01,$F0,$12,$A9,$00,$9D,$40,$09
+    .byte $A9,$01,$9D,$50,$09,$A9,$00,$9D,$60,$09,$20,$0A,$F1,$60
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA ObjSpeedYLo,X           ; F279
     AND #$80                    ; F27C
@@ -2035,6 +2066,7 @@ LF293:
     STA ObjSpeedYHi,X           ; F29E
 LF2A1:
     RTS                         ; F2A1
+; data region $35F2A2-$35F2A8 (unused): start of $F2A2 (tests $0920 bit 7) in the never-run block $EC1F-$F2B5, its last routine
     .byte $BD,$20,$09,$29,$80,$D0,$0C
 LF2A9:
     LDA ObjSpeedYLo,X           ; F2A9
@@ -2463,6 +2495,7 @@ DrawSpriteByIndex:
 LF5ED:
     JSR DrawObjectSprites       ; F5ED
     RTS                         ; F5F0
+; data region $35F5F1-$35F61C (unused): routine at $F5F1 that nothing calls: JSR four palette loaders $F5FE/$F606/$F60E/$F616 (LDY #$00/$10/$20/$30, LDX #$00/$04/$08/$0C, JSR CopyPaletteBlock), which only $F5F1 calls; no JSR/JMP operand, word or immediate pair for $F5F1 in banks 1A9-1AF (Target Shoot's $FCE1)
     .byte $20,$FE,$F5,$20,$06,$F6,$20,$0E,$F6,$20,$16,$F6,$60,$A0,$00,$A2
     .byte $00,$20,$1E,$F6,$60,$A0,$10,$A2,$04,$20,$1E,$F6,$60,$A0,$20,$A2
     .byte $08,$20,$1E,$F6,$60,$A0,$30,$A2,$0C,$20,$1E,$F6,$60
@@ -2742,6 +2775,7 @@ NMI:
     RTI                         ; F82C
 JmpNMIFunPtr:
     JMP (NMIFunPtr)             ; F82D
+; data region $35F830-$35F830 (unused): a lone RTS after JmpNMIFunPtr's JMP (NMIFunPtr): no branch, call or word reaches $F830
     .byte $60
 NMIAPPFun:
     LDA PPUSTATUS               ; F831
@@ -2838,4 +2872,5 @@ LF8C0:
     .incbin "baserom.bin", $35F8E7, $0713   ; 0% drawn as graphics
     .addr NMI                   ; FFFA
     .addr ProMain               ; FFFC
+; data region $35FFFE-$35FFFF (table): the 6502 IRQ/BRK vector at $FFFE (the word IRQ, after the NMI and reset vectors that the CPU read); the CPU fetches it only on an IRQ or BRK, which no recording had
     .addr IRQ                   ; FFFE

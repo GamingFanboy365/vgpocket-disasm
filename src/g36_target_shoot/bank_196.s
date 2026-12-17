@@ -2,6 +2,7 @@
 ; code 5144 bytes, CPU data 821, graphics 0, untouched 4000
 .segment "BANK_196"
 
+; data region $32C000-$32C000 (unused): bank 196 $C000: bank number byte $0C (twice the bank's place in the module, as $0A at 195:$A000 and $0E at 197:$E000); no instruction operand reads $C000
     .byte $0C
 StopAllSound:
 ; clears the six channel priorities $0707-$070C and $076A, then SilenceApu
@@ -130,7 +131,9 @@ LC0F1:
     LDY SndScratch+1            ; C0F3
     RTS                         ; C0F5
     .byte $8D,$5D,$07,$C9,$00,$F0,$03,$4C,$13,$C0,$AD,$0B,$07,$D0,$0C,$AD
-    .byte $07,$07,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$C1,$60
+    .byte $07,$07,$F0,$07,$A2,$00,$A0
+; data region $32C10D-$32C111 (unused): end of the sound driver routine at $C0F6 (LDY #0, JSR $C11C, RTS), called only from $C160 in the routine at $C142, which nothing calls (same as Sea Destroyer's $8722)
+    .byte $00,$20,$1C,$C1,$60
 LC112:
     LDA #$30                    ; C112
     STA SQ1_VOL,X               ; C114
@@ -153,6 +156,7 @@ LC12E:
     ORA #$08                    ; C13A
     STA SQ1_HI,Y                ; C13C
     JMP ApuWriteDelay           ; C13F
+; data region $32C142-$32C162 (unused): sound driver routine at $C142 that nothing calls: a frame divider on $076A/$0770, then JSR $C0F6 when $0700 differs from $0769, falling into UpdateSoundChannels ($C163); decodes cleanly; no JSR/JMP operand, word or immediate pair for it in banks 195-197 (same as Sea Destroyer's $876E)
     .byte $AD,$6A,$07,$F0,$11,$EE,$70,$07,$AD,$70,$07,$CD,$6A,$07,$D0,$06
     .byte $A9,$00,$8D,$70,$07,$60,$AD,$00,$07,$CD,$69,$07,$F0,$03,$20,$F6
     .byte $C0
@@ -1952,6 +1956,7 @@ LD012:
     .byte $2C,$0D,$00,$3A,$2C,$0D,$00,$3A,$2C,$0D,$00,$45,$2C,$0D,$00,$50
     .byte $2C,$0D,$00,$5B,$2C,$0D,$00,$66,$2C,$0D,$00,$71,$2C
 LD07F:
+; data region $32D07F-$32D09B (sound): sound headers and stream data at $D07F read by the driver (StartSound $C045, pointer table $D0CC) for sound $01 $02 $03 $04 $05 (drum sound, played by the noise channel through the drum table; no request leads to it): traced by starting each sound of the pointer table in the 6502 of tools/musiclist.py (up to 4000 frames)
     .byte $01,$45,$24,$21,$11,$FF
 LD085:
     .byte $01,$A2,$A1,$71,$61,$51,$50,$51,$50,$51,$50,$41,$FF
@@ -1999,6 +2004,7 @@ LD134:
     .byte $71,$91,$B1,$E3,$01,$21,$C1,$71,$C1,$07,$40,$20,$40,$20,$03,$FE
     .byte $FF
     .addr LD134                 ; D1A5
+; data region $32D1A7-$32D1A7 (unused): $FD byte after the closing $FE $FF $D134 jump of a song stream: the driver jumps before reaching it (the same $FD follows the streams ending at $D231 and $D2A3)
     .byte $FD
 LD1A8:
     .byte $EA,$03,$D5,$B1,$17,$72,$E3,$01,$41,$E4,$71,$E3,$41,$E4,$71,$C1
@@ -2011,6 +2017,7 @@ LD1A8:
     .byte $71,$91,$B1,$E3,$01,$21,$01,$E4,$B1,$91,$71,$91,$B1,$E3,$01,$01
     .byte $71,$41,$71,$01,$71,$41,$71,$FE,$FF
     .addr LD1A8                 ; D231
+; data region $32D233-$32D233 (unused): $FD byte after the closing $FE $FF $D1A8 jump of a song stream: the driver jumps before reaching it
     .byte $FD
 LD234:
     .byte $EA,$03,$D5,$02,$E3,$01,$C1,$01,$C1,$01,$C1,$01,$C1,$21,$C1,$21
@@ -2021,6 +2028,7 @@ LD234:
     .byte $41,$21,$C1,$C1,$21,$21,$C1,$21,$C1,$21,$C1,$21,$C1,$71,$C1,$71
     .byte $C1,$21,$C1,$21,$C1,$01,$C1,$01,$C1,$01,$C1,$01,$01,$FE,$FF
     .addr LD234                 ; D2A3
+; data region $32D2A5-$32D2A5 (unused): $FD byte after the closing $FE $FF $D234 jump of a song stream: the driver jumps before reaching it
     .byte $FD
 LD2A6:
 ; data region $32D2A6-$32D2A9 (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $D0CC and read by StartSound $C045
@@ -2117,6 +2125,7 @@ LD402:
     .word StateMajor2           ; D40F
     .word StateMajor3           ; D411
     .word StateMajor4           ; D413
+; data region $32D415-$32D418 (unused): entries 5 and 6 (StateMajor5, StateMajor6) of the state jump table read by RunStateMachine with StateMajor >> 4: StateMajor is only ever set to $10, $20 and $40-$47 (or cleared by ProMain)
     .word StateMajor5           ; D415
     .word StateMajor6           ; D417
 StateMajor0:
@@ -2145,6 +2154,7 @@ StateMajor3:
     LDA #$40                    ; D441
     JSR SetStateMajor           ; D443
     RTS                         ; D446
+; data region $32D447-$32D447 (unused): a lone RTS after StateMajor3's RTS ($D446): no branch, call or word reaches $D447
     .byte $60
 StateMajor4:
     LDY PlayModeIndex           ; D448
@@ -2155,10 +2165,13 @@ StateMajor4:
     AND #$0F                    ; D456
     JSR JumpTableA              ; D458
     .addr B195_ABBE             ; D45B
+; data region $32D45D-$32D460 (unused): entries 1 and 2 of StateMajor4's jump table at $D45B, indexed by PlayModeIndex AND #$0F: PlayModeIndex ($0500) is only ever cleared (by ProMain), so only entry 0 is used
     .addr B195_ABBE             ; D45D
     .addr B195_ABBE             ; D45F
 LD461:
-    .byte $0A,$0A,$0A
+    .byte $0A
+; data region $32D462-$32D463 (unused): entries 1 and 2 of the 3-byte bank table $D461 read by StateMajor4 (LDA $D461,Y with Y = PlayModeIndex, always 0)
+    .byte $0A,$0A
 StateMajor5:
     RTS                         ; D464
 StateMajor6:
@@ -2398,8 +2411,10 @@ DrawStageNametables:
     LDA StageLayout             ; D609
     AND #$03                    ; D60B
     JSR JumpTableA              ; D60D
+; data region $32D610-$32D611 (unused): entry 0 of DrawStageNametables' jump table (StageLayout AND #$03): StageLayout comes from byte 0 of the stage record, and the only stage (StageNumber is only ever set to 0, at $AC0C) has $01 at $D337, so only entry 1 is used
     .word DrawNametablesLayout0 ; D610
     .word DrawNametablesLayout1 ; D612
+; data region $32D614-$32D617 (unused): entries 2 and 3 of DrawStageNametables' jump table (StageLayout is always $01, see $D610)
     .word DrawNametablesLayout2 ; D614
     .word DrawNametablesLayout3 ; D616
 DrawNametablesLayout0:
@@ -3230,6 +3245,7 @@ LDBA8:
     CPX #$14                    ; DBA9
     BNE LDB7E                   ; DBAB
     RTS                         ; DBAD
+; data region $32DBAE-$32DBEA (unused): routine at $DBAE that nothing calls: hit checks of slot 0 against slots 27-29 (TestHitOverlap $DA20, recording pairs in $0F44), like the live CheckHitsSlot0vs1to19; decodes cleanly to RTS; no JSR/JMP operand, word or immediate pair for it in banks 195-197
     .byte $A2,$00,$BD,$66,$0B,$29,$0F,$F0,$2E,$A9,$FF,$9D,$44,$0F,$20,$72
     .byte $D9,$A0,$1B,$B9,$66,$0B,$29,$0F,$F0,$18,$A9,$FF,$99,$44,$0F,$20
     .byte $C9,$D9,$20,$20,$DA,$90,$0B,$20,$83,$DA,$98,$9D,$44,$0F,$8A,$99
