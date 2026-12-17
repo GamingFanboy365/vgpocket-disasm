@@ -5,3 +5,4 @@ baserom.nes
 build/
 __pycache__/
 *.pyc
+*.whl
