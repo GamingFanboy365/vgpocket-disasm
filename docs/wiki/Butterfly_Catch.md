@@ -1,0 +1,52 @@
+<!-- Generated from wiki/Butterfly_Catch.wiki by tools/wiki2md.py; do not edit. -->
+
+# Butterfly Catch
+
+| Butterfly Catch |  |
+|---|---|
+| **Category** | Wits (slot 4 of 31) |
+| **Genre** | Catching game |
+| **Program** | `engine10`, ROM $020000-$03FFFF |
+
+**Butterfly Catch** is a catching game on the [VG Pocket 50-in-1](VG_Pocket_50-in-1.md), in the Wits category of the [boot menu](Boot_menu.md).
+
+## Gameplay
+
+The player moves a white butterfly net over a single screen of sandy orange ground seen from above, with bushes, small plants, stones and a blue stream with two wooden bridges. A red butterfly flutters around the screen. When the net covers it, **YOU GET IT** appears and the number of butterflies still to catch goes down by one.
+
+In the recordings the first stage asked for five butterflies. The runs reached two remaining; no stage was finished and the life counter never changed.
+
+## Screens
+
+- **Ready:** **READY** in pink letters before play. No title screen was seen.
+- **Play:** the field, the net and the butterfly.
+- **Catch:** **YOU GET IT** in pink letters near the bottom of the screen.
+- **Pause:** **PAUSE** in pink letters.
+
+## Status bar
+
+A row of cream-coloured labels along the top edge:
+
+- **Mission:** followed by a small butterfly icon and the number of butterflies still to catch (5 at the start).
+- **Stage:** with the stage number (1).
+- **Life:** with the number of lives (3).
+
+## Hidden stage select
+
+While **READY** is shown at the start of the game, each press of Select raises the stage number by one (after 5 it goes back to 1). The game then starts on that stage, with more butterflies flying about.
+
+| ![Stage 3, chosen with Select during READY](../../wiki/images/Butterfly_Catch_stage3.png) |
+|---|
+| Stage 3, chosen with Select during READY |
+
+## Notes
+
+- The catch message reads **YOU GET IT**, apparently meant as "you got it".
+
+## Technical
+
+Runs in the [shared engine](Shared_engine.md) as sub-game 5 (module `engine10`, ROM $020000-$03FFFF).
+
+- The delay loop at $B970 (engine bank $18) saves A, P, X and Y on the stack but takes them back in the wrong order, so P gets the saved X, X the saved P and Y the saved A.
+
+*Categories: VG Pocket 50-in-1, Wits games*

@@ -1,0 +1,67 @@
+<!-- Generated from wiki/Go_Bang.wiki by tools/wiki2md.py; do not edit. -->
+
+# Go Bang
+
+| Go Bang |  |
+|---|---|
+| **Category** | Wits (slot 14 of 31) |
+| **Genre** | Five-in-a-row board game against the computer |
+| **Program** | `g32_go_bang`, ROM $2E0000-$2EFFFF (64 KB) |
+
+**Go Bang** is a five-in-a-row board game on the [VG Pocket 50-in-1](VG_Pocket_50-in-1.md), in the Wits category of the [boot menu](Boot_menu.md).
+
+## Gameplay
+
+The game is played on a brown wooden board with a grid of 13 by 13 lines and four star points. Black and white stones are placed on the intersections, one at a time, by the player and the computer. A white square bracket marks the cursor position, and it is usually seen over the stone placed last. The recordings do not show clearly which colour the player has.
+
+Before play the player chooses **★EASY★** or **★HARD★**, and the chosen level is shown beside the board. Each game is one round; at the end **LOSE** appears over the board in large purple letters, the **LOSE** counter goes up, the board is cleared and the next round starts. In one recording the computer's white stones formed an open row of four shortly before a lost round. In several other frames that show **LOSE**, no row of five stones of either colour is visible, so a round is apparently also lost in another way, perhaps when the **TIME** counter runs out. No round was won or drawn in testing.
+
+From time to time the game went back to the difficulty menu. One way this happens: if no stone is placed at all after the game starts, **TIME** counts down from **30** to **00** (about one step a second), **OVER** appears over the empty board in purple letters, the **LOSE** counter becomes **01**, and about two seconds later the difficulty menu returns.
+
+## Screens
+
+- **Menu:** a large yellow sun with rings over an orange sky, above a board in perspective with black and white stones on it. Two green buttons, **★EASY★** and **★HARD★**, are chosen with a small red flag. Down moves the flag to **★HARD★** and A starts the game at the chosen level; Start does nothing on this screen. No title text is shown.
+- **Play:** the board on the left and the counters on the right.
+- **Round lost:** **LOSE** in purple letters over the board.
+- **Time out:** **OVER** in purple letters with a white edge in the middle of the board, when the time runs out before any stone has been placed; the difficulty menu follows.
+
+| ![OVER after the time ran out](../../wiki/images/Go_Bang_over.png) |
+|---|
+| OVER after the time ran out |
+
+## Status bar
+
+A column to the right of the board:
+
+- **EASY** or **HARD** in orange letters: the chosen level.
+- **TIME**: counts down from **30** and goes back to 30 during play.
+- **ROUND**: the number of the round, in two digits, starting at **00**.
+- **WIN**, **LOSE** and **DEUCE**: the number of rounds won, lost and drawn, in two digits.
+
+## Graphics not seen in testing
+
+No round was won, so these are candidates, not proven unused:
+
+- **YES buttons.** Two grey oval buttons reading **YES**, in different shades, and two more oval buttons whose lettering could not be read clearly (tiles at $2E87C0, next to the **LOSE** lettering and digits). They are apparently for a yes/no question, for example whether to play again; no such question was seen.
+- **Menu picture tiles.** A large block of tiles in the style of the menu picture, with stones on a board in perspective (tiles at $2E2E00).
+
+## Notes
+
+- **DEUCE** is apparently used to mean a drawn round.
+- The difficulty word is drawn in a font in which the A of **HARD** and **EASY** looks like an 8.
+
+## Stages
+
+The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (`tools/stageview.py`); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
+
+| ![Stage 0](../../wiki/images/Go_Bang_stage_0.png) | ![Stage 1](../../wiki/images/Go_Bang_stage_1.png) |
+|---|---|
+| Stage 0 | Stage 1 |
+
+## Technical
+
+Program `g32_go_bang`, ROM $2E0000-$2EFFFF; built on the [JungleTac kernel](JungleTac_kernel.md).
+
+- **Five songs with no pointer, and a silent menu.** The sound pointer table ($977E, bank $175) ends after sound $27. The bytes after it are five complete three-channel songs (headers $97CE, $9936, $9A59, $9B6F and $9D5C) that no pointer leads to; the same songs are in other games' sound banks. The difficulty screen asks for request $01, which leads to sound $29, whose pointer would be read from the first of these headers, so the driver finds no valid sound and the screen is silent.
+
+*Categories: VG Pocket 50-in-1, Wits games*

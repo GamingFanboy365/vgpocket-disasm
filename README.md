@@ -87,7 +87,8 @@ files must not be committed or shared. How the driver works and which sounds eac
 | `data/regions/` | Data ranges that no recording touched, identified by reading the code that uses them (format in [data/regions/README.md](data/regions/README.md)). |
 | `data/vgpocket.cdl.gz` | Code/data log recorded in the emulator (scripted random play of every game, plus `stageview.py` runs). It tells the disassembler which bytes are code. |
 | `docs/` | Technical notes: [ROM map](docs/rom_map.md), [hardware](docs/hardware.md), [kernel](docs/kernel.md), [RAM map](docs/ram_map.md), [unused content](docs/unused.md). |
-| `wiki/` | MediaWiki-format articles about the console, the menu and every game. Start at [VG_Pocket_50-in-1.wiki](wiki/VG_Pocket_50-in-1.wiki). |
+| `wiki/` | MediaWiki-format articles about the console, the menu and every game, to paste into a wiki. On GitHub, read the [Markdown copies](docs/wiki/README.md) instead: GitHub does not resolve the articles' `[[links]]` and images. |
+| `docs/wiki/` | Markdown copies of the wiki articles, generated from `wiki/*.wiki` by `tools/wiki2md.py`, with working links and images. Start at [docs/wiki/README.md](docs/wiki/README.md). Do not edit them: edit the `.wiki` file and run the tool again. |
 | `tools/` | The disassembler and helpers, listed below. |
 
 ## Tools
@@ -100,6 +101,7 @@ files must not be committed or shared. How the driver works and which sounds eac
 | `vgpocket.py` | The menu's game tables: names, categories, launch parameters, ROM windows. |
 | `m6502.py` | 6502 opcode table and decoder. |
 | `furb_cdl_patch.py` | Patches the furb_cli emulator to record a code/data log (`--cdl FILE`). |
+| `wiki2md.py` | Writes the Markdown copies of the wiki articles to `docs/wiki/` (links between articles, images from `wiki/images/`, tables, footnotes) with an index. `--check` exits 1 if `docs/wiki/` is out of date; `--check-links` checks every link, image, anchor and footnote. |
 | `tvtiltboy.py` | Builds a stand-alone NES (MMC3) ROM of the shared engine's unused TV TILT BOY menu and its ten games from your own dump (see [TV TILT BOY](#tv-tilt-boy)). |
 | `playgame.py` | Drives the emulator into a game, plays it with scripted random input, saves screenshots and a log. |
 | `cdl_merge.py` | Merges code/data logs. |

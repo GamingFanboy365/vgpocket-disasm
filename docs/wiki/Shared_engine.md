@@ -1,0 +1,73 @@
+<!-- Generated from wiki/Shared_engine.wiki by tools/wiki2md.py; do not edit. -->
+
+# Shared engine
+
+The **shared engine** is a single 128 KB program on the [VG Pocket 50-in-1](VG_Pocket_50-in-1.md) (ROM $020000-$03FFFF) that contains ten games. Nine are on the menu; the tenth, [Aero Engine](Aero_Engine.md), is never started. In the disassembly it is the module `src/engine10`.
+
+## Sub-games
+
+The [boot menu](Boot_menu.md) starts all nine entries with the same banking values and a different *sub-game* number, which the engine reads from the stack at start-up and keeps in RAM $90.
+
+| Sub-game | Game | Menu category |
+|---|---|---|
+| 0 | [Bandit Racer](Bandit_Racer.md) | Racing |
+| 1 | [Motor Rally](Motor_Rally.md) | Racing |
+| 2 | [River Racing](River_Racing.md) | Wits |
+| 3 | [Air War](Air_War.md) | Shooting |
+| 4 | *[Aero Engine](Aero_Engine.md)* | none |
+| 5 | [Butterfly Catch](Butterfly_Catch.md) | Wits |
+| 6 | [Pipelines](Pipelines.md) | Wits |
+| 7 | [Bird Droppings](Bird_Droppings.md) | Wits |
+| 8 | [Go Ball](Go_Ball.md) | Wits |
+| 9 | [Spin Ball](Spin_Ball.md) | Wits |
+
+Two ten-entry tables at CPU $C25E and $C272 give each sub-game its NMI and IRQ handlers. Most sub-games share the default pair ($F738 and $F6C2); Motor Rally, Air War and sub-game 4 have their own. The tables have room for exactly ten games, so 4 is the only number the engine supports that the menu never uses.
+
+## A cartridge-style kernel
+
+The engine's main loop calls the same routines as the [JungleTac kernel](JungleTac_kernel.md) (`ClrACTFun`, `BiosKeyFun` and so on), but its start-up code differs from the one in the stand-alone games. Its reset handler disables interrupts by writing to $E000, the MMC3 cartridge mapper's IRQ-disable register, where the stand-alone games write the [VT09](VT09.md)'s own register $4103. (VT chips also understand MMC3-style register writes, so both work.) The leftover kernel source shows where this comes from: its start-up code has an `IF JT5CPU == 1` switch, and the other branch writes `PortE000Reg`. The shared engine was built with the cartridge branch, suggesting its games were first written for an MMC3-style cartridge board and later moved onto the VG Pocket. Its RAM layout is also older: for example the main loop sets its frame flag at $3C rather than at $3E.
+
+## Unused stages
+
+The engine has a stage table like the stand-alone games, but only stages 3-6 are ever loaded. The stage number in $4E is set to only four values: 3 by [Motor Rally](Motor_Rally.md) ($A8EB), 4 at $A04C (bank $18), 5 by [Bird Droppings](Bird_Droppings.md) ($B55F, bank $11) and 6 at $BA57 (bank $18). The records for stages 0-2 (bank $1E, $C00F-$C062, with palettes at $C01B, $C037 and $C053) and their screens (bank $1D, $8000-$8BFF) are never read.
+
+![Stage 2: a TV TILT BOY menu listing the engine's ten sub-games under other names. The READY and the sprites in the corner belong to Go Ball, the game that was patched to load it.](../../wiki/images/Shared_engine_stage_2.png)\
+*Stage 2: a **TV TILT BOY** menu listing the engine's ten sub-games under other names. The READY and the sprites in the corner belong to Go Ball, the game that was patched to load it.*
+
+![Stage 0: FAST RUNNER.](../../wiki/images/Shared_engine_stage_0.png)\
+*Stage 0: **FAST RUNNER**.*
+
+![Stage 1: Rally RACER.](../../wiki/images/Shared_engine_stage_1.png)\
+*Stage 1: **Rally RACER**.*
+
+The three unused stages hold the screens of an earlier front end. They were shown by patching the stage number that one of the engine's games loads at $BA57 (bank $18) in a copy of the ROM, so the small sprites in the top corner (lives and a timer) and the word READY between the pictures belong to that game ([Go Ball](Go_Ball.md)), not to the screens.
+
+- **Stage 0** is a title screen reading **FAST RUNNER** over a white racing car with the number 5.
+- **Stage 1** is a title screen reading **Rally RACER** over a similar car seen from the front.
+- **Stage 2** is a menu headed **TV TILT BOY** with two pictures. It lists ten games in two columns: **Runner Car**, **Motor Rally**, **Ocean Quest**, **Last Cabra** and **Aero Engine** above a box reading "For Joypad Control", and **Insect Chase**, **Pinball Track**, **Birdie Nest**, **Bingo Zap** and **Spin Ball** above "For Tilt Control".
+
+### The menu's cursor
+
+![The unused cursor (beside Birdie Nest) and control marker (bars along the "For Tilt Control" box) running on stage 2 in a patched copy of the ROM.](../../wiki/images/Shared_engine_TV_TILT_BOY_cursor.png)\
+*The unused cursor (beside Birdie Nest) and control marker (bars along the "For Tilt Control" box) running on stage 2 in a patched copy of the ROM.*
+
+Part of the menu's code survives in bank $11 ($AB72-$AC8B): two object types, numbers 10 and 11 of that bank's object table ($A015 and $A017), that nothing ever creates.
+
+- Type 10 is the cursor (sprite frame $33). Each frame it takes the sub-game number from RAM $90 and moves it with the pad: Up and Down within a column of five, wrapping round; Left and Right between the columns; Select to the next game, wrapping from 9 to 0. It writes the number back to $90 and places itself next to the name: Y $84-$C4 in steps of 16, X $0C for the left column and $8C for the right. So the menu position is the engine's own sub-game number, with the left column holding sub-games 0-4 and the right column 5-9. That makes **Runner Car** [Bandit Racer](Bandit_Racer.md), **Ocean Quest** [River Racing](River_Racing.md), **Last Cabra** [Air War](Air_War.md), **Insect Chase** [Butterfly Catch](Butterfly_Catch.md), **Pinball Track** [Pipelines](Pipelines.md), **Birdie Nest** [Bird Droppings](Bird_Droppings.md) and **Bingo Zap** [Go Ball](Go_Ball.md), and [Aero Engine](Aero_Engine.md) an ordinary entry of the menu.
+- Type 11 (sprite frame $32) marks one of the two boxes at the bottom. Select flips bit 4 of $90, and the marker moves to "For Joypad Control" (bit 4 clear, X $40) or "For Tilt Control" (bit 4 set, X $C0).
+
+Both play sound $14 on each move. In a patched copy of the ROM, with stage 2 loaded, both objects created and frames $33 and $32 taken from bank $10's sprite table, they draw an arrow beside the names and light bars along the edges of the chosen box, and they move as described. Which sprite bank the menu really used is not known, because the code that created the objects is gone.
+
+Nothing else of the front end is left. No code loads stages 0-2, creates the two objects or starts the chosen game. The major states 1, 2, 5 and 6 of the engine's state table are empty (a single RTS each) and never entered. A ten-byte table at $C254, between the per-game tables, holds $00 for sub-game 0, $01 for sub-game 1 and $FF for the others. Nothing reads it, but its values fit a "title stage" for each game: FAST RUNNER for Runner Car and Rally RACER for Motor Rally. That is an inference, and the title pictures look like neither game (Bandit Racer has a small car seen from above, Motor Rally a motorbike).
+
+The disassembly's tool `tools/tvtiltboy.py` rebuilds the front end as a stand-alone NES (MMC3) ROM from a copy of the VG Pocket ROM: it adds about 150 bytes of new code that loads stage 2, creates the two objects and starts the chosen game on Start, and returns to the menu when a game ends. All ten games start and play from it.
+
+No tilt input exists in the ROM. The engine reads only the serial pads ($4016/$4017, bit 0), and every sub-game, in either column, reads the same pad-1 bytes. Bit 4 of $90, the control choice, survives the start of a game (the engine clears $90 with AND #$1F), but nothing reads it.
+
+## Unused code and bugs
+
+- Next to `StopObjectY`/`StopObjectX` and `ClearObjectAccelY`/`ClearObjectAccelX`, the engine has two three-instruction routines that call the Y routine twice (`JSR …Y / JSR …Y / RTS`) where both axes were apparently meant. Neither is called ($E9ED and $EA0C).
+- The spawn wrapper at $EAC5 sets both the first and the end slot of its search to 8 (the slot just past its 8-slot table), so `SpawnObject` starts past the table and only stops when the index wraps round, after 256 tries. It is used for map objects of groups 1 and 2.
+- **Three sound effects never played.** The engine's own effect player (`PlaySfx`, $D839) is only started with effects 1, 3, 4 and 5. Effect 6 is started only by a routine ($D55E) that nothing calls, and effects 2 and 7 by nothing. Read from the code; not played in the emulator.
+
+*Categories: VG Pocket 50-in-1, Technical*
