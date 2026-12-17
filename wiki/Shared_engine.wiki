@@ -52,6 +52,8 @@ Both play sound $14 on each move. In a patched copy of the ROM, with stage 2 loa
 
 Nothing else of the front end is left. No code loads stages 0-2, creates the two objects or starts the chosen game. The major states 1, 2, 5 and 6 of the engine's state table are empty (a single RTS each) and never entered. A ten-byte table at $C254, between the per-game tables, holds $00 for sub-game 0, $01 for sub-game 1 and $FF for the others. Nothing reads it, but its values fit a "title stage" for each game: FAST RUNNER for Runner Car and Rally RACER for Motor Rally. That is an inference, and the title pictures look like neither game (Bandit Racer has a small car seen from above, Motor Rally a motorbike).
 
+The disassembly's tool <code>tools/tvtiltboy.py</code> rebuilds the front end as a stand-alone NES (MMC3) ROM from a copy of the VG Pocket ROM: it adds about 150 bytes of new code that loads stage 2, creates the two objects and starts the chosen game on Start, and returns to the menu when a game ends. All ten games start and play from it.
+
 No tilt input exists in the ROM. The engine reads only the serial pads ($4016/$4017, bit 0), and every sub-game, in either column, reads the same pad-1 bytes. Bit 4 of $90, the control choice, survives the start of a game (the engine clears $90 with AND #$1F), but nothing reads it.
 
 == Unused code and bugs ==

@@ -100,6 +100,7 @@ files must not be committed or shared. How the driver works and which sounds eac
 | `vgpocket.py` | The menu's game tables: names, categories, launch parameters, ROM windows. |
 | `m6502.py` | 6502 opcode table and decoder. |
 | `furb_cdl_patch.py` | Patches the furb_cli emulator to record a code/data log (`--cdl FILE`). |
+| `tvtiltboy.py` | Builds a stand-alone NES (MMC3) ROM of the shared engine's unused TV TILT BOY menu and its ten games from your own dump (see [TV TILT BOY](#tv-tilt-boy)). |
 | `playgame.py` | Drives the emulator into a game, plays it with scripted random input, saves screenshots and a log. |
 | `cdl_merge.py` | Merges code/data logs. |
 | `tiles.py` | Draws a ROM region as 2bpp or VT 4bpp tiles; with `--cdl` it marks tiles that were displayed. |
@@ -232,6 +233,47 @@ Known limits:
   not found; their words stay `.byte` data.
 * Banks with no label after their start (graphics, data read only through run-time
   pointers) and banks with no padding cannot be tested this way.
+
+## TV TILT BOY
+
+The shared engine (file $020000-$03FFFF) contains an earlier front end that the VG Pocket never
+shows: stage 2 is a menu headed TV TILT BOY listing the engine's ten games, and bank $11 keeps
+its arrow and control-box marker objects (types 10 and 11). The code that loaded that screen,
+created the two objects and started the chosen game is gone. `tools/tvtiltboy.py` puts it back
+together as a stand-alone NES ROM built from your own dump:
+
+```bash
+python3 tools/tvtiltboy.py
+```
+
+Options: `--rom FILE` (default `baserom.bin`), `--out FILE` (default `build/tvtiltboy.nes`),
+`--select N` (game under the arrow at power-on), `--no-return`, `--titles`, `--list` (print the
+new code as assembly). The script checks the dump's SHA-1 and writes only to `build/`.
+
+The output is an iNES mapper-4 (MMC3) ROM: PRG is the engine's 128 KB (file $020000-$03FFFF)
+and CHR is file $000000-$01FFFF (the engine's CHR bank numbers count 1 KB banks from file
+offset 0). The engine drives only MMC3-style ports, the standard APU and the pads, and uses
+2bpp tiles, so it needs no VT09 features. Its VT-only leftovers are harmless on an NES: the
+power-button read at $412C reads as open bus, the power-off write to $411C does nothing, and
+the idle-timer bytes at $0FF0-$0FFF mirror into RAM the engine does not use. It was tested in
+our VT emulator running as mapper 4 and in a second, unrelated NES emulator; it has not been
+tried on real hardware.
+
+- **Original ROM data:** all of the engine, the stage 2 screen, the arrow and marker code and
+  the ten games.
+- **New code** (155 bytes, 184 with `--titles`, in the $00 fill of bank $1E from $DF48, plus
+  words of the state jump table at $C1CE): at power-on and whenever a game asks to restart
+  (state $30: game over, end of the last stage) it resets the IRQ, hooks, objects and camera,
+  loads stage 2 and creates the two objects; in the otherwise unused major state 1 it starts
+  the game under the arrow on Start through the engine's own StateMajor3.
+- `--no-return` keeps the VG Pocket behaviour (a finished game restarts itself).
+- `--titles` shows stage 0 (FAST RUNNER) before Bandit Racer and stage 1 (Rally RACER) before
+  Motor Rally, as the unread table at $C254 suggests; that pairing is an inference.
+
+Limits: no menu music (no menu song is known); Select both moves the arrow and flips the
+control box, as the two original handlers do; the Joypad/Tilt choice has no effect (the ROM has
+no tilt input); the menu's sprite bank is not known (bank $10 is used, which draws the arrow
+and box bars correctly).
 
 ## Findings
 
