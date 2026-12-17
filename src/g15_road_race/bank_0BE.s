@@ -42,18 +42,22 @@ LC11D:
 LC125:
     .byte $0B,$02
     .addr $8001                 ; C127
+; data region $17C129-$17C12C (unused): bytes +4..+7 of the map record $C125 (the words $9F15 and $9F16, which point at $FF end marks: empty object lists): LoadMap reads +0..+3 only, no instruction in banks 0B0-0BF reads a map record past +3 (no LDY #4-#7 before a (zp),Y read), and the recordings, which load this map, never read them
     .byte $15,$9F,$16,$9F
 LC12D:
     .byte $0B,$02
     .addr B0BB_8CFD             ; C12F
+; data region $17C131-$17C134 (unused): bytes +4..+7 of the map record $C12D (the words $8CFB and $8CFC, which point at $FF end marks: empty object lists): LoadMap reads +0..+3 only, no instruction in banks 0B0-0BF reads a map record past +3 (no LDY #4-#7 before a (zp),Y read), and the recordings, which load this map, never read them
     .byte $FB,$8C,$FC,$8C
 LC135:
     .byte $09,$02
     .addr $8600                 ; C137
+; data region $17C139-$17C13C (unused): bytes +4..+7 of the map record $C135 (the words $93E1 and $93E2, which point at $FF end marks: empty object lists): LoadMap reads +0..+3 only, no instruction in banks 0B0-0BF reads a map record past +3 (no LDY #4-#7 before a (zp),Y read), and the recordings, which load this map, never read them
     .byte $E1,$93,$E2,$93
 LC13D:
     .byte $09,$02
     .addr $93E3                 ; C13F
+; data region $17C141-$17C144 (unused): bytes +4..+7 of the map record $C13D (the words $99FC and $99FD, which point at $FF end marks: empty object lists): LoadMap reads +0..+3 only, no instruction in banks 0B0-0BF reads a map record past +3 (no LDY #4-#7 before a (zp),Y read), and the recordings, which load this map, never read them
     .byte $FC,$99,$FD,$99
 RunGame:
 ; called by the main loop, never returns: InitGame, RunTitleScreen, PlayScene, forever
@@ -69,6 +73,7 @@ RunGame:
     JSR RunTitleScreen          ; C15A
     JSR PlayScene               ; C15D
     JMP RunGame                 ; C160
+; data region $17C163-$17C163 (unused): RTS byte after the JMP RunGame at $C160 that ends the routine before it; no branch, jump or call reaches $C163
     .byte $60
 InitGame:
 ; scene $0602 = 0, score $074E-$0753 = 0, 3 cars ($075D), camera row $3B, digit sprite numbers $1D-$26 at $060D
@@ -1539,4 +1544,6 @@ LCD3A:
     .byte $29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32
 LCD44:
 ; data region $17CD44-$17CD4F (table): bank 0BE $CD44: checkpoint camera rows, read by LoadSceneMap ($C2E0) indexed by $0762 = $0760 / 5 (GetCheckpointIndex), $0760 = camera row $8D, which starts at $3B and only decreases, so indexes 0-11
-    .incbin "baserom.bin", $17CD44, $12BC   ; 0% read by CPU
+    .incbin "baserom.bin", $17CD44, $040C   ; 0% read by CPU
+; data region $17D150-$17D250 (unused): bank 0BE $D150-$D250: an arctangent table of 256 bytes plus one byte $20, the same 257 bytes as Earth'sstarfighter's table at $8E28 (bank 040, read there by its aiming routine with LDA $8E28,Y); no instruction in Road Race has an operand in $D150-$D250 and no recording reads it
+    .incbin "baserom.bin", $17D150, $0EB0   ; never accessed in recorded play

@@ -223,7 +223,7 @@ Found while tracing the last unidentified bytes. Each item was checked for reade
   $B55F) and 6 ($BA57, bank $18).
   Loaded by patching the stage number at $BA57 in a copy of the ROM, they show a FAST RUNNER
   title (stage 0), a Rally RACER title (stage 1) and a TV TILT BOY menu (stage 2) listing ten games
-  in two columns, five "For JoyPad Control" (Runner Car, Motor Rally, Ocean Quest, Last Cobra, Aero
+  in two columns, five "For Joypad Control" (Runner Car, Motor Rally, Ocean Quest, Last Cabra, Aero
   Engine) and five "For Tilt Control" (Insect Chase, Pinball Track, Birdie Nest, Bingo Zap, Spin
   Ball): a front end from an earlier use of the engine (screenshots in the Shared engine article).
 * **Paddle Ball and Rainbows: a shared bank neither uses.** File $1A2000-$1A2DF9 (Paddle Ball) and

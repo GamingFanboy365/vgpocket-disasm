@@ -47,6 +47,7 @@ LC123:
     CMP #$02                    ; C130
     BEQ LC123                   ; C132
     JMP RunGame                 ; C134
+; data region $3BC137-$3BC137 (unused): RTS byte after the JMP RunGame at $C134 that ends the routine before it; no branch, jump or call reaches $C137
     .byte $60
 InitGameVariables:
 ; clears $0600-$0604, $0620-$062A, $0681; E counter $0680 = $32; ClearTable0D74, SetSprites8x16
@@ -419,6 +420,7 @@ LC42B:
     LDA #$01                    ; C446
     STA GameState               ; C448
     RTS                         ; C44B
+; data region $3BC44C-$3BC44C (unused): second RTS after the RTS at $C44B; no branch, jump or call reaches $C44C
     .byte $60
 ShowGameOver:
 ; reached by JMP from CheckEnergyOut/DrainEnergy: draws sprite frames 0 and 1 of table $B290 (the pause screen draws 0 and 2) until A or Start, then $0698 = 1
@@ -1650,6 +1652,7 @@ LCF40:
     STA Type10Mode,X            ; CF45
 LCF48:
     JMP LCF4E                   ; CF48
+; data region $3BCF4B-$3BCF4D (unused): code: JMP $D00E right after JMP $CF4E at $CF48; no branch, jump or call reaches $CF4B
     .byte $4C,$0E,$D0
 LCF4E:
     LDX TypeIndex+2             ; CF4E

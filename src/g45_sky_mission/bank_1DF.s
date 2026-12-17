@@ -2,7 +2,30 @@
 ; code 4177 bytes, CPU data 41, graphics 0, untouched 5593
 .segment "BANK_1DF"
 
-    .incbin "baserom.bin", $3BE000, $0529   ; never accessed in recorded play
+; data region $3BE000-$3BE000 (unused): bank 1DF $E000: bank number byte $07 (the bank's index in the module, as in the module's other banks); never read in the recordings and no instruction has it as operand
+    .incbin "baserom.bin", $3BE000, $0401   ; never accessed in recorded play
+; data region $3BE401-$3BE501 (unused): bank 1DF $E401-$E501: an arctangent table of 256 bytes plus one byte $20, the same 257 bytes as Earth'sstarfighter's table at $8E28 (bank 040, read there by its aiming routine with LDA $8E28,Y); no instruction in Sky Mission has an operand in $E401-$E501 and no recording reads it
+    .byte $00,$00,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$02,$02,$02
+    .byte $02,$02,$02,$03,$03,$03,$03,$03,$03,$03,$04,$04,$04,$04,$04,$04
+    .byte $05,$05,$05,$05,$05,$05,$06,$06,$06,$06,$06,$06,$06,$07,$07,$07
+    .byte $07,$07,$07,$08,$08,$08,$08,$08,$08,$08,$09,$09,$09,$09,$09,$09
+    .byte $09,$0A,$0A,$0A,$0A,$0A,$0A,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0C,$0C
+    .byte $0C,$0C,$0C,$0C,$0C,$0D,$0D,$0D,$0D,$0D,$0D,$0D,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$10,$10,$10,$10,$10
+    .byte $10,$10,$11,$11,$11,$11,$11,$11,$11,$11,$12,$12,$12,$12,$12,$12
+    .byte $12,$13,$13,$13,$13,$13,$13,$13,$13,$14,$14,$14,$14,$14,$14,$14
+    .byte $14,$14,$15,$15,$15,$15,$15,$15,$15,$15,$16,$16,$16,$16,$16,$16
+    .byte $16,$16,$16,$17,$17,$17,$17,$17,$17,$17,$17,$17,$18,$18,$18,$18
+    .byte $18,$18,$18,$18,$18,$19,$19,$19,$19,$19,$19,$19,$19,$19,$1A,$1A
+    .byte $1A,$1A,$1A,$1A,$1A,$1A,$1A,$1A,$1B,$1B,$1B,$1B,$1B,$1B,$1B,$1B
+    .byte $1B,$1B,$1B,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1D,$1D,$1D
+    .byte $1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1E,$1E,$1E,$1E,$1E,$1E,$1E
+    .byte $1E,$1E,$1E,$1E,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F
+    .byte $20
+; data region $3BE502-$3BE528 (unused): bank 1DF $E502-$E528: five kernel routines for a software stack at $0600 with pointer $0D (init $0D = $FF; push/pull with X; push/pull with Y), each ending RTS, the same bytes as $E001-$E027 in most fixed banks; nothing calls them (no JSR/JMP operand or pointer for them in banks 1D8-1DF)
+    .byte $A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6,$0D
+    .byte $BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60,$A4
+    .byte $0D,$B9,$00,$06,$E6,$0D,$60
 RandomNext:
     LDA RandomSeed              ; E529
     ASL A                       ; E52B
@@ -82,7 +105,9 @@ LE5A1:
     LDA PPUSTATUS               ; E5A1
     BPL LE5A1                   ; E5A4
     RTS                         ; E5A6
-    .byte $AD,$02,$20,$10,$FB,$AD,$02,$20,$30,$FB,$60
+    .byte $AD
+; data region $3BE5A8-$3BE5B1 (unused): code: routine $E5A7 (from its second byte): waits for PPUSTATUS bit 7 to be set and then clear, RTS; nothing calls it (no JSR/JMP operand or pointer for it in banks 1D8-1DF)
+    .byte $02,$20,$10,$FB,$AD,$02,$20,$30,$FB,$60
 UploadPalette:
 ; DMA of the palette buffer to PPU $3F00 through VT_DMACTRL and OAMDMA (page 4)
     LDA PPUCTRL_Shadow          ; E5B2
@@ -173,6 +198,7 @@ JumpTableA:
     LDA ($04),Y                 ; E658
     STA $03                     ; E65A
     JMP ($0002)                 ; E65C
+; data region $3BE65F-$3BE68A (unused): code: the kernel state routines $E65F-$E68A (store $34 and clear $33; next major $34 AND #$F0 + $10; increment $34; store $33; next minor; increment $33), each ending RTS; nothing in Sky Mission calls them (no JSR/JMP operand or pointer for them in banks 1D8-1DF)
     .byte $85,$34,$A9,$00,$85,$33,$60,$A5,$34,$29,$F0,$18,$69,$10,$85,$34
     .byte $A9,$00,$85,$33,$60,$E6,$34,$A9,$00,$85,$33,$60,$85,$33,$60,$A5
     .byte $33,$29,$F0,$18,$69,$10,$85,$33,$60,$E6,$33,$60
@@ -198,7 +224,9 @@ WriteChrBanks:
     LDA ChrBank1C00             ; E6B0
     STA VT_CHR_1C00             ; E6B2
     RTS                         ; E6B5
-    .byte $20,$BA,$E6,$60
+    .byte $20
+; data region $3BE6B7-$3BE6B9 (unused): code: routine $E6B6 (from its second byte): JSR $E6BA / RTS; nothing calls it (no JSR/JMP operand or pointer for it in banks 1D8-1DF)
+    .byte $BA,$E6,$60
 ReadPadsTwice:
     LDX #$00                    ; E6BA
     JSR ReadPadsRaw             ; E6BC
@@ -380,13 +408,15 @@ UploadMapColumn:
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
 ; data region $3BE865-$3BE868 (code): code reached by the fall-through of the instruction at $E7F9 (bank 1DF) (decoded code) at $E7FA; not decoded by disasm.py; single stray data read at $E7FC (no reader known; a dummy read)
-    .byte $A6,$3E,$9A,$60,$A5,$20,$18,$65,$17,$4A,$4A,$4A,$29,$1F,$85,$04
-    .byte $A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
-    .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$1F,$18,$65
-    .byte $16,$4A,$4A,$4A,$29,$1F,$0A,$18,$65,$04,$85,$04,$A5,$05,$18,$69
-    .byte $20,$85,$05,$60,$20,$69,$E8,$A4,$32,$A5,$05,$99,$00,$03,$C8,$A5
-    .byte $04,$99,$00,$03,$C8,$A9,$01,$99,$00,$03,$C8,$A5,$00,$99,$00,$03
-    .byte $C8,$A5,$01,$99,$00,$03,$C8,$84,$32,$60
+    .byte $A6,$3E,$9A,$60
+; data region $3BE869-$3BE8CE (unused): code: routine $E8A9 (queues a VRAM write of length $32 to the address from $E869 into the $0300 buffer) and $E869 (nametable address from $20/$17/$1F/$16 into $04/$05), called only by $E8A9; nothing calls $E8A9 (no JSR/JMP operand or pointer for it in banks 1D8-1DF)
+    .byte $A5,$20,$18,$65,$17,$4A,$4A,$4A,$29,$1F,$85,$04,$A9,$00,$85,$05
+    .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
+    .byte $06,$04,$26,$05,$06,$04,$26,$05,$A5,$1F,$18,$65,$16,$4A,$4A,$4A
+    .byte $29,$1F,$0A,$18,$65,$04,$85,$04,$A5,$05,$18,$69,$20,$85,$05,$60
+    .byte $20,$69,$E8,$A4,$32,$A5,$05,$99,$00,$03,$C8,$A5,$04,$99,$00,$03
+    .byte $C8,$A9,$01,$99,$00,$03,$C8,$A5,$00,$99,$00,$03,$C8,$A5,$01,$99
+    .byte $00,$03,$C8,$84,$32,$60
 ClearPaletteBuffer:
     LDA #$0E                    ; E8CF
     STA $00                     ; E8D1
@@ -477,10 +507,13 @@ LE93F:
     BNE LE93F                   ; E962
     RTS                         ; E964
 LE965:
+; data region $3BE965-$3BE96E (unused): decimal place-value table 10000, 1000, 100, 10, 1 (low bytes at $E965, high bytes at $E96A), read only by LDA $E965,Y / LDA $E96A,Y at $E94D/$E952 in the never-run library routine $E93D, which nothing calls
     .byte $10,$E8,$64,$0A,$01
 LE96A:
-    .byte $27,$03,$00,$00,$00,$A5,$9B,$0A,$A8,$B9,$A1,$00,$18,$65,$0E,$99
-    .byte $A1,$00,$B9,$A2,$00,$65,$0F,$99,$A2,$00,$60
+    .byte $27,$03,$00,$00,$00
+; data region $3BE96F-$3BE984 (unused): code: library routine $E96F (adds $0E/$0F to the word $00A1 + 2 * $9B, RTS), which nothing calls (no JSR/JMP operand or pointer for it in banks 1D8-1DF)
+    .byte $A5,$9B,$0A,$A8,$B9,$A1,$00,$18,$65,$0E,$99,$A1,$00,$B9,$A2,$00
+    .byte $65,$0F,$99,$A2,$00,$60
 RestartIrqTimer:
 ; if IRQEnable: PortC000Val to VT_TIMER_PRELOAD and VT_TIMER_RELOAD, else write VT_TIMER_IRQOFF
     LDX IRQEnable               ; E985
@@ -509,9 +542,10 @@ LoadStageNumber:
     STA StageStartNametable     ; E9AD
     JSR LoadStage               ; E9AF
     RTS                         ; E9B2
-    .byte $85,$61,$A5,$92,$85,$63,$A5,$91,$4A,$4A,$4A,$4A,$85,$67,$A5,$94
-    .byte $85,$64,$A5,$93,$4A,$4A,$4A,$4A,$85,$68,$20,$61,$EF,$60,$4C,$A1
-    .byte $F4
+    .byte $85
+; data region $3BE9B4-$3BE9D3 (unused): code: the routine $E9B3 (from its second byte; camera position $91-$94 into $61/$63/$67/$64/$68, JSR LoadMap $EF61) and JMP $F4A1 at $E9D1; part of the kernel map engine, which Sky Mission never runs: its entries $E9B3 (map position setup, JSR LoadMap $EF61) and $E9D1 (JMP UpdateMapScroll $F4A1) have no JSR/JMP operand or pointer in banks 1D8-1DF, and LoadMap and UpdateMapScroll are reached only from them
+    .byte $61,$A5,$92,$85,$63,$A5,$91,$4A,$4A,$4A,$4A,$85,$67,$A5,$94,$85
+    .byte $64,$A5,$93,$4A,$4A,$4A,$4A,$85,$68,$20,$61,$EF,$60,$4C,$A1,$F4
 ScreenOn:
     LDA PPUMASK_Shadow          ; E9D4
     ORA #$1E                    ; E9D6
@@ -529,8 +563,9 @@ SetSprites8x16:
     ORA #$20                    ; E9E9
     STA PPUCTRL_Shadow          ; E9EB
     RTS                         ; E9ED
-    .byte $A5,$1D,$29,$DF,$85,$1D,$60,$A9,$FE,$8D,$CD,$05,$60,$8D,$CD,$05
-    .byte $60
+    .byte $A5
+; data region $3BE9EF-$3BE9FE (unused): code: routines $E9EE (clear bit 5 of $1D), $E9F5 (sound request $FE into $05CD) and $E9FB (STA $05CD), each ending RTS; nothing calls them (no JSR/JMP operand or pointer for them in banks 1D8-1DF)
+    .byte $1D,$29,$DF,$85,$1D,$60,$A9,$FE,$8D,$CD,$05,$60,$8D,$CD,$05,$60
 JmpClrACTFun:
 ; JMP ClrACTFun
     JMP ClrACTFun               ; E9FF
@@ -1313,37 +1348,43 @@ LEF3D:
 LEF41:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
 LEF51:
-    .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
-    .byte $A5,$1D,$29,$7F,$8D,$00,$20,$A5,$1E,$29,$F7,$29,$EF,$8D,$01,$20
-    .byte $20,$CF,$E8,$20,$9C,$E5,$20,$B2,$E5,$A5,$23,$8D,$06,$41,$A5,$61
-    .byte $0A,$A8,$B9,$01,$C0,$85,$04,$B9,$02,$C0,$85,$05,$90,$0A,$B9,$01
-    .byte $C1,$85,$04,$B9,$02,$C1,$85,$05,$A0,$00,$B1,$04,$85,$86,$C8,$B1
-    .byte $04,$85,$87,$C8,$B1,$04,$85,$00,$C8,$B1,$04,$85,$01,$A5,$86,$85
-    .byte $35,$20,$8B,$E6,$A0,$00,$B1,$00,$85,$73,$C8,$B1,$00,$85,$74,$C8
-    .byte $B1,$00,$85,$75,$C8,$B1,$00,$85,$76,$C8,$B1,$00,$85,$95,$C8,$B1
-    .byte $00,$85,$96,$C8,$B1,$00,$85,$88,$C8,$B1,$00,$85,$89,$C8,$B1,$00
-    .byte $85,$8A,$C8,$B1,$00,$85,$8B,$C8,$B1,$00,$85,$77,$C8,$B1,$00,$85
-    .byte $78,$C8,$B1,$00,$85,$79,$C8,$B1,$00,$85,$7A,$C8,$B1,$00,$85,$7B
-    .byte $C8,$B1,$00,$85,$7C,$C8,$B1,$00,$85,$7F,$C8,$B1,$00,$85,$80,$C8
-    .byte $B1,$00,$85,$7D,$C8,$B1,$00,$85,$7E,$C8,$B1,$00,$85,$81,$C8,$B1
-    .byte $00,$85,$82,$A9,$00,$85,$20,$85,$1F,$85,$6B,$85,$6C,$A9,$00,$85
-    .byte $97,$85,$98,$85,$8C,$A5,$29,$29,$6D,$09,$04,$05,$87,$85,$29,$8D
-    .byte $10,$20,$A5,$29,$29,$10,$F0,$16,$A5,$4D,$18,$69,$02,$0A,$18,$65
-    .byte $88,$85,$88,$A5,$4D,$18,$69,$02,$0A,$18,$65,$89,$85,$89,$A5,$29
-    .byte $29,$10,$D0,$1C,$A5,$4D,$18,$69,$02,$0A,$0A,$0A,$0A,$18,$65,$88
-    .byte $85,$88,$A5,$4D,$18,$69,$02,$0A,$0A,$0A,$0A,$18,$65,$89,$85,$89
-    .byte $A5,$88,$85,$46,$A5,$89,$85,$47,$20,$97,$E6,$A5,$2A,$29,$F7,$05
-    .byte $8A,$85,$2A,$8D,$18,$20,$20,$82,$F1,$A5,$63,$85,$65,$A5,$64,$85
-    .byte $66,$A5,$67,$85,$69,$A5,$68,$85,$6A,$A5,$6B,$85,$6D,$A5,$6C,$85
-    .byte $6E,$20,$AD,$F7,$85,$85,$A5,$7B,$85,$04,$A5,$7C,$85,$05,$A0,$00
-    .byte $A2,$00,$B1,$04,$9D,$00,$04,$C8,$B1,$04,$9D,$80,$04,$C8,$E8,$E0
-    .byte $10,$D0,$EF,$A2,$00,$B1,$04,$9D,$20,$04,$C8,$B1,$04,$9D,$A0,$04
-    .byte $C8,$E8,$E0,$10,$D0,$EF,$A2,$00,$B1,$04,$9D,$40,$04,$C8,$B1,$04
-    .byte $9D,$C0,$04,$C8,$E8,$E0,$10,$D0,$EF,$A2,$00,$B1,$04,$9D,$60,$04
-    .byte $C8,$B1,$04,$9D,$E0,$04,$C8,$E8,$E0,$10,$D0,$EF,$AD,$00,$04,$8D
-    .byte $08,$04,$8D,$10,$04,$8D,$18,$04,$20,$9C,$E5,$20,$B2,$E5,$A5,$1F
-    .byte $8D,$05,$20,$A5,$20,$8D,$05,$20,$A5,$29,$8D,$10,$20,$A5,$1D,$8D
-    .byte $00,$20,$A5,$1E,$8D,$01,$20,$60
+    .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F
+; data region $3BEF5E-$3BEF60 (table): entries 13-15 of the attribute mask table $EF51 (16 AND masks for quadrant * 4 + palette), read by AND $EF51,Y at $EED8 with Y = quadrant * 4 + $0F
+    .byte $3F,$3F,$3F,$A5,$1D,$29,$7F,$8D,$00,$20,$A5,$1E,$29,$F7,$29,$EF
+    .byte $8D,$01,$20,$20,$CF,$E8,$20,$9C,$E5,$20,$B2,$E5,$A5,$23,$8D,$06
+    .byte $41,$A5
+; data region $3BEF80-$3BEF80 (unused): code: LoadMap $EF61; part of the kernel map engine, which Sky Mission never runs: its entries $E9B3 (map position setup, JSR LoadMap $EF61) and $E9D1 (JMP UpdateMapScroll $F4A1) have no JSR/JMP operand or pointer in banks 1D8-1DF, and LoadMap and UpdateMapScroll are reached only from them
+    .byte $61,$0A,$A8,$B9,$01,$C0,$85,$04,$B9,$02,$C0,$85,$05,$90,$0A,$B9
+    .byte $01,$C1,$85,$04,$B9,$02,$C1,$85,$05,$A0,$00,$B1,$04,$85
+; data region $3BEF9E-$3BEFE7 (unused): code: LoadMap $EF61 (map record and header reads); part of the kernel map engine, which Sky Mission never runs: its entries $E9B3 (map position setup, JSR LoadMap $EF61) and $E9D1 (JMP UpdateMapScroll $F4A1) have no JSR/JMP operand or pointer in banks 1D8-1DF, and LoadMap and UpdateMapScroll are reached only from them
+    .byte $86,$C8,$B1,$04,$85,$87,$C8,$B1,$04,$85,$00,$C8,$B1,$04,$85,$01
+    .byte $A5,$86,$85,$35,$20,$8B,$E6,$A0,$00,$B1,$00,$85,$73,$C8,$B1,$00
+    .byte $85,$74,$C8,$B1,$00,$85,$75,$C8,$B1,$00,$85,$76,$C8,$B1,$00,$85
+    .byte $95,$C8,$B1,$00,$85,$96,$C8,$B1,$00,$85,$88,$C8,$B1,$00,$85,$89
+    .byte $C8,$B1,$00,$85,$8A,$C8,$B1,$00,$85,$8B,$C8,$B1,$00,$85,$77,$C8
+    .byte $B1,$00,$85,$78,$C8,$B1,$00,$85,$79,$C8,$B1,$00,$85,$7A,$C8,$B1
+    .byte $00,$85,$7B,$C8,$B1,$00,$85
+; data region $3BF005-$3BF0BC (unused): code: LoadMap $EF61 (header reads, scroll setup, JSR $F182 and $F7AD); part of the kernel map engine, which Sky Mission never runs: its entries $E9B3 (map position setup, JSR LoadMap $EF61) and $E9D1 (JMP UpdateMapScroll $F4A1) have no JSR/JMP operand or pointer in banks 1D8-1DF, and LoadMap and UpdateMapScroll are reached only from them
+    .byte $7C,$C8,$B1,$00,$85,$7F,$C8,$B1,$00,$85,$80,$C8,$B1,$00,$85,$7D
+    .byte $C8,$B1,$00,$85,$7E,$C8,$B1,$00,$85,$81,$C8,$B1,$00,$85,$82,$A9
+    .byte $00,$85,$20,$85,$1F,$85,$6B,$85,$6C,$A9,$00,$85,$97,$85,$98,$85
+    .byte $8C,$A5,$29,$29,$6D,$09,$04,$05,$87,$85,$29,$8D,$10,$20,$A5,$29
+    .byte $29,$10,$F0,$16,$A5,$4D,$18,$69,$02,$0A,$18,$65,$88,$85,$88,$A5
+    .byte $4D,$18,$69,$02,$0A,$18,$65,$89,$85,$89,$A5,$29,$29,$10,$D0,$1C
+    .byte $A5,$4D,$18,$69,$02,$0A,$0A,$0A,$0A,$18,$65,$88,$85,$88,$A5,$4D
+    .byte $18,$69,$02,$0A,$0A,$0A,$0A,$18,$65,$89,$85,$89,$A5,$88,$85,$46
+    .byte $A5,$89,$85,$47,$20,$97,$E6,$A5,$2A,$29,$F7,$05,$8A,$85,$2A,$8D
+    .byte $18,$20,$20,$82,$F1,$A5,$63,$85,$65,$A5,$64,$85,$66,$A5,$67,$85
+    .byte $69,$A5,$68,$85,$6A,$A5,$6B,$85,$6D,$A5,$6C,$85,$6E,$20,$AD,$F7
+    .byte $85,$85,$A5,$7B,$85,$04,$A5,$7C,$85,$05,$A0,$00,$A2,$00,$B1,$04
+    .byte $9D,$00,$04,$C8,$B1,$04,$9D,$80,$04,$C8,$E8,$E0,$10,$D0,$EF,$A2
+    .byte $00,$B1,$04,$9D,$20,$04,$C8,$B1,$04,$9D,$A0,$04,$C8,$E8,$E0,$10
+    .byte $D0,$EF,$A2,$00,$B1,$04,$9D,$40,$04,$C8,$B1,$04,$9D,$C0,$04,$C8
+    .byte $E8,$E0,$10,$D0,$EF,$A2,$00,$B1,$04,$9D,$60,$04,$C8,$B1,$04,$9D
+    .byte $E0,$04,$C8,$E8,$E0,$10,$D0,$EF,$AD,$00,$04,$8D,$08,$04,$8D,$10
+    .byte $04,$8D,$18,$04,$20,$9C,$E5,$20,$B2,$E5,$A5,$1F,$8D,$05,$20,$A5
+    .byte $20,$8D,$05,$20,$A5,$29,$8D,$10,$20,$A5,$1D,$8D,$00,$20,$A5,$1E
+    .byte $8D,$01,$20,$60
     LDA CamScreenRow            ; F139
     STA MapScreenRow            ; F13B
     LDA CamMetaRow              ; F13D
@@ -1384,6 +1425,7 @@ LF17B:
     SBC #$01                    ; F17D
     BNE LF147                   ; F17F
     RTS                         ; F181
+; data region $3BF182-$3BF18F (unused): code: routine $F182, called only from LoadMap at $F097; part of the kernel map engine, which Sky Mission never runs: its entries $E9B3 (map position setup, JSR LoadMap $EF61) and $E9D1 (JMP UpdateMapScroll $F4A1) have no JSR/JMP operand or pointer in banks 1D8-1DF, and LoadMap and UpdateMapScroll are reached only from them
     .byte $A5,$64,$85,$66,$A5,$68,$85,$6A,$A5,$6C,$85,$6E,$A9,$20
 LF190:
     PHA                         ; F190
@@ -1697,7 +1739,39 @@ GetMapMetatile:
     INY                         ; F3B6
 LF3B7:
     RTS                         ; F3B7
-    .incbin "baserom.bin", $3BF3B8, $05C9   ; never accessed in recorded play
+; data region $3BF3B8-$3BF4B2 (unused): code: the map scrolling routines $F3B8-$F980 (UpdateMapScroll $F4A1 with the edge and row/column routines it calls: $F504, $F590, $F65F, $F69E, $F6C0, $F704, $F726, $F7C1, $F8AC, helpers $F7AD, $F909, $F945; $F3B8 and $F42C have no caller at all); no recording reaches $F3B8-$F980; part of the kernel map engine, which Sky Mission never runs: its entries $E9B3 (map position setup, JSR LoadMap $EF61) and $E9D1 (JMP UpdateMapScroll $F4A1) have no JSR/JMP operand or pointer in banks 1D8-1DF, and LoadMap and UpdateMapScroll are reached only from them
+    .byte $A5,$17,$A8,$B1,$7D,$85,$04,$C8,$B1,$7D,$85,$05,$A4,$16,$B1,$04
+    .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
+    .byte $18,$65,$81,$85,$04,$A5,$05,$65,$82,$85,$05,$A5,$6D,$29,$01,$0A
+    .byte $A8,$A5,$6E,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8,$B1,$04,$48,$A5
+    .byte $6D,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06
+    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$6E
+    .byte $85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00,$91,$04,$68,$A0
+    .byte $01,$91,$04,$60,$A5,$17,$A8,$B1,$7D,$85,$04,$C8,$B1,$7D,$85,$05
+    .byte $A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04
+    .byte $26,$05,$A5,$04,$18,$65,$81,$85,$04,$A5,$05,$65,$82,$85,$05,$A5
+    .byte $6D,$29,$01,$0A,$A8,$A5,$6E,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
+    .byte $C8,$B1,$04,$48,$A5,$6D,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05
+    .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
+    .byte $A5,$04,$18,$65,$6E,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0
+    .byte $00,$91,$04,$68,$A0,$20,$91,$04,$60,$A5,$8C,$C9,$00,$F0,$5C,$C9
+    .byte $FF,$F0,$58,$C9,$80,$D0,$54,$A5,$86,$85,$35,$20,$8B,$E6,$20,$AC
+    .byte $F8,$20,$26,$F7,$20,$C1,$F7,$20,$04,$F5,$20,$5F,$F6,$20,$9E,$F6
+    .byte $20,$C0,$F6,$20,$04,$F7,$20,$90,$F5,$A9,$00,$85,$01,$A5
+; data region $3BF4D6-$3BF90A (unused): code: the map scrolling routines $F3B8-$F980 (UpdateMapScroll $F4A1 with the edge and row/column routines it calls: $F504, $F590, $F65F, $F69E, $F6C0, $F704, $F726, $F7C1, $F8AC, helpers $F7AD, $F909, $F945; $F3B8 and $F42C have no caller at all); no recording reaches $F3B8-$F980; part of the kernel map engine, which Sky Mission never runs: its entries $E9B3 (map position setup, JSR LoadMap $EF61) and $E9D1 (JMP UpdateMapScroll $F4A1) have no JSR/JMP operand or pointer in banks 1D8-1DF, and LoadMap and UpdateMapScroll are reached only from them
+    .incbin "baserom.bin", $3BF4D6, $044F   ; never accessed in recorded play
+; data region $3BF925-$3BF925 (unused): code: the map scrolling routines $F3B8-$F980 (UpdateMapScroll $F4A1 with the edge and row/column routines it calls: $F504, $F590, $F65F, $F69E, $F6C0, $F704, $F726, $F7C1, $F8AC, helpers $F7AD, $F909, $F945; $F3B8 and $F42C have no caller at all); no recording reaches $F3B8-$F980; part of the kernel map engine, which Sky Mission never runs: its entries $E9B3 (map position setup, JSR LoadMap $EF61) and $E9D1 (JMP UpdateMapScroll $F4A1) have no JSR/JMP operand or pointer in banks 1D8-1DF, and LoadMap and UpdateMapScroll are reached only from them
+    .byte $68,$85,$00,$A5,$01,$69,$00,$85,$01,$A5,$00,$18,$65,$0F,$85,$00
+    .byte $A5,$01,$69,$00,$85,$01,$A5,$00,$38,$E5
+; data region $3BF93F-$3BF946 (unused): code: the map scrolling routines $F3B8-$F980 (UpdateMapScroll $F4A1 with the edge and row/column routines it calls: $F504, $F590, $F65F, $F69E, $F6C0, $F704, $F726, $F7C1, $F8AC, helpers $F7AD, $F909, $F945; $F3B8 and $F42C have no caller at all); no recording reaches $F3B8-$F980; part of the kernel map engine, which Sky Mission never runs: its entries $E9B3 (map position setup, JSR LoadMap $EF61) and $E9D1 (JMP UpdateMapScroll $F4A1) have no JSR/JMP operand or pointer in banks 1D8-1DF, and LoadMap and UpdateMapScroll are reached only from them
+    .byte $95,$A5,$01,$E5,$96,$60,$A5,$63,$85,$00,$A9,$00,$85,$01,$06,$00
+    .byte $26,$01,$06,$00,$26,$01,$06,$00,$26,$01,$06,$00,$26,$01,$A5,$00
+    .byte $18,$65
+; data region $3BF961-$3BF961 (unused): code: the map scrolling routines $F3B8-$F980 (UpdateMapScroll $F4A1 with the edge and row/column routines it calls: $F504, $F590, $F65F, $F69E, $F6C0, $F704, $F726, $F7C1, $F8AC, helpers $F7AD, $F909, $F945; $F3B8 and $F42C have no caller at all); no recording reaches $F3B8-$F980; part of the kernel map engine, which Sky Mission never runs: its entries $E9B3 (map position setup, JSR LoadMap $EF61) and $E9D1 (JMP UpdateMapScroll $F4A1) have no JSR/JMP operand or pointer in banks 1D8-1DF, and LoadMap and UpdateMapScroll are reached only from them
+    .byte $67,$85,$00,$A5,$01,$69,$00,$85,$01,$A5,$00,$18,$65,$0F,$85,$00
+    .byte $A5,$01,$69,$00,$85,$01,$A5,$00,$38,$E5
+; data region $3BF97B-$3BF97F (unused): code: the map scrolling routines $F3B8-$F980 (UpdateMapScroll $F4A1 with the edge and row/column routines it calls: $F504, $F590, $F65F, $F69E, $F6C0, $F704, $F726, $F7C1, $F8AC, helpers $F7AD, $F909, $F945; $F3B8 and $F42C have no caller at all); no recording reaches $F3B8-$F980; part of the kernel map engine, which Sky Mission never runs: its entries $E9B3 (map position setup, JSR LoadMap $EF61) and $E9D1 (JMP UpdateMapScroll $F4A1) have no JSR/JMP operand or pointer in banks 1D8-1DF, and LoadMap and UpdateMapScroll are reached only from them
+    .byte $75,$A5,$01,$E5,$76,$60
 SetMetatileAttribute:
     LDA MapTileRow              ; F981
     AND #$1C                    ; F983
@@ -1764,13 +1838,18 @@ LF9DF:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
 LF9EF:
     .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
+; data region $3BF9FF-$3BFA04 (unused): code: routine $F9FF (8-slot object loop over the $6020-$6160 work RAM against the camera $91-$94, JSR $E68B and $FA6F), which nothing calls (no JSR/JMP operand or pointer for it in banks 1D8-1DF)
     .byte $A5,$43,$09,$20,$85,$43,$A2,$00,$86,$16,$A6,$16,$BD,$B8,$60,$29
     .byte $C0,$F0,$4D,$BD,$58,$60,$C9,$FF,$F0,$46,$BD,$C8,$60,$29,$80,$D0
-    .byte $20,$BD,$20,$60,$38,$E5,$91,$9D,$48,$60,$BD,$28,$60,$E5,$92,$D0
-    .byte $2F,$BD,$38,$60,$38,$E5,$93,$9D,$50,$60,$BD,$40,$60,$E5,$94,$D0
-    .byte $1F,$BD,$48,$60,$85,$AD,$BD,$50,$60,$85,$AF,$BD,$60,$60,$85,$B2
-    .byte $BD,$60,$61,$85,$B7,$BD,$58,$61,$85,$35,$20,$8B,$E6,$20,$6F,$FA
-    .byte $A6,$16,$E8,$86,$16,$E0,$08,$D0,$A1,$A5,$43,$29,$DF,$85,$43,$60
+    .byte $20,$BD,$20,$60,$38,$E5
+; data region $3BFA25-$3BFA3D (unused): code: middle of the uncalled routine $F9FF (see $F9FF)
+    .byte $91,$9D,$48,$60,$BD,$28,$60,$E5,$92,$D0,$2F,$BD,$38,$60,$38,$E5
+    .byte $93,$9D,$50,$60,$BD,$40,$60,$E5,$94,$D0,$1F,$BD,$48,$60,$85,$AD
+    .byte $BD,$50,$60,$85,$AF,$BD,$60,$60,$85,$B2,$BD,$60,$61,$85,$B7,$BD
+    .byte $58,$61,$85
+; data region $3BFA58-$3BFA6D (unused): code: end of the uncalled routine $F9FF (see $F9FF)
+    .byte $35,$20,$8B,$E6,$20,$6F,$FA,$A6,$16,$E8,$86,$16,$E0,$08,$D0,$A1
+    .byte $A5,$43,$29,$DF,$85,$43,$60
 DrawObject:
     LDA $6058,X                 ; FA6F
     ASL A                       ; FA72
@@ -2284,9 +2363,9 @@ LFE1F:
     STA NMIFunPtr               ; FE4C
     LDA #>NMIAPPFun             ; FE4E
     STA NMIFunPtrHi             ; FE50
-    LDA #$48                    ; FE52
+    LDA #<LFF48                 ; FE52
     STA IRQFunPtr               ; FE54
-    LDA #$FF                    ; FE56
+    LDA #>LFF48                 ; FE56
     STA IRQFunPtrHi             ; FE58
     LDA #$00                    ; FE5A
     STA IRQEnable               ; FE5C
@@ -2343,6 +2422,7 @@ NMI:
 JmpNMIFunPtr:
 ; JMP (NMIFunPtr)
     JMP (NMIFunPtr)             ; FEB7
+; data region $3BFEBA-$3BFEBA (unused): RTS byte after JMP (NMIFunPtr) at $FEB7 that ends JmpNMIFunPtr; no branch, jump or call reaches $FEBA
     .byte $60
 NMIAPPFun:
     LDA PPUSTATUS               ; FEBB
@@ -2416,10 +2496,15 @@ IRQ:
 JmpIRQFunPtr:
 ; JMP (IRQFunPtr)
     JMP (IRQFunPtr)             ; FF44
-    .byte $60,$A0,$0A,$88,$D0,$FD,$A9,$00,$8D,$03,$41,$A5,$21,$8D,$06,$20
-    .byte $A5,$22,$8D,$06,$20,$A5,$27,$8D,$05,$20,$A5,$28,$8D,$05,$20,$A5
-    .byte $25,$8D,$00,$20,$A5,$26,$8D,$01,$20
+; data region $3BFF47-$3BFF47 (unused): RTS byte after JMP ($003F) at $FF44 that ends the IRQ entry; no branch, jump or call reaches $FF47
+    .byte $60
+LFF48:
+; data region $3BFF48-$3BFF6F (unused): code: the IRQ handler $FF48 (short delay loop, $4103 = 0, PPU scroll/address and control registers from $21/$22/$27/$28/$25/$26, RTS at $FF70): start-up stores $FF48 as the IRQ handler but writes 0 to IRQEnable and never enables the timer interrupt, so it never runs (docs/unused.md)
+    .byte $A0,$0A,$88,$D0,$FD,$A9,$00,$8D,$03,$41,$A5,$21,$8D,$06,$20,$A5
+    .byte $22,$8D,$06,$20,$A5,$27,$8D,$05,$20,$A5,$28,$8D,$05,$20,$A5,$25
+    .byte $8D,$00,$20,$A5,$26,$8D,$01,$20
     RTS                         ; FF70
+; data region $3BFF71-$3BFFF9 (other): $00 fill between the last routine ($FF70) and the CPU vectors at $FFFA
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -2431,4 +2516,5 @@ JmpIRQFunPtr:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00
     .addr NMI                   ; FFFA
     .addr ProMain               ; FFFC
+; data region $3BFFFE-$3BFFFF (other): bank 1DF $FFFE: the CPU's IRQ/BRK vector (.addr $FF34, the IRQ entry); read by the CPU only on an interrupt, which no recording had
     .addr IRQ                   ; FFFE

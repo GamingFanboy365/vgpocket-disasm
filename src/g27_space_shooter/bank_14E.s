@@ -48,6 +48,7 @@ GameMain:
     JSR RunAreaSelect           ; C132
     JSR RunGame                 ; C135
     JMP GameMain                ; C138
+; data region $29C13B-$29C13B (unused): RTS byte after the JMP GameMain at $C138 that ends the routine before it; no branch, jump or call reaches $C13B
     .byte $60
 InitGameVars:
 ; lives $0653 = 3, selection cursor at ($78,$B0)
@@ -238,6 +239,7 @@ LC2C6:
     AND #$80                    ; C2DA
     BEQ LC2C6                   ; C2DC
     JMP LC2C2                   ; C2DE
+; data region $29C2E1-$29C2F3 (unused): code: routine $C2E1 (LDA $40 / AND #3 / JSR JumpTableA with the words $C2F0-$C2F3, each an RTS) and those RTS bytes $C2F0-$C2F3; nothing calls $C2E1 (no JSR/JMP operand, pointer or immediate pair for it in banks 148-14F)
     .byte $A5,$40,$29,$03,$20,$49,$E1,$F0,$C2,$F1,$C2,$F2,$C2,$F3,$C2,$60
     .byte $60,$60,$60
 InitPlayVars:
@@ -1801,22 +1803,42 @@ LCFED:
 LD02E:
     RTS                         ; D02E
 LD02F:
-    .byte $03,$00,$04,$00
+    .byte $03,$00,$04
+; data region $29D032-$29D032 (unused): high byte of word 1 of the score digit table $D02F (bank 14E): its readers (LDA $D02F,Y at $CEC7, $CED6, $CEE5, $CEF4 with Y = digit * 2) read only the low bytes
+    .byte $00
 ; data region $29D033-$29D033 (table): score digit table $D02F (bank 14E): low byte of word 2 = sprite frame of digit 2, read by UpdateScore at $CEC7/$CED6/$CEE5/$CEF4 with digit*2 (digits count 0-9, CMP #$0A at $CE8F/$CE9E/$CEAD); the high bytes are not read
-    .byte $05,$00
+    .byte $05
+; data region $29D034-$29D034 (unused): high byte of word 2 of the score digit table $D02F (bank 14E): its readers (LDA $D02F,Y at $CEC7, $CED6, $CEE5, $CEF4 with Y = digit * 2) read only the low bytes
+    .byte $00
 ; data region $29D035-$29D035 (table): score digit table $D02F (bank 14E): low byte of word 3 = sprite frame of digit 3, read by UpdateScore at $CEC7/$CED6/$CEE5/$CEF4 with digit*2 (digits count 0-9, CMP #$0A at $CE8F/$CE9E/$CEAD); the high bytes are not read
-    .byte $06,$00
+    .byte $06
+; data region $29D036-$29D036 (unused): high byte of word 3 of the score digit table $D02F (bank 14E): its readers (LDA $D02F,Y at $CEC7, $CED6, $CEE5, $CEF4 with Y = digit * 2) read only the low bytes
+    .byte $00
 ; data region $29D037-$29D037 (table): score digit table $D02F (bank 14E): low byte of word 4 = sprite frame of digit 4, read by UpdateScore at $CEC7/$CED6/$CEE5/$CEF4 with digit*2 (digits count 0-9, CMP #$0A at $CE8F/$CE9E/$CEAD); the high bytes are not read
-    .byte $07,$00
+    .byte $07
+; data region $29D038-$29D038 (unused): high byte of word 4 of the score digit table $D02F (bank 14E): its readers (LDA $D02F,Y at $CEC7, $CED6, $CEE5, $CEF4 with Y = digit * 2) read only the low bytes
+    .byte $00
 ; data region $29D039-$29D039 (table): score digit table $D02F (bank 14E): low byte of word 5 = sprite frame of digit 5, read by UpdateScore at $CEC7/$CED6/$CEE5/$CEF4 with digit*2 (digits count 0-9, CMP #$0A at $CE8F/$CE9E/$CEAD); the high bytes are not read
-    .byte $08,$00
+    .byte $08
+; data region $29D03A-$29D03A (unused): high byte of word 5 of the score digit table $D02F (bank 14E): its readers (LDA $D02F,Y at $CEC7, $CED6, $CEE5, $CEF4 with Y = digit * 2) read only the low bytes
+    .byte $00
 ; data region $29D03B-$29D03B (table): score digit table $D02F (bank 14E): low byte of word 6 = sprite frame of digit 6, read by UpdateScore at $CEC7/$CED6/$CEE5/$CEF4 with digit*2 (digits count 0-9, CMP #$0A at $CE8F/$CE9E/$CEAD); the high bytes are not read
-    .byte $09,$00
+    .byte $09
+; data region $29D03C-$29D03C (unused): high byte of word 6 of the score digit table $D02F (bank 14E): its readers (LDA $D02F,Y at $CEC7, $CED6, $CEE5, $CEF4 with Y = digit * 2) read only the low bytes
+    .byte $00
 ; data region $29D03D-$29D03D (table): score digit table $D02F (bank 14E): low byte of word 7 = sprite frame of digit 7, read by UpdateScore at $CEC7/$CED6/$CEE5/$CEF4 with digit*2 (digits count 0-9, CMP #$0A at $CE8F/$CE9E/$CEAD); the high bytes are not read
-    .byte $0A,$00
+    .byte $0A
+; data region $29D03E-$29D03E (unused): high byte of word 7 of the score digit table $D02F (bank 14E): its readers (LDA $D02F,Y at $CEC7, $CED6, $CEE5, $CEF4 with Y = digit * 2) read only the low bytes
+    .byte $00
 ; data region $29D03F-$29D03F (table): score digit table $D02F (bank 14E): low byte of word 8 = sprite frame of digit 8, read by UpdateScore at $CEC7/$CED6/$CEE5/$CEF4 with digit*2 (digits count 0-9, CMP #$0A at $CE8F/$CE9E/$CEAD); the high bytes are not read
-    .byte $0B,$00
+    .byte $0B
+; data region $29D040-$29D040 (unused): high byte of word 8 of the score digit table $D02F (bank 14E): its readers (LDA $D02F,Y at $CEC7, $CED6, $CEE5, $CEF4 with Y = digit * 2) read only the low bytes
+    .byte $00
 ; data region $29D041-$29D041 (table): score digit table $D02F (bank 14E): low byte of word 9 = sprite frame of digit 9, read by UpdateScore at $CEC7/$CED6/$CEE5/$CEF4 with digit*2 (digits count 0-9, CMP #$0A at $CE8F/$CE9E/$CEAD); the high bytes are not read
-    .byte $0C,$00
+    .byte $0C
+; data region $29D042-$29D042 (unused): high byte of word 9 of the score digit table $D02F (bank 14E): its readers (LDA $D02F,Y at $CEC7, $CED6, $CEE5, $CEF4 with Y = digit * 2) read only the low bytes
+    .byte $00
 LD043:
-    .incbin "baserom.bin", $29D043, $0FBD   ; 0% drawn as graphics, 0% read by CPU
+    .incbin "baserom.bin", $29D043, $0406   ; 0% read by CPU
+; data region $29D449-$29D549 (unused): bank 14E $D449-$D549: an arctangent table of 256 bytes plus one byte $20, the same 257 bytes as Earth'sstarfighter's table at $8E28 (bank 040, read there by its aiming routine with LDA $8E28,Y); no instruction in Space Shooter has an operand in $D449-$D549 and no recording reads it (docs/unused.md: bank 14E tables with no caller)
+    .incbin "baserom.bin", $29D449, $0BB7   ; 0% drawn as graphics

@@ -2,6 +2,7 @@
 ; code 4856 bytes, CPU data 218, graphics 0, untouched 4818
 .segment "BANK_09E"
 
+; data region $13C000-$13C000 (unused): bank 09E $C000: bank number byte $1C (twice the bank's place in the module, the value the game stores in Addr8000Bank for MapRom8000, which halves it); never read in the recordings and no absolute operand for it in the module's code
     .incbin "baserom.bin", $13C000, $0401   ; never accessed in recorded play
 LC401:
     .addr LC403                 ; C401
@@ -22,7 +23,9 @@ LC48F:
 LC491:
     .byte $08,$02
     .addr B094_8001             ; C493
-    .byte $01,$80,$12,$87
+    .byte $01,$80
+; data region $13C497-$13C498 (unused): bytes +6/+7 of the map record $C491 (the word $8712, an empty object list in bank 093 right after the $FF end of the list at $8001): LoadMap ($CB80-$CB91) reads +0..+3 and SpawnMapObjects ($D618) +4/+5; no code reads +6 (no LDY #6 before a ($02),Y or ($04),Y read in banks 09E/09F)
+    .byte $12,$87
     LDA #$00                    ; C499
     STA MapSpeedY               ; C49B
     LDA #$00                    ; C49D
@@ -71,6 +74,7 @@ LC4D7:
     .word StateMajor2           ; C4E4
     .word StateMajor3           ; C4E6
     .word StateMajor4           ; C4E8
+; data region $13C4EA-$13C4ED (unused): entries 5 and 6 of the StateMajor jump table $C4E0 (JumpTableA with StateMajor >> 4): SetStateMajor is only ever given $10, $20, $31, $40, $41, $42 and $44, so majors 5 and 6 never occur
     .word StateMajor5           ; C4EA
     .word StateMajor6           ; C4EC
 StateMajor0:
@@ -127,6 +131,7 @@ StateMajor3:
     LDA StateMajor              ; C54F
     AND #$0F                    ; C551
     JSR JumpTableA              ; C553
+; data region $13C556-$13C559 (unused): StateMajor3 jump table $C556 (State30, State31, JumpTableA with StateMajor AND #$0F): major 3 is set only by LDA #$31 / JSR SetStateMajor at $C589 inside State30 itself, and no other code sets a $3x state, so StateMajor3 never runs
     .word State30               ; C556
     .word State31               ; C558
 State30:
@@ -477,6 +482,7 @@ DrawStageNametables:
     AND #$03                    ; C7EA
     JSR JumpTableA              ; C7EC
     .word DrawNametablesLayout0 ; C7EF
+; data region $13C7F1-$13C7F6 (unused): entries 1-3 of the DrawStageNametables jump table $C7EF (JumpTableA with StageLayout AND #3): StageLayout is byte 0 of the stage record (LoadStage $C681), StageNumber is always 0 (stores at $C522/$C568) and that record ($C403) has layout 0
     .word DrawNametablesLayout1 ; C7F1
     .word DrawNametablesLayout2 ; C7F3
     .word DrawNametablesLayout3 ; C7F5
@@ -786,9 +792,11 @@ CopyScreenAttribute:
     .byte $65,$4E,$29,$07,$0A,$0A,$18,$65,$01,$18,$69,$80,$85,$01,$A0,$00
     .byte $B1,$00,$85,$0E,$A5,$04,$18,$65,$17,$29,$40,$4A,$4A,$4A,$4A,$4A
     .byte $85,$0F,$A5,$04,$18,$65,$17,$29,$02,$4A,$18,$65,$0F,$A8,$A5,$0E
-    .byte $39,$2D,$CB,$C0,$00,$F0,$06,$4A,$4A,$88,$4C,$3E,$CA,$85,$0F,$68
-    .byte $A8,$18,$65,$02,$85,$00,$A5,$03,$69,$00,$29,$03,$85,$01,$8A,$48
-    .byte $98,$48
+    .byte $39
+; data region $13CA3C-$13CA47 (unused): code: the AND $CB2D,Y operand, CPY #0 / BEQ / LSR / LSR / DEY / JMP $CA3E at $CA3C-$CA47 inside the library routine $C99B (QueueScreenBlockX2_2 with CopyScreenAttribute, copies screen attribute bits), which never runs and which nothing calls (no JSR/JMP operand, pointer or immediate pair for $C99B in banks 090-09F)
+    .byte $2D,$CB,$C0,$00,$F0,$06,$4A,$4A,$88,$4C,$3E,$CA,$85,$0F,$68,$A8
+    .byte $18,$65,$02,$85,$00,$A5,$03,$69,$00,$29,$03,$85,$01,$8A,$48,$98
+    .byte $48
 SetSpriteChrBanks:
     LSR $01                     ; CA5D
     ROR $00                     ; CA5F
@@ -1170,7 +1178,9 @@ LCCE5:
     LDA PPUMASK_Shadow          ; CD1C
     STA PPUMASK                 ; CD1E
     RTS                         ; CD21
-    .byte $A5,$5E,$85,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A9,$1E
+    .byte $A5
+; data region $13CD23-$13CD2F (unused): code: start of the routine $CD22 (from its second byte; $CD22 is the dummy read after the RTS at $CD21): copies the camera position $5E/$62/$66 to the draw position $60/$64/$68, pushes 30 and enters the row loop at $CD30 (JSR $CDB3/$E09B/$E21C per row, RTS before DrawMapScreen $CD6B); the loop is entered only from here and nothing calls $CD22 (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F)
+    .byte $5E,$85,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A9,$1E
 LCD30:
     PHA                         ; CD30
     LDA CamScreenCol            ; CD31
@@ -1525,16 +1535,23 @@ GetMapMetatile:
     INY                         ; CF9F
 LCFA0:
     RTS                         ; CFA0
-    .byte $A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05,$A4,$16,$B1,$04
-    .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
-    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5,$68,$29,$01,$0A
-    .byte $A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8,$B1,$04,$48,$A5
-    .byte $68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06
-    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$69
-    .byte $85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00,$91,$04,$68,$A0
-    .byte $01,$91,$04,$60,$A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05
-    .byte $A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04
-    .byte $26,$05,$A5,$04,$18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+    .byte $A5
+; data region $13CFA2-$13CFAE (unused): code: start of the map tile routine $CFA1 ($CFA1-$D014: metatile from the screen table ($78) at row/column $16/$17, two tile bytes stored side by side at $7C00 + offset), the same bytes as $CDEC in Quick Shot; nothing calls it (no JSR/JMP operand, pointer or immediate pair for $CFA1 in banks 090-09F)
+    .byte $17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05,$A4,$16,$B1,$04,$85
+    .byte $04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18
+    .byte $65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+; data region $13CFCD-$13CFDC (unused): code: middle of the uncalled map tile routine $CFA1 (see $CFA2)
+    .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
+    .byte $B1
+; data region $13CFDE-$13D022 (unused): code: end of the uncalled map tile routine $CFA1 (RTS at $D014) and start of its twin $D015 (the same bytes as $CE60 in Quick Shot), which nothing calls either (no JSR/JMP operand, pointer or immediate pair for $D015 in banks 090-09F)
+    .byte $04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04
+    .byte $26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
+    .byte $18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00,$91
+    .byte $04,$68,$A0,$01,$91,$04,$60,$A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1
+    .byte $78,$85,$05,$A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04,$26
+    .byte $05,$06,$04,$26,$05,$A5,$04,$18,$65,$7C,$85,$04,$A5,$05,$65,$7D
+    .byte $85,$05,$A5
+; data region $13D041-$13D089 (unused): code: rest of the uncalled map tile routine $D015, to its RTS at $D089
     .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
     .byte $C8,$B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
@@ -2315,7 +2332,9 @@ SetMetatileAttribute_2:
 LD5D0:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
 LD5E0:
-    .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F,$3F,$3F,$3F
+    .byte $FC,$FC,$FC,$FC,$F3,$F3,$F3,$F3,$CF,$CF,$CF,$CF,$3F
+; data region $13D5ED-$13D5EF (table): entries 13-15 of the attribute mask table $D5E0 (16 bytes, AND masks for quadrant * 4 + palette), read at $D597/$D5C6 with Y = quadrant * 4 + the metatile palette (0-3) from ($04)+4
+    .byte $3F,$3F,$3F
 LD5F0:
     RTS                         ; D5F0
 SpawnMapObjects:
@@ -2452,6 +2471,7 @@ SpawnMapObject:
     LSR A                       ; D6EC
     JSR JumpTableA              ; D6ED
     .word SpawnMapObjectSlots1to11; D6F0
+; data region $13D6F2-$13D6F7 (table): entries 1-3 of the SpawnMapObject jump table $D6F0 (JumpTableA with (SpawnHitClass AND #$30) >> 4, 4 words)
     .word SpawnMapObjectSlot15  ; D6F2
     .word SpawnMapObjectSlot15  ; D6F4
     .word SpawnMapObjectSlot12  ; D6F6
@@ -2670,10 +2690,12 @@ LD87B:
     STA ObjHealth,Y             ; D87B
 LD87E:
     RTS                         ; D87E
-    .byte $A2,$00,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$3D,$D7,$A0,$0E,$98,$45
-    .byte $26,$29,$01,$D0,$12,$B9,$D0,$09,$29,$0F,$F0,$0B,$20,$94,$D7,$20
-    .byte $EB,$D7,$90,$03,$20,$4E,$D8,$C8,$C0,$0F,$D0,$E2,$E8,$E0,$01,$D0
-    .byte $D1,$60
+    .byte $A2
+; data region $13D880-$13D8B0 (unused): code: the kernel collision loop $D87F (from its second byte; object 0 against object 14 on alternate frames by $26, JSR $D73D/$D794/$D7EB/$D84E, to RTS at $D8B0), which nothing calls (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F; docs/unused.md, collision loops with no caller)
+    .byte $00,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$3D,$D7,$A0,$0E,$98,$45,$26
+    .byte $29,$01,$D0,$12,$B9,$D0,$09,$29,$0F,$F0,$0B,$20,$94,$D7,$20,$EB
+    .byte $D7,$90,$03,$20,$4E,$D8,$C8,$C0,$0F,$D0,$E2,$E8,$E0,$01,$D0,$D1
+    .byte $60
 CheckPlayerHits:
     LDX #$00                    ; D8B1
 LD8B3:
@@ -2700,20 +2722,22 @@ LD8D7:
     CPX #$01                    ; D8D8
     BNE LD8B3                   ; D8DA
     RTS                         ; D8DC
-    .byte $A2,$00,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$3D,$D7,$A0,$0C,$98,$45
-    .byte $26,$29,$01,$D0,$12,$B9,$D0,$09,$29,$0F,$F0,$0B,$20,$94,$D7,$20
-    .byte $EB,$D7,$90,$03,$20,$4E,$D8,$C8,$C0,$0D,$D0,$E2,$E8,$E0,$01,$D0
-    .byte $D1,$60,$A2,$01,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$3D,$D7,$A0,$0D
-    .byte $98,$45,$26,$29,$01,$D0,$12,$B9,$D0,$09,$29,$0F,$F0,$0B,$20,$94
-    .byte $D7,$20,$EB,$D7,$90,$03,$20,$4E,$D8,$C8,$C0,$0E,$D0,$E2,$E8,$E0
-    .byte $0C,$D0,$D1,$60,$A2,$01,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$3D,$D7
-    .byte $A0,$0C,$98,$45,$26,$29,$01,$D0,$12,$B9,$D0,$09,$29,$0F,$F0,$0B
-    .byte $20,$94,$D7,$20,$EB,$D7,$90,$03,$20,$4E,$D8,$C8,$C0,$0D,$D0,$E2
-    .byte $E8,$E0,$0C,$D0,$D1,$60,$A2,$00,$BD,$D0,$09,$29,$0F,$F0,$2E,$A9
-    .byte $FF,$9D,$E0,$0B,$20,$3D,$D7,$A0,$0F,$B9,$D0,$09,$29,$0F,$F0,$18
-    .byte $A9,$FF,$99,$E0,$0B,$20,$94,$D7,$20,$EB,$D7,$90,$0B,$20,$4E,$D8
-    .byte $98,$9D,$E0,$0B,$8A,$99,$E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$01
-    .byte $D0,$C6,$60
+    .byte $A2
+; data region $13D8DE-$13D9AC (unused): code: the kernel collision loops $D8DD, $D90F, $D941 and $D973 (from the second byte of $D8DD; one object against a range of others with JSR $D73D/$D794/$D7EB, each to RTS), which nothing calls (no JSR/JMP operand, pointer or immediate pair for them in banks 090-09F)
+    .byte $00,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$3D,$D7,$A0,$0C,$98,$45,$26
+    .byte $29,$01,$D0,$12,$B9,$D0,$09,$29,$0F,$F0,$0B,$20,$94,$D7,$20,$EB
+    .byte $D7,$90,$03,$20,$4E,$D8,$C8,$C0,$0D,$D0,$E2,$E8,$E0,$01,$D0,$D1
+    .byte $60,$A2,$01,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$3D,$D7,$A0,$0D,$98
+    .byte $45,$26,$29,$01,$D0,$12,$B9,$D0,$09,$29,$0F,$F0,$0B,$20,$94,$D7
+    .byte $20,$EB,$D7,$90,$03,$20,$4E,$D8,$C8,$C0,$0E,$D0,$E2,$E8,$E0,$0C
+    .byte $D0,$D1,$60,$A2,$01,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$3D,$D7,$A0
+    .byte $0C,$98,$45,$26,$29,$01,$D0,$12,$B9,$D0,$09,$29,$0F,$F0,$0B,$20
+    .byte $94,$D7,$20,$EB,$D7,$90,$03,$20,$4E,$D8,$C8,$C0,$0D,$D0,$E2,$E8
+    .byte $E0,$0C,$D0,$D1,$60,$A2,$00,$BD,$D0,$09,$29,$0F,$F0,$2E,$A9,$FF
+    .byte $9D,$E0,$0B,$20,$3D,$D7,$A0,$0F,$B9,$D0,$09,$29,$0F,$F0,$18,$A9
+    .byte $FF,$99,$E0,$0B,$20,$94,$D7,$20,$EB,$D7,$90,$0B,$20,$4E,$D8,$98
+    .byte $9D,$E0,$0B,$8A,$99,$E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$01,$D0
+    .byte $C6,$60
 ClearHitFlags:
     LDX #$00                    ; D9B0
 LD9B2:
@@ -2742,8 +2766,10 @@ SilenceSquare1:
     STA SQ1_HI                  ; D9E1
     STA Sq1RegCopy+3            ; D9E4
     RTS                         ; D9E7
-    .byte $AD,$50,$05,$8D,$4F,$05,$A2,$00,$BD,$20,$09,$49,$FF,$18,$69,$01
-    .byte $85,$01,$BD,$10,$09,$49,$FF,$69,$00,$85,$00
+    .byte $AD
+; data region $13D9E9-$13DA02 (unused): code: UpdateEngineSpeed of the engine10 car-sound library ($D9E8, from its second byte; the same code as engine10 bank 01E $D4B7: speed from $0910/$0920 of object 0 into $0550, old value in $054F); no recording reaches $D9E8-$DF30 and nothing calls it (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F)
+    .byte $50,$05,$8D,$4F,$05,$A2,$00,$BD,$20,$09,$49,$FF,$18,$69,$01,$85
+    .byte $01,$BD,$10,$09,$49,$FF,$69,$00,$85,$00
     LSR $01                     ; DA03
     ROR $00                     ; DA05
     LSR $01                     ; DA07
@@ -2753,7 +2779,94 @@ SilenceSquare1:
     LDA $00                     ; DA0F
     STA SpeedYEighth            ; DA11
     RTS                         ; DA14
-    .incbin "baserom.bin", $13DA15, $051C   ; never accessed in recorded play
+; data region $13DA15-$13DA25 (unused): code: the engine10 car-engine sound library linked into Leap (the same code as engine10 bank 01E $D4E1-$D8F2 with other RAM addresses: CheckCarNearPlayer $DA15, SetEngineSoundNear $DA4C, sound-effect starters $DA5A, $DA68, $DA7C, $DA8A, $DA90, $DA9E, UpdateEngineSound $DAAD with the tone routines and tables $DB1B/$DC1B, PlaySfx $DD8D, UpdateSfx $DDB4, the effect pointer table $DE3D and scripts); no recording reaches $DA15-$DF30 and no JSR/JMP operand or pointer for its entries is in banks 090-09F
+    .byte $A0,$00,$BD,$40,$08,$38,$F9,$40,$08,$85,$00,$BD,$50,$08,$F9,$50
+    .byte $08,$85,$01,$10,$11,$A5,$00,$49,$FF,$18,$69,$01,$85,$00,$A5,$01
+    .byte $49,$FF,$69,$00,$85,$01,$A5,$01,$D0
+; data region $13DA3E-$13DB19 (unused): code: the engine10 car-engine sound library linked into Leap (the same code as engine10 bank 01E $D4E1-$D8F2 with other RAM addresses: CheckCarNearPlayer $DA15, SetEngineSoundNear $DA4C, sound-effect starters $DA5A, $DA68, $DA7C, $DA8A, $DA90, $DA9E, UpdateEngineSound $DAAD with the tone routines and tables $DB1B/$DC1B, PlaySfx $DD8D, UpdateSfx $DDB4, the effect pointer table $DE3D and scripts); no recording reaches $DA15-$DF30 and no JSR/JMP operand or pointer for its entries is in banks 090-09F
+    .byte $0C,$A5,$00,$C9,$48,$B0,$06,$8D,$51,$05,$20,$4C,$DA,$60,$AD,$6B
+    .byte $05,$D0,$08,$AD,$55,$05,$09,$01,$8D,$55,$05,$60,$AD,$55,$05,$09
+    .byte $80,$8D,$55,$05,$A9,$01,$20,$8D,$DD,$60,$AD,$55,$05,$09,$80,$8D
+    .byte $55,$05,$A5,$26,$29,$0F,$D0,$05,$A9,$01,$20,$8D,$DD,$60,$AD,$55
+    .byte $05,$09,$80,$8D,$55,$05,$A9,$03,$20,$8D,$DD,$60,$A9,$04,$20,$8D
+    .byte $DD,$60,$AD,$55,$05,$09,$80,$8D,$55,$05,$A9,$05,$20,$8D,$DD,$60
+    .byte $AD,$55,$05,$09,$80,$8D,$55,$05,$A9,$06,$20,$8D,$DD,$60,$60,$20
+    .byte $B4,$DD,$AD,$6B,$05,$D0,$F7,$AD,$55,$05,$29,$80,$D0,$F0,$AD,$55
+    .byte $05,$29,$7F,$20,$49,$E1,$C8,$DA,$1B,$DD,$AD,$4F,$05,$4A,$AA,$BD
+    .byte $1B,$DB,$38,$FD,$1C,$DB,$20,$FC,$DA,$A9,$BF,$8D,$00,$40,$A9,$7F
+    .byte $8D,$01,$40,$BD,$1B,$DB,$38,$ED,$54,$05,$8D,$02,$40,$BD,$1B,$DC
+    .byte $E9,$00,$CD,$59,$05,$F0,$06,$8D,$03,$40,$8D,$59,$05,$60,$8D,$54
+    .byte $05,$AD,$50,$05,$29,$03,$A8,$4E,$54,$05,$4E,$54,$05,$AD,$54,$05
+    .byte $88,$30,$06,$18,$6D,$54,$05,$90,$F7,$8D,$54,$05,$60,$7E,$63,$48
+    .byte $2D,$12,$F8,$DF,$C6,$AD,$94,$7C,$64,$4D,$36,$1F,$08,$F2,$DC,$C7
+    .byte $B2,$9D,$88,$74,$60,$4C,$38,$25,$12,$00,$ED,$DB,$C9,$B8,$A6,$95
+    .byte $85,$74,$64,$53,$44,$34,$24,$15,$06,$F7,$E9,$DA,$CC,$BE,$B1,$A3
+    .byte $96,$88,$7B,$6F,$62,$56,$49,$3D,$31,$26,$1A,$0F,$03,$F8,$ED,$E3
+    .byte $D8,$CE,$C3,$B9,$AF,$A5,$9B,$92,$88,$7F,$76,$6D,$64,$5B,$52,$4A
+    .byte $42,$39,$31,$29,$21,$19,$11,$0A,$02,$FB,$F4,$EC,$E5,$DE,$D8,$D1
+    .byte $CA,$C3,$BD,$B7,$B0,$AA,$A4,$9E,$98,$92,$8C,$87,$81,$7B,$76,$71
+    .byte $6B,$66,$61,$5C,$57,$52,$4D,$48,$43,$3F,$3A,$36,$31,$2D,$28,$24
+    .byte $20,$1C,$18,$14,$10,$0C,$08,$04,$00,$FD,$F9,$F5,$F2,$EE,$EB,$E8
+    .byte $E4,$E1,$DE,$DB,$D7,$D4,$D1,$CE,$CB,$C8,$C5,$C3,$C0,$BD,$BA,$B8
+    .byte $B5,$B2,$B0,$AD,$AB,$A8,$A6,$A3,$A1,$9F,$9C,$9A,$98,$96,$93,$91
+    .byte $8F,$8D,$8B,$89,$87,$85,$83,$81,$7F,$7E,$7C,$7A,$78,$76,$75,$73
+    .byte $71,$70,$6E,$6D,$6B,$69,$68,$66,$65,$63,$62,$61,$5F,$5F,$5F,$5F
+    .byte $5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F
+    .byte $5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F
+    .byte $5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$5F,$07,$07,$07
+    .byte $07,$07,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$05,$05,$05
+    .byte $05,$05,$05,$05,$05,$05,$05,$05,$05,$05,$04,$04,$04,$04,$04,$04
+    .byte $04,$04,$04,$04,$04,$04,$04,$04,$04,$03,$03,$03,$03,$03,$03,$03
+    .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$02,$02,$02
+    .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02
+    .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$01,$01,$01,$01,$01,$01,$01
+    .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
+    .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
+    .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $13DD1B-$13DD43 (unused): code: the EngineToneNear routine $DD1B (listed in the JumpTableA table at $DAC4 of UpdateEngineSound) of the engine10 car-engine sound library linked into Leap (the same code as engine10 bank 01E $D4E1-$D8F2 with other RAM addresses: CheckCarNearPlayer $DA15, SetEngineSoundNear $DA4C, sound-effect starters $DA5A, $DA68, $DA7C, $DA8A, $DA90, $DA9E, UpdateEngineSound $DAAD with the tone routines and tables $DB1B/$DC1B, PlaySfx $DD8D, UpdateSfx $DDB4, the effect pointer table $DE3D and scripts); no recording reaches $DA15-$DF30 and no JSR/JMP operand or pointer for its entries is in banks 090-09F
+    .byte $AE,$51,$05,$BD,$45,$DD,$8D,$00,$40,$A9,$7F,$8D,$01,$40,$A9,$48
+    .byte $38,$ED,$51,$05,$18,$69,$AC,$8D,$02,$40,$AD,$59,$05,$C9,$01,$F0
+    .byte $08,$A9,$01,$8D,$03,$40,$8D,$59,$05,$60,$B1,$B1,$B2,$B2,$B3,$B3
+    .byte $B4,$B4,$B5,$B5,$B6,$B6,$B7,$B7,$B8,$B8,$B9,$B9,$BA,$BA,$BB,$BB
+    .byte $BC,$BC,$BD,$BD,$BE,$BE,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF
+    .byte $BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF
+    .byte $BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BC,$B8
+    .byte $B4,$B0,$48
+; data region $13DD8E-$13DE59 (unused): code and the effect pointer table $DE3D with the start of the first script, part of the engine10 car-engine sound library linked into Leap (the same code as engine10 bank 01E $D4E1-$D8F2 with other RAM addresses: CheckCarNearPlayer $DA15, SetEngineSoundNear $DA4C, sound-effect starters $DA5A, $DA68, $DA7C, $DA8A, $DA90, $DA9E, UpdateEngineSound $DAAD with the tone routines and tables $DB1B/$DC1B, PlaySfx $DD8D, UpdateSfx $DDB4, the effect pointer table $DE3D and scripts); no recording reaches $DA15-$DF30 and no JSR/JMP operand or pointer for its entries is in banks 090-09F
+    .byte $AD,$6B,$05,$D0,$1F,$68,$8D,$6B,$05,$98,$48,$AD,$6B,$05,$0A,$A8
+    .byte $B9,$3D,$DE,$8D,$52,$05,$B9,$3E,$DE,$8D,$53,$05,$A9,$01,$8D,$6A
+    .byte $05,$68,$A8,$60,$68,$60,$AD,$52,$05,$85,$04,$AD,$53,$05,$85,$05
+    .byte $AD,$6B,$05,$F0,$6C,$AD,$6A,$05,$F0,$62,$CE,$6A,$05,$F0,$04,$60
+    .byte $20,$30,$DE,$A0,$00,$B1,$04,$29,$C0,$F0,$28,$38,$E9,$40,$4A,$4A
+    .byte $4A,$4A,$AA,$B1,$04,$29,$3F,$0A,$A8,$B9,$B2,$DE,$9D,$02,$40,$9D
+    .byte $58,$05,$B9,$B1,$DE,$DD,$59,$05,$F0,$D6,$9D,$03,$40,$9D,$59,$05
+    .byte $4C,$CE,$DD,$B1,$04,$29,$20,$D0,$09,$B1,$04,$8D,$6A,$05,$20,$30
+    .byte $DE,$60,$B1,$04,$29,$10,$D0,$13,$B1,$04,$29,$0F,$AA,$20,$30,$DE
+    .byte $B1,$04,$9D,$00,$40,$9D,$56,$05,$4C,$CE,$DD,$60,$A9,$00,$8D,$6B
+    .byte $05,$60,$EE,$52,$05,$E6,$04,$D0,$05,$EE,$53,$05,$E6,$05,$60,$4D
+    .byte $DE,$4E,$DE,$60,$DE,$71,$DE,$7E,$DE,$8B,$DE,$A4,$DE,$97,$DE,$00
+    .byte $20,$9D,$21,$7F,$6A,$01,$6C,$01,$69,$01,$6C,$01,$69,$01,$6B,$23
+    .byte $28,$00,$20,$3F,$21,$7F,$5E,$01,$7C,$5D,$01,$7C,$5F,$01,$7C,$65
+    .byte $01,$5C,$00,$20,$AF,$21,$C0,$7D,$18,$18,$20,$30,$21,$00,$7C,$00
+    .byte $20,$7F,$21,$A3,$7E,$10,$10,$20,$30,$21,$00,$7C,$00,$20,$1F,$21
+    .byte $AA,$7D,$18,$20,$30,$21,$00,$7C,$00,$20,$1F,$21,$96,$7D,$18,$18
+    .byte $20,$30,$21,$00,$7C,$00,$20,$1F,$21,$8B,$7D,$18,$18,$20,$30,$21
+    .byte $00,$7C,$00,$06,$AE,$06,$4E,$05,$F3,$05,$9E,$05,$4D,$05,$01,$04
+    .byte $B9,$04,$75,$04,$35,$03,$F8,$03,$BF,$03,$89,$03,$57,$03,$27,$02
+    .byte $F9,$02,$CF,$02,$A6,$02,$80,$02,$5C,$02,$3A,$02,$1A,$01,$FC,$01
+    .byte $DF,$01,$C4,$01,$AB,$01,$93,$01,$7C,$01,$67,$01,$52,$01,$3F,$01
+    .byte $2D,$01,$1C,$01,$0C,$00,$FD,$00,$EE,$00,$E1,$00,$D4,$00,$C8,$00
+    .byte $BD,$00,$B2,$00,$A8,$00,$9F,$00,$96,$00,$8D,$00,$85,$00,$7E,$00
+    .byte $76,$00,$70,$00,$69,$00,$63,$00,$5E,$00,$58,$00,$53,$00,$4F,$00
+    .byte $4A,$00,$46,$00,$42,$00,$3E,$00,$24,$00,$20,$00,$00,$08,$EF,$0A
+    .byte $BA,$00,$00
 LoadWordFromTable:
 ; ($14) = word A of the table at ($14)
     ASL A                       ; DF31
@@ -2812,9 +2925,12 @@ SetObjectGravity:
     LDA #$00                    ; DF87
     STA ObjAccelYHi,X           ; DF89
     RTS                         ; DF8C
-    .byte $AD,$75,$05,$C9,$00,$D0,$09,$BD,$70,$09,$29,$CF,$9D,$70,$09,$60
-    .byte $BD,$70,$09,$09,$30,$9D,$70,$09
+    .byte $AD
+; data region $13DF8E-$13DFA4 (unused): code: routine $DF8D (from its second byte): with $0575 = 0 clears bits 4-5 of $0970,X (RTS at $DF9C), otherwise sets them (ORA #$30 at $DF9D, RTS at $DFA5); nothing calls $DF8D (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F; the word matches for $DF8D are STA $0CDF instructions)
+    .byte $75,$05,$C9,$00,$D0,$09,$BD,$70,$09,$29,$CF,$9D,$70,$09,$60,$BD
+    .byte $70,$09,$09,$30,$9D,$70,$09
     RTS                         ; DFA5
+; data region $13DFA6-$13DFFF (other): $00 fill at the end of bank 09E, after the last routine ($DFA5) and before the fixed bank 09F
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

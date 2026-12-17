@@ -107,10 +107,6 @@ def rom_measure(want_map=False):
     for a, b in LEFTOVERS:
         for k in range(a, b):
             if not known[k]: known[k] = 1; left += 1
-    region = 0
-    for a, b, _ in read_regions():
-        for k in range(a, b):
-            if not known[k]: known[k] = 1; region += 1
     unseen_chr = chr_rest = 0
     try:
         import numpy as np, unseen
@@ -149,6 +145,11 @@ def rom_measure(want_map=False):
                 if not known[k]: known[k] = 1; lib += 1
         except Exception as e:
             print('library code not counted: %s' % e, file=sys.stderr)
+    # regions last: a region line over library code must not stop libcode.py decoding it
+    region = 0
+    for a, b, _ in read_regions():
+        for k in range(a, b):
+            if not known[k]: known[k] = 1; region += 1
     stats = dict(code=code, static=static, stage=stage, data=data, chr=chr_, unseen_chr=unseen_chr,
                  padding=pad, leftover=left, region=region, chr_rest=chr_rest, copy_code=copy_code, copy_data=copy_data, lib=lib, total=n)
     if want_map: return known, stats

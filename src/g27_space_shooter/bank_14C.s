@@ -2,6 +2,7 @@
 ; code 0 bytes, CPU data 7021, graphics 4, untouched 1169
 .segment "BANK_14C"
 
+; data region $298000-$298000 (unused): bank 14C (at $A000): bank number byte $04 (the bank's index in the module, as in banks 14D-14F); never read in the recordings and no instruction has it as operand
     .byte $04
 ; data region $298001-$298008 (map): area 1 block rows (bank 14C at $A000): 8 block numbers per row from $A001 + offset $0621/$062A (SetRowPatternPointer $C980); the offset starts at $08F0 (C35B-C362) and drops by 8 per row (C93B-C948) with no lower limit, so every row from $08F0 down to $0000 is read in turn; recordings from several start offsets read the rows around these
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

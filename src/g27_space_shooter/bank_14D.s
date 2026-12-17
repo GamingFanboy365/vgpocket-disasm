@@ -2,6 +2,7 @@
 ; code 2842 bytes, CPU data 677, graphics 4, untouched 6511
 .segment "BANK_14D"
 
+; data region $29A000-$29A000 (unused): bank 14D $8000: bank number byte $05 (the bank's index in the module); never read in the recordings and no instruction has it as operand (the frame pointer table starts at $8001)
     .byte $05
 B14D_8001:
     .addr B14D_803B             ; 8001
@@ -36,18 +37,21 @@ B14D_8001:
     .addr B14D_840F             ; 8037
     .addr B14D_8447             ; 8039
 B14D_803B:
+; data region $29A03B-$29A04D (unused): bank 14D: frame 0 (pointer $803B) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 803D
     .byte $00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$73,$07
     .byte $F4,$FC,$00,$00,$FC,$F4,$01,$00,$FC,$FC,$02,$00,$FC,$04,$03,$00
     .byte $04,$F4,$04,$00,$04,$FC,$05,$00,$04,$04,$06,$00
 B14D_806B:
+; data region $29A06B-$29A07D (unused): bank 14D: frame 1 (pointer $806B) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 806D
     .byte $00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$73,$07
     .byte $F4,$FC,$07,$00,$FC,$F4,$08,$00,$FC,$FC,$02,$00,$FC,$04,$09,$00
     .byte $04,$F4,$0A,$00,$04,$FC,$05,$00,$04,$04,$0B,$00
 B14D_809B:
+; data region $29A09B-$29A0AD (unused): bank 14D: frame 2 (pointer $809B) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 809D
     .byte $00,$00,$00,$00,$00,$00,$04,$14,$04,$14,$04,$14,$04,$14,$73,$05
@@ -59,11 +63,13 @@ B14D_80C3:
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73,$01
     .byte $FC,$FC,$0C,$00
 B14D_80DB:
+; data region $29A0DB-$29A0ED (unused): bank 14D: frame 4 (pointer $80DB) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 80DD
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73,$01
     .byte $FC,$FC,$0D,$00
 B14D_80F3:
+; data region $29A0F3-$29A105 (unused): bank 14D: frame 5 (pointer $80F3) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 80F5
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04
@@ -74,78 +80,94 @@ B14D_8102:
 ; data region $29A106-$29A10A (sprite): frame 5 (pointer $80F3): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 2 (digit table $D02F, UpdateScore $CEC2)
     .byte $01,$FC,$FC,$0E,$00
 B14D_810B:
+; data region $29A10B-$29A10D (unused): bank 14D: frame 6 (pointer $810B) header +$0..+$2 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 810D
-    .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73
+    .byte $00,$00,$00,$00
+; data region $29A113-$29A11D (unused): bank 14D: frame 6 (pointer $810B) header +$8..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
+    .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73
 ; data region $29A11E-$29A122 (sprite): frame 6 (pointer $810B): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 3 (digit table $D02F, UpdateScore $CEC2)
     .byte $01,$FC,$FC,$0F,$00
 B14D_8123:
+; data region $29A123-$29A135 (unused): bank 14D: frame 7 (pointer $8123) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 8125
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73
 ; data region $29A136-$29A13A (sprite): frame 7 (pointer $8123): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 4 (digit table $D02F, UpdateScore $CEC2)
     .byte $01,$FC,$FC,$10,$00
 B14D_813B:
+; data region $29A13B-$29A14D (unused): bank 14D: frame 8 (pointer $813B) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 813D
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73
 ; data region $29A14E-$29A152 (sprite): frame 8 (pointer $813B): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 5 (digit table $D02F, UpdateScore $CEC2)
     .byte $01,$FC,$FC,$11,$00
 B14D_8153:
+; data region $29A153-$29A165 (unused): bank 14D: frame 9 (pointer $8153) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 8155
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73
 ; data region $29A166-$29A16A (sprite): frame 9 (pointer $8153): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 6 (digit table $D02F, UpdateScore $CEC2)
     .byte $01,$FC,$FC,$12,$00
 B14D_816B:
+; data region $29A16B-$29A17D (unused): bank 14D: frame 10 (pointer $816B) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 816D
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73
 ; data region $29A17E-$29A182 (sprite): frame 10 (pointer $816B): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 7 (digit table $D02F, UpdateScore $CEC2)
     .byte $01,$FC,$FC,$13,$00
 B14D_8183:
+; data region $29A183-$29A195 (unused): bank 14D: frame 11 (pointer $8183) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 8185
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73
 ; data region $29A196-$29A19A (sprite): frame 11 (pointer $8183): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 8 (digit table $D02F, UpdateScore $CEC2)
     .byte $01,$FC,$FC,$14,$00
 B14D_819B:
+; data region $29A19B-$29A1AD (unused): bank 14D: frame 12 (pointer $819B) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 819D
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73
 ; data region $29A1AE-$29A1B2 (sprite): frame 12 (pointer $819B): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 9 (digit table $D02F, UpdateScore $CEC2)
     .byte $01,$FC,$FC,$12,$C0
 B14D_81B3:
+; data region $29A1B3-$29A1C5 (unused): bank 14D: frame 13 (pointer $81B3) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 81B5
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73,$01
     .byte $FC,$FC,$15,$00
 B14D_81CB:
+; data region $29A1CB-$29A1DD (unused): bank 14D: frame 14 (pointer $81CB) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 81CD
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73,$01
     .byte $FC,$FC,$16,$00
 B14D_81E3:
+; data region $29A1E3-$29A1F5 (unused): bank 14D: frame 15 (pointer $81E3) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 81E5
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73,$01
     .byte $FC,$FC,$17,$00
 B14D_81FB:
+; data region $29A1FB-$29A1FF (unused): bank 14D: frame 16 (pointer $81FB) header +$0..+$4 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 81FD
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73,$01
     .byte $FC,$FC,$18,$00
 B14D_8213:
+; data region $29A213-$29A225 (unused): bank 14D: frame 17 (pointer $8213) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 8215
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73,$01
     .byte $FC,$FC,$18,$40
 B14D_822B:
+; data region $29A22B-$29A23D (unused): bank 14D: frame 18 (pointer $822B) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 822D
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73,$01
     .byte $FC,$FC,$19,$00
 B14D_8243:
+; data region $29A243-$29A255 (unused): bank 14D: frame 19 (pointer $8243) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 8245
     .byte $00,$00,$00,$00,$00,$00,$08,$1C,$08,$1C,$08,$1C,$08,$1C,$73,$0E
@@ -154,16 +176,19 @@ B14D_8243:
     .byte $00,$EC,$22,$00,$00,$F4,$23,$00,$00,$FC,$24,$00,$00,$04,$25,$00
     .byte $00,$0C,$26,$00,$00,$14,$27,$00
 B14D_828F:
+; data region $29A28F-$29A2A1 (unused): bank 14D: frame 20 (pointer $828F) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 8291
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$73,$02
     .byte $F8,$FC,$28,$00,$00,$FC,$29,$00
 B14D_82AB:
+; data region $29A2AB-$29A2BD (unused): bank 14D: frame 21 (pointer $82AB) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 82AD
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$73,$04
     .byte $F8,$F8,$2A,$00,$F8,$00,$2B,$00,$00,$F8,$2C,$00,$00,$00,$2D,$00
 B14D_82CF:
+; data region $29A2CF-$29A2E1 (unused): bank 14D: frame 22 (pointer $82CF) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 82D1
     .byte $00,$00,$00,$00,$00,$00,$08,$14,$08,$14,$08,$14,$08,$14,$73,$0A
@@ -179,6 +204,7 @@ B14D_830B:
     .byte $00,$E0,$3F,$00,$00,$E8,$00,$04,$00,$F0,$01,$04,$00,$F8,$02,$04
     .byte $00,$00,$03,$04,$00,$08,$04,$04,$00,$10,$05,$04,$00,$18,$06,$04
 B14D_835F:
+; data region $29A35F-$29A371 (unused): bank 14D: frame 24 (pointer $835F) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 8361
     .byte $00,$00,$00,$00,$00,$00,$08,$18,$08,$18,$08,$18,$08,$18,$73
@@ -188,12 +214,14 @@ B14D_835F:
     .byte $04,$00,$F8,$0F,$04,$00,$00,$10,$04,$00,$08,$11,$04,$00,$10,$12
     .byte $04
 B14D_83A3:
+; data region $29A3A3-$29A3B5 (unused): bank 14D: frame 25 (pointer $83A3) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 83A5
     .byte $00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$73,$08
     .byte $F4,$FC,$13,$04,$F4,$04,$14,$04,$FC,$F4,$15,$04,$FC,$FC,$16,$04
     .byte $FC,$04,$17,$04,$04,$F4,$04,$00,$04,$FC,$18,$04,$04,$04,$06,$00
 B14D_83D7:
+; data region $29A3D7-$29A3E9 (unused): bank 14D: frame 26 (pointer $83D7) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 83D9
     .byte $00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$73,$09
@@ -201,6 +229,7 @@ B14D_83D7:
     .byte $FC,$FC,$1C,$04,$FC,$04,$1D,$04,$04,$F4,$1E,$04,$04,$FC,$1F,$04
     .byte $04,$04,$20,$04
 B14D_840F:
+; data region $29A40F-$29A421 (unused): bank 14D: frame 27 (pointer $840F) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 8411
     .byte $00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$73,$09
@@ -208,6 +237,7 @@ B14D_840F:
     .byte $FC,$FC,$25,$04,$FC,$04,$26,$04,$04,$F4,$27,$04,$04,$FC,$28,$04
     .byte $04,$04,$29,$04
 B14D_8447:
+; data region $29A447-$29A459 (unused): bank 14D: frame 28 (pointer $8447) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00
     .addr B14D_847F             ; 8449
     .byte $00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$73,$09
@@ -346,8 +376,10 @@ B14D_85AF:
     LDX SndScratch              ; 85AF
     LDY SndScratch+1            ; 85B1
     RTS                         ; 85B3
-    .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$D1,$84,$AD,$0B,$05,$D0,$0C,$AD
-    .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$DA,$85,$60
+    .byte $8D
+; data region $29A5B5-$29A5CF (unused): code: ApplySoundMute $85B4 of the sound driver (from its second byte; $85B4 is the dummy read after the RTS at $85B3; the same code as Leap $80F6-$8111): its only caller is the JSR at $861E inside the never-run library entry $8600
+    .byte $5D,$05,$C9,$00,$F0,$03,$4C,$D1,$84,$AD,$0B,$05,$D0,$0C,$AD,$07
+    .byte $05,$F0,$07,$A2,$00,$A0,$00,$20,$DA,$85,$60
 B14D_85D0:
     LDA #$30                    ; 85D0
     STA SQ1_VOL,X               ; 85D2
@@ -370,6 +402,7 @@ B14D_85EC:
     ORA #$08                    ; 85F8
     STA SQ1_HI,Y                ; 85FA
     JMP ApuWriteDelay           ; 85FD
+; data region $29A600-$29A620 (unused): code: the sound driver's frame-divider entry $8600 (LDA $056A / BEQ / INC $0570 ... RTS, then the mute check with JSR $85B4), the same code as the never-run library entry at $8142 in Fungi and Leap; no JSR/JMP operand or pointer for $8600 in banks 148-14F (its word matches are not JSR/JMP operands)
     .byte $AD,$6A,$05,$F0,$11,$EE,$70,$05,$AD,$70,$05,$CD,$6A,$05,$D0,$06
     .byte $A9,$00,$8D,$70,$05,$60,$AD,$00,$05,$CD,$69,$05,$F0,$03,$20,$B4
     .byte $85
@@ -2064,6 +2097,7 @@ B14D_95E8:
     .byte $20,$40,$50,$70,$90,$70,$50,$40,$21,$01,$E4,$B1,$91,$73,$E3,$23
     .byte $0F,$FE,$FF
     .addr B14D_95E8             ; 964B
+; data region $29B64D-$29B64D (unused): $FD byte (the driver's call/return command) at $964D right after the stream command FE FF $95E8 (jump) that ends the stream before it: the driver reloads the stream pointer on FE FF, so the parser never reaches this byte
     .byte $FD
 B14D_964E:
 ; data region $29B64E-$29B6B5 (sound): sound data read by the driver for sound $28* (pointer table $958A, $37 entries, CMP #$37 at $8506)
@@ -2075,6 +2109,7 @@ B14D_964E:
     .byte $E3,$01,$41,$01,$E4,$71,$B1,$E3,$21,$E4,$B1,$E3,$01,$71,$41,$71
     .byte $01,$71,$41,$71,$FE,$FF
     .addr B14D_964E             ; 96B4
+; data region $29B6B6-$29B6B6 (unused): $FD byte (the driver's call/return command) at $96B6 right after the stream command FE FF $964E (jump) that ends the stream before it: the driver reloads the stream pointer on FE FF, so the parser never reaches this byte
     .byte $FD
 B14D_96B7:
 ; data region $29B6B7-$29B6FF (sound): sound data read by the driver for sound $28* (pointer table $958A, $37 entries, CMP #$37 at $8506)
@@ -2084,6 +2119,7 @@ B14D_96B7:
     .byte $21,$21,$C1,$51,$C1,$01,$C1,$41,$C1,$21,$C1,$C1,$71,$01,$C1,$71
     .byte $C1,$01,$C1,$71,$71,$FE,$FF
     .addr B14D_96B7             ; 96FE
+; data region $29B700-$29B700 (unused): $FD byte (the driver's call/return command) at $9700 right after the stream command FE FF $96B7 (jump) that ends the stream before it: the driver reloads the stream pointer on FE FF, so the parser never reaches this byte
     .byte $FD
 B14D_9701:
     .byte $00,$04

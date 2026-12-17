@@ -2,6 +2,7 @@
 ; code 5147 bytes, CPU data 700, graphics 0, untouched 3610
 .segment "BANK_097"
 
+; data region $12E000-$12E000 (unused): bank 097 $A000: bank number byte $0E (twice the bank's place in the module, the value the game stores in Addr8000Bank for MapRom8000, which halves it); never read in the recordings and no absolute operand for it in the module's code
     .byte $0E
 B097_A001:
     .addr B097_A00F             ; A001
@@ -30,6 +31,7 @@ B097_A013:
     .addr B097_A411             ; A029
     .addr B097_A41D             ; A02B
     .addr B097_A4BB             ; A02D
+; data region $12E02F-$12E032 (unused): entries 14 and 15 ($A559, $A565) of the action list $A013 (type 0 descriptor $A00F); EVTCVTFun reads entry EVTAction*2, and type-0 objects only get actions 0, 1, 4, 5, 8, 9, $C and $D (every store to EVTAction $0810 in banks 090-09F, decoded or not, is LDA # of one of these values except LDA #$02 at $B571 in the type-6 handler $B567; InitObject $ED74 takes the spawn record byte +1, which is 0 in all map object records and 0 or 1 in the records the code builds at $0C02)
     .addr B097_A559             ; A02F
     .addr B097_A565             ; A031
 B097_A033:
@@ -151,6 +153,7 @@ B097_A0F2:
     RTS                         ; A0F5
     .byte $60
 B097_A0F7:
+; data region $12E0F7-$12E10E (unused): action records $A0F7 and $A103 (entries 6 and 7 of the action list $A013): handler pointers $A102/$A10E (an RTS byte each), frame time 8, 3 frames; type-0 objects only get actions 0, 1, 4, 5, 8, 9, $C and $D (every store to EVTAction $0810 in banks 090-09F, decoded or not, is LDA # of one of these values except LDA #$02 at $B571 in the type-6 handler $B567; InitObject $ED74 takes the spawn record byte +1, which is 0 in all map object records and 0 or 1 in the records the code builds at $0C02)
     .addr B097_A102             ; A0F7
     .byte $08,$03,$00,$00,$00,$01,$03,$04
 B097_A101:
@@ -223,17 +226,22 @@ B097_A191:
     RTS                         ; A194
     .byte $60
 B097_A196:
+; data region $12E196-$12E196 (table): first byte (handler pointer low byte) of the action record $A196, entry 9 of the action list $A013, read by EVTCVTFun when an object is in action 9 (set by CheckBounceFloorRight $A769 at $A77A and at $A79A/$A7BA/$A8AD); no recording reached action 9
     .addr B097_A19E             ; A196
     .byte $10,$02,$00,$FE,$00,$00
 B097_A19E:
     .byte $20,$29,$B4,$90,$01,$60,$20,$0F,$A8,$90,$01,$60,$20,$3F,$DF,$20
-    .byte $73,$EC,$A9,$00,$8D,$6F,$05,$20,$B7,$A5,$20,$DA,$A5,$20,$4B,$B2
-    .byte $20,$91,$F2,$20,$F5,$A3,$BD,$F0,$0A,$C9,$80,$B0,$4D,$20,$A9,$B5
-    .byte $20,$57,$F1,$90,$45,$BD,$C0,$08,$29,$40,$C9,$40,$F0,$1E,$A9,$01
-    .byte $9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$BD,$C0,$08
-    .byte $29,$BF,$9D,$C0,$08,$20,$10,$B4,$20,$69,$A7,$60,$A9,$00,$9D,$10
-    .byte $08,$BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$BD,$C0,$08,$29,$BF
-    .byte $9D,$C0,$08,$20,$10,$B4,$20,$05,$A7,$60,$20,$B9,$B4,$60,$60
+    .byte $73,$EC,$A9,$00,$8D,$6F,$05,$20
+; data region $12E1B6-$12E1BD (code): handler $A19E of action 9 (record $A196): the operands of JSR $A5B7 and JSR $A5DA and JSR $B24B at $A1B5-$A1BD, decoding in line from $A19E
+    .byte $B7,$A5,$20,$DA,$A5,$20,$4B,$B2,$20,$91,$F2,$20,$F5,$A3,$BD,$F0
+    .byte $0A,$C9,$80,$B0,$4D,$20,$A9,$B5,$20,$57,$F1,$90,$45,$BD,$C0,$08
+    .byte $29,$40,$C9,$40,$F0,$1E,$A9,$01,$9D,$10,$08,$BD,$70,$09,$29,$8F
+    .byte $09,$80,$9D,$70,$09,$BD,$C0,$08,$29,$BF,$9D,$C0,$08,$20,$10,$B4
+    .byte $20,$69,$A7,$60,$A9,$00,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80
+    .byte $9D,$70,$09,$BD,$C0,$08,$29,$BF,$9D,$C0,$08,$20,$10,$B4,$20,$05
+    .byte $A7,$60
+; data region $12E218-$12E21A (code): handler $A19E of action 9 (record $A196): JSR $B4B9 at $A218, the target of the BCS/BCC at $A1C9/$A1D1, followed by RTS
+    .byte $20,$B9,$B4,$60,$60
 ReadPadStandRight:
 ; frog action 1: A + Down over a floor without bit 6 drops 8 pixels (action $0D); A jumps (action 9); Right walks right (5), Left walks left (4)
     LDA PadHeld                 ; A21D
@@ -282,6 +290,7 @@ B097_A261:
     .word HeldOther             ; A278
     .word HeldOther             ; A27A
     .word HeldOther             ; A27C
+; data region $12E27E-$12E287 (table): entries 11-15 of the JumpTableA table at $A268 (16 words, index PadHeld AND #$0F, so all 16 can be read; the entries for button combinations no recording held)
     .word HeldOther             ; A27E
     .word HeldOther             ; A280
     .word HeldOther             ; A282
@@ -332,6 +341,7 @@ B097_A2C0:
     .word HeldOther_2           ; A2D3
     .word HeldOther_2           ; A2D5
     .word HeldOther_2           ; A2D7
+; data region $12E2D9-$12E2E6 (table): entries 9-15 of the JumpTableA table at $A2C7 (16 words, index PadHeld AND #$0F, so all 16 can be read; the entries for button combinations no recording held)
     .word HeldOther_2           ; A2D9
     .word HeldOther_2           ; A2DB
     .word HeldOther_2           ; A2DD
@@ -407,6 +417,7 @@ B097_A34D:
     .word HeldOther_3           ; A364
     .word HeldOther_3           ; A366
     .word HeldOther_3           ; A368
+; data region $12E36A-$12E373 (table): entries 11-15 of the JumpTableA table at $A354 (16 words, index PadHeld AND #$0F, so all 16 can be read; the entries for button combinations no recording held)
     .word HeldOther_3           ; A36A
     .word HeldOther_3           ; A36C
     .word HeldOther_3           ; A36E
@@ -457,6 +468,7 @@ B097_A3AC:
     .word HeldOther_4           ; A3BF
     .word HeldOther_4           ; A3C1
     .word HeldOther_4           ; A3C3
+; data region $12E3C5-$12E3D2 (table): entries 9-15 of the JumpTableA table at $A3B3 (16 words, index PadHeld AND #$0F, so all 16 can be read; the entries for button combinations no recording held)
     .word HeldOther_4           ; A3C5
     .word HeldOther_4           ; A3C7
     .word HeldOther_4           ; A3C9
@@ -729,11 +741,14 @@ SteerLeftInJump:
     STA AirSteering             ; A5B3
 B097_A5B6:
     RTS                         ; A5B6
-    .byte $A5,$36,$29,$01,$F0,$1C,$A9,$00,$9D,$40,$09,$A9,$01,$9D,$50,$09
-    .byte $A9,$00,$9D,$60,$09,$BD,$C0,$08,$29,$BF,$9D,$C0,$08,$A9,$01,$8D
-    .byte $6F,$05,$60,$A5,$36,$29,$02,$F0,$1C,$A9,$00,$9D,$40,$09,$A9,$FF
-    .byte $9D,$50,$09,$A9,$FF,$9D,$60,$09,$BD,$C0,$08,$09,$40,$9D,$C0,$08
-    .byte $A9,$01,$8D,$6F,$05,$60
+    .byte $A5
+; data region $12E5B8-$12E5BC (code): routine $A5B7 (Right held: X speed +1, facing bit cleared, $056F = 1): AND #$01 / BEQ at $A5B9-$A5BC, decoding in line from $A5B7; called by JSR $A5B7 at $A1B5 in the action-9 handler $A19E
+    .byte $36,$29,$01,$F0,$1C,$A9,$00,$9D,$40,$09,$A9,$01,$9D,$50,$09,$A9
+    .byte $00,$9D,$60,$09,$BD,$C0,$08,$29,$BF,$9D,$C0,$08,$A9,$01,$8D,$6F
+    .byte $05,$60,$A5,$36,$29,$02,$F0,$1C,$A9,$00,$9D,$40,$09,$A9,$FF,$9D
+    .byte $50,$09,$A9,$FF,$9D,$60,$09,$BD,$C0,$08
+; data region $12E5F2-$12E5FC (code): routine $A5DA (Left held: X speed -1, facing bit set, $056F = 1): ORA #$40 / STA $08C0,X / LDA #1 / STA $056F / RTS at $A5F2-$A5FC, decoding in line from $A5DA; called by JSR $A5DA at $A1B8 in the action-9 handler $A19E
+    .byte $09,$40,$9D,$C0,$08,$A9,$01,$8D,$6F,$05,$60
 SteerInFallLeft:
 ; frog action $0C: Right/Left set the X speed to +1/-1 and the facing bit to that side, air pose $056F = 1; no direction: $056F = 0
     LDA PadHeld                 ; A5FD
@@ -750,6 +765,7 @@ SteerInFallLeft:
     .word HeldOther_5           ; A614
     .word HeldOther_5           ; A616
     .word HeldOther_5           ; A618
+; data region $12E61A-$12E623 (table): entries 11-15 of the JumpTableA table at $A604 (16 words, index PadHeld AND #$0F, so all 16 can be read; the entries for button combinations no recording held)
     .word HeldOther_5           ; A61A
     .word HeldOther_5           ; A61C
     .word HeldOther_5           ; A61E
@@ -805,6 +821,7 @@ SteerInFallRight:
     .word HeldOther_6           ; A681
     .word HeldOther_6           ; A683
     .word HeldOther_6           ; A685
+; data region $12E687-$12E690 (table): entries 11-15 of the JumpTableA table at $A671 (16 words, index PadHeld AND #$0F, so all 16 can be read; the entries for button combinations no recording held)
     .word HeldOther_6           ; A687
     .word HeldOther_6           ; A689
     .word HeldOther_6           ; A68B
@@ -1021,6 +1038,7 @@ HandlePlayerContact:
     LDA ObjHitClass,Y           ; A81C
     AND #$0F                    ; A81F
     JSR JumpTableA              ; A821
+; data region $12E824-$12E829 (table): entries 0-2 of the JumpTableA table at $A824 in HandlePlayerContact, indexed by ObjHitClass of the touched object AND #$0F; 12 words up to the code at $A83C
     .word IgnoreContact         ; A824
     .word IgnoreContact         ; A826
     .word IgnoreContact         ; A828
@@ -1028,6 +1046,7 @@ HandlePlayerContact:
     .word ContactType4          ; A82C
     .word ContactType5          ; A82E
     .word ContactType6          ; A830
+; data region $12E832-$12E83B (table): entries 7-11 of the JumpTableA table at $A824 in HandlePlayerContact, indexed by ObjHitClass of the touched object AND #$0F; 12 words up to the code at $A83C
     .word ContactType7          ; A832
     .word IgnoreContactType8    ; A834
     .word IgnoreContactType9    ; A836
@@ -1041,6 +1060,7 @@ ContactType3:
 ; HandlePlayerContact for type 3: in actions 8/9/$C/$D, AddLife, sound $14, the partner gets action 1 and the frog jumps again (action 8 or 9), carry set
     LDA EVTAction,X             ; A83E
     JSR JumpTableA              ; A841
+; data region $12E844-$12E853 (table): entries 0-7 of the JumpTableA table at $A844 (ContactType3), indexed by the frog's EVTAction (14 words for actions 0-$D up to the code at $A860)
     .word ObjAction0_1_2_3_4_5_6_7_A_B; A844
     .word ObjAction0_1_2_3_4_5_6_7_A_B; A846
     .word ObjAction0_1_2_3_4_5_6_7_A_B; A848
@@ -1054,6 +1074,7 @@ ContactType3:
     .word ObjAction0_1_2_3_4_5_6_7_A_B; A858
     .word ObjAction0_1_2_3_4_5_6_7_A_B; A85A
     .word ObjAction8_C          ; A85C
+; data region $12E85E-$12E85F (table): entry $D of the JumpTableA table at $A844 (ContactType3), indexed by the frog's EVTAction
     .word ObjAction9_D          ; A85E
 ObjAction0_1_2_3_4_5_6_7_A_B:
     CLC                         ; A860
@@ -1104,6 +1125,7 @@ ContactType4:
 ; type 4: standing sets the frog's X speed to -1, walking to -1.5 / +0.5; landing (actions 8/9/$C/$D): AddLife, StopObjectY, Y aligned down to a multiple of 8, stand by the facing bit
     LDA EVTAction,X             ; A8BE
     JSR JumpTableA              ; A8C1
+; data region $12E8C4-$12E8DF (table): JumpTableA table at $A8C4 (ContactType4), 14 words for EVTAction 0-$D up to the code at $A8E0
     .word ObjAction0_1          ; A8C4
     .word ObjAction0_1          ; A8C6
     .word ObjAction2_3_6_7_A_B  ; A8C8
@@ -1437,6 +1459,7 @@ ContactType7:
 ; type 7: landing (actions 8/9/$C/$D): AddLife, sound $17, the partner gets action 1, StopObjectY, Y aligned down to a multiple of 8, stand by the facing bit
     LDA EVTAction,X             ; AB78
     JSR JumpTableA              ; AB7B
+; data region $12EB7E-$12EB99 (table): JumpTableA table at $AB7E (ContactType7), 14 words for EVTAction 0-$D up to the code at $AB9A
     .word ObjAction0_1_2_3_4_5_6_7_A_B_3; AB7E
     .word ObjAction0_1_2_3_4_5_6_7_A_B_3; AB80
     .word ObjAction0_1_2_3_4_5_6_7_A_B_3; AB82
@@ -1560,6 +1583,7 @@ IgnoreContactType11:
 ; CLC
     CLC                         ; AC6E
     RTS                         ; AC6F
+; data region $12EC70-$12ECEC (unused): code: eleven routines $AC70-$ACEC that nothing calls (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F): $AC70 increments $0570, $AC7A increments $0577 and $057B, $AC8D compares the X of the touched object with this one into $0572, $ACA1 clears $0572, $ACA7 sets $0573/$0574 = $01E0, $ACB2 decrements $0570 down to 0, $ACC3 clears $0570, and $ACC9/$ACD5/$ACE1 call ClearLayerIncrement ($ADDD), set the hundreds increment $058E to 1/3/5 and call AddToLayerCount ($ACED): bonuses of 100, 300 and 500 layers; each ends in RTS
     .byte $AD,$70,$05,$18,$69,$01,$8D,$70,$05,$60,$AD,$77,$05,$38,$E9,$01
     .byte $8D,$77,$05,$AD,$7B,$05,$38,$E9,$01,$8D,$7B,$05,$60,$BD,$E0,$09
     .byte $29,$3F,$A8,$BD,$70,$08,$D9,$70,$08,$B0,$06,$A9,$01,$8D,$72,$05
@@ -1757,6 +1781,7 @@ B097_AE32:
     LDA LayerDigits             ; AE4A
     STA RecordDigits            ; AE4D
     RTS                         ; AE50
+; data region $12EE51-$12EEB1 (unused): code: routines $AE51, $AE75, $AE7E, $AE9B that nothing calls (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F): $AE51 loses a life (JSR $EA16, DEC $0592, then either respawn via $B7DE/$B671/$B775 or game over: state $44 with SetStateMajor at $AE75); $AE7E counts $0599 and on every third call sets sound $11 and adds a life (INC $0592), calling $B7E4; each ends in RTS
     .byte $20,$16,$EA,$AD,$92,$05,$38,$E9,$01,$8D,$92,$05,$C9,$FF,$F0,$14
     .byte $20,$DE,$B7,$A9,$00,$8D,$70,$05,$20,$71,$B6,$A9,$01,$8D,$95,$05
     .byte $20,$75,$B7,$60,$A9,$44,$20,$5E,$E1,$20,$43,$B7,$60,$AD,$99,$05
@@ -1841,6 +1866,7 @@ CheckFallStandLeft:
     LDA ObjHitClass,Y           ; AF45
     AND #$0F                    ; AF48
     JSR JumpTableA              ; AF4A
+; data region $12EF4D-$12EF4E (table): entry 0 of the JumpTableA table at $AF4D (index ObjHitClass of the touched object AND #$0F; 10 words for types 0-9 up to the code at $AF61)
     .word FallLeftIfNoFloor     ; AF4D
     .word FallLeftIfNoFloor     ; AF4F
     .word FallLeftIfNoFloor     ; AF51
@@ -1849,6 +1875,7 @@ CheckFallStandLeft:
     .word FallLeftUnlessContact ; AF57
     .word FallLeftUnlessContact ; AF59
     .word FallLeftUnlessContact ; AF5B
+; data region $12EF5D-$12EF60 (table): entries 8 and 9 of the JumpTableA table at $AF4D (index ObjHitClass of the touched object AND #$0F; 10 words up to the code at $AF61)
     .word FallLeftIfNoFloor     ; AF5D
     .word FallLeftIfNoFloor     ; AF5F
 FallLeftIfNoFloor:
@@ -1989,6 +2016,7 @@ CheckFallStandRight:
     .word FallRightUnlessContact; B072
     .word FallRightUnlessContact; B074
     .word FallRightUnlessContact; B076
+; data region $12F078-$12F07B (table): entries 8 and 9 of the JumpTableA table at $B068 (index ObjHitClass of the touched object AND #$0F; 10 words for types 0-9 up to the code after it)
     .word FallRightIfNoFloor    ; B078
     .word FallRightIfNoFloor    ; B07A
 FallRightIfNoFloor:
@@ -2039,6 +2067,7 @@ CheckFallWalkRight:
     .word FallRightUnlessContact_2; B0C9
     .word FallRightUnlessContact_2; B0CB
     .word FallRightUnlessContact_2; B0CD
+; data region $12F0CF-$12F0D2 (table): entries 8 and 9 of the JumpTableA table at $B0BF (index ObjHitClass of the touched object AND #$0F; 10 words for types 0-9 up to the code after it)
     .word FallRightIfNoFloor_2  ; B0CF
     .word FallRightIfNoFloor_2  ; B0D1
 FallRightIfNoFloor_2:
@@ -2134,6 +2163,7 @@ CheckFallWalkLeft:
     .word FallLeftUnlessContact_2; B182
     .word FallLeftUnlessContact_2; B184
     .word FallLeftUnlessContact_2; B186
+; data region $12F188-$12F18B (table): entries 8 and 9 of the JumpTableA table at $B178 (index ObjHitClass of the touched object AND #$0F; 10 words for types 0-9 up to the code after it)
     .word FallLeftIfNoFloor_2   ; B188
     .word FallLeftIfNoFloor_2   ; B18A
 FallLeftIfNoFloor_2:
@@ -2240,10 +2270,12 @@ B097_B216:
     .byte $A0,$00,$B9,$D7,$A4,$9D,$E0,$08,$B9,$D8,$A4,$9D,$00,$09,$A9,$D9
     .byte $85,$14,$A9,$A4,$85,$15,$AD,$6F,$05,$20,$31,$DF,$BD,$C0,$08,$29
     .byte $40,$4A,$4A,$4A,$4A,$4A,$4A,$20,$31,$DF,$A5,$14,$9D,$00,$0A,$A5
-    .byte $15,$9D,$10,$0A,$60,$A0,$02,$B9,$96,$A1,$9D,$E0,$08,$B9,$97,$A1
-    .byte $9D,$00,$09,$A9,$C3,$85,$14,$A9,$A4,$85,$15,$AD,$6F,$05,$20,$31
-    .byte $DF,$BD,$C0,$08,$29,$40,$4A,$4A,$4A,$4A,$4A,$4A,$20,$31,$DF,$A5
-    .byte $14,$9D,$00,$0A,$A5,$15,$9D,$10,$0A,$60
+    .byte $15,$9D,$10,$0A,$60,$A0,$02,$B9
+; data region $12F2A3-$12F2AA (code): operands of LDA $A196,Y / STA $08E0,X / LDA $A197,Y at $B2A2-$B2AA in the routine $B24B (reached by its BEQ at $B250), which the action-9 handler $A19E calls at $A1BB
+    .byte $96,$A1,$9D,$E0,$08,$B9,$97,$A1,$9D,$00,$09,$A9,$C3,$85,$14,$A9
+    .byte $A4,$85,$15,$AD,$6F,$05,$20,$31,$DF,$BD,$C0,$08,$29,$40,$4A,$4A
+    .byte $4A,$4A,$4A,$4A,$20,$31,$DF,$A5,$14,$9D,$00,$0A,$A5,$15,$9D,$10
+    .byte $0A,$60
 UpdateHurtFallLeft:
 ; action $0C: as UpdateHurtJump (tables $A43B / $A425)
     LDA HurtActive              ; B2D5
@@ -2432,6 +2464,7 @@ CheckPlayerAtScreenTop:
     .word ObjAction1_3_5_7_9_B_D; B43F
     .word ObjAction0_2_4_6_8_A_C; B441
     .word ObjAction1_3_5_7_9_B_D; B443
+; data region $12F445-$12F454 (table): entries 6-13 of the JumpTableA table at $B439, indexed by EVTAction (14 words up to the code at $B455)
     .word ObjAction0_2_4_6_8_A_C; B445
     .word ObjAction1_3_5_7_9_B_D; B447
     .word ObjAction0_2_4_6_8_A_C; B449
@@ -2534,8 +2567,11 @@ B097_B501:
 B097_B515:
     RTS                         ; B515
 B097_B516:
-    .byte $18,$B5,$1A,$B5,$1C,$B5,$27,$B5,$04,$03,$00,$00,$00,$00,$23,$24
-    .byte $25,$60
+    .byte $18
+; data region $12F517-$12F526 (table): object type 3 records at $B516 (entry 3 of the type table $A001): the word chain $B518 -> $B51A -> $B51C to the action record $B51C (handler $B527, frame time 4, 3 frames $23-$25), read by EVTCVTFun; the map object list at $8001 (bank 093) holds 10 type-3 records (records 17, 20, 31, ...) that SpawnMapObjects spawns as the map scrolls; the recordings spawned only records 0-13
+    .byte $B5,$1A,$B5,$1C,$B5,$27,$B5,$04,$03,$00,$00,$00,$00,$23,$24,$25
+; data region $12F527-$12F527 (code): RTS: the handler $B527 of the type 3 action record $B51C, called through EVTCVTFun for spawned type-3 objects
+    .byte $60
 B097_B528:
     .addr B097_B52A             ; B528
 B097_B52A:
@@ -2751,10 +2787,12 @@ InitPlayState:
     LDA #$00                    ; B709
     STA LastLayerScreen         ; B70B
     RTS                         ; B70E
-    .byte $AD,$74,$05,$D0,$17,$AD,$73,$05,$C9,$01,$F0,$0B,$AD,$73,$05,$D0
-    .byte $0B,$A9,$00,$8D,$75,$05,$60,$A9,$01,$8D,$DF,$0C,$AD,$73,$05,$38
-    .byte $E9,$01,$8D,$73,$05,$AD,$74,$05,$E9,$00,$8D,$74,$05,$A9,$01,$8D
-    .byte $75,$05,$60,$60
+    .byte $AD
+; data region $12F710-$12F742 (unused): code: the timer routine $B70F (from its second byte; counts $0573/$0574 down, $0575 flag, sound $01 via $0CDF) and the RTS at $B742; nothing calls $B70F or $B726 (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F)
+    .byte $74,$05,$D0,$17,$AD,$73,$05,$C9,$01,$F0,$0B,$AD,$73,$05,$D0,$0B
+    .byte $A9,$00,$8D,$75,$05,$60,$A9,$01,$8D,$DF,$0C,$AD,$73,$05,$38,$E9
+    .byte $01,$8D,$73,$05,$AD,$74,$05,$E9,$00,$8D,$74,$05,$A9,$01,$8D,$75
+    .byte $05,$60,$60
 StartGameOverWait:
 ; $057C/$057D = $158 frames
     LDA #$58                    ; B743
@@ -2816,31 +2854,37 @@ InitTimer059A:
     LDA #$00                    ; B7AC
     STA Timer059A+1             ; B7AE
     RTS                         ; B7B1
-    .byte $AD,$9A,$05,$D0,$0B,$CD,$9B,$05,$D0,$06,$A9,$00,$8D,$9C,$05,$60
-    .byte $AD,$9A,$05,$38,$E9,$01,$8D,$9A,$05,$AD,$9B,$05,$E9,$00,$8D,$9B
-    .byte $05,$A9,$01,$8D,$9C,$05,$60
+    .byte $AD
+; data region $12F7B3-$12F7D8 (unused): code: the counter routine $B7B2 (from its second byte; counts $059A/$059B down and sets $059C); nothing calls it (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F); InitTimer059A sets the counter but no other code reads it
+    .byte $9A,$05,$D0,$0B,$CD,$9B,$05,$D0,$06,$A9,$00,$8D,$9C,$05,$60,$AD
+    .byte $9A,$05,$38,$E9,$01,$8D,$9A,$05,$AD,$9B,$05,$E9,$00,$8D,$9B,$05
+    .byte $A9,$01,$8D,$9C,$05,$60
 B097_B7D9:
-    .byte $00,$00,$00,$00,$00
+    .byte $00
+; data region $12F7DA-$12F7DD (unused): entries 1-4 of the map number table $B7D9 (read at $B604 with MapSelect): MapSelect ($0571) is only ever 0 (InitPlayerState stores 0, nothing else writes it)
+    .byte $00,$00,$00,$00
 ClearAirPose:
 ; air pose $056F = 0
     LDA #$00                    ; B7DE
     STA AirSteering             ; B7E0
     RTS                         ; B7E3
-    .byte $AD,$99,$05,$20,$49,$E1,$F2,$B7,$27,$B8,$5C,$B8,$91,$B8,$A6,$2D
-    .byte $A9,$20,$9D,$00,$03,$E8,$A9,$89,$9D,$00,$03,$E8,$A9,$42,$9D,$00
-    .byte $03,$E8,$A9,$00,$A8,$B9,$C6,$B8,$9D,$00,$03,$A9,$00,$A8,$E8,$B9
-    .byte $C6,$B8,$9D,$00,$03,$A9,$00,$A8,$E8,$B9,$C6,$B8,$9D,$00,$03,$E8
-    .byte $86,$2D,$60,$A6,$2D,$A9,$20,$9D,$00,$03,$E8,$A9,$89,$9D,$00,$03
-    .byte $E8,$A9,$42,$9D,$00,$03,$E8,$A9,$00,$A8,$B9,$C6,$B8,$9D,$00,$03
-    .byte $A9,$00,$A8,$E8,$B9,$C6,$B8,$9D,$00,$03,$A9,$01,$A8,$E8,$B9,$C6
-    .byte $B8,$9D,$00,$03,$E8,$86,$2D,$60,$A6,$2D,$A9,$20,$9D,$00,$03,$E8
-    .byte $A9,$89,$9D,$00,$03,$E8,$A9,$42,$9D,$00,$03,$E8,$A9,$00,$A8,$B9
-    .byte $C6,$B8,$9D,$00,$03,$A9,$01,$A8,$E8,$B9,$C6,$B8,$9D,$00,$03,$A9
-    .byte $01,$A8,$E8,$B9,$C6,$B8,$9D,$00,$03,$E8,$86,$2D,$60,$A6,$2D,$A9
+    .byte $AD
+; data region $12F7E5-$12F8C7 (unused): code: the routine $B7E4 (from its second byte) and the four routines of its JumpTableA ($B7F2, $B827, $B85C, $B891, picked by $0599) that queue three tile bytes from $B8C6 into the $0300 buffer, plus the two bytes at $B8C6-$B8C7 they read; $B7E4 is called only from $AE87/$AEAE in the uncalled routine $AE7E
+    .byte $99,$05,$20,$49,$E1,$F2,$B7,$27,$B8,$5C,$B8,$91,$B8,$A6,$2D,$A9
     .byte $20,$9D,$00,$03,$E8,$A9,$89,$9D,$00,$03,$E8,$A9,$42,$9D,$00,$03
-    .byte $E8,$A9,$01,$A8,$B9,$C6,$B8,$9D,$00,$03,$A9,$01,$A8,$E8,$B9,$C6
-    .byte $B8,$9D,$00,$03,$A9,$01,$A8,$E8,$B9,$C6,$B8,$9D,$00,$03,$E8,$86
-    .byte $2D,$60,$00,$13
+    .byte $E8,$A9,$00,$A8,$B9,$C6,$B8,$9D,$00,$03,$A9,$00,$A8,$E8,$B9,$C6
+    .byte $B8,$9D,$00,$03,$A9,$00,$A8,$E8,$B9,$C6,$B8,$9D,$00,$03,$E8,$86
+    .byte $2D,$60,$A6,$2D,$A9,$20,$9D,$00,$03,$E8,$A9,$89,$9D,$00,$03,$E8
+    .byte $A9,$42,$9D,$00,$03,$E8,$A9,$00,$A8,$B9,$C6,$B8,$9D,$00,$03,$A9
+    .byte $00,$A8,$E8,$B9,$C6,$B8,$9D,$00,$03,$A9,$01,$A8,$E8,$B9,$C6,$B8
+    .byte $9D,$00,$03,$E8,$86,$2D,$60,$A6,$2D,$A9,$20,$9D,$00,$03,$E8,$A9
+    .byte $89,$9D,$00,$03,$E8,$A9,$42,$9D,$00,$03,$E8,$A9,$00,$A8,$B9,$C6
+    .byte $B8,$9D,$00,$03,$A9,$01,$A8,$E8,$B9,$C6,$B8,$9D,$00,$03,$A9,$01
+    .byte $A8,$E8,$B9,$C6,$B8,$9D,$00,$03,$E8,$86,$2D,$60,$A6,$2D,$A9,$20
+    .byte $9D,$00,$03,$E8,$A9,$89,$9D,$00,$03,$E8,$A9,$42,$9D,$00,$03,$E8
+    .byte $A9,$01,$A8,$B9,$C6,$B8,$9D,$00,$03,$A9,$01,$A8,$E8,$B9,$C6,$B8
+    .byte $9D,$00,$03,$A9,$01,$A8,$E8,$B9,$C6,$B8,$9D,$00,$03,$E8,$86,$2D
+    .byte $60,$00,$13
 SpawnPauseObject:
 ; called by HandlePause ($E8F6) when Start pauses: record $0C02 type 1 at object 0's position ($0840/$0850, $0870/$0880), SpawnObjectSlots1to11
     LDY #$00                    ; B8C8
@@ -2908,39 +2952,48 @@ B097_B935:
     RTS                         ; B956
     .byte $60
 B097_B958:
+    .byte $01
+; data region $12F959-$12F981 (table): scroll speed table $B958, entries 1-41 (up to the code at $B982), read by SetAutoScrollSpeed at $B951 with ScrollSpeedStep ($059E), which AddLayerDigit0 increases every 10 layers with no limit
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
-    .byte $01,$01,$01,$01,$01,$01,$01,$02,$02,$02,$A9,$00,$8D,$02,$0C,$A9
-    .byte $00,$8D,$03,$0C,$A9,$00,$8D,$04,$0C,$A9,$00,$8D,$05,$0C,$A9,$90
-    .byte $8D,$06,$0C,$A9,$00,$8D,$07,$0C,$A9,$68,$8D,$08,$0C,$A9,$00,$8D
-    .byte $09,$0C,$A9,$03,$8D,$0A,$0C,$A9,$00,$8D,$0B,$0C,$A9,$FF,$8D,$0C
-    .byte $0C,$A9,$00,$8D,$0D,$0C,$A9,$0E,$8D,$0E,$0C,$A9,$0C,$8D,$0F,$0C
-    .byte $A9,$2A,$8D,$10,$0C,$A9,$00,$8D,$11,$0C,$A9,$02,$85,$04,$A9,$0C
-    .byte $85,$05,$20,$17,$EE,$20,$1D,$ED,$60,$A9,$01,$8D,$02,$0C,$A9,$00
-    .byte $8D,$03,$0C,$A9,$00,$8D,$04,$0C,$A9,$00,$8D,$05,$0C,$A9,$C0,$8D
-    .byte $06,$0C,$A9,$00,$8D,$07,$0C,$A9,$88,$8D,$08,$0C,$A9,$00,$8D,$09
-    .byte $0C,$A9,$04,$8D,$0A,$0C,$A9,$00,$8D,$0B,$0C,$A9,$FF,$8D,$0C,$0C
-    .byte $A9,$00,$8D,$0D,$0C,$A9,$0E,$8D,$0E,$0C,$A9,$0C,$8D,$0F,$0C,$A9
+    .byte $01,$01,$01,$01,$01,$01,$02,$02,$02
+; data region $12F982-$12F9A1 (unused): code: five routines $B982, $B9E1, $BA40, $BA9F, $BAFE that nothing calls (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F), each filling the spawn record $0C02-$0C11 with LDA #/STA pairs (types 0-4) and spawning it; each ends in RTS at $BB5C or before the next
+    .byte $A9,$00,$8D,$02,$0C,$A9,$00,$8D,$03,$0C,$A9,$00,$8D,$04,$0C,$A9
+    .byte $00,$8D,$05,$0C,$A9,$90,$8D,$06,$0C,$A9,$00,$8D,$07,$0C,$A9,$68
+    .byte $8D,$08,$0C,$A9,$00,$8D,$09,$0C,$A9,$03,$8D,$0A,$0C,$A9,$00,$8D
+    .byte $0B,$0C,$A9,$FF,$8D,$0C,$0C,$A9,$00,$8D,$0D,$0C,$A9
+; data region $12F9BF-$12FA0A (unused): code: five routines $B982, $B9E1, $BA40, $BA9F, $BAFE that nothing calls (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F), each filling the spawn record $0C02-$0C11 with LDA #/STA pairs (types 0-4) and spawning it; each ends in RTS at $BB5C or before the next
+    .byte $0E,$8D,$0E,$0C,$A9,$0C,$8D,$0F,$0C,$A9,$2A,$8D,$10,$0C,$A9,$00
+    .byte $8D,$11,$0C,$A9,$02,$85,$04,$A9,$0C,$85,$05,$20,$17,$EE,$20,$1D
+    .byte $ED,$60,$A9,$01,$8D,$02,$0C,$A9,$00,$8D,$03,$0C,$A9,$00,$8D,$04
+    .byte $0C,$A9,$00,$8D,$05,$0C,$A9,$C0,$8D,$06,$0C,$A9,$00,$8D,$07,$0C
+    .byte $A9,$88,$8D,$08,$0C,$A9,$00,$8D,$09,$0C,$A9,$04,$8D,$0A,$0C,$A9
+    .byte $00,$8D,$0B,$0C,$A9,$FF,$8D,$0C,$0C,$A9,$00,$8D,$0D,$0C,$A9,$0E
+    .byte $8D,$0E,$0C,$A9,$0C,$8D,$0F,$0C,$A9
+; data region $12FA28-$12FA69 (unused): code: five routines $B982, $B9E1, $BA40, $BA9F, $BAFE that nothing calls (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F), each filling the spawn record $0C02-$0C11 with LDA #/STA pairs (types 0-4) and spawning it; each ends in RTS at $BB5C or before the next
     .byte $2A,$8D,$10,$0C,$A9,$00,$8D,$11,$0C,$A9,$02,$85,$04,$A9,$0C,$85
     .byte $05,$20,$17,$EE,$20,$1D,$ED,$60,$A9,$02,$8D,$02,$0C,$A9,$00,$8D
     .byte $03,$0C,$A9,$00,$8D,$04,$0C,$A9,$00,$8D,$05,$0C,$A9,$C0,$8D,$06
     .byte $0C,$A9,$00,$8D,$07,$0C,$A9,$88,$8D,$08,$0C,$A9,$00,$8D,$09,$0C
     .byte $A9,$05,$8D,$0A,$0C,$A9,$00,$8D,$0B,$0C,$A9,$FF,$8D,$0C,$0C,$A9
-    .byte $00,$8D,$0D,$0C,$A9,$0E,$8D,$0E,$0C,$A9,$0C,$8D,$0F,$0C,$A9,$2A
-    .byte $8D,$10,$0C,$A9,$00,$8D,$11,$0C,$A9,$02,$85,$04,$A9,$0C,$85,$05
-    .byte $20,$17,$EE,$20,$1D,$ED,$60,$A9,$03,$8D,$02,$0C,$A9,$00,$8D,$03
-    .byte $0C,$A9,$00,$8D,$04,$0C,$A9,$00,$8D,$05,$0C,$A9,$C0,$8D,$06,$0C
-    .byte $A9,$00,$8D,$07,$0C,$A9,$88,$8D,$08,$0C,$A9,$00,$8D,$09,$0C,$A9
-    .byte $06,$8D,$0A,$0C,$A9,$00,$8D,$0B,$0C,$A9,$FF,$8D,$0C,$0C,$A9,$00
-    .byte $8D,$0D,$0C,$A9,$0E,$8D,$0E,$0C,$A9,$0C,$8D,$0F,$0C,$A9,$2A,$8D
-    .byte $10,$0C,$A9,$00,$8D,$11,$0C,$A9,$02,$85,$04,$A9,$0C,$85,$05,$20
-    .byte $17,$EE,$20,$1D,$ED,$60,$A9,$04,$8D,$02,$0C,$A9,$00,$8D,$03,$0C
-    .byte $A9,$00,$8D,$04,$0C,$A9,$00,$8D,$05,$0C,$A9,$B0,$8D,$06,$0C,$A9
-    .byte $00,$8D,$07,$0C,$A9,$88,$8D,$08,$0C,$A9,$00,$8D,$09,$0C,$A9,$07
-    .byte $8D,$0A,$0C,$A9,$00,$8D,$0B,$0C,$A9,$FF,$8D,$0C,$0C,$A9,$00,$8D
-    .byte $0D,$0C,$A9,$0E,$8D,$0E,$0C,$A9,$0C,$8D,$0F,$0C,$A9,$42,$8D,$10
-    .byte $0C,$A9,$00,$8D,$11,$0C,$A9,$02,$85,$04,$A9,$0C,$85,$05,$20,$17
-    .byte $EE,$20,$1D,$ED,$60
+    .byte $00,$8D,$0D,$0C,$A9,$0E,$8D,$0E,$0C,$A9,$0C,$8D,$0F,$0C,$A9
+; data region $12FA87-$12FAC8 (unused): code: five routines $B982, $B9E1, $BA40, $BA9F, $BAFE that nothing calls (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F), each filling the spawn record $0C02-$0C11 with LDA #/STA pairs (types 0-4) and spawning it; each ends in RTS at $BB5C or before the next
+    .byte $2A,$8D,$10,$0C,$A9,$00,$8D,$11,$0C,$A9,$02,$85,$04,$A9,$0C,$85
+    .byte $05,$20,$17,$EE,$20,$1D,$ED,$60,$A9,$03,$8D,$02,$0C,$A9,$00,$8D
+    .byte $03,$0C,$A9,$00,$8D,$04,$0C,$A9,$00,$8D,$05,$0C,$A9,$C0,$8D,$06
+    .byte $0C,$A9,$00,$8D,$07,$0C,$A9,$88,$8D,$08,$0C,$A9,$00,$8D,$09,$0C
+    .byte $A9,$06,$8D,$0A,$0C,$A9,$00,$8D,$0B,$0C,$A9,$FF,$8D,$0C,$0C,$A9
+    .byte $00,$8D,$0D,$0C,$A9,$0E,$8D,$0E,$0C,$A9,$0C,$8D,$0F,$0C,$A9
+; data region $12FAE6-$12FB27 (unused): code: five routines $B982, $B9E1, $BA40, $BA9F, $BAFE that nothing calls (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F), each filling the spawn record $0C02-$0C11 with LDA #/STA pairs (types 0-4) and spawning it; each ends in RTS at $BB5C or before the next
+    .byte $2A,$8D,$10,$0C,$A9,$00,$8D,$11,$0C,$A9,$02,$85,$04,$A9,$0C,$85
+    .byte $05,$20,$17,$EE,$20,$1D,$ED,$60,$A9,$04,$8D,$02,$0C,$A9,$00,$8D
+    .byte $03,$0C,$A9,$00,$8D,$04,$0C,$A9,$00,$8D,$05,$0C,$A9,$B0,$8D,$06
+    .byte $0C,$A9,$00,$8D,$07,$0C,$A9,$88,$8D,$08,$0C,$A9,$00,$8D,$09,$0C
+    .byte $A9,$07,$8D,$0A,$0C,$A9,$00,$8D,$0B,$0C,$A9,$FF,$8D,$0C,$0C,$A9
+    .byte $00,$8D,$0D,$0C,$A9,$0E,$8D,$0E,$0C,$A9,$0C,$8D,$0F,$0C,$A9
+; data region $12FB45-$12FB5C (unused): code: five routines $B982, $B9E1, $BA40, $BA9F, $BAFE that nothing calls (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F), each filling the spawn record $0C02-$0C11 with LDA #/STA pairs (types 0-4) and spawning it; each ends in RTS at $BB5C or before the next
+    .byte $42,$8D,$10,$0C,$A9,$00,$8D,$11,$0C,$A9,$02,$85,$04,$A9,$0C,$85
+    .byte $05,$20,$17,$EE,$20,$1D,$ED,$60
 ClearOffscreenObjects:
 ; ClearObject for each of objects 1-15 outside the camera's screen ($8C-$8F)
     LDX #$01                    ; BB5D

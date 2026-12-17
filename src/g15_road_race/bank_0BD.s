@@ -2,6 +2,7 @@
 ; code 0 bytes, CPU data 3501, graphics 144, untouched 4594
 .segment "BANK_0BD"
 
+; data region $17A000-$17A000 (unused): bank 0BD $8000: bank number byte $0D (the bank's index in the module, as $0C at the start of bank 0BC); never read in the recordings and no instruction has it as operand
     .byte $0D
 ; data region $17A001-$17A03C (map): Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) screen info bytes $A001 (rows*cols), read by GetMapScreenInfo
     .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F

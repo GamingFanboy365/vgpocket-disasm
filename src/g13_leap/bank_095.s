@@ -2,6 +2,7 @@
 ; code 3331 bytes, CPU data 1707, graphics 0, untouched 4461
 .segment "BANK_095"
 
+; data region $12A000-$12A000 (unused): bank 095 $8000: bank number byte $0A (twice the bank's place in the module, the value the game stores in Addr8000Bank for MapRom8000, which halves it); never read in the recordings and no absolute operand for it in the module's code
     .byte $0A
 StopAllSounds:
 ; clears the six channel priorities $0C19-$0C1E and $0C7C, then SilenceSoundChannels
@@ -133,7 +134,9 @@ B095_80F1:
 ApplySoundMute:
 ; sound driver, called when the mute request differs from the mute flag (CMP at $815B): A nonzero -> JMP $8013 (silence the APU); zero -> RestoreChannelVolume-style rewrite of channel 0 (JSR $811C, X = Y = 0) if channel 0 has a sound and channel 4 none; stores A in the channel register-offset byte, not in the mute flag
     .byte $8D,$6F,$0C,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$1D,$0C,$D0,$0C,$AD
-    .byte $19,$0C,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$81,$60
+    .byte $19,$0C,$F0,$07,$A2,$00,$A0
+; data region $12A10D-$12A111 (unused): code: end of ApplySoundMute ($80F6: LDY #0 operand, JSR $811C, RTS); its only caller is the JSR at $8160 inside the never-run library entry $8142 (no JSR/JMP, word or immediate pair for $8142 in banks 090-09F)
+    .byte $00,$20,$1C,$81,$60
 B095_8112:
     LDA #$30                    ; 8112
     STA SQ1_VOL,X               ; 8114
@@ -284,7 +287,10 @@ B095_821D:
     SBC #$40                    ; 823B
     BCC B095_8248               ; 823D
     STA SndTriLinear            ; 823F
-    .byte $8D,$08,$40,$20,$AB,$8C
+; data region $12A242-$12A242 (code): sound driver: STA $4008 operand byte after STA SndTriLinear at $823F, reached in line from decoded code into the RTS at $8248
+    .byte $8D,$08
+; data region $12A244-$12A247 (code): sound driver: STA $4008 / JSR $8CAB at $8242-$8247, reached in line from the decoded code at $823F before the RTS at $8248
+    .byte $40,$20,$AB,$8C
 B095_8248:
     RTS                         ; 8248
 StepVolumeEnvelope:
@@ -381,6 +387,7 @@ B095_82EC:
     STA SndVolEnvStep,X         ; 82EF
     JMP B095_8259               ; 82F2
 B095_82F5:
+; data region $12A2F5-$12A308 (code): sound driver routine $82F5, entry 1 of the jump table $8DCD read at $81FE (flags AND #6)
     .byte $DE,$AD,$0C,$30,$49,$DE,$6D,$0C,$30,$06,$BD,$6D,$0C,$4C,$83,$82
     .byte $FE,$6D,$0C,$60
 B095_8309:
@@ -665,7 +672,10 @@ PlayDrumNote:
     LDA (SndStreamPtr),Y        ; 850D
     LSR A                       ; 850F
     .byte $4A,$4A,$4A,$C9,$0F,$D0,$06,$A9,$0F,$8D,$15,$40,$60,$C9,$0C,$D0
-    .byte $01,$60,$AA,$AD,$28,$0C,$30,$38,$BD,$BB,$8D,$AE,$6A,$0C,$C9,$37
+    .byte $01,$60,$AA,$AD,$28,$0C,$30,$38,$BD
+; data region $12A529-$12A52E (code): sound driver: continuation of PlayDrumNote $850D (reached by the JMP at $88A1 and in line), not decoded by disasm.py
+    .byte $BB,$8D,$AE,$6A,$0C,$C9,$37
+; data region $12A530-$12A534 (code): sound driver: continuation of PlayDrumNote $850D (reached by the JMP at $88A1 and in line), not decoded by disasm.py
     .byte $B0,$35,$4C,$FA,$8C
 B095_8535:
     LDA SndChanFlags,X          ; 8535
@@ -1323,14 +1333,18 @@ B095_89DB:
     LDX SndCurChannel           ; 89ED
     JMP (SndPtr)                ; 89F0
 B095_89F3:
+; data region $12A9F3-$12A9F8 (table): jump table of commands $E6-$EF, 10 words at $89F3, entries 0-2, read at $89E2 with (low nibble - 6) * 2
     .addr B095_8A07             ; 89F3
     .addr B095_8A1E             ; 89F5
     .addr B095_8A30             ; 89F7
     .addr B095_8A34             ; 89F9
     .addr B095_8A66             ; 89FB
     .addr B095_8A79             ; 89FD
-    .byte $C9,$8A,$F9,$8A,$06,$8B,$F9,$8A
+    .byte $C9
+; data region $12AA00-$12AA06 (table): jump table of commands $E6-$EF at $89F3, high byte of entry 6 and entries 7-9, read at $89E2 with (low nibble - 6) * 2
+    .byte $8A,$F9,$8A,$06,$8B,$F9,$8A
 B095_8A07:
+; data region $12AA07-$12AA33 (code): sound driver command handlers $8A07, $8A1E and $8A30, listed in the command jump table $89F3
     .byte $C8,$B1,$92,$9D,$1F,$0C,$BD,$84,$0C,$10,$08,$BD,$1F,$0C,$29,$0F
     .byte $9D,$1F,$0C,$C8,$4C,$AC,$84
 B095_8A1E:
@@ -1650,7 +1664,9 @@ B095_8C81:
     LDX SndCurChannel           ; 8C81
     RTS                         ; 8C84
 B095_8C85:
-    .byte $A9,$30,$8D,$0C,$40,$20,$AB,$8C,$60
+    .byte $A9
+; data region $12AC86-$12AC8D (code): sound driver handler at $8C85, listed in the per-channel end jump table $8DD5 (read at $8C26)
+    .byte $30,$8D,$0C,$40,$20,$AB,$8C,$60
 AdvanceChannelPointer:
 ; channel stream pointer $0C37/$0C3D,X = ($92) + Y + 1
     INY                         ; 8C8E
@@ -1717,8 +1733,10 @@ PlayRequestedSound:
     LDA B095_909C,Y             ; 8CF3
     JSR StartSound              ; 8CF6
     RTS                         ; 8CF9
-    .byte $8D,$DD,$0C,$A9,$3D,$20,$0C,$8D,$AD,$DD,$0C,$20,$45,$80,$A8,$A9
-    .byte $07,$60
+    .byte $8D
+; data region $12ACFB-$12AD0B (code): sound driver routine $8CFA (JMP $8CFA at $8532), not decoded by disasm.py
+    .byte $DD,$0C,$A9,$3D,$20,$0C,$8D,$AD,$DD,$0C,$20,$45,$80,$A8,$A9,$07
+    .byte $60
 SelectSoundStubY:
 ; sound driver: Y = $31 if A is $32 or $36, else $3D; A = 7; called first by UpdateSoundChannel
     LDY #$31                    ; 8D0C
@@ -1809,7 +1827,9 @@ B095_8DA7:
     STA WarmBootSignature+3     ; 8DB7
 B095_8DBA:
     RTS                         ; 8DBA
-    .byte $01,$02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B
+    .byte $01
+; data region $12ADBC-$12ADC6 (table): drum sound numbers for noise-channel notes 0-B at $8DBB, read at $8528 (LDA $8DBB,X)
+    .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B
 B095_8DC7:
     .byte $00,$04,$08,$0C,$00,$0C
 B095_8DCD:
@@ -1818,6 +1838,7 @@ B095_8DCD:
     .addr B095_8309             ; 8DD1
     .addr B095_835A             ; 8DD3
 B095_8DD5:
+; data region $12ADD5-$12ADDC (table): per-channel end-of-sound jump table $8DD5, entries 0-3, read at $8C26 with channel*2
     .addr B095_8C37             ; 8DD5
     .addr B095_8C37             ; 8DD7
     .addr SilenceTriangle       ; 8DD9
@@ -1830,13 +1851,17 @@ B095_8DE1:
     .addr B095_89C4             ; 8DE5
     .addr RunStreamControl      ; 8DE7
 B095_8DE9:
+; data region $12ADE9-$12AE00 (table): note period table: $871E reads it at $8DE9 (note*2 - transpose + 24) and $8783 at $8E01 (note*2 + transpose)
     .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
     .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B095_8E01:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02
-    .byte $A7,$02,$81,$02,$5D,$02,$3B,$02,$1B,$02,$FD,$01,$E0,$01,$C5,$01
+    .byte $A7,$02
+; data region $12AE23-$12AE30 (table): note period table (end): $871E reads it at $8DE9 (note*2 - transpose + 24) and $8783 at $8E01 (note*2 + transpose)
+    .byte $81,$02,$5D,$02,$3B,$02,$1B,$02,$FD,$01,$E0,$01,$C5,$01
 B095_8E31:
+; data region $12AE31-$12AE44 (sound): sound headers of sounds 1-5 (drums: one track each), pointed at by entries 1-5 of the sound pointer table $90CC (read at $8062)
     .byte $00,$05
     .addr B095_907F             ; 8E33
 B095_8E35:
@@ -1852,6 +1877,7 @@ B095_8E41:
     .byte $00,$05
     .addr B095_9092             ; 8E43
 B095_8E45:
+; data region $12AE45-$12AE72 (table): volume envelope pointer table at $8E45 (49 words up to the first envelope $8EA7), read at $824E with the envelope number from a $Dx command
     .addr B095_8EA7             ; 8E45
     .addr B095_8EAD             ; 8E47
     .addr B095_8EB3             ; 8E49
@@ -1876,6 +1902,7 @@ B095_8E45:
     .addr B095_8F29             ; 8E6F
     .addr B095_8F30             ; 8E71
     .addr B095_8F36             ; 8E73
+; data region $12AE75-$12AEA6 (table): volume envelope pointer table at $8E45 (49 words up to the first envelope $8EA7), read at $824E with the envelope number from a $Dx command
     .addr B095_8F3D             ; 8E75
     .addr B095_8F43             ; 8E77
     .addr B095_8F4C             ; 8E79
@@ -1902,6 +1929,7 @@ B095_8E45:
     .addr B095_8FF0             ; 8EA3
     .addr B095_9000             ; 8EA5
 B095_8EA7:
+; data region $12AEA7-$12AF35 (table): volume envelopes (each runs to $FF, or to $FE and its repeat count) pointed to by the table at $8E45, read by StepVolumeEnvelope $8249
     .byte $14,$25,$34,$30,$11,$FF
 B095_8EAD:
     .byte $16,$25,$34,$30,$11,$FF
@@ -1950,6 +1978,7 @@ B095_8F30:
 B095_8F36:
     .byte $1B,$17,$26,$35,$44,$53,$FF
 B095_8F3D:
+; data region $12AF3D-$12AF9F (table): volume envelopes (each runs to $FF, or to $FE and its repeat count) pointed to by the table at $8E45, read by StepVolumeEnvelope $8249
     .byte $16,$16,$15,$14,$13,$FF
 B095_8F43:
     .byte $1F,$19,$28,$37,$46,$55,$64,$73,$FF
@@ -2007,13 +2036,16 @@ B095_9011:
     .byte $05
 B095_9012:
     .byte $20,$0C,$00,$00,$14,$0D,$00,$00,$14,$0E,$00,$00,$14,$0F,$00,$00
-    .byte $14,$0F,$00,$05,$20,$09,$00,$0D,$01,$0D,$00,$0E,$2C,$0D,$00,$0E
+    .byte $14,$0F,$00,$05
+; data region $12B026-$12B07E (table): DMC sample table at $900F, 28 entries of 4 bytes for $4010-$4013 (up to the drum streams at $907F), read at $8578
+    .byte $20,$09,$00,$0D,$01,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E
     .byte $2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E
     .byte $2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E
-    .byte $2C,$0D,$00,$0E,$2C,$0D,$00,$19,$2C,$0D,$00,$24,$2C,$0D,$00,$2F
-    .byte $2C,$0D,$00,$3A,$2C,$0D,$00,$3A,$2C,$0D,$00,$45,$2C,$0D,$00,$50
-    .byte $2C,$0D,$00,$5B,$2C,$0D,$00,$66,$2C,$0D,$00,$71,$2C
+    .byte $2C,$0D,$00,$19,$2C,$0D,$00,$24,$2C,$0D,$00,$2F,$2C,$0D,$00,$3A
+    .byte $2C,$0D,$00,$3A,$2C,$0D,$00,$45,$2C,$0D,$00,$50,$2C,$0D,$00,$5B
+    .byte $2C,$0D,$00,$66,$2C,$0D,$00,$71,$2C
 B095_907F:
+; data region $12B07F-$12B09B (sound): drum sound streams at $907F, $9085 and $9092, pointed at by the drum sound headers at $8E31-$8E44
     .byte $01,$45,$24,$21,$11,$FF
 B095_9085:
     .byte $01,$A2,$A1,$71,$61,$51,$50,$51,$50,$51,$50,$41,$FF
@@ -2021,9 +2053,12 @@ B095_9092:
     .byte $01,$EE,$86,$34,$33,$24,$13,$12,$12,$FF
 B095_909C:
     .byte $28,$29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37
-    .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
-    .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
+    .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E
+; data region $12B0B5-$12B0CB (table): sound request table at $909C (48 bytes up to the pointer table), requests $19-$2F, read at $8CF3 with the request number
+    .byte $0F,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E
+    .byte $1F,$20,$21,$22,$23,$24,$25
 B095_90CC:
+; data region $12B0CC-$12B0D7 (table): sound pointer table at $90CC, entries 0-5, read at $8062 (CMP #$37 at $8048)
     .byte $00,$00
     .addr B095_8E31             ; 90CE
     .addr B095_8E35             ; 90D0
@@ -2088,6 +2123,7 @@ B095_92B2:
     .byte $00,$E4,$B0,$90,$E3,$20,$20,$00,$E4,$B0,$E3,$01,$C1,$01,$C1,$C1
     .byte $E4,$71,$FE,$FF
     .addr B095_92B2             ; 9326
+; data region $12B328-$12B328 (unused): $FD byte (the driver's call/return command) at $9328, right after the FE FF jump that ends the stream of sound $28 track 0: RunStreamControl ($8B94) reloads the stream pointer on FE FF and stops the track on $FF, so the parser never reaches this byte
     .byte $FD
 B095_9329:
     .byte $EA,$03,$D5,$02,$E3,$01,$C1,$01,$C1,$01,$C1,$C1,$01,$21,$C1,$21
@@ -2095,6 +2131,7 @@ B095_9329:
     .byte $C1,$01,$C1,$C1,$01,$21,$C1,$41,$C1,$21,$C1,$01,$C1,$21,$C1,$01
     .byte $C1,$01,$C1,$01,$C1,$FE,$FF
     .addr B095_9329             ; 9360
+; data region $12B362-$12B362 (unused): $FD byte (the driver's call/return command) at $9362, right after the FE FF jump that ends the stream of sound $28 track 2: RunStreamControl ($8B94) reloads the stream pointer on FE FF and stops the track on $FF, so the parser never reaches this byte
     .byte $FD
 B095_9363:
     .byte $02,$00
@@ -2112,6 +2149,7 @@ B095_936D:
     .byte $E3,$B1,$E4,$B1,$B1,$B1,$E3,$B1,$E4,$B1,$B1,$E3,$01,$21,$71,$01
     .byte $01,$01,$01,$FE,$FF
     .addr B095_936D             ; 93D2
+; data region $12B3D4-$12B3D4 (unused): $FD byte (the driver's call/return command) at $93D4, right after the FE FF jump that ends the stream of sound $29 track 0: RunStreamControl ($8B94) reloads the stream pointer on FE FF and stops the track on $FF, so the parser never reaches this byte
     .byte $FD
 B095_93D5:
     .byte $EA,$05,$D6,$B1,$17,$72,$E4,$71,$E3,$41,$01,$41,$01,$71,$41,$71
@@ -2120,6 +2158,7 @@ B095_93D5:
     .byte $C3,$53,$C3,$73,$C3,$73,$C1,$E4,$71,$C1,$71,$C1,$E3,$01,$C1,$01
     .byte $FE,$FF
     .addr B095_93D5             ; 9417
+; data region $12B419-$12B419 (unused): $FD byte (the driver's call/return command) at $9419, right after the FE FF jump that ends the stream of sound $29 track 1: RunStreamControl ($8B94) reloads the stream pointer on FE FF and stops the track on $FF, so the parser never reaches this byte
     .byte $FD
 B095_941A:
     .byte $EA,$05,$D6,$02,$E3,$01,$C1,$01,$C1,$01,$C1,$01,$C1,$41,$C1,$41
@@ -2128,6 +2167,7 @@ B095_941A:
     .byte $C1,$51,$C1,$51,$C1,$21,$C1,$21,$C1,$21,$C1,$21,$C1,$21,$C1,$21
     .byte $C1,$01,$C1,$01,$C1,$FE,$FF
     .addr B095_941A             ; 9461
+; data region $12B463-$12B463 (unused): $FD byte (the driver's call/return command) at $9463, right after the FE FF jump that ends the stream of sound $29 track 2: RunStreamControl ($8B94) reloads the stream pointer on FE FF and stops the track on $FF, so the parser never reaches this byte
     .byte $FD
 B095_9464:
     .byte $02,$00
@@ -2145,6 +2185,7 @@ B095_946E:
     .byte $E3,$B1,$00,$E4,$B0,$E3,$00,$E4,$B0,$E3,$01,$21,$41,$71,$91,$B1
     .byte $FE,$FF
     .addr B095_946E             ; 94D0
+; data region $12B4D2-$12B4D2 (unused): $FD byte (the driver's call/return command) at $94D2, right after the FE FF jump that ends the stream of sound $2A track 0: RunStreamControl ($8B94) reloads the stream pointer on FE FF and stops the track on $FF, so the parser never reaches this byte
     .byte $FD
 B095_94D3:
     .byte $EA,$03,$D6,$B1,$17,$72,$E3,$01,$E4,$71,$E3,$41,$E4,$71,$E3,$41
@@ -2153,6 +2194,7 @@ B095_94D3:
     .byte $C1,$91,$C1,$E4,$71,$E3,$21,$71,$21,$71,$21,$01,$C1,$01,$C1,$01
     .byte $C1,$FE,$FF
     .addr B095_94D3             ; 9516
+; data region $12B518-$12B518 (unused): $FD byte (the driver's call/return command) at $9518, right after the FE FF jump that ends the stream of sound $2A track 1: RunStreamControl ($8B94) reloads the stream pointer on FE FF and stops the track on $FF, so the parser never reaches this byte
     .byte $FD
 B095_9519:
     .byte $EA,$03,$D6,$02,$E3,$01,$C1,$41,$C1,$41,$C1,$01,$C1,$51,$C1,$51
@@ -2160,6 +2202,7 @@ B095_9519:
     .byte $C1,$41,$C1,$41,$C1,$41,$C1,$41,$C1,$21,$C1,$21,$C1,$21,$C1,$01
     .byte $C1,$01,$C1,$01,$01,$FE,$FF
     .addr B095_9519             ; 9550
+; data region $12B552-$12B552 (unused): $FD byte (the driver's call/return command) at $9552, right after the FE FF jump that ends the stream of sound $2A track 2: RunStreamControl ($8B94) reloads the stream pointer on FE FF and stops the track on $FF, so the parser never reaches this byte
     .byte $FD
 B095_9553:
     .byte $02,$00
@@ -2179,6 +2222,7 @@ B095_955D:
     .byte $E4,$B0,$E3,$90,$E4,$90,$E3,$70,$E4,$B0,$E3,$01,$20,$E2,$20,$40
     .byte $20,$E3,$B0,$B0,$90,$B0,$E2,$01,$C1,$C3,$FE,$FF
     .addr B095_955D             ; 95E9
+; data region $12B5EB-$12B5EB (unused): $FD byte (the driver's call/return command) at $95EB, right after the FE FF jump that ends the stream of sound $2B track 0: RunStreamControl ($8B94) reloads the stream pointer on FE FF and stops the track on $FF, so the parser never reaches this byte
     .byte $FD
 B095_95EC:
     .byte $EA,$04,$D6,$B1,$17,$72,$E4,$91,$E3,$41,$01,$41,$21,$01,$21,$41
@@ -2188,6 +2232,7 @@ B095_95EC:
     .byte $01,$01,$E4,$41,$41,$71,$71,$71,$71,$71,$E3,$21,$01,$71,$41,$71
     .byte $FE,$FF
     .addr B095_95EC             ; 963E
+; data region $12B640-$12B640 (unused): $FD byte (the driver's call/return command) at $9640, right after the FE FF jump that ends the stream of sound $2B track 1: RunStreamControl ($8B94) reloads the stream pointer on FE FF and stops the track on $FF, so the parser never reaches this byte
     .byte $FD
 B095_9641:
     .byte $EA,$04,$D6,$02,$E3,$41,$C1,$41,$C1,$41,$C1,$C1,$41,$41,$C1,$41
@@ -2196,6 +2241,7 @@ B095_9641:
     .byte $C1,$21,$C1,$21,$C1,$21,$C1,$41,$C1,$E4,$71,$C1,$E3,$21,$C1,$21
     .byte $C1,$41,$C1,$01,$C1,$01,$C1,$FE,$FF
     .addr B095_9641             ; 968A
+; data region $12B68C-$12B68C (unused): $FD byte (the driver's call/return command) at $968C, right after the FE FF jump that ends the stream of sound $2B track 2: RunStreamControl ($8B94) reloads the stream pointer on FE FF and stops the track on $FF, so the parser never reaches this byte
     .byte $FD
 B095_968D:
     .byte $02,$00
@@ -2214,6 +2260,7 @@ B095_9697:
     .byte $B1,$90,$91,$E3,$50,$70,$50,$40,$20,$41,$41,$41,$41,$93,$C3,$C3
     .byte $C3,$FE,$FF
     .addr B095_9697             ; 970A
+; data region $12B70C-$12B70C (unused): $FD byte (the driver's call/return command) at $970C, right after the FE FF jump that ends the stream of sound $2C track 0: RunStreamControl ($8B94) reloads the stream pointer on FE FF and stops the track on $FF, so the parser never reaches this byte
     .byte $FD
 B095_970D:
     .byte $EA,$02,$D7,$B1,$17,$72,$E4,$91,$E3,$41,$01,$41,$E4,$91,$E3,$41
@@ -2223,6 +2270,7 @@ B095_970D:
     .byte $21,$51,$41,$71,$01,$41,$01,$41,$E4,$91,$E3,$41,$01,$41,$91,$41
     .byte $01,$41,$FE,$FF
     .addr B095_970D             ; 9761
+; data region $12B763-$12B763 (unused): $FD byte (the driver's call/return command) at $9763, right after the FE FF jump that ends the stream of sound $2C track 1: RunStreamControl ($8B94) reloads the stream pointer on FE FF and stops the track on $FF, so the parser never reaches this byte
     .byte $FD
 B095_9764:
     .byte $EA,$02,$D7,$02,$E3,$41,$C1,$41,$C1,$41,$C1,$41,$C1,$21,$C1,$21
@@ -2231,6 +2279,7 @@ B095_9764:
     .byte $C1,$41,$C1,$41,$C1,$21,$C1,$41,$C1,$01,$C1,$C1,$01,$01,$C1,$41
     .byte $C1,$01,$C1,$C1,$41,$FE,$FF
     .addr B095_9764             ; 97AB
+; data region $12B7AD-$12B7AD (unused): $FD byte (the driver's call/return command) at $97AD, right after the FE FF jump that ends the stream of sound $2C track 2: RunStreamControl ($8B94) reloads the stream pointer on FE FF and stops the track on $FF, so the parser never reaches this byte
     .byte $FD
 B095_97AE:
     .byte $00,$04
@@ -2256,7 +2305,9 @@ B095_9811:
     .addr B095_9815             ; 9813
 B095_9815:
     .byte $01,$4E,$6E,$9E,$CE,$EE,$EE,$DE,$CE,$BE,$AE,$9E,$8E,$7E,$7E,$6E
-    .byte $5E,$4E,$3E,$2E,$2E,$2E,$06,$FF,$FD
+    .byte $5E,$4E,$3E,$2E,$2E,$2E,$06,$FF
+; data region $12B82D-$12B82D (unused): $FD byte (the driver's call/return command) at $982D, right after the $FF end that ends the stream of sound $09 track 5: RunStreamControl ($8B94) reloads the stream pointer on FE FF and stops the track on $FF, so the parser never reaches this byte
+    .byte $FD
 B095_982E:
     .byte $01,$04
     .addr B095_9835             ; 9830
@@ -2287,9 +2338,14 @@ B095_9888:
     .addr B095_988C             ; 988A
 B095_988C:
     .byte $09,$4E,$6E,$9E,$CE,$EE,$EE,$DE,$CE,$BE,$AE,$9E,$8E,$7E,$7E,$6E
-    .byte $5E,$4E,$3E,$2E,$2E,$2E,$0E,$FF,$FD
+    .byte $5E,$4E,$3E,$2E,$2E,$2E,$0E,$FF
+; data region $12B8A4-$12B8A4 (unused): $FD byte (the driver's call/return command) at $98A4, right after the $FF end that ends the stream of sound $0D track 5: RunStreamControl ($8B94) reloads the stream pointer on FE FF and stops the track on $FF, so the parser never reaches this byte
+    .byte $FD
 B095_98A5:
     .byte $00,$05
     .addr B095_98A9             ; 98A7
 B095_98A9:
-    .incbin "baserom.bin", $12B8A9, $0757   ; 1% read by CPU
+    .byte $08,$43,$63,$93,$C3,$E3,$E3,$D3,$C3,$B3,$A3,$93,$83,$73,$73,$63
+    .byte $53,$43,$33,$23,$23,$23,$03,$FF
+; data region $12B8C1-$12B8C1 (unused): $FD byte (the driver's call/return command) at $98C1, right after the $FF end that ends the stream of sound $0E track 5: RunStreamControl ($8B94) reloads the stream pointer on FE FF and stops the track on $FF, so the parser never reaches this byte
+    .incbin "baserom.bin", $12B8C1, $073F   ; never accessed in recorded play

@@ -2,6 +2,7 @@
 ; code 3205 bytes, CPU data 1163, graphics 0, untouched 5124
 .segment "BANK_18C"
 
+; data region $318000-$318000 (unused): bank 18C $8000: bank number byte $04 (the bank's index in the module, as at $E000 of bank 18F); never read in the recordings and no instruction has it as operand
     .byte $04
 StopAllSoundChannels:
 ; clears the six channel flags, then SilenceApu
@@ -133,7 +134,9 @@ B18C_80F1:
 ApplySoundMute:
 ; sound driver, called when the mute request differs from the mute flag (CMP at $815B): A nonzero -> JMP $8013 (silence the APU); zero -> RestoreChannelVolume-style rewrite of channel 0 (JSR $811C, X = Y = 0) if channel 0 has a sound and channel 4 none; stores A in the channel register-offset byte, not in the mute flag
     .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$0B,$05,$D0,$0C,$AD
-    .byte $07,$05,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$81,$60
+    .byte $07,$05,$F0,$07,$A2,$00,$A0
+; data region $31810D-$318111 (unused): code: end of ApplySoundMute ($80F6: LDY #0 operand, JSR $811C, RTS; the same as Fungi $810D-$8111); its only caller is the JSR at $8160 inside the never-run library entry $8142
+    .byte $00,$20,$1C,$81,$60
 B18C_8112:
     LDA #$30                    ; 8112
     STA SQ1_VOL,X               ; 8114
@@ -1979,6 +1982,7 @@ B18C_9012:
     .byte $2C,$0D,$00,$3A,$2C,$0D,$00,$3A,$2C,$0D,$00,$45,$2C,$0D,$00,$50
     .byte $2C,$0D,$00,$5B,$2C,$0D,$00,$66,$2C,$0D,$00,$71,$2C
 B18C_907F:
+; data region $31907F-$31909B (sound): drum sound streams at $907F, $9085 and $9092, pointed at by the drum sound headers 1-5 at $8E31-$8E44 (pointer table $90CC entries 1-5)
     .byte $01,$45,$24,$21,$11,$FF
 B18C_9085:
     .byte $01,$A2,$A1,$71,$61,$51,$50,$51,$50,$51,$50,$41,$FF
@@ -2038,6 +2042,7 @@ B18C_9130:
     .byte $21,$01,$E3,$21,$21,$B1,$91,$41,$41,$E2,$01,$E3,$41,$41,$41,$B1
     .byte $41,$21,$51,$91,$C1,$01,$51,$91,$C1,$E4,$B1,$E3,$21,$73,$07,$FE
     .byte $FF
+; data region $3191A1-$3191A1 (unused): $FD byte (the driver's call/return command) at $91A1 right after the stream command FE FF $FFFE (jump) that ends the stream of sound $29 track 0: RunChannelFlowCommand reloads the stream pointer on FE FF, so the parser never reaches this byte
     .addr B18C_9130             ; 91A1
     .byte $FD
 B18C_91A4:
@@ -2047,8 +2052,9 @@ B18C_91A4:
     .byte $91,$51,$91,$E4,$B1,$E3,$71,$41,$71,$E4,$B1,$E3,$71,$41,$71,$01
     .byte $C1,$01,$C1,$01,$C1,$01,$C1,$71,$C1,$71,$C1,$71,$C1,$71,$C1,$21
     .byte $C1,$21,$21,$21,$C1,$C1,$41,$01,$C1,$41,$C1,$41,$C1,$71,$C1,$21
-    .byte $C1,$C1,$51,$01,$C1,$C1,$51,$21,$C1,$71,$71,$01,$C1,$41,$71,$FE
-    .byte $FF
+    .byte $C1,$C1
+; data region $319206-$319215 (sound): notes of the stream $91A4 of sound $29 track 1 (requested only by the uncalled title routine, docs/unused.md), read by the driver as it plays the stream
+    .byte $51,$01,$C1,$C1,$51,$21,$C1,$71,$71,$01,$C1,$41,$71,$FE,$FF
     .addr B18C_91A4             ; 9215
     .byte $FD
 B18C_9218:
@@ -2060,7 +2066,9 @@ B18C_9218:
     .byte $B1,$E3,$71,$51,$21,$71,$41,$01,$71,$41,$71,$E4,$B1,$E3,$71,$41
     .byte $71,$21,$91,$51,$91,$01,$91,$51,$91,$21,$21,$71,$71,$01,$71,$41
     .byte $71,$FE,$FF
+; data region $31928B-$31928C (sound): jump target $9218 of the FE FF command that ends the stream $9218 of sound $29 track 2, read by the driver when the stream reaches it
     .addr B18C_9218             ; 928B
+; data region $31928D-$31928D (unused): $FD byte (the driver's call/return command) at $928D right after the FE FF $9218 jump that ends the stream $9218 of sound $29 track 2: the parser never reaches it
     .byte $FD
 B18C_928E:
 ; data region $31928E-$319297 (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $90CC and read by StartSound $8045
@@ -2078,6 +2086,7 @@ B18C_9298:
     .byte $00,$20,$40,$20,$00,$E4,$B0,$E3,$20,$40,$50,$70,$90,$70,$50,$40
     .byte $20,$40,$50,$70,$90,$70,$50,$40,$21,$01,$E4,$B1,$91,$73,$E3,$23
     .byte $0F,$FE,$FF
+; data region $3192FB-$3192FB (unused): $FD byte (the driver's call/return command) at $92FB right after the stream command FE FF $FFFE (jump) that ends the stream of sound $28 track 0: RunChannelFlowCommand reloads the stream pointer on FE FF, so the parser never reaches this byte
     .addr B18C_9298             ; 92FB
     .byte $FD
 B18C_92FE:
@@ -2088,6 +2097,7 @@ B18C_92FE:
     .byte $91,$41,$E4,$91,$E3,$21,$51,$21,$E4,$91,$E3,$21,$51,$21,$E4,$71
     .byte $E3,$01,$41,$01,$E4,$71,$B1,$E3,$21,$E4,$B1,$E3,$01,$71,$41,$71
     .byte $01,$71,$41,$71,$FE,$FF
+; data region $319364-$319364 (unused): $FD byte (the driver's call/return command) at $9364 right after the stream command FE FF $FFFE (jump) that ends the stream of sound $28 track 1: RunChannelFlowCommand reloads the stream pointer on FE FF, so the parser never reaches this byte
     .addr B18C_92FE             ; 9364
     .byte $FD
 B18C_9367:
@@ -2096,7 +2106,9 @@ B18C_9367:
     .byte $C1,$41,$C1,$01,$C1,$41,$C1,$C1,$41,$41,$C1,$C1,$91,$21,$C1,$C1
     .byte $21,$21,$C1,$51,$C1,$01,$C1,$41,$C1,$21,$C1,$C1,$71,$01,$C1,$71
     .byte $C1,$01,$C1,$71,$71,$FE,$FF
+; data region $3193AE-$3193AF (sound): jump target $9367 of the FE FF command that ends the stream $9367 of sound $28 track 2 (a sound no request in the game asks for, docs/unused.md), read by the driver when the stream reaches it
     .addr B18C_9367             ; 93AE
+; data region $3193B0-$3193B0 (unused): $FD byte (the driver's call/return command) at $93B0 right after the FE FF $9367 jump that ends the stream $9367 of sound $28 track 2: the parser never reaches it
     .byte $FD
 B18C_93B1:
 ; data region $3193B1-$3193BA (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $90CC and read by StartSound $8045
@@ -2113,7 +2125,9 @@ B18C_93BB:
     .byte $90,$52,$51,$C1,$01,$C1,$E4,$70,$E3,$42,$40,$02,$21,$C1,$E4,$71
     .byte $C1,$E3,$00,$92,$90,$52,$50,$22,$73,$E4,$70,$E3,$42,$40,$02,$23
     .byte $03,$FE,$FF
+; data region $31940E-$31940F (sound): jump target $93BB of the FE FF command that ends the stream $93BB of sound $2C track 0 (a sound no request in the game asks for, docs/unused.md), read by the driver when the stream reaches it
     .addr B18C_93BB             ; 940E
+; data region $319410-$319410 (unused): $FD byte (the driver's call/return command) at $9410 right after the FE FF $93BB jump that ends the stream $93BB of sound $2C track 0: the parser never reaches it
     .byte $FD
 B18C_9411:
     .byte $EA,$03,$D6,$B1,$17,$72,$E4,$00,$70,$40,$70,$00,$90,$50,$90,$00
@@ -2123,7 +2137,9 @@ B18C_9411:
     .byte $20,$70,$70,$01,$41,$71,$41,$01,$91,$51,$91,$01,$91,$51,$91,$01
     .byte $71,$41,$71,$71,$41,$01,$71,$01,$91,$51,$91,$21,$51,$21,$71,$01
     .byte $71,$41,$71,$71,$41,$01,$41,$FE,$FF
+; data region $31947A-$31947B (sound): jump target $9411 of the FE FF command that ends the stream $9411 of sound $2C track 1 (a sound no request in the game asks for, docs/unused.md), read by the driver when the stream reaches it
     .addr B18C_9411             ; 947A
+; data region $31947C-$31947C (unused): $FD byte (the driver's call/return command) at $947C right after the FE FF $9411 jump that ends the stream $9411 of sound $2C track 1: the parser never reaches it
     .byte $FD
 B18C_947D:
     .byte $EA,$03,$D6,$02,$E3,$01,$C1,$91,$C1,$01,$C1,$51,$C1,$91,$51,$41
@@ -2131,7 +2147,9 @@ B18C_947D:
     .byte $C1,$01,$C1,$01,$01,$01,$C1,$91,$C1,$51,$C1,$91,$C1,$41,$C1,$01
     .byte $C1,$71,$C1,$01,$C1,$01,$91,$51,$91,$51,$C1,$21,$C1,$01,$C1,$71
     .byte $C1,$01,$C1,$01,$01,$FE,$FF
+; data region $3194C4-$3194C5 (sound): jump target $947D of the FE FF command that ends the stream $947D of sound $2C track 2 (a sound no request in the game asks for, docs/unused.md), read by the driver when the stream reaches it
     .addr B18C_947D             ; 94C4
+; data region $3194C6-$3194C6 (unused): $FD byte (the driver's call/return command) at $94C6 right after the FE FF $947D jump that ends the stream $947D of sound $2C track 2: the parser never reaches it
     .byte $FD
 B18C_94C7:
 ; data region $3194C7-$3194D0 (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $90CC and read by StartSound $8045
@@ -2153,7 +2171,9 @@ B18C_94D1:
     .byte $42,$40,$41,$01,$E4,$B3,$93,$E3,$52,$50,$51,$21,$E4,$B7,$E3,$92
     .byte $90,$91,$71,$51,$41,$21,$01,$E4,$70,$90,$B0,$E3,$00,$E4,$B0,$E3
     .byte $00,$20,$40,$20,$40,$50,$70,$50,$70,$90,$B0,$E2,$0F,$FE,$FF
+; data region $319580-$319581 (sound): jump target $94D1 of the FE FF command that ends the stream $94D1 of sound $2A track 0 (a sound no request in the game asks for, docs/unused.md), read by the driver when the stream reaches it
     .addr B18C_94D1             ; 9580
+; data region $319582-$319582 (unused): $FD byte (the driver's call/return command) at $9582 right after the FE FF $94D1 jump that ends the stream $94D1 of sound $2A track 0: the parser never reaches it
     .byte $FD
 B18C_9583:
     .byte $EA,$03,$D5,$B1,$17,$72,$E4,$01,$71,$41,$71,$01,$71,$41,$71,$01
@@ -2166,7 +2186,9 @@ B18C_9583:
     .byte $41,$91,$41,$E3,$52,$50,$51,$21,$E4,$21,$71,$B1,$71,$E3,$92,$90
     .byte $91,$71,$51,$41,$21,$01,$E4,$21,$71,$21,$71,$71,$21,$21,$71,$01
     .byte $41,$71,$E3,$01,$E4,$01,$41,$71,$E3,$01,$FE,$FF
+; data region $31961F-$319620 (sound): jump target $9583 of the FE FF command that ends the stream $9583 of sound $2A track 1 (a sound no request in the game asks for, docs/unused.md), read by the driver when the stream reaches it
     .addr B18C_9583             ; 961F
+; data region $319621-$319621 (unused): $FD byte (the driver's call/return command) at $9621 right after the FE FF $9583 jump that ends the stream $9583 of sound $2A track 1: the parser never reaches it
     .byte $FD
 B18C_9622:
     .byte $EA,$03,$D5,$02,$E3,$01,$C1,$01,$C1,$41,$C1,$01,$C1,$01,$01,$41
@@ -2178,7 +2200,9 @@ B18C_9622:
     .byte $C1,$01,$01,$01,$C1,$01,$01,$01,$C1,$41,$C1,$41,$41,$51,$51,$21
     .byte $C1,$21,$C1,$21,$21,$51,$C1,$51,$41,$51,$C1,$21,$C1,$21,$C1,$41
     .byte $C1,$21,$C1,$71,$C1,$01,$C1,$01,$C1,$01,$01,$01,$01,$FE,$FF
+; data region $3196B1-$3196B2 (sound): jump target $9622 of the FE FF command that ends the stream $9622 of sound $2A track 2 (a sound no request in the game asks for, docs/unused.md), read by the driver when the stream reaches it
     .addr B18C_9622             ; 96B1
+; data region $3196B3-$3196B3 (unused): $FD byte (the driver's call/return command) at $96B3 right after the FE FF $9622 jump that ends the stream $9622 of sound $2A track 2: the parser never reaches it
     .byte $FD
 B18C_96B4:
     .byte $02,$00
@@ -2199,6 +2223,7 @@ B18C_96BE:
     .byte $00,$E3,$B0,$90,$B0,$E2,$00,$E3,$B0,$E2,$00,$20,$41,$E3,$41,$61
     .byte $81,$91,$81,$91,$FE,$FF
     .addr B18C_96BE             ; 9754
+; data region $319756-$319756 (unused): $FD byte (the driver's call/return command) at $9756 right after the stream command FE FF $96BE (jump) that ends the stream of sound $2B track 0: RunChannelFlowCommand reloads the stream pointer on FE FF, so the parser never reaches this byte
     .byte $FD
 B18C_9757:
     .byte $EA,$05,$D5,$B1,$17,$72,$C1,$E4,$91,$E3,$41,$E4,$41,$E3,$41,$E4
@@ -2210,6 +2235,7 @@ B18C_9757:
     .byte $91,$E3,$41,$01,$41,$E4,$91,$E3,$41,$01,$41,$E4,$91,$C1,$41,$C1
     .byte $41,$C1,$41,$C1,$41,$C1,$41,$FE,$FF
     .addr B18C_9757             ; 97D0
+; data region $3197D2-$3197D2 (unused): $FD byte (the driver's call/return command) at $97D2 right after the stream command FE FF $9757 (jump) that ends the stream of sound $2B track 1: RunChannelFlowCommand reloads the stream pointer on FE FF, so the parser never reaches this byte
     .byte $FD
 B18C_97D3:
     .byte $EA,$05,$D5,$02,$C1,$E4,$91,$E3,$41,$E4,$41,$E3,$41,$E4,$91,$E3
@@ -2221,6 +2247,7 @@ B18C_97D3:
     .byte $41,$01,$41,$E4,$91,$E3,$41,$01,$41,$E4,$91,$C1,$41,$C1,$41,$C1
     .byte $41,$C1,$41,$C1,$41,$FE,$FF
     .addr B18C_97D3             ; 984A
+; data region $31984C-$31984C (unused): $FD byte (the driver's call/return command) at $984C right after the stream command FE FF $97D3 (jump) that ends the stream of sound $2B track 2: RunChannelFlowCommand reloads the stream pointer on FE FF, so the parser never reaches this byte
     .byte $FD
 B18C_984D:
 ; data region $31984D-$319850 (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $90CC and read by StartSound $8045
@@ -2268,7 +2295,9 @@ B18C_98C7:
     .addr B18C_98CB             ; 98C9
 B18C_98CB:
     .byte $01,$4E,$6E,$9E,$CE,$EE,$EE,$DE,$CE,$BE,$AE,$9E,$8E,$7E,$7E,$6E
-    .byte $5E,$4E,$3E,$2E,$2E,$2E,$06,$FF,$FD
+    .byte $5E,$4E,$3E,$2E,$2E,$2E,$06,$FF
+; data region $3198E3-$3198E3 (unused): byte right after the $FF end of the stream $98CB of sound $0D track 5: the driver stops the track on $FF, so the parser never reaches it
+    .byte $FD
 B18C_98E4:
     .byte $00,$04
     .addr B18C_98E8             ; 98E6
@@ -2332,15 +2361,17 @@ B18C_99A4:
     .byte $B3,$FA,$B4,$76,$B4,$BA,$B5,$4E,$B5,$9E,$B6,$4E,$B6,$AE,$B6,$AE
     .byte $FF
 B18C_99F5:
-    .byte $03,$5C,$46,$33,$02,$00,$04,$52,$53,$54,$55,$56,$57,$68,$69,$6A
-    .byte $6B,$7C,$7D,$7E,$7F,$FF
+    .byte $03,$5C,$46,$33,$02,$00,$04,$52,$53,$54,$55,$56,$57,$68
+; data region $319A03-$319A0A (sound): end of the stream $99F5 of sound $11 track 5, up to its $FF end at $9A0A, read by the driver as it plays the stream
+    .byte $69,$6A,$6B,$7C,$7D,$7E,$7F,$FF
 B18C_9A0B:
 ; data region $319A0B-$319A0E (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $90CC and read by StartSound $8045
     .byte $00,$04
     .addr B18C_9A0F             ; 9A0D
 B18C_9A0F:
-    .byte $08,$B0,$8B,$A3,$FA,$B1,$7D,$70,$7F,$50,$5F,$40,$5F,$30,$5F,$20
-    .byte $5F,$10,$5F,$FF
+    .byte $08,$B0,$8B,$A3,$FA,$B1,$7D,$70,$7F,$50,$5F,$40,$5F
+; data region $319A1C-$319A22 (sound): end of the stream $9A0F of sound $14 track 4, up to its $FF end at $9A22, read by the driver as it plays the stream
+    .byte $30,$5F,$20,$5F,$10,$5F,$FF
 B18C_9A23:
 ; data region $319A23-$319A26 (sound): sound header (channel count - 1, then channel and stream pointer per channel), pointed at by the sound pointer table $90CC and read by StartSound $8045
     .byte $00,$04

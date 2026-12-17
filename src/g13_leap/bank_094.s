@@ -247,6 +247,7 @@ B094_8AAB:
     .addr B094_94EB             ; 8AE5
     .addr B094_8DEB             ; 8AE7
     .addr B094_8FEB             ; 8AE9
+; data region $128AEB-$128AFF (unused): bank 094 $8AEB-$8AFF: start of a 256-byte map screen (16x16 metatile numbers) stored $100 before the first listed screen $8BEB; the screen pointer table $8AAB (32 words) lists only $8BEB-$94EB, and no word or immediate pair for $8AEB is in banks 090-09F; it uses only metatiles 0-17, which no listed screen uses
     .byte $01,$02,$03,$03,$03,$03,$04,$05,$06,$07,$08,$09,$0A,$0B,$07,$08
     .byte $0C,$0D,$0E,$0F,$10,$11,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -440,6 +441,7 @@ B094_94EB:
     .byte $19,$1A,$1B,$1C,$1D,$1E,$1A,$1B,$1C,$1D,$1E,$1A,$1B,$1C,$1D,$22
     .byte $23,$24,$29,$2A,$2B,$28,$24,$29,$2A,$2B,$28,$24,$9D,$9E,$9F,$A0
     .byte $2D,$2E,$2F,$30,$31,$32,$2E,$2F,$30,$31,$32,$2E,$2F,$30,$31,$36
+; data region $1295EB-$1295FF (unused): bank 094 $95EB-$95FF: metatiles 0-3 and the first byte of metatile 4 of the metatile table $95EB (5 bytes each); the listed screens use metatile numbers 18-169 only, metatiles 0-17 appear only in the unlisted screen at $8AEB
     .byte $00,$00,$00,$00,$00,$00,$01,$00,$00,$00,$02,$03,$00,$00,$00,$04
     .byte $04,$00,$00,$00,$00,$05,$00,$00,$00,$06,$07,$00,$00,$00,$08,$09
     .byte $00,$00,$00,$0A,$0A,$00,$00,$00,$0A,$00,$00,$00,$00,$0B,$0C,$00

@@ -194,7 +194,9 @@ B0BB_868F:
     .byte $03,$03,$10,$11,$12,$06,$06,$07,$06,$06,$06,$3F,$40,$6E,$28,$10
     .byte $03,$6F,$03,$70,$19,$06,$06,$07,$06,$06,$23,$71,$6E,$58,$59,$5A
 ; data region $17678F-$176C7A (map): Road Race map 0 (map table LC11D; LoadSceneMap uses it for scene 3 via LCCBA) metatiles 0-251 (table $878F, 5 bytes each: 4 tiles + attribute), numbers used in its screens, read by GetMapMetatile/SetMetatileAttribute
-    .incbin "baserom.bin", $17678F, $056E   ; 99% read by CPU
+    .incbin "baserom.bin", $17678F, $056C   ; 100% read by CPU
+; data region $176CFB-$176CFC (unused): two $FF bytes at $8CFB: the empty lists that only the unread words at +4..+7 of the map record $C12D point at (see that record)
+    .byte $FF,$FF
 B0BB_8CFD:
     .byte $3C,$01,$C0,$03,$10,$00,$04,$06,$00,$00
     .addr B0BB_8D13             ; 8D07
@@ -469,4 +471,13 @@ B0BB_938B:
     .byte $F1,$F0,$00,$08,$70,$08,$01,$00,$A9,$49,$A9,$49,$00,$F2,$F3,$49
     .byte $AA,$00,$2C,$06,$2C,$06,$00
 B0BB_997C:
-    .incbin "baserom.bin", $17797C, $0684   ; 7% read by CPU
+    .byte $28,$00,$10,$00,$10,$00,$10,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$38,$00,$20,$00,$0A,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $1A,$00,$06,$00,$10,$00,$27,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $17,$00,$11,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $1779FC-$1779FD (unused): two $FF bytes at $99FC: the empty lists that only the unread words at +4..+7 of the map record $C13D point at (see that record)
+    .incbin "baserom.bin", $1779FC, $0604   ; never accessed in recorded play

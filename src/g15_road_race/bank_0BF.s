@@ -2,9 +2,12 @@
 ; code 6960 bytes, CPU data 62, graphics 68, untouched 3840
 .segment "BANK_0BF"
 
-    .byte $0F,$A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6
-    .byte $0D,$BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60
-    .byte $A4,$0D,$B9,$00,$06,$E6,$0D,$60
+; data region $17E000-$17E000 (unused): bank 0BF $E000: bank number byte $0F (the bank's index in the module); never read in the recordings and no instruction has it as operand
+    .byte $0F
+; data region $17E001-$17E027 (unused): bank 0BF $E001-$E027: five kernel routines for a software stack at $0600 with pointer $0D (init $0D = $FF; push/pull with X; push/pull with Y), each ending RTS; nothing calls them (no JSR/JMP operand or pointer for them in banks 0B0-0BF)
+    .byte $A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6,$0D
+    .byte $BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60,$A4
+    .byte $0D,$B9,$00,$06,$E6,$0D,$60
 RandomNext:
     LDA RandomSeed              ; E028
     ASL A                       ; E02A
@@ -181,6 +184,7 @@ SetStateMajor:
     STA StateMinor              ; E162
     RTS                         ; E164
 NextStateMajor:
+; data region $17E165-$17E179 (unused): bank 0BF $E165-$E179: the kernel's NextStateMajor ($E165: StateMajor AND #$F0 plus $10, StateMinor 0) and IncStateMajor ($E173: INC StateMajor, StateMinor 0), the same bytes as Leap $E165-$E179; nothing in Road Race calls them (no JSR/JMP operand or pointer for them in banks 0B0-0BF)
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA StateMajor              ; E165
     AND #$F0                    ; E167
@@ -196,6 +200,7 @@ IncStateMajor:
     LDA #$00                    ; E175
     STA StateMinor              ; E177
     RTS                         ; E179
+; data region $17E17A-$17E189 (unused): bank 0BF $E17A-$E189: the kernel's SetStateMinor (STA $2E / RTS), NextStateMinor ($E17D) and IncStateMinor ($E187: INC $2E / RTS); nothing in Road Race calls them (no JSR/JMP operand or pointer for them in banks 0B0-0BF)
     .byte $85,$2E,$60,$A5,$2E,$29,$F0,$18,$69,$10,$85,$2E,$60,$E6,$2E,$60
 MapRom8000:
     LDA Addr8000Bank            ; E18A
@@ -603,10 +608,13 @@ LE43E:
     BNE LE43E                   ; E461
     RTS                         ; E463
 LE464:
+; data region $17E464-$17E46D (unused): decimal place-value table 10000, 1000, 100, 10, 1 (low bytes at $E464, high bytes at $E469), read only by LDA $E464,Y / LDA $E469,Y in the never-run library routine $E43C (Y = 0-4), which nothing calls
     .byte $10,$E8,$64,$0A,$01
 LE469:
-    .byte $27,$03,$00,$00,$00,$A5,$97,$0A,$A8,$B9,$9D,$00,$18,$65,$0E,$99
-    .byte $9D,$00,$B9,$9E,$00,$65,$0F,$99,$9E,$00,$60
+    .byte $27,$03,$00,$00,$00
+; data region $17E46E-$17E483 (unused): code: library routine $E46E (adds $0E/$0F to the word $009D + 2 * $97, RTS), which nothing calls (no JSR/JMP operand or pointer for it in banks 0B0-0BF)
+    .byte $A5,$97,$0A,$A8,$B9,$9D,$00,$18,$65,$0E,$99,$9D,$00,$B9,$9E,$00
+    .byte $65,$0F,$99,$9E,$00,$60
 SetTimerIrq:
 ; IRQEnable 0: $4103 = 0 (timer IRQ off); else PortC000Val to $4101/$4102 and a write to $4103+IRQEnable
     LDX IRQEnable               ; E484
@@ -692,13 +700,17 @@ SetSprites8x16:
     ORA #$20                    ; E504
     STA PPUCTRL_Shadow          ; E506
     RTS                         ; E508
-    .byte $A5,$18,$29,$DF,$85,$18,$60
+    .byte $A5
+; data region $17E50A-$17E50F (unused): code: routine $E509 (from its second byte): LDA $18 / AND #$DF / STA $18 / RTS; nothing calls it (no JSR/JMP operand or pointer for it in banks 0B0-0BF)
+    .byte $18,$29,$DF,$85,$18,$60
 RequestSoundStop:
 ; $05CD = $FE (the sound driver stops every channel)
     LDA #$FE                    ; E510
     STA SndRequest              ; E512
     RTS                         ; E515
-    .byte $8D,$CD,$05,$60
+    .byte $8D
+; data region $17E517-$17E519 (unused): code: routine $E516 (from its second byte): STA $05CD / RTS; nothing calls it (no JSR/JMP operand or pointer for it in banks 0B0-0BF)
+    .byte $CD,$05,$60
 JmpClrACTFun:
 ; a single JMP ClrACTFun
     JMP ClrACTFun               ; E51A
@@ -779,6 +791,7 @@ LE552:
     RTS                         ; E5A1
 ReadBankedWordTableSigned:
 ; ROM bank $20 + ($06/$07 >> 7) at $8000; word at $8000 + 2 * (((($06/$07) >> 3) & $0F) * 256 + ($00/$01 / 4 & $FF)) -> $02/$03, then sign-applied with $04/$05 (EOR mask) and $0F (+1); its caller passes the absolute value of $14/$15 and $12/$13 and adds $80 + $59 to the result
+; data region $17E5A2-$17E600 (unused): code: ReadBankedWordTableSigned ($E5A2-$E600), called only by the JSR at $E56E inside the never-run library routine $E53A (no JSR/JMP operand or pointer for $E53A in banks 0B0-0BF); decodes cleanly to its RTS at $E600
     .byte $A5,$06,$46,$07,$6A,$46,$07,$6A,$46,$07,$6A,$46,$07,$6A,$46,$07
     .byte $6A,$46,$07,$6A,$46,$07,$6A,$18,$69,$20,$85,$30,$20,$8A,$E1,$46
     .byte $01,$66,$00,$46,$01,$66,$00,$46,$07,$66,$06,$46,$07,$66,$06,$46
@@ -1793,7 +1806,9 @@ LECB1:
     JSR GetMapScreenInfo        ; ED0C
     STA MapScrollFlags          ; ED0F
     RTS                         ; ED11
-    .byte $A5,$5E,$85,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A9,$1E
+    .byte $A5
+; data region $17ED13-$17ED1F (unused): code: start of the routine $ED12 (from its second byte; the same code as Leap $CD22): copies the camera position $5E/$62/$66 to the draw position $60/$64/$68 and pushes 30 before its row loop; nothing calls $ED12 (no JSR/JMP operand or pointer for it in banks 0B0-0BF)
+    .byte $5E,$85,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A9,$1E
 LED20:
     PHA                         ; ED20
     LDA CamScreenCol            ; ED21
@@ -2148,16 +2163,22 @@ GetMapMetatile:
     INY                         ; EF8F
 LEF90:
     RTS                         ; EF90
+    .byte $A5
+; data region $17EF92-$17EF9E (unused): bank 0BF $EF92-$EF9E: start of a map routine nothing calls ($EF91-$F004: metatile from the screen table ($78) at row/column $16/$17, two bytes of it stored side by side at $7C00 + offset); no JSR/JMP operand or pointer for $EF91 in banks 0B0-0BF
+    .byte $17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05,$A4,$16,$B1,$04,$85
+    .byte $04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18
+    .byte $65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+; data region $17EFBD-$17F003 (unused): bank 0BF $EFBD-$F003: rest of the uncalled map routine at $EF91
+    .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
+    .byte $B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06
+    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5
+    .byte $04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00
+    .byte $91,$04,$68,$A0,$01,$91,$04,$60
+; data region $17F005-$17F012 (unused): bank 0BF $F005-$F012: start of the twin map routine $F005 (the same lookup, the two bytes stored one above the other; RTS at $F079), which nothing calls (no JSR/JMP operand or pointer for it in banks 0B0-0BF; the word matches for $F005 are $05F0 operands)
     .byte $A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05,$A4,$16,$B1,$04
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
-    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5,$68,$29,$01,$0A
-    .byte $A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8,$B1,$04,$48,$A5
-    .byte $68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06
-    .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18,$65,$69
-    .byte $85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00,$91,$04,$68,$A0
-    .byte $01,$91,$04,$60,$A5,$17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05
-    .byte $A4,$16,$B1,$04,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04
-    .byte $26,$05,$A5,$04,$18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+    .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
+; data region $17F031-$17F079 (unused): bank 0BF $F031-$F079: rest of the uncalled map routine at $F005
     .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
     .byte $C8,$B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05
@@ -3009,7 +3030,9 @@ GetMapPropertyAt:
     JSR MapRom8000              ; F64A
     TYA                         ; F64D
     RTS                         ; F64E
-    .byte $A5,$30,$48
+    .byte $A5
+; data region $17F650-$17F651 (unused): code: the LDA $30 operand and PHA of the routine $F64F (saves $30, maps bank $81 with JSR $E18A ...), which nothing calls (no JSR/JMP operand or pointer for $F64F in banks 0B0-0BF)
+    .byte $30,$48
     LDA MapBank                 ; F652
     STA Addr8000Bank            ; F654
     JSR MapRom8000              ; F656
@@ -3797,6 +3820,7 @@ NMI:
     RTI                         ; FC24
 JmpNMIFunPtr:
     JMP (NMIFunPtr)             ; FC25
+; data region $17FC28-$17FC28 (unused): RTS byte after JMP (NMIFunPtr) at $FC25 that ends JmpNMIFunPtr; no branch, jump or call reaches $FC28
     .byte $60
 NMIAPPFun:
     LDA PPUSTATUS               ; FC29

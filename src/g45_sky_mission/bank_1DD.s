@@ -2,6 +2,7 @@
 ; code 4573 bytes, CPU data 1941, graphics 0, untouched 2034
 .segment "BANK_1DD"
 
+; data region $3BA000-$3BA000 (unused): bank 1DD $A000: bank number byte $05 (the bank's index in the module, as in the module's other banks); never read in the recordings and no instruction has it as operand
     .byte $05
 CheckEnergyOut:
 ; when the E counter $0680/$0681 is 0: $0682 counts down from $A0 (pending drain $067A cleared, $0678 = $FF); at 0 jumps to ShowGameOver
@@ -1800,7 +1801,9 @@ CountFrames:
     ADC FrameCount+1            ; AEDC
     STA FrameCount+1            ; AEDF
     RTS                         ; AEE2
-    .byte $38,$E9,$01,$0A,$A8,$B9,$05,$B3,$85,$B9,$B9,$06,$B3,$85,$BA,$60
+    .byte $38
+; data region $3BAEE4-$3BAEF2 (unused): code: routine $AEE3 (from its second byte): (CurrentStage - 1) * 2 indexes the word table $B305 into $B9/$BA, RTS; the same steps as the used code at $A2A0; nothing calls $AEE3 (no JSR/JMP operand, pointer or immediate pair for it in banks 1D8-1DF)
+    .byte $E9,$01,$0A,$A8,$B9,$05,$B3,$85,$B9,$B9,$06,$B3,$85,$BA,$60
 PushPlayerRight:
 ; adds A to the X speed $0628 toward +X (direction $0629), turning it round if it was moving -X; max $78
     STA WorkWord                ; AEF3
@@ -2219,7 +2222,9 @@ B1DD_B256:
 B1DD_B257:
     .byte $02,$03,$06,$07,$00,$01,$04,$05,$32,$33,$36,$37,$30,$31,$34,$35
 B1DD_B267:
-    .byte $08,$13,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12
+    .byte $08,$13
+; data region $3BB269-$3BB272 (unused): entries 2-11 of the sprite number table $B267 (12 bytes): its only readers, LDA $B267,X at $A936 and $A94E, use X = 1 and X = 0
+    .byte $09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12
 B1DD_B273:
     .byte $14,$15,$16,$17
 B1DD_B277:

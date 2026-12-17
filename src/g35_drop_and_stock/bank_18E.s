@@ -35,6 +35,7 @@ LC102:
     .byte $00,$0E,$00,$0C,$00,$38,$00,$1A,$00,$2A,$00,$0E,$00,$0E,$00,$0E
     .byte $00,$0E,$00,$06,$00,$35,$00,$37,$00,$38,$00
 LC11D:
+; data region $31C11D-$31C126 (unused): map table in LoadMap's format: one pointer ($C11F) and the map record it points at (map bank 1, graphics bits $12, header pointer $8001, then the words $9000 and $9001), read only by LoadMap ($EB3C, LDA $C11D,Y at $EB5E), whose only caller is the JSR at $E4D8 in the never-run library routine $E4BB (STA MapNumber, camera to map position, LoadMap), which nothing calls (no JSR/JMP operand or pointer for $E4BB in banks 188-18F)
     .addr LC11F                 ; C11D
 LC11F:
     .byte $01,$12
@@ -78,7 +79,10 @@ LC15A:
     BNE LC15A                   ; C163
     JSR RunGame                 ; C165
     JMP StartGame               ; C168
-    .byte $60,$A9,$01,$8D,$CD,$05,$A9,$FF,$8D,$74,$08,$A9,$00,$8D,$6E,$08
+; data region $31C16B-$31C16B (unused): RTS byte after the JMP $C127 at $C168 that ends the routine before it; no branch, jump or call reaches $C16B
+    .byte $60
+; data region $31C16C-$31C17A (unused): code: start of the title routine $C16C (LDA #1 / STA $05CD, $0874 = $FF, $086E = 0, then the title screen set-up with JSR $E4A8 ...): start-up goes straight to RunGame and nothing calls $C16C (no JSR/JMP operand, pointer or immediate pair for $C16B or $C16C in banks 188-18F; docs/unused.md)
+    .byte $A9,$01,$8D,$CD,$05,$A9,$FF,$8D,$74,$08,$A9,$00,$8D,$6E,$08
     LDA #$00                    ; C17B
     STA StageStartScrollY       ; C17D
     LDA #$00                    ; C17F
@@ -2832,6 +2836,7 @@ LD785:
 LD789:
     .byte $1D,$1E,$1F
 LD78C:
+; data region $31D78C-$31D801 (unused): title screen tables $D78C-$D801 (block tables $D78C, $D7A5, $D7BE, $D7D7, $D7F0 of 25 entries each), read only by DrawTitleStepBlock ($C272: LDA $D78C,X ... $D809,X after CMP $D822,X) and the title blink routine $C2AD (LDA $D83B,X / $D852,X), which are called only from the uncalled title routine $C16C (JSR at $C1AF and $C1BB; docs/unused.md)
     .byte $2C,$31,$16,$1A,$1E,$28,$04,$00,$00,$40,$80,$C0,$04,$06,$08,$0A
     .byte $0C,$8F,$4F,$11,$0F,$18,$16,$14,$13
 LD7A5:
@@ -2845,7 +2850,9 @@ LD7D7:
     .byte $01,$00,$00,$00,$00,$00,$00,$00,$00
 LD7F0:
     .byte $05,$05,$04,$04,$02,$04,$04,$04,$04,$04,$04,$04,$02,$02,$02,$02
-    .byte $03,$04,$04,$02,$02,$02,$02,$02,$01
+    .byte $03,$04,$04,$02
+; data region $31D804-$31D868 (unused): title screen tables $D804-$D868 (the rest of $D7F0, $D809, the step table $D822 and the blink tables $D83B/$D852), read only by DrawTitleStepBlock ($C272: LDA $D78C,X ... $D809,X after CMP $D822,X) and the title blink routine $C2AD (LDA $D83B,X / $D852,X), which are called only from the uncalled title routine $C16C (JSR at $C1AF and $C1BB; docs/unused.md)
+    .byte $02,$02,$02,$02,$01
 LD809:
     .byte $06,$06,$07,$07,$07,$04,$06,$06,$02,$02,$02,$02,$03,$03,$03,$03
     .byte $03,$02,$02,$02,$02,$02,$02,$02,$02
@@ -2866,4 +2873,53 @@ LD869:
     .byte $44,$46,$48,$4A,$4C,$4E,$50,$52,$02,$04,$06,$08,$0A,$0C,$0E,$10
     .byte $12
 LD8BA:
-    .incbin "baserom.bin", $31D8BA, $0746   ; 2% read by CPU
+    .incbin "baserom.bin", $31D8BA, $0451   ; 4% read by CPU
+; data region $31DD0B-$31DE0B (unused): bank 18E $DD0B-$DE0B: an arctangent table of 256 bytes plus one byte $20, the same 257 bytes as Earth'sstarfighter's table at $8E28 (bank 040, read there by its aiming routine with LDA $8E28,Y); no instruction in Drop and Stock has an operand in $DD0B-$DE0B (the one word match, at $C50D, is BCC/CMP code) and no recording reads it
+    .byte $00,$00,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$02,$02,$02
+    .byte $02,$02,$02,$03,$03,$03,$03,$03,$03,$03,$04,$04,$04,$04,$04,$04
+    .byte $05,$05,$05,$05,$05,$05,$06,$06,$06,$06,$06,$06,$06,$07,$07,$07
+    .byte $07,$07,$07,$08,$08,$08,$08,$08,$08,$08,$09,$09,$09,$09,$09,$09
+    .byte $09,$0A,$0A,$0A,$0A,$0A,$0A,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0C,$0C
+    .byte $0C,$0C,$0C,$0C,$0C,$0D,$0D,$0D,$0D,$0D,$0D,$0D,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$10,$10,$10,$10,$10
+    .byte $10,$10,$11,$11,$11,$11,$11,$11,$11,$11,$12,$12,$12,$12,$12,$12
+    .byte $12,$13,$13,$13,$13,$13,$13,$13,$13,$14,$14,$14,$14,$14,$14,$14
+    .byte $14,$14,$15,$15,$15,$15,$15,$15,$15,$15,$16,$16,$16,$16,$16,$16
+    .byte $16,$16,$16,$17,$17,$17,$17,$17,$17,$17,$17,$17,$18,$18,$18,$18
+    .byte $18,$18,$18,$18,$18,$19,$19,$19,$19,$19,$19,$19,$19,$19,$1A,$1A
+    .byte $1A,$1A,$1A,$1A,$1A,$1A,$1A,$1A,$1B,$1B,$1B,$1B,$1B,$1B,$1B,$1B
+    .byte $1B,$1B,$1B,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1D,$1D,$1D
+    .byte $1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1E,$1E,$1E,$1E,$1E,$1E,$1E
+    .byte $1E,$1E,$1E,$1E,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F
+    .byte $20,$BC,$B4,$AC,$A4,$9C,$94,$8C,$84,$7C,$74,$6C,$64,$5C,$54,$4C
+    .byte $44,$3C,$04,$2C,$24,$1C,$14,$0C,$04,$FC,$F4,$EC,$E4,$DC,$D4,$CC
+    .byte $C4,$44,$4C,$54,$5C,$64,$6C,$74,$7C,$84,$8C,$94,$9C,$A4,$AC,$B4
+    .byte $BC,$C4,$CC,$D4,$DC,$E4,$EC,$F4,$FC,$04,$0C,$14,$1C,$24,$2C,$34
+    .byte $3C,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00
