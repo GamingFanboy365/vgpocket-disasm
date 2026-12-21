@@ -101,7 +101,7 @@ files must not be committed or shared. How the driver works and which sounds eac
 | `vgpocket.py` | The menu's game tables: names, categories, launch parameters, ROM windows. |
 | `m6502.py` | 6502 opcode table and decoder. |
 | `furb_cdl_patch.py` | Patches the furb_cli emulator to record a code/data log (`--cdl FILE`). |
-| `extract_assets.py` | Extracts stage screens, palettes, tile sheets, sprite frames and music (NSF, optional WAV) from your own `baserom.bin` into `build/assets/` (optionally a zip). See [Extracting assets](#extracting-assets-from-your-rom). |
+| `extract_assets.py` | Extracts stage screens, scrolling maps, palettes, tile sheets, sprite frames and music (NSF, optional WAV) from your own `baserom.bin` into `build/assets/` (optionally a zip). See [Extracting assets](#extracting-assets-from-your-rom). |
 | `wiki2md.py` | Writes the Markdown copies of the wiki articles to `docs/wiki/` (links between articles, images from `wiki/images/`, tables, footnotes) with an index. `--check` exits 1 if `docs/wiki/` is out of date; `--check-links` checks every link, image, anchor and footnote. |
 | `tvtiltboy.py` | Builds a stand-alone NES (MMC3) ROM of the shared engine's unused TV TILT BOY menu and its ten games from your own dump (see [TV TILT BOY](#tv-tilt-boy)). |
 | `playgame.py` | Drives the emulator into a game, plays it with scripted random input, saves screenshots and a log. |
@@ -243,7 +243,7 @@ Known limits:
 python3 tools/extract_assets.py --wav --zip
 ```
 
-`tools/extract_assets.py [MODULE ...] [--what palettes,stages,tiles,sprites,music] [--wav] [--zip]`
+`tools/extract_assets.py [MODULE ...] [--what palettes,stages,tiles,sprites,maps,music] [--wav] [--zip]`
 decodes the graphics and music straight from your own `baserom.bin` (which must have the SHA-1
 above), the way the game code reads them; no emulator is used. Output goes to
 `build/assets/<module>/`, with an `index.json` of ROM offsets per module and an `index.html`
@@ -266,9 +266,21 @@ two and a half minutes.
   to a WAV by running the game's sound driver into a simple 2A03 model. The WAVs follow the
   music closely but are not sample-exact; the NSF is the faithful version.
 
-Not extracted yet: scrolling maps; Earth'sstarfighter's graphics (its sprite records take their
-graphics and palette from each round's lists); sprites of Air War, Aero Engine and the menu,
-which draw them with their own routines.
+- **Scrolling maps** (28, from Sky Fighter, Road Race, Leap and the shared engine's Bandit Racer,
+  River Racing, Air War, Aero Engine, Pipelines and Spin Ball), each as one picture with the map's
+  own CHR banks and palette, as the map loader sets them up. Scrolled through in the emulator, the
+  screens match the pictures exactly apart from sprites and HUD splits. Rainbows and Paddle Ball
+  keep an unused map whose graphics cannot be confirmed, and Leap an unlisted screen; both are
+  marked as not verified.
+- **Earth'sstarfighter** (its own engine): the four rounds' maps, the title, SELECT and top-score
+  screens, their palettes, and its 79 metasprites drawn with each round's graphics and palette,
+  all checked against the emulator.
+- **Air War and Aero Engine sprites** (170 frames), drawn with each object's CHR bank and colours
+  as the game pairs them (enemies from their wave records), checked against the emulator.
+
+The menu draws no sprites: its cursors are background tiles already in its screens. Not worked
+out yet: which of the shared engine's sprite frames are 8x8 and which 8x16, so both sizes are
+still written for the banks two sub-games share.
 
 The script refuses to write anywhere in the repository except `build/`, which is gitignored.
 Its output is the games' copyrighted data: do not commit or share it.

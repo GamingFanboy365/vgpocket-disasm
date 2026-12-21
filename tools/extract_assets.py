@@ -31,10 +31,22 @@ sprites   every entry of the sprite frame tables DrawObject reads (also frames n
           are drawn in both sizes (subfolders 8x8/ and 8x16/); pieces a picture cannot show (an
           8x16 sprite with an even tile number takes its pattern from the background banks of
           the stage on screen) are left out and listed in index.json.
-maps      not decoded: the map scroller's metatile maps (LoadMap) are listed as skipped.
-Not extracted: Earth'sstarfighter's graphics (its own engine: metasprites without CHR or
-palette of their own, drawn with the round's CHR list and palette), the boot menu's sprites
-(it draws none with DrawObject), Air War's and Aero Engine's sprites (own drawing routines).
+          Air War and Aero Engine (shared engine sub-games 3 and 4) draw their own sprite
+          lists with DrawMetasprite: written under sprites/air_war/ and sprites/aero_engine/,
+          one set per object type and the CHR bank and colours the game pairs with it (enemies:
+          from their wave formation records; player, shots, bullets, explosions, power-ups: from
+          the flags the code gives them).
+maps      every map the map scroller (LoadMap) can load: the map record table, the 22-byte
+          header, the screen pointer table and the metatile table (four tiles and an attribute
+          byte), rendered as one PNG per map with the map's own CHR banks and palette, as the
+          loader sets them up. Partial screen tables and unlisted screens are marked; records
+          that do not point at a map are listed.
+Earth'sstarfighter has its own engine: its four rounds (vertical maps of 240-pixel screens
+from the round tables in bank $040), its scenes (title, SELECT, top scores: VRAM block lists),
+their palettes and CHR lists, and the metasprite table at $8000 of bank $040 drawn with each
+round's CHR and palette (one set per distinct sprite CHR/palette), plus the SELECT cursor.
+The boot menu draws no sprites: its cursors are background blocks copied from the stage's
+own screens (QueueScreenBlock), already in the menu's stage pictures.
 music     the module's NSF (tools/makensf.py: the game's own sound driver) and, with --wav,
           one WAV per distinct track, rendered by running the driver (tools/musiclist.py's
           6502 interpreter, one call per frame) into a 2A03 model (two pulses, triangle, noise,
@@ -610,6 +622,578 @@ class EngineFrames(Frames):
         r = (word >> 6) + self.chradd
         return [(r + k) & 0xFF for k in range(4)]
 
+# ---------------------------------------------------------------- scrolling maps (LoadMap)
+
+# LDA MapNumber / ASL / TAY / LDA tbl,Y / STA $04 / LDA tbl+1,Y / STA $05 / BCC / LDA tbl2,Y ... /
+# LDY #0 / LDA ($04),Y / STA MapBank / INY / LDA ($04),Y / STA gfx / INY / LDA ($04),Y / STA $00
+MAPLOAD = re.compile(rb'\xa5(.)\x0a\xa8\xb9(..)\x85\x04\xb9(..)\x85\x05\x90.\xb9(..)\x85\x04\xb9(..)\x85\x05'
+                     rb'\xa0\x00\xb1\x04\x85(.)\xc8\xb1\x04\x85(.)\xc8\xb1\x04\x85\x00\xc8\xb1\x04\x85\x01'
+                     rb'\xa5\6\x85(.)\x20(..)', re.S)
+MAPHDR = re.compile(rb'\xa0\x00\xb1\x00\x85.(?:\xc8\xb1\x00\x85.){21}', re.S)
+
+class MapSet:
+    """The kernel's map scroller (LoadMap, docs/kernel.md "Map scroller"): map number $5C indexes a
+    word table in the fixed bank; the 4-byte record gives the map bank, the $2010 graphics bits and
+    the header address in that bank. Header: height and width in screens, bottom and right limits
+    (metatiles), two CHR bank bytes, the $2018 bits, one byte, then the screen pointer table,
+    the metatile table (5 bytes: top-left, top-right, bottom-left, bottom-right tile, attribute),
+    the palette (64 words, as a stage palette), the screen info table and two more tables.
+    A screen is 16 x 16 metatile numbers; GetMapMetatile finds a screen through the word at
+    (row * width + column) * 2 (8-bit index) of the screen table. The shared engine's LoadMap
+    ($C623, bank $1E) reads the same layout with a CHR offset and size in place of the CHR bytes
+    (MMC3 R0 = offset / 64 + $40, R1 = (offset + size - 1) / 64 + $40) and a 16-byte palette."""
+    def __init__(self, rom, mod, tmpl):
+        self.rom = rom; self.mod = mod; self.t = tmpl; self.name = mod['name']
+        self.engine = isinstance(tmpl, Engine)
+        self.fixed = mod['fixed'][0] * 0x2000
+        self.ok = self._find()
+
+    def _find(self):
+        rom, fx = self.rom, self.fixed
+        m = MAPLOAD.search(rom, fx, fx + 0x4000)
+        if not m: self.why = 'no LoadMap in the fixed banks'; return False
+        self.loadmap = 0xC000 + m.start() - fx
+        self.mapvar = m.group(1)[0]
+        self.table = m.group(2)[0] | m.group(2)[1] << 8
+        mr = m.group(9)[0] | m.group(9)[1] << 8              # MapRom8000
+        f = self.cpu(mr)
+        self.bank_shift = 1 if f is not None and rom[f + 2] == 0x4A else 0   # LDA Addr8000Bank / LSR A
+        seg = rom[m.start():m.start() + 400]
+        if not MAPHDR.search(seg): self.why = 'LoadMap header reads not in the known form'; return False
+        if not self.engine:
+            g = GFX2010.search(seg); a = CHRADD.findall(seg); b = CHRADD16.findall(seg); c = R2018.search(seg)
+            if not (g and len(a) >= 2 and len(b) >= 2 and c):
+                self.why = 'LoadMap graphics set-up not in the known form'; return False
+            self.and2010, self.ora2010 = g.group(2)[0], g.group(3)[0]
+            self.add = [x[1][0] for x in a[:2]]; self.add16 = [x[1][0] for x in b[:2]]
+        return True
+
+    def cpu(self, a):
+        return self.fixed + a - 0xC000 if 0xC000 <= a <= 0xFFFF else None
+
+    def bank_file(self, bank):
+        """file offset of an 8 KB bank number as the module's bank register takes it"""
+        if self.engine: return self.mod['start'] + (bank * 0x2000) % self.mod['size']
+        return self.mod['start'] + ((bank >> self.bank_shift) * 0x2000) % self.mod['size']
+
+    def resolver(self, bank, bank_a000=None):
+        b8 = self.bank_file(bank)
+        ba = None if bank_a000 is None else self.bank_file(bank_a000)
+        def res(a):
+            if 0x8000 <= a < 0xA000: return b8 + a - 0x8000
+            if 0xA000 <= a < 0xC000 and ba is not None: return ba + a - 0xA000
+            return self.cpu(a)
+        return res
+
+    def records(self):
+        """[(map, record file offset, record bytes)] of the word table, up to the first record"""
+        rom = self.rom; out = []; first = None
+        for k in range(128):
+            w = self.cpu(self.table + 2 * k)
+            if w is None or (first is not None and w >= first): break
+            p = rom[w] | rom[w + 1] << 8
+            f = self.cpu(p)
+            if f is None: break
+            out.append((k, f, rom[f:f + 4]))
+            first = f if first is None else min(first, f)
+        return out
+
+    def header(self, res, hdr):
+        """decoded header, or a reason it is not a map"""
+        rom = self.rom
+        hf = res(hdr)
+        if hf is None: return None, 'header address $%04X is not in the map bank' % hdr
+        h = rom[hf:hf + 22]
+        w = lambda i: h[i] | h[i + 1] << 8
+        H, W = h[0], h[1]
+        d = dict(file=hf, height=H, width=W, bottom=w(2), right=w(4), screens=w(10), metatiles=w(12), palette=w(14),
+                 screen_info=w(16), word18=w(18), word20=w(20))
+        if self.engine: d.update(chroff=w(6), chrsize=w(8))
+        else: d.update(chr0=h[6], chr1=h[7], hi2018=h[8], byte9=h[9])
+        if not (1 <= H and 1 <= W and H * W <= 128):
+            return None, 'header at %s gives a %d x %d map' % (hexo(hf), H, W)
+        for key in ('screens', 'metatiles', 'palette'):
+            if res(d[key]) is None: return None, 'header at %s: %s address $%04X outside the map bank' % (hexo(hf), key, d[key])
+        st = res(d['screens'])
+        ptrs = []
+        for s in range(H * W):
+            o = (2 * s) & 0xFF
+            p = rom[st + o] | rom[st + o + 1] << 8
+            if res(p) is None:
+                if s // W == 0: return None, 'header at %s: screen %d pointer $%04X outside the map bank' % (hexo(hf), s, p)
+                # the screen table runs into other data: keep the whole screen rows before it
+                d['rows_drawn'] = s // W
+                d['rows_note'] = ('screen %d of the table (pointer $%04X) is not a screen: the table runs into the next one; '
+                                  'screen rows %d-%d are not drawn' % (s, p, s // W, H - 1))
+                ptrs = ptrs[:(s // W) * W]
+                break
+            ptrs.append(p)
+        d['screen_ptrs'] = ptrs
+        return d, None
+
+    def setup(self, gfx, d, res):
+        """Video and palette RAM as LoadMap leaves them"""
+        rom = self.rom
+        if self.engine:
+            r0 = ((d['chroff'] >> 6) + 0x40) & 0xFF
+            r1 = (((d['chroff'] + d['chrsize'] - 1) >> 6) + 0x40) & 0xFF
+            pf = res(d['palette'])
+            pd = list(rom[pf:pf + 16])
+            return Video(rom, 0, [0, 0, 0, 0, r0, r1], 0, 0, 0, 0xA0, palram=dma_palette(pd + pd + [0] * 224)), pf
+        t = self.t
+        r2010 = (t.init2010 & self.and2010) | self.ora2010 | gfx
+        cb = []
+        for k, key in enumerate(('chr0', 'chr1')):
+            if r2010 & 0x10: cb.append((d[key] + ((t.chrbase + self.add[k]) << 1)) & 0xFF)
+            else: cb.append((d[key] + ((t.chrbase + self.add16[k]) << 4)) & 0xFF)
+        r2018 = (t.r2018 & 0xF7) | d['hi2018']
+        pf = res(d['palette'])
+        buf = [0x0E] * 0x40 + [0] * 0xC0
+        p = rom[pf:pf + 128]
+        for blk in range(4):
+            for x in range(16):
+                buf[blk * 0x20 + x] = p[blk * 32 + 2 * x]
+                buf[0x80 + blk * 0x20 + x] = p[blk * 32 + 2 * x + 1]
+        buf[8] = buf[0x10] = buf[0x18] = buf[0]
+        return Video(rom, r2010, [0, 0, 0, 0] + cb, r2018, t.r201a, t.r4100, t.ctrls[0], palram=dma_palette(buf)), pf
+
+    def attr_tables(self):
+        """SetMetatileAttribute's OR and AND tables (16 bytes each, quadrant * 4 + attribute):
+        the attribute a metatile gets is read back from what they write"""
+        return None
+
+def render_map(video, rom, d, res, screens=None, rows=None):
+    """(w, h, px, metatiles used) of a whole map: every screen of the screen table, 16 x 16 metatiles,
+    each 2 x 2 tiles with the palette of its attribute byte (bits 0-1)"""
+    H, W = d['height'], d['width']
+    screens = screens or d['screen_ptrs']
+    mt = res(d['metatiles'])
+    PW, PH = W * 256, H * 256 if rows is None else rows * 16
+    px = [0] * (PW * PH)
+    cache = {}; used = set(); attrs = set()
+    for s, sp in enumerate(screens):
+        sr, sc = divmod(s, W)
+        sf = res(sp)
+        for mr in range(16):
+            if rows is not None and sr * 16 + mr >= rows: break
+            for mc in range(16):
+                n = rom[sf + mr * 16 + mc]
+                blk = cache.get(n)
+                if blk is None:
+                    rf = mt + 5 * n
+                    rec = rom[rf:rf + 5]
+                    a = rec[4] & 3; attrs.add(rec[4])
+                    blk = [[0] * 16 for _ in range(16)]
+                    for q in range(4):
+                        pg, t, pal, b4 = video.bg_tile(rec[q], a)
+                        tp = video.decode(pg, t, b4)
+                        ox, oy = (q & 1) * 8, (q >> 1) * 8
+                        for y in range(8):
+                            row = blk[oy + y]
+                            for x in range(8): row[ox + x] = video.colour(tp[y * 8 + x], pal)
+                    cache[n] = blk
+                used.add(n)
+                y0 = (sr * 16 + mr) * 16; x0 = sc * 256 + mc * 16
+                for y in range(16):
+                    o = (y0 + y) * PW + x0
+                    px[o:o + 16] = blk[y]
+    return PW, PH, px, used, attrs
+
+# maps of the shared engine: sub-game, its bank at $A000 (SubGameBank, $C2F3) and where the map number comes from
+ENGINE_MAPS = {0: ('Bandit Racer', 1, 'map from the table at $AE36 (bank $11)'), 1: ('Bandit Racer', 1, 'map from the table at $AE36 (bank $11)'),
+               2: ('Bandit Racer', 1, 'map from the table at $AE36 (bank $11)'), 3: ('Bandit Racer', 1, 'map from the table at $AE36 (bank $11)'),
+               4: ('River Racing', 4, 'map = level $060E + 4 ($A6C5, bank $14)'), 5: ('River Racing', 4, 'map = level $060E + 4 ($A6C5, bank $14)'),
+               6: ('River Racing', 4, 'map = level $060E + 4 ($A6C5, bank $14)'), 7: ('River Racing', 4, 'map = level $060E + 4 ($A6C5, bank $14)'),
+               8: ('Air War', 5, 'LDA #$08 / STA $58 in AirWarInitScreen ($A0A2, bank $15)'),
+               9: ('Aero Engine', 6, 'LDA #$09 / STA $58 in AeroEngineInitScreen ($A3A8, bank $16)'),
+               10: ('Pipelines', 9, 'PipelinesGetMapNumber ($A98F, bank $19): $0A-$0D by level'), 11: ('Pipelines', 9, 'PipelinesGetMapNumber ($A98F, bank $19)'),
+               12: ('Pipelines', 9, 'PipelinesGetMapNumber ($A98F, bank $19)'), 13: ('Pipelines', 9, 'PipelinesGetMapNumber ($A98F, bank $19)'),
+               14: ('Spin Ball', 11, 'map = $0601 + $0E ($A983, bank $1B)'), 15: ('Spin Ball', 11, 'map = $0601 + $0E ($A983, bank $1B)'),
+               16: ('Spin Ball', 11, 'map = $0601 + $0E ($A983, bank $1B)'), 17: ('Spin Ball', 11, 'map = $0601 + $0E ($A983, bank $1B)')}
+# what loads each kernel map (from the game code), and maps no code loads
+MAP_USE = {
+    'g13_leap': {0: 'the only map: LoadMap from $B609 (bank $097)'},
+    'g14_sky_fighter': {0: 'StartStage ($C0D4): stages 2 and up', 1: 'StartStage: stage 1', 2: 'StartStage: stage 0'},
+    'g15_road_race': {0: 'LoadSceneMap ($C2C5): scene 3 (scene map table $CCBA)', 1: 'LoadSceneMap: scene 1', 2: 'LoadSceneMap: scene 2', 3: 'LoadSceneMap: scenes 4 and up'},
+    'g48_rainbows': {0: 'unused: the routine that would load it ($E4BB, JSR LoadMap) has no caller; the bank is never mapped'},
+}
+# extra map data the records do not reach
+MAP_EXTRA = {
+    # Paddle Ball's record ($C473) names bank 0, but the map (the same bytes as Rainbows' map) is in bank 1
+    'g17_paddle_ball': [dict(map=0, bank=1, why='unused: the record at $C473 names bank 0 (not a map there) and nothing calls the loader ($E4BB); '
+                             'the map in the kernel format is in bank 1 ($8001), byte for byte as Rainbows\' map, and is drawn from there with the record\'s graphics bits')],
+}
+# maps whose CHR banks do not hold their tiles: drawn as LoadMap would set them up, under a name that says so
+MAP_UNVERIFIED = {
+    'g48_rainbows': {0: 'never loaded, so never seen; the header\'s CHR bytes ($00, $FF) with the game\'s CHR base select pages whose tiles do not fit '
+                        'the metatiles (the picture is broken up), so the graphics this map was made for are not known'},
+    'g17_paddle_ball': {0: 'never loaded, so never seen; drawn with the record\'s graphics bits and the header\'s CHR bytes ($00, $FF) on Paddle Ball\'s '
+                           'CHR base, whose pages do not hold tiles that fit the metatiles; the graphics this map was made for are not known'},
+}
+# map screens no screen table lists: module: [(map, CPU address in the map bank, note)]
+MAP_LOOSE_SCREENS = {
+    'g13_leap': [(0, 0x8AEB, 'a map screen at $8AEB in bank $094, just before the first listed screen; no pointer leads to it (metatiles 0-17, which no listed screen uses)')],
+}
+
+def extract_maps(rom, mod, t, d, png, files, sheets):
+    out = dict(maps=[])
+    if t is None:
+        out['skipped'] = 'no stage loader / map loader decoded for this module'; return out
+    M = MapSet(rom, mod, t)
+    if not M.ok:
+        out['skipped'] = 'no map scroller: %s' % M.why; return out
+    out.update(loadmap='$%04X' % M.loadmap, table='$%04X' % M.table, map_variable='$%02X' % M.mapvar,
+               bank_register='bank byte >> 1' if M.bank_shift else 'bank byte as is',
+               note=('Each map is drawn whole, as GetMapMetatile reads it: map pixel (x, y) is screen (y / 256, x / 256) of the screen table, '
+                     'metatile ((y / 16) & 15, (x / 16) & 15). The nametable is 30 tiles high, so the screen shows 240 of the 256 rows of a map '
+                     'screen at a time; in a one-screen-high map metatile row 15 never comes into view.'))
+    name = mod['name']
+    extra = {e['map']: e for e in MAP_EXTRA.get(name, [])}
+    recs = M.records()
+    if not recs:
+        out['skipped'] = ('LoadMap ($%04X) is linked, but its map table at $%04X holds no map record (the first word, $%04X, is not an address '
+                          'in the fixed bank: the table address holds other code or data)' % (M.loadmap, M.table, rom[M.cpu(M.table)] | rom[M.cpu(M.table) + 1] << 8))
+        return out
+    for k, f, r in recs:
+        bank, gfx, hdr = r[0], r[1], r[2] | r[3] << 8
+        e = dict(map=k, record=hexo(f), record_bytes=['$%02X' % x for x in r])
+        abank = ENGINE_MAPS[k][1] if M.engine and k in ENGINE_MAPS else None
+        res = M.resolver(bank, abank)
+        hd, why = M.header(res, hdr)
+        if hd is None and k in extra:
+            ex = extra[k]
+            e['record_problem'] = why
+            bank = ex['bank']; res = M.resolver(bank, abank); hd, why = M.header(res, hdr)
+            e['use'] = ex['why']
+        if hd is None:
+            # Pipelines maps 11-13: the screen tables run into the next table; keep the screens the table holds
+            e['not_a_map'] = why
+            out.setdefault('not_maps', []).append(e)
+            continue
+        if M.engine and k in ENGINE_MAPS:
+            e['sub_game'] = ENGINE_MAPS[k][0]; e['use'] = ENGINE_MAPS[k][2]
+        elif 'use' not in e:
+            e['use'] = MAP_USE.get(name, {}).get(k, 'loaded by the game')
+        v, pf = M.setup(gfx, hd, res)
+        e.update(bank=bank, header=hexo(hd['file']), size_screens=dict(high=hd['height'], wide=hd['width']),
+                 limits=dict(bottom=hd['bottom'], right=hd['right']), screen_table=hexo(res(hd['screens'])),
+                 metatile_table=hexo(res(hd['metatiles'])), palette=hexo(pf),
+                 screens=[hexo(res(p)) for p in hd['screen_ptrs']])
+        if M.engine:
+            e.update(chr_offset='$%04X' % hd['chroff'], chr_size='$%04X' % hd['chrsize'], mmc3_r0='$%02X' % v.regs[4], mmc3_r1='$%02X' % v.regs[5])
+        else:
+            e.update(registers=dict(r2010='$%02X' % v.r2010, r2016='$%02X' % v.regs[4], r2017='$%02X' % v.regs[5], r2018='$%02X' % v.r2018,
+                                    r201A='$%02X' % v.r201a, r4100='$%02X' % v.r4100, ppuctrl='$%02X' % v.ctrl))
+        if 'rows_drawn' in hd: e['partial'] = hd['rows_note']
+        W, H, px, used, attrs = render_map(v, rom, hd, res, rows=hd['rows_drawn'] * 16 if 'rows_drawn' in hd else None)
+        bad = MAP_UNVERIFIED.get(name, {}).get(k)
+        rel = 'maps/map_%02d%s.png' % (k, '_tiles_unknown' if bad else '')
+        if bad: e['graphics_not_verified'] = bad
+        png(rel, W, H, px)
+        e['png'] = rel; e['pixels'] = [W, H]
+        e['metatiles_used'] = len(used); e['attribute_values'] = sorted(attrs)
+        # palette swatch
+        if M.engine:
+            cols = [v.palram[i] & 0x3F for i in range(16)]
+            w_, h_, sp = swatch(cols, 4)
+        else:
+            pals = [[v.palram[(c & 3) | p << 2 | (c >> 2) << 5] & 0x3F for c in range(16)] for p in range(4)]
+            cols = [c for p_ in pals for c in p_]
+            w_, h_, sp = swatch(cols, 16)
+        png('palettes/map_%02d.png' % k, w_, h_, sp)
+        write_json(os.path.join(d, 'palettes/map_%02d.json' % k), dict(source=hexo(pf), colours=cols)); files.append('palettes/map_%02d.json' % k)
+        e['palette_png'] = 'palettes/map_%02d.png' % k
+        if sheets is not None:
+            mt = res(hd['metatiles'])
+            for n in sorted(used):
+                rec = rom[mt + 5 * n:mt + 5 * n + 5]
+                for q in range(4):
+                    p_, t_, pl, b4 = v.bg_tile(rec[q], rec[4] & 3)
+                    sheets.use(v, p_, t_, b4, pl, False, ('map', k), 'background')
+        out['maps'].append(e)
+        for mk, cpu, note in MAP_LOOSE_SCREENS.get(name, []):
+            if mk != k: continue
+            fo = res(cpu)
+            one = dict(hd, height=1, width=1, screen_ptrs=[cpu])
+            W, H, px, used, attrs = render_map(v, rom, one, res)
+            rel = 'maps/map_%02d_unlisted_%04X.png' % (k, cpu)
+            png(rel, W, H, px)
+            e.setdefault('unlisted_screens', []).append(dict(rom=hexo(fo), png=rel, note=note, metatiles_used=sorted(used)))
+    return out
+
+# ---------------------------------------------------------------- Earth'sstarfighter (its own engine)
+
+ESF_ROUNDS = re.compile(rb'\xa6(.)\xbd(..)\x85(.)\xa5\1\x0a\xa8' + rb'\xb9(..)\x85.\xb9..\x85.' * 5 + rb'\x60', re.S)
+# CHR registers the game's lists never write ($2013-$2015, $2017): they keep what the boot menu
+# leaves when it starts the game (read from the emulator's registers in the title, select and play)
+ESF_MENU_CHR = {1: 0x05, 2: 0x06, 3: 0x07, 5: 0x02, 0: 0x04}
+
+class Starfighter:
+    """Earth'sstarfighter's own engine (banks $040-$05F; the bank at $8000 is the 8 KB bank number
+    relative to the module). Rounds: LoadRoundPointers ($C000) reads, by round, the bank (table
+    $8F55 in bank $040) and five pointers in that bank: map size and screen list, the screen data
+    (256 bytes a screen: 15 rows of 16 metatile numbers), the metatiles (5 bytes: top-left,
+    top-right, bottom-left, bottom-right tile, attribute byte holding the palette of each corner of
+    an attribute cell), a CHR list and a palette. Scenes (title, SELECT, top scores) are drawn by
+    DrawVramBlockList from the lists at $8F3D (bank from $8F29), with the CHR lists at $8F45 and
+    palettes at $8F4D. CHR lists are (register, bank) pairs, bank + 2 * the CHR base to $2016,
+    $2017, $2012-$2015, ending with $FF ($2018 bit 3 set) or $FE (cleared). Palettes: backdrop
+    word, then words for the entries $01-$0F, $20-$2F, $40-$4F, $60-$6F and (from byte $82)
+    $11-$1F, $30-$3F, $50-$5F, $70-$7F; low bytes to the buffer $0300, high bytes to $0380, sent by
+    the VT palette DMA. Sprites: DrawMetasprite ($FAEE) reads MetaspriteTable at $8000 of the bank
+    mapped there: records Y, tile, attribute, X (signed offsets), $80 ends."""
+    SCENES = ('title', 'SELECT menu', 'title (again, as scene 0)', 'top scores')
+
+    def __init__(self, rom, mod):
+        self.rom = rom; self.mod = mod
+        self.start = mod['start']; self.fixed = mod['fixed'][0] * 0x2000
+        L = vg.launch(mod['games'][0])
+        self.chrbase, self.r2018 = L['chrbase'], L['r2018']
+        self.ok = self._find()
+
+    def bank(self, n): return self.start + (n * 0x2000) % self.mod['size']
+    def at(self, bank, a): return self.bank(bank) + a - 0x8000 if 0x8000 <= a < 0xA000 else (self.fixed + a - 0xC000 if a >= 0xC000 else None)
+    def word(self, f): return self.rom[f] | self.rom[f + 1] << 8
+
+    def _find(self):
+        rom, fx = self.rom, self.fixed
+        m = ESF_ROUNDS.search(rom, fx, fx + 0x4000)
+        g = re.search(rb'\xa9(.)\x8d\x10\x20', rom[fx:fx + 0x4000], re.S)
+        if not (m and g): self.why = 'LoadRoundPointers / $2010 set-up not found'; return False
+        self.r2010 = g.group(1)[0]
+        w = lambda b: b[0] | b[1] << 8
+        self.t_bank = w(m.group(2)); self.t_map, self.t_rows, self.t_mt, self.t_chr, self.t_pal = [w(m.group(k)) for k in range(4, 9)]
+        self.nrounds = (self.t_map - self.t_bank)
+        # scene tables, read by the scene runner ($DE5E-$DED3): LDA tbl,Y
+        self.t_scene = {}
+        for key, a in (('bank', 0x8F29), ('setup', 0x8F2D), ('run', 0x8F35), ('screens', 0x8F3D), ('chr', 0x8F45), ('pal', 0x8F4D)):
+            if rom.find(bytes([0xB9, a & 0xFF, a >> 8]), fx, fx + 0x4000) < 0: self.why = 'scene table $%04X not read in the known form' % a; return False
+            self.t_scene[key] = a
+        self.nscenes = self.t_scene['setup'] - self.t_scene['bank']
+        return True
+
+    def chr_list(self, bank, a, regs, r2018):
+        """apply a CHR list: (regs $2012-$2017, $2018, [(register, value)])"""
+        regs = list(regs); f = self.at(bank, a); out = []
+        tab = (4, 5, 0, 1, 2, 3)                          # $2016, $2017, $2012-$2015
+        for k in range(0, 64, 2):
+            r = self.rom[f + k]
+            if r == 0xFF: return regs, r2018 | 0x08, out, 'FF'
+            if r == 0xFE: return regs, r2018 & 0xF7, out, 'FE'
+            v = (self.rom[f + k + 1] + 2 * self.chrbase) & 0xFF
+            regs[tab[r]] = v; out.append((0x2012 + tab[r], v))
+        raise ValueError('CHR list without end')
+
+    def palette(self, bank, a):
+        d = self.rom[self.at(bank, a):self.at(bank, a) + 0x102]
+        buf = [0] * 256
+        buf[0] = buf[0x10] = d[0]; buf[0x80] = buf[0x90] = d[1]
+        o = 2
+        for base in ((0x01, 0x20, 0x40, 0x60), (0x11, 0x30, 0x50, 0x70)):
+            if base[0] == 0x11: o = 0x82
+            for b in base:
+                for e in range(b, (b & 0xF0) + 16):
+                    buf[e] = d[o]; buf[e + 0x80] = d[o + 1]; o += 2
+        return buf
+
+    def video(self, regs, r2018, palbuf, ctrl):
+        return Video(self.rom, self.r2010, regs, r2018, 0, 0, ctrl, palram=dma_palette(palbuf))
+
+    def rounds(self):
+        b0 = 0
+        out = []
+        for r in range(self.nrounds):
+            bk = self.rom[self.at(b0, self.t_bank) + r]
+            p = [self.word(self.at(b0, t) + 2 * r) for t in (self.t_map, self.t_rows, self.t_mt, self.t_chr, self.t_pal)]
+            out.append(dict(round=r, bank=bk, map=p[0], rows=p[1], metatiles=p[2], chr=p[3], pal=p[4]))
+        return out
+
+    def scenes(self):
+        out = []
+        for s in range(self.nscenes):
+            bk = self.rom[self.at(0, self.t_scene['bank']) + s]
+            p = {k: self.word(self.at(0, self.t_scene[k]) + 2 * s) for k in ('setup', 'screens', 'chr', 'pal')}
+            sf = self.at(bk, p['setup'])
+            ctrl = self.rom[sf + 6] if self.rom[sf:sf + 5] == b'\xa9\x04\x8d\x00\x05' and self.rom[sf + 5] == 0xA9 else None
+            out.append(dict(scene=s, bank=bk, ctrl=ctrl, **p))
+        return out
+
+    def blocks(self, bank, a):
+        """DrawVramBlockList: [(source CPU address, PPU address, length)] until $FF"""
+        f = self.at(bank, a); out = []
+        while self.rom[f] != 0xFF:
+            src, ppu, n = self.word(f + 1), self.word(f + 3), self.word(f + 5) + 1
+            out.append((src, ppu, n)); f += 7
+        return out
+
+    def render_round_map(self, v, rd):
+        rom = self.rom; bk = rd['bank']
+        mf = self.at(bk, rd['map']); W, H = rom[mf], rom[mf + 1]
+        lst = rom[mf + 2:mf + 2 + W * H]
+        mt = self.at(bk, rd['metatiles'])
+        PW, PH = W * 256, H * 240
+        px = [0] * (PW * PH); used = set(); cache = {}
+        for s in range(W * H):
+            sy, sx = divmod(s, W)
+            for r in range(15):
+                rowp = (rd['rows'] + r * 16) & 0xFFFF
+                rowf = self.at(bk, (rowp + (lst[s] << 8)) & 0xFFFF)
+                for c in range(16):
+                    n = rom[rowf + c]
+                    key = (n, (c & 1) * 2 + (r & 1) * 4)
+                    blk = cache.get(key)
+                    if blk is None:
+                        rec = rom[mt + 5 * n:mt + 5 * n + 5]
+                        a = (rec[4] >> key[1]) & 3
+                        blk = [[0] * 16 for _ in range(16)]
+                        for q in range(4):
+                            pg, t, pal, b4 = v.bg_tile(rec[q], a)
+                            tp = v.decode(pg, t, b4)
+                            for y in range(8):
+                                for x in range(8): blk[(q >> 1) * 8 + y][(q & 1) * 8 + x] = v.colour(tp[y * 8 + x], pal)
+                        cache[key] = blk
+                    used.add(n)
+                    y0 = sy * 240 + r * 16; x0 = sx * 256 + c * 16
+                    for y in range(16):
+                        o = (y0 + y) * PW + x0
+                        px[o:o + 16] = blk[y]
+        return PW, PH, px, W, H, list(lst), used
+
+    def metasprites(self, bank):
+        """[(number, record file offset or None, CPU address, pieces (y, x, tile, attr))] of the table at $8000 of a bank"""
+        rom = self.rom; tf = self.bank(bank); out = []; first = None
+        for k in range(256):
+            w = tf + 2 * k
+            if first is not None and w >= first: break
+            a = self.word(w)
+            f = self.at(bank, a)
+            pieces = []
+            if f is not None:
+                while rom[f] != 0x80 and len(pieces) < 64:
+                    y, t, at, x = rom[f:f + 4]; pieces.append((y, x, t, at)); f += 4
+                first = min(first, self.at(bank, a)) if first is not None else self.at(bank, a)
+            out.append((k, self.at(bank, a), a, pieces))
+        return out
+
+def extract_starfighter(rom, mod, d, what, png, files, sheets):
+    S = Starfighter(rom, mod)
+    out = {}
+    if not S.ok: out['skipped'] = S.why; return out
+    menu_regs = [ESF_MENU_CHR[0], ESF_MENU_CHR[1], ESF_MENU_CHR[2], ESF_MENU_CHR[3], 0, ESF_MENU_CHR[5]]
+    note = ("CHR registers $2013-$2015 and $2017 are never written by the game: they keep $05, $06, $07 and $02, the values the boot "
+            "menu leaves (seen in the emulator); $2012 keeps $04 until a list sets it. Colours from the VT palette RAM as the palette "
+            "DMA fills it ($3F10 also lands on $3F00). Background: extended mode ($2010 = $%02X): every tile uses palette 0 and the "
+            "attribute bits pick the CHR page." % S.r2010)
+    out['note'] = note
+    contexts = []                                         # (name, video) for the sprite sets
+    # ---- rounds: maps, palettes
+    rl = []
+    for rd in S.rounds():
+        regs, r2018, wr, end = S.chr_list(rd['bank'], rd['chr'], menu_regs, S.r2018)
+        regs[4] = regs[4]
+        buf = S.palette(rd['bank'], rd['pal'])
+        v = S.video(regs, r2018, buf, 0x89)
+        e = dict(round=rd['round'], bank='$%03X' % (0x40 + rd['bank']), map_data=hexo(S.at(rd['bank'], rd['map'])), screen_data='$%04X' % rd['rows'],
+                 metatiles=hexo(S.at(rd['bank'], rd['metatiles'])), chr_list=hexo(S.at(rd['bank'], rd['chr'])), chr_writes=['$%04X = $%02X' % x for x in wr] + ['$2018 bit 3 ' + ('set' if end == 'FF' else 'clear')],
+                 palette=hexo(S.at(rd['bank'], rd['pal'])),
+                 registers=dict(r2010='$%02X' % S.r2010, chr=['$%02X' % x for x in regs], r2018='$%02X' % r2018, ppuctrl='$89'))
+        if 'maps' in what:
+            PW, PH, px, W, H, lst, used = S.render_round_map(v, rd)
+            rel = 'maps/round_%d.png' % rd['round']; png(rel, PW, PH, px)
+            e.update(png=rel, size_screens=dict(wide=W, high=H), screen_list=lst, metatiles_used=len(used), pixels=[PW, PH],
+                     start='the round starts at the bottom: scroll Y $1EF0 (InitRoundVariables), screen %d, and scrolls up' % (0x1EF0 // 240),
+                     hud='the play area is the top 216 lines: from there the timer IRQ shows the cleared nametable $2C00, and the score and lives are sprites (metasprite 41, built in RAM at $0700)')
+            if sheets is not None:
+                mt = S.at(rd['bank'], rd['metatiles'])
+                for n in sorted(used):
+                    rec = rom[mt + 5 * n:mt + 5 * n + 5]
+                    for q in range(4):
+                        for sh in (0, 2, 4, 6):
+                            p_, t_, pl, b4 = v.bg_tile(rec[q], (rec[4] >> sh) & 3)
+                            sheets.use(v, p_, t_, b4, pl, False, ('round', rd['round']), 'background')
+        if 'palettes' in what:
+            pals = [[v.palram[(c & 3) | p << 2 | (c >> 2) << 5] & 0x3F for c in range(16)] for p in range(8)]
+            cols = [c for p_ in pals for c in p_]
+            w_, h_, sp = swatch(cols, 16); png('palettes/round_%d.png' % rd['round'], w_, h_, sp)
+            write_json(os.path.join(d, 'palettes/round_%d.json' % rd['round']), dict(source=e['palette'], layout='8 palettes x 16 colours (4 background, then 4 sprite; VT 4bpp)', palettes=pals))
+            files.append('palettes/round_%d.json' % rd['round']); e['palette_png'] = 'palettes/round_%d.png' % rd['round']
+        rl.append(e)
+        contexts.append(('round_%d' % rd['round'], 0, v, 'round %d (CHR list %s, palette %s)' % (rd['round'], e['chr_list'], e['palette'])))
+    out['rounds'] = rl
+    # ---- scenes
+    sl = []
+    for sc in S.scenes():
+        regs, r2018, wr, end = S.chr_list(sc['bank'], sc['chr'], menu_regs, S.r2018)
+        buf = S.palette(sc['bank'], sc['pal'])
+        ctrl = sc['ctrl'] if sc['ctrl'] is not None else 0x08
+        v = S.video(regs, r2018, buf, ctrl)
+        vram = {}
+        bl = S.blocks(sc['bank'], sc['screens'])
+        for src, ppu, n in bl:
+            f = S.at(sc['bank'], src)
+            for i in range(n): vram[(ppu + i) & 0x3FFF] = rom[f + i]
+        e = dict(scene=sc['scene'], name=S.SCENES[sc['scene']] if sc['scene'] < len(S.SCENES) else '', bank='$%03X' % (0x40 + sc['bank']),
+                 blocks=[dict(source=hexo(S.at(sc['bank'], s_)), ppu='$%04X' % p_, length=n_) for s_, p_, n_ in bl],
+                 chr_list=hexo(S.at(sc['bank'], sc['chr'])), chr_writes=['$%04X = $%02X' % x for x in wr] + ['$2018 bit 3 ' + ('set' if end == 'FF' else 'clear')],
+                 palette=hexo(S.at(sc['bank'], sc['pal'])), registers=dict(chr=['$%02X' % x for x in regs], r2018='$%02X' % r2018, ppuctrl='$%02X' % ctrl), screens=[])
+        dup = [x for x in sl if x['blocks'] == e['blocks'] and x['chr_list'] == e['chr_list'] and x['palette'] == e['palette']]
+        if dup:
+            e['same_as_scene'] = dup[0]['scene']; e['screens'] = dup[0]['screens']; sl.append(e); continue
+        for nt in range(4):
+            base = 0x2000 + nt * 0x400
+            if not all((base + i) in vram for i in range(0x400)): continue
+            rel = 'stages/scene_%d_nt%04X.png' % (sc['scene'], base)
+            if 'stages' in what:
+                png(rel, 256, 240, v.render_nametable(bytes(vram[base + i] for i in range(0x400))))
+            e['screens'].append(dict(ppu='$%04X' % base, png=rel if 'stages' in what else None))
+        if 'palettes' in what:
+            pals = [[v.palram[(c & 3) | p << 2 | (c >> 2) << 5] & 0x3F for c in range(16)] for p in range(8)]
+            w_, h_, sp = swatch([c for p_ in pals for c in p_], 16); png('palettes/scene_%d.png' % sc['scene'], w_, h_, sp)
+            write_json(os.path.join(d, 'palettes/scene_%d.json' % sc['scene']), dict(source=e['palette'], palettes=pals)); files.append('palettes/scene_%d.json' % sc['scene'])
+            e['palette_png'] = 'palettes/scene_%d.png' % sc['scene']
+        if sc['scene'] == 3: e['note'] = 'the scores and the 1P mark are written into the screen at run time; the picture is the screen as the block list draws it'
+        sl.append(e)
+        if sc['scene'] == 1:
+            contexts.append(('scene_1', sc['bank'], v, 'SELECT menu (bank $041 table: its one metasprite is the cursor DrawSelectCursor draws)'))
+    out['scenes'] = sl
+    # ---- metasprites
+    if 'sprites' in what or 'tiles' in what:
+        sp_out = []
+        seen = {}
+        for name, bank, v, why in contexts:
+            ms = S.metasprites(bank)
+            key = (bank, tuple(v.regs[:4]), tuple(v.palram[i] for i in range(256) if i & 0x10 and i < 0x80))
+            if key in seen:
+                sp_out.append(dict(set=name, same_as=seen[key])); continue
+            seen[key] = name
+            items = []; frames = []
+            for k, f, a, pieces in ms:
+                fe = dict(metasprite=k, cpu='$%04X' % a, record=hexo(f) if f is not None else None)
+                if f is None:
+                    fe['skipped'] = 'points to RAM $%04X (built at run time)' % a; frames.append(fe); continue
+                if not pieces:
+                    fe['skipped'] = 'no pieces'; frames.append(fe); continue
+                w, h, px, org = render_frame(v, pieces)
+                rel = 'sprites/%s/frame_%03d.png' % (name, k)
+                if 'sprites' in what: png(rel, w, h, px)
+                items.append((w, h, px))
+                fe.update(png=rel, origin=list(org), size=[w, h], pieces=[dict(y=(y - 256 if y > 127 else y), x=(x - 256 if x > 127 else x), tile='$%02X' % t,
+                          attr='$%02X' % at, palette=at & 3, hflip=bool(at & 0x40), vflip=bool(at & 0x80), chr_page_bits=(at >> 2) & 7) for y, x, t, at in pieces])
+                frames.append(fe)
+                if sheets is not None:
+                    for y, x, t, at in pieces:
+                        p_, t_, b4 = v.sprite_tile(t, at, 0)
+                        sheets.use(v, p_, t_, b4, at & 3, True, ('ms', name, k), 'sprite')
+            ent = dict(set=name, table='$8000 of bank $%03X' % (0x40 + bank), drawn_with=why, sprite_registers=['$%02X' % x for x in v.regs[:4]], frames=frames)
+            if 'sprites' in what and items:
+                W, H, px = contact_sheet(items, cols=16); png('sprites/%s/sheet.png' % name, W, H, px); ent['sheet'] = 'sprites/%s/sheet.png' % name
+            sp_out.append(ent)
+        out['metasprites'] = sp_out
+        out['metasprite_note'] = ('DrawMetasprite rotates the OAM slot of every sprite each frame (RotateOamOffset), so which of two overlapping '
+                                  'pieces is in front changes from frame to frame; the pictures draw earlier records in front. Rounds whose CHR and '
+                                  'sprite palettes are the same share one set.')
+    return out
+
 # ---------------------------------------------------------------- extraction
 
 def hexo(n): return '$%06X' % n
@@ -647,6 +1231,15 @@ class Sheets:
                     px[(y0 + y) * W + x0 + x] = v.colour(c, pal, spr) if c else (TRANSPARENT if spr else v.palram[0] & 0x3F)
         return W, H, px
 
+def ctx_name(c):
+    """what a tile sheet's colouring comes from"""
+    if c[0] == 'stage': return 'stage %d' % c[1]
+    if c[0] == 'frame': return 'bank $%03X frame %d' % (c[1], c[2])
+    if c[0] == 'map': return 'map %d' % c[1]
+    if c[0] == 'round': return 'round %d map' % c[1]
+    if c[0] == 'ms': return 'metasprite %d (%s)' % (c[2], c[1])
+    return ' '.join(str(x) for x in c)
+
 def sprite_mode(frames, bank, allowed):
     """8x16 or 8x8 for a frame bank: the code tells which modes the module can set (allowed); when it
     can set both, the frames tell: 8x16 sprites need odd tile numbers (pattern table $1000) and no
@@ -665,6 +1258,189 @@ def sprite_mode(frames, bank, allowed):
     return '8x8', 'module sets both sizes; %d of %d tile numbers odd, %d frames with pieces 8 apart, %d with pieces 16 apart' % (odd, odd + even, d8, d16)
 
 # The shared engine's sub-games set their own PPUCTRL (bit 5: 8x16 sprites) and share frame banks
+# ---- Air War and Aero Engine (engine sub-games 3 and 4): their own sprite lists
+# Each draws its objects with the kernel's DrawMetasprite ($FA8E: records Y, tile, attribute, X; $80 ends;
+# tile + $EC, attribute + $ED with bit 5 cleared). The low nibble of an object's flags picks both:
+# bits 2-3 add $00/$40/$80/$C0 to the tile (8x16 sprites: the 1 KB CHR slot R2/R3/R4/R5), bits 0-1
+# add the palette. InitShooter puts base, base+1, base+2, base+3 ($0672) in R4, R5, R2, R3; an enemy
+# wave record (bytes: CHR bank - base, colours 1-3, entry mode, flags, type, ...) gets R2 or R3 set to
+# its bank and a sprite palette 0 or 1 set to its colours (AllocEnemyGraphics), so the picture of an
+# enemy follows from its record. The other objects use fixed flags (evidence below; all were seen
+# with these flags in the emulator, read from the object records in RAM).
+SPAWN_FORMATION = 0xFBB9
+SHOOTERS = [
+    dict(name='Air War', folder='air_war', sub=3, bank=0x15, palettes=0xA0D6,
+         tables=(('player', 0xA523), ('shot', 0xA547), ('enemy', 0xA585), ('bullet', 0xA5E0)),
+         fixed=(('player', 0, (0xA, 0xB), 'InitShooterPlayer sets the flags to $8A ($F9FC); bit 0 (palette 3) blinks while invincible after a respawn (AirWarUpdateInvincibility $B2FF)'),
+                ('player', 1, (0xE,), 'exploding: AirWarKillPlayer ORs $04 into the flags ($B7E3)'),
+                ('shot', 2, (0xE,), 'AirWarFireShots: flags $9E, type 2 ($AAD4)'),
+                ('shot', 7, (0xE, 0xF), 'flags ORed with $AE, type 7 ($ABE5); bit 0 alternates'),
+                ('shot', 0, (0xE, 0xF), 'type 0 with the flags of the shot it replaces (seen in the emulator)'),
+                ('bullet', 1, (0xF,), 'AirWarSpawnBullet: type 1, flags $8F ($B03D, $B053)'),
+                ('bullet', 3, (0xF,), 'type 3, flags $8F ($B1A2)'),
+                ('bullet', 9, (0xF,), 'AirWarSpawnRingBullet: type 9, flags $8F'),
+                ('bullet', 8, (0xA,), 'AirWarSpawnGameOver: type 8, flags $8A ($AC37)'),
+                ('enemy', 0x20, (0xE, 0xF), 'explosion pieces: type $20, flags $8E or $8F ($B87C, $B887)'),
+                ('enemy', 0x27, (0xA,), 'power-up: type $27, flags $88 | 2 ($B92D, $B8F1)'))),
+    dict(name='Aero Engine', folder='aero_engine', sub=4, bank=0x16, palettes=0xA3DB,
+         tables=(('player', 0xA839), ('shot', 0xA85B), ('enemy', 0xA865), ('bullet', 0xA902)),
+         fixed=(('player', 0, (0xA, 0xB), 'InitShooterPlayer sets the flags to $8A ($F9FC); bit 0 (palette 3) blinks while invincible after a respawn'),
+                ('player', 1, (0xA,), 'exploding: AeroEngineKillPlayer keeps the flags'),
+                ('shot', 1, (0xE,), 'AeroEngineFireShots: flags $9E, type 1 ($AC3B)'),
+                ('bullet', 1, (0xF,), 'type 1, flags $8F ($AE01)'),
+                ('bullet', 2, (0xF,), 'type 2, flags $8F ($AEB1)'),
+                ('bullet', 8, (0xA,), 'AeroEngineSpawnGameOver: type 8, flags $8A ($AD06)'),
+                ('enemy', 0x20, (0xF,), 'explosion pieces: type $20, flags $8F ($B646, $B650)'),
+                ('enemy', 0x27, (0xA,), 'power-up: type $27, flags $88 | 2 (death handler at $B6A9)'))),
+]
+
+class ShooterSprites:
+    def __init__(self, rom, mod, g):
+        self.rom = rom; self.g = g; self.ok = False
+        self.base = g['bank'] * 0x2000      # file offset of the sub-game's bank (mapped at $A000)
+        if not mod['start'] <= self.base < mod['start'] + mod['size']: self.why = 'bank outside the module'; return
+        fx = mod['fixed'][0] * 0x2000
+        if rom[fx + SPAWN_FORMATION - 0xC000:fx + SPAWN_FORMATION - 0xC000 + 3] != bytes([0x20, 0xC7, 0xFB]):
+            self.why = 'SpawnWaveFormation not at $FBB9'; return
+        m = re.search(rb'\xa9(.)\x8d\x72\x06', rom[self.base:self.base + 0x2000], re.S)
+        if not m: self.why = 'no CHR base store ($0672)'; return
+        self.chrbase = m.group(1)[0]
+        self.ok = True
+
+    def f(self, a): return self.base + a - 0xA000
+    def w(self, a): return self.rom[self.f(a)] | self.rom[self.f(a) + 1] << 8
+
+    def parse(self, a):
+        if not 0xA000 <= a < 0xC000: return None
+        out = []; o = self.f(a)
+        for k in range(48):
+            if o >= self.base + 0x2000: return None
+            if self.rom[o] == 0x80: return out
+            if o + 4 > self.base + 0x2000: return None
+            out.append(tuple(self.rom[o:o + 4])); o += 4
+        return None
+
+    def tables(self):
+        """{class: [frame table per type]}, {frame table: [sprite list addresses]}: a type table runs up to the
+        lowest frame table it points to above it, a frame table up to the next table or list that starts"""
+        types = {}
+        for cls, T in self.g['tables']:
+            bound = 0x10000; k = 0; lst = []
+            while T + 2 * k < bound:
+                v = self.w(T + 2 * k); lst.append(v)
+                if v > T: bound = min(bound, v)
+                k += 1
+            types[cls] = lst
+        starts = set(T for _, T in self.g['tables']) | set(v for l in types.values() for v in l)
+        frames = {}
+        for _ in range(8):
+            frames = {}
+            for ft in sorted(set(v for l in types.values() for v in l)):
+                out = []; k = 0
+                while k < 64:
+                    a = ft + 2 * k
+                    if k and a in starts: break
+                    v = self.w(a)
+                    if self.parse(v) is None: break
+                    out.append(v); k += 1
+                frames[ft] = out
+            new = starts | set(v for l in frames.values() for v in l)
+            if new == starts: break
+            starts = new
+        return types, frames
+
+    def formations(self):
+        """wave formation records: (record CPU address, file offset, bytes) found as LDA/STA $E8/$E9 + JMP SpawnWaveFormation"""
+        rom = self.rom; seg = rom[self.base:self.base + 0x2000]; out = {}
+        jmp = b'\x4c' + bytes([SPAWN_FORMATION & 0xFF, SPAWN_FORMATION >> 8])
+        for m in re.finditer(rb'\xa9(.)\x85\xe9\xa9(.)\x85\xe8' + re.escape(jmp), seg, re.S):
+            out.setdefault(m.group(2)[0] | m.group(1)[0] << 8, 0xA000 + m.start())
+        for m in re.finditer(rb'\xa9(.)\x85\xe8\xa9(.)\x85\xe9' + re.escape(jmp), seg, re.S):
+            out.setdefault(m.group(1)[0] | m.group(2)[0] << 8, 0xA000 + m.start())
+        return [(a, self.f(a), rom[self.f(a):self.f(a) + 7], out[a]) for a in sorted(out) if 0xA000 <= a < 0xC000]
+
+    def fixed_palettes(self):
+        p = self.f(self.g['palettes'])
+        return [list(self.rom[p + 4 * k:p + 4 * k + 4]) for k in range(4)]
+
+def extract_shooters(rom, mod, d, what, png, files, sheets):
+    out = []
+    for g in SHOOTERS:
+        S = ShooterSprites(rom, mod, g)
+        ent = dict(sub_game=g['name'], bank='$%03X' % g['bank'], sets=[])
+        if not S.ok: ent['skipped'] = S.why; out.append(ent); continue
+        types, frames = S.tables()
+        fpal = S.fixed_palettes()
+        ent.update(chr_base='$%02X' % S.chrbase, fixed_palettes=dict(source=hexo(S.f(g['palettes'])), palettes=[[c & 0x3F for c in p] for p in fpal]),
+                   type_tables={cls: '$%04X' % T for cls, T in g['tables']}, sprite_size='8x16')
+        contexts = []
+        for cls, ty, nibs, why in g['fixed']:
+            for nib in nibs:
+                contexts.append(dict(cls=cls, type=ty, nib=nib, bank=None, colours=None, why=why))
+        merged = {}
+        for a, fo, rec, stub in S.formations():
+            if rec[6] >= len(types['enemy']): continue
+            key = (types['enemy'][rec[6]], (rec[0] + S.chrbase) & 0xFF, bytes(rec[1:4]))
+            why = 'wave formation record $%04X (%s, spawned by the wave command at $%04X): type $%02X, CHR bank $%02X + $%02X, colours %s' % (
+                a, hexo(fo), stub, rec[6], rec[0], S.chrbase, ' '.join('$%02X' % c for c in rec[1:4]))
+            if key in merged:
+                merged[key]['types'].append(rec[6]); merged[key]['why'] += '; ' + why; continue
+            merged[key] = dict(cls='enemy', type=rec[6], types=[rec[6]], nib=0, bank=key[1], colours=list(rec[1:4]), why=why, record='%04X' % a)
+            contexts.append(merged[key])
+        for c in contexts:
+            tl = types[c['cls']]
+            if c['type'] >= len(tl): continue
+            ft = tl[c['type']]
+            regs = [S.chrbase + 2, S.chrbase + 3, S.chrbase, S.chrbase + 1]
+            pr = [0] * 256
+            for p in range(4):
+                for k in range(4): pr[0x10 + 4 * p + k] = fpal[p][k] & 0x3F
+            unknown = {0, 1}
+            if c['colours'] is not None:
+                regs[0] = c['bank']; unknown = {1}
+                for k in range(3): pr[0x11 + k] = c['colours'][k] & 0x3F
+            ta, pa = (c['nib'] >> 2) << 6, c['nib'] & 3
+            v = Video(rom, 0, regs + [0, 0], 0, 0, 0, 0xA8, palram=pr)
+            name = '%s_%02X' % (c['cls'], c['type']) + ('_flags%X' % c['nib'] if c['colours'] is None else '_rec%s' % c['record'])
+            sd = 'sprites/%s/%s' % (g['folder'], name)
+            se = dict(set=name, object=c['cls'], types=c.get('types', [c['type']]), frame_table='$%04X' % ft, evidence=c['why'],
+                      flags_low_nibble='$%X' % c['nib'] if c['colours'] is None else 'chosen at spawn (CHR slot R2/R3, palette 0/1); drawn here with R2 and palette 0',
+                      chr_bank='$%02X' % (c['bank'] if c['colours'] is not None else regs[c['nib'] >> 2]),
+                      colours=[0x0F] + [x & 0x3F for x in c['colours']] if c['colours'] is not None else [x & 0x3F for x in fpal[(c['nib'] & 3)]],
+                      frames=[])
+            items = []
+            for k, la in enumerate(frames.get(ft, [])):
+                P = S.parse(la)
+                if not P: continue
+                pieces = [(y, x, (t + ta) & 0xFF, ((at + pa) & 0xFF) & 0xDF) for y, t, at, x in P]
+                bad = sorted(set(p[3] & 3 for p in pieces) & unknown)
+                w, h, px, org = render_frame(v, pieces)
+                rel = '%s/frame_%02d.png' % (sd, k)
+                if 'sprites' in what: png(rel, w, h, px)
+                items.append((w, h, px))
+                fe = dict(frame=k, list='$%04X' % la, record=hexo(S.f(la)), png=rel if 'sprites' in what else None, origin=list(org), size=[w, h],
+                          pieces=[dict(y=(y - 256 if y > 127 else y), x=(x - 256 if x > 127 else x), tile='$%02X' % t, attr='$%02X' % a,
+                                       palette=a & 3, hflip=bool(a & 0x40), vflip=bool(a & 0x80)) for y, x, t, a in pieces])
+                if bad: fe['palette_not_known'] = 'pieces in sprite palette %s, which holds the colours of whatever enemy was spawned last' % bad
+                se['frames'].append(fe)
+                if sheets is not None:
+                    for (y, x, t, a) in pieces:
+                        for half in (0, 1):
+                            p_, t_, b4 = v.sprite_tile(t, a, half)
+                            sheets.use(v, p_, t_, b4, a & 3, True, ('shooter', g['folder'], name), 'sprite')
+            if not se['frames']: continue
+            if 'sprites' in what:
+                W, H, px = contact_sheet(items, cols=16)
+                png('%s/sheet.png' % sd, W, H, px); se['sheet'] = '%s/sheet.png' % sd
+            ent['sets'].append(se)
+        ent['note'] = ('Frame tables are read up to the next table or list that starts: some enemy types animate past the end '
+                       'of their own table into the next type\'s frames (seen: Air War types 2, 3 and 9, frame 12), which are written '
+                       'only under the type that owns them. Enemies spawned by other enemies (bosses\' parts) copy the parent\'s flags; '
+                       'only the types listed were matched with their flags. Type $21 (a dying enemy) draws an empty list. '
+                       'The power-up table\'s last entry points to a PAUSE list that the pause routine does not use (it puts its sprites one by one).')
+        out.append(ent)
+    return out
+
 ENGINE_SPRITE_SIZE = {
     'Bandit Racer': ('8x16', 'keeps the $A0 StateMajor0 sets (bank $1E $C1DC)'),
     'Motor Rally': ('8x16', 'keeps $A0 from StateMajor0; MotorRallyScrollHorizon only flips bit 0'),
@@ -678,7 +1454,7 @@ ENGINE_SPRITE_SIZE = {
 # frame banks and the sub-games that draw from them (data/banks/engine10.txt and emulator runs)
 ENGINE_FRAME_BANKS = {0x10: ['Motor Rally', 'River Racing', 'Bird Droppings'], 0x12: ['Bandit Racer', 'Pipelines'],
                       0x17: ['Butterfly Catch', 'Go Ball'], 0x1A: ['Spin Ball']}
-ENGINE_SPRITE_NOTE = ('Air War and Aero Engine draw their sprites with their own routines (not extracted). Frame banks '
+ENGINE_SPRITE_NOTE = ('Air War and Aero Engine draw their sprites with their own routines: see shooter_sprites. Frame banks '
                       'shared by sub-games with 8x8 and 8x16 sprites are drawn in both sizes (subfolders 8x8 and 8x16); '
                       'which frames each sub-game shows is not worked out, so one of the two pictures of a frame is the one a game shows.')
 
@@ -716,7 +1492,6 @@ def extract_module(rom, mod, out, what, wav=False, log=print):
                palette='NES colour numbers; RGB from the furb_cli 2C02 NTSC palette (see extract_assets.py)', skipped=[])
     if name == 'g09_earth_sstarfighter':
         t = None
-        idx['skipped'].append(dict(what='palettes, stages, tiles, sprites', why="Earth'sstarfighter has its own engine (no stage table or kernel DrawObject); its scene palettes and MetaspriteTable format are not decoded by this script"))
     else:
         t = Engine(rom, mod) if name == 'engine10' else Template(rom, mod)
         if not t.ok:
@@ -775,7 +1550,11 @@ def extract_module(rom, mod, out, what, wav=False, log=print):
     # ---- sprites
     if t is not None and ('sprites' in what or 'palettes' in what or 'tiles' in what):
         F = EngineFrames(rom, mod, t) if isinstance(t, Engine) else Frames(rom, mod, t)
-        if not F.ok:
+        if not F.ok and name == 'menu':
+            idx['skipped'].append(dict(what='sprites', why='the menu draws no sprites (its OAM stays empty on the title, category and game list screens): '
+                                       'the category cursor (2x2 tiles, table $C489) and the selected game row (12x3 tiles) are background blocks '
+                                       'that QueueScreenBlock ($E3EC) copies from the stage\'s own screen data, so they are in the stage pictures'))
+        elif not F.ok:
             idx['skipped'].append(dict(what='sprites', why=F.why))
         else:
             sizes, ctrls = module_sprite_sizes(rom, mod, t)
@@ -855,6 +1634,18 @@ def extract_module(rom, mod, out, what, wav=False, log=print):
                     png('palettes/sprite_%06X.png' % fo, w, h, px)
                     pl.append(dict(rom=hexo(fo), colours=cols, png='palettes/sprite_%06X.png' % fo))
                 idx['sprite_palettes'] = pl
+    if name == 'engine10' and ('sprites' in what or 'tiles' in what):
+        idx['shooter_sprites'] = extract_shooters(rom, mod, d, what, png, files, sheets if 'tiles' in what else None)
+    # ---- Earth'sstarfighter: rounds (maps), scenes, metasprites
+    if name == 'g09_earth_sstarfighter':
+        es = extract_starfighter(rom, mod, d, what, png, files, sheets if 'tiles' in what else None)
+        if 'skipped' in es: idx['skipped'].append(dict(what='palettes, stages, maps, sprites', why=es.pop('skipped')))
+        idx['starfighter'] = es
+    # ---- maps
+    elif 'maps' in what:
+        mp = extract_maps(rom, mod, t, d, png, files, sheets if 'tiles' in what else None)
+        if mp.get('maps') or mp.get('not_maps'): idx['maps'] = mp
+        if mp.get('skipped'): idx['skipped'].append(dict(what='maps', why=mp.pop('skipped')))
     # ---- tiles
     if 'tiles' in what and sheets.pages:
         tl = []
@@ -865,12 +1656,9 @@ def extract_module(rom, mod, out, what, wav=False, log=print):
             png(rel, w, h, px)
             first = p['ctx']
             tl.append(dict(rom=hexo(key[0]), length=0x800 if key[1] else 0x400, format=('4bpp, 16-bit bus layout' if key[2] else '4bpp, planes 0-1 then 2-3') if key[1] else '2bpp',
-                           kind=p['kind'], coloured_as=('stage %d' % first[1]) if first[0] == 'stage' else ('bank $%03X frame %d' % (first[1], first[2])),
+                           kind=p['kind'], coloured_as=ctx_name(first),
                            tiles_drawn=len(p['tiles']), png=rel))
         idx['tiles'] = tl
-    # ---- maps
-    if 'maps' in what:
-        idx['skipped'].append(dict(what='maps', why='the map scroller format (LoadMap: metatile maps) is not decoded by this version'))
     # ---- music
     if 'music' in what:
         idx['music'] = extract_music(rom, mod, d, wav, files, log)
@@ -1171,6 +1959,40 @@ def html_index(out, idxs):
             h.append('<p>Tile sheets:<br>' + ''.join('<img src="%s/%s" title="%s %s">' % (m, t['png'], t['rom'], t['format']) for t in i['tiles']) + '</p>')
         for b in i.get('sprites', {}).get('banks', []):
             if b.get('sheet'): h.append('<p>Sprite frames, bank %s (%d frames, %s):<br><img src="%s/%s"></p>' % (b['bank'], len(b['frames']), b['sprite_size'], m, b['sheet']))
+        mp = i.get('maps', {})
+        for me in mp.get('maps', []):
+            h.append('<p>Map %d (%s%d x %d screens%s): %s<br><a href="%s/%s"><img src="%s/%s" style="max-height:600px"></a></p>' % (
+                me['map'], me['sub_game'] + ', ' if me.get('sub_game') else '', me['size_screens']['high'], me['size_screens']['wide'],
+                '; graphics not verified: ' + e(me['graphics_not_verified']) if me.get('graphics_not_verified') else '', e(me['use']),
+                m, me['png'], m, me['png']))
+            for u in me.get('unlisted_screens', []):
+                h.append('<p>Unlisted screen %s: %s<br><img src="%s/%s"></p>' % (u['rom'], e(u['note']), m, u['png']))
+        for me in mp.get('not_maps', []):
+            h.append('<p>Map table entry %d (record %s) is not a map: %s</p>' % (me['map'], me['record'], e(me['not_a_map'])))
+        for g in i.get('shooter_sprites', []):
+            h.append('<p>%s sprites (own sprite lists, bank %s)%s</p>' % (e(g['sub_game']), g['bank'], ': ' + e(g['skipped']) if g.get('skipped') else ''))
+            for se in g.get('sets', []):
+                if se.get('sheet'):
+                    h.append('<p>%s (%d frames, CHR bank %s): %s<br><img src="%s/%s"></p>' % (
+                        e(se['set']), len(se['frames']), se['chr_bank'], e(se['evidence']), m, se['sheet']))
+        es = i.get('starfighter')
+        if es:
+            h.append('<p>%s</p>' % e(es['note']))
+            for sc in es['scenes']:
+                if sc.get('same_as_scene') is not None:
+                    h.append('<p>Scene %d (%s): same screens as scene %d</p>' % (sc['scene'], e(sc['name']), sc['same_as_scene'])); continue
+                h.append('<p>Scene %d (%s), palette %s<br>' % (sc['scene'], e(sc['name']), sc['palette']))
+                if sc.get('palette_png'): h.append('<img src="%s/%s"><br>' % (m, sc['palette_png']))
+                h.append(''.join('<img src="%s/%s" title="%s">' % (m, s['png'], s['ppu']) for s in sc['screens'] if s.get('png')) + '</p>')
+            for rd in es['rounds']:
+                h.append('<p>Round %d map (%d x %d screens), palette %s: %s<br>' % (
+                    rd['round'], rd['size_screens']['high'], rd['size_screens']['wide'], rd['palette'], e(rd.get('start', ''))))
+                if rd.get('palette_png'): h.append('<img src="%s/%s"><br>' % (m, rd['palette_png']))
+                h.append('<a href="%s/%s"><img src="%s/%s" style="max-height:600px"></a></p>' % (m, rd['png'], m, rd['png']))
+            h.append('<p>%s</p>' % e(es['metasprite_note']))
+            for ms in es['metasprites']:
+                h.append('<p>Metasprites %s (%s, %d frames, drawn with %s):<br><img src="%s/%s"></p>' % (
+                    e(ms['set']), e(ms['table']), len(ms['frames']), e(ms['drawn_with']), m, ms['sheet']))
         mu = i.get('music')
         if mu:
             h.append('<p>Music and effects: <a href="%s/%s">%s</a></p><table>' % (m, mu['nsf'], e(mu['nsf'])))
