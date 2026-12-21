@@ -1521,6 +1521,7 @@ LCCB9:
 LCCBA:
     .byte $01,$02,$00,$03
 LCCBE:
+; data region $17CCBE-$17CCBE (unused): entry 0 of the per-scene object limit table $CCBE: SpawnRoadObject reads it with LDX SceneNumber / CMP $CCBE,X ($C6C3), and runs only from the PlayScene loop ($C254), which is entered after INC SceneNumber at $C208 (InitGame sets SceneNumber to 0 at $C166; CheckGameComplete ends the game after scene 5), so the index is 1-5 and entry 0 is never read
     .byte $03,$03,$04,$04,$05
 LCCC3:
     .byte $03,$04,$05,$06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12
@@ -1541,9 +1542,95 @@ LCD26:
     .byte $05,$05,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
     .byte $01,$01,$05,$05
 LCD3A:
-    .byte $29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32
+    .byte $29,$2A,$2B,$2C,$2D,$2E,$2F,$30
+; data region $17CD42-$17CD43 (table): entries 8 and 9 (digit frames $31, $32) of the 10-entry digit frame table $CD3A, read by DrawLivesCount ($CB0F/$CB1C) with the ones digit of LivesLeft, which the CMP #$0A / SBC loop at $CAFC leaves in 0-9; LivesLeft is raised by INC at $C80B (object $13) with no upper bound, so 8 and 9 are reachable
+    .byte $31,$32
 LCD44:
 ; data region $17CD44-$17CD4F (table): bank 0BE $CD44: checkpoint camera rows, read by LoadSceneMap ($C2E0) indexed by $0762 = $0760 / 5 (GetCheckpointIndex), $0760 = camera row $8D, which starts at $3B and only decreases, so indexes 0-11
-    .incbin "baserom.bin", $17CD44, $040C   ; 0% read by CPU
+    .byte $05,$0A,$0F,$14,$19,$1E,$23,$28,$2D,$32,$37,$3B,$00,$00,$FA,$FF
+    .byte $F4,$FF,$EE,$FF,$E7,$FF,$E1,$FF,$DB,$FF,$D5,$FF,$CF,$FF,$C8,$FF
+    .byte $C2,$FF,$BC,$FF,$B6,$FF,$B0,$FF,$AA,$FF,$A4,$FF,$9F,$FF,$99,$FF
+    .byte $93,$FF,$8D,$FF,$88,$FF,$82,$FF,$7D,$FF,$78,$FF,$72,$FF,$6D,$FF
+    .byte $68,$FF,$63,$FF,$5E,$FF,$59,$FF,$55,$FF,$50,$FF,$4B,$FF,$47,$FF
+    .byte $43,$FF,$3F,$FF,$3B,$FF,$37,$FF,$33,$FF,$2F,$FF,$2C,$FF,$28,$FF
+    .byte $25,$FF,$22,$FF,$1F,$FF,$1C,$FF,$19,$FF,$16,$FF,$14,$FF,$12,$FF
+    .byte $0F,$FF,$0D,$FF,$0C,$FF,$0A,$FF,$08,$FF,$07,$FF,$05,$FF,$04,$FF
+    .byte $03,$FF,$02,$FF,$02,$FF,$01,$FF,$01,$FF,$01,$FF,$00,$FF,$01,$FF
+    .byte $01,$FF,$01,$FF,$02,$FF,$02,$FF,$03,$FF,$04,$FF,$05,$FF,$07,$FF
+    .byte $08,$FF,$0A,$FF,$0C,$FF,$0D,$FF,$0F,$FF,$12,$FF,$14,$FF,$16,$FF
+    .byte $19,$FF,$1C,$FF,$1F,$FF,$22,$FF,$25,$FF,$28,$FF,$2C,$FF,$2F,$FF
+    .byte $33,$FF,$37,$FF,$3B,$FF,$3F,$FF,$43,$FF,$47,$FF,$4B,$FF,$50,$FF
+    .byte $55,$FF,$59,$FF,$5E,$FF,$63,$FF,$68,$FF,$6D,$FF,$72,$FF,$78,$FF
+    .byte $7D,$FF,$82,$FF,$88,$FF,$8D,$FF,$93,$FF,$99,$FF,$9F,$FF,$A4,$FF
+    .byte $AA,$FF,$B0,$FF,$B6,$FF,$BC,$FF,$C2,$FF,$C8,$FF,$CF,$FF,$D5,$FF
+    .byte $DB,$FF,$E1,$FF,$E7,$FF,$EE,$FF,$F4,$FF,$FA,$FF,$00,$00,$06,$00
+    .byte $0C,$00,$12,$00,$19,$00,$1F,$00,$25,$00,$2B,$00,$31,$00,$38,$00
+    .byte $3E,$00,$44,$00,$4A,$00,$50,$00,$56,$00,$5C,$00,$61,$00,$67,$00
+    .byte $6D,$00,$73,$00,$78,$00,$7E,$00,$83,$00,$88,$00,$8E,$00,$93,$00
+    .byte $98,$00,$9D,$00,$A2,$00,$A7,$00,$AB,$00,$B0,$00,$B5,$00,$B9,$00
+    .byte $BD,$00,$C1,$00,$C5,$00,$C9,$00,$CD,$00,$D1,$00,$D4,$00,$D8,$00
+    .byte $DB,$00,$DE,$00,$E1,$00,$E4,$00,$E7,$00,$EA,$00,$EC,$00,$EE,$00
+    .byte $F1,$00,$F3,$00,$F4,$00,$F6,$00,$F8,$00,$F9,$00,$FB,$00,$FC,$00
+    .byte $FD,$00,$FE,$00,$FE,$00,$FF,$00,$FF,$00,$FF,$00
+; data region $17CED0-$17CED1 (unused): the word $0100 at entry 192 of the library 256-word sine table $CD50 (the rest of the table and of the cosine table counts as copies of Pool Pro's $21E001 table, which has $00FF here; Fungi $05D9B4 has the same $0100 variant); no operand, pointer word or immediate pair in Road Race's banks reaches $CD50-$D14F, so the math tables are library data the game never uses
+    .byte $00,$01,$FF,$00,$FF,$00,$FF,$00,$FE,$00,$FE,$00,$FD,$00,$FC,$00
+    .byte $FB,$00,$F9,$00,$F8,$00,$F6,$00,$F4,$00,$F3,$00,$F1,$00,$EE,$00
+    .byte $EC,$00,$EA,$00,$E7,$00,$E4,$00,$E1,$00,$DE,$00,$DB,$00,$D8,$00
+    .byte $D4,$00,$D1,$00,$CD,$00,$C9,$00,$C5,$00,$C1,$00,$BD,$00,$B9,$00
+    .byte $B5,$00,$B0,$00,$AB,$00,$A7,$00,$A2,$00,$9D,$00,$98,$00,$93,$00
+    .byte $8E,$00,$88,$00,$83,$00,$7E,$00,$78,$00,$73,$00,$6D,$00,$67,$00
+    .byte $61,$00,$5C,$00,$56,$00,$50,$00,$4A,$00,$44,$00,$3E,$00,$38,$00
+    .byte $31,$00,$2B,$00,$25,$00,$1F,$00,$19,$00,$12,$00,$0C,$00,$06,$00
+; data region $17CF50-$17CF51 (unused): the word $0100, first entry of the library cosine table $CF50 (same variant and same check as $CED0: no reference to $CD50-$D14F in Road Race)
+    .byte $00,$01,$FF,$00,$FF,$00,$FF,$00,$FE,$00,$FE,$00,$FD,$00,$FC,$00
+    .byte $FB,$00,$F9,$00,$F8,$00,$F6,$00,$F4,$00,$F3,$00,$F1,$00,$EE,$00
+    .byte $EC,$00,$EA,$00,$E7,$00,$E4,$00,$E1,$00,$DE,$00,$DB,$00,$D8,$00
+    .byte $D4,$00,$D1,$00,$CD,$00,$C9,$00,$C5,$00,$C1,$00,$BD,$00,$B9,$00
+    .byte $B5,$00,$B0,$00,$AB,$00,$A7,$00,$A2,$00,$9D,$00,$98,$00,$93,$00
+    .byte $8E,$00,$88,$00,$83,$00,$7E,$00,$78,$00,$73,$00,$6D,$00,$67,$00
+    .byte $61,$00,$5C,$00,$56,$00,$50,$00,$4A,$00,$44,$00,$3E,$00,$38,$00
+    .byte $31,$00,$2B,$00,$25,$00,$1F,$00,$19,$00,$12,$00,$0C,$00,$06,$00
+    .byte $00,$00,$FA,$FF,$F4,$FF,$EE,$FF,$E7,$FF,$E1,$FF,$DB,$FF,$D5,$FF
+    .byte $CF,$FF,$C8,$FF,$C2,$FF,$BC,$FF,$B6,$FF,$B0,$FF,$AA,$FF,$A4,$FF
+    .byte $9F,$FF,$99,$FF,$93,$FF,$8D,$FF,$88,$FF,$82,$FF,$7D,$FF,$78,$FF
+    .byte $72,$FF,$6D,$FF,$68,$FF,$63,$FF,$5E,$FF,$59,$FF,$55,$FF,$50,$FF
+    .byte $4B,$FF,$47,$FF,$43,$FF,$3F,$FF,$3B,$FF,$37,$FF,$33,$FF,$2F,$FF
+    .byte $2C,$FF,$28,$FF,$25,$FF,$22,$FF,$1F,$FF,$1C,$FF,$19,$FF,$16,$FF
+    .byte $14,$FF,$12,$FF,$0F,$FF,$0D,$FF,$0C,$FF,$0A,$FF,$08,$FF,$07,$FF
+    .byte $05,$FF,$04,$FF,$03,$FF,$02,$FF,$02,$FF,$01,$FF,$01,$FF,$01,$FF
+    .byte $00,$FF,$01,$FF,$01,$FF,$01,$FF,$02,$FF,$02,$FF,$03,$FF,$04,$FF
+    .byte $05,$FF,$07,$FF,$08,$FF,$0A,$FF,$0C,$FF,$0D,$FF,$0F,$FF,$12,$FF
+    .byte $14,$FF,$16,$FF,$19,$FF,$1C,$FF,$1F,$FF,$22,$FF,$25,$FF,$28,$FF
+    .byte $2C,$FF,$2F,$FF,$33,$FF,$37,$FF,$3B,$FF,$3F,$FF,$43,$FF,$47,$FF
+    .byte $4B,$FF,$50,$FF,$55,$FF,$59,$FF,$5E,$FF,$63,$FF,$68,$FF,$6D,$FF
+    .byte $72,$FF,$78,$FF,$7D,$FF,$82,$FF,$88,$FF,$8D,$FF,$93,$FF,$99,$FF
+    .byte $9F,$FF,$A4,$FF,$AA,$FF,$B0,$FF,$B6,$FF,$BC,$FF,$C2,$FF,$C8,$FF
+    .byte $CF,$FF,$D5,$FF,$DB,$FF,$E1,$FF,$E7,$FF,$EE,$FF,$F4,$FF,$FA,$FF
+    .byte $00,$00,$06,$00,$0C,$00,$12,$00,$19,$00,$1F,$00,$25,$00,$2B,$00
+    .byte $31,$00,$38,$00,$3E,$00,$44,$00,$4A,$00,$50,$00,$56,$00,$5C,$00
+    .byte $61,$00,$67,$00,$6D,$00,$73,$00,$78,$00,$7E,$00,$83,$00,$88,$00
+    .byte $8E,$00,$93,$00,$98,$00,$9D,$00,$A2,$00,$A7,$00,$AB,$00,$B0,$00
+    .byte $B5,$00,$B9,$00,$BD,$00,$C1,$00,$C5,$00,$C9,$00,$CD,$00,$D1,$00
+    .byte $D4,$00,$D8,$00,$DB,$00,$DE,$00,$E1,$00,$E4,$00,$E7,$00,$EA,$00
+    .byte $EC,$00,$EE,$00,$F1,$00,$F3,$00,$F4,$00,$F6,$00,$F8,$00,$F9,$00
+    .byte $FB,$00,$FC,$00,$FD,$00,$FE,$00,$FE,$00,$FF,$00,$FF,$00,$FF,$00
 ; data region $17D150-$17D250 (unused): bank 0BE $D150-$D250: an arctangent table of 256 bytes plus one byte $20, the same 257 bytes as Earth'sstarfighter's table at $8E28 (bank 040, read there by its aiming routine with LDA $8E28,Y); no instruction in Road Race has an operand in $D150-$D250 and no recording reads it
-    .incbin "baserom.bin", $17D150, $0EB0   ; never accessed in recorded play
+    .byte $00,$00,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$02,$02,$02
+    .byte $02,$02,$02,$03,$03,$03,$03,$03,$03,$03,$04,$04,$04,$04,$04,$04
+    .byte $05,$05,$05,$05,$05,$05,$06,$06,$06,$06,$06,$06,$06,$07,$07,$07
+    .byte $07,$07,$07,$08,$08,$08,$08,$08,$08,$08,$09,$09,$09,$09,$09,$09
+    .byte $09,$0A,$0A,$0A,$0A,$0A,$0A,$0B,$0B,$0B,$0B,$0B,$0B,$0B,$0C,$0C
+    .byte $0C,$0C,$0C,$0C,$0C,$0D,$0D,$0D,$0D,$0D,$0D,$0D,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$10,$10,$10,$10,$10
+    .byte $10,$10,$11,$11,$11,$11,$11,$11,$11,$11,$12,$12,$12,$12,$12,$12
+    .byte $12,$13,$13,$13,$13,$13,$13,$13,$13,$14,$14,$14,$14,$14,$14,$14
+    .byte $14,$14,$15,$15,$15,$15,$15,$15,$15,$15,$16,$16,$16,$16,$16,$16
+    .byte $16,$16,$16,$17,$17,$17,$17,$17,$17,$17,$17,$17,$18,$18,$18,$18
+    .byte $18,$18,$18,$18,$18,$19,$19,$19,$19,$19,$19,$19,$19,$19,$1A,$1A
+    .byte $1A,$1A,$1A,$1A,$1A,$1A,$1A,$1A,$1B,$1B,$1B,$1B,$1B,$1B,$1B,$1B
+    .byte $1B,$1B,$1B,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1C,$1D,$1D,$1D
+    .byte $1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1E,$1E,$1E,$1E,$1E,$1E,$1E
+    .byte $1E,$1E,$1E,$1E,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F,$1F
+    .byte $20
+; data region $17D251-$17D290 (unused): 64-byte library table after the arctangent table $D150 (two runs of 32 bytes stepping by 8: $BC down to $C4 and $44 up to $3C), the same bytes as Paddle Ball $DF87 and Go Bang $D6CD; no operand, pointer word or immediate pair in Road Race reaches it
+    .incbin "baserom.bin", $17D251, $0DAF   ; never accessed in recorded play

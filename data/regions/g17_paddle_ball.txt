@@ -271,3 +271,5 @@
 1BF033 1BF07C unused ; bank 0DF $F033-$F07B: rest of the uncalled map routine at $F007
 1BFC2A 1BFC2B unused ; bank 0DF $FC2A: RTS after JMP (NMIFunPtr) at $FC27; no branch or jump reaches it
 1BFFFE 1C0000 other ; bank 0DF $FFFE: the CPU's IRQ/BRK vector (.addr IRQ); read by the CPU only on an interrupt, which no recording had
+1BDC06 1BDC08 unused ; the word $0100 at entry 192 of the library 256-word sine table $DA86 (the rest of the sine and cosine tables counts as copies of Pool Pro's, which has $00FF here; the same $0100 variant as Road Race $CED0 and Fungi); no instruction operand or immediate pair in Paddle Ball reaches $DA86-$DE85 (the nearest reads are LDA $DA80/$DA81/$DA85 at $D52C/$C943/$C922, before the table)
+1BDC86 1BDC88 unused ; the word $0100, first entry of the library cosine table $DC86; same variant and same check as $DC06

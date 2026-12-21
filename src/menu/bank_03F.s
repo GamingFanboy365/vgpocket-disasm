@@ -4,7 +4,9 @@
 
     .byte $EA
 LE001:
-    .byte $00,$0E,$05,$0E,$0A,$0C,$0E,$05,$0F
+    .byte $00,$0E,$05,$0E,$0A,$0C,$0E,$05
+; data region $07E009-$07E009 (unused): bank 03F $E009: ninth byte ($0F) of the version digit table LE001 ($E001); DrawVersionDigits reads LE001,Y at $C7CA for Y = 0-7 only (INY / CPY #$08 / BNE at $C7E8-$C7EB), and no other operand reaches $E009
+    .byte $0F
 ; data region $07E00A-$07E02F (unused): code: five small routines for a byte stack at $0600 with pointer $0D (init $E00A: $0D = $FF; push/pop with X at $E00F/$E018, with Y at $E020/$E029), the same bytes as at $E001 in Get It Right, Rainbows and Bird Craze; no JSR/JMP or pointer to them in the code banks (word hits only in graphics and data banks and one inside AND #$0F / CPX at $866E)
     .byte $A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6,$0D
     .byte $BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60,$A4

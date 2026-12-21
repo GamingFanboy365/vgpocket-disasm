@@ -75,32 +75,46 @@ B17C_A024:
 B17C_A025:
     .byte $3A
 B17C_A026:
-    .byte $03,$3A,$03
+    .byte $03
+; data region $2F8027-$2F8028 (unused): bank 17C $A027-$A028: the word $033A again, the same as the word $A025 before it (read at $B9BF/$B9C4); no instruction refers to it: bank 17C $A001-$A06A is read only by fixed LDA abs instructions on the word bytes (labels B17C_A001 to B17C_A069) and by two indexed reads, LDA $A009,X / $A00A,X with X = HeldPiece * 2 ($A85D, $AE53; HeldPiece is 0-6 or $0B by every store: $A7BA-$A814, $AA4B, $AE7F, $B114, $B5DF-$B639, $DA34 putting back the value pushed from it, $DB2D-$DBAB, so at most $A020) and LDA $A06B,X ($DC16)
+    .byte $3A,$03
 B17C_A029:
     .byte $0A
 B17C_A02A:
-    .byte $00,$0B,$00,$0C,$00,$0D,$00,$0E,$00,$0F,$00,$10,$00,$11,$00,$12
-    .byte $00,$13,$00,$00,$00,$FF
+    .byte $00
+; data region $2F802B-$2F803F (unused): bank 17C $A02B-$A03F: the words $000B-$0013 that continue the word $000A at $A029 (the base for the piece count digits), then $0000 and an $FF end byte: a list of the digit numbers that the code computes instead as $A029 plus PieceCounts ($ADC9-$ADCD, $ADDC-$ADE0); no instruction refers to it: bank 17C $A001-$A06A is read only by fixed LDA abs instructions on the word bytes (labels B17C_A001 to B17C_A069) and by two indexed reads, LDA $A009,X / $A00A,X with X = HeldPiece * 2 ($A85D, $AE53; HeldPiece is 0-6 or $0B by every store: $A7BA-$A814, $AA4B, $AE7F, $B114, $B5DF-$B639, $DA34 putting back the value pushed from it, $DB2D-$DBAB, so at most $A020) and LDA $A06B,X ($DC16)
+    .byte $0B,$00,$0C,$00,$0D,$00,$0E,$00,$0F,$00,$10,$00,$11,$00,$12,$00
+    .byte $13,$00,$00,$00,$FF
 B17C_A040:
     .byte $9A
 B17C_A041:
-    .byte $03,$FF
+    .byte $03
+; data region $2F8042-$2F8042 (unused): bank 17C $A042: an $FF end byte after a word group of this table (the words before it are read with fixed LDA abs pairs, e.g. $A040/$A041 at $AC73/$AC79, $A043/$A044 at $A843/$A849); no instruction refers to it: bank 17C $A001-$A06A is read only by fixed LDA abs instructions on the word bytes (labels B17C_A001 to B17C_A069) and by two indexed reads, LDA $A009,X / $A00A,X with X = HeldPiece * 2 ($A85D, $AE53; HeldPiece is 0-6 or $0B by every store: $A7BA-$A814, $AA4B, $AE7F, $B114, $B5DF-$B639, $DA34 putting back the value pushed from it, $DB2D-$DBAB, so at most $A020) and LDA $A06B,X ($DC16)
+    .byte $FF
 B17C_A043:
     .byte $9C
 B17C_A044:
-    .byte $03,$FF
+    .byte $03
+; data region $2F8045-$2F8045 (unused): bank 17C $A045: an $FF end byte after a word group of this table (the words before it are read with fixed LDA abs pairs, e.g. $A040/$A041 at $AC73/$AC79, $A043/$A044 at $A843/$A849); no instruction refers to it: bank 17C $A001-$A06A is read only by fixed LDA abs instructions on the word bytes (labels B17C_A001 to B17C_A069) and by two indexed reads, LDA $A009,X / $A00A,X with X = HeldPiece * 2 ($A85D, $AE53; HeldPiece is 0-6 or $0B by every store: $A7BA-$A814, $AA4B, $AE7F, $B114, $B5DF-$B639, $DA34 putting back the value pushed from it, $DB2D-$DBAB, so at most $A020) and LDA $A06B,X ($DC16)
+    .byte $FF
 B17C_A046:
     .byte $9E
 B17C_A047:
-    .byte $03,$FF
+    .byte $03
+; data region $2F8048-$2F8048 (unused): bank 17C $A048: an $FF end byte after a word group of this table (the words before it are read with fixed LDA abs pairs, e.g. $A040/$A041 at $AC73/$AC79, $A043/$A044 at $A843/$A849); no instruction refers to it: bank 17C $A001-$A06A is read only by fixed LDA abs instructions on the word bytes (labels B17C_A001 to B17C_A069) and by two indexed reads, LDA $A009,X / $A00A,X with X = HeldPiece * 2 ($A85D, $AE53; HeldPiece is 0-6 or $0B by every store: $A7BA-$A814, $AA4B, $AE7F, $B114, $B5DF-$B639, $DA34 putting back the value pushed from it, $DB2D-$DBAB, so at most $A020) and LDA $A06B,X ($DC16)
+    .byte $FF
 B17C_A049:
     .byte $22
 B17C_A04A:
-    .byte $02,$FF
+    .byte $02
+; data region $2F804B-$2F804B (unused): bank 17C $A04B: an $FF end byte after a word group of this table (the words before it are read with fixed LDA abs pairs, e.g. $A040/$A041 at $AC73/$AC79, $A043/$A044 at $A843/$A849); no instruction refers to it: bank 17C $A001-$A06A is read only by fixed LDA abs instructions on the word bytes (labels B17C_A001 to B17C_A069) and by two indexed reads, LDA $A009,X / $A00A,X with X = HeldPiece * 2 ($A85D, $AE53; HeldPiece is 0-6 or $0B by every store: $A7BA-$A814, $AA4B, $AE7F, $B114, $B5DF-$B639, $DA34 putting back the value pushed from it, $DB2D-$DBAB, so at most $A020) and LDA $A06B,X ($DC16)
+    .byte $FF
 B17C_A04C:
     .byte $A2
 B17C_A04D:
-    .byte $02,$FF
+    .byte $02
+; data region $2F804E-$2F804E (unused): bank 17C $A04E: an $FF end byte after a word group of this table (the words before it are read with fixed LDA abs pairs, e.g. $A040/$A041 at $AC73/$AC79, $A043/$A044 at $A843/$A849); no instruction refers to it: bank 17C $A001-$A06A is read only by fixed LDA abs instructions on the word bytes (labels B17C_A001 to B17C_A069) and by two indexed reads, LDA $A009,X / $A00A,X with X = HeldPiece * 2 ($A85D, $AE53; HeldPiece is 0-6 or $0B by every store: $A7BA-$A814, $AA4B, $AE7F, $B114, $B5DF-$B639, $DA34 putting back the value pushed from it, $DB2D-$DBAB, so at most $A020) and LDA $A06B,X ($DC16)
+    .byte $FF
 B17C_A04F:
     .byte $62
 B17C_A050:
@@ -116,7 +130,9 @@ B17C_A054:
 B17C_A055:
     .byte $66
 B17C_A056:
-    .byte $01,$FF
+    .byte $01
+; data region $2F8057-$2F8057 (unused): bank 17C $A057: an $FF end byte after a word group of this table (the words before it are read with fixed LDA abs pairs, e.g. $A040/$A041 at $AC73/$AC79, $A043/$A044 at $A843/$A849); no instruction refers to it: bank 17C $A001-$A06A is read only by fixed LDA abs instructions on the word bytes (labels B17C_A001 to B17C_A069) and by two indexed reads, LDA $A009,X / $A00A,X with X = HeldPiece * 2 ($A85D, $AE53; HeldPiece is 0-6 or $0B by every store: $A7BA-$A814, $AA4B, $AE7F, $B114, $B5DF-$B639, $DA34 putting back the value pushed from it, $DB2D-$DBAB, so at most $A020) and LDA $A06B,X ($DC16)
+    .byte $FF
 B17C_A058:
     .byte $E2
 B17C_A059:
@@ -140,28 +156,39 @@ B17C_A061:
 B17C_A062:
     .byte $E7
 B17C_A063:
-    .byte $01,$FF
+    .byte $01
+; data region $2F8064-$2F8064 (unused): bank 17C $A064: an $FF end byte after a word group of this table (the words before it are read with fixed LDA abs pairs, e.g. $A040/$A041 at $AC73/$AC79, $A043/$A044 at $A843/$A849); no instruction refers to it: bank 17C $A001-$A06A is read only by fixed LDA abs instructions on the word bytes (labels B17C_A001 to B17C_A069) and by two indexed reads, LDA $A009,X / $A00A,X with X = HeldPiece * 2 ($A85D, $AE53; HeldPiece is 0-6 or $0B by every store: $A7BA-$A814, $AA4B, $AE7F, $B114, $B5DF-$B639, $DA34 putting back the value pushed from it, $DB2D-$DBAB, so at most $A020) and LDA $A06B,X ($DC16)
+    .byte $FF
 B17C_A065:
     .byte $22
 B17C_A066:
-    .byte $03,$FF
+    .byte $03
+; data region $2F8067-$2F8067 (unused): bank 17C $A067: an $FF end byte after a word group of this table (the words before it are read with fixed LDA abs pairs, e.g. $A040/$A041 at $AC73/$AC79, $A043/$A044 at $A843/$A849); no instruction refers to it: bank 17C $A001-$A06A is read only by fixed LDA abs instructions on the word bytes (labels B17C_A001 to B17C_A069) and by two indexed reads, LDA $A009,X / $A00A,X with X = HeldPiece * 2 ($A85D, $AE53; HeldPiece is 0-6 or $0B by every store: $A7BA-$A814, $AA4B, $AE7F, $B114, $B5DF-$B639, $DA34 putting back the value pushed from it, $DB2D-$DBAB, so at most $A020) and LDA $A06B,X ($DC16)
+    .byte $FF
 B17C_A068:
     .byte $6A
 B17C_A069:
-    .byte $00,$FF
+    .byte $00
+; data region $2F806A-$2F806A (unused): bank 17C $A06A: an $FF end byte after a word group of this table (the words before it are read with fixed LDA abs pairs, e.g. $A040/$A041 at $AC73/$AC79, $A043/$A044 at $A843/$A849); no instruction refers to it: bank 17C $A001-$A06A is read only by fixed LDA abs instructions on the word bytes (labels B17C_A001 to B17C_A069) and by two indexed reads, LDA $A009,X / $A00A,X with X = HeldPiece * 2 ($A85D, $AE53; HeldPiece is 0-6 or $0B by every store: $A7BA-$A814, $AA4B, $AE7F, $B114, $B5DF-$B639, $DA34 putting back the value pushed from it, $DB2D-$DBAB, so at most $A020) and LDA $A06B,X ($DC16)
+    .byte $FF
 B17C_A06B:
     .byte $09,$05,$0A,$06,$03,$0C,$00,$12,$E0,$23,$F0,$26,$E0,$63,$E0,$85
-    .byte $E0,$FF,$EE,$A3,$06,$AD,$A3,$06,$C9,$0A,$D0,$32,$A9,$00,$8D,$A3
-    .byte $06,$EE,$A4,$06,$AD,$A4,$06,$C9,$0A,$D0,$23,$A9,$00,$8D,$A4,$06
-    .byte $EE,$A5,$06,$AD,$A5,$06,$C9,$0A,$D0,$14,$A9,$00,$8D,$A5,$06,$EE
-    .byte $A6,$06,$AD,$A6,$06,$C9,$0A,$D0,$05,$A9,$00,$8D,$A6,$06,$60,$AD
+    .byte $E0,$FF
+; data region $2F807D-$2F8097 (unused): code: bank 17C $A07D-$A097, the start of the routine $A07D (INC $06A3 with decimal carry into $06A4-$06A6: add 100 to player 1's score; its end $A098-$A0B9 is identified as a copy), part of an unused two-player score library; its only caller is the player dispatcher $A311 (JSR $A07D at $A31C), which nothing calls (no JSR/JMP, jump table word or operand for $A311 in Road Works' code banks; word matches only in the data banks 179/17B and inside other instructions' operands in bank 17F)
+    .byte $EE,$A3,$06,$AD,$A3,$06,$C9,$0A,$D0,$32,$A9,$00,$8D,$A3,$06,$EE
+    .byte $A4,$06,$AD,$A4,$06,$C9,$0A,$D0,$23,$A9,$00,$8D,$A4,$06,$EE,$A5
+    .byte $06,$AD,$A5,$06,$C9,$0A,$D0,$14,$A9,$00,$8D,$A5,$06,$EE,$A6,$06
+    .byte $AD,$A6,$06,$C9,$0A,$D0,$05,$A9,$00,$8D,$A6,$06,$60,$AD
+; data region $2F80BB-$2F80D9 (unused): code: bank 17C $A0BB-$A0D9, inside the routine $A0BA (LDA $06A3 / CLC / ADC #$05 with carry into $06A4-$06A6: add 500 to player 1's score), called only from the unused dispatcher $A320 (JSR $A0BA at $A325)
     .byte $A3,$06,$18,$69,$05,$8D,$A3,$06,$AD,$A3,$06,$38,$E9,$0A,$90,$30
     .byte $8D,$A3,$06,$EE,$A4,$06,$AD,$A4,$06,$C9,$0A,$D0,$23,$A9,$00,$8D
     .byte $A4,$06,$EE,$A5,$06,$AD,$A5,$06,$C9,$0A,$D0,$14,$A9,$00,$8D,$A5
     .byte $06,$EE,$A6,$06,$AD,$A6,$06,$C9,$0A,$D0,$05,$A9,$00,$8D,$A6,$06
-    .byte $60,$EE,$A4,$06,$AD,$A4,$06,$C9,$0A,$D0,$23,$A9,$00,$8D,$A4,$06
-    .byte $EE,$A5,$06,$AD,$A5,$06,$C9,$0A,$D0,$14,$A9,$00,$8D,$A5,$06,$EE
-    .byte $A6,$06,$AD,$A6,$06,$C9,$0A,$D0,$05,$A9,$00,$8D,$A6,$06,$60
+    .byte $60
+; data region $2F80FC-$2F8107 (unused): code: bank 17C $A0FC-$A107, the start of the routine $A0FC (INC $06A4 with carry into $06A5/$06A6: add 1000 to player 1's score), called only from the unused dispatcher $A33E (JSR $A0FC at $A343)
+    .byte $EE,$A4,$06,$AD,$A4,$06,$C9,$0A,$D0,$23,$A9,$00,$8D,$A4,$06,$EE
+    .byte $A5,$06,$AD,$A5,$06,$C9,$0A,$D0,$14,$A9,$00,$8D,$A5,$06,$EE,$A6
+    .byte $06,$AD,$A6,$06,$C9,$0A,$D0,$05,$A9,$00,$8D,$A6,$06,$60
 Add5000ToScore:
 ; adds 5 to score digit $06A4 with carry into $06A5/$06A6 (digits $06A1-$06A6, $06A6 highest)
     LDA ScoreDigits+3           ; A12A
@@ -187,6 +214,7 @@ Add5000ToScore:
     STA ScoreDigits+5           ; A159
 B17C_A15C:
     RTS                         ; A15C
+; data region $2F815D-$2F8177 (unused): code: bank 17C $A15D-$A177, a routine that takes 1 from player 1's score digit $06A1 with borrow from $06A2 (LDA $06A1 / BEQ / DEC $06A1 / JMP $A1B9; LDA $06A2 / BEQ / DEC $06A2 / LDA #$09 / STA $06A1 / JMP $A1B9), called only from the unused dispatcher $A32F (JSR $A15D at $A334); Subtract100FromScore follows at $A178
     .byte $AD,$A1,$06,$F0,$06,$CE,$A1,$06,$4C,$B9,$A1,$AD,$A2,$06,$F0,$0B
     .byte $CE,$A2,$06,$A9,$09,$8D,$A1,$06,$4C,$B9,$A1
 Subtract100FromScore:
@@ -242,19 +270,21 @@ B17C_A1B9:
     .byte $06,$8D,$A8,$06,$8D,$A9,$06,$8D,$AA,$06,$4C,$10,$A3,$AD,$AC,$06
     .byte $F0,$14,$CE,$AC,$06,$A9,$09,$8D,$A7,$06,$8D,$A8,$06,$8D,$A9,$06
     .byte $8D,$AA,$06,$8D,$AB,$06,$60,$AD,$B6,$06,$F0,$06,$20,$BA,$A1,$4C
-    .byte $1F,$A3,$20,$7D,$A0,$60,$AD,$B6,$06,$D0,$06,$20,$BA,$A0,$4C,$2E
-    .byte $A3,$20,$F7,$A1,$60,$AD,$B6,$06,$D0,$06,$20,$5D,$A1,$4C,$3D,$A3
-    .byte $20,$9A,$A2,$60,$AD,$B6,$06,$D0,$06,$20,$FC,$A0,$4C,$4C,$A3,$20
-    .byte $39,$A2,$60,$AD,$B6,$06,$D0,$06,$20,$2A,$A1,$4C,$5B,$A3,$20,$67
-    .byte $A2,$60,$AD,$B6,$06,$D0,$06,$CE,$AF,$06,$4C,$6A,$A3,$CE,$B0,$06
-    .byte $60,$AD,$B6,$06,$D0,$06,$EE,$AD,$06,$4C,$79,$A3,$EE,$AE,$06,$60
-    .byte $AD,$B6,$06,$D0,$0F,$AD,$B1,$06,$8D,$B7,$06,$AD,$B2,$06,$8D,$B8
-    .byte $06,$4C,$9A,$A3,$AD,$B3,$06,$8D,$B7,$06,$AD,$B4,$06,$8D,$B8,$06
-    .byte $60,$AD,$B6,$06,$D0,$0F,$AD,$B7,$06,$8D,$B1,$06,$AD,$B8,$06,$8D
-    .byte $B2,$06,$4C,$BB,$A3,$AD,$B7,$06,$8D,$B3,$06,$AD,$B8,$06,$8D,$B4
-    .byte $06,$60,$AD,$B6,$06,$D0,$09,$AD,$AD,$06,$8D,$B5,$06,$4C,$D0,$A3
-    .byte $AD,$AE,$06,$8D,$B5,$06,$60,$AD,$B6,$06,$D0,$09,$AD,$B5,$06,$8D
-    .byte $AD,$06,$4C,$E5,$A3,$AD,$B5,$06,$8D,$AE,$06,$60
+    .byte $1F,$A3,$20,$7D,$A0,$60,$AD,$B6,$06
+; data region $2F8323-$2F83E5 (unused): code: bank 17C $A323-$A3E5, the rest of the two-player dispatchers $A311-$A3E5: each loads the player number $06B6 and branches to the player 1 or player 2 version ($A320: $A0BA/$A1F7, $A32F: $A15D/$A29A, $A33E: $A0FC/$A239, $A34D: Add5000ToScore $A12A/$A267, $A35C: DEC $06AF/$06B0, $A36B: INC $06AD/$06AE, $A37A and $A39B: copy $06B1/$06B2 or $06B3/$06B4 to and from $06B7/$06B8, $A3BC and $A3D1: $06AD/$06AE to and from $06B5); no JSR/JMP, jump table word or operand for any of $A311-$A3E5 in Road Works' code banks (word matches only in data banks 179/17B); no decoded instruction in Road Works reads or writes $06B6, and the game calls the player 1 routines Add5000ToScore and Subtract100FromScore directly ($B58C, $DC24)
+    .byte $D0,$06,$20,$BA,$A0,$4C,$2E,$A3,$20,$F7,$A1,$60,$AD,$B6,$06,$D0
+    .byte $06,$20,$5D,$A1,$4C,$3D,$A3,$20,$9A,$A2,$60,$AD,$B6,$06,$D0,$06
+    .byte $20,$FC,$A0,$4C,$4C,$A3,$20,$39,$A2,$60,$AD,$B6,$06,$D0,$06,$20
+    .byte $2A,$A1,$4C,$5B,$A3,$20,$67,$A2,$60,$AD,$B6,$06,$D0,$06,$CE,$AF
+    .byte $06,$4C,$6A,$A3,$CE,$B0,$06,$60,$AD,$B6,$06,$D0,$06,$EE,$AD,$06
+    .byte $4C,$79,$A3,$EE,$AE,$06,$60,$AD,$B6,$06,$D0,$0F,$AD,$B1,$06,$8D
+    .byte $B7,$06,$AD,$B2,$06,$8D,$B8,$06,$4C,$9A,$A3,$AD,$B3,$06,$8D,$B7
+    .byte $06,$AD,$B4,$06,$8D,$B8,$06,$60,$AD,$B6,$06,$D0,$0F,$AD,$B7,$06
+    .byte $8D,$B1,$06,$AD,$B8,$06,$8D,$B2,$06,$4C,$BB,$A3,$AD,$B7,$06,$8D
+    .byte $B3,$06,$AD,$B8,$06,$8D,$B4,$06,$60,$AD,$B6,$06,$D0,$09,$AD,$AD
+    .byte $06,$8D,$B5,$06,$4C,$D0,$A3,$AD,$AE,$06,$8D,$B5,$06,$60,$AD,$B6
+    .byte $06,$D0,$09,$AD,$B5,$06,$8D,$AD,$06,$4C,$E5,$A3,$AD,$B5,$06,$8D
+    .byte $AE,$06,$60
 CountUpTime:
 ; time digits $06B9 (0-9), $06BA (0-5), $06BB (0-9), $06BC (0-5): mm:ss
     INC TimeDigits              ; A3E6
@@ -918,7 +948,9 @@ ResetPlacedRange:
     STA PlacedRangeStart        ; A9B2
 B17C_A9B5:
     RTS                         ; A9B5
-    .byte $AD,$1F,$06,$D0,$0A,$A9,$62,$8D,$1C,$06,$A9,$01,$8D,$1D,$06,$60
+    .byte $AD
+; data region $2F89B7-$2F89C5 (unused): code: bank 17C $A9B7-$A9C5, the routine $A9B6 after ResetPlacedRange (its first byte is the dummy read after that routine's RTS at $A9B5): unless KeepPlacedRange ($061F) is set, PlacedRangeEnd = $62 and PlacedRangeStart = 1 (ResetPlacedRange at $A9A6 does the same with $02/$01), RTS at $A9C5; no JSR/JMP, word or operand for $A9B6 in Road Works' banks
+    .byte $1F,$06,$D0,$0A,$A9,$62,$8D,$1C,$06,$A9,$01,$8D,$1D,$06,$60
 MoveCursorTowardTarget:
 ; steps the cursor right/left/down/up toward ($062B,$062C) from ($0629,$062A); $062E/$062F set within 8 px, $062D = both
     LDA DemoTargetX             ; A9C6
@@ -1807,10 +1839,12 @@ ReturnHeldPiece:
     STA HeldPiece               ; B114
 B17C_B117:
     RTS                         ; B117
-    .byte $20,$68,$DC,$60,$AD,$BA,$06,$D0,$33,$AD,$BB,$06,$D0,$2E,$AD,$BC
-    .byte $06,$D0,$29,$AD,$B9,$06,$C9,$05,$B0,$22,$A9,$00,$8D,$17,$06,$A9
-    .byte $01,$8D,$1A,$06,$A9,$00,$8D,$1B,$06,$20,$71,$A4,$A9,$01,$8D,$1F
-    .byte $06,$A9,$62,$8D,$1C,$06,$A9,$01,$8D,$1D,$06,$60,$20,$FA,$B0,$60
+    .byte $20,$68,$DC,$60,$AD,$BA,$06,$D0,$33,$AD,$BB,$06
+; data region $2F9124-$2F9157 (unused): code: bank 17C $B124-$B157, the rest of the routine $B11C (whose first bytes are identified as a copy): when the time digits read under 5 seconds ($06BA, $06BB, $06BC zero and $06B9 < 5, CMP #$05 at $B12F) it clears NoFieldRedraw, sets ScoreDrawPending, clears CountsDrawn, calls AdvanceLevel ($A471), sets KeepPlacedRange and the placed range $62/$01, then RTS at $B154; then $B155 JSR $B0FA / RTS; no JSR/JMP, jump table word or operand for $B11C or $B155 in Road Works' code banks (word matches only in data bank 17D)
+    .byte $D0,$2E,$AD,$BC,$06,$D0,$29,$AD,$B9,$06,$C9,$05,$B0,$22,$A9,$00
+    .byte $8D,$17,$06,$A9,$01,$8D,$1A,$06,$A9,$00,$8D,$1B,$06,$20,$71,$A4
+    .byte $A9,$01,$8D,$1F,$06,$A9,$62,$8D,$1C,$06,$A9,$01,$8D,$1D,$06,$60
+    .byte $20,$FA,$B0,$60
 DrawSprites:
 ; BlinkPauseSprite, DrawCursor, then the sprite at $0658/$065A
     JSR BlinkPauseSprite        ; B158
@@ -2203,6 +2237,7 @@ MoveVanAlongRoad:
     LDA RoadDone                ; B474
     BNE B17C_B486               ; B477
     JMP B17C_B5B8               ; B479
+; data region $2F947C-$2F9485 (unused): code: bank 17C $B47C-$B485, LDA #$00 / STA RoadSquare / LDA #$05 / STA RoadEntry (the start values CheckRoadConnected uses) after the JMP $B5B8 at $B479; the BNE at $B477 skips to $B486, and no branch, jump or operand reaches $B47C-$B485, so the instructions are dead code
     .byte $A9,$00,$8D,$65,$07,$A9,$05,$8D,$66,$07
 B17C_B486:
     LDA VanStepDelay            ; B486
@@ -2403,13 +2438,15 @@ B17C_B6A3:
     JMP B17C_B5CC               ; B6A3
 B17C_B6A6:
     RTS                         ; B6A6
-    .byte $AD,$68,$A0,$8D,$02,$06,$AD,$69,$A0,$8D,$01,$06,$20,$4C,$B4,$AD
-    .byte $67,$07,$0A,$0A,$18,$6D,$01,$06,$8D,$01,$06,$AD,$02,$06,$69,$00
-    .byte $8D,$02,$06,$A9,$00,$8D,$04,$06,$AD,$68,$07,$8D,$03,$06,$18,$2E
-    .byte $03,$06,$2E,$04,$06,$2E,$03,$06,$2E,$04,$06,$2E,$03,$06,$2E,$04
-    .byte $06,$2E,$03,$06,$2E,$04,$06,$2E,$03,$06,$2E,$04,$06,$2E,$03,$06
-    .byte $2E,$04,$06,$2E,$03,$06,$2E,$04,$06,$AD,$01,$06,$18,$6D,$03,$06
-    .byte $8D,$01,$06,$AD,$02,$06,$6D,$04,$06,$8D,$02,$06,$60
+    .byte $AD
+; data region $2F96A8-$2F9713 (unused): code: bank 17C $B6A8-$B713, the routine $B6A7 (its first byte is read as the dummy read after the RTS at $B6A6): grid address from the base word $A068/$A069 plus SplitUnits * 4 (after JSR SplitTensAndUnits $B44C) plus SplitTens shifted left 7 times (seven ROL $0603 / ROL $0604 pairs, SplitTens * 128), RTS at $B713, a variant of DrawGridSquare's address computation ($BD4E); no JSR/JMP, jump table word or operand for $B6A7 in Road Works' code banks (word matches only in the graphics banks 179/17A)
+    .byte $68,$A0,$8D,$02,$06,$AD,$69,$A0,$8D,$01,$06,$20,$4C,$B4,$AD,$67
+    .byte $07,$0A,$0A,$18,$6D,$01,$06,$8D,$01,$06,$AD,$02,$06,$69,$00,$8D
+    .byte $02,$06,$A9,$00,$8D,$04,$06,$AD,$68,$07,$8D,$03,$06,$18,$2E,$03
+    .byte $06,$2E,$04,$06,$2E,$03,$06,$2E,$04,$06,$2E,$03,$06,$2E,$04,$06
+    .byte $2E,$03,$06,$2E,$04,$06,$2E,$03,$06,$2E,$04,$06,$2E,$03,$06,$2E
+    .byte $04,$06,$2E,$03,$06,$2E,$04,$06,$AD,$01,$06,$18,$6D,$03,$06,$8D
+    .byte $01,$06,$AD,$02,$06,$6D,$04,$06,$8D,$02,$06,$60
 BlinkPauseSprite:
 ; only while $0623 is set: blinks sprite $0E at X $88, Y $70 every 10 frames
     LDA Paused                  ; B714
@@ -2440,8 +2477,10 @@ B17C_B72E:
     JSR DrawSpriteByIndex       ; B74C
 B17C_B74F:
     RTS                         ; B74F
-    .byte $20,$B5,$E1,$A5,$34,$29,$20,$F0,$08,$AD,$23,$06,$49,$01,$8D,$23
-    .byte $06,$60
+    .byte $20
+; data region $2F9751-$2F9761 (unused): code: bank 17C $B751-$B761, the routine $B750 (its first byte is the dummy read after the RTS at $B74F): JSR $E1B5, LDA $34 / AND #$20 / BEQ, then Paused ($0623) EOR #$01: a Select-button pause toggle; Paused is otherwise only cleared (InitPlayState) and tested, and no JSR/JMP, word or operand for $B750 exists in Road Works' code banks
+    .byte $B5,$E1,$A5,$34,$29,$20,$F0,$08,$AD,$23,$06,$49,$01,$8D,$23,$06
+    .byte $60
 MarkPieceSlot0:
 ; when $0674: queues piece image A009 at bar position A065, $0673 = 1
     LDA PieceSlotFlags+1        ; B762

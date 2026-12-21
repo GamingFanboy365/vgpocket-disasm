@@ -508,6 +508,7 @@
     .byte $01,$36,$07,$07,$18,$1B,$07,$00,$07,$07,$18,$1B,$07,$07,$07,$00
     .byte $0E,$1B,$07,$07,$07,$0E,$00,$00,$00,$07,$07,$0E,$00,$00,$00,$00
     .byte $00,$0E,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $299E09-$299E90 (unused): bank 14C $BE09-$BE90: 17 block rows of 8 zero bytes before the first row area 3 reads: rows are read from $B511 plus PatternOffset, which is set only to $08F0 ($C35B-$C362) and only decreased ($C93B-$C948; these are the only stores to it), so the highest byte read is $BE08; areas 1 and 2 have the same 136-byte zero run before their block tables (counted as padding there)
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -540,6 +541,7 @@
     .byte $07,$1A,$07,$00,$1A,$1A,$07,$06
 ; data region $299FC9-$299FCC (table): area 3 block tiles: 4 tile numbers per block at $BE91 + block*4 (SetBlockTilePointer $C9ED, read at $C8A5/$C919) for block $4E, which the area rows use
     .byte $07,$1A,$00,$06,$1A,$06,$07,$1A,$07,$1A,$1A,$06,$06,$07,$07,$00
-    .byte $07,$06,$00,$1A,$07,$06,$06,$07,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $07,$06,$00,$1A,$07,$06,$06,$07
+; data region $299FE1-$299FFF (unused): bank 14C $BFE1-$BFFF: $00 fill to the end of the bank after the last block entry area 3 uses ($53 at $BFDD-$BFE0) of its block table $BE91
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

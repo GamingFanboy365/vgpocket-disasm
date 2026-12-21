@@ -26,19 +26,25 @@ B17D_8021:
 ; data region $2FA021-$2FA032 (table): bank 17D: sprite record at $8021 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
     .byte $00,$00
     .addr B17D_82C1             ; 8023
-    .byte $00,$00,$00,$00,$00,$00,$06,$0C,$00,$0C,$06,$09,$0A,$07,$37,$04
-    .byte $FA,$F7,$00,$00,$FA,$FF,$01,$00,$02,$F7,$02,$00,$02,$FF,$03,$00
+    .byte $00,$00,$00,$00,$00,$00,$06,$0C,$00,$0C,$06,$09,$0A,$07
+; data region $2FA033-$2FA033 (unused): bank 17D $8033: byte +$12 of the sprite frame record $8021 (an entry of the frame table $8001), the one header byte no routine reads: SetObjectChrBanks reads +0/+1, SetObjectPalettes +2..+9 (loop ends at CPY #$0A, $F209), SetObjectHitbox +$0A..+$11 (LDY #$0A and seven INY from $F0BF) and DrawSpriteRecord starts at the count +$13 (LDY #$13 at $F213)
+    .byte $37,$04,$FA,$F7,$00,$00,$FA,$FF,$01,$00,$02,$F7,$02,$00,$02,$FF
+    .byte $03,$00
 B17D_8045:
 ; data region $2FA045-$2FA056 (table): bank 17D: sprite record at $8045 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
     .byte $00,$00
     .addr B17D_82C1             ; 8047
-    .byte $00,$00,$00,$00,$00,$00,$06,$0C,$00,$0C,$06,$09,$0A,$07,$37,$04
-    .byte $FA,$F7,$04,$00,$FA,$FF,$05,$00,$02,$F7,$00,$00,$02,$FF,$06,$00
+    .byte $00,$00,$00,$00,$00,$00,$06,$0C,$00,$0C,$06,$09,$0A,$07
+; data region $2FA057-$2FA057 (unused): bank 17D $8057: byte +$12 of the sprite frame record $8045 (an entry of the frame table $8001), the one header byte no routine reads: SetObjectChrBanks reads +0/+1, SetObjectPalettes +2..+9 (loop ends at CPY #$0A, $F209), SetObjectHitbox +$0A..+$11 (LDY #$0A and seven INY from $F0BF) and DrawSpriteRecord starts at the count +$13 (LDY #$13 at $F213)
+    .byte $37,$04,$FA,$F7,$04,$00,$FA,$FF,$05,$00,$02,$F7,$00,$00,$02,$FF
+    .byte $06,$00
 B17D_8069:
 ; data region $2FA069-$2FA07A (table): bank 17D: sprite record at $8069 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
     .byte $00,$00
     .addr B17D_82C1             ; 806B
-    .byte $00,$00,$00,$00,$00,$00,$06,$0C,$00,$0C,$06,$09,$0A,$07,$37
+    .byte $00,$00,$00,$00,$00,$00,$06,$0C,$00,$0C,$06,$09,$0A,$07
+; data region $2FA07B-$2FA07B (unused): bank 17D $807B: byte +$12 of the sprite frame record $8069 (an entry of the frame table $8001), the one header byte no routine reads: SetObjectChrBanks reads +0/+1, SetObjectPalettes +2..+9 (loop ends at CPY #$0A, $F209), SetObjectHitbox +$0A..+$11 (LDY #$0A and seven INY from $F0BF) and DrawSpriteRecord starts at the count +$13 (LDY #$13 at $F213)
+    .byte $37
 ; data region $2FA07C-$2FA08C (sprite): bank 17D: sprite record at $8069 (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
     .byte $04,$FA,$F7,$07,$00,$FA,$FF,$08,$00,$02,$F7,$09,$00,$02,$FF,$0A
     .byte $00
@@ -46,7 +52,9 @@ B17D_808D:
 ; data region $2FA08D-$2FA09E (table): bank 17D: sprite record at $808D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
     .byte $00,$00
     .addr B17D_82C1             ; 808F
-    .byte $00,$00,$00,$00,$00,$00,$06,$0C,$00,$0C,$06,$09,$0A,$07,$37
+    .byte $00,$00,$00,$00,$00,$00,$06,$0C,$00,$0C,$06,$09,$0A,$07
+; data region $2FA09F-$2FA09F (unused): bank 17D $809F: byte +$12 of the sprite frame record $808D (an entry of the frame table $8001), the one header byte no routine reads: SetObjectChrBanks reads +0/+1, SetObjectPalettes +2..+9 (loop ends at CPY #$0A, $F209), SetObjectHitbox +$0A..+$11 (LDY #$0A and seven INY from $F0BF) and DrawSpriteRecord starts at the count +$13 (LDY #$13 at $F213)
+    .byte $37
 ; data region $2FA0A0-$2FA0B0 (sprite): bank 17D: sprite record at $808D (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
     .byte $04,$FA,$F7,$05,$00,$FA,$FF,$0B,$00,$02,$F7,$0C,$00,$02,$FF,$0D
     .byte $00
@@ -54,14 +62,18 @@ B17D_80B1:
 ; data region $2FA0B1-$2FA0C2 (table): bank 17D: sprite record at $80B1 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
     .byte $00,$00
     .addr B17D_82C1             ; 80B3
-    .byte $00,$00,$00,$00,$00,$00,$06,$0C,$00,$0C,$06,$09,$0A,$07,$37,$04
-    .byte $FA,$F7,$05,$00,$FA,$FF,$05,$00,$02,$F7,$09,$40,$02,$FF,$03,$00
+    .byte $00,$00,$00,$00,$00,$00,$06,$0C,$00,$0C,$06,$09,$0A,$07
+; data region $2FA0C3-$2FA0C3 (unused): bank 17D $80C3: byte +$12 of the sprite frame record $80B1 (an entry of the frame table $8001), the one header byte no routine reads: SetObjectChrBanks reads +0/+1, SetObjectPalettes +2..+9 (loop ends at CPY #$0A, $F209), SetObjectHitbox +$0A..+$11 (LDY #$0A and seven INY from $F0BF) and DrawSpriteRecord starts at the count +$13 (LDY #$13 at $F213)
+    .byte $37,$04,$FA,$F7,$05,$00,$FA,$FF,$05,$00,$02,$F7,$09,$40,$02,$FF
+    .byte $03,$00
 B17D_80D5:
 ; data region $2FA0D5-$2FA0E6 (table): bank 17D: sprite record at $80D5 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
     .byte $00,$00
     .addr B17D_82C1             ; 80D7
-    .byte $00,$00,$00,$00,$00,$00,$06,$0C,$00,$0C,$06,$09,$0A,$07,$37,$04
-    .byte $FA,$F7,$00,$00,$FA,$FF,$08,$80,$02,$F7,$00,$00,$02,$FF,$0D,$00
+    .byte $00,$00,$00,$00,$00,$00,$06,$0C,$00,$0C,$06,$09,$0A,$07
+; data region $2FA0E7-$2FA0E7 (unused): bank 17D $80E7: byte +$12 of the sprite frame record $80D5 (an entry of the frame table $8001), the one header byte no routine reads: SetObjectChrBanks reads +0/+1, SetObjectPalettes +2..+9 (loop ends at CPY #$0A, $F209), SetObjectHitbox +$0A..+$11 (LDY #$0A and seven INY from $F0BF) and DrawSpriteRecord starts at the count +$13 (LDY #$13 at $F213)
+    .byte $37,$04,$FA,$F7,$00,$00,$FA,$FF,$08,$80,$02,$F7,$00,$00,$02,$FF
+    .byte $0D,$00
 B17D_80F9:
 ; data region $2FA0F9-$2FA0FF (table): bank 17D: sprite record at $80F9 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
     .byte $00,$00
@@ -76,13 +88,17 @@ B17D_811D:
 ; data region $2FA11D-$2FA12E (table): bank 17D: sprite record at $811D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
     .byte $00,$00
     .addr B17D_82C1             ; 811F
-    .byte $00,$00,$00,$00,$00,$00,$08,$0C,$00,$0C,$08,$08,$08,$08,$37,$04
-    .byte $F8,$F8,$12,$00,$F8,$00,$13,$00,$00,$F8,$14,$00,$00,$00,$15,$00
+    .byte $00,$00,$00,$00,$00,$00,$08,$0C,$00,$0C,$08,$08,$08,$08
+; data region $2FA12F-$2FA12F (unused): bank 17D $812F: byte +$12 of the sprite frame record $811D (an entry of the frame table $8001), the one header byte no routine reads: SetObjectChrBanks reads +0/+1, SetObjectPalettes +2..+9 (loop ends at CPY #$0A, $F209), SetObjectHitbox +$0A..+$11 (LDY #$0A and seven INY from $F0BF) and DrawSpriteRecord starts at the count +$13 (LDY #$13 at $F213)
+    .byte $37,$04,$F8,$F8,$12,$00,$F8,$00,$13,$00,$00,$F8,$14,$00,$00,$00
+    .byte $15,$00
 B17D_8141:
 ; data region $2FA141-$2FA152 (table): bank 17D: sprite record at $8141 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
     .byte $00,$00
     .addr B17D_82C1             ; 8143
-    .byte $00,$00,$00,$00,$00,$00,$08,$0C,$00,$0C,$08,$08,$08,$08,$37
+    .byte $00,$00,$00,$00,$00,$00,$08,$0C,$00,$0C,$08,$08,$08,$08
+; data region $2FA153-$2FA153 (unused): bank 17D $8153: byte +$12 of the sprite frame record $8141 (an entry of the frame table $8001), the one header byte no routine reads: SetObjectChrBanks reads +0/+1, SetObjectPalettes +2..+9 (loop ends at CPY #$0A, $F209), SetObjectHitbox +$0A..+$11 (LDY #$0A and seven INY from $F0BF) and DrawSpriteRecord starts at the count +$13 (LDY #$13 at $F213)
+    .byte $37
 ; data region $2FA154-$2FA164 (sprite): bank 17D: sprite record at $8141 (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
     .byte $04,$F8,$F8,$13,$40,$F8,$00,$12,$40,$00,$F8,$15,$40,$00,$00,$14
     .byte $40
@@ -90,7 +106,9 @@ B17D_8165:
 ; data region $2FA165-$2FA176 (table): bank 17D: sprite record at $8165 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
     .byte $00,$00
     .addr B17D_82C1             ; 8167
-    .byte $00,$00,$00,$00,$00,$00,$08,$0C,$00,$0C,$08,$08,$08,$08,$37
+    .byte $00,$00,$00,$00,$00,$00,$08,$0C,$00,$0C,$08,$08,$08,$08
+; data region $2FA177-$2FA177 (unused): bank 17D $8177: byte +$12 of the sprite frame record $8165 (an entry of the frame table $8001), the one header byte no routine reads: SetObjectChrBanks reads +0/+1, SetObjectPalettes +2..+9 (loop ends at CPY #$0A, $F209), SetObjectHitbox +$0A..+$11 (LDY #$0A and seven INY from $F0BF) and DrawSpriteRecord starts at the count +$13 (LDY #$13 at $F213)
+    .byte $37
 ; data region $2FA178-$2FA188 (sprite): bank 17D: sprite record at $8165 (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
     .byte $04,$F8,$F8,$16,$00,$F8,$00,$16,$40,$00,$F8,$17,$00,$00,$00,$17
     .byte $40
@@ -98,7 +116,9 @@ B17D_8189:
 ; data region $2FA189-$2FA19A (table): bank 17D: sprite record at $8189 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
     .byte $00,$00
     .addr B17D_82C1             ; 818B
-    .byte $00,$00,$00,$00,$00,$00,$08,$0C,$00,$0C,$08,$08,$08,$08,$37
+    .byte $00,$00,$00,$00,$00,$00,$08,$0C,$00,$0C,$08,$08,$08,$08
+; data region $2FA19B-$2FA19B (unused): bank 17D $819B: byte +$12 of the sprite frame record $8189 (an entry of the frame table $8001), the one header byte no routine reads: SetObjectChrBanks reads +0/+1, SetObjectPalettes +2..+9 (loop ends at CPY #$0A, $F209), SetObjectHitbox +$0A..+$11 (LDY #$0A and seven INY from $F0BF) and DrawSpriteRecord starts at the count +$13 (LDY #$13 at $F213)
+    .byte $37
 ; data region $2FA19C-$2FA1AC (sprite): bank 17D: sprite record at $8189 (pointer table at $8001): count byte at +$13 and 4 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
     .byte $04,$F8,$F8,$17,$80,$F8,$00,$17,$C0,$00,$F8,$16,$80,$00,$00,$16
     .byte $C0
@@ -106,28 +126,35 @@ B17D_81AD:
 ; data region $2FA1AD-$2FA1BE (table): bank 17D: sprite record at $81AD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
     .byte $00,$00
     .addr B17D_82C1             ; 81AF
-    .byte $00,$00,$00,$00,$00,$00,$0D,$0C,$00,$0C,$0D,$0A,$0B,$0E,$37,$07
-    .byte $F3,$FE,$18,$00,$FB,$F6,$19,$00,$FB,$FE,$1A,$00,$FB,$06,$1B,$00
-    .byte $03,$F6,$1C,$00,$03,$FE,$1D,$00,$03,$06,$1E,$00
+    .byte $00,$00,$00,$00,$00,$00,$0D,$0C,$00,$0C,$0D,$0A,$0B,$0E
+; data region $2FA1BF-$2FA1BF (unused): bank 17D $81BF: byte +$12 of the sprite frame record $81AD (an entry of the frame table $8001), the one header byte no routine reads: SetObjectChrBanks reads +0/+1, SetObjectPalettes +2..+9 (loop ends at CPY #$0A, $F209), SetObjectHitbox +$0A..+$11 (LDY #$0A and seven INY from $F0BF) and DrawSpriteRecord starts at the count +$13 (LDY #$13 at $F213)
+    .byte $37,$07,$F3,$FE,$18,$00,$FB,$F6,$19,$00,$FB,$FE,$1A,$00,$FB,$06
+    .byte $1B,$00,$03,$F6,$1C,$00,$03,$FE,$1D,$00,$03,$06,$1E,$00
 B17D_81DD:
 ; data region $2FA1DD-$2FA1EE (table): bank 17D: sprite record at $81DD header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
     .byte $00,$00
     .addr B17D_82C1             ; 81DF
-    .byte $00,$00,$00,$00,$00,$00,$0D,$0C,$00,$0C,$0D,$0A,$0B,$0E,$37,$08
-    .byte $F3,$FE,$1F,$00,$F3,$06,$20,$00,$FB,$F6,$19,$00,$FB,$FE,$21,$00
-    .byte $FB,$06,$1B,$00,$03,$F6,$1C,$00,$03,$FE,$22,$00,$03,$06,$23,$00
+    .byte $00,$00,$00,$00,$00,$00,$0D,$0C,$00,$0C,$0D,$0A,$0B,$0E
+; data region $2FA1EF-$2FA1EF (unused): bank 17D $81EF: byte +$12 of the sprite frame record $81DD (an entry of the frame table $8001), the one header byte no routine reads: SetObjectChrBanks reads +0/+1, SetObjectPalettes +2..+9 (loop ends at CPY #$0A, $F209), SetObjectHitbox +$0A..+$11 (LDY #$0A and seven INY from $F0BF) and DrawSpriteRecord starts at the count +$13 (LDY #$13 at $F213)
+    .byte $37,$08,$F3,$FE,$1F,$00,$F3,$06,$20,$00,$FB,$F6,$19,$00,$FB,$FE
+    .byte $21,$00,$FB,$06,$1B,$00,$03,$F6,$1C,$00,$03,$FE,$22,$00,$03,$06
+    .byte $23,$00
 B17D_8211:
 ; data region $2FA211-$2FA222 (table): bank 17D: sprite record at $8211 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
     .byte $00,$00
     .addr B17D_82C1             ; 8213
-    .byte $00,$00,$00,$00,$00,$00,$0D,$0C,$00,$0C,$0D,$0A,$0B,$0E,$37,$08
-    .byte $F3,$FE,$24,$00,$F3,$06,$25,$00,$FB,$F6,$19,$00,$FB,$FE,$1A,$00
-    .byte $FB,$06,$1B,$00,$03,$F6,$1C,$00,$03,$FE,$26,$00,$03,$06,$27,$00
+    .byte $00,$00,$00,$00,$00,$00,$0D,$0C,$00,$0C,$0D,$0A,$0B,$0E
+; data region $2FA223-$2FA223 (unused): bank 17D $8223: byte +$12 of the sprite frame record $8211 (an entry of the frame table $8001), the one header byte no routine reads: SetObjectChrBanks reads +0/+1, SetObjectPalettes +2..+9 (loop ends at CPY #$0A, $F209), SetObjectHitbox +$0A..+$11 (LDY #$0A and seven INY from $F0BF) and DrawSpriteRecord starts at the count +$13 (LDY #$13 at $F213)
+    .byte $37,$08,$F3,$FE,$24,$00,$F3,$06,$25,$00,$FB,$F6,$19,$00,$FB,$FE
+    .byte $1A,$00,$FB,$06,$1B,$00,$03,$F6,$1C,$00,$03,$FE,$26,$00,$03,$06
+    .byte $27,$00
 B17D_8245:
 ; data region $2FA245-$2FA256 (table): bank 17D: sprite record at $8245 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
     .byte $00,$00
     .addr B17D_82C1             ; 8247
-    .byte $00,$00,$00,$00,$00,$00,$04,$0C,$00,$0C,$04,$00,$04,$28,$37
+    .byte $00,$00,$00,$00,$00,$00,$04,$0C,$00,$0C,$04,$00,$04,$28
+; data region $2FA257-$2FA257 (unused): bank 17D $8257: byte +$12 of the sprite frame record $8245 (an entry of the frame table $8001), the one header byte no routine reads: SetObjectChrBanks reads +0/+1, SetObjectPalettes +2..+9 (loop ends at CPY #$0A, $F209), SetObjectHitbox +$0A..+$11 (LDY #$0A and seven INY from $F0BF) and DrawSpriteRecord starts at the count +$13 (LDY #$13 at $F213)
+    .byte $37
 ; data region $2FA258-$2FA26C (sprite): bank 17D: sprite record at $8245 (pointer table at $8001): count byte at +$13 and 5 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
     .byte $05,$FC,$00,$28,$00,$FC,$08,$29,$00,$FC,$10,$2A,$00,$FC,$18,$2B
     .byte $00,$FC,$20,$2C,$00
@@ -135,7 +162,9 @@ B17D_826D:
 ; data region $2FA26D-$2FA27E (table): bank 17D: sprite record at $826D header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers, zero = skip (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox); these are read only when the record is drawn through DrawObject, which is not established for each record
     .byte $00,$00
     .addr B17D_82C1             ; 826F
-    .byte $00,$00,$00,$00,$00,$00,$08,$0C,$00,$0C,$08,$20,$08,$20,$37
+    .byte $00,$00,$00,$00,$00,$00,$08,$0C,$00,$0C,$08,$20,$08,$20
+; data region $2FA27F-$2FA27F (unused): bank 17D $827F: byte +$12 of the sprite frame record $826D (an entry of the frame table $8001), the one header byte no routine reads: SetObjectChrBanks reads +0/+1, SetObjectPalettes +2..+9 (loop ends at CPY #$0A, $F209), SetObjectHitbox +$0A..+$11 (LDY #$0A and seven INY from $F0BF) and DrawSpriteRecord starts at the count +$13 (LDY #$13 at $F213)
+    .byte $37
 ; data region $2FA280-$2FA2C0 (sprite): bank 17D: sprite record at $826D (pointer table at $8001): count byte at +$13 and 16 4-byte sprite entries, read by the sprite-record drawer (count at +$13, then 4-byte entries)
     .byte $10,$F8,$E0,$2D,$00,$F8,$E8,$2E,$00,$F8,$F0,$2F,$00,$F8,$F8,$30
     .byte $00,$F8,$00,$31,$00,$F8,$08,$32,$00,$F8,$10,$2E,$00,$F8,$18,$2D

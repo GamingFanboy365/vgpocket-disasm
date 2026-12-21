@@ -325,8 +325,9 @@ Found while tracing the last unidentified bytes. Each item was checked for reade
   holds the same bytes as Get it Right's sound 6 stream. Read from the code; not played in the
   emulator.
 * **Leap: italic digits and an unlisted map screen.** Bank $09D ($13A800-$13ACFF) holds the
-  digits 0-9 as italic 16 x 16 glyphs (2 x 2 tiles each, in the format of Leap's background tiles);
-  the pattern occurs nowhere else in the ROM, and no recording fetched or read the bank. In bank
+  digits 0-9 as italic 16 x 16 sprites (2 x 2 tiles each). Entries 45-54 of Leap's sprite frame
+  table (bank $096, $8001) are frame records that draw them, but no recording ever showed them,
+  and which object (if any) uses those frames has not been traced. In bank
   $094, a 256-byte map screen of 16 x 16 metatile numbers sits at $8AEB, $100 before the first
   screen that the screen pointer table $8AAB (32 words) lists. No word for $8AEB is in Leap's banks.
   It uses only metatiles 0-17, which no listed screen uses ($95EB-$9644 of the metatile table).

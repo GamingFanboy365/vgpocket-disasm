@@ -523,17 +523,21 @@ B097_A425:
     .addr B097_A431             ; A427
 B097_A429:
     .addr B097_A42D             ; A429
+; data region $12E42B-$12E42C (table): $A42B: entry 1 of the word table $A429 (entry 0 of $A425), read by LoadWordFromTable ($DF31) from UpdateHurtFallLeft ($B351) with index ObjFlags bit 6 (AND #$40 and six LSR at $B346-$B350: 0 or 1; the action handler $A44F tests the same bit at $A46F)
     .addr B097_A42F             ; A42B
 B097_A42D:
     .byte $0E,$0F
 B097_A42F:
+; data region $12E42F-$12E430 (table): $A42F-$A430: the 2-frame animation list that $A42B points at; EVTActFun ($EA53) reads list[ObjAnimFrame], and ObjAnimFrame counts 0..ObjAnimFrames-1 ($EAA1-$EAAE) with ObjAnimFrames = 2 (from $A420, loaded at $B332)
     .byte $08,$09
 B097_A431:
     .addr B097_A435             ; A431
+; data region $12E433-$12E434 (table): $A433: entry 1 of the word table $A431 (entry 1 of $A425, AirSteering 1), read by LoadWordFromTable ($DF31) from UpdateHurtFallLeft ($B351) with index ObjFlags bit 6 (0 or 1)
     .addr B097_A437             ; A433
 B097_A435:
     .byte $0B,$0B
 B097_A437:
+; data region $12E437-$12E438 (table): $A437-$A438: the 2-frame animation list that $A433 points at, read by EVTActFun ($EA53) with ObjAnimFrame 0-1 (ObjAnimFrames 2 from $A420)
     .byte $0A,$0A
 B097_A439:
     .byte $08
@@ -544,10 +548,12 @@ B097_A43B:
     .addr B097_A447             ; A43D
 B097_A43F:
     .addr B097_A443             ; A43F
+; data region $12E441-$12E442 (table): $A441: entry 1 of the word table $A43F (entry 0 of $A43B), read by LoadWordFromTable ($DF31) from UpdateHurtFallLeft ($B31C) with index ObjFlags bit 6 (AND #$40 and six LSR at $B311-$B31B: 0 or 1)
     .addr B097_A445             ; A441
 B097_A443:
     .byte $0E,$1F
 B097_A445:
+; data region $12E445-$12E446 (table): $A445-$A446: the 2-frame animation list that $A441 points at, read by EVTActFun ($EA53) with ObjAnimFrame 0-1 (ObjAnimFrames 2 from $A43A, loaded at $B2FD)
     .byte $08,$19
 B097_A447:
     .addr B097_A44B             ; A447
@@ -613,17 +619,21 @@ B097_A4C3:
     .addr B097_A4CF             ; A4C5
 B097_A4C7:
     .addr B097_A4CB             ; A4C7
+; data region $12E4C9-$12E4CA (table): $A4C9: entry 1 of the word table $A4C7 (entry 0 of $A4C3), read by LoadWordFromTable ($DF31) from UpdateHurtFallRight ($B3DB) with index ObjFlags bit 6 (AND #$40 and six LSR at $B3D0-$B3DA: 0 or 1)
     .addr B097_A4CD             ; A4C9
 B097_A4CB:
     .byte $08,$09
 B097_A4CD:
+; data region $12E4CD-$12E4CE (table): $A4CD-$A4CE: the 2-frame animation list that $A4C9 points at, read by EVTActFun ($EA53) with ObjAnimFrame 0-1 (ObjAnimFrames 2 from $A4BE, loaded at $B3BC)
     .byte $0E,$0F
 B097_A4CF:
     .addr B097_A4D3             ; A4CF
+; data region $12E4D1-$12E4D2 (table): $A4D1: entry 1 of the word table $A4CF (entry 1 of $A4C3, AirSteering 1), read by LoadWordFromTable ($DF31) from UpdateHurtFallRight ($B3DB) with index ObjFlags bit 6 (0 or 1)
     .addr B097_A4D5             ; A4D1
 B097_A4D3:
     .byte $0A,$0A
 B097_A4D5:
+; data region $12E4D5-$12E4D6 (table): $A4D5-$A4D6: the 2-frame animation list that $A4D1 points at, read by EVTActFun ($EA53) with ObjAnimFrame 0-1 (ObjAnimFrames 2 from $A4BE)
     .byte $0B,$0B
 B097_A4D7:
     .byte $08
@@ -638,7 +648,9 @@ B097_A4DD:
 B097_A4E1:
     .byte $08,$19
 B097_A4E3:
-    .byte $0E,$1F
+    .byte $0E
+; data region $12E4E4-$12E4E4 (table): $A4E4: second frame of the 2-frame animation list $A4E3 (entry 0 of $A4DD), read by EVTActFun ($EA53) with ObjAnimFrame 1 (ObjAnimFrames 2 from $A4D8, loaded at $B387)
+    .byte $1F
 B097_A4E5:
     .addr B097_A4E9             ; A4E5
     .addr B097_A4EB             ; A4E7
@@ -2600,6 +2612,7 @@ B097_B54C:
     .addr B097_B54E             ; B54C
 B097_B54E:
     .addr B097_B554             ; B54E
+; data region $12F550-$12F553 (table): $B550-$B553: entries 1 and 2 ($B55E, $B581) of the type-6 action list $B54E, read by EVTCVTFun with index EVTAction*2: all 18 type-6 records of the map object list (bank 093 $8001, records 0, 7, 13, 16, ...) have hit class 7 (byte +8), so when the frog lands on one ContactType7 ($AB78; ObjAction8_C_5 $ABAA, ObjAction9_D_5) gives it action 1, and its action-1 handler $B567 gives it action 2 (LDA #$02 at $B571)
     .addr B097_B55E             ; B550
     .addr B097_B581             ; B552
 B097_B554:
@@ -2611,12 +2624,15 @@ B097_B55E:
     .addr B097_B567             ; B55E
     .byte $10,$01,$00,$00,$00,$00,$27
 B097_B567:
+; data region $12F567-$12F580 (code): handler $B567 of the type-6 action record $B55E, called through EVTCVTFun in action 1: JSR CheckAnimationEnd ($EDEF), then ObjHitClass 0, action 2 and EVTConvert bit 7 (STA $0970,X); action 1 is given by ContactType7 ($AB78) when the frog lands on a type-6 object
     .byte $20,$EF,$ED,$D0,$14,$A9,$00,$9D,$D0,$09,$A9,$02,$9D,$10,$08,$BD
     .byte $70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60
 B097_B581:
+; data region $12F581-$12F58E (table): action record $B581 (entry 2 of the type-6 action list $B54E): handler $B58F, frame time $0A, 6 frames $28-$2C, $27; read by EVTCVTFun for a type-6 object in action 2 (set by the handler $B567 at $B571)
     .addr B097_B58F             ; B581
     .byte $0A,$06,$00,$00,$00,$00,$28,$29,$2A,$2B,$2C,$27
 B097_B58F:
+; data region $12F58F-$12F5A8 (code): handler $B58F of the type-6 action record $B581, called through EVTCVTFun in action 2: JSR CheckAnimationEnd ($EDEF), then ObjHitClass 7 again, action 0 and EVTConvert bit 7
     .byte $20,$EF,$ED,$D0,$14,$A9,$07,$9D,$D0,$09,$A9,$00,$9D,$10,$08,$BD
     .byte $70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60
 CapFallSpeed:

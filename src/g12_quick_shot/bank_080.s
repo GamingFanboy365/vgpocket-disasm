@@ -51,10 +51,13 @@ B080_80E7:
 ; data region $1000E7-$1000F8 (sprite): bank 080 $80E7: frame 6 header +0..+$11 (CHR address, palette pointers, hitbox), read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject when object type 6 (frame list at $A1AC) takes its first frame
     .byte $14,$00,$00,$00,$00,$00
     .addr B080_81A7             ; 80ED
-    .byte $00,$00,$01,$01,$03,$03,$03,$03,$05,$05,$15
+    .byte $00,$00,$01,$01,$03,$03,$03,$03,$05,$05
+; data region $1000F9-$1000F9 (unused): bank 080 $80F9: byte +$12 of the frame 6 record $80E7 (value $15); the kernel reads +0/+1 (SetObjectChrBanks $F574), +2..+9 (SetObjectPalettes, loop ends at Y = $0A, $F68E), +$0A..+$11 (SetObjectHitbox, LDY #$0A and seven INY from $F542) and +$13 on (DrawObjectSprites, LDY #$13 at $F698), so +$12 is never read
+    .byte $15
 ; data region $1000FA-$1000FE (sprite): bank 080 $80E7: frame 6 +$13 count 1 and its sprite entry, read by DrawObjectSprites ($F698) for object type 6
     .byte $01,$FD,$FD,$14,$02
 B080_80FF:
+; data region $1000FF-$1000FF (sprite): bank 080 $80FF: frame 7 header +0 (low byte of the CHR word), read by SetObjectChrBanks ($F574: LDY #$00 / LDA ($04),Y) from DrawObject when object type 8 (records $A1DD, frame list = frame 7) loads its frame header; the same header's +1 is read in the recordings and +2 is listed above
     .byte $15,$00
 B080_8101:
 ; data region $100101-$100101 (sprite): bank 080 $80FF: frame 7 header +2 (first palette pointer), read by SetObjectPalettes for object type 8
@@ -77,14 +80,18 @@ B080_8143:
     .byte $F8,$08,$20,$00,$F8,$10,$21,$00,$00,$E8,$22,$00,$00,$F0,$23,$00
     .byte $00,$F8,$24,$00,$00,$00,$25,$00,$00,$08,$26,$00,$00,$10,$27,$00
 B080_8187:
+; data region $100187-$100187 (unused): bank 080 $8187: byte +0 of the sprite palette block $8187 (pointed at by frame records 1, 5 and 9); SetObjectPalettes copies a block with LDY #$00 / INY before its first LDA ($00),Y ($F607-$F60B), so +0 of every block is skipped; the value is the $3B fill of the blocks' unused colours
     .byte $3B,$38,$10,$20,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B
 B080_8197:
+; data region $100197-$100197 (unused): bank 080 $8197: byte +0 of the sprite palette block $8197 (frame records 2, 3, 4, 8), never read: SetObjectPalettes starts at +1 ($F607-$F60B)
     .byte $3B,$28,$16,$20,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B
 B080_81A7:
+; data region $1001A7-$1001A7 (unused): bank 080 $81A7: byte +0 of the sprite palette block $81A7 (frame records 6, 7), never read: SetObjectPalettes starts at +1 ($F607-$F60B)
     .byte $3B
 ; data region $1001A8-$1001B6 (palette): bank 080 $81A7: sprite palette (+1..+$0F) named by frames 6 and 7 (+6), read by SetObjectPalettes ($F5E0) for object types 6 and 8
     .byte $07,$20,$1C,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B
 B080_81B7:
+; data region $1001B7-$1001B7 (unused): bank 080 $81B7: byte +0 of the sprite palette block $81B7 (frame record 0), never read: SetObjectPalettes starts at +1 ($F607-$F60B)
     .byte $3B,$2D,$0E,$1C,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B
 B080_81C7:
     .byte $40,$00
@@ -104,4 +111,7 @@ B080_8217:
     .byte $00,$00,$00,$00,$00,$00,$04,$10,$04,$10,$04,$10,$04,$10,$09,$04
     .byte $FC,$F0,$06,$00,$FC,$F8,$07,$00,$FC,$00,$08,$00,$FC,$08,$01,$00
 B080_823B:
-    .incbin "baserom.bin", $10023B, $1DC5   ; 1% drawn as graphics, 0% read by CPU
+; data region $10023B-$10023B (unused): bank 080 $823B: byte +0 of the sprite palette block $823B (frame records 10, 11, 12), never read: SetObjectPalettes starts at +1 ($F607-$F60B)
+    .byte $3B,$0E,$20,$34,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B,$3B
+; data region $10024B-$10027A (unused): bank 080 $824B-$827A: the other three 16-byte blocks of the 64-byte palette group $823B-$827A (all $3B, the fill colour of the unused palette entries; zeros follow at $827B); the frame records point only at its first block $823B, and no instruction operand in the code banks reaches $824B-$827A (word hits only in the data bank 083)
+    .incbin "baserom.bin", $10024B, $1DB5   ; 1% drawn as graphics

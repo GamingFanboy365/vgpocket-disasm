@@ -2471,8 +2471,10 @@ B0BC_9A5E:
 B0BC_9A8E:
     .byte $02,$FB,$6E,$5E,$FE,$03,$02,$FB,$EA,$EF,$FE,$02,$0A,$EE,$01,$EF
     .byte $02,$FB,$EA,$EF,$FE,$04,$0A,$ED,$01,$EF,$0A,$ED,$ED,$03,$FB,$E9
-    .byte $EF,$FE,$04,$0A,$ED,$01,$EF,$03,$EA,$EF,$0A,$ED,$01,$EF,$07,$EC
-    .byte $EB,$DB,$CB,$BB,$AB,$9B,$8B,$7B,$6B,$5C,$4B,$3B,$2C,$1C,$FF
+    .byte $EF,$FE,$04,$0A,$ED,$01,$EF,$03,$EA,$EF,$0A,$ED
+; data region $179ABA-$179ABF (sound): bytes $9ABA-$9ABF of the stream $9A8E (second channel of sound 9: header $9A57, entry 9 of the sound pointer table $989C), read by the sound driver up to the stream's $FF end at $9ACC; sound 9 is requested as $13 at $C88C (LDA #$13 / STA SndRequest); checked with the tools/musiclist.py interpreter, which reads these bytes and ends the sound after 236 frames
+    .byte $01,$EF,$07,$EC,$EB,$DB,$CB,$BB,$AB,$9B,$8B,$7B,$6B,$5C,$4B,$3B
+    .byte $2C,$1C,$FF
 B0BC_9ACD:
     .byte $00,$04
     .addr B0BC_9AD1             ; 9ACF

@@ -236,3 +236,5 @@
 3BFF48 3BFF70 unused ; code: the IRQ handler $FF48 (short delay loop, $4103 = 0, PPU scroll/address and control registers from $21/$22/$27/$28/$25/$26, RTS at $FF70): start-up stores $FF48 as the IRQ handler but writes 0 to IRQEnable and never enables the timer interrupt, so it never runs (docs/unused.md)
 3BFF71 3BFFFA other ; $00 fill between the last routine ($FF70) and the CPU vectors at $FFFA
 3BFFFE 3C0000 other ; bank 1DF $FFFE: the CPU's IRQ/BRK vector (.addr $FF34, the IRQ entry); read by the CPU only on an interrupt, which no recording had
+3BE181 3BE183 unused ; the word $0100 at entry 192 of the library 256-word sine table $E001 (the rest of the sine and cosine tables counts as copies of Pool Pro's, which has $00FF here; the same $0100 variant as Road Race $CED0); no instruction operand in Sky Mission reaches $E001-$E400 (only a coincidental CMP immediate pair at bank 1DC $8DFB)
+3BE201 3BE203 unused ; the word $0100, first entry of the library cosine table $E201; same variant and same check as $E181

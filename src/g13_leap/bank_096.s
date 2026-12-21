@@ -285,7 +285,9 @@ B096_85FF:
 ; data region $12C5FF-$12C5FF (unused): byte +0 of the sprite palette $85FF that frame records point at: SetObjectPalettes ($F5F1) starts with LDY #$00 / INY before its first LDA ($00),Y, so +0 is never read
     .byte $03,$0E,$2A,$20,$27,$08,$16,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
     .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
-    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+    .byte $0E,$0E,$0E,$0E
+; data region $12C623-$12C62E (unused): bank 096 $8623-$862E: the last 12 bytes of the fourth 16-byte block ($861F-$862E) of the sprite palette group $85EF-$862E (four blocks, one per sprite palette; the frame records point only at its second block $85FF), all $0E like the rest of the group's unused blocks; SetObjectPalettes ($F5F1) reads +1..+$0F of the block a record points at, and no frame record or operand points into $860F-$862E; the recorded reads of $860F-$8622 are 6502 dummy reads (LDA ($04),Y at $F6B2-$F6CC of DrawObjectSprites crossing from page $86 to $87 on the frame record $86F7), not uses
+    .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
 B096_862F:
 ; data region $12C62F-$12C640 (sprite): frame record $862F (entry 32) header +0..+$11: CHR address, 4 palette pointers, hitbox; read by SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox from DrawObject
     .byte $80,$00
@@ -342,6 +344,7 @@ B096_874F:
 B096_8793:
 ; data region $12C793-$12C793 (unused): byte +0 of the sprite palette $8793 that frame records point at: SetObjectPalettes ($F5F1) starts with LDY #$00 / INY before its first LDA ($00),Y, so +0 is never read
     .byte $03,$1D,$2D,$10,$00,$18,$3D,$20,$2A,$32,$3B,$33,$0E,$08,$38,$37
+; data region $12C7A3-$12C7A7 (unused): bank 096 $87A3-$87A7: the first 5 bytes of the second 16-byte block $87A3-$87B2 of the sprite palette group $8793-$87D2, the same values as the palette $8B83 (colours $0B $29 $20 $0E $27 ...); the frame records point only at the group's first block $8793 (palette slot 0), SetObjectPalettes ($F5F1) reads +1..+$0F of that block, and no pointer or operand for $87A3 is in banks 090-09F
     .byte $03,$0B,$29,$20,$0E,$27,$08,$16,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
     .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
     .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
@@ -419,6 +422,7 @@ B096_896F:
 B096_89CB:
 ; data region $12C9CB-$12C9CB (unused): byte +0 of the sprite palette $89CB that frame records point at: SetObjectPalettes ($F5F1) starts with LDY #$00 / INY before its first LDA ($00),Y, so +0 is never read
     .byte $03,$1D,$2D,$10,$00,$18,$3D,$20,$2A,$32,$3B,$33,$0E,$08,$38,$37
+; data region $12C9DB-$12C9DF (unused): bank 096 $89DB-$89DF: the first 5 bytes of the second 16-byte block $89DB-$89EA of the sprite palette group $89CB-$8A0A, the same values as the palette $8B83; the frame records point only at the group's first block $89CB (palette slot 0), SetObjectPalettes ($F5F1) reads +1..+$0F of that block, and no pointer or operand for $89DB is in the code and data banks (its only word match is in the x86 leftover bank 099)
     .byte $03,$0B,$29,$20,$0E,$27,$08,$16,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
     .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
     .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
