@@ -24,7 +24,9 @@ B0FC_A015:
     .addr B0FC_A0DA             ; A017
 B0FC_A019:
     .addr B0FC_A025             ; A019
-    .byte $10,$02,$00,$00,$00,$00,$00,$01,$FF,$FF
+    .byte $10,$02,$00,$00,$00,$00,$00,$01
+; data region $1F8023-$1F8024 (unused): bank 0FC $A023-$A024: two frame numbers $FF after the 2-entry frame list ($00, $01 at $A021) of type 0's action record $A019 (frame count 2) and before its handler $A025; EVTActFun reads entries below ObjAnimFrames only, and every entry to action 0 resets the frame index (EVTCVTFun keeps it only with EVTConvert bit 4: spawn stores $80 at $EDF6-$EDF8, the action-1 handler stores AND #$8F / ORA #$80 at $A0EF-$A0F1, and ORA #$10 occurs only at $A29B/$A3BA in the handlers of types 2 and 3), so they are never read; no pointer word or immediate pair gives $A023
+    .byte $FF,$FF
 B0FC_A025:
     LDA PauseState              ; A025
     BEQ B0FC_A039               ; A027

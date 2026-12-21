@@ -161,6 +161,7 @@ B0E0_81DD:
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$DB,$02
     .byte $F8,$F8,$2F,$00,$F8,$00,$31,$00
 B0E0_81F9:
+; data region $1C01F9-$1C0214 (unused): bank 0E0 $81F9-$8214: sprite record $0B ($81F9) of the $8001 table (header, count 2 at $820C and two 4-byte sprite entries), which no code draws: sprite $0B is not among the numbers DrawSpriteAt gets (see $1C016D); the recorded reads at $8200-$8210 are page-crossing dummy reads of DrawSpriteRecord's LDA ($04),Y ($FBC5 on) for record $12 at $82ED, whose count and entries lie at $8300-$8310
     .byte $00,$00
     .addr B0E0_8BA1             ; 81FB
     .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$DB,$02

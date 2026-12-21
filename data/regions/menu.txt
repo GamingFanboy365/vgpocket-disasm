@@ -125,3 +125,4 @@
 07F8DA 07F8DB unused ; code: RTS after JMP ($003C) at $F8D7, never reached because the indirect jump always leaves
 07FFFE 080000 table ; IRQ/BRK vector, pointing at IRQ $F95A: the CPU reads it on an IRQ or BRK; none happened in the recordings
 07E009 07E00A unused ; bank 03F $E009: ninth byte ($0F) of the version digit table LE001 ($E001); DrawVersionDigits reads LE001,Y at $C7CA for Y = 0-7 only (INY / CPY #$08 / BNE at $C7E8-$C7EB), and no other operand reaches $E009
+07E000 07E001 unused ; bank 03F $E000: byte $EA in the slot where banks 035-03E hold their index within banks 030-03F ($05-$0E at $x000; bank 03F would hold $0F); the same lone $EA opens the empty banks 047, 049, 055 and 059-05D; no instruction in the menu banks has $E000 as operand (or a base reaching it) and no recording reads it; the version digits follow at $E001

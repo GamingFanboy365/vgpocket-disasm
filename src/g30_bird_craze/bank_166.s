@@ -840,7 +840,9 @@ LC740:
 LC745:
     .byte $22,$20
 LC747:
-    .byte $24,$22,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12
+    .byte $24,$22
+; data region $2CC749-$2CC751 (unused): bank 166 $C749-$C751: nine bytes counting $0A-$12 after the two 2-entry bird frame tables $C745 (first frame) and $C747 (frame limit), which DrawBirds reads with X = BirdDirection (LDA $C745,X at $C472, CMP $C747,X at $C46D); BirdDirection is only 0 or 1 (immediates 1/0 at $C1D6-$C1EF, RandomSeed AND #$01 at $C431), so they end at $C748; no other operand, word or immediate pair in the module reaches $C749-$C751, and no recording reads them
+    .byte $0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12
 LC752:
     .byte $00
 ; data region $2CC753-$2CC756 (table): entries 1-4 of the bird X speed (fraction) table at $C752, read by SBC/ADC $C752,X at $C372/$C388 with X = Level (0-4)

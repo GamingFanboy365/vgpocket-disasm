@@ -167,7 +167,9 @@ B1B3_A141:
     RTS                         ; A144
 B1B3_A145:
     .addr B1B3_A14F             ; A145
-    .byte $10,$02,$00,$00,$00,$00,$FF,$FF
+    .byte $10,$02,$00,$00,$00,$00,$FF
+; data region $36614E-$36614E (table): bank 1B3 $A14E: frame 1 ($FF) of the 2-frame list of type 0's action record $A145 (the paused mower), read by EVTActFun (LDA ($04),Y at $EA61/$EA8A, Y = ObjAnimFrame): type 0's action-0 handler $A023, standing with PauseState set, enters action 1 at $A04F-$A05B with EVTConvert bit 4 set (ORA #$90), so EVTCVTFun keeps the frame index (0 or 1) of the standing 2-frame animation of action 0 ($E9E0 skips the reset), then stores EVTConvert $40 ($E9FF) and the list animates on while the pause lasts; not reached in recorded play
+    .byte $FF
 B1B3_A14F:
     LDA ObjFlags,X              ; A14F
     ORA #$10                    ; A152
@@ -198,13 +200,21 @@ B1B3_A180:
     .addr B1B3_A190             ; A180
     .byte $10,$02,$00,$00,$00,$00
 B1B3_A188:
-    .byte $0C,$0D
+    .byte $0C
+; data region $366189-$366189 (unused): bank 1B3 $A189: frame 1 ($0D) of the 2-frame list $A188 of type 1's action record $A180 (mower overlay, ticks $10): action 0 is entered with EVTConvert bit 4 clear (ORA #$80 at $A1A1/$A212 and the spawn's $80), so frame and tick restart at 0, and it lasts only while StepProgress is below 5 ($A193); StepProgress starts at 0 (StartStep*) and goes up by one every frame (ContinueStep from type 0's handler $A023, run in the same main-loop pass as the animation, AllEVTActFunBanked $F9A3), so the 16 ticks for frame 1 are never reached
+    .byte $0D
 B1B3_A18A:
-    .byte $0E,$0F
+    .byte $0E
+; data region $36618B-$36618B (unused): bank 1B3 $A18B: frame 1 ($0F) of type 1's 2-frame list $A18A (ObjAnimList set at $A1CD for Down), never reached for the same reason (see $366189)
+    .byte $0F
 B1B3_A18C:
-    .byte $12,$13
+    .byte $12
+; data region $36618D-$36618D (unused): bank 1B3 $A18D: frame 1 ($13) of type 1's 2-frame list $A18C (set at $A1DE for Left), never reached (see $366189)
+    .byte $13
 B1B3_A18E:
-    .byte $10,$11
+    .byte $10
+; data region $36618F-$36618F (unused): bank 1B3 $A18F: frame 1 ($11) of type 1's 2-frame list $A18E (set at $A1EF for Right), never reached (see $366189)
+    .byte $11
 B1B3_A190:
     LDA StepProgress            ; A190
     CMP #$05                    ; A193
@@ -609,10 +619,13 @@ DrawLawnCell:
     JSR QueueScreenBlockX2      ; A4BF
     RTS                         ; A4C2
 B1B3_A4C3:
+; data region $3664C3-$3664C8 (unused): bank 1B3 $A4C3-$A4C8: entries 0-2 (rows 0-2) of DrawLawnCell's row address table (high, low byte pairs; LDA $A4C3,Y / $A4C4,Y at $A494/$A499, Y = CellRow * 2); its callers draw only lawn rows 3-13: ContinueStep $A40E (MowerRow) and the regrow object $A31F (RegrowRow of a cell found with value 2); MowerRow starts at 10 and moves only into nonzero cells, and rows 0-2 and 14 of all level grids ($ABAA, $AC9A, $AD8A, $E8 bytes copied to $0600) are 0, as is $06E8-$06FF (cleared by ProMain at $F8D0, never written); the read of $A4C3 in the recordings is the dummy read after the RTS at $A4C2
     .byte $00
 B1B3_A4C4:
     .byte $00,$00,$80,$01,$00,$01,$80,$02,$00,$02,$80,$03,$00,$03,$80,$04
-    .byte $00,$04,$80,$05,$00,$05,$80,$06,$00,$06,$80,$07,$00,$07,$80
+    .byte $00,$04,$80,$05,$00,$05,$80,$06,$00,$06,$80
+; data region $3664DF-$3664E2 (unused): bank 1B3 $A4DF-$A4E2: entries 14-15 (rows 14-15) of DrawLawnCell's row address table $A4C3; only rows 3-13 are ever drawn (see $3664C3)
+    .byte $07,$00,$07,$80
 CheckLawnCleared:
 ; unless already set: scan the grid $0600-$06E1 for a cell of 1; none left -> $057D = 1, AddScore100, next level number ($057A, digits $057B/$057C)
     LDA LawnCleared             ; A4E3

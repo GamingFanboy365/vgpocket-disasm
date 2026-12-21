@@ -1280,7 +1280,9 @@ LD0AD:
     .byte $15,$02,$35,$02,$55,$02,$75,$02,$94,$02,$93,$02,$92,$02,$91,$02
     .byte $90,$02,$8F,$02,$8E,$02,$8D,$02,$8C,$02,$8B,$02,$6A,$02,$4A,$02
     .byte $2A,$02,$0A,$02,$EA,$01,$CA,$01,$AA,$01,$8A,$01,$6A,$01,$4A,$01
-    .byte $00,$01,$02,$03,$04,$05
+    .byte $00,$01,$02
+; data region $26D140-$26D142 (unused): bank 136 $D140-$D142: bytes $03,$04,$05, the end of a list $00-$05 at $D13D-$D142 between ring 4's PPU address words ($D0ED-$D13C, read only by the uncalled $D981) and the ball pattern records $D143; no operand, word or immediate pair in banks 130-137 gives $D13D-$D142, the indexed readers below it stop earlier (rings 0-3 at $D04D/$D05D/$D07D/$D0AD with Y <= 8 x (parts - 1) + 7: $D06C, $D09C, $D0AC, $D0EC), and the reads recorded at $D138/$D13A/$D13D/$D13F are the page-crossing dummy reads of LDA $D1B4,X ($C755/$C763/$C965, square number $84-$8B: the real reads are at $D238-$D23F)
+    .byte $03,$04,$05
 LD143:
     .byte $00,$00,$00,$01,$00,$00,$01,$00,$00,$01,$00,$00,$01,$00,$00,$00
     .byte $00,$00,$00,$02,$00,$00,$02,$00,$00,$02,$00,$00,$02,$00,$00,$00

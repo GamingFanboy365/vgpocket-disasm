@@ -258,6 +258,7 @@ SetStateMajor:
     LDA #$00                    ; E200
     STA StateMinor              ; E202
     RTS                         ; E204
+NextStateMajor:
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA StateMajor              ; E205
     AND #$F0                    ; E207
@@ -267,11 +268,13 @@ SetStateMajor:
     LDA #$00                    ; E20E
     STA StateMinor              ; E210
     RTS                         ; E212
+IncStateMajor:
 ; library code that never runs (static decode, see tools/libcode.py)
     INC StateMajor              ; E213
     LDA #$00                    ; E215
     STA StateMinor              ; E217
     RTS                         ; E219
+; data region $30E21A-$30E229 (unused): bank 187 $E21A-$E229: the kernel's SetStateMinor ($E21A: STA $2E / RTS), NextStateMinor ($E21D: LDA $2E / AND #$F0 / CLC / ADC #$10 / STA $2E / RTS) and IncStateMinor ($E227: INC $2E / RTS) after the RTS of IncStateMajor at $E219, the same 16 bytes as at $E17A in most other games' fixed banks; nothing in Egg Catcher calls them: no JSR/JMP operand, data word or immediate pair for $E21A, $E21D or $E227 in banks 180-187, and no recording reaches them
     .byte $85,$2E,$60,$A5,$2E,$29,$F0,$18,$69,$10,$85,$2E,$60,$E6,$2E,$60
 MapRom8000:
     LDA Addr8000Bank            ; E22A
@@ -2072,6 +2075,7 @@ LF289:
     STA ObjSpeedYHi,X           ; F294
 LF297:
     RTS                         ; F297
+; data region $30F298-$30F29E (unused): bank 187 $F298-$F29E: entry $F298 of the kernel object-against-map collision code (LDA $0920,X / AND #$80 / BNE $F2AB, falling into $F29F), one of the entries listed at $30F1F2 that nothing in this game calls: no JSR/JMP operand, data word or immediate pair for $F298 in banks 180-187 (the bytes from $F29F on are reached by the BEQ at $F274)
     .byte $BD,$20,$09,$29,$80,$D0,$0C
 LF29F:
     LDA ObjSpeedYLo,X           ; F29F

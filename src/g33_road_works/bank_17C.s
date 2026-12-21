@@ -172,8 +172,9 @@ B17C_A069:
 ; data region $2F806A-$2F806A (unused): bank 17C $A06A: an $FF end byte after a word group of this table (the words before it are read with fixed LDA abs pairs, e.g. $A040/$A041 at $AC73/$AC79, $A043/$A044 at $A843/$A849); no instruction refers to it: bank 17C $A001-$A06A is read only by fixed LDA abs instructions on the word bytes (labels B17C_A001 to B17C_A069) and by two indexed reads, LDA $A009,X / $A00A,X with X = HeldPiece * 2 ($A85D, $AE53; HeldPiece is 0-6 or $0B by every store: $A7BA-$A814, $AA4B, $AE7F, $B114, $B5DF-$B639, $DA34 putting back the value pushed from it, $DB2D-$DBAB, so at most $A020) and LDA $A06B,X ($DC16)
     .byte $FF
 B17C_A06B:
-    .byte $09,$05,$0A,$06,$03,$0C,$00,$12,$E0,$23,$F0,$26,$E0,$63,$E0,$85
-    .byte $E0,$FF
+    .byte $09,$05,$0A,$06,$03,$0C,$00
+; data region $2F8072-$2F807C (unused): bank 17C $A072-$A07C: bytes $12,$E0,$23,$F0,$26,$E0,$63,$E0,$85,$E0,$FF after the 7-entry piece-to-cell table $A06B (cell codes $09,$05,$0A,$06,$03,$0C,$00 for HeldPiece 0-6): five byte pairs and an $FF end byte, the layout of the $FF-ended groups of the table before it; never read: its only indexed reader LDA $A06B,X at $DC16 runs with X = HeldPiece < 7 (CMP #$07 / BCC at $DBBE; LDC10 is reached only from $DC05 and the fall-through at $DC08 below that test, and PushPlacementUndo $DC10 does not store HeldPiece), the other indexed reads LDA $A009,X / $A00A,X ($A85D, $AE53) stop at $A020, and no operand or pointer in the module gives $A072-$A07C
+    .byte $12,$E0,$23,$F0,$26,$E0,$63,$E0,$85,$E0,$FF
 ; data region $2F807D-$2F8097 (unused): code: bank 17C $A07D-$A097, the start of the routine $A07D (INC $06A3 with decimal carry into $06A4-$06A6: add 100 to player 1's score; its end $A098-$A0B9 is identified as a copy), part of an unused two-player score library; its only caller is the player dispatcher $A311 (JSR $A07D at $A31C), which nothing calls (no JSR/JMP, jump table word or operand for $A311 in Road Works' code banks; word matches only in the data banks 179/17B and inside other instructions' operands in bank 17F)
     .byte $EE,$A3,$06,$AD,$A3,$06,$C9,$0A,$D0,$32,$A9,$00,$8D,$A3,$06,$EE
     .byte $A4,$06,$AD,$A4,$06,$C9,$0A,$D0,$23,$A9,$00,$8D,$A4,$06,$EE,$A5

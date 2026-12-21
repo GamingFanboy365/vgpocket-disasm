@@ -310,7 +310,9 @@ B081_A283:
     .addr B081_A285             ; A283
 B081_A285:
     .addr RunPauseMessage       ; A285
-    .byte $10,$08,$00,$00,$00,$00,$09,$FF,$09,$FF,$09,$FF,$09,$FF
+    .byte $10,$08,$00,$00,$00,$00,$09
+; data region $10228E-$102294 (unused): bank 081 $A28E-$A294: frame list entries 1-7 ($FF,$09,$FF,$09,$FF,$09,$FF) of the pause message's action record $A285 (object type $0B, 16 ticks per entry); the message runs (EVTActFun/EVTRunFun) only while PauseState is $FF, until its handler $A295 sees frame 9 shown and stores $80 (HandlePause $E8E7 then loops on DrawObjects only), and in the frame after Start clears PauseState, when the handler frees it ($A299); it is spawned in slot 1-2 ($BF1A), so the header slot (NMIFlag bit 3, cleared each frame at $F9AC) can only be taken first by slot 0-1 objects, and the tick never reaches 16 to read entry 1
+    .byte $FF,$09,$FF,$09,$FF,$09,$FF
 RunPauseMessage:
 ; handler of object type $0B: while paused ($3F) keeps its display position at Y $80, X $78; when not paused (never seen) frees itself
     LDA PauseState              ; A295
@@ -592,6 +594,7 @@ HitCreatureByKind:
     LDA CreatureKind,Y          ; A4BA
     AND #$0F                    ; A4BD
     JSR JumpTableA              ; A4BF
+; data region $1024C2-$1024C3 (unused): bank 081 $A4C2: entry 0 (HitCreatureKind0, an RTS) of the jump table of HitCreatureByKind ($A4BF, index CreatureKind AND $0F); it runs only for creatures with CreatureState >= 2 ($A418), and states 2-4 carry kinds 1-8: state 2 from PutAllCreaturesInFormation with the level kinds (all 1-4, LoadFormationKinds $B0F0) or back from state 3 ($B240), state 3 set only on state-2 creatures ($B383/$B3A7), state 4 with an item kind 5-8 ($B3C8 skips 0, $B3D6); kind 0 is stored only for state-0 creatures ($B805) and kind 9 only with state 1 ($A566)
     .word HitCreatureKind0      ; A4C2
 ; data region $1024C4-$1024C5 (table): bank 081 $A4C2: jump table of HitCreatureByKind ($A4B3), entries 1-8 (kinds of creatures in states 2-4 tested by CheckShotHitsFormation: formation kinds 1-4, items 5-8)
     .word ScoreCreatureKind1    ; A4C4
@@ -1347,6 +1350,7 @@ B081_ABF3:
     BEQ B081_ABED               ; AC07
     JMP B081_ABF3               ; AC09
 B081_AC0C:
+; data region $102C0C-$102C0D (unused): bank 081 $AC0C-$AC0D: entry 0 ($0080) of the formation speed words read by SetFormationSpeed ($AC25/$AC2B, Y = 2 x LevelNumber $057E); the only caller is InitLevelVariables in State43, which runs only after LevelNumber = 1 ($AA00 in the same routine that spawns the title cursor that starts it, $AB51) or INC to 2-9 ($B9F9, 10 ends the game at $B9FF); LoseLife keeps the level
     .byte $80
 B081_AC0D:
     .byte $00,$80,$00
@@ -1498,6 +1502,7 @@ B081_AD58:
 B081_AD5B:
     .byte $3C,$7C,$B8
 B081_AD5E:
+; data region $102D5E-$102D5F (unused): bank 081 $AD5E-$AD5F: entry 0 (word $AD72, the same formation as level 1) of the formation pointers read by LoadFormationKinds ($B0F5/$B0FA, Y = 2 x LevelNumber); LevelNumber is 1-9 when State43 runs (see $AC0C)
     .addr B081_AD72             ; AD5E
     .addr B081_AD72             ; AD60
 ; data region $102D62-$102D71 (table): bank 081 $AD5E: formation pointers of levels 1-9, read by LoadFormationKinds ($B0F0) with level $057E (1-9: set to 1 at $AA00/$AB51, INC at $B9F9, 10 ends the game at $B9FF)
@@ -1552,19 +1557,22 @@ B081_AE93:
     .byte $02,$4E,$02,$54,$02,$5A,$02,$60,$02,$66,$02,$6C,$02,$72,$02,$C8
     .byte $02,$CE,$02,$D4,$02,$DA,$02,$E0,$02,$E6,$02,$EC,$02,$F2,$02
 B081_AED2:
+; data region $102ED2-$102ED3 (unused): bank 081 $AED2-$AED3: entry 0 ($0148) of the row offsets read by RestoreRowAboveFormation ($B70C/$B713, Y = 2 x Descent $0594); its only caller MoveFormationDown ($B6E2) runs it right after INC Descent ($B6D7), and Descent is otherwise only reset to 0 ($AB9C), so the index is 1 or more
     .byte $48
 B081_AED3:
     .byte $01,$48,$01,$88,$01,$C8,$01,$08,$02
 ; data region $102EDC-$102EE7 (table): bank 081 $AED2: stage-screen offsets of the row above the formation, read by RestoreRowAboveFormation ($B704) with descent $0594 (INC at $B6D7, stops at limit $05AC = $0B set at $ABD1, so 1-10 here)
-    .byte $48,$02,$88,$02,$C8,$02,$08,$03,$48,$03,$88,$03,$C8,$03,$08,$04
-    .byte $48,$04,$88,$04,$C8,$04,$08,$05
+    .byte $48,$02,$88,$02,$C8,$02,$08,$03,$48,$03,$88,$03
+; data region $102EE8-$102EF3 (table): bank 081: entries 11-16 ($03C8-$0508) of the row offsets $AED2 read by RestoreRowAboveFormation ($B70C/$B713, Y = 2 x Descent); Descent runs up to DescentLimit - 1 ($B6DD), and DescentLimit starts at $0B ($ABD1) and gains 2 for each cleared bottom row (CheckRowEmpty $B85A/$B85D, rows checked from the bottom by RowsLeft 4-1), so up to $11 while a row is left: entries 11-16 are read once a bottom row has been shot away
+    .byte $C8,$03,$08,$04,$48,$04,$88,$04,$C8,$04,$08,$05
 B081_AEF4:
     .byte $00
 B081_AEF5:
     .byte $00,$40,$00,$80,$00,$C0,$00,$00,$01
 ; data region $102EFE-$102EFF (table): bank 081 $AEF4: formation VRAM offsets, read by SetFormationVramOffset ($B120) with descent $0594 (INC at $B6D7, stops at limit $05AC = $0B set at $ABD1, so 1-10 here)
-    .byte $40,$01,$80,$01,$C0,$01,$00,$02,$40,$02,$80,$02,$C0,$02,$00,$03
-    .byte $40,$03,$80,$03,$C0,$03,$00,$04
+    .byte $40,$01,$80,$01,$C0,$01,$00,$02,$40,$02,$80,$02
+; data region $102F0A-$102F15 (table): bank 081: entries 11-16 ($02C0-$0400) of the formation VRAM offsets $AEF4 read by SetFormationVramOffset ($B125/$B12B, Y = 2 x Descent) from MoveFormationDown ($B6E5); Descent reaches 11-16 after bottom rows are cleared (DescentLimit + 2 per row at $B85A, see $AEE8)
+    .byte $C0,$02,$00,$03,$40,$03,$80,$03,$C0,$03,$00,$04
 B081_AF16:
     .byte $40
 B081_AF17:
@@ -1574,8 +1582,9 @@ B081_AF17:
     .byte $70,$08,$74,$08,$78,$08,$7C,$08,$C0,$08,$C4,$08,$C8,$08,$CC,$08
     .byte $D0,$08,$D4,$08
 ; data region $102F42-$102F45 (table): bank 081 $AF16: tile sources of animation frames $10-$1A (kind animations $B3AB, hit animation $17-$1B of ShootCreature), read by DrawCreatureAnimFrame ($B285)
-    .byte $D8,$08,$DC,$08,$E0,$08,$E4,$08,$E8,$08,$EC,$08,$F0,$08,$F4,$08
-    .byte $F8,$08,$FC,$08
+    .byte $D8,$08,$DC,$08,$E0,$08,$E4,$08,$E8,$08
+; data region $102F4C-$102F55 (unused): bank 081 $AF4C-$AF55: entries $1B-$1F ($08EC-$08FC, continuing the tile series) of the tile-source table $AF16; its readers use the creature kind 0-9 ($B171, $B2EF, $B7D1) or the animation frame ($B2AE), and frames only go from the start value + 1 up to below the last value ($B27F/$B20C): kind animations $0F-$15 to $12-$18 ($B3AB) and the hit animation $17 to $1B ($A573/$A578), so the highest frame drawn is $1A
+    .byte $EC,$08,$F0,$08,$F4,$08,$F8,$08,$FC,$08
 B081_AF56:
     .byte $28
 B081_AF57:
@@ -1803,6 +1812,7 @@ UpdateCreature:
     .word UpdateCreatureState2  ; B1F4
     .word UpdateAnimatingCreature; B1F6
     .word UpdateCreatureItem    ; B1F8
+; data region $1031FA-$1031FB (unused): bank 081 $B1FA: entry 5 (UpdateCreatureState5) of the jump table of UpdateCreature ($B1ED, index CreatureState AND $0F); CreatureState is only stored with 0-4 ($A561 1, $A594 0, $ABF8 2, $B219 0, $B240 2, $B24F 0, $B3A7 3, $B3DB 4)
     .word UpdateCreatureState5  ; B1FA
 UpdateCreatureState0:
 ; RTS only; state 0 entry of UpdateCreature
@@ -2026,6 +2036,7 @@ AnimateRandomCreature:
 B081_B3AB:
     .byte $00
 B081_B3AC:
+; data region $1033AC-$1033AE (unused): bank 081 $B3AC-$B3AE: bytes 1-3 ($18,$0F,$12) of entry 0 of the animation records $B3AB (4 bytes per kind) read by AnimateRandomCreature ($B38D-$B39F, X = 4 x CreatureKind); only creatures in state 2 are picked ($B383), and those have kinds 1-4 (see $A4C2)
     .byte $18
 B081_B3AD:
     .byte $0F
@@ -2161,6 +2172,7 @@ B081_B4B9:
 ; data region $1034BD-$1034BD (table): bank 081 $B4B9: drop object type by kind 1-4 (kind 4 gives type 8), read by DropFromColumn ($B442)
     .byte $08
 B081_B4BE:
+; data region $1034BE-$1034BE (unused): bank 081 $B4BE: entry 0 of the drop $0C4A table read by DropFromColumn ($B448, Y = CreatureKind) for the first creature in state 2 of the column ($B423), whose kind is 1-4 (see $A4C2); $B4B9 (entry 0 of the type table) is only the discarded read after the RTS at $B4B8
     .byte $03,$03,$03,$03
 ; data region $1034C2-$1034C2 (table): bank 081 $B4BE: drop object $0C4A by kind 1-4, read by DropFromColumn ($B448)
     .byte $04
@@ -2244,6 +2256,7 @@ B081_B5C7:
     LDA LeftEdgeColumn          ; B5C7
     AND #$0F                    ; B5CA
     JSR JumpTableA              ; B5CC
+; data region $1035CF-$1035D0 (unused): bank 081 $B5CF: entry 0 (SkipLeftEdgeCheck) of the jump table of CheckFormationEdges by LeftEdgeColumn $05A8 ($B5CC); it starts at 8 ($ABC4) and drops by 1 ($B6C9) only when the next column from the left has all 4 creatures in state 0 (CheckEdgeColumnEmpty $B694), and state 0 is final, so 0 means no creature is left: CheckFormationCleared ($B9D7, later in the same State44 frame $AAB3) then sets state $43 or $46, and State43 resets the column to 8 before State44 runs again
     .word SkipLeftEdgeCheck     ; B5CF
 ; data region $1035D1-$1035DE (table): bank 081 $B5CF: jump table of CheckFormationEdges by left column $05A8 (8 at $ABC4, DEC at $B6C9 as columns empty), entries 1-8
     .word CheckLeftEdgeColumn0  ; B5D1
@@ -2310,6 +2323,7 @@ CheckRightFormationEdge:
     LDA RightEdgeColumn         ; B62A
     AND #$0F                    ; B62D
     JSR JumpTableA              ; B62F
+; data region $103632-$103633 (unused): bank 081 $B632: entry 0 (SkipRightEdgeCheck) of the jump table of CheckRightFormationEdge by RightEdgeColumn $05A9 ($B62F); 8 at $ABC7, DEC at $B6CD only for an empty column, so 0 only once every creature is gone, when CheckFormationCleared ends State44 in the same frame (see $B5CF)
     .word SkipRightEdgeCheck    ; B632
 ; data region $103634-$103641 (table): bank 081 $B632: jump table of CheckFormationEdges by right column $05A9 (8 at $ABC7, DEC at $B6CD as columns empty), entries 1-8
     .word CheckRightEdgeColumn7 ; B634
@@ -2477,6 +2491,7 @@ RedrawFormationRows:
     LDA Descent                 ; B751
     AND #$1F                    ; B754
     JSR JumpTableA              ; B756
+; data region $103759-$10375A (unused): bank 081 $B759: entry 0 (SkipFormationRedraw) of the jump table of RedrawFormationRows ($B756, index Descent AND $1F); its only caller MoveFormationDown ($B6E8) runs after INC Descent ($B6D7), so the index is 1 or more
     .word SkipFormationRedraw   ; B759
     .word RedrawFormation32     ; B75B
     .word RedrawFormation32     ; B75D
@@ -2489,6 +2504,7 @@ RedrawFormationRows:
     .word RedrawFormation32     ; B769
     .word RedrawFormation32     ; B76B
     .word RedrawFormation32     ; B76D
+; data region $10376F-$10377A (table): bank 081: entries 11-16 (RedrawFormation24 x 2, RedrawFormation16 x 2, RedrawFormation8 x 2) of the jump table of RedrawFormationRows ($B756, index Descent); Descent reaches 11-16 once bottom rows are cleared (DescentLimit + 2 per row at $B85A); the 24/16/8 entries match 3/2/1 rows left
     .word RedrawFormation24     ; B76F
     .word RedrawFormation24     ; B771
     .word RedrawFormation16     ; B773
@@ -2577,6 +2593,7 @@ CheckLowestRowCleared:
     LDA RowsLeft                ; B809
     AND #$0F                    ; B80C
     JSR JumpTableA              ; B80E
+; data region $103811-$103812 (unused): bank 081 $B811: entry 0 (SkipRowCheck) of the jump table of CheckLowestRowCleared ($B80E, index RowsLeft $05AE); RowsLeft drops from 4 ($ABCC) only when a whole row is in state 0 ($B860), and state 0 is final, so at 0 no creature is left and CheckFormationCleared ends State44 later in the same frame ($AAB3) before CheckLowestRowCleared ($AAA1) can run again; State43 sets 4 again
     .word SkipRowCheck          ; B811
 ; data region $103813-$103818 (table): bank 081 $B811: jump table of CheckLowestRowCleared ($B809) by rows $05AE (4 at $ABCC, DEC at $B860 per cleared row), entries 1-4
     .word CheckRow0Empty        ; B813

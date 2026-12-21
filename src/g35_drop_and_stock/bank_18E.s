@@ -2766,8 +2766,9 @@ LD6D7:
 LD6DE:
     .byte $50,$4D,$4A,$47,$44,$02,$02
 LD6E5:
-    .byte $0C,$0D,$0E,$0F,$10,$0B,$0A,$00,$01,$02,$03,$04,$05,$06,$07,$08
-    .byte $09
+    .byte $0C,$0D,$0E,$0F,$10,$0B,$0A
+; data region $31D6EC-$31D6F5 (unused): bank 18E $D6EC-$D6F5: entries 7-16 (sprite numbers $00-$09) of the start sprite table $D6E5, read only by UpdateStartSprites (LDA $D6E5,X at $C52E) for X = 0-6 (CMP #$07 / BNE at $C53D); no other operand reaches them
+    .byte $00,$01,$02,$03,$04,$05,$06,$07,$08,$09
 LD6F6:
     .byte $BB,$BA,$B9,$B8
 LD6FA:
@@ -2777,9 +2778,15 @@ LD6FD:
 LD6FF:
     .byte $D9,$D8
 LD701:
-    .byte $00,$05,$00,$00,$00,$00,$09
+; data region $31D701-$31D701 (unused): bank 18E $D701: entry 0 of the row target table $D701 (low digit), read by DrawNextTarget (LDA $D701,X at $C715) with X = LevelDigits if the tens digit is 0 and it is below 6, else 6; LevelDigits is set to 1 by InitGameVariables ($C3DD, before GameFrameLoop in RunGame) and to 0 only at $C6C9 together with INC of the tens digit, so X is never 0
+    .byte $00,$05
+; data region $31D703-$31D707 (table): bank 18E $D703-$D707: entries 2-6 of the row target table $D701, read by DrawNextTarget ($C715) for levels 2-5 and for level 6 and up (X = 6); levels rise when the rows cleared reach the target ($C672); not reached in recorded play
+    .byte $00,$00,$00,$00,$09
 LD708:
-    .byte $00,$01,$02,$03,$04,$07,$09
+; data region $31D708-$31D708 (unused): bank 18E $D708: entry 0 of the row target table $D708 (high digit), read by DrawNextTarget (LDA $D708,X at $C738) with the same X, which is never 0 (see $31D701)
+    .byte $00,$01
+; data region $31D70A-$31D70E (table): bank 18E $D70A-$D70E: entries 2-6 of the row target table $D708, read by DrawNextTarget at $C738 for levels 2-6 and up (see $31D703)
+    .byte $02,$03,$04,$07,$09
 LD70F:
     .byte $5A,$51,$48,$3F,$36,$2D,$24,$1B,$12,$09,$00
 LD71A:
@@ -2788,11 +2795,14 @@ LD71E:
     .byte $18,$28,$38,$49,$58,$68,$78,$88,$98,$18,$28,$38,$49,$58,$68,$78
     .byte $88,$98
 LD730:
+; data region $31D730-$31D731 (table): bank 18E $D730-$D731: the two blink blocks of FlashAndClearBottomRow (LDA $D730,Y at $C8F8, Y = RowFlashTimer bit 4), which runs when the bottom row is full twice ($C83E-$C850: row clear, score + 5, HappyTimer $FF); not reached in recorded play
     .byte $0A,$0E
 LD732:
     .byte $36,$39,$21,$2B
 LD736:
-    .byte $37,$3A,$20,$2A,$35,$38,$22,$2C
+    .byte $37,$3A,$20,$2A
+; data region $31D73A-$31D73D (unused): bank 18E $D73A-$D73D: entries 4-7 ($35, $38, $22, $2C, sprite numbers like entries 0-3) of the airborne player sprite table $D736, read only at $CB8D with X = PlayerFacing * 2 + CarryingCrate; PlayerFacing is 0 or 1 ($C473, $C483) and CarryingCrate 0 or 1 ($CB28, $CB6E), so X is 0-3
+    .byte $35,$38,$22,$2C
 LD73E:
     .byte $30,$3E,$2F,$3D,$2E,$3C,$2D,$3B
 LD746:
@@ -2806,32 +2816,39 @@ LD754:
 LD758:
     .byte $2C,$24,$38,$33
 LD75C:
+; data region $31D75C-$31D75F (table): bank 18E $D75C-$D75F: the animation sprites of item type 3, read by DrawItem (LDA $D75C,X at $D1D4, X = TimerFrames >> 4, TimerFrames counting down from $3C) when ItemType is 3, which UpdateItemAppear sets at $D1A0/$D1B0 for 11 of the 16 random values; not reached in recorded play
     .byte $44,$45,$46,$47
 LD760:
     .byte $42,$41,$40
 LD763:
+; data region $31D763-$31D764 (table): bank 18E $D763-$D764: entry 0 ($D76F) of the portrait source low-byte pointer table, read by UpdatePortrait (LDA $D763,X / $D764,X at $D2E2/$D2E7, X = PortraitMood) for mood 0, which SelectPortraitMood sets when grid row 3 is empty after HappyTimer ($D38C); the portrait is redrawn whenever the mood differs from the one shown, e.g. mood 4 (row clear, $C87E) back to 0; not reached in recorded play
     .addr LD76F                 ; D763
     .addr LD775                 ; D765
+; data region $31D767-$31D76A (table): bank 18E $D767-$D76A: entry 4 ($D77B) of the low-byte pointer table $D763 and entry 0 ($D772) of the high-byte pointer table $D769 (LDA $D769,X / $D76A,X at $D2EC/$D2F1), read by UpdatePortrait for moods 4 (HappyTimer after a row clear, $D377) and 0 (see $31D763)
     .addr LD77B                 ; D767
 LD769:
     .addr LD772                 ; D769
     .addr LD778                 ; D76B
+; data region $31D76D-$31D76E (table): bank 18E $D76D-$D76E: entry 4 ($D77E) of the high-byte pointer table $D769, read by UpdatePortrait at $D2EC/$D2F1 for mood 4 (see $31D767)
     .addr LD77E                 ; D76D
 LD76F:
     .byte $58,$98,$D8
 LD772:
+; data region $31D772-$31D774 (table): bank 18E $D772-$D774: the three source high bytes of portrait mood 0 (pointed to by $D769 entry 0), read by UpdatePortrait (LDA ($02),Y at $D302, Y = PortraitStep 2-0) when mood 0 is redrawn (see $31D763)
     .byte $00,$00,$00
 LD775:
     .byte $42,$82,$C2
 LD778:
     .byte $04,$04,$04
 LD77B:
+; data region $31D77B-$31D782 (table): bank 18E $D77B-$D782: the three source low and three high bytes of portrait mood 4 (pointed to by $D763/$D769 entry 4, LDA ($06),Y / ($02),Y at $D2FD/$D302) and entries 0-1 of the portrait animation table $D781 (LDA $D781,X at $D349, X = (TimerFrames bit 3) + (PortraitShown AND 2), 0-1 for mood 4); mood 4 follows every row clear ($C87E); not reached in recorded play
     .byte $42,$82,$C2
 LD77E:
     .byte $05,$05,$05
 LD781:
     .byte $C2,$CA,$C2,$CA
 LD785:
+; data region $31D785-$31D786 (table): bank 18E $D785-$D786: entries 0-1 of the portrait animation table $D785 (LDA $D785,X at $D34F), read while mood 4 is shown (see $31D77B)
     .byte $05,$05,$04,$04
 LD789:
     .byte $1D,$1E,$1F
@@ -2870,10 +2887,83 @@ LD869:
     .byte $D0,$D2,$82,$84,$86,$88,$8A,$8C,$8E,$90,$92,$42,$44,$46,$48,$4A
     .byte $4C,$4E,$50,$52,$02,$04,$06,$08,$0A,$0C,$0E,$10,$12,$C2,$C4,$C6
     .byte $C8,$CA,$CC,$CE,$D0,$D2,$82,$84,$86,$88,$8A,$8C,$8E,$90,$92,$42
-    .byte $44,$46,$48,$4A,$4C,$4E,$50,$52,$02,$04,$06,$08,$0A,$0C,$0E,$10
-    .byte $12
+    .byte $44,$46,$48,$4A,$4C,$4E,$50,$52,$02,$04
+; data region $31D8B3-$31D8B9 (table): bank 18E $D8B3-$D8B9: entries $4A-$50 of the cell PPU address low-byte table $D869 (81 cells, 9 per row), the top row columns 2-8, read by EraseStackCell/DrawStackCell (LDA $D869,X at $C7BB/$C7C7/$C7E6) from UpdateStackCellGraphics' loop over cells 0-$50 ($C797, CMP #$51) when such a cell is filled: a crate stopping at Y $40-$47 fills row 2 of $D70F, cells $48-$50 ($D045); cells $48/$49 were drawn in the recordings
+    .byte $06,$08,$0A,$0C,$0E,$10,$12
 LD8BA:
-    .incbin "baserom.bin", $31D8BA, $0451   ; 4% read by CPU
+    .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$02,$02,$02,$02,$02,$02,$02
+    .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02
+    .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$01,$01,$01
+    .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
+    .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01
+; data region $31D904-$31D90A (table): bank 18E $D904-$D90A: entries $4A-$50 of the cell PPU address high-byte table $D8BA, read by EraseStackCell/DrawStackCell (LDA $D8BA,X at $C7C1/$C7CD/$C7EC) for the top row columns 2-8 (see $31D8B3)
+    .byte $01,$01,$01,$01,$01,$01,$01,$00,$00,$FA,$FF,$F4,$FF,$EE,$FF,$E7
+    .byte $FF,$E1,$FF,$DB,$FF,$D5,$FF,$CF,$FF,$C8,$FF,$C2,$FF,$BC,$FF,$B6
+    .byte $FF,$B0,$FF,$AA,$FF,$A4,$FF,$9F,$FF,$99,$FF,$93,$FF,$8D,$FF,$88
+    .byte $FF,$82,$FF,$7D,$FF,$78,$FF,$72,$FF,$6D,$FF,$68,$FF,$63,$FF,$5E
+    .byte $FF,$59,$FF,$55,$FF,$50,$FF,$4B,$FF,$47,$FF,$43,$FF,$3F,$FF,$3B
+    .byte $FF,$37,$FF,$33,$FF,$2F,$FF,$2C,$FF,$28,$FF,$25,$FF,$22,$FF,$1F
+    .byte $FF,$1C,$FF,$19,$FF,$16,$FF,$14,$FF,$12,$FF,$0F,$FF,$0D,$FF,$0C
+    .byte $FF,$0A,$FF,$08,$FF,$07,$FF,$05,$FF,$04,$FF,$03,$FF,$02,$FF,$02
+    .byte $FF,$01,$FF,$01,$FF,$01,$FF,$00,$FF,$01,$FF,$01,$FF,$01,$FF,$02
+    .byte $FF,$02,$FF,$03,$FF,$04,$FF,$05,$FF,$07,$FF,$08,$FF,$0A,$FF,$0C
+    .byte $FF,$0D,$FF,$0F,$FF,$12,$FF,$14,$FF,$16,$FF,$19,$FF,$1C,$FF,$1F
+    .byte $FF,$22,$FF,$25,$FF,$28,$FF,$2C,$FF,$2F,$FF,$33,$FF,$37,$FF,$3B
+    .byte $FF,$3F,$FF,$43,$FF,$47,$FF,$4B,$FF,$50,$FF,$55,$FF,$59,$FF,$5E
+    .byte $FF,$63,$FF,$68,$FF,$6D,$FF,$72,$FF,$78,$FF,$7D,$FF,$82,$FF,$88
+    .byte $FF,$8D,$FF,$93,$FF,$99,$FF,$9F,$FF,$A4,$FF,$AA,$FF,$B0,$FF,$B6
+    .byte $FF,$BC,$FF,$C2,$FF,$C8,$FF,$CF,$FF,$D5,$FF,$DB,$FF,$E1,$FF,$E7
+    .byte $FF,$EE,$FF,$F4,$FF,$FA,$FF,$00,$00,$06,$00,$0C,$00,$12,$00,$19
+    .byte $00,$1F,$00,$25,$00,$2B,$00,$31,$00,$38,$00,$3E,$00,$44,$00,$4A
+    .byte $00,$50,$00,$56,$00,$5C,$00,$61,$00,$67,$00,$6D,$00,$73,$00,$78
+    .byte $00,$7E,$00,$83,$00,$88,$00,$8E,$00,$93,$00,$98,$00,$9D,$00,$A2
+    .byte $00,$A7,$00,$AB,$00,$B0,$00,$B5,$00,$B9,$00,$BD,$00,$C1,$00,$C5
+    .byte $00,$C9,$00,$CD,$00,$D1,$00,$D4,$00,$D8,$00,$DB,$00,$DE,$00,$E1
+    .byte $00,$E4,$00,$E7,$00,$EA,$00,$EC,$00,$EE,$00,$F1,$00,$F3,$00,$F4
+    .byte $00,$F6,$00,$F8,$00,$F9,$00,$FB,$00,$FC,$00,$FD,$00,$FE,$00,$FE
+    .byte $00,$FF,$00,$FF,$00,$FF,$00
+; data region $31DA8B-$31DA8C (unused): bank 18E $DA8B-$DA8C: a word ($00, $01) inside the unreferenced 1 KB block $D90B-$DD0A, which equals Pool Pro's ball direction velocity tables at bank 10F $E001-$E400 (read there by LDA $E001,Y / $E002,Y / $E201,Y / $E202,Y at $B68F-$B6A1 with Y = direction * 2) except for this word (Pool Pro $FF, $00 at $E181) and the one at $DB0B; no instruction in Drop and Stock has an operand in $D90B-$DD0A and no recording reads it
+    .byte $00,$01,$FF,$00,$FF,$00,$FF,$00,$FE,$00,$FE,$00,$FD,$00,$FC,$00
+    .byte $FB,$00,$F9,$00,$F8,$00,$F6,$00,$F4,$00,$F3,$00,$F1,$00,$EE,$00
+    .byte $EC,$00,$EA,$00,$E7,$00,$E4,$00,$E1,$00,$DE,$00,$DB,$00,$D8,$00
+    .byte $D4,$00,$D1,$00,$CD,$00,$C9,$00,$C5,$00,$C1,$00,$BD,$00,$B9,$00
+    .byte $B5,$00,$B0,$00,$AB,$00,$A7,$00,$A2,$00,$9D,$00,$98,$00,$93,$00
+    .byte $8E,$00,$88,$00,$83,$00,$7E,$00,$78,$00,$73,$00,$6D,$00,$67,$00
+    .byte $61,$00,$5C,$00,$56,$00,$50,$00,$4A,$00,$44,$00,$3E,$00,$38,$00
+    .byte $31,$00,$2B,$00,$25,$00,$1F,$00,$19,$00,$12,$00,$0C,$00,$06,$00
+; data region $31DB0B-$31DB0C (unused): bank 18E $DB0B-$DB0C: the other differing word ($00, $01; Pool Pro $FF, $00 at $E201, entry 0 of its X velocity table) of the unreferenced copy of Pool Pro's velocity tables at $D90B-$DD0A (see $31DA8B)
+    .byte $00,$01,$FF,$00,$FF,$00,$FF,$00,$FE,$00,$FE,$00,$FD,$00,$FC,$00
+    .byte $FB,$00,$F9,$00,$F8,$00,$F6,$00,$F4,$00,$F3,$00,$F1,$00,$EE,$00
+    .byte $EC,$00,$EA,$00,$E7,$00,$E4,$00,$E1,$00,$DE,$00,$DB,$00,$D8,$00
+    .byte $D4,$00,$D1,$00,$CD,$00,$C9,$00,$C5,$00,$C1,$00,$BD,$00,$B9,$00
+    .byte $B5,$00,$B0,$00,$AB,$00,$A7,$00,$A2,$00,$9D,$00,$98,$00,$93,$00
+    .byte $8E,$00,$88,$00,$83,$00,$7E,$00,$78,$00,$73,$00,$6D,$00,$67,$00
+    .byte $61,$00,$5C,$00,$56,$00,$50,$00,$4A,$00,$44,$00,$3E,$00,$38,$00
+    .byte $31,$00,$2B,$00,$25,$00,$1F,$00,$19,$00,$12,$00,$0C,$00,$06,$00
+    .byte $00,$00,$FA,$FF,$F4,$FF,$EE,$FF,$E7,$FF,$E1,$FF,$DB,$FF,$D5,$FF
+    .byte $CF,$FF,$C8,$FF,$C2,$FF,$BC,$FF,$B6,$FF,$B0,$FF,$AA,$FF,$A4,$FF
+    .byte $9F,$FF,$99,$FF,$93,$FF,$8D,$FF,$88,$FF,$82,$FF,$7D,$FF,$78,$FF
+    .byte $72,$FF,$6D,$FF,$68,$FF,$63,$FF,$5E,$FF,$59,$FF,$55,$FF,$50,$FF
+    .byte $4B,$FF,$47,$FF,$43,$FF,$3F,$FF,$3B,$FF,$37,$FF,$33,$FF,$2F,$FF
+    .byte $2C,$FF,$28,$FF,$25,$FF,$22,$FF,$1F,$FF,$1C,$FF,$19,$FF,$16,$FF
+    .byte $14,$FF,$12,$FF,$0F,$FF,$0D,$FF,$0C,$FF,$0A,$FF,$08,$FF,$07,$FF
+    .byte $05,$FF,$04,$FF,$03,$FF,$02,$FF,$02,$FF,$01,$FF,$01,$FF,$01,$FF
+    .byte $00,$FF,$01,$FF,$01,$FF,$01,$FF,$02,$FF,$02,$FF,$03,$FF,$04,$FF
+    .byte $05,$FF,$07,$FF,$08,$FF,$0A,$FF,$0C,$FF,$0D,$FF,$0F,$FF,$12,$FF
+    .byte $14,$FF,$16,$FF,$19,$FF,$1C,$FF,$1F,$FF,$22,$FF,$25,$FF,$28,$FF
+    .byte $2C,$FF,$2F,$FF,$33,$FF,$37,$FF,$3B,$FF,$3F,$FF,$43,$FF,$47,$FF
+    .byte $4B,$FF,$50,$FF,$55,$FF,$59,$FF,$5E,$FF,$63,$FF,$68,$FF,$6D,$FF
+    .byte $72,$FF,$78,$FF,$7D,$FF,$82,$FF,$88,$FF,$8D,$FF,$93,$FF,$99,$FF
+    .byte $9F,$FF,$A4,$FF,$AA,$FF,$B0,$FF,$B6,$FF,$BC,$FF,$C2,$FF,$C8,$FF
+    .byte $CF,$FF,$D5,$FF,$DB,$FF,$E1,$FF,$E7,$FF,$EE,$FF,$F4,$FF,$FA,$FF
+    .byte $00,$00,$06,$00,$0C,$00,$12,$00,$19,$00,$1F,$00,$25,$00,$2B,$00
+    .byte $31,$00,$38,$00,$3E,$00,$44,$00,$4A,$00,$50,$00,$56,$00,$5C,$00
+    .byte $61,$00,$67,$00,$6D,$00,$73,$00,$78,$00,$7E,$00,$83,$00,$88,$00
+    .byte $8E,$00,$93,$00,$98,$00,$9D,$00,$A2,$00,$A7,$00,$AB,$00,$B0,$00
+    .byte $B5,$00,$B9,$00,$BD,$00,$C1,$00,$C5,$00,$C9,$00,$CD,$00,$D1,$00
+    .byte $D4,$00,$D8,$00,$DB,$00,$DE,$00,$E1,$00,$E4,$00,$E7,$00,$EA,$00
+    .byte $EC,$00,$EE,$00,$F1,$00,$F3,$00,$F4,$00,$F6,$00,$F8,$00,$F9,$00
+    .byte $FB,$00,$FC,$00,$FD,$00,$FE,$00,$FE,$00,$FF,$00,$FF,$00,$FF,$00
 ; data region $31DD0B-$31DE0B (unused): bank 18E $DD0B-$DE0B: an arctangent table of 256 bytes plus one byte $20, the same 257 bytes as Earth'sstarfighter's table at $8E28 (bank 040, read there by its aiming routine with LDA $8E28,Y); no instruction in Drop and Stock has an operand in $DD0B-$DE0B (the one word match, at $C50D, is BCC/CMP code) and no recording reads it
     .byte $00,$00,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01,$01,$02,$02,$02
     .byte $02,$02,$02,$03,$03,$03,$03,$03,$03,$03,$04,$04,$04,$04,$04,$04

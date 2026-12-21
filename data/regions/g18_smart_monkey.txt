@@ -159,3 +159,4 @@
 1DFE83 1DFE84 unused ; bank 0EF: a lone RTS after JmpNMIFunPtr's JMP (NMIFunPtr); no branch or call reaches it
 1DFF3A 1DFFFA other ; bank 0EF $FF3A-$FFF9: $00 fill between the last routine (RTS at $FF39) and the CPU vectors
 1DFFFE 1E0000 table ; bank 0EF: the IRQ/BRK vector ($FFFE -> IRQ $FEFD), read by the CPU only when an IRQ or BRK happens; Smart Monkey never enables the timer IRQ (IRQEnable only set to 0 at $FE25)
+1C01F9 1C0215 unused ; bank 0E0 $81F9-$8214: sprite record $0B ($81F9) of the $8001 table (header, count 2 at $820C and two 4-byte sprite entries), which no code draws: sprite $0B is not among the numbers DrawSpriteAt gets (see $1C016D); the recorded reads at $8200-$8210 are page-crossing dummy reads of DrawSpriteRecord's LDA ($04),Y ($FBC5 on) for record $12 at $82ED, whose count and entries lie at $8300-$8310

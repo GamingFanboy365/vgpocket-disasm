@@ -2,7 +2,11 @@
 ; code 0 bytes, CPU data 1147, graphics 0, untouched 7045
 .segment "BANK_15B"
 
-    .incbin "baserom.bin", $2B6000, $0800   ; 56% read by CPU
+    .incbin "baserom.bin", $2B6000, $07DE   ; 56% read by CPU
+; data region $2B67DE-$2B67FF (unused): attribute bytes $1E-$3F ($87DE-$87FF, all $00) of the attribute table of screen 1 ($87C0) of the screen bank 15B: DrawNametable draws only screen 0 (see $2B6800), and the only reader of screen 1 is QueueScreenBlock_2 ($ED74, attribute byte (row/4)*8 + column/4 of each tile of a block, through QueueScreenBlockTwice $D23B from CopyScreenBlockStepwise $D192), whose screen-1 sources are all immediates: $04C0, $04C8, $04D0 (DrawLevelBlock $CEDA, DrawLevelUpBlock $CFAA, DrawFailBlock $D012: 4 wide, tile rows 6-9), $0540, $0548 (DrawPauseBlock $D0C2, DrawAllLevelsBlock $D12A: rows 10-13, columns 0-15) and $0554 (DrawPlayIcon $CE72: 2 wide, rows 10-13, columns 20-23); the highest attribute byte they reach is $1D ($87DD, rows 12-15, columns 20-23), the last one read in the recordings; BlockRowStepHi is never written, so the second pass of CopyScreenBlockStepwise stays on the same screen
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00
 ; data region $2B6800-$2B68BF (unused): start (rows 0-5) of the third 1 KB screen ($8800, screen 2) of the screen bank 15B: DrawNametable maps bank 3 + (StageFirstScreen + ScreenOffset) / 8 and reads screen StageFirstScreen + ScreenOffset; the only stage record ($C003: $4A = 3, so layout 3 draws one screen; $4E = 0) uses screen 0, and the block copies QueueScreenBlock/QueueScreenBlock_2 take their source from BlockSrc with high bytes $00/$01 (screen 0) and $04/$05 (screen 1) only; nothing addresses screens 2 and 3
     .byte $06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06
     .byte $06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06,$06

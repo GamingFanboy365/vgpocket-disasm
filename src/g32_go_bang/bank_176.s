@@ -1844,7 +1844,9 @@ LD0CA:
     .byte $50,$46,$46,$46,$46,$46,$46,$46,$46,$46,$46,$46,$4E,$00,$00,$00
     .byte $01,$01,$00,$00,$28,$05,$00,$00,$50,$1C,$00,$00,$80,$38,$00,$00
 LD1BA:
-    .byte $02,$03,$0C,$28,$A0,$00,$00,$40
+    .byte $02,$03,$0C,$28,$A0
+; data region $2ED1BF-$2ED1C1 (table): bank 176 $D1BF-$D1C1: entries 5-7 ($00, $00, $40) of the line score table $D1BA, read by ScoreLineHorizontal/Vertical/AntiDiagonal/Diagonal (LDA $D1BA,X at $C48C, $C547, $C619, $C6EE) with X = LineRunLength, the number of stones of one colour on both sides of an empty cell ($C25C loop over empty cells, both colours); a gap with two stones on one side and three on the other gives 5, so 5-7 occur on the 13-column board without a five already on it; not reached in recorded play
+    .byte $00,$00,$40
 LD1C2:
     .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$00,$00,$FA,$FF,$F4,$FF
     .byte $EE,$FF,$E7,$FF,$E1,$FF,$DB,$FF,$D5,$FF,$CF,$FF,$C8,$FF,$C2,$FF

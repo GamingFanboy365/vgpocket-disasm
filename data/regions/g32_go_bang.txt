@@ -129,3 +129,4 @@
 2EF033 2EF07C unused ; bank 177 $F033-$F07B: rest of the uncalled map routine at $F007
 2EFC2A 2EFC2B unused ; bank 177 $FC2A: RTS after JMP (NMIFunPtr) at $FC27; no branch or jump reaches it
 2EFFFE 2F0000 other ; bank 177 $FFFE: the CPU's IRQ/BRK vector (.addr IRQ); read by the CPU only on an interrupt, which no recording had
+2ED1BF 2ED1C2 table ; bank 176 $D1BF-$D1C1: entries 5-7 ($00, $00, $40) of the line score table $D1BA, read by ScoreLineHorizontal/Vertical/AntiDiagonal/Diagonal (LDA $D1BA,X at $C48C, $C547, $C619, $C6EE) with X = LineRunLength, the number of stones of one colour on both sides of an empty cell ($C25C loop over empty cells, both colours); a gap with two stones on one side and three on the other gives 5, so 5-7 occur on the 13-column board without a five already on it; not reached in recorded play

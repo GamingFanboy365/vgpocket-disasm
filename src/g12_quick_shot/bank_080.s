@@ -23,6 +23,7 @@ B080_801B:
     .byte $04,$04,$06,$03,$08,$08,$08,$08,$04,$04,$F8,$F8,$00,$03,$F8,$00
     .byte $01,$03,$00,$F8,$02,$03,$00,$00,$03,$03
 B080_803F:
+; data region $10003F-$100062 (unused): bank 080 $803F-$8062: sprite frame 1 (header: CHR word $0004, palette pointer $8187, hitbox bytes, then 4 sprite entries from +$13), entry 1 of the frame table $8001; frame 1 is only in the frame list of object type 9 (record $A201, list byte $01), and ObjFrame ($08BB) is set only from frame lists (EVTActFun $EA8C; $EA04/$EA22 store $FF); type 9 is spawned only by the uncalled routine $B4C4 (the other SpawnType stores give 0, 3, 4, $0A, $0B and the tables $A3CB, $AD58, $B4B9 with 0-8); DrawSpriteByIndex ($F7B6), which could draw any frame, has no caller
     .byte $04,$00
     .addr B080_8187             ; 8041
     .byte $00,$00,$00,$00,$00,$00,$04,$05,$03,$05,$08,$08,$08,$08,$08,$04
@@ -33,11 +34,13 @@ B080_8063:
     .byte $00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$0C,$04,$F8,$F8
     .byte $08,$01,$F8,$00,$09,$01,$00,$F8,$0A,$01,$00,$00,$0B,$01
 B080_8087:
+; data region $100087-$100099 (unused): bank 080 $8087-$8099: header +0..+$12 of sprite frame 3 (CHR word $000C, palette pointer $8197, hitbox), the middle frame of object type 4's list 2,3,4 ($A171); EVTActFun ($EA68) reloads a header (ObjHitClass bit 7 -> SetObjectChrBanks/Palettes/Hitbox in DrawObject $F526) only when ObjSpriteAttr bit 3 is clear or the old frame is $FF; every spawn stores SpawnSpriteAttr $0A (bit 3 set: $A3B7, $A985, $AC88, $ACE2, $AD44, $B4A5, $BF00) except the title cursor's $22 ($C45D, type 0), the map spawner $D4F1 never runs ($87 = $80 only in the uncalled $C355), and ObjConvert bit 4 (keep the animation frame across an action change) is never set ($80 at $EDE7, $40 at $E9FF), so after type 4's first frame (2) only +$13 on (DrawObjectSprites) is read
     .byte $0C,$00,$00,$00
     .addr B080_8197             ; 808B
     .byte $00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$10,$04,$F8,$F8
     .byte $0C,$01,$F8,$00,$0D,$01,$00,$F8,$0E,$01,$00,$00,$0F,$01
 B080_80AB:
+; data region $1000AB-$1000BD (unused): bank 080 $80AB-$80BD: header +0..+$12 of sprite frame 4 (CHR word $0010, palette pointer $8197, hitbox), the last frame of object type 4's list 2,3,4; never reloaded, for the reasons given for frame 3 at $8087 (all spawns have ObjSpriteAttr bit 3 set, the list holds no $FF)
     .byte $10,$00,$00,$00
     .addr B080_8197             ; 80AF
     .byte $00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$13,$04,$F8,$F8

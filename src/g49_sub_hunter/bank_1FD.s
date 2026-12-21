@@ -872,6 +872,7 @@ B1FD_A761:
     LDA #$02                    ; A766
     STA PlaceCheck              ; A768
     RTS                         ; A76B
+; data region $3FA76C-$3FA76F (unused): bank 1FD $A76C-$A76F: four bytes $00,$01,$02,$03 (the submarine numbers 0-3) between the RTS at $A76B and the pointer table $A770; no pointer, operand or indexed base in the module reaches them (the nearest indexed bases, $A6DF/$A6E0, are read with Y = 2 x (0-7) <= 14) and no recording read them
     .byte $00,$01,$02,$03
 B1FD_A770:
     .addr B1FD_A778             ; A770
@@ -879,13 +880,26 @@ B1FD_A770:
     .addr B1FD_A780             ; A774
     .addr B1FD_A784             ; A776
 B1FD_A778:
-    .byte $00,$00,$08,$10
+; data region $3FA778-$3FA778 (unused): bank 1FD $A778: row 0 column 0 of the 4 x 4 pair table $A778/$A77C/$A780/$A784 (CheckSubOverlap $A71D: row = SelectedSub $0585 via the pointers at $A770, column = SubIndex $05AF); the diagonal is never read: CheckSubOverlaps ($A6F4) only passes submarines with SubPlaceState >= 2, and the held submarine has SubPlaceState 0 (PickListSub0-3 spawn it only while SubInBoard is 0; PickUpPlacedSub $B478 clears it; RecordSubPlacement $A3E6 runs after the check)
+    .byte $00,$00
+; data region $3FA77A-$3FA77B (table): bank 1FD: row 0 columns 2-3 of the pair table at $A778 (CheckSubOverlap $A72F: ($00),Y with the row pointer of SelectedSub $0585 from $A770, Y = SubIndex $05AF); read when submarine 0 is placed after 2 or 3 (PickSubFromList $B1C2 takes the four list entries in any order)
+    .byte $08,$10
 B1FD_A77C:
-    .byte $18,$00,$20,$28
+    .byte $18
+; data region $3FA77D-$3FA77D (unused): bank 1FD $A77D: row 1 column 1 (diagonal) of the pair table at $A778; never read, as for $A778: the held submarine's own SubPlaceState is 0 when CheckSubOverlaps runs
+    .byte $00
+; data region $3FA77E-$3FA77F (table): bank 1FD: row 1 columns 2-3 of the pair table at $A778 (CheckSubOverlap $A72F, row SelectedSub 1, column SubIndex 2-3 with SubPlaceState >= 2); the list order is free (PickSubFromList $B1C2)
+    .byte $20,$28
 B1FD_A780:
-    .byte $30,$38,$00,$40
+    .byte $30,$38
+; data region $3FA782-$3FA782 (unused): bank 1FD $A782: row 2 column 2 (diagonal) of the pair table at $A778; never read, as for $A778
+    .byte $00
+; data region $3FA783-$3FA783 (table): bank 1FD: row 2 column 3 of the pair table at $A778 (CheckSubOverlap $A72F, submarine 2 placed after submarine 3)
+    .byte $40
 B1FD_A784:
-    .byte $48,$50,$58,$00
+    .byte $48,$50,$58
+; data region $3FA787-$3FA787 (unused): bank 1FD $A787: row 3 column 3 (diagonal) of the pair table at $A778; never read, as for $A778
+    .byte $00
 CheckSubCellOverlap:
 ; loop over the cells ($058D up to $057E) comparing row/column ranges; $0580 += 1 when no cell overlaps
     LDA SubLoop                 ; A788
@@ -1026,7 +1040,9 @@ B1FD_A89E:
     .byte $30,$04,$04,$07,$03,$20,$10,$10,$20,$01,$01,$07,$03,$40,$10,$10
     .byte $40,$02,$02,$07,$03,$30,$10,$10,$30,$04,$04,$07,$03,$20,$10,$10
     .byte $20,$01,$01,$06,$02,$40,$10,$10,$40,$02,$02,$06,$02,$30,$10,$10
-    .byte $30,$03,$03,$06,$02,$30,$10,$10,$30
+    .byte $30,$03,$03,$06,$02,$30,$10
+; data region $3FA8F5-$3FA8F6 (table): bank 1FD: bytes 6-7 of the last 8-byte record ($58, pair 3/2 of the table at $A778) at $A897: read at $A884/$A88D (B1FD_A89D/A89E + TurnSign) when the placed submarine 2 is upright (SubPlaceState 3, CheckSubCellRange $A867); orientation is the player's choice (CheckTurnSub $A40D, RecordPlacementSub2 stores 3)
+    .byte $10,$30
 CheckAllSubsPlaced:
 ; on A, when all four $05A2-$05A5 >= 2: sound $15 and start the next phase
     LDA PadPressed              ; A8F7
@@ -1304,7 +1320,9 @@ B1FD_AB34:
 ; data region $3FAB37-$3FAB37 (unused): bank 1FD $AB37: RTS after JMP $AA76 at $AB34; no branch or jump reaches it
     .byte $60
 B1FD_AB38:
-    .byte $00,$01,$01,$01,$00,$07,$07,$07
+    .byte $00,$01,$01,$01
+; data region $3FAB3C-$3FAB40 (table): bank 1FD: MarkPlacedSubsOnBoard ($AA71): cell steps $AB38 entries 4-7 ($00,$07,$07,$07, read at $AAE2 with Y = DelayHi 4-7 for an upright submarine) and $AB40 (length bound 8 for upright submarine 0, read at $AAD0 with Y = 2 x SubIndex); the upright path runs when SubPlaceState = 3 (the player's orientation, RecordPlacementSub0 $A62B)
+    .byte $00,$07,$07,$07
 B1FD_AB40:
     .byte $08
 B1FD_AB41:
@@ -1510,20 +1528,34 @@ DrawPlayerSubHitSegment:
 B1FD_ACD4:
     .byte $00
 B1FD_ACD5:
-    .byte $00,$00,$10,$00,$10,$00,$10,$00,$00,$10,$00,$10,$00,$10,$00
+    .byte $00,$00,$10,$00,$10,$00,$10
+; data region $3FACDC-$3FACE3 (table): bank 1FD: entries 4-7 of the cell-step pairs at $ACD4/$ACD5 (MarkHitOnPlayerSubCell $AC52/$AC61, Y = 2 x ListIndex $058B, ListIndex from 4 when the hit submarine is upright, SubPlaceState 3 at $AC38)
+    .byte $00,$00,$10,$00,$10,$00,$10,$00
 B1FD_ACE4:
     .addr B1FD_ACEC             ; ACE4
     .addr B1FD_ACFC             ; ACE6
     .addr B1FD_AD0A             ; ACE8
     .addr B1FD_AD18             ; ACEA
 B1FD_ACEC:
-    .byte $0A,$10,$0A,$14,$0A,$18,$0A,$1C,$09,$84,$0A,$04,$0A,$84,$0B,$04
+    .byte $0A,$10,$0A,$14,$0A,$18,$0A,$1C
+; data region $3FACF4-$3FACFB (table): bank 1FD: upright segments 4-7 of submarine 0's block list at $ACEC (pointer $ACE4; DrawPlayerSubHitSegment $AC97/$AC9C, Y = 2 x ListIndex 4-7, length 4 + 4 from HitPlayerSub0 $AB69 and $AC43)
+    .byte $09,$84,$0A,$04,$0A,$84,$0B,$04
 B1FD_ACFC:
-    .byte $09,$20,$09,$24,$09,$28,$00,$00,$08,$B0,$09,$30,$09,$B0
+    .byte $09,$20,$09,$24,$09,$28,$00,$00
+; data region $3FAD04-$3FAD09 (table): bank 1FD: upright segments 4-6 of submarine 1's block list at $ACFC (pointer $ACE6; DrawPlayerSubHitSegment $AC97, Y = 2 x ListIndex 4-6, length 3 + 4 from HitPlayerSub1 $AB9C)
+    .byte $08,$B0,$09,$30,$09,$B0
 B1FD_AD0A:
-    .byte $09,$20,$09,$24,$09,$28,$00,$00,$08,$B0,$09,$30,$09,$B0
+    .byte $09,$20,$09,$24,$09,$28
+; data region $3FAD10-$3FAD11 (unused): bank 1FD $AD10-$AD11: segment 3 ($00,$00) of submarine 2's block list at $AD0A; submarine 2 has 3 cells (HitPlayerSub2 $ABCB DelayLo = 3), so ListIndex is 0-2 lying across and 4-6 upright (MarkHitOnPlayerSubCell $AC28-$AC80); no other operand or pointer reaches $AD10
+    .byte $00,$00
+; data region $3FAD12-$3FAD17 (table): bank 1FD: upright segments 4-6 of submarine 2's block list at $AD0A (pointer $ACE8; DrawPlayerSubHitSegment $AC97, Y = 2 x ListIndex 4-6)
+    .byte $08,$B0,$09,$30,$09,$B0
 B1FD_AD18:
-    .byte $08,$98,$08,$9C,$00,$00,$00,$00,$08,$84,$09,$04
+    .byte $08,$98,$08,$9C
+; data region $3FAD1C-$3FAD1F (unused): bank 1FD $AD1C-$AD1F: segments 2-3 ($00 x 4) of submarine 3's block list at $AD18; submarine 3 has 2 cells (HitPlayerSub3 $ABFA DelayLo = 2), so ListIndex is 0-1 lying across and 4-5 upright; no other operand or pointer reaches $AD1C
+    .byte $00,$00,$00,$00
+; data region $3FAD20-$3FAD23 (table): bank 1FD: upright segments 4-5 of submarine 3's block list at $AD18 (pointer $ACEA; DrawPlayerSubHitSegment $AC97, Y = 2 x ListIndex 4-5)
+    .byte $08,$84,$09,$04
 SpawnType7AboveCell:
 ; target Y $0581 = cell Y $05A9 + 8; record Y = $05A9 - $18, X = $05A8 + 8; SpawnType7Object
     LDA CellScreenY             ; AD24
@@ -1732,7 +1764,10 @@ DrawLevelNumber:
 B1FD_AE92:
     .byte $00
 B1FD_AE93:
-    .byte $00,$08,$08,$0A,$08,$0C,$08,$0E,$08,$10,$08,$12,$08
+; data region $3FAE93-$3FAE93 (unused): bank 1FD $AE93: high byte of entry 0 ($0000) of the level digit table $AE92 (DrawLevelNumber $AE74/$AE79, Y = 2 x LevelNumber $05CD); LevelNumber is 1-5: set to 0 only at $AF1C and then raised by StartNextLevel $AF1F before DrawLevelNumber ($AF5D) runs; the low byte $AE92 is only the discarded read after the RTS at $AE91
+    .byte $00,$08,$08,$0A,$08,$0C,$08,$0E,$08,$10,$08
+; data region $3FAE9E-$3FAE9F (unused): bank 1FD $AE9E-$AE9F: entry 6 ($0812, the next tile after level 5's $0810) of the level digit table $AE92; LevelNumber stops at 5: StartNextLevel is called at $AF1F (after LevelNumber = 0) and by the type 9 action 0 handler $ADAB, and $B05D spawns type 9 action 0 only while LevelNumber != 5 (level 5 spawns actions 1 and 2, $B072)
+    .byte $12,$08
 CountDownDelay:
 ; 16-bit counter $057A/$057D -= 1; $057E = 0 once it reaches zero, else 1
     LDA DelayLo                 ; AEA0
@@ -2432,11 +2467,20 @@ B1FD_B495:
 ; data region $3FB4A2-$3FB4A3 (table): bank 1FD: entry 7 of the cell-offset pairs at $B494/$B495 (read at $B3C1/$B3D4/$B418 with Y = 2 x $0587, 8 entries)
     .byte $04,$04
 B1FD_B4A4:
+; data region $3FB4A4-$3FB4A4 (table): bank 1FD: entry 0 (row slot 1) of the pairs at $B4A4/$B4A5 (PickUpPlacedSub $B43D/$B44B, Y = 2 x SubLoop $058D = 0, submarine 0 lying across picked up from the board)
     .byte $01
 B1FD_B4A5:
-    .byte $00,$02,$01,$03,$02,$04,$03,$01,$00,$02,$01,$03,$02,$04,$03,$00
+    .byte $00,$02,$01,$03,$02,$04,$03
+; data region $3FB4AC-$3FB4B3 (table): bank 1FD: entries 4-7 of the pairs at $B4A4/$B4A5 (PickUpPlacedSub $B43D-$B472, Y = 2 x SubLoop 4-7 from $B4B5 for an upright placed submarine, FindPlacedSubUnderCursor $B38E)
+    .byte $01,$00,$02,$01,$03,$02,$04,$03
+; data region $3FB4B4-$3FB4B4 (unused): bank 1FD $B4B4: byte $00 after the 8 pairs $B4A4-$B4B3; the readers ($B34E/$B35E/$B43D/$B44B/$B459/$B467/$B472) use base $B4A4/$B4A5 with Y = 2 x (0-7) <= 14, so the last byte read is $B4B3; no other operand or pointer reaches $B4B4
+    .byte $00
 B1FD_B4B5:
-    .byte $00,$00,$01,$00,$02,$00,$03,$00,$04,$00,$05,$00,$06,$00,$07
+    .byte $00,$00,$01,$00,$02,$00,$03,$00,$04,$00,$05,$00,$06
+; data region $3FB4C2-$3FB4C2 (unused): bank 1FD $B4C2: high byte $00 of the word list $B4B5 ($0000-$0007); only the low bytes are read ($B384/$B39C, Y = 2 x SubIndex or 2 x (SubIndex + 4)); the other high bytes are the table gaps
+    .byte $00
+; data region $3FB4C3-$3FB4C3 (table): bank 1FD: entry 7 (value 7) of the word list $B4B5 (FindPlacedSubUnderCursor $B39C, Y = 2 x (SubIndex 3 + 4), submarine 3 placed upright)
+    .byte $07
 EraseSubFromBoard:
 ; $05AF = the submarine's slot from $058D (orientation group of 4), then EraseSubTiles
 ; data region $3FB4C4-$3FB535 (code): bank 1FD $B4C4-$B536: reached from the not-taken side of BCS $B3E8
@@ -2501,6 +2545,7 @@ EraseSubTiles:
     JSR QueueScreenBlockX2      ; B532
     RTS                         ; B535
 B1FD_B536:
+; data region $3FB536-$3FB545 (table): bank 1FD: EraseSubTiles $B51B/$B525: block width/height pairs per SubLoop 0-7 (Y = 2 x SubLoop from PickUpPlacedSub/EraseSubFromBoard $B4C4), read when the player picks a placed submarine up again (CheckCursorOnSub $B3F2)
     .byte $02
 B1FD_B537:
     .byte $08,$02,$06,$02,$06,$02,$04,$08,$02,$06,$02,$06,$02,$04,$02
@@ -2682,7 +2727,9 @@ B1FD_B6C4:
 B1FD_B6C5:
     .byte $04,$30,$03,$30,$03,$20,$02
 B1FD_B6CC:
-    .byte $00,$01,$02,$03,$00,$07,$0E,$15
+    .byte $00,$01,$02,$03,$00,$07,$0E
+; data region $3FB6D3-$3FB6D4 (table): bank 1FD: step 7 ($15 = 3 x 7) of the cell steps $B6CC and entry 0 (bound 8) of $B6D4, read by TryPlaceComSubUpright ($B715/$B723/$B74A) for computer submarine 0; it is placed upright when its random cell does not fit lying across (cells 3-6, $0A-$0D, $11-$14: X $B8-$E8 + $40 >= $F8 at $B64E, Y + $40 < $B0)
+    .byte $15
 B1FD_B6D4:
     .byte $08,$07,$07,$06
 B1FD_B6D8:
@@ -3338,6 +3385,7 @@ B1FD_BD6D:
 B1FD_BD6E:
     .byte $05,$C2,$05
 B1FD_BD71:
+; data region $3FBD71-$3FBD72 (unused): bank 1FD $BD71-$BD72: entry 0 ($082E, the digit 0 tile, the same as entry 10 at $BD85) of the digit table $BD71/$BD72; IncrementComMissCount ($BCFD) adds 1 to ComMissOnes/ComMissTens before reading ($BD0B/$BD10/$BD43/$BD48, Y = 2 x the digit), and both are only reset to 0 ($AFF7/$AFFA/$BD32), so index 0 is never read
     .byte $2E
 B1FD_BD72:
     .byte $08,$1C,$08,$1E,$08,$20,$08,$22,$08,$24,$08,$26,$08,$28,$08,$2A

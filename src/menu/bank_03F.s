@@ -2,6 +2,7 @@
 ; code 4151 bytes, CPU data 21, graphics 0, untouched 6509
 .segment "BANK_03F"
 
+; data region $07E000-$07E000 (unused): bank 03F $E000: byte $EA in the slot where banks 035-03E hold their index within banks 030-03F ($05-$0E at $x000; bank 03F would hold $0F); the same lone $EA opens the empty banks 047, 049, 055 and 059-05D; no instruction in the menu banks has $E000 as operand (or a base reaching it) and no recording reads it; the version digits follow at $E001
     .byte $EA
 LE001:
     .byte $00,$0E,$05,$0E,$0A,$0C,$0E,$05

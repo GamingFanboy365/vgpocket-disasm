@@ -1242,6 +1242,7 @@ B063_AB00:
 B063_AB02:
     .addr B063_AB0C             ; AB02
     .addr B063_AB1A             ; AB04
+; data region $0C6B06-$0C6B0B (unused): bank 063 $AB06-$AB0B: entries 2-4 (words $AB28, $AB36, $AB44) of the action table $AB02 of object type $15, read by EVTCVTFun ($EA33, Y = 2 x ObjAction) only for an object of that type; type $15 is spawned only by SpawnType15 ($B7A1, SpawnAction 0 at $B7A3; every STA SpawnType loads an immediate, the map spawner $D0FE never runs), and no store gives a type $15 object another action: of the ObjAction stores, the ,X ones are in handlers of types 0, 1, 3, 4, 5, 9-$0E, $12, $13 and $16 or routines called only from them (FlipActionBit0 from type 7, CheckType5Hit/CountType5Action0-1 from type 5, CheckType8Hit from type 8, CheckType3Hit from type 3, CheckBouncerFell from type 4, RestartType7FromSide from type 7) and InitObject ($EE23, SpawnAction); the ,Y ones target PadObjSlot (type 3, slot 0: $A2AE, $B413), TruckSlot (type $13, slots 1-7: $B771) and CarriedObject (DropCarriedObject $B1AD adds $0C); type $15's own handler $AB16 -> CheckType15Arrived $B74F stores none for itself
     .addr B063_AB28             ; AB06
     .addr B063_AB36             ; AB08
     .addr B063_AB44             ; AB0A

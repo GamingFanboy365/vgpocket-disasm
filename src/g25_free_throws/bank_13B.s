@@ -368,11 +368,12 @@ B13B_A2B2:
 ; data region $276443-$276467 (unused): a routine at $A443 that nothing calls (after the RTS at $A442): $0599 plus 1; when it reaches 3, sound request $11 ($0CDF), $0599 = 0 and $0592 plus 1; RTS at $A453 and $A467; no JSR/JMP operand, word or immediate pair in banks 138-13F gives $A443
     .byte $AD,$99,$05,$18,$69,$01,$8D,$99,$05,$AD,$99,$05,$C9,$03,$F0,$01
     .byte $60,$A9,$11,$8D,$DF,$0C,$A9,$00,$8D,$99,$05,$AD,$92,$05,$18,$69
-    .byte $01,$8D,$92,$05,$60,$E1,$D9,$D0,$C9,$C1,$BA,$B2,$A6,$9A,$8C,$7D
-    .byte $6B,$61,$59,$53,$4E,$47,$41,$3A,$34,$2E,$25,$1E,$1A,$16,$10,$0E
-    .byte $0A,$05,$FE,$FF,$42,$3B,$34,$2E,$27,$22,$1B,$15,$0F,$0B,$08,$0A
-    .byte $11,$1A,$24,$2F,$3F,$4F,$5F,$6D,$77,$84,$8A,$90,$96,$90,$8B,$83
-    .byte $79,$FE,$FF
+    .byte $01,$8D,$92,$05,$60
+; data region $276468-$2764A5 (unused): bank 13B $A468-$A4A5: two byte lists after the uncalled routine $A443, each 29 values and an end $FE,$FF: $E1 falling to $05, and $42 down to $08, up to $96 and back to $79 (one coordinate each of an arc and a bounce, not the x,y pair layout of the ball paths from $A4CC that the ball handler $A1EC reads); no instruction operand (no absolute or indexed base in $A369-$A4A5 in banks 138-13F), word or immediate pair refers to $A468-$A4A5, and no recording read them
+    .byte $E1,$D9,$D0,$C9,$C1,$BA,$B2,$A6,$9A,$8C,$7D,$6B,$61,$59,$53,$4E
+    .byte $47,$41,$3A,$34,$2E,$25,$1E,$1A,$16,$10,$0E,$0A,$05,$FE,$FF,$42
+    .byte $3B,$34,$2E,$27,$22,$1B,$15,$0F,$0B,$08,$0A,$11,$1A,$24,$2F,$3F
+    .byte $4F,$5F,$6D,$77,$84,$8A,$90,$96,$90,$8B,$83,$79,$FE,$FF
 B13B_A4A6:
     .addr B13B_A4AE             ; A4A6
     .addr B13B_A4B8             ; A4A8
@@ -644,7 +645,9 @@ SpawnPauseObject:
 ; data region $27691C-$27693D (code): rest of SpawnPauseObject $A8D9 (record bytes $0C0E-$0C11 = 6, 8, $62, 0, then SpawnObjectSlots1to3 with the record $0C02: JSR $EE12, JSR $ED18, RTS at $A93D), called by HandlePause ($E8F6) when Start is pressed
     .byte $06,$8D,$0E,$0C,$A9,$08,$8D,$0F,$0C,$A9,$62,$8D,$10,$0C,$A9,$00
     .byte $8D,$11,$0C,$A9,$02,$85,$04,$A9,$0C,$85,$05,$20,$12,$EE,$20,$18
-    .byte $ED,$60,$01,$02,$03,$04,$05,$06,$07,$08,$09,$0A
+    .byte $ED,$60
+; data region $27693E-$276947 (unused): bank 13B $A93E-$A947: the bytes $01-$0A (a list 1 to 10) between the RTS that ends SpawnPauseObject ($A93D) and the uncalled routine $A948; no instruction operand (no absolute or indexed base in $A83F-$A947), word or immediate pair in banks 138-13F refers to them, and no recording read them
+    .byte $01,$02,$03,$04,$05,$06,$07,$08,$09,$0A
 ; data region $276948-$276A29 (unused): a routine at $A948 that nothing calls: LDA $0599, JSR JumpTableA with the four words $A94E-$A955 ($A956, $A98B, $A9C0, $A9F5); each queues a 3-tile row at PPU $2089 into the VRAM queue $0300 (write pointer $2D) from the two-entry tile table $AA2A (patterns 0-0-0, 0-0-1, 0-1-1, 1-1-1: a 3-step meter for $0599 = 0-3), RTS at $AA29; no JSR/JMP operand, word or immediate pair in banks 138-13F gives $A948
     .byte $AD,$99,$05,$20,$49,$E1,$56,$A9,$8B,$A9,$C0,$A9,$F5,$A9,$A6,$2D
     .byte $A9,$20,$9D,$00,$03,$E8,$A9,$89,$9D,$00,$03,$E8,$A9,$42,$9D,$00
