@@ -48,5 +48,6 @@ While **READY** is shown at the start of the game, each press of Select raises t
 Runs in the [shared engine](Shared_engine.md) as sub-game 5 (module `engine10`, ROM $020000-$03FFFF).
 
 - The delay loop at $B970 (engine bank $18) saves A, P, X and Y on the stack but takes them back in the wrong order, so P gets the saved X, X the saved P and Y the saved A.
+- A palette-cycling routine at $B9DF (bank $18), which rotates three palette bytes every ten calls like the routine at $B9C9 before it, is never called. Read from the code.
 
 *Categories: VG Pocket 50-in-1, Wits games*

@@ -43,6 +43,7 @@ Random play reached only Scene 1, so these were listed as candidates; the later 
 * '''Two more sets of roadside scenery''': tiles at $16BEC0 (206 tiles) and $16E900 (173 tiles), with smaller runs between them. They are laid out like the Scene 1 town scenery that was shown, but with different buildings and ground. Apparently they are the scenery for later scenes.
 * '''Shaded picture tiles''': tiles at $168020, $1683A0 and $169460, dithered grey and white shapes in the same part of the ROM as the title picture. They could not be pieced together from the tile sheet. They may be a second full-screen picture.
 * '''Vehicle parts''': a few white and red sprite tiles among the car sprites, around $170500.
+* '''PAUSE sign''': sprite frame 59 (tiles at $172340). The game does use it: pressing Start during play pauses the game (except while the car is crashing), and the sign blinks above the road until Start is pressed again. No recording paused the game. Read from the code (<code>CheckPauseButton</code>, $CC71); not checked in the emulator.
 * '''Score numbers''': small digits around $171180 that apparently read '''5000''', '''10''' and '''0''', perhaps points shown when something is hit or collected.
 
 == Stages ==

@@ -43,7 +43,7 @@ Each of these was checked for readers: no jump, call, jump-table entry or pointe
 - **[Sky Mission](Sky_Mission.md)**: an interrupt handler that is installed but never switched on, and music requests 0-2 that are never issued.
 - **[Chuck Holes](Chuck_Holes.md)**: a song whose header lists three channels but whose count allows two, so the third channel never plays.
 - **[Quick Shot](Quick_Shot.md)**: a song header that no pointer refers to, and sound data after end markers in sounds 40 and 42-44.
-- **[Sea Destroyer](Sea_Destroyer.md)**: a music stream that is never played, because the header for sounds $28-$2C points at the end byte just before it. [Quick Shot](Quick_Shot.md) and [Sub Hunter](Sub_Hunter.md) have songs laid out the same way. Sea Destroyer also has 7 KB of random-looking bytes that nothing reaches and that are not identified.
+- **[Sea Destroyer](Sea_Destroyer.md)**: a music stream that is never played, because the header for sounds $28-$2C points at the end byte just before it. [Quick Shot](Quick_Shot.md), [Sub Hunter](Sub_Hunter.md) and the [shared engine](Shared_engine.md) (the music of [Bandit Racer](Bandit_Racer.md), [River Racing](River_Racing.md) and [Motor Rally](Motor_Rally.md), whose square-1 part never plays) have songs laid out the same way. Sea Destroyer also has 7 KB of random-looking bytes that nothing reaches and that are not identified.
 - **[Drop and Stock](Drop_and_Stock.md)**: songs $28, $2A and $2C are never requested, and $29 only by the uncalled title routine.
 - **[Matching Diamonds](Matching_Diamonds.md)**: an 18th level board after the 17 that are used, with no pointer to it: the last board with fewer pieces.
 - **[Jewels](Jewels.md)**: a spare copy of its background tiles in bank $1BB that no code selects, and START lettering that is never shown.
@@ -53,6 +53,10 @@ Each of these was checked for readers: no jump, call, jump-table entry or pointe
 - **[Earth'sstarfighter](Earthsstarfighter.md)**: round-intro handlers for a fifth round that does not exist, and two unused metasprites.
 - **[Grow and Mow](Grow_and_Mow.md)** and **[Paint](Paint.md)**: sound effects with complete data that are never requested.
 - **[Fungi](Fungi.md)**: a bank holding only 12 letter-like tiles, never used.
+- **[Air War](Air_War.md)**: a ninth map screen that the screen table does not list, with eleven metatiles of its own: the status bar's LF, plane, SC and digit pieces.
+- **[Space Shooter](Space_Shooter.md)**: two sprite frames that are never drawn, a START sign and a score box.
+- **[Fire Fight](Fire_Fight.md)**: four more walking figures for the guests, never chosen because every guest is created with the first.
+- **[Quick Shot](Quick_Shot.md)**: the headers of two flag frames are never loaded; they match the header that is used.
 - **[Egg Catcher](Egg_Catcher.md)**: a second action of the level-start message object that is never chosen, and seven spare sprite palettes.
 - The first byte of most banks holds the bank's own number and is never read; a few banks hold nothing else (for example [Bull's Eye](Bulls-eye.md) bank $1AD).
 
@@ -69,7 +73,7 @@ The disassembly marks as data every byte that was not seen running in the emulat
 - A free-scroll routine, which moves the map with the d-pad, is linked into twenty games but never called.
 - Hit-test loops from the kernel's collision library with no caller, in [Sub Hunter](Sub_Hunter.md), [Lawn Gems](Lawn_Gems.md), [Sea Destroyer](Sea_Destroyer.md) and [Fun Moves](Fun_Moves.md).
 - Two "clear both axes" routines that call the Y routine twice and are never called, in the kernel ([Sub Hunter](Sub_Hunter.md)) and in the [shared engine](Shared_engine.md).
-- In the shared sound driver, a store after a branch that is always taken can never run. The same bytes are in every copy of the driver (see [Pool Pro](Pool_Pro.md)).
+- In the shared sound driver, a store after a branch that is always taken can never run. The same bytes are in every copy of the driver (see [Pool Pro](Pool_Pro.md)). Every copy also stores square 2's period history over the sound request byte; no sound turns that history on (see [Sound driver](Sound_driver.md)).
 - Spawn wrappers whose slot range is empty, so the search starts past the object table: in the [shared engine](Shared_engine.md), [Road Works](Road_Works.md) and [Fire Fight](Fire_Fight.md).
 - Library code with no caller: the kernel's trig-like tables (e.g. in [Smash Ball](Smash_Ball.md), [Ricochet](Ricochet.md), [Paddle Ball](Paddle_Ball.md) and [Space Shooter](Space_Shooter.md)) and a decimal conversion routine (e.g. in [Chuck Holes](Chuck_Holes.md) and [Sub Hunter](Sub_Hunter.md)). Most games also carry, uncalled, the kernel's byte stack, minor-state, score-add and high-score routines, map loading, collision and camera-follow code, sine and arctangent tables, and in [Leap](Leap.md), [Fun Moves](Fun_Moves.md), [Grow and Mow](Grow_and_Mow.md) and [Quick Shot](Quick_Shot.md) the [shared engine](Shared_engine.md)'s car-engine sound library.
 - Two speed-lookup routines built without their table address, in [Flying Fish](Flying_Fish.md), [Bull's Eye](Bulls-eye.md), [Egg Catcher](Egg_Catcher.md) and the [shared engine](Shared_engine.md) (never called).
@@ -101,10 +105,10 @@ The disassembly marks as data every byte that was not seen running in the emulat
 - [Quick Shot](Quick_Shot.md) has an object type (9) that only a routine with no caller spawns.
 - [Ricochet](Ricochet.md) has an eleventh brick layout that is never loaded, a dead game-complete branch in its "next level" item, and several items share identical code.
 - [Road Ace](Road_Ace.md): the jump code reads the first byte of a routine as data.
-- [Road Works](Road_Works.md) has a pause on Select whose code is never called, and a map-object spawner with no caller. The kernel's whole object engine is linked in but never runs.
+- [Road Works](Road_Works.md) has a pause on Select whose code is never called, a two-player score library that nothing calls, and a map-object spawner with no caller. The kernel's whole object engine is linked in but never runs.
 - [Sky Fighter](Sky_Fighter.md) has a restart routine, a stub and two sound helpers with no reference, and a branch that always undoes an `INC`.
 - [Sky Fighter](Sky_Fighter.md): one enemy's shot ring has no limit on its slot search (not reached in play), and the boss-death clear loop clears only one slot.
-- [Shared engine](Shared_engine.md): sound effects 2, 6 and 7 are never played.
+- [Shared engine](Shared_engine.md): sound effects 2, 6 and 7 are never played, two entry modes of the wave-enemy spawner are never used, and [Pipelines](Pipelines.md) and [Butterfly Catch](Butterfly_Catch.md) have routines with no caller.
 - [Sky Mission](Sky_Mission.md): the upward speed is never capped, and the B button does nothing.
 - [Smart Monkey](Smart_Monkey.md): a display timer is given the wrong value, and the second shot can never hit the rising object.
 - [Sub Hunter](Sub_Hunter.md): random cells 16-31 are never chosen.
@@ -118,6 +122,7 @@ Some stage records were never read in random play, but the game does use them:
 - [Pool Pro](Pool_Pro.md): the round tally and the VICTORY picture (stages 4 and 5).
 - [Patch'n Go](Patchn_Go.md): the STAGE CLEAR tally (stage 1).
 - Later levels and other play areas, by record number: [Fire Fight](Fire_Fight.md) 2-10, [Quick Shot](Quick_Shot.md) 2-3, [Get it Right](Get_it_Right.md) 1 (a second board), [Paddle Ball](Paddle_Ball.md) 1-7 (other backgrounds) and [Paint](Paint.md) 1-12 (the maze in other colours).
+- [Road Race](Road_Race.md)'s PAUSE sign, a sprite rather than a stage record, was never drawn in testing either, but Start pauses the game and shows it.
 - [Sky Fighter](Sky_Fighter.md)'s single record is its play area, which play does show; the game draws its stages from maps, and its stage loader is never called.
 
 *Categories: VG Pocket 50-in-1, Unused content*

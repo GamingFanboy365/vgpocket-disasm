@@ -44,5 +44,6 @@ A single row at the bottom of the screen, with green labels and white numbers:
 Runs in the [shared engine](Shared_engine.md) as sub-game 0 (module `engine10`, ROM $020000-$03FFFF).
 
 - The code has a fifth stage (number 4, counting from 0) with its own entry in the stage record table ($AE2E), count-down position, fuel value and end check ($AF0A), but after the fourth stage the next-stage jump table ($AFC1, engine bank $11) restarts the game instead of starting it.
+- The game's music (sound $28 of the engine, shared with [River Racing](River_Racing.md)) has a square-1 part that never plays: the song header points that channel at an end byte just before the part ($B9F4, bank $01C), so the music is heard on square 2 and the triangle only. See [shared engine](Shared_engine.md). Read from the code; not checked in the emulator.
 
 *Categories: VG Pocket 50-in-1, Racing games*

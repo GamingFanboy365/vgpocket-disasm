@@ -88,6 +88,9 @@ The code for it is still there. The game's main state handler (CPU $A001, in the
 
 So the title screen was cut by pointing state 0 past it. Changing the first table entry from $A028 to $A036 (file offset $0C0008: <code>28</code> to <code>36</code>) restores it: the title screen appears, and pressing A starts stage 1 as usual. The title graphics are the tiles from $0C8020 that no recorded run displayed.
 
+=== Guest figures ===
+At the end of a stage the guests walk to the ambulance as objects of type $15, which are always created with action 0 ($B7A1, bank $063), so every guest is drawn with the same two walking frames ($6F/$70). The type's action table ($AB02) has four more actions with the same handler and timing and the frame pairs $71/$72, $73/$74, $75/$76 and $77/$78, which show other figures; no code gives a guest any of them. Read from the code; not checked in the emulator.
+
 == Graphics not seen in testing ==
 ''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
 Random play never finished stage 1, so these are candidates for later stages, not proven unused:

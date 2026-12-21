@@ -57,6 +57,7 @@ The game's stage table has 2 entries. Each picture shows one entry, drawn by mak
 Program `g33_road_works`, ROM $2F0000-$2FFFFF; built on the [JungleTac kernel](JungleTac_kernel.md).
 
 - The code has a pause on Select that is never used: the routine that would switch it on and off (bank $17C, $B750) is never called, so the blinking pause sprite never shows.
+- **A two-player score library.** Bank $17C holds score routines for two players ($A07D-$A3E5): adding 100, 500, 1000 or 5000 points and taking points away, each in a player 1 and a player 2 version, with small routines that choose the version by a player number ($06B6) and keep a level and other values for each player, as alternating turns would need. Nothing calls these routines and nothing sets the player number; the game calls two of the player 1 routines directly. A routine at $B11C, also never called, would step the level number when the clock shows less than 0:05. Read from the code; not checked in the emulator.
 - The map-object spawner at $D4E6 (bank $17E), which reads the 16-byte object records of the map like Quick Shot's `SpawnMapObjects`, has no reference, so the record handlers at $D5B8-$D5F5 cannot run either.
 - The spawn wrapper at $E8AE sets both the first and the end slot of its search to 8, the slot just past the table, so `SpawnObject` starts its search past the table and stops only when the index wraps round, after 256 tries.
 - A free-scroll routine at $D8B8, which would scroll the map with the d-pad, is never called.

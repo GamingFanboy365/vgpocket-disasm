@@ -41,6 +41,7 @@ File:Butterfly_Catch_stage3.png|Stage 3, chosen with Select during READY
 == Technical ==
 Runs in the [[shared engine]] as sub-game 5 (module <code>engine10</code>, ROM $020000-$03FFFF).
 * The delay loop at $B970 (engine bank $18) saves A, P, X and Y on the stack but takes them back in the wrong order, so P gets the saved X, X the saved P and Y the saved A.
+* A palette-cycling routine at $B9DF (bank $18), which rotates three palette bytes every ten calls like the routine at $B9C9 before it, is never called. Read from the code.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

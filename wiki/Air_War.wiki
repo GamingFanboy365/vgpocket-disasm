@@ -33,6 +33,10 @@ A black bar at the bottom of the screen:
 * '''LF''' in blue, followed by one small plane icon per life (four at the start).
 * '''SC''' in green, followed by the score in eight digits (e.g. '''00001400'''). Scores seen go up in hundreds.
 
+== Unused content ==
+=== A ninth map screen ===
+Air War's scrolling ground is map 8 of the engine (bank $010). Its screen table at $93B3 has 32 entries, but they name only eight screens ($93F3-$9AF3). A ninth 256-byte screen follows them at $9BF3 (file $021BF3), and nothing points to it. Only its top row is filled, with metatiles 138-148, which no listed screen uses. Drawn with the map's own tiles and palette, the row reads '''LF''', four small planes, '''SC''' and the digits 0-9: the parts of the status bar, laid out as map metatiles. In play the status bar is drawn from a separate block of 96 tiles ($BCFF, bank $015). The screen was drawn from the ROM data, not loaded in the emulator.
+
 == Technical ==
 Runs in the [[shared engine]] as sub-game 3 (module <code>engine10</code>, ROM $020000-$03FFFF). It is one of the three sub-games with their own NMI and IRQ handlers (see [[shared engine]]).
 

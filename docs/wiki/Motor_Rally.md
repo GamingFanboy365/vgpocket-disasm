@@ -63,6 +63,8 @@ The course number is kept in $93; B after **FINISHED** adds 1 to it. A course en
 
 `ReadPadFacing` ($F012 in the shared engine), which Motor Rally's steering calls, rewrites the pad byte $34 as Right only (`AND #$FD / ORA #$01`) both in its Right branch and in its Left branch. The Left branch looks like a copy of the Right one that was not changed.
 
+The game's music (request 1, sound $29) has a square-1 part ($BC9F-$BD8F, bank $01C) that never plays: the song header points that channel at an end byte just before it ($BC9E), so the music is heard on square 2 and the triangle only. See [shared engine](Shared_engine.md). Read from the code; not checked in the emulator.
+
 *Categories: VG Pocket 50-in-1, Racing games*
 
 ## References

@@ -47,7 +47,7 @@ There is no separate bar; the left-hand panel shows:
 Random play never finished an area, so these are candidates, not proven unused:
 
 - **VICTORY.** The word **VICTORY** in large letters inside a bordered box (tiles at $2948E0-$294A5F), apparently shown when an area or the whole game is finished.
-- **START.** **START** in large italic letters (tiles at $294320-$2944DF). The area selection screen shows no **START** text.
+- **START.** **START** in large italic letters (tiles at $294320-$2944DF). The area selection screen shows no **START** text. The code confirms that it is unused: sprite frame 19 of the frame table ($8243, bank $14D) draws it, and no call of the game's sprite routine draws frame 19. Frame 2 ($809B), the score box with five 0 digits, is never drawn either; the game draws the score digit by digit. Read from the code; not checked in the emulator.
 - **Score digits.** The digits 1 to 8 in the score font (tiles at $2941A0); only 0 was needed, since no points were scored.
 - **Second copy of the title tiles.** The tiles at $2924C0-$293FFF (218 tiles) are a byte-for-byte copy of the title-screen tiles at $2904C0-$291FFF and were never displayed. The 38 tiles just before them ($292000-$2924BF) differ from the first set and were displayed, so the title apparently uses both blocks but always reads the shared part from the first copy.
 

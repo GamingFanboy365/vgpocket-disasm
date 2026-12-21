@@ -219,6 +219,12 @@ Sky Fighter's single record is its play area, which play does show: the game dra
 maps with `LoadMap`, and its stage loader (`LoadStage`, $E662, the only caller of
 `DrawStageNametables`) is called only from the routine at $E4A8, which nothing calls, so the stage
 record is never read.
+Road Race's **PAUSE** sign (sprite frame 59, record $8761 in bank $0BC, tiles $1A-$27 at file
+$172340-$1724FA) was never drawn in a recording either, but the game uses it: the play loop calls
+`CheckPauseButton` ($CC71, bank $0BE) every frame, and Start pauses the game unless the car is
+crashing. While paused the sign blinks above the road (X $7A, Y $60), 16 frames on and 16 off, until
+Start is pressed again; sound $15 plays at both presses. No recording pressed Start during play.
+Read from the code; not checked in the emulator.
 
 ### Data that nothing reads
 
@@ -281,6 +287,48 @@ Found while tracing the last unidentified bytes. Each item was checked for reade
   have the same layout: a lone `$FF` between the song header and its first stream, and the channel-0
   pointer aimed at that `$FF` instead of the stream after it. Read from the code; not checked in the
   emulator.
+* **Shared engine: the square-1 part of three sub-games' music.** The engine's sound bank ($01C)
+  has the same layout in two songs: the headers of song $28 ($B9EA, also the pointer of $2A) and
+  song $29 ($BC94) point channel 0 (square 1) at a lone `$FF` ($B9F4, $BC9E), which ends the channel
+  at once. The stream after each ($B9F5-$BAE1, file $0399F5, and $BC9F-$BD8F, file $039C9F) is a
+  complete square-1 part that loops to its own start with `$FE $FF`; no pointer other than that
+  loop jump leads to it. These are the songs of requests 0 and 2 (Bandit Racer and River Racing)
+  and 1 (Motor Rally), so these three games' music plays on square 2 and the triangle only; the
+  engine's other songs ($2B-$32) start their square-1 part normally. Running each of the bank's
+  sounds through the driver (tools/makensf.py) also showed that they use only volume envelopes 2
+  and 23 of the 49 in the envelope table ($ADA5) and never start the drum sounds $01-$05. Read
+  from the code; not checked in the emulator.
+* **Air War: a ninth map screen with its own metatiles.** The screen table of Air War's map (map 8,
+  bank $010, $93B3, 32 entries) lists only the eight screens $93F3-$9AF3. A ninth 256-byte screen
+  follows them at $9BF3 (file $021BF3-$021CF2), and no word in the bank points to it. Only its top
+  row is filled, with metatile 0 and metatiles 138-148 ($9FA5-$9FDB of the metatile table $9CF3),
+  which no listed screen uses, so those metatiles are never read either. Drawn with the map's own
+  tiles and palette, the row reads **LF**, four small planes, **SC** and the digits 0-9: the pieces
+  of the status bar, which the game draws instead from a 96-tile block ($BCFF, `AirWarDrawStatusBar`
+  $BCD0, bank $015) to the nametable at $2C00. Drawn with tools/extract_assets.py's map renderer;
+  not loaded in the emulator.
+* **Space Shooter: two sprite frames never drawn.** Of the 29 frames of the sprite frame table
+  ($8001, bank $14D), frames 2 ($809B, file $29A09B) and 19 ($8243, file $29A243) are drawn by no
+  call of `DrawSpriteAt`, which gets every other frame number from immediates and tables, and
+  the kernel's `DrawObjects` ($F77A), which could draw any frame, has no caller. Frame 2 is the
+  score box with five 0 digits; the game draws the score digit by digit. Frame 19 is **START** in
+  large green italic letters, the START tiles that the area-select screen never shows. Drawn with
+  tools/extract_assets.py; not checked in the emulator.
+* **Fire Fight: four guest figures that never walk.** At the end of a stage the rescued guests walk
+  to the ambulance as objects of type $15, which `SpawnType15` ($B7A1, bank $063) always creates
+  with action 0 (record $AB0C, frames $6F/$70). The type's action table ($AB02) has four more
+  records ($AB1A, $AB28, $AB36 and $AB44, file $0C6B1A-$0C6B51) with the same handler and timing and
+  the frame pairs $71/$72, $73/$74, $75/$76 and $77/$78, which show other figures; no code gives a
+  type $15 object another action, so every guest walks as the same figure. Read from the code; not
+  checked in the emulator.
+* **Quick Shot: two frame headers never loaded.** The waving flag (object type 4, spawned by
+  `SpawnObjectType4` $AC9C, bank $081) steps through frames 2, 3 and 4. A frame's header (CHR
+  address, palettes, hit box) is loaded only when the object's sprite attribute has bit 3 clear or
+  its old frame is $FF (`EVTActFun`, $EA68), and every spawn except the title cursor's sets that
+  bit, so the flag keeps frame 2's header and the headers of frames 3 and 4 ($8087-$8099 and
+  $80AB-$80BD, bank $080, file $100087 and $1000AB) are never read. They give the same CHR bank
+  (`SetObjectChrBanks` shifts the address right 6 times: 0 for all three), palette ($8197) and hit
+  box as frame 2's, so nothing on screen changes. Read from the code; not checked in the emulator.
 * **Drop and Stock: a title screen.** The title routine at $C16B has no caller (start-up goes
   straight to `RunGame`), so its tables ($D78C-$D868) are never read. Songs $28, $2A and $2C are
   never requested, and $29 only by that title routine.
@@ -400,6 +448,17 @@ address anywhere in the game's ROM window.
   $8550-$855F) the `BNE` at $8557 is reached either from the `BNE` at $8550 or after `LDA #$0F`,
   so the zero flag is always clear and it always branches; the following `LDA #$1B / STA $0584`
   never runs. The same bytes are in every copy of the driver.
+  Every copy also has a latent overlap in its "echo" (a stream command that makes a square channel
+  keep its last four periods): `RecordPeriodHistory` (e.g. Ricochet $8EDA, bank $154) stores the
+  low bytes at offset $C1 of the driver's RAM block and the high bytes at offset $C9, with channel
+  1's entries at index 4-7 (`ORA #$04`). The high bytes have room for two bytes only, so channel 0's
+  entries 2-3 land on $CB-$CC (the drum code's save byte) and channel 1's on $CD-$D0, the first of
+  which is the sound request byte (`STA $05C9,Y` with Y = 4 is `$05CD` in Ricochet). A square-2 note
+  with the echo on would leave its period's high byte there, and on the next frame the driver would
+  start that request (0-7, music). No sound in the ROM turns the echo on: running every track of all
+  43 programs through the driver (tools/makensf.py) never cleared the echo's off bit on channel 0
+  or 1 and never left anything but $FF in the request byte, and `RecordPeriodHistory` ran in no
+  recording. Read from the code; not checked in the emulator.
 
 * **Spawn wrappers with an empty slot range.** `SpawnObject` searches the object table from slot
   `$06` with `INX / CPX $07`, so it needs `$07` > `$06`. Some wrappers set both to the same value
@@ -443,6 +502,19 @@ address anywhere in the game's ROM window.
   `BlinkPauseSprite` ($B714) would blink a sprite and the input routine ($AEDE) would ignore the
   d-pad; since the only other write to `$0623` clears it, neither happens. In the input routine,
   Start with no direction and Select lead only to a `NOP` ($AF2B, $AF32).
+* **Road Works: a two-player score library.** Bank $17C holds score code for two players at
+  $A07D-$A3E5: add 100, 500, 1000 or 5000 points and take 1 from the lowest digit, each in a
+  version for player 1 (score digits $06A1-$06A6) and one for player 2 ($06A7-$06AC), and small
+  dispatchers ($A311-$A3E5) that pick the version by the player number at `$06B6`. Further
+  dispatchers step a level per player (`$06AD/$06AE`, copied to and from the level `$06B5`), count
+  down another byte per player (`$06AF/$06B0`) and swap a two-byte value (`$06B7/$06B8`) with a
+  saved copy per player (`$06B1-$06B4`), the state a game of alternating turns would need. No
+  `JSR`, `JMP` or word in Road Works' code banks reaches any dispatcher, and no instruction reads
+  or writes `$06B6`; the game calls the player 1 routines
+  `Add5000ToScore` ($A12A, from $B58C) and `Subtract100FromScore` ($A178, from $DC24) directly.
+  Near the pause code, a routine at $B11C that nothing calls would, when the clock shows less than
+  0:05, step the level number (`AdvanceLevel`, $A471) and set the flags that redraw the field and
+  the score. Read from the code; not checked in the emulator.
 * **Road Works: map-object spawner never called.** `$D4E6` (bank $17E), which reads the 16-byte
   object records of the map like Quick Shot's `SpawnMapObjects`, has no reference, so the record
   handlers at $D5B8-$D5F5 cannot run either.
@@ -670,6 +742,15 @@ address anywhere in the game's ROM window.
   only with effects 1, 3, 4 and 5. Effect 6 is started only by the routine at $D55E and effect 1
   also by $D522, neither of which is called, and effects 2 ($D8F9) and 7 ($D930) by nothing. Read
   from the code; not played in the emulator.
+* **Shared engine: more routines that never run.** The wave-enemy spawner of Air War and Aero
+  Engine (`SpawnWaveEnemy`, $FD84, bank $01F) places each enemy by one of six entry modes from the
+  table at $FD91, but the 22 formation records of the two games (bank $015 $B519-$B63E, bank $016
+  $B2FE-$B3BE) use only modes 0, 2 and 3, so the placement code of modes 1 ($FDBA) and 4 ($FDEC)
+  never runs (mode 5 is a bare `RTS`). Pipelines (bank $019) has three routines with no reference:
+  $A1B4 (sets an object's action to 0, like `PipelinesSetAction` with A = 0) and $A23E and $A287,
+  which move an object's X or Y position to one of two fixed points within its 16-pixel cell.
+  Butterfly Catch (bank $018) has a palette-cycling routine at $B9DF, like the one at $B9C9 before
+  it, that nothing calls. Read from the code; not checked in the emulator.
 * **Chuck Holes: level-grid slots.** Each level grid is stored in a 240-byte slot, but the copy
   into RAM takes only $E8 bytes, so the last 8 bytes of every slot are never read.
 * **Shared library code with no caller.** Several games carry the kernel's trig-like tables
@@ -682,12 +763,19 @@ address anywhere in the game's ROM window.
   map scroller, object-against-map collision and camera-follow routines (e.g. Jewels $EF2D-$F46A,
   Flying Fish $ED3F-$F3C1, Fungi $F2AB-$F791), a stage slideshow player (menu $E74D, Get it Right
   $EDD2, Fungi $ECEE, Patch'n Go and Road Ace $ECB1), the sound driver's frame-divider entry (Fungi,
-  Quick Shot and Road Works at $8142 or $8442), sine and arctangent tables (the 257-byte arctangent
-  table read by Earth'sstarfighter's aim code at $8E28 is copied in 19 places, e.g. Fungi $DDB4 and
-  Go Bang $D5CC), and nametable layouts that no stage record uses (all 13 of Paint's stages use
-  layout 1). The shared engine's car-engine sound library is linked, uncalled, into Leap ($D9E8-$DF30),
-  Quick Shot ($D830-$DCA2), Fun Moves (bank $0FE, $D72D-$DB9F) and Grow and Mow (bank $1B6,
-  $D8B2-$DD24).
+  Quick Shot and Road Works at $8142 or $8442, the shared engine at $A142 in bank $01C), sine and
+  arctangent tables (the 257-byte arctangent table read by Earth'sstarfighter's aim code at $8E28 is
+  copied in 19 places, e.g. Fungi $DDB4 and Go Bang $D5CC), and nametable layouts that no stage
+  record uses (all 13 of Paint's stages use layout 1). The shared engine's car-engine sound library
+  is linked, uncalled, into Leap ($D9E8-$DF30), Quick Shot ($D830-$DCA2), Fun Moves (bank $0FE,
+  $D72D-$DB9F) and Grow and Mow (bank $1B6, $D8B2-$DD24).
+  The 1 KB sine and cosine table (256 words each) is also in 19 programs. Pool Pro's copy (bank
+  $10F, $E001-$E400) is the only one read in the recordings, as its ball direction velocities, and
+  it differs from all the others in two words: they have $0100 where Pool Pro has $00FF, at sine
+  entry 192 and cosine entry 0 (e.g. Fungi $D9B4, Road Race $CD50, Paddle Ball $DA86, Drop and
+  Stock $D90B). After the arctangent table several copies have a 64-byte table of two runs of 32
+  values stepping by 8 ($BC down to $C4, then $44 up to $3C; e.g. Paddle Ball $DF87, Road Race
+  $D251, Go Bang $D6CD, and a rotated variant in Sky Fighter $D9D7) that nothing reads.
 * **Speed lookups with no table.** Next to `SetObjectSpeed`, the kernel has a routine that turns a
   number into a pointer to a 4-byte speed entry ($EC23 in Paint: A × 4 + $C5BE) and one that
   scales a vector by two such entries ($E77D in Paint, table $C5BE). In Flying Fish ($EC1B,

@@ -42,6 +42,7 @@ In the top left corner, over the starfield:
 Runs in the [shared engine](Shared_engine.md) as sub-game 6 (module `engine10`, ROM $020000-$03FFFF).
 
 - The controls have code for diagonal pad presses, but it can never run: each single direction is checked first and ends the check, so a diagonal press always acts as one direction (Left or Right before Up or Down).
+- Three routines in bank $019 have no reference: $A1B4 sets an object's action to 0, and $A23E and $A287 move an object's X or Y position to one of two fixed points within its 16-pixel cell. Read from the code.
 
 *Categories: VG Pocket 50-in-1, Wits games*
 
