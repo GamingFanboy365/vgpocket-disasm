@@ -13,7 +13,7 @@
 379478 379514 code ; sound driver code, reached from the jump tables at $97CC, $97D4, $97E0, $93F2 or from decoded driver code by branches and calls
 379685 37968D code ; sound driver code, reached from the jump tables at $97CC, $97D4, $97E0, $93F2 or from decoded driver code by branches and calls
 3796FA 37970B code ; sound driver code, reached from the jump tables at $97CC, $97D4, $97E0, $93F2 or from decoded driver code by branches and calls
-3797BB 3797C6 table ; drum sound numbers for noise-channel notes 0-B, read at $8F27
+3797BB 3797C6 table ; drum sound numbers for noise-channel notes 1-B (entries 1-11 of the table at $97BA, whose entry 0 has its own line), read by LDA $97BA,X at $8F27
 3797CE 3797D0 table ; jump table, 4 words, read at $8BFD with the channel flags & 6
 3797D4 3797DC table ; per-channel end-of-sound jump table, 6 words, read at $9625 with channel*2
 3797E8 379800 table ; note period table: $911D reads it at $97E8 (note*2 - transpose + 24) and $9182 at $9800 (note*2 + transpose 0-24)
@@ -80,7 +80,7 @@
 378300 378320 unused ; a digit tile of the second row of score digits in bank $1BC (16-bit 4bpp layout); the PPU fetched the tiles around it but never this one
 378380 3783A0 unused ; a digit tile of the second row of score digits in bank $1BC (16-bit 4bpp layout); the PPU fetched the tiles around it but never this one
 378980 378A00 other ; $00 fill between the last sprite tiles and the sound driver code at $8A00 (StopAllSoundChannels) in bank $1BC
-378B0C 378B11 unused ; code: the end (LDY #$00 / JSR RestoreChannelRegisters / RTS) of ApplySoundMute at $8AF5, the same code as ApplySoundMute in Fungi (file $0580F6); its only caller is the JSR $8AF5 at $8B5E in the uncalled entry at $8B41
+378B0C 378B11 unused ; code: the end (LDY #$00 / JSR RestoreChannelRegisters / RTS) of ApplySoundMute at $8AF5, the same code as ApplySoundMute in Fungi (file $0580F6); its only caller is the JSR $8AF5 at $8B5F in the uncalled entry at $8B41
 378B41 378B62 unused ; code: the sound driver's frame-divider entry (LDA $0E7C / BEQ / INC $0E82 ... RTS, then the mute check with JSR $8AF5) that falls into UpdateSoundChannels $8B62, the same code as the never-run library entry at $8142 in Fungi (file $058142); no JSR/JMP or pointer to $8B41 in the module's banks
 379B99 379B9A unused ; a $FD byte after the closing $FE $FF jump (to $9B2F) of a sound stream: the jump is always taken, so the stream parser never reads it
 379C16 379C17 unused ; a $FD byte after the closing $FE $FF jump (to $9B9A) of a sound stream: the jump is always taken, so the stream parser never reads it
@@ -90,7 +90,7 @@
 37A081 37A082 unused ; the frame for the digit 9 in the frame list (at +8, 10 entries, count $0A at +3, one frame per digit) of the points-digit object action record at $A070: its handler $A082 sets bit 4 of ObjConvert and puts the digit $058C into ObjAnimFrame, and EVTActFun ($EA26) reads the frame with LDA ($04),Y at $EA34; that digit is the tens of the match count, which never reaches 90 (the well holds 84 cells)
 37A0DE 37A0E6 unused ; frames for the digits 2-9 in the frame list (at +8, 10 entries, count $0A at +3, one frame per digit) of the points-digit object action record at $A0D4: its handler $A0E6 sets bit 4 of ObjConvert and puts the digit $058E into ObjAnimFrame, and EVTActFun ($EA26) reads the frame with LDA ($04),Y at $EA34; AddMatchScore always stores 0 in that digit ($B300)
 37A110 37A118 unused ; frames for the digits 2-9 in the frame list (at +8, 10 entries, count $0A at +3, one frame per digit) of the points-digit object action record at $A106: its handler $A118 sets bit 4 of ObjConvert and puts the digit $058F into ObjAnimFrame, and EVTActFun ($EA26) reads the frame with LDA ($04),Y at $EA34; AddMatchScore always stores 0 in that digit ($B303)
-37A87D 37A87F table ; entry 0 (DrawPieceBottomJewelOnly) of the jump table after JSR JumpTableA at $A87A in DrawFallingPiece, indexed by PieceRow ($057D) & $0F: the piece's row is 0 only when it has just appeared
+37A87D 37A87F unused ; entry 0 (DrawPieceBottomJewelOnly $A899) of the jump table after JSR JumpTableA at $A87A in DrawFallingPiece, indexed by PieceRow ($057D) & $0F; never taken: the only stores to PieceRow are LDA #$01 / STA at $A272 (State43, a new piece, drawn at once by JSR DrawFallingPiece at $A291) and $ABB1 (FindMatches), every other change is an INC ($A99C, $AA9E, $AE13), a piece lands at row 13 (CMP #$0D at $A9A4 and $AA96), and DrawFallingPiece is called only for the falling piece ($A291, $A9ED, $AA57, $AA81, $AAAA), so the index is 1-13; no recording read the word
 37AD26 37AD38 unused ; code: the routine at $AD25, LDA $0582 / STA $057C / LDA $0583 / STA $057D / LDA $0584 / STA $057E / RTS (the cursor back into the piece position, the reverse of LoadPieceCursor $AD12); no JSR/JMP or pointer to $AD25 in the module's banks
 37B3A2 37B3A3 unused ; an eleventh byte ($02) after the fall-delay table at $B398 (levels 0-9): AdvanceLevel ($B347) reads LDA $B398,Y only for levels below $0A and loads 2 directly from level 10 on, the same value as this byte
 37B3A7 37B3BB unused ; five more copies of the four backdrop colours $16 $11 $19 $27 at $B3A3: SetLevelBackgroundColor ($B362) indexes the table with the level mod 4 (0-3), so only the first four bytes are read

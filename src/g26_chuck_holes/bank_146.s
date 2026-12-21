@@ -1259,7 +1259,7 @@ LD988:
     RTS                         ; D98D
 ; data region $28D98E-$28D98E (unused): bank 146 $D98E: opcode byte ($A2) of LDX #$00, the first instruction of the routine $D98E-$D9CA that nothing calls (LDX #$00, LDA $0AF2,X, AND #$0F, BEQ $D9C5, LDA #$FF, STA $0E4C,X, JSR $D759, LDY #$19, LDA $0AF2,Y, AND #$0F, ... BNE $D990, RTS), the rest of which is noted at $D98F; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 140-147 gives $D98E and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $D98D
     .byte $A2
-; data region $28D98F-$28D9CA (unused): bank 146 $D98F-$D9CA: the rest of a hit-check loop at $D98E (its first byte is identified): for object 0 when its hit class is set, mark $0E4C,X = $FF and test it against object 25 (HitCenterOfX $D759, HitCenterOfY $D7B0, TestHitOverlap $D807, RecordHit $D86A, partners into $0E4C), RTS at $D9CA; like CheckPlayerHits of other kernel games; no JSR/JMP operand, word or immediate pair gives $D98E
+; data region $28D98F-$28D9CA (unused): bank 146 $D98F-$D9CA: the rest of a hit-check loop at $D98E (its first byte is the line for $28D98E): for object 0 when its hit class is set, mark $0E4C,X = $FF and test it against object 25 (HitCenterOfX $D759, HitCenterOfY $D7B0, TestHitOverlap $D807, RecordHit $D86A, partners into $0E4C), RTS at $D9CA; like CheckPlayerHits of other kernel games; no JSR/JMP operand, word or immediate pair gives $D98E
     .byte $00,$BD,$F2,$0A,$29,$0F,$F0,$2E,$A9,$FF,$9D,$4C,$0E,$20,$59,$D7
     .byte $A0,$19,$B9,$F2,$0A,$29,$0F,$F0,$18,$A9,$FF,$99,$4C,$0E,$20,$B0
     .byte $D7,$20,$07,$D8,$90,$0B,$20,$6A,$D8,$98,$9D,$4C,$0E,$8A,$99,$4C

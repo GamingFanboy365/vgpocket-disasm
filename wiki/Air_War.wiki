@@ -41,6 +41,8 @@ Air War's scrolling ground is map 8 of the engine (bank $010). Its screen table 
 Runs in the [[shared engine]] as sub-game 3 (module <code>engine10</code>, ROM $020000-$03FFFF). It is one of the three sub-games with their own NMI and IRQ handlers (see [[shared engine]]).
 
 * An 8-byte table at $B8E5 and an uncalled <code>LDA #$25</code> after the pick-up drop code are left from an earlier drop routine: $25 is the lowest pick-up type the collection code allows for, but only type $27 is ever created. [[Aero Engine]] has the same leftovers at $B6F7.
+* '''Random numbers read from program code.''' While the player's plane explodes, objects are created at random offsets from it. <code>AirWarGetRandomOffset</code> ($ABF0, bank $015) reads each offset from $FE00 plus the low byte of $D8 plus a random byte, plus the number of the free object slot. $FED8 in the fixed bank is a table of note periods that nothing else uses, but the random byte takes the read anywhere in $FE00-$FF0E, mostly program code of the engine, whose bytes then serve as the random numbers. Harmless, since any byte will do. Checked in the emulator: in 3,200 frames of random play the two loads read 246 different addresses from $FE09 to $FF0D.
+* The plane's movement step comes from an 8-entry table (1, 2, 3, 4, 5, 4, 3, 2 at $AA83, bank $015), but its index $D2 is only ever set to 2 ($F9FA), so the step is always 3 and the other seven entries are never read. [[Aero Engine]] has the same table at $ABD1 (bank $016).
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Shooting games]]

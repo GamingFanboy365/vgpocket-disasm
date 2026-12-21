@@ -1148,9 +1148,9 @@ LECF4:
     TAX                         ; ECFD
     BNE LECF4                   ; ECFE
     RTS                         ; ED00
-; data region $1FED01-$1FED01 (unused): bank 0FF $ED01: the opcode of STA $04 that begins the library routine at $ED01 (A * 4 into $04/$05, SetObjectSpeed), which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 0F0-0FF gives $ED01. Its only read flag is the dummy read after the RTS at $ED00 (the next line says the byte is counted as a copy; it no longer is)
+; data region $1FED01-$1FED01 (unused): bank 0FF $ED01: the opcode of STA $04 that begins the library routine at $ED01 (A * 4 into $04/$05, SetObjectSpeed), which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 0F0-0FF gives $ED01. Its only read flag is the dummy read after the RTS at $ED00
     .byte $85
-; data region $1FED02-$1FED1D (unused): bank 0FF: library routine $ED01 (A * 4 into $04/$05, LDY #0, JSR SetObjectSpeed, RTS; its first byte is identified as a copy); nothing calls it
+; data region $1FED02-$1FED1D (unused): bank 0FF: library routine $ED01 (A * 4 into $04/$05, LDY #0, JSR SetObjectSpeed, RTS; its first byte is the line for $1FED01); nothing calls it
     .byte $04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18
     .byte $85,$04,$A5,$05,$85,$05,$A0,$00,$20,$B4,$EC,$60
 SpawnObjectSlot0:

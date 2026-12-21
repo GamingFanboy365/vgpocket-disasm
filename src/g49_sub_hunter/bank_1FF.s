@@ -1130,7 +1130,7 @@ LECE0:
     RTS                         ; ECEC
 ; data region $3FECED-$3FECED (unused): bank 1FF $ECED: the opcode of STA $04 that begins the library routine at $ECED (A * 4 into $04/$05 by two ASL $04 / ROL $05, SetObjectSpeed), which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 1F8-1FF gives $ECED. Its only read flag is the dummy read after the RTS at $ECEC
     .byte $85
-; data region $3FECEE-$3FED09 (unused): bank 1FF $ECEE-$ED09: rest of the routine at $ECED (A x 16 into ($04), JSR SetObjectSpeed, RTS); nothing calls $ECED
+; data region $3FECEE-$3FED09 (unused): bank 1FF $ECEE-$ED09: rest of the routine at $ECED (A x 4 into $04/$05 by two ASL $04 / ROL $05, LDY #0, JSR SetObjectSpeed, RTS); nothing calls $ECED
     .byte $04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18
     .byte $85,$04,$A5,$05,$85,$05,$A0,$00,$20,$A0,$EC,$60
 SpawnObjectSlots0to1:

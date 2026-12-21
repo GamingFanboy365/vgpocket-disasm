@@ -200,6 +200,7 @@ B1FD_A18B:
     .addr B1FD_A194             ; A18B
     .byte $10,$01,$00,$00,$00,$00,$10
 B1FD_A194:
+; data region $3FA194-$3FA19F (code): bank 1FD $A194-$A19F: handler of the action record $A18B (object type 4, the fourth submarine being placed, action 1; action table word at $A174): LDA #$00 / STA $058C (SubOrientation) / JSR $A48E / JSR RunPlacingSub $A3A2 / RTS, the twin of the executed action-0 handler $A17F (LDA #$01 / JSR $A479). EVTRunFun enters it through the handler word once CheckTurnSub ($A40D: LDA $058C / STA EVTAction,X on B) has turned the fourth submarine, which no recording did. The bytes carry read flags and no execution flag; what read them was not traced
     .byte $A9,$00,$8D,$8C,$05,$20,$8E,$A4,$20,$A2,$A3,$60
 B1FD_A1A0:
     .addr B1FD_A1A2             ; A1A0
@@ -239,7 +240,9 @@ B1FD_A1DE:
     RTS                         ; A1E6
 B1FD_A1E7:
 ; data region $3FA1E7-$3FA1E7 (code): bank 1FD $A1E7: the opcode of LDA #$14 at $A1E7 (LDA #$14 / STA $0CDF / JSR $A1F0 / RTS: sound request $14), the target of the executed BEQ $A1E7 at $A1CC (LDA $05B1 / CMP #$03 at $A1C7); the twin of the executed cases $A1D5 (sound $13) and $A1DE (sound $12). The dummy read after the RTS at $A1E6 accounts for its read flag; $A1E8-$A1EF carry a read flag and no execution flag in the log
-    .byte $A9,$14,$8D,$DF,$0C,$20,$F0,$A1,$60
+    .byte $A9
+; data region $3FA1E8-$3FA1EF (code): bank 1FD $A1E8-$A1EF: the rest of LDA #$14 / STA $0CDF / JSR $A1F0 / RTS at $A1E7 (its opcode byte is the line for $3FA1E7): the target of the executed BEQ $A1E7 at $A1CC (ShotResult $05B1 = 3, a cell already shot: sound $14), the twin of the executed cases $A1D5 and $A1DE; no recording took the branch. The bytes carry read flags and no execution flag; what read them was not traced
+    .byte $14,$8D,$DF,$0C,$20,$F0,$A1,$60
 SetShotActionFromResult:
 ; EVTAction = $05B1 and an animation change requested (EVTConvert bit 7); called by the type 7 action 0 handler at the target Y $0581 after the sound for the result
     LDA ShotResult              ; A1F0
@@ -552,8 +555,10 @@ SetMoveLimitsAcrossC:
     STA MoveLimitBottom         ; A48A
     RTS                         ; A48D
 ; data region $3FA48E-$3FA48E (code): bank 1FD $A48E: the opcode of LDA #$1A that begins the routine at $A48E (four immediate stores to $0586-$0589, RTS; the twin of the executed routine at $A479), called by JSR $A48E at $A199 in the handler $A194 of the action record $A18B (object type 4, action 1, action table word at $A174), whose bytes recordings read. The dummy read after the RTS at $A48D accounts for its read flag; $A48F-$A4A2 and the handler $A194-$A19F carry a read flag and no execution flag in the log
-    .byte $A9,$1A,$8D,$86,$05,$A9,$68,$8D,$87,$05,$A9,$66,$8D,$88,$05,$A9
-    .byte $A8,$8D,$89,$05,$60
+    .byte $A9
+; data region $3FA48F-$3FA4A2 (code): bank 1FD $A48F-$A4A2: the rest of the routine at $A48E (its opcode byte is the line for $3FA48E): LDA #$1A / STA $0586 / LDA #$68 / STA $0587 / LDA #$66 / STA $0588 / LDA #$A8 / STA $0589 / RTS, the twin of the executed routine $A479; called by JSR $A48E at $A199 in the handler $A194 of the fourth submarine's action 1 (the line for $3FA194), which no recording ran. The bytes carry read flags and no execution flag; what read them was not traced
+    .byte $1A,$8D,$86,$05,$A9,$68,$8D,$87,$05,$A9,$66,$8D,$88,$05,$A9,$A8
+    .byte $8D,$89,$05,$60
 CheckSubOnBoard:
 ; $0590 = 1 if the position $058E/$058F is inside the box for submarine $0585 and orientation $058C (tables $A4E6-$A4F7)
     LDA SelectedSub             ; A4A3
@@ -2936,7 +2941,7 @@ B1FD_B82E:
 ; data region $3FB88F-$3FB8A6 (unused): bank 1FD $B88F-$B8A6: pairs 0-11 of the 49 (y, x) pairs at $B88F whose rest the next line identifies (the grid of $B82D moved 16 pixels down and right). Certain: no operand of decoded code has a base in $B88F-$B8F0 and no pointer gives an address in it (the byte pairs with such values in banks 1FB and 1FD lie across table entries or instructions). The one reach is index 49 of the search loop in MarkPlacedSubsOnBoard (LDA $B82E,Y at $AAA6 / LDA $B82D,Y at $AAAE, Y = 2 x SubLoop, left only at CMP #$32 at $AB2B): it reads $B890, and $B88F if that equals the column, when a submarine's row/column matches none of the 49 cells. Inferred, not proven: that this never happens with placed submarines. The read flag on $B8A6 is the wrong-page dummy read of the taken BCC $B7A6 at $B816
     .byte $50,$18,$50,$28,$50,$38,$50,$48,$50,$58,$50,$68,$50,$78,$60,$18
     .byte $60,$28,$60,$38,$60,$48,$60,$58
-; data region $3FB8A7-$3FB8F0 (unused): bank 1FD $B8A7-$B8F0: rest of 49 (y, x) pairs at $B88F, the 7x7 cell grid of $B82D moved 16 pixels down and right (y $50-$B0, x $18-$78); the loop to $31 at $AB2B can reach its first pair ($B88F/$B890) as entry 49 of $B82D and the recordings read $B8A6 once; nothing else reads or points to it
+; data region $3FB8A7-$3FB8F0 (unused): bank 1FD $B8A7-$B8F0: rest of 49 (y, x) pairs at $B88F, the 7x7 cell grid of $B82D moved 16 pixels down and right (y $50-$B0, x $18-$78); the search loop of MarkPlacedSubsOnBoard, which is left only at CMP #$32 at $AB2B, can reach its first pair ($B88F/$B890) as index 49 of $B82D (see the line for $3FB88F); no recording read any of it (the one read flag near it, on $B8A6 in the line before, is the wrong-page dummy read of the taken BCC $B7A6 at $B816); nothing else reads or points to it
     .byte $60,$68,$60,$78,$70,$18,$70,$28,$70,$38,$70,$48,$70,$58,$70,$68
     .byte $70,$78,$80,$18,$80,$28,$80,$38,$80,$48,$80,$58,$80,$68,$80,$78
     .byte $90,$18,$90,$28,$90,$38,$90,$48,$90,$58,$90,$68,$90,$78,$A0,$18

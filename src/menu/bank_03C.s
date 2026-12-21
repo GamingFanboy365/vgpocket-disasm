@@ -136,7 +136,7 @@ ApplySoundMute:
 ; data region $0780F6-$07810C (unused): code: bank 03C $80F6-$810C, the sound driver routine ApplySoundMute $80F6 up to the opcode of LDY #$00 (its end is the region at $07810D): STA $055D / CMP #$00 / BEQ $8100 / JMP $8013 / LDA $050B / BNE $8111 / LDA $0507 / BEQ $8111 / LDX #$00 / LDY #$00, the same bytes as Fungi's $80F6, where it runs; its only caller is the JSR $80F6 at $8160 in the uncalled driver entry $8142 (see $07810D), and the word $80F6 occurs nowhere else in the menu's banks; the indexed reads LDA $8001,Y / $8002,Y / $8101,Y / $8102,Y of the object drawer ($F458-$F469, $F6F9-$F70A) are made after MapRom8000 has put the object's sprite bank at $8000, not this bank, whose $8001 is driver code; the CPU-read flags on $80F6 and $810C are discarded reads (after the RTS at $80F5; the taken BNE at $81F0 to $820C reads $810C)
     .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$0B,$05,$D0,$0C,$AD
     .byte $07,$05,$F0,$07,$A2,$00,$A0
-; data region $07810D-$078111 (unused): code: the end of ApplySoundMute ($80F6), whose only caller is the JSR $80F6 at $815E in the entry at $8142, which nothing calls (word hits for $8142 only in graphics banks 000-00F)
+; data region $07810D-$078111 (unused): code: the end of ApplySoundMute ($80F6), whose only caller is the JSR $80F6 at $8160 in the entry at $8142, which nothing calls (word hits for $8142 only in graphics banks 000-00F)
     .byte $00,$20,$1C,$81,$60
 ; data region $078112-$07811C (code): code reachable from executed code but not decoded: BNE at $8124, reached by BEQ fall-through at $8C79
     .byte $A9,$30,$9D,$00,$40,$20,$AB,$8C,$D0,$12
@@ -1759,7 +1759,7 @@ B03C_8DDB:
 B03C_8DDC:
 ; data region $078DDC-$078DDC (table): bank 03C $8DDC: entry 0 ($01) of the noise-note to sound number table read by LDA $8DDC,X at $8528 with X = the high nibble of the stream byte (LDA ($F0),Y at $850D and four LSR A; $F returns after writing $4015 and $C returns, any other value indexes the table, so 0 is a valid index for a stream byte $00-$0F); the line at $078DDD covers entries 1-11; the byte's CPU-read flag alone is the discarded read after the RTS at $8DDB
     .byte $01
-; data region $078DDD-$078DE7 (table): noise-note to sound number table, 12 entries indexed by the note nibble (LDA $8DDC,X at $8528)
+; data region $078DDD-$078DE7 (table): noise-note to sound number table, entries 1-11 of the 12 indexed by the note nibble (LDA $8DDC,X at $8528; entry 0, $8DDC, has its own line)
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B
 B03C_8DE8:
     .byte $00,$04,$08,$0C,$00,$0C

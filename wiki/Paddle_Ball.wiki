@@ -57,6 +57,7 @@ Program <code>g17_paddle_ball</code>, ROM $1A0000-$1BFFFF. Built on the [[Jungle
 * '''A map shared with Rainbows.''' File $1A2000-$1A2DF9 is byte for byte the same as $3E2000-$3E2DF9 in [[Rainbows]] (3,578 bytes). Neither game ever maps that bank, and it is not one of their stage-screen banks. It is a complete scrolling map in the kernel's map format (ten screens side by side, 163 metatiles and a palette); the routine that would load it ($E4BB) is never called.
 * '''Library tables.''' The kernel's trig-like tables at $DA86-$DFE8 are linked into the game, but nothing calls the code that uses them.
 * '''The game crashes after 19 completed games.''' After the eighth task, <code>ShowTaskBanner</code> ($D886) starts the next game with JSR <code>GameMain</code> ($D8B6) and never returns, so each completed game leaves 6 bytes on the stack. Every level start copies attribute bytes to $0140-$017F in the stack page (<code>DrawNametable</code>); when the 20th game starts the copy overwrites a return address, the program runs into BRK and the screen stays black. Checked in the emulator with a copy of the ROM patched so that each task ends after one ball and always counts as done.
+* '''A screen loop with no caller.''' A routine at $C621 (bank $0DE) loads stage 0 and waits in a frame loop for the A button; on the press it draws an 8 x 2 tile block and returns. Nothing calls it, and it is the only caller of the kernel's screen block routine ($E986) in this game. Read from the code; not run in the emulator.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

@@ -1,5 +1,5 @@
 ; Matching Diamonds -- bank $0CF, file $19E000-$19FFFF, CPU $E000-$FFFF
-; code 6842 bytes, CPU data 65, graphics 0, untouched 5633
+; code 6938 bytes, CPU data 65, graphics 0, untouched 5633
 .segment "BANK_0CF"
 
 ; data region $19E000-$19E000 (unused): bank 0CF $E000: bank ID byte ($0F, bank 15 in the game's numbering); nothing reads it
@@ -723,15 +723,62 @@ LE552:
     RTS                         ; E5A1
 ReadBankedWordTableSigned:
 ; ROM bank $20 + ($06/$07 >> 7) at $8000; word at $8000 + 2 * (((($06/$07) >> 3) & $0F) * 256 + ($00/$01 / 4 & $FF)) -> $02/$03, then sign-applied with $04/$05 (EOR mask) and $0F (+1); its caller passes the absolute value of $14/$15 and $12/$13 and adds $80 + $59 to the result
-; data region $19E5A2-$19E600 (code): bank 0CF $E5A2-$E600: ReadBankedWordTableSigned, called by JSR at $E56E (library code decoded statically, never run); decodes cleanly to its RTS at $E601
-    .byte $A5,$06,$46,$07,$6A,$46,$07,$6A,$46,$07,$6A,$46,$07,$6A,$46,$07
-    .byte $6A,$46,$07,$6A,$46,$07,$6A,$18,$69,$20,$85,$30,$20,$8A,$E1,$46
-    .byte $01,$66,$00,$46,$01,$66,$00,$46,$07,$66,$06,$46,$07,$66,$06,$46
-    .byte $07,$66,$06,$A5,$06,$29,$0F,$85,$01,$06,$00,$26,$01,$A5,$01,$09
-    .byte $80,$85,$01,$A0,$00,$B1,$00,$85,$02,$C8,$B1,$00,$85,$03,$A5,$02
-    .byte $45,$04,$18,$65,$0F,$85,$02,$A5,$03,$45,$05,$69,$00,$85,$03
+; data region $19E5A2-$19E600 (unused): bank 0CF $E5A2-$E600: ReadBankedWordTableSigned, kernel code that never runs: its only caller is JSR $E5A2 at $E56E in the kernel's signed table lookup $E53A-$E57F, which nothing calls (no JSR/JMP operand, branch from outside, pointer word or lo/hi immediate pair in banks 0C0-0CF gives $E53A, and the word $E5A2 occurs only as that JSR operand; see the line for its RTS at $E601); decodes cleanly to that RTS
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA $06                     ; E5A2
+    LSR $07                     ; E5A4
+    ROR A                       ; E5A6
+    LSR $07                     ; E5A7
+    ROR A                       ; E5A9
+    LSR $07                     ; E5AA
+    ROR A                       ; E5AC
+    LSR $07                     ; E5AD
+    ROR A                       ; E5AF
+    LSR $07                     ; E5B0
+    ROR A                       ; E5B2
+    LSR $07                     ; E5B3
+    ROR A                       ; E5B5
+    LSR $07                     ; E5B6
+    ROR A                       ; E5B8
+    CLC                         ; E5B9
+    ADC #$20                    ; E5BA
+    STA Addr8000Bank            ; E5BC
+    JSR MapRom8000              ; E5BE
+    LSR $01                     ; E5C1
+    ROR $00                     ; E5C3
+    LSR $01                     ; E5C5
+    ROR $00                     ; E5C7
+    LSR $07                     ; E5C9
+    ROR $06                     ; E5CB
+    LSR $07                     ; E5CD
+    ROR $06                     ; E5CF
+    LSR $07                     ; E5D1
+    ROR $06                     ; E5D3
+    LDA $06                     ; E5D5
+    AND #$0F                    ; E5D7
+    STA $01                     ; E5D9
+    ASL $00                     ; E5DB
+    ROL $01                     ; E5DD
+    LDA $01                     ; E5DF
+    ORA #$80                    ; E5E1
+    STA $01                     ; E5E3
+    LDY #$00                    ; E5E5
+    LDA ($00),Y                 ; E5E7
+    STA $02                     ; E5E9
+    INY                         ; E5EB
+    LDA ($00),Y                 ; E5EC
+    STA $03                     ; E5EE
+    LDA $02                     ; E5F0
+    EOR $04                     ; E5F2
+    CLC                         ; E5F4
+    ADC $0F                     ; E5F5
+    STA $02                     ; E5F7
+    LDA $03                     ; E5F9
+    EOR $05                     ; E5FB
+    ADC #$00                    ; E5FD
+    STA $03                     ; E5FF
 ; data region $19E601-$19E601 (unused): bank 0CF $E601: the RTS that ends the kernel routine $E5A2-$E601 (ReadBankedWordTableSigned; STA $03 at $E5FF before it). That routine's only caller is JSR $E5A2 at $E56E in the kernel's signed table lookup $E53A-$E57F, and nothing reaches either routine: no JSR/JMP operand or branch from outside gives an instruction address in $E53A-$E57F, and no pointer word or lo/hi immediate pair in banks 0C0-0CF gives its entry $E53A, and apart from that JSR the same holds for $E5A2-$E601, so this RTS is never executed; the read flag in the log is only the discarded read of the page-crossing BEQ at $E6E9; $E5A2-$E600 carry an earlier note of kind code (decoded statically from that JSR)
-    .byte $60
+    RTS                         ; E601
 ReadBankedWordTable:
 ; ROM bank $20 + $07 / 2 at $8000; word at $8000 + 2 * (((($06/$07) & $1FF) >> 3) * 64 OR ($00/$01 / 4 & $FF)) -> $02/$03; its caller passes $00/$01 = 0 and $12/$13 and adds $58 to the result
 ; library code that never runs (static decode, see tools/libcode.py)

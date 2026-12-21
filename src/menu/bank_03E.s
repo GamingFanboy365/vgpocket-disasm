@@ -753,7 +753,7 @@ LC772:
     RTS                         ; C77D
 ; data region $07C77E-$07C77E (unused): code: bank 03E $C77E, an RTS after the RTS at $C77D that ends the game list drawer (the region at $07C77F is a third RTS, and the uncalled routine $C780 follows); nothing reaches it: no JSR/JMP operand, branch, jump table word or lo/hi immediate pair for $C77E in the menu's code banks; its only CPU-read flag is the discarded read after the RTS at $C77D
     .byte $60
-; data region $07C77F-$07C77F (unused): code: a second RTS after the RTS at $C77D that ends the game list drawer; nothing reaches it
+; data region $07C77F-$07C77F (unused): code: a third RTS, after the RTS at $C77D that ends the game list drawer and the second one at $C77E (which has its own line); nothing reaches it
     .byte $60
 ; data region $07C780-$07C7B4 (unused): code: a routine at $C780 (to RTS at $C7B4) that turns the map scroller on (MapScrollRequest $8B = $80) and sets its speeds from the held pad ($36): right/left give MapSpeedX $83 = +2/-2, down/up give MapSpeedY $82 = +2/-2, a d-pad map scroll left from the game template; no JSR/JMP or pointer to $C780 in the code banks (one word hit in graphics bank 006)
     .byte $A9,$00,$85,$82,$A9,$00,$85,$83,$A9,$80,$85,$8B,$A5,$36,$29,$01

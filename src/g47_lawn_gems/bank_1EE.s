@@ -1137,7 +1137,7 @@ LC89F:
     .byte $C6,$A0,$0F,$B9,$D0,$09,$29,$0F,$F0,$18,$A9,$FF,$99,$E0,$0B,$20
     .byte $C0,$C6,$20,$17,$C7,$90,$0B,$20,$7A,$C7,$98,$9D,$E0,$0B,$8A,$99
     .byte $E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$02,$D0
-; data region $3DC8E0-$3DC8E1 (unused): bank 1EE: the end (BNE $C8A7 / RTS) of a hit-check loop routine at $C8A5 (objects 0-1 against the others, partners in $0BE0), like Fun Moves' $D6B8; its other bytes are identified as copies of that loop; nothing calls $C8A5
+; data region $3DC8E0-$3DC8E1 (unused): bank 1EE: the end (BNE $C8A7 / RTS) of a hit-check loop routine at $C8A5 (objects 0-1 against the others, partners in $0BE0), like Fun Moves' $D6B8; its other bytes are the line for $3DC8A5; nothing calls $C8A5
     .byte $C6,$60
 ClearHitFlags:
     LDX #$00                    ; C8E2
@@ -1467,7 +1467,7 @@ LCBA8:
     .addr LCBAA                 ; CBA8
 LCBAA:
     .addr LCBAE                 ; CBAA
-; data region $3DCBAC-$3DCBAD (table): bank 1EE: entry 1 of the action table at $CBAA (entry 0 of the set table at $CBA8) (2 words up to $CBAE), read by EVTCVTFun with EVTAction * 2
+; data region $3DCBAC-$3DCBAD (unused): bank 1EE: entry 1 (word $CBEB) of object type 9's action table at $CBAA (entry 0 of the set table at $CBA8; 2 words up to $CBAE), which EVTCVTFun indexes with EVTAction * 2; never read: no type 9 object gets action 1 (the line for $3DCBEB has the trace)
     .addr LCBEB                 ; CBAC
 LCBAE:
     .addr LCBB7                 ; CBAE
@@ -1498,10 +1498,11 @@ LCBE4:
 LCBEA:
     RTS                         ; CBEA
 LCBEB:
+; data region $3DCBEB-$3DCBEB (unused): bank 1EE $CBEB: the low byte of the handler word ($CBF4) of action record $CBEB, entry 1 of object type 9's action table $CBAA; the rest of the record is the next line. No type 9 object gets action 1: EVTAction ($0810,X) is written only by InitObject ($ED7A, the spawn record's action byte) and by immediate stores; type 9 (the GAME OVER lettering, frame $53) is spawned only by SpawnType9 $B915 (called at $A16D and $BB08) with action 0 and hit class 0; its two handlers ($CBB7, $CBF4) store no action; every LDA #$01 / STA EVTAction,X is in the handler code of another type, and the STA EVTAction,Y stores of 1 ($CB14, $D9C4, $DAF6) change the hit partner of the running object only after its hit class tested as 4 ($CB04), 7 ($D9B4) or 8 ($DB1B). So the record (ticks $C0, one frame $54: the PAUSE lettering, which the pause object, type 8, shows through its own record $CC12) and its handler (keeps the object at Y $70, X $80) are never used. Its only read flag is the dummy read after the RTS at $CBEA
     .addr LCBF4                 ; CBEB
     .byte $C0,$01,$00,$00,$00,$00,$54
 LCBF4:
-; data region $3DCBF4-$3DCBFF (code): bank 1EE: handler $CBF4 of action record $CBEB (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $CBF4-$CBFF)
+; data region $3DCBF4-$3DCBFF (unused): bank 1EE: handler $CBF4 of action record $CBEB (word +0): LDA EVTSpeed,X / ORA #$80 / STA EVTSpeed,X / LDA #$70 / STA EVTDispY,X / LDA #$80 / STA EVTDispX,X / JSR CheckAnimLastTick / BNE +0 / RTS (bytes $CBF4-$CBFF), which keeps the object at Y $70, X $80; EVTRunFun's JMP ($0004) would enter it, but no type 9 object gets action 1 (the line for $3DCBEB has the trace); the only word giving $CBF4 is that record's
     .byte $BD,$90,$09,$09,$80,$9D,$90,$09,$A9,$70,$9D,$90,$08,$A9,$80,$9D
     .byte $A0,$08,$20,$EB,$ED,$D0,$00,$60
 LCC0C:
@@ -1524,6 +1525,7 @@ LCC1B:
 LCC2A:
     LDA PauseState              ; CC2A
     BNE LCC32                   ; CC2C
+; data region $3DCC2E-$3DCC31 (code): bank 1EE $CC2E-$CC31: JSR ClearObject ($EA16) / RTS, the fall-through of the executed BNE $CC32 at $CC2C (LDA $3F at $CC2A), in the handler $CC1B of the pause object (type 8, record $CC12), run when PauseState $3F is 0: the object removes itself once the pause is over, and no recording ended a pause. The read flags are not table reads: $CC2E has the opcode read after the taken branch, and $CC2F-$CC31 fit the wrong-page dummy reads of the indexed reads of the cell list $CCF9, whose bytes $CD2F-$CD31 lie across the page (the same holds for the read flag on the RTS at $CC29)
     .byte $20,$16,$EA,$60
 LCC32:
     LDA ObjFrame,X              ; CC32
@@ -1787,9 +1789,10 @@ LD098:
     STA CellIndex               ; D09A
     RTS                         ; D09D
 LD09E:
+; data region $3DD09E-$3DD09E (unused): bank 1EE $D09E: the low byte of entry 0 ($05C0) of the word table $D09E, read only by LDA $D09E,Y / LDA $D09F,Y at $D069/$D06E in the title object's handler $D03E with Y = CellLoopIndex * 2; entries 0 and 1 are never read (the next line has the evidence); no other operand, pointer word or lo/hi immediate pair in banks 1E8-1EF gives $D09E. Its only read flag is the dummy read after the RTS at $D09D
     .byte $C0
 LD09F:
-; data region $3DD09F-$3DD0A1 (table): bank 1EE: high byte of entry 0 and entry 1 ($05C2) of the word table $D09E ($05C0, $05C2 ... one RAM address per entry), read at $D069/$D06E with CellLoopIndex * 2 (1-$1F after the INC at $D05D)
+; data region $3DD09F-$3DD0A1 (unused): bank 1EE: the high byte of entry 0 and entry 1 ($05C2) of the word table $D09E ($05C0, $05C2 ... one RAM address per entry), read at $D069/$D06E with Y = CellLoopIndex * 2 in the handler $D03E of the title screen's object (type 4, spawned only by StateMajor1 at $AC55); never read: StateMajor1 stores CellLoopIndex = 1 ($AC36) before it spawns the object, the handler adds 1 every 8 frames (INC at $D05D) before it reads the table and returns without reading at $20 (CMP #$20 / BEQ at $D063), and when the object reaches X = $FF (CMP #$FF / BEQ $D02B at $D04A) it restarts the title, which stores 1 again; so the index runs 2-$1F, as a trace of the title screen in the emulator shows ($D0A2 first, $D0DC last, then $D02B)
     .byte $05,$C2,$05,$C4,$05,$C6,$05,$C8,$05,$CA,$05,$CC,$05,$CE,$05,$D0
     .byte $05,$D2,$05,$D4,$05,$D6,$05,$D8,$05,$DA,$05,$DC,$05,$DE,$05,$E0
     .byte $05,$E2,$05,$E4,$05,$E6,$05,$E8,$05,$EA,$05,$EC,$05,$EE,$05,$F0

@@ -132,10 +132,10 @@ B02C_80F1:
     RTS                         ; 80F5
 ApplySoundMute:
 ; sound driver, called when the mute request differs from the mute flag (CMP at $815B): A nonzero -> JMP $8013 (silence the APU); zero -> RestoreChannelVolume-style rewrite of channel 0 (JSR $811C, X = Y = 0) if channel 0 has a sound and channel 4 none; stores A in the channel register-offset byte, not in the mute flag
-; data region $0580F6-$05810C (unused): bank 02C $80F6-$810C: the start of the sound-driver routine ApplySoundMute, decoded by hand as code up to the RTS at $8111 (STA $055D / CMP #$00 / BEQ $8100 / JMP $8013 SilenceApu / LDA $050B / BNE $8111 / LDA $0507 / BEQ $8111 / LDX #$00 / LDY opcode; the next line holds its last 5 bytes). It never runs: its only caller is JSR $80F6 at $8160 in the driver entry $8142 (frame divider, then the mute check), and no JSR/JMP operand, word or immediate pair in banks 020-02F gives $8142; the word $80F6 occurs only as that JSR operand. The read flags on $80F6 and $810C are dummy reads (byte after the RTS at $80F5; wrong-page read of the taken BNE $820C at $81F0). The next line calls the end `code`; by this evidence it is unused code
+; data region $0580F6-$05810C (unused): bank 02C $80F6-$810C: the start of the sound-driver routine ApplySoundMute, decoded by hand as code up to the RTS at $8111 (STA $055D / CMP #$00 / BEQ $8100 / JMP $8013 SilenceApu / LDA $050B / BNE $8111 / LDA $0507 / BEQ $8111 / LDX #$00 / LDY opcode; the next line holds its last 5 bytes). It never runs: its only caller is JSR $80F6 at $8160 in the driver entry $8142 (frame divider, then the mute check), and no JSR/JMP operand, word or immediate pair in banks 020-02F gives $8142; the word $80F6 occurs only as that JSR operand. The read flags on $80F6 and $810C are dummy reads (byte after the RTS at $80F5; wrong-page read of the taken BNE $820C at $81F0)
     .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$0B,$05,$D0,$0C,$AD
     .byte $07,$05,$F0,$07,$A2,$00,$A0
-; data region $05810D-$058111 (code): bank 02C $810D-$8111: rest of LDY #$00 / JSR $811C / RTS at $810C in ApplySoundMute ($80F6, JSR from $8160), the fall-through of BEQ $8108 when channel 0 has a sound ($0507)
+; data region $05810D-$058111 (unused): bank 02C $810D-$8111: the last 5 bytes of ApplySoundMute ($80F6, whose start the line for $0580F6 identifies): the operand of LDY #$00 at $810C / JSR $811C / RTS. It never runs: the routine's only caller is JSR $80F6 at $8160 in the driver entry $8142 (frame divider, then the mute check), and no JSR/JMP operand, word or immediate pair in banks 020-02F gives $8142; the word $80F6 occurs only as that JSR operand, and no branch from outside reaches $810D-$8111 (BNE $8111 at $8103 and BEQ $8111 at $8108 are inside the routine)
     .byte $00,$20,$1C,$81,$60
 B02C_8112:
     LDA #$30                    ; 8112
@@ -1750,7 +1750,7 @@ B02C_8DBA:
     RTS                         ; 8DBA
 ; data region $058DBB-$058DBB (table): bank 02C $8DBB: entry 0 ($01) of the drum sound table read by LDA $8DBB,X at $8528 in PlayDrumNote, X = the high nibble of the noise-channel stream byte (0-$B; $C and $F return before the read); entries 1-$B are the next line. Its only read flag is the dummy read after the RTS at $8DBA, so no recording played drum note 0
     .byte $01
-; data region $058DBC-$058DC6 (table): drum sound numbers for noise-channel notes 0-B, read at $8528
+; data region $058DBC-$058DC6 (table): drum sound numbers for noise-channel notes 1-B (entries 1-11 of the table at $8DBB, whose entry 0 has its own line), read by LDA $8DBB,X at $8528
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B
 B02C_8DC7:
     .byte $00,$04,$08,$0C,$00,$0C

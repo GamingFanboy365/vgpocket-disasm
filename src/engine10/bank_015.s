@@ -1113,7 +1113,7 @@ B015_AA82:
 B015_AA83:
 ; data region $02AA83-$02AA84 (unused): bank 015 $AA83-$AA84: entries 0 and 1 ($01, $02) of the 8-byte step table $AA83 ($01-$05, $04, $03, $02), read by ADC/SBC $AA83,Y at $AA6F/$AA8E/$AAA3/$AAB2 with Y = PlayerMoveSpeed $D2; the only store to $D2 in banks 010-01F is STA $D2 at $F9FA after LDA #$02 (no zero-page indexed store has a base that reaches it with a slot index), so Y is always 2 and only entry 2 ($AA85) is read
     .byte $01,$02,$03
-; data region $02AA86-$02AA8A (table): bank 015 $AA86-$AA8A: entries 3-7 of the 8-byte step table $AA83 ($01-$05-$02), read by ADC/SBC $AA83,Y at $AA6F/$AA8E/$AAA3/$AAB2 with Y = PlayerMoveSpeed
+; data region $02AA86-$02AA8A (unused): bank 015 $AA86-$AA8A: entries 3-7 ($04, $05, $04, $03, $02) of the 8-byte step table $AA83, read by ADC/SBC $AA83,Y at $AA6F/$AA8E/$AAA3/$AAB2 with Y = PlayerMoveSpeed $D2; never read: the only store to $D2 in banks 010-01F is STA $D2 at $F9FA after LDA #$02 (see the line for $02AA83), so Y is always 2 and only entry 2 ($AA85) is read; no recording read them
     .byte $04,$05,$04,$03,$02
 B015_AA8B:
     LDA ShooterPlayerX          ; AA8B

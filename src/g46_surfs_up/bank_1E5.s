@@ -730,7 +730,7 @@ B1E5_8BFE:
 B1E5_8C02:
 ; data region $3CAC02-$3CAC03 (code): bank 1E5 $8C02-$8C03: LDA #$01, the target of BCC $8C02 at $8BE1 and BEQ $8C02 at $8BE3 in executed sound-driver code of ApplyChannelVolume (a nonzero volume that the subtraction of the attenuation $0C7F,X at $8BDE brings to 0 or below becomes 1; BNE $8BE5 at $8C04 then goes back to write it); neither branch was taken in recordings. Both bytes' read flags are dummy reads (byte after the RTS at $8C01; wrong-page read of the taken BCC $8D03 at $8CFC)
     .byte $A9,$01
-; data region $3CAC04-$3CAC05 (unused): never-run code inside a routine whose bytes before $8C04 are identified: BNE $8BE5 (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 1E0-1E7 outside this run gives an address in it, and no decoded code branches into it
+; data region $3CAC04-$3CAC05 (code): bank 1E5 $8C04-$8C05: BNE $8BE5, the instruction after LDA #$01 at $8C02 (the line for $3CAC02), which is the target of BCC $8C02 at $8BE1 and BEQ $8C02 at $8BE3 in executed sound-driver code of ApplyChannelVolume; the BNE is always taken (A = 1) and goes back to $8BE5 to write the volume. Neither branch to $8C02 was taken in recordings, so the two bytes carry no flag; nothing else refers to them
     .byte $D0,$DF
 B1E5_8C06:
     LDA SndAltDuty,X            ; 8C06
@@ -1409,10 +1409,11 @@ B1E5_90F4:
     BEQ B1E5_9120               ; 9103
     LDA SndEchoMode,X           ; 9105
     BMI B1E5_910D               ; 9108
+; data region $3CB10A-$3CB10A (code): bank 1E5 $910A: the opcode of JSR $9184 at $910A, the fall-through of the executed BMI $910D at $9108 (LDA $0CCD,X before it) in the sound driver, which every recording took; its operand bytes are the lines for $3CB10B and $3CB10C. Its only read flag is the opcode read after the taken branch
     .byte $20
 ; data region $3CB10B-$3CB10B (code): bank 1E5 $910B: the low operand byte of JSR $9184 at $910A, the fall-through of the executed BMI $910D at $9108, which recordings always took. Its only read flag is the wrong-page dummy read of the taken BEQ $920B at $91FC
     .byte $84
-; data region $3CB10C-$3CB10C (unused): never-run code inside a routine whose bytes before $910C are identified: (operand of JSR $9184) (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 1E0-1E7 outside this run gives an address in it, and no decoded code branches into it
+; data region $3CB10C-$3CB10C (code): bank 1E5 $910C: the high operand byte of JSR $9184 at $910A, the fall-through of the executed BMI $910D at $9108 (LDA $0CCD,X before it), which recordings always took; the opcode and the low operand byte have their own lines ($3CB10A, $3CB10B); the byte carries no flag
     .byte $91
 B1E5_910D:
     LDA SndChanMode,X           ; 910D

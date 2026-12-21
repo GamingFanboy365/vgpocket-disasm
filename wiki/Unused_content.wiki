@@ -46,6 +46,7 @@ Each of these was checked for readers: no jump, call, jump-table entry or pointe
 * '''[[Fire Fight]]''': four more walking figures for the guests, never chosen because every guest is created with the first.
 * '''[[Quick Shot]]''': the headers of two flag frames are never loaded; they match the header that is used.
 * '''[[Egg Catcher]]''': a second action of the level-start message object that is never chosen, and seven spare sprite palettes.
+* '''[[Lawn Gems]]''': a second action of the game-over object that shows the PAUSE lettering, never chosen.
 * The first byte of most banks holds the bank's own number and is never read; a few banks hold nothing else (for example [[Bulls-eye|Bull's Eye]] bank $1AD).
 
 == Leftover files ==
@@ -71,7 +72,8 @@ The disassembly marks as data every byte that was not seen running in the emulat
 * A free-scroll routine and an empty state dispatcher, as in the games, never called.
 
 === Games ===
-* [[Bandit Racer]] has data for a fifth stage that is never played.
+* [[Air War]]: the random offsets of the player's explosion are read from a page of program code.
+* [[Bandit Racer]] has data for a fifth stage that is never played. Its status panel is copied with twice its length, so program code is written to a hidden part of the nametable.
 * [[Butterfly Catch]] has a hidden stage select: press Select while READY is shown. Its delay loop restores the registers in the wrong order.
 * [[Chuck Holes]]: the last 8 bytes of every level-grid slot are never read.
 * [[Drop and Stock]]: a loop that checks a thrown crate against the items uses the wrong registers.
@@ -94,7 +96,9 @@ The disassembly marks as data every byte that was not seen running in the emulat
 * [[Shared engine]]: sound effects 2, 6 and 7 are never played, two entry modes of the wave-enemy spawner are never used, and [[Pipelines]] and [[Butterfly Catch]] have routines with no caller.
 * [[Sky Mission]]: the upward speed is never capped, and the B button does nothing.
 * [[Smart Monkey]]: a display timer is given the wrong value, and the second shot can never hit the rising object.
-* [[Sub Hunter]]: random cells 16-31 are never chosen.
+* [[Rainbows]]: the sparkle animation reads one byte past its table.
+* [[Sea Destroyer]] has an object type that nothing creates.
+* [[Sub Hunter]]: random cells 16-31 are never chosen, and the search for a submarine's cell can look one entry past the table.
 * [[Target Shoot]]: a spawn test compares with the wrong byte.
 
 == Screens that are used after all ==

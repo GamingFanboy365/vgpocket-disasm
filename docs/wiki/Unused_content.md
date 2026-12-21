@@ -58,6 +58,7 @@ Each of these was checked for readers: no jump, call, jump-table entry or pointe
 - **[Fire Fight](Fire_Fight.md)**: four more walking figures for the guests, never chosen because every guest is created with the first.
 - **[Quick Shot](Quick_Shot.md)**: the headers of two flag frames are never loaded; they match the header that is used.
 - **[Egg Catcher](Egg_Catcher.md)**: a second action of the level-start message object that is never chosen, and seven spare sprite palettes.
+- **[Lawn Gems](Lawn_Gems.md)**: a second action of the game-over object that shows the PAUSE lettering, never chosen.
 - The first byte of most banks holds the bank's own number and is never read; a few banks hold nothing else (for example [Bull's Eye](Bulls-eye.md) bank $1AD).
 
 ## Leftover files
@@ -88,7 +89,8 @@ The disassembly marks as data every byte that was not seen running in the emulat
 
 ### Games
 
-- [Bandit Racer](Bandit_Racer.md) has data for a fifth stage that is never played.
+- [Air War](Air_War.md): the random offsets of the player's explosion are read from a page of program code.
+- [Bandit Racer](Bandit_Racer.md) has data for a fifth stage that is never played. Its status panel is copied with twice its length, so program code is written to a hidden part of the nametable.
 - [Butterfly Catch](Butterfly_Catch.md) has a hidden stage select: press Select while READY is shown. Its delay loop restores the registers in the wrong order.
 - [Chuck Holes](Chuck_Holes.md): the last 8 bytes of every level-grid slot are never read.
 - [Drop and Stock](Drop_and_Stock.md): a loop that checks a thrown crate against the items uses the wrong registers.
@@ -111,7 +113,9 @@ The disassembly marks as data every byte that was not seen running in the emulat
 - [Shared engine](Shared_engine.md): sound effects 2, 6 and 7 are never played, two entry modes of the wave-enemy spawner are never used, and [Pipelines](Pipelines.md) and [Butterfly Catch](Butterfly_Catch.md) have routines with no caller.
 - [Sky Mission](Sky_Mission.md): the upward speed is never capped, and the B button does nothing.
 - [Smart Monkey](Smart_Monkey.md): a display timer is given the wrong value, and the second shot can never hit the rising object.
-- [Sub Hunter](Sub_Hunter.md): random cells 16-31 are never chosen.
+- [Rainbows](Rainbows.md): the sparkle animation reads one byte past its table.
+- [Sea Destroyer](Sea_Destroyer.md) has an object type that nothing creates.
+- [Sub Hunter](Sub_Hunter.md): random cells 16-31 are never chosen, and the search for a submarine's cell can look one entry past the table.
 - [Target Shoot](Target_Shoot.md): a spawn test compares with the wrong byte.
 
 ## Screens that are used after all

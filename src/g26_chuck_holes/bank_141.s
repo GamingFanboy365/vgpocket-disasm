@@ -970,7 +970,7 @@ B141_A8CF:
     .byte $AD,$A8,$05,$8D,$74,$05
 ; data region $282905-$282906 (code): bank 141 $A905-$A906: opcode and low operand byte of LDA $057C (LevelIndex) at $A905 in the handler $A8CF of action record $A8C6, between the two parts of that handler noted at $A8CF and $A907 (STA $0574 at $A902 before it, ASL A / TAY / LDA $BF22,Y after it); reached in line; the handler did not run in the recordings: $A905 is flagged only by the discarded read of the page-crossing branch at $A99C and $A906 by the one at $A9C2
     .byte $AD,$7C
-; data region $282907-$28295F (code): bank 141 $A907-$A95F: the rest of handler $A8CF (target-cell table $BF22 by LevelIndex, JSR $B84E/$BDC1/$BDEB/$B393/$BF38, RTS at $A93A and $A95F); $A905-$A906 are identified as copies
+; data region $282907-$28295F (code): bank 141 $A907-$A95F: the rest of handler $A8CF (target-cell table $BF22 by LevelIndex, JSR $B84E/$BDC1/$BDEB/$B393/$BF38, RTS at $A93A and $A95F); $A905-$A906 are the line for $282905
     .byte $05,$0A,$A8,$B9,$22,$BF,$CD,$74,$05,$D0,$29,$B9,$23,$BF,$CD,$73
     .byte $05,$D0,$21,$AD,$CD,$05,$F0,$1B,$CE,$CD,$05,$A9,$11,$8D,$94,$05
     .byte $20,$4E,$B8,$20,$C1,$BD,$20,$EB,$BD,$A9,$12,$8D,$5F,$0F,$A9,$02
@@ -3503,7 +3503,7 @@ LoadSavedTypeCCell:
     RTS                         ; BF99
 ; data region $283F9A-$283F9A (unused): bank 141 $BF9A: first byte of the $00 fill $BF9A-$BFFF after the last routine of the bank (STA $0574 / RTS, the RTS at $BF99); the fill is noted at $BF9B; nothing can fall into it (the byte before is an RTS) and no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 140-147 gives $BF9A and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $BF99
     .byte $00
-; data region $283F9B-$283FFF (other): bank 141 $BF9B-$BFFF: $00 fill to the end of the bank after the last routine (RTS at $BF9A)
+; data region $283F9B-$283FFF (other): bank 141 $BF9B-$BFFF: $00 fill to the end of the bank after the last routine (RTS at $BF99; the first $00, at $BF9A, has its own line)
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

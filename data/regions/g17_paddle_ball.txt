@@ -226,7 +226,7 @@
 1A2FFC 1A3002 unused ; bank 0D1 $8FFC-$9001: end of the 10-byte block at $8FF8 that the last word of the unused map header at $8001 points to (ends $FF $FF); part of that unused map
 1A6000 1A6001 unused ; bank 0D3 $8000: bank ID byte ($03, bank 3 in the game's numbering); nothing reads it
 1B8000 1B8001 unused ; bank 0DC $8000: bank ID byte ($0C; the sound bank, mapped with LDA #$0C / STA Addr8000Bank at $FC10); nothing reads it
-1B810D 1B8112 code ; bank 0DC $810D-$8111: rest of LDY #$00 / JSR $811C / RTS at $810C in ApplySoundMute ($80F6, JSR from $8160), the fall-through of BEQ $8108 when channel 0 has a sound ($0507)
+1B810D 1B8112 unused ; bank 0DC $810D-$8111: the last 5 bytes of ApplySoundMute ($80F6): the operand of LDY #$00 at $810C / JSR $811C / RTS, the fall-through of BEQ $8111 at $8108 when channel 0 has a sound ($0507). It never runs: the routine's only caller is JSR $80F6 at $8160 in the driver entry $8142 (frame divider, then the mute check), which nothing calls: no JSR/JMP operand, word or immediate pair in banks 0D0-0DF gives $8142, and the word $80F6 occurs in the code banks only as that JSR operand
 1B919F 1B91A0 unused ; bank 0DC $919F: $FD after the loop command ($FE $FF $912C) of a sound stream; every stream in this bank ends with $FD after its $FF or $FE $FF jump, which the driver never reaches
 1B9213 1B9214 unused ; bank 0DC $9213: $FD after the loop command ($FE $FF $91A0) of a sound stream; every stream in this bank ends with $FD after its $FF or $FE $FF jump, which the driver never reaches
 1B9289 1B928A unused ; bank 0DC $9289: $FD after the loop command ($FE $FF $9214) of a sound stream; every stream in this bank ends with $FD after its $FF or $FE $FF jump, which the driver never reaches
@@ -265,7 +265,7 @@
 1BE464 1BE46E table ; bank 0DF: place values 10000, 1000, 100, 10, 1 for Divide32by16, low bytes at $E464 and high bytes at $E469, read by LDA $E464,Y / LDA $E469,Y at $E44C/$E451 with Y = 0-4 (CPY #$05 at $E45F)
 1BE46E 1BE484 unused ; bank 0DF $E46E-$E483: library routine nothing calls (adds $0E/$0F to the word at $009D + 2 x $97, RTS; Sub Hunter's $E486 with other addresses)
 1BE4E2 1BE4E7 unused ; bank 0DF $E4E2-$E4E6: start of a routine nothing calls (LDA $30 / PHA / JSR $F07C / PLA / STA $30 / JSR MapRom8000 / RTS); no JSR/JMP or word points to $E4E2
-1BE5A2 1BE601 code ; bank 0DF $E5A2-$E600: ReadBankedWordTableSigned, called by JSR at $E56E (library code decoded statically, never run); decodes cleanly to its RTS at $E601
+1BE5A2 1BE601 unused ; bank 0DF $E5A2-$E600: ReadBankedWordTableSigned, kernel code that never runs: its only caller is JSR $E5A2 at $E56E in the kernel's signed table lookup $E53A-$E57F, which nothing calls (no JSR/JMP operand, branch from outside, pointer word or lo/hi immediate pair in banks 0D0-0DF gives $E53A, and the word $E5A2 occurs only as that JSR operand; see the line for its RTS at $E601); decodes cleanly to that RTS
 1BEF93 1BEFA1 unused ; bank 0DF $EF93-$EFA0: start of a map routine nothing calls ($EF93-$F006: metatile from the screen table ($78) at row/column $16/$17, two bytes of it stored side by side at $7C00 + offset; RTS at $F006)
 1BEFBF 1BF015 unused ; bank 0DF $EFBF-$F014: rest of the uncalled map routine at $EF93 and start of its twin at $F007 (the same lookup, the two bytes stored one above the other, Y = 0 and $20; RTS at $F07B), which nothing calls either
 1BF033 1BF07C unused ; bank 0DF $F033-$F07B: rest of the uncalled map routine at $F007

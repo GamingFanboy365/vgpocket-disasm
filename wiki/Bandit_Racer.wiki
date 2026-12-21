@@ -39,6 +39,7 @@ A single row at the bottom of the screen, with green labels and white numbers:
 Runs in the [[shared engine]] as sub-game 0 (module <code>engine10</code>, ROM $020000-$03FFFF).
 * The code has a fifth stage (number 4, counting from 0) with its own entry in the stage record table ($AE2E), count-down position, fuel value and end check ($AF0A), but after the fourth stage the next-stage jump table ($AFC1, engine bank $11) restarts the game instead of starting it.
 * The game's music (sound $28 of the engine, shared with [[River Racing]]) has a square-1 part that never plays: the song header points that channel at an end byte just before the part ($B9F4, bank $01C), so the music is heard on square 2 and the triangle only. See [[shared engine]]. Read from the code; not checked in the emulator.
+* '''The status panel is copied with twice its length.''' The routine that copies the status panel to its nametable takes the row length less one, and the game asks for 6 rows with $3F: rows of 64 tiles, 384 bytes, where the panel picture is 6 rows of 32 ($B10E-$B1CD, engine bank $011). The copy runs on through the 8 attribute bytes and 184 bytes of program code that follow, which land as tiles at $2CC0-$2D7F. The attribute copy passes one byte too many in the same way, so the opcode at $B1D6 goes to $2FC8. Nothing wrong was seen on screen, because the status bar shows only the first rows of that nametable. Checked in the emulator: the loads at $B081 run from $B10E to $B28D.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Racing games]]

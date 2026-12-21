@@ -1122,7 +1122,7 @@ StopObjectX:
     RTS                         ; EC7E
 ; data region $3CEC7F-$3CEC7F (unused): bank 1E7 $EC7F: the opcode of JSR $EC67 that begins the library routine at $EC7F (JSR $EC67 twice / RTS), which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 1E0-1E7 gives $EC7F. Its only read flag is the dummy read after the RTS at $EC7E
     .byte $20
-; data region $3CEC80-$3CEC90 (unused): never-run code inside a routine whose bytes before $EC80 are identified: (operand of JSR $EC67), JSR $EC67, RTS, LDA $0840,X, SEC, SBC $0AF0,X, STA $0840,X, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 1E0-1E7 outside this run gives $EC86, and no decoded code branches into it
+; data region $3CEC80-$3CEC90 (unused): never-run code inside a routine whose bytes before $EC80 are identified: (operand of JSR $EC67), JSR $EC67, RTS, LDA $0840,X, SEC, SBC $0AF0,X, STA $0840,X, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; the only reference to $EC86 is JSR $EC86 at $EC9C, in the 7-byte routine that nothing calls (the line for $3CEC9C); no other JSR/JMP operand, word or immediate pair in banks 1E0-1E7 gives an address in $EC80-$EC90, and no decoded code branches into it
     .byte $67,$EC,$20,$67,$EC,$60,$BD,$40,$08,$38,$FD,$F0,$0A,$9D,$40,$08
     .byte $60
 UndoObjectMoveX:

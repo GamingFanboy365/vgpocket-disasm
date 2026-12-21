@@ -1163,7 +1163,7 @@ LECE3:
 ; data region $3AECF0-$3AED03 (unused): bank 1D7 $ECF0-$ED03: the first 20 bytes of the routine at $ECF0 that nothing calls and whose end the next line identifies: STA $04 / LDA #$00 / STA $05 / ASL $04 / ROL $05 / ASL $04 / ROL $05 / LDA $04 / CLC / ADC #$01 / STA opcode (A * 4 + $C001 into $04/$05, then SetObjectSpeed); it decodes as code from the byte after the RTS at $ECEF. No operand or immediate pair in banks 1D0-1D7 gives $ECF0; the one byte pair $F0 $EC, at $90D6 of bank 1D2, lies in the random-looking block $3A4400-$3A6000 that no code reads as pointers. The read flags on $ECF0 and $ED03 are dummy reads (byte after the RTS at $ECEF; wrong-page read of the taken BNE $EE03 at $EDF8)
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
     .byte $18,$69,$01,$85
-; data region $3AED04-$3AED10 (unused): the end of a routine at $ECF0 that nothing calls (object speed from the 4-byte entry A of the table at $C001: STA $04 ... ADC #$C0 / STA $05 / LDY #0 / JSR SetObjectSpeed / RTS); decodes cleanly; the first bytes are copies.py matches; no JSR/JMP operand, word or immediate pair for $ECF0 in banks 1D0-1D7
+; data region $3AED04-$3AED10 (unused): the end of a routine at $ECF0 that nothing calls (object speed from the 4-byte entry A of the table at $C001: STA $04 ... ADC #$C0 / STA $05 / LDY #0 / JSR SetObjectSpeed / RTS); decodes cleanly; its first 20 bytes are the line for $3AECF0; no JSR/JMP operand, word or immediate pair for $ECF0 in banks 1D0-1D7
     .byte $04,$A5,$05,$69,$C0,$85,$05,$A0,$00,$20,$A3,$EC,$60
 SpawnObjectSlot0:
     LDA #$00                    ; ED11

@@ -596,11 +596,8 @@
 0BC37E 0BC382 gap ; inside LC370 (g09_earth_sstarfighter), read before and after
 0BC3B0 0BC3BA gap ; inside LC3A8 (g09_earth_sstarfighter), read before and after
 0BC3CC 0BC3D6 gap ; inside LC3C4 (g09_earth_sstarfighter), read before and after
-0BC3E4 0BC3E8 gap ; inside LC3E0 (g09_earth_sstarfighter), read before and after
-0BC3EE 0BC3F2 gap ; inside LC3E0 (g09_earth_sstarfighter), read before and after
 0BC40C 0BC40E gap ; inside LC3FC (g09_earth_sstarfighter), read before and after
 0BC412 0BC41C gap ; inside LC3FC (g09_earth_sstarfighter), read before and after
-0BC42A 0BC438 gap ; inside LC426 (g09_earth_sstarfighter), read before and after
 0BC446 0BC454 gap ; inside LC442 (g09_earth_sstarfighter), read before and after
 0BC464 0BC470 gap ; inside LC45E (g09_earth_sstarfighter), read before and after
 0BC482 0BC48C gap ; inside LC47A (g09_earth_sstarfighter), read before and after
@@ -1157,8 +1154,6 @@
 32E615 32E616 gap ; inside LE603 (g36_target_shoot), read before and after
 32E659 32E65A gap ; inside LE647 (g36_target_shoot), read before and after
 32E6B5 32E6B6 gap ; inside LE6A3 (g36_target_shoot), read before and after
-32F807 32F870 gap ; inside LF30E (g36_target_shoot), read before and after
-32F871 32F890 gap ; inside LF30E (g36_target_shoot), read before and after
 33C037 33C038 gap ; inside LC025 (g37_dragon_s_tail), read before and after
 33C04F 33C050 gap ; inside LC03D (g37_dragon_s_tail), read before and after
 33C067 33C068 gap ; inside LC055 (g37_dragon_s_tail), read before and after

@@ -3736,6 +3736,7 @@ AdvanceWaveScript:
     ADC WaveScriptPtr           ; FE8C
     STA WaveScriptPtr           ; FE8E
     BCC LFE94                   ; FE90
+; data region $03FE92-$03FE93 (code): bank 01F $FE92-$FE93: INC $CE, the fall-through of the executed BCC $FE94 at $FE90 in AdvanceWaveScript's add ($FE8B: CLC / ADC $CD / STA $CD / BCC / INC $CE / RTS): the carry into the script pointer's high byte, which no recording needed. The read flags are not table reads: $FE92 has the opcode read after the taken branch, and both bytes lie in page $FE, any byte of which AirWarGetRandomOffset $ABF0 can fetch as a random number (see the line for $03FE63)
     .byte $E6,$CE
 LFE94:
     RTS                         ; FE94
@@ -3743,6 +3744,7 @@ StepWaveScript:
 ; wave script pointer $CD/$CE + 1
     INC WaveScriptPtr           ; FE95
     BNE LFE9B                   ; FE97
+; data region $03FE99-$03FE9A (code): bank 01F $FE99-$FE9A: INC $CE, the fall-through of the executed BNE $FE9B at $FE97 (INC $CD / BNE / INC $CE / RTS at $FE95: the script pointer plus one), the carry into the high byte, which no recording needed. The read flags are not table reads: $FE99 has the opcode read after the taken branch, and both bytes lie in page $FE, which AirWarGetRandomOffset $ABF0 reads as random numbers (see the line for $03FE63)
     .byte $E6,$CE
 LFE9B:
     RTS                         ; FE9B

@@ -1604,7 +1604,7 @@ B124_8C81:
 B124_8C85:
 ; data region $248C85-$248C85 (code): bank 124 $8C85: first byte (LDA opcode) of the noise channel's end routine (LDA #$30 / STA $400C / JSR $8CAB / RTS): entry 3 (word $8C85 at $8DDB) of the per-channel end-routine table $8DD5, which the end-of-sound code reads at $8C26/$8C2C with X = channel * 2 (TXA / ASL A / TAX at $8C23) and enters with JMP ($00F2) at $8C34 when the sound on channel 3 (noise) ends; the read flag in the log is only the discarded read after the RTS at $8C84; the rest is noted at $8C86
     .byte $A9
-; data region $248C86-$248C8D (unused): never-run code inside a routine whose bytes before $8C86 are identified: (operand of LDA #$30), STA $400C, JSR $8CAB, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 120-127 outside this run gives an address in it, and no decoded code branches into it
+; data region $248C86-$248C8D (code): bank 124 $8C86-$8C8D: the rest of the noise channel's end routine LDA #$30 / STA $400C / JSR $8CAB / RTS at $8C85 (its opcode byte is the line for $248C85): entry 3 (word $8C85 at $8DDB) of the per-channel end-of-sound jump table $8DD5, which the executed code at $8C26/$8C2C reads with X = channel * 2 and enters with JMP ($00F2) at $8C34 when the sound on channel 3 (noise) ends; reachable through the table, not run in the recordings, and the bytes carry no flag
     .byte $30,$8D,$0C,$40,$20,$AB,$8C,$60
 AdvanceChannelPointer:
 ; channel stream pointer $0525/$052B,X = ($F0) + Y + 1

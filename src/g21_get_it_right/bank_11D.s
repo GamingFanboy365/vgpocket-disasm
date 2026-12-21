@@ -546,7 +546,7 @@ B11D_8790:
     RTS                         ; 8790
 ; data region $23A791-$23A791 (code): bank 11D $8791: first byte (LDA opcode) of LDA $0591,X / STA $FC / LDA $0594,X / STA $FD / JSR $8DB6 / JMP $8759, the target of BEQ $8791 at $8755 in the sound channel update: on the not-taken side of the BMI at $873C (LDA $05BB,X there; always taken in the recordings) the code LDA $0501,X / SEC / SBC $F2 / BEQ $8791 branches here when the two are equal; the read flag in the log is only the discarded read after the RTS at $8790; the rest is noted at $8792
     .byte $BD
-; data region $23A792-$23A7A0 (unused): code: the routine at $8791 (LDA $0591,X / STA $FC / LDA $0594,X / STA $FD / JSR $8DB6 / JMP $8759), right after the RTS at $8790; no JSR/JMP or pointer to $8791 in the module's banks (the same bytes stand at $820D in Fungi, Paddle Ball and the menu; the recorded read of $8791 is the dummy read of the RTS before it)
+; data region $23A792-$23A7A0 (code): bank 11D $8792-$87A0: the rest of LDA $0591,X / STA $FC / LDA $0594,X / STA $FD / JSR $8DB6 / JMP $8759 at $8791 (its opcode byte is the line for $23A791): the target of BEQ $8791 at $8755 in the sound channel update, on the not-taken side of the executed BMI at $873C (LDA $05BB,X there; always taken in the recordings), where LDA $0501,X / SEC / SBC $F2 / BEQ $8791 branches here when the two are equal; so it is reachable code that no recording ran (the same bytes stand at $820D in Fungi, Paddle Ball and the menu), and the bytes carry no flag
     .byte $91,$05,$85,$FC,$BD,$94,$05,$85,$FD,$20,$B6,$8D,$4C,$59,$87
 B11D_87A1:
     INC SndTriangleTick         ; 87A1

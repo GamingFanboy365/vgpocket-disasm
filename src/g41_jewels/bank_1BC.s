@@ -201,7 +201,7 @@ B1BC_8AF0:
 ; data region $378AF5-$378B0B (unused): code: bank 1BC $8AF5-$8B0B, the sound driver routine ApplySoundMute $8AF5 up to the opcode of LDY #$00 (its end is the region at $378B0C): STA $0E6F / CMP #$00 / BEQ $8AFF / JMP $8A12 / LDA $0E1D / BNE $8B10 / LDA $0E19 / BEQ $8B10 / LDX #$00 / LDY #$00, the same instructions as Fungi's $80F6 with $0Exx variables; its only caller is the JSR $8AF5 at $8B5F in the uncalled driver entry $8B41 (see $378B41), and the word $8AF5 occurs nowhere else in banks 1B8-1BF; the CPU-read flags on $8AF5 and $8B0B are discarded reads (after the RTS at $8AF4; the taken BNE at $8BEF to $8C0B reads $8B0B)
     .byte $8D,$6F,$0E,$C9,$00,$F0,$03,$4C,$12,$8A,$AD,$1D,$0E,$D0,$0C,$AD
     .byte $19,$0E,$F0,$07,$A2,$00,$A0
-; data region $378B0C-$378B10 (unused): code: the end (LDY #$00 / JSR RestoreChannelRegisters / RTS) of ApplySoundMute at $8AF5, the same code as ApplySoundMute in Fungi (file $0580F6); its only caller is the JSR $8AF5 at $8B5E in the uncalled entry at $8B41
+; data region $378B0C-$378B10 (unused): code: the end (LDY #$00 / JSR RestoreChannelRegisters / RTS) of ApplySoundMute at $8AF5, the same code as ApplySoundMute in Fungi (file $0580F6); its only caller is the JSR $8AF5 at $8B5F in the uncalled entry at $8B41
     .byte $00,$20,$1B,$8B,$60
 B1BC_8B11:
     LDA #$30                    ; 8B11
@@ -1801,7 +1801,7 @@ B1BC_97B9:
     RTS                         ; 97B9
 ; data region $3797BA-$3797BA (table): bank 1BC $97BA: entry 0 ($01) of the drum sound number table read by LDA $97BA,X at $8F27 with X = the high nibble of the stream byte (LDA ($92),Y at $8F0C and four LSR A; $F returns after writing $4015 and $C returns, any other value indexes the table, so 0 is a valid index for a stream byte $00-$0F); the line at $3797BB covers entries 1-11; the byte's CPU-read flag alone is the discarded read after the RTS at $97B9
     .byte $01
-; data region $3797BB-$3797C5 (table): drum sound numbers for noise-channel notes 0-B, read at $8F27
+; data region $3797BB-$3797C5 (table): drum sound numbers for noise-channel notes 1-B (entries 1-11 of the table at $97BA, whose entry 0 has its own line), read by LDA $97BA,X at $8F27
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B
 B1BC_97C6:
     .byte $00,$04,$08,$0C,$00,$0C

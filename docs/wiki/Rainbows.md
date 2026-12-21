@@ -62,4 +62,7 @@ Program `g48_rainbows`, ROM $3E0000-$3EFFFF; built on the [JungleTac kernel](Jun
 
 File $3E2000-$3E2DF9 is never read. It is byte for byte the same 3,578 bytes as $1A2000-$1A2DF9 in [Paddle Ball](Paddle_Ball.md). Neither game ever maps that bank, and it is not one of their stage-screen banks. It is a complete scrolling map in the kernel's map format: ten screens side by side, 163 metatiles and a palette. The game has a map record for it, but the routine that would load it ($E4BB) is never called. Read from the code; the map was not drawn in the emulator.
 
+- **The sparkle reads one byte past its table.** The sparkle animation ($C53C, bank $1F6) steps every 5 frames and loads its sprite number from a 4-byte table at $C581 with the new step, 1-4, as the index. At step 4 the load takes the byte after the table, the opcode of the instruction at $C585. The code then resets the step and loads entry 0, so the wrong value is never drawn. Checked in the emulator.
+- Ten bytes at $C6D1 (bank $1F6) hold $30-$39, the ASCII codes of the digits 0-9; nothing refers to them.
+
 *Categories: VG Pocket 50-in-1, Wits games*

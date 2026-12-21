@@ -1743,16 +1743,18 @@ LF30E:
     .byte $F0,$13,$A5,$36,$29,$FD,$09,$01,$85,$36,$BD,$B2,$0A,$29,$FD,$09
     .byte $01,$9D,$B2,$0A,$60,$A5,$36,$29,$02,$F0,$12,$A5,$36,$29,$FD,$09
     .byte $01,$85,$36,$BD,$B2,$0A,$29,$FE,$09,$02,$9D,$B2,$0A,$60,$BD,$B2
-    .byte $0A,$29,$01,$F0,$13,$BD,$B2,$0A,$29,$FE,$9D,$B2,$0A,$BD,$68,$09
-    .byte $29,$BF,$29,$FD,$9D,$68,$09,$60,$BD,$B2,$0A,$29,$02,$F0,$12,$BD
-    .byte $B2,$0A,$29,$FD,$9D,$B2,$0A,$BD,$68,$09,$09,$40,$09,$02,$9D,$68
-    .byte $09,$60,$A5,$87,$C9,$80,$D0,$1D,$20,$52,$F8,$BD,$B2,$0A,$29,$40
-    .byte $F0,$13,$20,$80,$F8,$20,$B6,$F8,$BD,$82,$0D,$85,$7E,$BD,$DC,$0D
-    .byte $85,$7F,$20,$EC,$F8,$60,$BD,$DC,$0D,$C9,$80,$B0,$10,$20,$F3,$F3
-    .byte $A5,$12,$C9,$F8,$90,$06,$20,$A0,$F1,$20,$82,$F1,$60,$BD,$DC,$0D
-    .byte $C9,$80,$90,$F9,$20,$2C,$F4,$A5,$12,$C9,$08,$B0,$06,$20,$A0,$F1
-    .byte $20,$82,$F1,$60,$BD,$82,$0D,$C9,$80,$B0,$13,$A5,$80,$29,$04,$F0
-    .byte $07,$BD,$78,$08,$C9
+    .byte $0A,$29,$01,$F0
+; data region $32F800-$32F890 (unused): bank 197 $F800-$F890: never-run kernel code between the lines for $32F65C and $32F891: the rest of routine $F7FA from the operand of its BEQ $F814 (clears bit 0 of $0AB2,X and bits 6 and 1 of $0968,X, RTS at $F813; $F814-$F82D sets them from bit 1), the routine $F82E-$F851 (when $87 is $80: JSR $F852, and for an object with $0AB2,X bit 6 JSR $F880, JSR $F8B6, the object's $0D82/$0DDC,X into $7E/$7F, JSR $F8EC), its helper $F852-$F87F (JSR $F3F3 or $F42C, then $F1A0/$F182 when $12 is outside $08-$F7) and the start of $F880 up to the opcode of CMP #$78 at $F890; every byte decodes in line with the code before and after it. Nothing refers to $F82E (no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 190-197), $F7FA is called only by JSR $F7FA at $F965 in the never-run routine $F94D, and $F852 and $F880 only from $F82E ($F835, $F83F). The read flags on $F800-$F806, $F870 and $F890 do not mark a table (tools/tablegaps.py took the unflagged bytes between them for table gaps): no decoded instruction or pointer addresses these bytes as data, and what read them was not traced
+    .byte $13,$BD,$B2,$0A,$29,$FE,$9D,$B2,$0A,$BD,$68,$09,$29,$BF,$29,$FD
+    .byte $9D,$68,$09,$60,$BD,$B2,$0A,$29,$02,$F0,$12,$BD,$B2,$0A,$29,$FD
+    .byte $9D,$B2,$0A,$BD,$68,$09,$09,$40,$09,$02,$9D,$68,$09,$60,$A5,$87
+    .byte $C9,$80,$D0,$1D,$20,$52,$F8,$BD,$B2,$0A,$29,$40,$F0,$13,$20,$80
+    .byte $F8,$20,$B6,$F8,$BD,$82,$0D,$85,$7E,$BD,$DC,$0D,$85,$7F,$20,$EC
+    .byte $F8,$60,$BD,$DC,$0D,$C9,$80,$B0,$10,$20,$F3,$F3,$A5,$12,$C9,$F8
+    .byte $90,$06,$20,$A0,$F1,$20,$82,$F1,$60,$BD,$DC,$0D,$C9,$80,$90,$F9
+    .byte $20,$2C,$F4,$A5,$12,$C9,$08,$B0,$06,$20,$A0,$F1,$20,$82,$F1,$60
+    .byte $BD,$82,$0D,$C9,$80,$B0,$13,$A5,$80,$29,$04,$F0,$07,$BD,$78,$08
+    .byte $C9
 ; data region $32F891-$32F90A (unused): bank 197 $F891-$F90A: never-run kernel code, from the operand byte of CMP #$78 at $F890 to the operand byte of BEQ $F91C at $F909: the tail of routine $F880 (BCS $F89A, LDA #$00, STA $0D82,X, RTS at $F899), its second half $F89A-$F8B5 (LDA $0D82,X, CMP #$80, BCC, LDA $80, AND #$08, ... RTS), the twin pair $F8B6-$F8CF / $F8D0-$F8EB for $0DDC,X and $08D2,X (AND #$01 / AND #$02), and the start of $F8EC (LDA $80, AND #$04, BEQ $F905, LDA $0878,X, SEC, SBC $7E, CMP #$78, ... STA $7E, LDA $80, AND #$08, BEQ); every byte decodes in line with the code before and after it (the instruction stream continues into the code noted at $F90B); the entries are reached only from the never-run routine $F82E: JSR $F880 at $F83E, JSR $F8B6 at $F841, JSR $F8EC at $F84E, the branches at $F885/$F892 to $F89A and at $F8BB/$F8C8 to $F8D0; nothing refers to $F82E, and no other JSR/JMP operand, pointer word or lo/hi immediate pair in banks 190-197 gives $F880, $F89A, $F8B6, $F8D0 or $F8EC (the pair $80,$F8 at file $324137 is in graphics bank 192; the bytes $D0,$F8 found in decoded code are BNE instructions with offset -8); no instruction in the range ran in the recordings; the one flag, on $F90A, is the discarded read of the page-crossing branch at $F9B7
     .byte $78,$B0,$06,$A9,$00,$9D,$82,$0D,$60,$BD,$82,$0D,$C9,$80,$90,$14
     .byte $A5,$80,$29,$08,$F0,$09,$BD,$78,$08,$C9,$78,$F0,$07,$90,$05,$A9
@@ -1762,7 +1764,7 @@ LF30E:
     .byte $80,$F0,$07,$90,$05,$A9,$00,$9D,$DC,$0D,$60,$A5,$80,$29,$04,$F0
     .byte $13,$BD,$78,$08,$38,$E5,$7E,$C9,$78,$F0,$09,$90,$07,$A5,$7E,$18
     .byte $69,$01,$85,$7E,$A5,$80,$29,$08,$F0,$11
-; data region $32F90B-$32F9A5 (unused): three never-run routines $F90B, $F94D (calls $F182 and $F7FA) and $F969 at the end of the block $F30F-$F9A5 (like Dragon's Tail's $F43F/$F468); decode cleanly; no JSR/JMP operand, word or immediate pair for it in banks 195-197
+; data region $32F90B-$32F9A5 (unused): never-run code at the end of the block $F30F-$F9A5: $F90B-$F94C is not a routine of its own but the rest of $F8EC (the fall-through of BEQ $F91C at $F909, see the line for $32F891; RTS at $F94C), followed by the two routines $F94D (calls $F182 and $F7FA) and $F969 (like Dragon's Tail's $F43F/$F468); decode cleanly; no JSR/JMP operand, word or immediate pair for it in banks 195-197
     .byte $BD,$78,$08,$38,$E5,$7E,$C9,$78,$B0,$07,$A5,$7E,$38,$E9,$01,$85
     .byte $7E,$A5,$80,$29,$04,$F0,$13,$BD,$D2,$08,$38,$E5,$7F,$C9,$80,$F0
     .byte $09,$90,$07,$A5,$7F,$18,$69,$01,$85,$7F,$A5,$80,$29,$02,$F0,$11

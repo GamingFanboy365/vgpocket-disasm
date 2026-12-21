@@ -271,7 +271,7 @@
 19E464 19E46E table ; bank 0CF: place values 10000, 1000, 100, 10, 1 for Divide32by16, low bytes at $E464 and high bytes at $E469, read by LDA $E464,Y / LDA $E469,Y at $E44C/$E451 with Y = 0-4 (CPY #$05 at $E45F)
 19E46E 19E484 unused ; bank 0CF $E46E-$E483: library routine nothing calls (adds $0E/$0F to the word at $009D + 2 x $97, RTS; Sub Hunter's $E486 with other addresses)
 19E4E2 19E4E7 unused ; bank 0CF $E4E2-$E4E6: start of a routine nothing calls (LDA $30 / PHA / JSR $F083 / PLA / STA $30 / JSR MapRom8000 / RTS); no JSR/JMP or word points to $E4E2
-19E5A2 19E601 code ; bank 0CF $E5A2-$E600: ReadBankedWordTableSigned, called by JSR at $E56E (library code decoded statically, never run); decodes cleanly to its RTS at $E601
+19E5A2 19E601 unused ; bank 0CF $E5A2-$E600: ReadBankedWordTableSigned, kernel code that never runs: its only caller is JSR $E5A2 at $E56E in the kernel's signed table lookup $E53A-$E57F, which nothing calls (no JSR/JMP operand, branch from outside, pointer word or lo/hi immediate pair in banks 0C0-0CF gives $E53A, and the word $E5A2 occurs only as that JSR operand; see the line for its RTS at $E601); decodes cleanly to that RTS
 19EF9A 19EFA8 unused ; bank 0CF $EF9A-$EFA7: start of a map routine nothing calls ($EF9A-$F00D: metatile from the screen table ($78) at row/column $16/$17, two bytes of it stored side by side at $7C00 + offset; RTS at $F00D); Paddle Ball's $EF93
 19EFC6 19F01C unused ; bank 0CF $EFC6-$F01B: rest of the uncalled map routine at $EF9A and start of its twin at $F00E (the same lookup, the two bytes stored one above the other, Y = 0 and $20; RTS at $F082), which nothing calls either
 19F03A 19F083 unused ; bank 0CF $F03A-$F082: rest of the uncalled map routine at $F00E

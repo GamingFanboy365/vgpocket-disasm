@@ -1204,7 +1204,7 @@ B0AC_9094:
     RTS                         ; 9094
 ; data region $159095-$159095 (code): bank 0AC $9095: first byte (LDA opcode) of LDA $0591,X / STA $FC / LDA $0594,X / STA $FD / JSR $96BA / JMP $905D, the target of BEQ $9095 at $9059 in the sound channel update: on the not-taken side of the BMI at $9040 (LDA $05BB,X there; always taken in the recordings) the code LDA $0501,X / SEC / SBC $F2 / BEQ $9095 branches here when the two are equal; the read flag in the log is only the discarded read after the RTS at $9094; the rest is noted at $9096
     .byte $BD
-; data region $159096-$1590A4 (unused): never-run code inside a routine whose bytes before $9096 are identified: (operand of LDA $0591,X), STA $FC, LDA $0594,X, STA $FD, JSR $96BA, JMP $905D; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 0A0-0AF outside this run gives an address in it, and no decoded code branches into it
+; data region $159096-$1590A4 (code): bank 0AC $9096-$90A4: the rest of LDA $0591,X / STA $FC / LDA $0594,X / STA $FD / JSR $96BA / JMP $905D at $9095 (its opcode byte is the line for $159095): the target of BEQ $9095 at $9059 in the sound channel update, on the not-taken side of the executed BMI $9066 at $9040 (LDA $05BB,X there; always taken in the recordings), where LDA $0501,X / SEC / SBC $F2 / BEQ $9095 branches here when the two are equal; so it is reachable code that no recording ran, and the bytes carry no flag
     .byte $91,$05,$85,$FC,$BD,$94,$05,$85,$FD,$20,$BA,$96,$4C,$5D,$90
 B0AC_90A5:
     INC SndTriangleTick         ; 90A5

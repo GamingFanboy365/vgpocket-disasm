@@ -812,10 +812,11 @@ DrawType4BlockAtObject:
     JSR QueueBlockAtPixel       ; A678
     RTS                         ; A67B
 B1ED_A67C:
+; data region $3DA67C-$3DA67C (unused): bank 1ED $A67C: the low byte of the handler word ($A685) of action record $A67C, entry 2 of object type 1's action table $A5FA; the rest of the record is the next line. No type 1 object gets action 2: EVTAction ($0810,X) is written only by InitObject ($ED7A, the spawn record's action byte) and by immediate stores; type 1 is spawned by SpawnType1Slots2to8 $B821 with action 0 ($A54E) or 4 ($D7C6, $D82C); the stores of 2 are LDA #$02 / STA EVTAction,X at $AA49 (PlacePushedBlock $A9F0, called only by FinishBlockPush $A80A from the handler $A836) and at $AAEE (routine $AAD1, called only from the handler $A8B6), both handlers of type 2's action records (action table $A7F6, reached only from type table entry 2), STA EVTAction,Y at $DACE for the object that hit the player with hit class 4 or 6 (type 1 is spawned with class 2, and a class only changes to 0), and the spawn action 2 at $D3E0 for type 6 ($B8E1). No recording read the record or the table word at $A5FE; the byte's only read flag is the dummy read after the RTS at $A67B
     .addr B1ED_A685             ; A67C
     .byte $10,$01,$00,$00,$00,$00,$FF
 B1ED_A685:
-; data region $3DA685-$3DA685 (code): bank 1ED: handler $A685 of action record $A67C (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $A685-$A685)
+; data region $3DA685-$3DA685 (unused): bank 1ED: handler $A685 of action record $A67C (word +0), a lone RTS that EVTRunFun's JMP ($0004) would enter; never run: no type 1 object gets action 2 (the line for $3DA67C has the trace); the only word giving $A685 is that record's
     .byte $60
 B1ED_A686:
 ; data region $3DA686-$3DA68E (table): bank 1ED: bytes +0-+8 of action record $A686 (entry 1 of the action table at $A5FA): handler word, ticks, frame count 1, speeds (+4-+7, SetObjectSpeed), 1 frame number (+8, EVTActFun); read when EVTCVTFun sets up that action
@@ -1337,7 +1338,7 @@ B1ED_AAA2:
     RTS                         ; AAD0
 ; data region $3DAAD1-$3DAAD1 (code): bank 1ED $AAD1: opcode byte of LDA $0574, the first instruction of the routine $AAD1 (LDA $0574, CLC, ADC #$0E, STA $0574, CMP #$8D, BCS $AAFE, ...; the rest is noted at $AAD2), called by JSR $AAD1 at $A8D0 in the handler $A8B6 of the action-2 record $A8AA of object type 2 (the pair $D1,$AA at $A8D1 is that operand); the handler did not run in the recordings, and its only flag in the recordings is the discarded read after the RTS at $AAD0
     .byte $AD
-; data region $3DAAD2-$3DAADE (code): bank 1ED: routine $AAD1, called by JSR $AAD1 at $A8D1 in the handler $A8B6 of action record $A8AA; decodes cleanly to RTS at $AAFD (its middle bytes are identified as table gaps)
+; data region $3DAAD2-$3DAADE (code): bank 1ED: routine $AAD1, called by JSR $AAD1 at $A8D0 in the handler $A8B6 of action record $A8AA; decodes cleanly to RTS at $AAFD (its middle bytes are identified as table gaps)
     .byte $74,$05,$18,$69,$0E,$8D,$74,$05,$C9,$8D,$B0,$20,$AD,$74,$05,$A8
     .byte $B9,$6D,$06,$C9,$02,$D0,$15,$A9,$00,$8D,$76,$05,$A9,$02,$9D,$10
     .byte $08,$BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60,$A9,$16,$8D,$DF
@@ -2044,7 +2045,7 @@ B1ED_B19C:
     RTS                         ; B1A9
 ; data region $3DB1AA-$3DB1AA (unused): bank 1ED $B1AA: opcode byte ($20) of JSR $B1D1, the first instruction of the routine $B1AA-$B1AD that nothing calls (JSR $B1D1, RTS), the rest of which is noted at $B1AB; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 1E8-1EF gives $B1AA and no branch targets it (the 3 places in bank 1EF where the bytes $AA,$B1 occur in decoded code are a TAX and the opcode of the LDA (zp),Y after it); its only flag in the recordings is the discarded read after the RTS at $B1A9
     .byte $20
-; data region $3DB1AB-$3DB1AD (unused): bank 1ED: routine $B1AA (JSR $B1D1 / RTS); its first byte is identified as a copy; no JSR/JMP or pointer to $B1AA in the module
+; data region $3DB1AB-$3DB1AD (unused): bank 1ED: routine $B1AA (JSR $B1D1 / RTS); its first byte is the line for $3DB1AA; no JSR/JMP or pointer to $B1AA in the module
     .byte $D1,$B1,$60
 FlipType7Cells:
 ; DrawCellsType7 with the block choice $0587 flipped (StateMajor3, every 16 frames)

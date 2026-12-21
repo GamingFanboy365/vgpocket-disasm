@@ -1915,7 +1915,7 @@ B17D_90BA:
     RTS                         ; 90BA
 ; data region $2FB0BB-$2FB0BB (table): bank 17D $90BB: entry 0 ($01) of the byte table read by LDA $90BB,X at $8828 with X = the high nibble of the stream byte (LDA ($F0),Y at $880D and four LSR A; $F returns after writing $4015 and $C returns, any other value indexes the table, so 0 is a valid index for a stream byte $00-$0F); the line at $2FB0BC covers entries 1-11; the byte's CPU-read flag alone is the discarded read after the RTS at $90BA
     .byte $01
-; data region $2FB0BC-$2FB0C6 (table): bank 17D: byte table read at $8829 with X = command >> 4 (values $F and $C branch away before), entries 0-11 here (13-14 fall in the next table)
+; data region $2FB0BC-$2FB0C6 (table): bank 17D: byte table $90BB read by LDA $90BB,X at $8828 with X = command >> 4 (values $F and $C branch away before), entries 1-11 here (entry 0, $90BB, has its own line; 13-14 fall in the next table)
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B
 B17D_90C7:
     .byte $00,$04,$08,$0C,$00,$0C

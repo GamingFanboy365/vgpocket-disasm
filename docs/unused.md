@@ -473,6 +473,36 @@ Found while tracing the last unidentified bytes. Each item was checked for reade
   pick-up drop code, and two constant bytes (8, 8) before an uncalled routine that would create
   eight enemies at once. $25 is the lowest pick-up type the collection code allows for
   (`SBC #$25` at $B7C8), but the drop code only ever creates type $27.
+* **Air War and Aero Engine: a speed table with one live entry.** The player's plane moves by a step
+  taken from an 8-byte table (1, 2, 3, 4, 5, 4, 3, 2; $AA83 in bank $015, $ABD1 in bank $016) with
+  `PlayerMoveSpeed` (`$D2`) as the index. The only store to `$D2` in the engine is `LDA #$02 / STA
+  $D2` at $F9FA, when the player is set up, so the step is always 3 and the other seven entries are
+  never read. Read from the code; no recording read them.
+* **Lawn Gems: a second PAUSE object.** The game-over object (type 9, bank $1EE) has two action
+  records. `SpawnType9` ($B915) always creates it with action 0 ($CBAE, frame $53, the **GAME OVER**
+  lettering), from the player's handler ($A16D) and when the clock reaches 0 ($BB08). Action 1
+  ($CBEB, file $3DCBEB-$3DCBFF) shows frame $54, the **PAUSE** lettering, and its handler ($CBF4)
+  holds the object at X $80, Y $70; no code gives a type 9 object action 1. The pause that the game
+  does have is a separate object (type 8, record $CC12, the same frame at X $84, Y $78). Object type
+  1 also has a third action record ($A67C, bank $1ED: one frame, number $FF, and a handler that is a
+  lone `RTS`) that no code selects. Read from the code; the two frames were drawn with
+  tools/extract_assets.py.
+* **Tables whose first entries are never read.** Several tables are indexed by a counter that starts
+  at 1, so entry 0 is dead: Quick Shot's backdrop colour and stage number per level ($B9B9 and
+  $B9CC, bank $081; levels 1-9), Chuck Holes' per-level tables ($BC01 and $BF22 in bank $141, $A5DA,
+  $A5E5 and $A5F2 in bank $143; levels 1-10) and Road Race's object limit per scene ($CCBE, bank
+  $0BE; scenes 1-4). In Jewels the fall-delay table ($B398, bank $1BD) loses entries 0 and 1,
+  because level 1's delay is loaded as a constant ($B139) and the table is read only after the level
+  has gone up, and the jump table of `DrawFallingPiece` ($A87D) has an entry for row 0 that is never
+  taken, because a new piece starts in row 1. Lawn Gems' title animation table ($D09E, bank $1EE, a
+  word per step) is read from entry 2 on: the step counter is set to 1 and stepped before the first
+  read (seen in the emulator: the title object read entries 2-31, then the title restarted). Road
+  Ace's sprite number table $D578 (bank $1CE) has seven entries that are each read with a constant
+  index; entries 1 and 2 are never asked for. Read from the code except where noted.
+* **Paint and Rainbows: two small tables with no reader.** Paint has 20 bytes at $BE92 (bank $1C1),
+  the ten pairs 9/0, 8/1 ... 0/9, between `QueueGameOverBlock` and `FillScoreDigits`. Rainbows has
+  ten bytes at $C6D1 (bank $1F6) holding $30-$39, the ASCII codes of the digits 0-9. No operand,
+  word or immediate pair in either game's banks refers to them. Read from the code.
 
 ## Code that never runs, and bugs
 
@@ -526,6 +556,21 @@ address anywhere in the game's ROM window.
   free-slot markers. In Fire Fight it is reached only from the map-object spawner
   (`SpawnMapObjectByClass` $D0FE, classes 1 and 2), which never ran in testing; the engine's is
   used for map objects of groups 1 and 2.
+* **More kernel routines that nothing calls.** Surf's Up has two small routines with no reference
+  (bank $1E7): $EC86, an object's X position minus `$0AF0,X`, and $EC9C, which calls it and its Y
+  counterpart $EC91. Jewels has one that copies an object's position to `$12-$15` ($EDE7; the same
+  bytes are in Fire Fight at $EEBD and Sea Destroyer at $EE18). Matching Diamonds, Paddle Ball and
+  Go Bang carry a signed table lookup ($E53A-$E57F) and the routine that only it calls
+  (`ReadBankedWordTableSigned`, $E5A2). Target Shoot's fixed bank (bank $197) has a routine at $FCE1
+  that would load four palette blocks through `CopyPaletteBlock`, and the whole of its map probe and
+  map collision code ($F30F-$F9A5) is never reached. No `JSR`, `JMP`, word or immediate pair in the
+  games' banks leads to any of them. Read from the code; not checked in the emulator.
+* **`RTS` bytes that nothing reaches.** Some routines are followed by a spare `RTS`: Leap's bank
+  $097 has eight directly after another `RTS` ($A0C4, $A0F6, $A195, $AF77, $B092, $B0E9, $B1A2 and
+  $B957), Lawn Gems two ($A08E, $AC93), Sub Hunter three ($A109, $A996, $B048), and the boot menu's
+  game list drawer ends in three `RTS` in a row ($C77D-$C77F). Sub Hunter also has an `RTS` after
+  nine of its `JMP` instructions (e.g. $A805, $AB33, $B412), and the kernel has one after each of
+  its three indirect jumps (e.g. Lawn Gems $EA15, $FA0E and $FA9B). Read from the code.
 
 ### Boot menu
 
@@ -808,7 +853,10 @@ address anywhere in the game's ROM window.
   $A1B4 (sets an object's action to 0, like `PipelinesSetAction` with A = 0) and $A23E and $A287,
   which move an object's X or Y position to one of two fixed points within its 16-pixel cell.
   Butterfly Catch (bank $018) has a palette-cycling routine at $B9DF, like the one at $B9C9 before
-  it, that nothing calls. Read from the code; not checked in the emulator.
+  it, that nothing calls. In bank $01E a routine at $DAB8, which would store a direction's velocity
+  at speed 8 straight into an object's speed bytes, has no reference; its twin
+  `GetDirectionVelocitySpeed8` ($DA70) is reached only for speed 8, which no recording used. Read
+  from the code; not checked in the emulator.
 * **Chuck Holes: level-grid slots.** Each level grid is stored in a 240-byte slot, but the copy
   into RAM takes only $E8 bytes, so the last 8 bytes of every slot are never read.
 * **Shared library code with no caller.** Several games carry the kernel's trig-like tables
@@ -821,10 +869,15 @@ address anywhere in the game's ROM window.
   map scroller, object-against-map collision and camera-follow routines (e.g. Jewels $EF2D-$F46A,
   Flying Fish $ED3F-$F3C1, Fungi $F2AB-$F791), a stage slideshow player (menu $E74D, Get it Right
   $EDD2, Fungi $ECEE, Patch'n Go and Road Ace $ECB1), the sound driver's frame-divider entry (Fungi,
-  Quick Shot and Road Works at $8142 or $8442, the shared engine at $A142 in bank $01C), sine and
+  Paddle Ball, the menu, Quick Shot and Road Works at $8142 or $8442, Jewels at $8B41, Target Shoot
+  at $C142, the shared engine at $A142 in bank $01C) with the mute routine that only it calls
+  (`ApplySoundMute`: $80F6 in Fungi, Paddle Ball and the menu, $8AF5 in Jewels, $C0F6 in Target
+  Shoot), sine and
   arctangent tables (the 257-byte arctangent table read by Earth'sstarfighter's aim code at $8E28 is
   copied in 19 places, e.g. Fungi $DDB4 and Go Bang $D5CC), and nametable layouts that no stage
-  record uses (all 13 of Paint's stages use layout 1). The shared engine's car-engine sound library
+  record uses (all 13 of Paint's stages use layout 1; Fire Fight's 11 use layouts 0 and 1, so its
+  `DrawNametablesLayout2` and `DrawNametablesLayout3`, $CCC7 and $CCE6 in bank $07E, never run).
+  The shared engine's car-engine sound library
   is linked, uncalled, into Leap ($D9E8-$DF30), Quick Shot ($D830-$DCA2), Fun Moves (bank $0FE,
   $D72D-$DB9F) and Grow and Mow (bank $1B6, $D8B2-$DD24).
   The 1 KB sine and cosine table (256 words each) is also in 19 programs. Pool Pro's copy (bank
@@ -882,3 +935,68 @@ address anywhere in the game's ROM window.
   number for the cell lookup (`GetCellAtPixel`, $D64B, bank $18E) underflows to 15 and reads past
   the 11-entry row table into the crate X table; and a crate thrown onto a 9-crate column is
   written outside the 81-cell grid.
+* **Bandit Racer: the status panel is copied with twice its length.** `BanditRacerDrawTileRect`
+  ($B062, engine bank $011) copies rows of tiles to a nametable; it takes the row length less one in
+  `$07` and the number of rows in `$06`. `BanditRacerDrawStatusPanel` ($B0D2) asks for 6 rows with
+  `$07` = $3F from $B10E to $2C00: 6 rows of 64 tiles, 384 bytes. The panel picture is 192 bytes
+  ($B10E-$B1CD), 6 rows of 32, so $1F was needed. The copy runs on through the 8 attribute bytes at
+  $B1CE and the 184 bytes of program code after them ($B1D6-$B28D), which land as tile numbers at
+  $2CC0-$2D7F. `BanditRacerSetStatusAttributes` ($B0F0) makes the same slip: it passes 8 for its 8
+  attribute bytes, so a ninth byte, the opcode $AD at $B1D6, goes to $2FC8. Nothing wrong was seen
+  on screen: the status bar shows only the first rows of that nametable. Checked in the emulator: at
+  the start of the game the loads at $B081 run from $B10E to $B28D and then from $B1CE to $B1D6.
+* **Air War: random numbers read from program code.** While the player's plane explodes, an object
+  is created each frame at a random offset from it ($ABAB, bank $015). The two offsets come from
+  `AirWarGetRandomOffset` ($ABF0) through `LDA ($E0),Y`, where the pointer is $FE00 plus the low
+  byte of $D8 plus a random byte (`$0641` or `$0642`; the carry is dropped) and Y is the number of
+  the free slot (0-15). $FED8 in the fixed bank is a table of note periods ($0000, $06AE, $064E,
+  $05F3 ...) that no instruction uses as such, but with a random byte of 0-255 the fetch lands
+  anywhere in $FE00-$FF0E, mostly on engine code, whose bytes then serve as the random numbers.
+  Harmless, since any byte will do. Checked in the emulator: in 3,200 frames of random play the two
+  loads ran 718 times and read 246 different addresses from $FE09 to $FF0D.
+* **Sub Hunter: the cell search can look one entry too far.** When the battle starts,
+  `MarkPlacedSubsOnBoard` ($AA71, bank $1FD) looks up each of the four submarines' positions in the
+  table of the 49 board cells ($B82D, a (Y, X) pair per cell). The search loop gives up only when
+  its index reaches 50 (`CMP #$32` at $AB2B), so a position that matched no cell would also be
+  compared with a 50th pair at $B88F/$B890. Those bytes begin a second cell table that nothing
+  refers to (49 pairs at $B88F-$B8F0: the same grid moved 16 pixels down and right). A placed
+  submarine always stands on a cell, so the search ends before that: the recordings that reached the
+  battle never read $B88F or $B890. Read from the code; not forced in the emulator.
+* **Rainbows: the sparkle reads one byte past its table.** The sparkle animation ($C53C, bank $1F6)
+  adds 1 to its step every 5 frames and loads the sprite number from the 4-byte table at $C581 ($19,
+  $1A, $1B, $1C) with the new step, 1-4, as the index ($C554). At step 4 the load takes the byte
+  after the table, $20 (the opcode of the `JSR` at $C585). The code then finds the step at 4, sets
+  it back to 0, switches the sparkle off and loads entry 0, so the wrong value is never drawn.
+  Checked in the emulator: each sparkle ends with the load at $C554 reading $C585.
+* **Sea Destroyer: an object type that is never created.** Entry 22 of the object type table ($A001,
+  bank $1D4) leads to a complete record ($A3D6: one frame, number 8) whose handler is a lone `RTS`
+  ($A3DF). No spawn uses type $16: the spawn type is always one of the constants 0, 1, $0E-$15, $17
+  and $18 or comes from two six-entry tables ($AC06, $AC0C) that hold types 2-$0D. The kernel's
+  map-object spawner, the only other source of a type, cannot run, because it needs the map scroll
+  flag `$87` = $80, which only the uncalled free-scroll routine sets, and the game never loads a
+  map. A copy of `SpawnGameOverObject` ($AA1E) that would create type $17 instead of $18 ($A9C2) and
+  a set-up routine at $ADF6 are not called either. Read from the code; not checked in the emulator.
+* **Earth'sstarfighter: states no object reaches, and a routine block with no caller.** The state
+  tables of object types 6 and 8 ($C3E0 and $C426, bank $05E) have entries that are never used:
+  states 2, 3, 7 and 8 of type 6 (two lone `RTS`, $C98A and $C994) and states 2-8 of type 8
+  (handlers $CBB6-$CBC0). The spawn lists of the four rounds create type 6 with state 0, 4 or 6 and
+  type 8 with state 0, a hit sets state 9, and the handlers only step 0 to 1, 4 to 5 to 0, 6 to 5
+  and 9 to 13. The first entry of the demo's input table ($E52C, bank $05F) is skipped, because the
+  index is stepped before the first read. The fixed bank holds a block of seven routines that
+  nothing calls ($FD5F-$FE7B: one writes $0F to `$4034`, sets the PPU address to $3F01 and writes
+  $03 to `$4014`; a 24-bit add; number formatting), and an entry in front of `DrawMetasprite`
+  ($FACE, which would first subtract `$50-$53` from the position) that no call uses. Read from the
+  code; not checked in the emulator.
+* **Small routines with no caller.** No `JSR`, `JMP`, branch, word or immediate pair leads to any of
+  these; read from the code, not run in the emulator. Ricochet $B2CF (bank $155) steps a three-frame
+  animation every 8 frames and draws two sprites from the tables $B41B and $B41E ($1E-$20 and
+  $21-$23) at Y $C0, moving left, and sprite $24 at ($80, $70) once `$06D2` is 1; its variables
+  `$06D0-$06D4` are otherwise only cleared. Paddle Ball $C621 (bank $0DE) loads stage 0 and waits in
+  a frame loop for the A button; on the press it draws an 8 x 2 tile block and returns. It is the
+  only caller of the kernel's screen block routine ($E986) in that game. Matching Diamonds $A44D
+  (bank $0CD) draws sprite 9 at `$0628`/`$0627`, and $A805 queues three 1 x 1 screen blocks. Patch'n
+  Go $D29D (bank $16E) counts `$0830` up to $18 and draws sprite frames $33 and $34 at ($78, $77)
+  and ($98, $77). Go Bang $CD02 (bank $176) draws sprite 2 at Y $20 or sprite 3 at Y $40, X $E4,
+  chosen by the difficulty `$0884`. Sky Mission $AEE3 (bank $1DD) loads a stage's word from the
+  table $B305, as the used code at $A2A0 does. Paint has two stubs, `JSR $B7F7 / RTS`, after the
+  velocity routines of its two creatures ($A43D and $A653, bank $1C1).

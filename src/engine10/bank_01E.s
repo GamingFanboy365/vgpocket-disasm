@@ -3237,9 +3237,11 @@ GetDirectionVelocitySpeed4:
 GetDirectionVelocitySpeed8:
 ; GetDirectionVelocity with Y = 8: table words $DAF1/$DB31[A] shifted left three times into $E0/$E1, $E2/$E3 (saves Y in $D0 but reloads it from $D1)
 ; data region $03DA70-$03DA70 (code): bank 01E $DA70: opcode of STY $D0, the first instruction of GetDirectionVelocitySpeed8 $DA70-$DA9C, the target of JMP $DA70 at $D9EC (GetDirectionVelocity $D9E1: CPY #$08 / BNE $D9EF / JMP $DA70); no recording calls it with Y = 8, and the CPU-read flags on the routine's other bytes fit the discarded reads of LDA $DAF1,X / $DAF2,X at $DA01/$DA06 when X crosses into the next page (effective address - $100), not execution; its CPU-read flag alone is the discarded read after the RTS at $DA6F
-    .byte $84,$D0,$0A,$A8,$B9,$F2,$DA,$85,$E1,$B9,$F1,$DA,$0A,$26,$E1,$0A
-    .byte $26,$E1,$0A,$26,$E1,$85,$E0,$B9,$32,$DB,$85,$E3,$B9,$31,$DB,$0A
-    .byte $26,$E3,$0A,$26,$E3,$0A,$26,$E3,$85,$E2,$A4,$D1,$60
+    .byte $84
+; data region $03DA71-$03DA9C (code): bank 01E $DA71-$DA9C: the rest of GetDirectionVelocitySpeed8 (its opcode byte is the line for $03DA70): STY $D0 / ASL A / TAY / the direction's X speed word from $DAF1,Y and Y speed word from $DB31,Y, each shifted left three times, into $E0/$E1 and $E2/$E3 / LDY $D1 / RTS. It is the target of JMP $DA70 at $D9EC in GetDirectionVelocity (CPY #$08 / BNE $D9EF / JMP $DA70), reached for speed 8, which no recording used. The bytes carry read flags and no execution flag: they fit the wrong-page dummy reads of LDA $DAF1,X / LDA $DAF2,X at $DA01/$DA06, which cross a page for X = $0F and up and first read the effective address less $100 ($DA71-$DA9C for X = $80-$AB)
+    .byte $D0,$0A,$A8,$B9,$F2,$DA,$85,$E1,$B9,$F1,$DA,$0A,$26,$E1,$0A,$26
+    .byte $E1,$0A,$26,$E1,$85,$E0,$B9,$32,$DB,$85,$E3,$B9,$31,$DB,$0A,$26
+    .byte $E3,$0A,$26,$E3,$0A,$26,$E3,$85,$E2,$A4,$D1,$60
 SetEnemyVelocity:
 ; GetDirectionVelocity(direction $0560, speed Y) into X speed $04C0/$04D0 and Y speed $0500/$0510
     LDA ObjSpriteAttr,X         ; DA9D
@@ -3254,10 +3256,12 @@ SetEnemyVelocity:
     STA ObjHandlerLo,X          ; DAB4
     RTS                         ; DAB7
 ; data region $03DAB8-$03DAB8 (unused): bank 01E $DAB8: opcode of STX $D0, the first instruction of a routine $DAB8-$DAF0 that nothing calls (ASL / TAX / the direction's X and Y speed words from $DAF1,X and $DB31,X, each shifted left three times, into $0400/$0410,Y and $0440/$0450,Y / LDX $D0 / RTS: the speed-8 variant of SetEnemyVelocity for a second object set); no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $DAB8; the CPU-read flags on the rest of it fit the discarded page-crossing reads of LDA $DAF1,X / $DAF2,X at $DA01/$DA06 (effective address - $100), and the one on $DAB8 the discarded read after the RTS at $DAB7
-    .byte $86,$D0,$0A,$AA,$BD,$F1,$DA,$85,$E0,$BD,$F2,$DA,$06,$E0,$2A,$06
-    .byte $E0,$2A,$06,$E0,$2A,$99,$10,$04,$A5,$E0,$99,$00,$04,$BD,$31,$DB
-    .byte $85,$E2,$BD,$32,$DB,$06,$E2,$2A,$06,$E2,$2A,$06,$E2,$2A,$99,$50
-    .byte $04,$A5,$E2,$99,$40,$04,$A6,$D0,$60
+    .byte $86
+; data region $03DAB9-$03DAF0 (unused): bank 01E $DAB9-$DAF0: the rest of the routine $DAB8 that nothing calls (its opcode byte is the line for $03DAB8): STX $D0 / ASL A / TAX / the direction's X and Y speed words from $DAF1,X and $DB31,X, each shifted left three times, into $0400/$0410,Y and $0440/$0450,Y / LDX $D0 / RTS, a speed-8 velocity setter for the second object set. No JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $DAB8, and no branch enters the range. The bytes carry read flags and no execution flag: they fit the wrong-page dummy reads of LDA $DAF1,X / LDA $DAF2,X at $DA01/$DA06 (effective address $DBB9-$DBF0 less $100, X = $C8-$FF), as the line for $03DAB8 says
+    .byte $D0,$0A,$AA,$BD,$F1,$DA,$85,$E0,$BD,$F2,$DA,$06,$E0,$2A,$06,$E0
+    .byte $2A,$06,$E0,$2A,$99,$10,$04,$A5,$E0,$99,$00,$04,$BD,$31,$DB,$85
+    .byte $E2,$BD,$32,$DB,$06,$E2,$2A,$06,$E2,$2A,$06,$E2,$2A,$99,$50,$04
+    .byte $A5,$E2,$99,$40,$04,$A6,$D0,$60
 LDAF1:
     .byte $00
 LDAF2:

@@ -1440,7 +1440,7 @@ B016_ABD0:
 B016_ABD1:
 ; data region $02CBD1-$02CBD2 (unused): bank 016 $ABD1-$ABD2: entries 0 and 1 ($01, $02) of the 8-byte step table $ABD1 ($01-$05, $04, $03, $02), read by ADC/SBC $ABD1,Y at $ABDC/$ABEB/$ABFA/$AC11 with Y = PlayerMoveSpeed $D2; the only store to $D2 in banks 010-01F is STA $D2 at $F9FA after LDA #$02, so Y is always 2 and only entry 2 ($ABD3) is read; the same table as Air War's $AA83
     .byte $01,$02,$03
-; data region $02CBD4-$02CBD8 (table): bank 016 $ABD4-$ABD8: entries 3-7 of the 8-byte step table $ABD1 ($01-$05-$02), read by ADC/SBC $ABD1,Y at $ABDC/$ABEB/$ABFA/$AC11 with Y = PlayerMoveSpeed
+; data region $02CBD4-$02CBD8 (unused): bank 016 $ABD4-$ABD8: entries 3-7 ($04, $05, $04, $03, $02) of the 8-byte step table $ABD1, read by ADC/SBC $ABD1,Y at $ABDC/$ABEB/$ABFA/$AC11 with Y = PlayerMoveSpeed $D2; never read: the only store to $D2 in banks 010-01F is STA $D2 at $F9FA after LDA #$02 (see the line for $02CBD1), so Y is always 2 and only entry 2 ($ABD3) is read; no recording read them
     .byte $04,$05,$04,$03,$02
 B016_ABD9:
     LDA ShooterPlayerX          ; ABD9
@@ -2107,8 +2107,9 @@ B016_B1E4:
 ; data region $02D1F3-$02D1F4 (unused): bank 016 $B1F3-$B1F4: start of a routine $B1F3 that nothing in bank 016 calls or points to (LDA #$B2 / STA $E9 / LDA #$5A / STA $E8 / JSR AllocEnemyChrBank $FBC7 / ...): the same routine as the unused $B40E in Air War (bank 015); the JMP $B1F3 operands at $B1C6/$B1D5/$B1E4 are in bank 018 and jump within it, and no recording executes it
     .byte $A9,$B2
 ; data region $02D1F5-$02D1FF (unused): bank 016 $B1F5-$B1FF: STA $E9 / LDA #$5A / STA $E8 / JSR AllocEnemyChrBank $FBC7 / BCC $B203, the middle of the routine $B1F3 that nothing calls (its start is the unused region at $02D1F3, its end the one at $02D20B): no JSR/JMP operand, table word or lo/hi immediate pair in bank 016 or the fixed banks gives $B1F3-$B1FF (the byte pairs $FE,$B1 at $B172/$B186 are the operand end of JMP $FE8B followed by an LDA ($CD),Y opcode); the CPU-read flag on $B1F5 is the discarded read of the taken branch at $B108 (page crossing)
-    .byte $85,$E9,$A9,$5A,$85,$E8,$20,$C7,$FB,$90,$03,$4C,$45,$B2,$A0,$01
-    .byte $B1,$CD,$85,$E0,$C8,$B1
+    .byte $85,$E9,$A9,$5A,$85,$E8,$20,$C7,$FB,$90,$03
+; data region $02D200-$02D20A (unused): bank 016 $B200-$B20A: JMP $B245 / LDY #$01 / LDA ($CD),Y / STA $E0 / INY and the opcode of LDA ($CD),Y, the middle of the routine $B1F3 that nothing calls (its start is the line for $02D1F5, its end the line for $02D20B; BCC $B203 at $B1FE skips the JMP); no operand, table word or lo/hi immediate pair in bank 016 or the fixed banks gives $B1F3 or an address in this range (the JMP $B245 operand at $B201 is its own). The bytes carry read flags and no execution flag: they are the wrong-page dummy reads of the indexed reads of the data block at $B2FE, whose bytes $B300-$B30A lie across the page
+    .byte $4C,$45,$B2,$A0,$01,$B1,$CD,$85,$E0,$C8,$B1
 ; data region $02D20B-$02D249 (unused): bank 016 $B20B-$B249: rest of the routine $B1F3 that nothing calls (see the line at $B1F3): mask loop over the 15 bits at ($CD)+1, JSR $B267, JSR $FD74, ORA $B24A,Y / LDA $B252,Y into $0490,X, ending LDA #$03 / JMP AdvanceWaveScript $FE8B at $B245-$B249
     .byte $CD,$85,$E1,$A9,$0F,$85,$D0,$46,$E1,$66,$E0,$B0,$03,$4C,$41,$B2
     .byte $A9,$08,$20,$67,$B2,$30,$03,$4C,$45,$B2,$A0,$00,$98,$48,$20,$74

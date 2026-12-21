@@ -477,6 +477,7 @@ B01B_A3F7:
     LDA ObjHitBy,X              ; A3F7
     AND #$40                    ; A3FA
     BEQ B01B_A41A               ; A3FC
+; data region $0363FE-$036404 (code): bank 01B $A3FE-$A404: LDA $04F0,X / AND #$3F / TAY and the first two bytes of LDA $04E8,Y in handler $A3F7 of action record $A3EB (the rest is the line for $036405): the fall-through of the executed BEQ $A41A at $A3FC (ObjHitBy bit 6 clear), which every recording took, so the bytes never ran. Their read flags are dummy reads: on $A3FE the opcode read after the taken branch, and on $A400-$A404 the wrong-page reads of LDA ($04),Y when EVTCVTFun reads bytes 3-7 ($A500-$A504) of the action record at $A4FD (handler word $A50B), which crosses the page; $A3FF has no flag
     .byte $BD,$F0,$04,$29,$3F,$A8,$B9
 ; data region $036405-$036419 (code): bank 01B $A405-$A419: handler $A3F7 of action record $A3EB (type 4, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
     .byte $E8,$04,$29,$0F,$C9,$01,$D0,$0D,$A9,$14,$8D,$CD,$07,$A9,$01,$8D

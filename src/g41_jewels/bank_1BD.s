@@ -920,7 +920,7 @@ DrawFallingPiece:
     LDA PieceRow                ; A875
     AND #$0F                    ; A878
     JSR JumpTableA              ; A87A
-; data region $37A87D-$37A87E (table): entry 0 (DrawPieceBottomJewelOnly) of the jump table after JSR JumpTableA at $A87A in DrawFallingPiece, indexed by PieceRow ($057D) & $0F: the piece's row is 0 only when it has just appeared
+; data region $37A87D-$37A87E (unused): entry 0 (DrawPieceBottomJewelOnly $A899) of the jump table after JSR JumpTableA at $A87A in DrawFallingPiece, indexed by PieceRow ($057D) & $0F; never taken: the only stores to PieceRow are LDA #$01 / STA at $A272 (State43, a new piece, drawn at once by JSR DrawFallingPiece at $A291) and $ABB1 (FindMatches), every other change is an INC ($A99C, $AA9E, $AE13), a piece lands at row 13 (CMP #$0D at $A9A4 and $AA96), and DrawFallingPiece is called only for the falling piece ($A291, $A9ED, $AA57, $AA81, $AAAA), so the index is 1-13; no recording read the word
     .word DrawPieceBottomJewelOnly; A87D
     .word DrawPieceLowerTwoJewels; A87F
     .word DrawPieceThreeJewels  ; A881

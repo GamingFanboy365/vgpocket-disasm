@@ -565,11 +565,13 @@ LC3C4:
 LC3E0:
     .addr LC974                 ; C3E0
     .addr LC977                 ; C3E2
+; data region $0BC3E4-$0BC3E7 (unused): bank 05E $C3E4-$C3E7: the words for states 2 and 3 (both $C98A, a lone RTS) of object type 6's state table $C3E0, fetched by LDA ($08),Y at $C305/$C30A with Y = ObjState * 2; never fetched: no type 6 object gets state 2 or 3 (the line for $0BC98A has the trace: every store to ObjState $0918,Y is FreeObjectSlot (0), SpawnEnemy (the record's state byte), the object makers (state 0, types $13-$1C), SetObjectExplodeState (4, 9 or $10 by type), MarkObjectHit (3, type $1D only) or a state handler's own parameter byte; type 6 records have state 0, 4 or 6, and its handlers lead 0 -> 1, 1 stays, 4 -> 5 -> 0, 6 -> 5, 9 -> 13); tools/tablegaps.py listed the four bytes as a gap between read words
     .addr LC98A                 ; C3E4
     .addr LC98A                 ; C3E6
     .addr LC98B                 ; C3E8
     .addr LC98E                 ; C3EA
     .addr LC991                 ; C3EC
+; data region $0BC3EE-$0BC3F1 (unused): bank 05E $C3EE-$C3F1: the words for states 7 and 8 (both $C994, a lone RTS) of object type 6's state table $C3E0, fetched by LDA ($08),Y at $C305/$C30A with Y = ObjState * 2; never fetched: no type 6 object gets state 7 or 8 (see the lines for $0BC994 and $0BC98A: type 6 records have state 0, 4 or 6, the type is hit into state 9, and its handlers lead 0 -> 1, 1 stays, 4 -> 5 -> 0, 6 -> 5, 9 -> 13); tools/tablegaps.py listed the four bytes as a gap between read words
     .addr LC994                 ; C3EE
     .addr LC994                 ; C3F0
     .addr LC995                 ; C3F2
@@ -602,6 +604,7 @@ LC3FC:
 LC426:
     .addr LCBA0                 ; C426
     .addr LCBA3                 ; C428
+; data region $0BC42A-$0BC437 (unused): bank 05E $C42A-$C437: the words for states 2-8 ($CBB6, $CBB6, $CBB7, $CBBA, $CBBD, $CBC0, $CBC0) of object type 8's state table $C426, fetched by LDA ($08),Y at $C305/$C30A with Y = ObjState * 2; never fetched: no type 8 object gets a state from 2 to 8 (the line for $0BCBB6 has the trace: the 21 type 8 records of the four rounds' spawn lists all have state 0, the type is hit into state 9 at $D75C, and its handlers lead 0 -> 1, 1 stays, 9 -> 10 -> 11 -> 12 -> 13); tools/tablegaps.py listed the bytes as a gap between read words
     .addr LCBB6                 ; C42A
     .addr LCBB6                 ; C42C
     .addr LCBB7                 ; C42E
@@ -1431,7 +1434,7 @@ LC98E:
 LC991:
     JMP WaitThenState5For10     ; C991
 LC994:
-; data region $0BC994-$0BC994 (code): RTS, the type 6 handler for states 7/8 (words at $C3EE/$C3F0 point at $C994)
+; data region $0BC994-$0BC994 (unused): bank 05E $C994: a lone RTS, the object type 6 handler for states 7 and 8 (words at $C3EE/$C3F0 of the type's state table $C3E0, fetched by LDA ($08),Y at $C305/$C30A with Y = ObjState * 2); no type 6 object gets state 7 or 8, by the evidence of the line for $0BC98A (the type's twin RTS for states 2 and 3): the 51 type 6 records of the four rounds' spawn lists have state 0, 4 or 6, type 6 is hit into state 9 ($D750), and its handlers lead 0 -> 1, 1 stays, 4 -> 5 -> 0, 6 -> 5, 9 -> 10 -> 11 -> 12 -> 13; no JSR/JMP operand, branch, table word or lo/hi immediate pair in banks 040-05F gives $C994 apart from those two words, and no recording ran it
     .byte $60
 LC995:
     JMP StartObjectExplosion    ; C995
