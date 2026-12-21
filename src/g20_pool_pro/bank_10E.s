@@ -1769,14 +1769,19 @@ LD215:
 LD21E:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00
 LD227:
+; data region $21D227-$21D227 (unused): bank 10E $D227: column 0 of row 1 of the collision angle table ($D21E, rows of 9 bytes indexed by the smaller and the larger of |dx| $06B8 and |dy| $06B9): the shallow case (|dy| < |dx|, $BE52-$BEB0, bank 10D) picks the row by |dy| and reads column |dx|, the steep case (SelectCollisionAngleSteep $C363-$C3B9, |dy| >= |dx|) picks the row by |dx| and reads column |dy|, and the last row ($D24B) is taken for 5 and up, so the column is never smaller than the row; this byte is below the diagonal
     .byte $00,$20,$12,$0D,$09,$08,$06,$05,$05
 LD230:
+; data region $21D230-$21D231 (unused): bank 10E $D230-$D231: columns 0-1 of row 2 of the collision angle table $D21E, below the diagonal: the column read is the larger of |dx| and |dy| and the row the smaller (shallow case $BE5A-$BEB0 bank 10D, steep case $C363-$C3B9), so it is never below the row number
     .byte $00,$00,$20,$17,$12,$0F,$0D,$0B,$09
 LD239:
+; data region $21D239-$21D23B (unused): bank 10E $D239-$D23B: columns 0-2 of row 3 of the collision angle table $D21E, below the diagonal: the column read is the larger of |dx| and |dy| and the row the smaller (shallow case $BE5A-$BEB0 bank 10D, steep case $C363-$C3B9), so it is never below the row number
     .byte $00,$00,$00,$20,$1A,$15,$12,$10,$0E
 LD242:
+; data region $21D242-$21D245 (unused): bank 10E $D242-$D245: columns 0-3 of row 4 of the collision angle table $D21E, below the diagonal: the column read is the larger of |dx| and |dy| and the row the smaller (shallow case $BE5A-$BEB0 bank 10D, steep case $C363-$C3B9), so it is never below the row number
     .byte $00,$00,$00,$00,$20,$1B,$17,$15,$12
 LD24B:
+; data region $21D24B-$21D24F (unused): bank 10E $D24B-$D24F: columns 0-4 of the last row ($D24B, used when the smaller of |dx| and |dy| is 5 or more) of the collision angle table $D21E: the column read is the larger of the two, so at least 5 here (shallow case $BEAD-$BEB0 bank 10D, steep case $C3B6-$C3B9)
     .byte $00,$00,$00,$00,$00,$20,$1C,$19,$16
 LD254:
     .byte $00,$00,$00,$00,$00,$01,$01,$01,$01,$02

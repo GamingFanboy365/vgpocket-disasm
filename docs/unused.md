@@ -379,11 +379,24 @@ Found while tracing the last unidentified bytes. Each item was checked for reade
   $094, a 256-byte map screen of 16 x 16 metatile numbers sits at $8AEB, $100 before the first
   screen that the screen pointer table $8AAB (32 words) lists. No word for $8AEB is in Leap's banks.
   It uses only metatiles 0-17, which no listed screen uses ($95EB-$9644 of the metatile table).
-* **Sea Destroyer: 7 KB of unidentified bytes.** Bank $1D2 holds 1 KB of tiles that the PPU
-  fetches ($3A4000-$3A43FF), followed by $3A4400-$3A5FFF, which no recording fetched or read and
-  nothing refers to. Unlike the tiles, code and tables elsewhere, these 7,168 bytes look random
-  (about 7.96 bits of entropy per byte, also after splitting them into 16-byte interleaved halves),
-  contain no text and occur nowhere else in the ROM. What they are is not known.
+* **Sea Destroyer: 7 KB of unidentified bytes.** Bank $1D2 is the game's screen bank. Its first
+  1 KB ($3A4000-$3A43FF) is the stage 0 screen, which the CPU reads when the stage loads. The other
+  seven 1 KB slots, where screens 1-7 would be, hold $3A4400-$3A5FFF: 7,168 bytes that no recording
+  fetched or read and nothing refers to (the game's only stage record uses screen 0). In the other
+  games, unused screen slots hold blank fill or data the game reads; these look random: 7.97 bits
+  of entropy per byte, no text, and no 8-byte run of them anywhere else in the ROM. What they are not:
+  - 2bpp or 4bpp tiles;
+  - a screen or tiles encrypted by XOR, addition or byte substitution with a key of 1-64 bytes
+    (the index of coincidence is 1.01; a screen's is about 7), or XORed with any 1 KB of the ROM;
+  - a deflate, LZH (-lh5-/-lh6-/-lh7-) or ARJ stream starting inside the block, at any bit
+    offset, also after undoing the interleave of the leftover files (a block that started earlier
+    and was cut off can't be ruled out);
+  - an LFSR or common LCG stream, an archive or an executable.
+
+  The values are slightly uneven ($B0 occurs 55 times against 28 expected; chi-squared 347 on 255
+  degrees of freedom) and repeat a little more often within 64-256 bytes than chance. A good random
+  generator would not do that, but compressed data can. Whether they are part of a compressed file
+  left in memory when the image was built, like the leftover files above, is not known.
 * **Target Shoot: tables of eight read with an index of 0-6.** `TrySpawnRandomObject` ($AE89) takes
   `RandomSeed` mod 7 twice ($AEA0, $AEB6) and uses the results to index the 8-byte type table
   $B04F, the 8-byte hit-class table $B057 and the 8-word start-record table $B05F. The eighth

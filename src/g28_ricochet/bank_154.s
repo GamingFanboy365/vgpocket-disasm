@@ -2402,9 +2402,12 @@ B154_973A:
     .byte $01,$EE,$86,$34,$33,$24,$13,$12,$12,$FF
 B154_9744:
     .byte $28,$29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37
-    .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
-    .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
+    .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E
+; data region $2A975D-$2A9773 (unused): bank 154 $975D-$9773: entries $19-$2F (sound numbers $0F-$25, continuing the table's sequence) of the 48-byte sound request table $9744, read only by PlayRequestedSound $9398 (LDA $9744,Y with Y = SndRequest $05CD): the game stores only LDA #$11/#$12/#$15 to $05CD (bank 155 $B099-$B2C9, bank 156 $CC57 and $D44D-$D5F8) and #$FE/#$FF, which UpdateSound $9364-$936A handles before the table read; the one computed store, the period-history ring of RecordPeriodHistory (STA $05C9,Y at $8EE8/$8F06, Y = 4 lands on $05CD), runs only while SndEchoMode $05BB,X has bit 7 clear, StartSoundTracks sets it to $80 ($8773) when a track starts on channel 0 or 1, and it is cleared only by the stream command handler $9171 or by stray indexed stores of StartSoundTracks for sound $2C (its pointer $9401 points into driver code, so the channel numbers it reads are code bytes; sound $2C is request 4, which the game never makes): starting each of the driver's $37 sounds in the 6502 of tools/musiclist.py for 4000 frames never ran $9171 or $8EDA; no operand, word or immediate pair names $975D-$9773 and no recording reads them
+    .byte $0F,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E
+    .byte $1F,$20,$21,$22,$23,$24,$25
 B154_9774:
+; data region $2A9774-$2A9775 (unused): bank 154 $9774-$9775: entry 0 ($0000) of the sound pointer table $9774, read by StartSound at $870A/$8710 with sound number * 2: sound 0 is never started, as StartSound is called only from PlayRequestedSound $939E (A = a request table value, $06-$37) and PlayDrumSound $93AD (A = a drum table $9463 value from PlayDrumNote, $01-$05 or $04/$08), and DMC kit notes go to PlayDmcSample; no recording reads these bytes
     .byte $00,$00
 ; data region $2A9776-$2A977F (sound): sound pointer table entries at $9776 read by the driver (StartSound $86ED, pointer table $9774) for sound $01 $02 $03 $04 $05 (drum sound, played by the noise channel through the drum table; no request leads to it): traced by starting each sound of the pointer table in the 6502 of tools/musiclist.py (up to 4000 frames)
     .addr B154_94D9             ; 9776
