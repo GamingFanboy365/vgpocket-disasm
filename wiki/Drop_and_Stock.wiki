@@ -56,6 +56,7 @@ File:Drop_and_Stock_stage_1.png|Stage 1
 == Technical ==
 Program <code>g35_drop_and_stock</code>, ROM $310000-$31FFFF; built on the [[JungleTac kernel]].
 * <code>CheckThrownCrateHitsItem</code> ($D244, bank $18E) has a loop with the wrong registers: it starts with <code>LDA #$00</code> where <code>LDX #$00</code> is needed, indexes <code>$0AE0,X</code> with an X it never sets, and ends with <code>INX / CMP #$02</code>, comparing A instead of X. This code was not seen running.
+* Read from the code, not confirmed in the emulator: on a stack of 9 crates, pressing A empty-handed makes the cell lookup (<code>GetCellAtPixel</code>, $D64B) use row 15 of an 11-entry row table, and a crate thrown onto a 9-crate column is written outside the 81-cell grid.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

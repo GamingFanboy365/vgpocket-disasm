@@ -71,7 +71,7 @@ The game's stage table has 1 entry. Each picture shows one entry, drawn by makin
 Program `g34_egg_catcher`, ROM $300000-$30FFFF; built on the [JungleTac kernel](JungleTac_kernel.md).
 
 - The **Level** / **READY** message at the start of a level is object type 6, spawned by `SpawnStartMessage`. Its record has a second action ($30B434-$30B44C) that is never used, because the action number `$0580` is always 0 when the message is spawned.
-- Unused ROM space in this program holds pieces of the kernel's source code; see [Leftover development files](Leftover_development_files.md).
+- Unused ROM space in this program holds pieces of the kernel's source code and, after them, a piece of an MP3 file; see [Leftover development files](Leftover_development_files.md).
 - A free-scroll routine at $C88E, which would scroll the map with the d-pad, is never called.
 - Bank $184 holds seven 16-byte sprite palettes that no frame points to ($817B, $818B, $839F, $83BF, $857F, $858F, $8727); most hold only black.
 - The library's score-add ($E596) and sorted high-score insert ($E5AD) routines are linked in but never called.

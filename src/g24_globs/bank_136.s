@@ -1352,23 +1352,24 @@ LD444:
     .byte $82,$72,$62,$52,$42,$32,$22,$12
 LD46C:
 ; data region $26D46C-$26D46C (unused): entry 0 ($20, the 0 tile) of the digit tile table at $D46C: DrawCounterUnits/DrawCounterTens read LDA $D46C,X (at $C8A9/$C8CA) only after INC MatchUnits ($C880) or INC MatchTens ($C893), so X is never 0 (units 10 use the second $20 at entry 10, then the units are cleared)
-    .byte $20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$20,$06,$0A,$02,$0A,$10
-    .byte $11,$0F,$0F,$08,$06,$04,$12,$0B,$13,$0C,$00,$0C,$01,$03,$07,$13
-    .byte $01,$0A,$05,$0E,$09,$0C,$0B,$13,$10,$01,$0B,$0F,$0D,$0E,$0A,$13
-    .byte $0F,$01,$0C,$09,$08,$06,$04,$0C,$03,$06,$04,$13,$0B,$07,$00,$0F
-    .byte $0C,$08,$06,$07,$02,$0E,$09,$09,$03,$06,$01,$0A,$12,$05,$13,$0A
-    .byte $0D,$0D,$09,$05,$02,$0D,$11,$10,$08,$00,$12,$10,$00,$02,$02,$07
-    .byte $0F,$10,$12,$10,$13,$08,$13,$01,$11,$0F,$01,$0F,$00,$0A,$01,$11
-    .byte $0F,$03,$07,$0C,$0B,$0D,$0D,$0E,$0D,$06,$12,$06,$0A,$04,$0E,$0B
-    .byte $13,$06,$0A,$04,$0B,$0C,$0F,$03,$06,$04,$00,$08,$04,$13,$08,$05
-    .byte $06,$0F,$00,$03,$00,$12,$10,$07,$04,$08,$00,$0D,$05,$09,$03,$00
-    .byte $0C,$05,$0B,$13,$02,$04,$0B,$00,$0A,$01,$10,$03,$05,$02,$0C,$0D
-    .byte $13,$0C,$01,$01,$01,$0C,$02,$02,$0E,$12,$05,$09,$03,$0C,$10,$05
-    .byte $05,$13,$03,$02,$06,$09,$0D,$13,$07,$0A,$06,$03,$0C,$08,$11,$0D
-    .byte $06,$0F,$07,$0E,$05,$12,$03,$03,$0E,$13,$0B,$0B,$01,$13,$0B,$03
-    .byte $12,$0E,$04,$10,$0D,$07,$07,$0C,$0C,$06,$02,$05,$0D,$05,$08,$0A
-    .byte $07,$04,$10,$12,$04,$06,$10,$0E,$01,$09,$03,$06,$02,$00,$0F,$00
-    .byte $08,$0F,$0C,$11,$0B,$06,$04,$08,$0B,$12,$01
+    .byte $20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$20
+; data region $26D477-$26D576 (unused): bank 136 $D477-$D576: 256 bytes, each $00-$13, all 20 values present in no order (6 to 18 times each), between the digit tile table $D46C (11 entries) and RotateRingsFromPad ($D577). Certain: a 256-entry table of numbers below 20, and nothing refers to it: no absolute operand, word or immediate pair in banks 130-137 gives an address in $D477-$D576 (the 14 byte pairs that form such a value are graphics bytes in banks 130-131, data of the tables at $D00D, $D0ED and $D274, or a JMP/JSR/STA opcode with the low byte of its operand), and it is not a copy of other ROM bytes. Inferred: a ready-made random sequence of ball pattern numbers, 20 being the largest BallPatternCount (StartLevel4 $DABE); SpawnBall ($C365) draws RandomSeed + FrameCounter and retries until below BallPatternCount instead. The recording log marks $D501 and $D537, but neither is a data read: they are the 6502's wrong-page dummy reads of the taken page-crossing branches BCC $D601 at $D5F7 and BEQ $D637 at $D5DB in RotateRingsFromPad (the CPU reads the old page with the new low byte before fixing the high byte). The one instruction that can reach the block is out of bounds: DrawCounterTens' LDA $D46C,X at $C8CA has X = MatchTens, which nothing limits or ends the game on, so from the 110th match of one game it would take the tens tile from $D477 + (tens - 11), up to $D56B (not reached in any recording)
+    .byte $06,$0A,$02,$0A,$10,$11,$0F,$0F,$08,$06,$04,$12,$0B,$13,$0C,$00
+    .byte $0C,$01,$03,$07,$13,$01,$0A,$05,$0E,$09,$0C,$0B,$13,$10,$01,$0B
+    .byte $0F,$0D,$0E,$0A,$13,$0F,$01,$0C,$09,$08,$06,$04,$0C,$03,$06,$04
+    .byte $13,$0B,$07,$00,$0F,$0C,$08,$06,$07,$02,$0E,$09,$09,$03,$06,$01
+    .byte $0A,$12,$05,$13,$0A,$0D,$0D,$09,$05,$02,$0D,$11,$10,$08,$00,$12
+    .byte $10,$00,$02,$02,$07,$0F,$10,$12,$10,$13,$08,$13,$01,$11,$0F,$01
+    .byte $0F,$00,$0A,$01,$11,$0F,$03,$07,$0C,$0B,$0D,$0D,$0E,$0D,$06,$12
+    .byte $06,$0A,$04,$0E,$0B,$13,$06,$0A,$04,$0B,$0C,$0F,$03,$06,$04,$00
+    .byte $08,$04,$13,$08,$05,$06,$0F,$00,$03,$00,$12,$10,$07,$04,$08,$00
+    .byte $0D,$05,$09,$03,$00,$0C,$05,$0B,$13,$02,$04,$0B,$00,$0A,$01,$10
+    .byte $03,$05,$02,$0C,$0D,$13,$0C,$01,$01,$01,$0C,$02,$02,$0E,$12,$05
+    .byte $09,$03,$0C,$10,$05,$05,$13,$03,$02,$06,$09,$0D,$13,$07,$0A,$06
+    .byte $03,$0C,$08,$11,$0D,$06,$0F,$07,$0E,$05,$12,$03,$03,$0E,$13,$0B
+    .byte $0B,$01,$13,$0B,$03,$12,$0E,$04,$10,$0D,$07,$07,$0C,$0C,$06,$02
+    .byte $05,$0D,$05,$08,$0A,$07,$04,$10,$12,$04,$06,$10,$0E,$01,$09,$03
+    .byte $06,$02,$00,$0F,$00,$08,$0F,$0C,$11,$0B,$06,$04,$08,$0B,$12,$01
 RotateRingsFromPad:
 ; while Left or Right is held, steps each ring at its own rate (every 36, 18, 12, 9 frames; ring 4 every 12th ring-3 step); then CopyRingsToGrid
     LDA PadHeld                 ; D577

@@ -2371,12 +2371,15 @@ DrawMazeBlock:
     JSR QueueScreenBlockX2      ; B464
     RTS                         ; B467
 B1C1_B468:
+; data region $383468-$383469 (unused): bank 1C1 $B468-$B469: entry 0 ($0000) of the 32-entry row address table $B468 (big-endian words, row * $40: the screen offset of maze rows 0-31), read by DrawMazeBlock (LDA $B468,Y / $B469,Y at $B43B/$B440, Y = 2 * DrawCellRow; no other operand, data word or immediate pair in banks 1C0-1C7 reaches the table). DrawMazeBlock runs at $AA6C with DrawCellRow = $1B, at $AACF with 1, and from AdvanceDrawCell $B8E0 with the top row of the player's 2 x 2 block, the new PlayerRow - 1 (each StepPlayer* path stores PlayerRow - 1 before it moves, AdvanceDrawCell adds the step). PlayerRow stays 2-$1C: a step needs both cells ahead open (TryPlayerMove* $A07E-$A20B), and in the maze grid copied from $C001 (LoadMazeGrid $BD6E) rows 0, 1, $1C and $1D are open only at columns $10/$11, so the player is on row 2 or $1C only at column $11, where the next step up or down takes the tunnel wrap (StepPlayerUp $AA54: row 2 to $1D, then $1C; StepPlayerDown $AAB7: row $1C to 1, then 2); walls never open in those rows (grid writes: 2 into open cells at $B6AA and into the six tunnel cells, 1 by ErasePaintedCell $B55D into a painted cell and its neighbour in the same row along the eraser's legs, rows 2-$F of the records at $B3D6); ApplyPushStep $B793 moves PlayerRow without a wall test, but only after contact with a class 3 roller, which runs between Y $40 and $90 (rows 8-$12, handlers $A6A0/$A6DD). So Y is 2-$36 and entry 0 is never read: $B468 is flagged in the recordings only by the discarded read after the RTS at $B467, $B469 not at all. A 13,300-frame trace of play that used both tunnels and a push gave DrawCellRow 1-$1B at $B436 and PlayerRow 2-$1C at $AA54/$AAB7
     .byte $00
 B1C1_B469:
     .byte $00,$00,$40,$00,$80,$00,$C0,$01,$00,$01,$40,$01,$80,$01,$C0,$02
     .byte $00,$02,$40,$02,$80,$02,$C0,$03,$00,$03,$40,$03,$80,$03,$C0,$04
     .byte $00,$04,$40,$04,$80,$04,$C0,$05,$00,$05,$40,$05,$80,$05,$C0,$06
-    .byte $00,$06,$40,$06,$80,$06,$C0,$07,$00,$07,$40,$07,$80,$07,$C0
+    .byte $00,$06,$40,$06,$80,$06,$C0
+; data region $3834A0-$3834A7 (unused): bank 1C1 $B4A0-$B4A7: entries 28-31 ($0700, $0740, $0780, $07C0) of the 32-entry row address table $B468 of DrawMazeBlock (LDA $B468,Y / $B469,Y at $B43B/$B440, Y = 2 * DrawCellRow). DrawCellRow is at most $1B (see $383468: the top row of the player's block, PlayerRow - 1 with PlayerRow 2-$1C, or the constant $1B at $AA62), so the last entry read is 27 at $B49E/$B49F; rows 28-29 are the bottom tunnel rows, which are never the top row of the block, and rows 30-31 are past the 30-row maze. No other operand in banks 1C0-1C7 reaches these bytes and no recording reads them
+    .byte $07,$00,$07,$40,$07,$80,$07,$C0
 StepEraserObject:
 ; when the low nibble of $05AA is 1: ErasePaintedCell, then moves its cell pointers $05AC/$05AD (by $40) and $05B6/$05B7 (by $20) one cell in direction $0AD0,X (8 up, 4 down, 2 left, 1 right)
     LDA EraserStepsLeft         ; B4A8

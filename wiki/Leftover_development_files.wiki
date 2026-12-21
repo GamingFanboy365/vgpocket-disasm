@@ -1,6 +1,6 @@
-The ROM of the [[VG Pocket 50-in-1]] contains several pieces of files that have nothing to do with the games: source code, compiler listings, text from MS-DOS and a piece of PC machine code. They sit in space the games never use. When the ROM image was put together, unused space was filled with whatever was in the computer's memory or disk buffers instead of being cleared.
+The ROM of the [[VG Pocket 50-in-1]] contains several pieces of files that have nothing to do with the games: source code, compiler listings, text from MS-DOS, a piece of PC machine code, and even pieces of a movie file and of an MP3. They sit in space the games never use. When the ROM image was put together, unused space was filled with whatever was in the computer's memory or disk buffers instead of being cleared.
 
-Most of the pieces are stored as two byte streams interleaved in blocks of 16 bytes, the way a 16-bit image looks when it is split for two 8-bit chips. They are readable once the two streams are put back together (<code>tools/leftovers.py</code> in the disassembly does this).
+Most of the pieces are stored as two byte streams interleaved in blocks of 16 bytes. This is the layout the console uses for 16-colour tiles on its 16-bit video bus (in each 32-byte tile the even bytes hold two bit planes and the odd bytes the other two), which suggests that the tools that built the ROM handled this stray memory as if it were graphics. They are readable once the two streams are put back together (<code>tools/leftovers.py</code> in the disassembly does this).
 
 == The pieces ==
 {| class="wikitable"
@@ -25,6 +25,10 @@ Most of the pieces are stored as two byte streams interleaved in blocks of 16 by
 | $322800-$323FFF || [[Target Shoot]] || A listing from a Sunplus C compiler, with debugging records such as <code>.stabs "WORD:t30=9",128,0,0,0</code>
 |-
 | $132000-$133FFF || [[Leap]] || Not text but x86 machine code: once the two streams are put back together, the 8 KB holds 77 function starts (<code>55 8B EC</code>, push bp / mov bp,sp). Nothing in Leap maps this bank.
+|-
+| $0E3400-$0E37FF, $0E3C00-$0E3FFF, $0E4400-$0E47FF, $0E4C00-$0E4FFF || [[Fire Fight]] || Four pieces of one RealMedia (.rm) movie file with RV40 video, in the unused second half of four sprite banks. Once the two streams are put back together, each piece holds a RealMedia packet header for the video stream, with timestamps of 541.041 to 541.208 seconds: about nine minutes into the film. The pieces lie at their natural distances from each other, so the game's tiles were written over one continuous stretch of the file. Before this was found, the pieces looked like random bytes.
+|-
+| $305A00-$305FFF || [[Egg Catcher]] || A piece of an MP3 file (128 kbit/s, 44.1 kHz, joint stereo): three frame headers stand 418 bytes apart, exactly the frame length the header gives, and an MP3 decoder accepts the piece. It is about a tenth of a second of sound.
 |}
 
 == The kernel source ==
@@ -44,6 +48,9 @@ An <code>IF JT5CPU == 1</code> block selects between the VT chip's interrupt reg
 
 == What the u'nSP pieces suggest ==
 The Sunplus u'nSP is not used anywhere in the VG Pocket. Its listings in the ROM suggest that the machine that assembled this ROM was also used for u'nSP projects.
+
+== The movie and the MP3 ==
+The RealMedia and MP3 pieces are not development files at all: they show that someone had a film and music on the computer whose memory ended up in the ROM. Neither piece is long enough to tell which film or song it was. [[Sea Destroyer]] has 7 KB of similar random-looking bytes that are probably a third such piece, but no format has been found for them.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Unused content]]

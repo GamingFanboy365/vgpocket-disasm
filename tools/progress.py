@@ -31,6 +31,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import vgpocket
 
+# Bytes that the recording flags or the graphics-bank rule would count as graphics but that
+# are not identified: Sea Destroyer's noise-like tiles $2A-$3F of the sprite bank at $3A1800
+# (docs/unused.md). The PPU fetches the last 64 of them only as the pattern of empty sprite
+# slots, and the 192 before $3A1E00 share a 256-byte window with real tiles.
+NOT_IDENTIFIED = [(0x3A1D40, 0x3A2000)]
+
 # Leftover development files found in padding (see docs/unused.md).
 LEFTOVERS = [
     (0x010A00, 0x010B00), (0x010C00, 0x011000), (0x014C00, 0x015000),
@@ -150,6 +156,12 @@ def rom_measure(want_map=False):
     for a, b, _ in read_regions():
         for k in range(a, b):
             if not known[k]: known[k] = 1; region += 1
+    for a, b in NOT_IDENTIFIED:
+        for k in range(a, b):
+            if known[k]:
+                known[k] = 0
+                if flags[k] & 8: chr_ -= 1
+                else: chr_rest -= 1
     stats = dict(code=code, static=static, stage=stage, data=data, chr=chr_, unseen_chr=unseen_chr,
                  padding=pad, leftover=left, region=region, chr_rest=chr_rest, copy_code=copy_code, copy_data=copy_data, lib=lib, total=n)
     if want_map: return known, stats

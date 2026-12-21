@@ -2,4 +2,8 @@
 ; code 0 bytes, CPU data 0, graphics 4480, untouched 3712
 .segment "BANK_072"
 
-    .incbin "baserom.bin", $0E4000, $2000   ; 54% drawn as graphics
+    .incbin "baserom.bin", $0E4000, $0400   ; 75% drawn as graphics
+; data region $0E4400-$0E47BF (unused): not graphics: the third piece of the RealMedia movie file of $0E3400 (same stream, 16-byte interleave). After undoing the interleave a data packet header starts at $0E4748 (version 0, length 604, stream 1, timestamp 541125 ms), then the RealVideo sub-header (last part, 3 of 3, of picture $B9, frame length 2982, 284 bytes left: 1347 + 1351 bytes in parts 1 and 2 plus 284 = 2982) and an RV40 slice header with time field $1C5. $0E4748+604 = $0E49A4; one 652-byte packet under the tiles at $0E4800 leads to the header at $0E4C30. Nothing refers to it: tiles $20-$3F of the sprite bank at $0E4000 (CHR bank value $C8; frame records 89-100 of bank $061, CHR address $0200, use tiles $01-$17); the PPU reads only $0E47C0-$0E47FF as the pattern of empty sprite slots, never drawn (fetch log: no fetch for a sprite on the line); no recording reads it as data
+    .incbin "baserom.bin", $0E4400, $0800   ; 34% drawn as graphics
+; data region $0E4C00-$0E4FFF (unused): not graphics: the fourth piece of the RealMedia movie file of $0E3400 (same stream, 16-byte interleave). After undoing the interleave a data packet header starts at $0E4C30 (version 0, length 1371, stream 1, timestamp 541208 ms), then the RealVideo sub-header (first part, 1 of 7, of picture $BB, frame length 7123, offset 0) and an RV40 slice header with time field $218 = timestamp AND $1FFF and start macroblock 0. Nothing refers to it: tiles $20-$3F of the sprite bank at $0E4800 (frame records 101-110 of bank $061, CHR address $0240, use tiles $01-$13); no recording had this bank in the last sprite slot, so not even the empty-slot fetch reached it; no recording fetched or read it
+    .incbin "baserom.bin", $0E4C00, $1400   ; 58% drawn as graphics

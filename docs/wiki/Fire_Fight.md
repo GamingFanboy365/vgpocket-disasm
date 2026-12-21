@@ -140,6 +140,7 @@ Program `g10_fire_fight`, ROM $0C0000-$0FFFFF; built on the [JungleTac kernel](J
 
 - The spawn wrapper at $EDF2 sets both the first and the end slot of its search to $18 (the slot just past the 24-slot object table), so `SpawnObject` starts its search past the table and stops only when the index wraps round, after 256 tries. It is reached only from the map-object spawner (`SpawnMapObjectByClass`, $D0FE, classes 1 and 2), which never ran in testing.
 - A free-scroll routine at $CA1B, which would scroll the map with the d-pad, is never called.
+- The unused second half of four sprite banks ($0E3400-$0E4FFF) holds pieces of a RealMedia movie file; see [Leftover development files](Leftover_development_files.md). The console reads the last 64 bytes of three of them on every scanline, as the pattern of the empty sprite slots, but never draws them.
 
 *Categories: VG Pocket 50-in-1, Wits games*
 

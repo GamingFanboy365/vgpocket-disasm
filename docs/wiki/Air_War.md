@@ -46,4 +46,6 @@ Air War's scrolling ground is map 8 of the engine (bank $010). Its screen table 
 
 Runs in the [shared engine](Shared_engine.md) as sub-game 3 (module `engine10`, ROM $020000-$03FFFF). It is one of the three sub-games with their own NMI and IRQ handlers (see [shared engine](Shared_engine.md)).
 
+- An 8-byte table at $B8E5 and an uncalled `LDA #$25` after the pick-up drop code are left from an earlier drop routine: $25 is the lowest pick-up type the collection code allows for, but only type $27 is ever created. [Aero Engine](Aero_Engine.md) has the same leftovers at $B6F7.
+
 *Categories: VG Pocket 50-in-1, Shooting games*

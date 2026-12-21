@@ -2084,6 +2084,7 @@ B016_B1E4:
     LDA $0657,X                 ; B1E9
     STA WaveScriptPtr+1         ; B1EC
     JMP AeroEngineRunWaveCommand; B1EE
+; data region $02D1F1-$02D1F2 (unused): bank 016 $B1F1-$B1F2: two bytes $08 $08 between the JMP $B10F at $B1EE that ends the loop-end wave command and the uncalled routine $B1F3. Certain: nothing reads or runs them: no absolute operand, data word or lo/hi immediate pair in bank 016 or the fixed banks 01E/01F gives $B1F1/$B1F2 (no instruction of bank 016 loads the immediate $B1), no indexed operand of decoded code has its base in the 255 bytes below, the instruction before them is a JMP, and no recording touches them. Air War has the same two bytes at $B40C (bank 015) before its copy of the routine ($B40E). Inferred: constants that belonged to that uncalled routine, which asks for 8 free enemy slots (LDA #$08 / JSR $B267 at $B21B) and creates 8 enemies per mask bit (CPY #$08 at $B23D)
     .byte $08,$08
 ; data region $02D1F3-$02D1F4 (unused): bank 016 $B1F3-$B1F4: start of a routine $B1F3 that nothing in bank 016 calls or points to (LDA #$B2 / STA $E9 / LDA #$5A / STA $E8 / JSR AllocEnemyChrBank $FBC7 / ...): the same routine as the unused $B40E in Air War (bank 015); the JMP $B1F3 operands at $B1C6/$B1D5/$B1E4 are in bank 018 and jump within it, and no recording executes it
     .byte $A9,$B2,$85,$E9,$A9,$5A,$85,$E8,$20,$C7,$FB,$90,$03,$4C,$45,$B2
@@ -2598,8 +2599,9 @@ B016_B6A9:
     .byte $99,$90,$04,$A9,$14,$99,$40,$05,$A9,$02,$10,$01,$60,$85,$D0,$A9
     .byte $88,$05,$D0,$99,$B0,$00,$A9,$FF,$99,$D0,$04,$A9,$00,$99,$00,$05
     .byte $99,$C0,$04,$99,$10,$05,$99,$20,$05,$99,$30,$05,$BD,$F0,$04,$99
-    .byte $F0,$04,$BD,$B0,$04,$99,$B0,$04,$A9,$00,$99,$50,$05,$60,$01,$00
-    .byte $01,$01,$00,$00,$00,$00
+    .byte $F0,$04,$BD,$B0,$04,$99,$B0,$04,$A9,$00,$99,$50,$05,$60
+; data region $02D6F7-$02D6FE (unused): bank 016 $B6F7-$B6FE: the 8-byte table $01 $00 $01 $01 $00 $00 $00 $00 between the RTS at $B6F6 that ends the pick-up drop handler $B6A9 and the stray RTS / uncalled LDA #$25 at $B6FF-$B701: the same bytes as $B8E5-$B8EC of Air War (bank 015, see $02B8E5), where they follow the 8-entry drop table. Certain: nothing reads it: the only indexed operands of bank 016 with a base in the 255 bytes below are LDA $B699,Y / $B69A,Y at $B688/$B68D (Y = ($0666 / 16 AND 7) * 2 = 0-14, last byte $B6A8); the enemy type tables $B5AE/$B5AF end at most at $B6AD; no absolute operand, data word or lo/hi immediate pair in bank 016 or the fixed banks gives $B6F7-$B6FE (the JSR $B6F7 at $B366 and JMP $B6F7 at $B704 are in bank 015 and mean its own $B6F7), and no recording reads it. Inferred: one byte per entry of the 8-entry drop table $B699, left from an earlier drop routine
+    .byte $01,$00,$01,$01,$00,$00,$00,$00
 ; data region $02D6FF-$02D701 (unused): bank 016 $B6FF-$B701: RTS / LDA #$25 (then the RTS at $B702): a stray RTS and an uncalled routine $B700 returning $25; no branch, jump, data word or real immediate lo/hi pair in bank 016 or the fixed banks targets $B6FF or $B700 (the LDA #$00 / LDA #$B7 at $A31C/$A324 build other words), and the only nearby reference, JMP $B702 at $B696, is dead code after the RTS at $B695
     .byte $60,$A9,$25,$60
 AeroEngineStartHitFlash:

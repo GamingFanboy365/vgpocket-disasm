@@ -65,5 +65,6 @@ The game's stage table has 2 entries. Each picture shows one entry, drawn by mak
 Program `g35_drop_and_stock`, ROM $310000-$31FFFF; built on the [JungleTac kernel](JungleTac_kernel.md).
 
 - `CheckThrownCrateHitsItem` ($D244, bank $18E) has a loop with the wrong registers: it starts with `LDA #$00` where `LDX #$00` is needed, indexes `$0AE0,X` with an X it never sets, and ends with `INX / CMP #$02`, comparing A instead of X. This code was not seen running.
+- Read from the code, not confirmed in the emulator: on a stack of 9 crates, pressing A empty-handed makes the cell lookup (`GetCellAtPixel`, $D64B) use row 15 of an 11-entry row table, and a crate thrown onto a 9-crate column is written outside the 81-cell grid.
 
 *Categories: VG Pocket 50-in-1, Wits games*

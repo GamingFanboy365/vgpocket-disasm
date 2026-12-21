@@ -49,7 +49,7 @@ Each of these was checked for readers: no jump, call, jump-table entry or pointe
 * The first byte of most banks holds the bank's own number and is never read; a few banks hold nothing else (for example [[Bulls-eye|Bull's Eye]] bank $1AD).
 
 == Leftover files ==
-* '''[[Leftover development files]]''': source code of the [[JungleTac kernel]] and of a music and palette data file, Sunplus u'nSP assembler and C compiler listings, the MS-DOS error message table, the dialog texts of a DOS debugger and pieces of x86 machine code (in [[Leap]] and [[Free Throws]]), left in unused ROM space.
+* '''[[Leftover development files]]''': source code of the [[JungleTac kernel]] and of a music and palette data file, Sunplus u'nSP assembler and C compiler listings, the MS-DOS error message table, the dialog texts of a DOS debugger pieces of x86 machine code (in [[Leap]] and [[Free Throws]]), pieces of a RealMedia movie file (in [[Fire Fight]]) and of an MP3 (in [[Egg Catcher]]), left in unused ROM space.
 
 == Unused code ==
 The disassembly marks as data every byte that was not seen running in the emulator, so code that never runs in normal play shows up there. Details are in the linked articles.

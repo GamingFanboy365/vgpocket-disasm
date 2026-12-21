@@ -2139,7 +2139,9 @@ LD416:
 LD41A:
     .byte $08,$09,$0A,$0B
 LD41E:
-    .byte $0C,$0D,$0E,$0F,$01,$02,$03,$04,$01,$01,$02,$02
+    .byte $0C,$0D,$0E,$0F
+; data region $2BD422-$2BD429 (unused): bank 15E $D422-$D429: two more 4-entry byte tables ($01 $02 $03 $04 and $01 $01 $02 $02) in the game's data block, between the four ball sprite tables $D412/$D416/$D41A/$D41E (four frames each, chosen by BallSprites, indexed by BallAnimFrame) and the digit sprite table $D42A. Certain: nothing reads them. The only operands that could reach them are LDA $D412,Y / $D416,Y / $D41A,Y / $D41E,Y at $C342/$C352/$C362/$C36B, all with Y = BallAnimFrame, which is 0-3 (its only stores are the INC at $C278 with the reset to 0 at 4 at $C27B-$C284 and the RAM clear at $FDE1-$FDFA), so the last byte read is $D421; no absolute operand, data word or lo/hi immediate pair in banks 158-15F gives $D422-$D429, and no recording reads them. Inferred: what they held; the values (1-4 and 1-2) are those of the ball speeds BallSpeedX/BallSpeedY (1-4, set from immediates at $C20B-$C212 and $D2EA-$D3BF) and four entries fit the four ball directions, so they look like two 4-entry speed tables that the final code replaced with immediates
+    .byte $01,$02,$03,$04,$01,$01,$02,$02
 LD42A:
     .byte $1C,$1D,$1E,$1F,$20,$21,$22,$23,$24
 ; data region $2BD433-$2BD433 (table): entry 9 of the 10-entry digit sprite table $D42A, read by DrawScore with each decimal digit (0-9) of the score

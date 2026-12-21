@@ -55,5 +55,7 @@ Program `g24_globs`, ROM $260000-$26FFFF; built on the [JungleTac kernel](Jungle
 - The routine at $DB05 that checks the cells around a position checks the left neighbour twice and never checks the right one, (X+4, Y).
 - **Ring 4 is never redrawn.** Holding Left or Right turns the five rings of cells round the globe, each at its own rate, and marks each turned ring for redrawing. The play loop draws rings 0-3 but never calls the routines for ring 4, the outermost (40 cells, $D965/$D981), so if that ring held balls, turning it would change the game's grid without changing the screen. Read from the code; not checked in the emulator.
 - A block of code after a `JMP` in `MatchOrStickBall` ($C6E0-$C6FE), with four small routines that only it calls, is never reached.
+- A 256-byte list of numbers 0-19 at $D477 (bank $136) is never read. It looks like a prepared random sequence of ball patterns; the game draws them from the random seed and the frame counter instead.
+- The counter's tens digit is taken from an 11-entry table with nothing limiting the index (`DrawCounterTens`, $C8CA). From the 110th match of one game the tile would come from the unused list after the table. Read from the code; no recording got that far.
 
 *Categories: VG Pocket 50-in-1, Wits games*

@@ -65,5 +65,6 @@ Program `g20_pool_pro`, ROM $200000-$21FFFF; built on the [JungleTac kernel](Jun
 
 - A free-scroll routine in a switchable bank (file $21BEBB), which would scroll the map with the d-pad, is never called.
 - In the shared sound driver (bank $10C, $8550-$855F) the `BNE` at $8557 is reached either from the `BNE` at $8550 or after `LDA #$0F`, so the zero flag is always clear and it always branches; the following `LDA #$1B / STA $0584` never runs. The same bytes are in every copy of the driver.
+- The collision angle table ($D21E, bank $10E) has rows of 9 entries for distances 0-8, but it is looked up with positions taken at the end of the movement pass, when a ball may have moved one more step, so a distance of 9 occurs and the lookup reads the first entry of the next row (always 0). Seen in the emulator in long runs of random play.
 
 *Categories: VG Pocket 50-in-1, Wits games*

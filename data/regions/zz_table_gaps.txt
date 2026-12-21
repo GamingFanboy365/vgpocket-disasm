@@ -751,7 +751,6 @@
 12C36D 12C36E gap ; inside B096_835B (g13_leap), read before and after
 12C3C5 12C3C6 gap ; inside B096_83B3 (g13_leap), read before and after
 12C41D 12C41E gap ; inside B096_840B (g13_leap), read before and after
-12C475 12C476 gap ; inside B096_8463 (g13_leap), read before and after
 12C4CD 12C4CE gap ; inside B096_84BB (g13_leap), read before and after
 12C4F9 12C4FA gap ; inside B096_84E7 (g13_leap), read before and after
 12C525 12C526 gap ; inside B096_8513 (g13_leap), read before and after
@@ -985,8 +984,6 @@
 26D139 26D13A gap ; inside LD0AD (g24_globs), read before and after
 26D13B 26D13D gap ; inside LD0AD (g24_globs), read before and after
 26D13E 26D13F gap ; inside LD0AD (g24_globs), read before and after
-26D477 26D501 gap ; inside LD46C (g24_globs), read before and after
-26D502 26D537 gap ; inside LD46C (g24_globs), read before and after
 26DA40 26DA4A gap ; inside RunLevelEntry (g24_globs), read before and after
 276013 27601F gap ; inside B13B_A00F (g25_free_throws), read before and after
 276021 276027 gap ; inside B13B_A00F (g25_free_throws), read before and after

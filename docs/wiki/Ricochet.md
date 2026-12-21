@@ -93,5 +93,6 @@ Program `g28_ricochet`, ROM $2A0000-$2AFFFF; built on the [JungleTac kernel](Jun
 
 - Several items share the same code: there are four copies of "lose a ball", three of "one more ball" and two each of "strong ball" and "wider paddle".
 - The kernel's trig-like tables ($E000-$E529) are linked into the game, but nothing calls the code that uses them.
+- Two 10-byte tables of brick counts per level ($CAD3 and $CADD, bank $156) are never read: the game scans the grid to see whether a level is cleared (`CheckBricksLeft`, $D812), and it still counts broken bricks in $0677 without using the count. A 16-byte table at $D3EB has no reader either.
 
 *Categories: VG Pocket 50-in-1, Wits games*

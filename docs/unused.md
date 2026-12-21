@@ -61,7 +61,7 @@ other plug-and-play systems such as a DreamGEAR 25-in-1 unit
 
 When the ROM image was put together, unused space was not cleared. Several areas hold pieces of
 files from the developers' computers. Some are stored as two byte streams interleaved in 16-byte
-blocks, as if a 16-bit image had been split for two 8-bit chips; `tools/leftovers.py` reverses
+blocks (see the note below the table); `tools/leftovers.py` reverses
 that (`deint(data, 16)`) and writes the decoded text to `build/leftovers/` (not committed).
 
 | File range | Program around it | Layout | What it is |
@@ -76,9 +76,17 @@ that (`deint(data, 16)`) and writes the decoded text to `build/leftovers/` (not 
 | $304000-$3057FF | Egg Catcher | 16-byte interleave | Source of the JungleTac kernel's start-up code and main loop (see below). |
 | $322800-$323FFF | Target Shoot | 16-byte interleave | Listing from a Sunplus C compiler with debug records, e.g. `.stabs "WORD:t30=9",128,0,0,0`. |
 | $132000-$133FFF | Leap | 16-byte interleave | Not text but x86 machine code: after de-interleaving, the 8 KB holds 77 function prologues (`55 8B EC`, push bp / mov bp,sp). Nothing in Leap maps this bank. |
+| $0E3400-$0E37FF, $0E3C00-$0E3FFF, $0E4400-$0E47FF, $0E4C00-$0E4FFF | Fire Fight | 16-byte interleave | Not text: four pieces of one RealMedia (.rm) movie file with RV40 video, in the unused second half of four 2 KB sprite banks. After de-interleaving, a RealMedia data packet header (stream 1) stands at $0E36C9, $0E3C98, $0E4748 and $0E4C30, with timestamps of 541.041, 541.125, 541.125 and 541.208 seconds: about nine minutes into the film. The pieces lie at their natural distances (the hidden middle part of one picture needs exactly the 1,370 bytes between two of them), so the tiles were written over one continuous buffer. |
+| $305A00-$305FFF | Egg Catcher | 16-byte interleave | Not text: a piece of an MP3 file (MPEG-1 Layer III, 128 kbit/s, 44.1 kHz, joint stereo). After de-interleaving, three frame headers (`FF FB 93 64`) stand 418 bytes apart, the frame length that header gives; an MP3 decoder accepts the piece. It is about a tenth of a second of sound. |
 
 The Sunplus u'nSP is a 16-bit microcontroller family unrelated to the 6502 in the VG Pocket.
 Those leftovers suggest the same machines were also used for u'nSP projects.
+
+The 16-byte interleave is the layout of 4bpp tiles on the 16-bit video bus ($2010 bit 6, see
+[hardware.md](hardware.md)): in each 32-byte tile the even bytes are bit planes 0-1 and the odd
+bytes are planes 2-3. This suggests the leftovers are memory contents that the image-building
+tools handled as if they were tile data. The movie and music pieces show what else was open on
+that computer.
 
 ### The kernel source
 
@@ -379,31 +387,40 @@ Found while tracing the last unidentified bytes. Each item was checked for reade
   $094, a 256-byte map screen of 16 x 16 metatile numbers sits at $8AEB, $100 before the first
   screen that the screen pointer table $8AAB (32 words) lists. No word for $8AEB is in Leap's banks.
   It uses only metatiles 0-17, which no listed screen uses ($95EB-$9644 of the metatile table).
-* **Random-looking blocks in graphics banks.** Fire Fight's banks $071-$072 hold four blocks of
-  about 1 KB each ($0E3400-$0E37BF, $0E3C00-$0E3FBF, $0E4400-$0E47BF, $0E4C00-$0E4FFF), Sea
-  Destroyer's bank $1D0 holds $3A1E00-$3A1FBF, and Egg Catcher's bank $182 holds $305A00-$305FFF
-  after the kernel source and its zeros. No recording fetched or read them and nothing refers to
-  them. Like Sea Destroyer's 7 KB block below they look random (7.5-7.9 bits of entropy per byte,
-  more than any displayed graphics), so they are not counted as graphics even though Fire Fight's
-  and Sea Destroyer's sit among tiles. What they are is not known.
+* **Random-looking blocks in graphics banks.** Three games have blocks of high-entropy bytes among
+  their graphics. Two are identified as leftover files (see "Leftover files"): Fire Fight's four
+  blocks in banks $071-$072 are pieces of a RealMedia movie file, and Egg Catcher's $305A00-$305FFF
+  is a piece of an MP3 file. Sea Destroyer's bank $1D0 holds $3A1D40-$3A1FFF (704 bytes: tiles
+  $2A-$3F of the sprite bank at $3A1800, whose frame records use tiles up to $29); what it is is
+  not known. None of them is ever shown. The Fire Fight and Sea Destroyer blocks are the unused
+  second half of 2 KB sprite banks. The PPU reads only the last 64 bytes of such a bank ($0E37C0,
+  $0E3FC0, $0E47C0, $3A1FC0), as the pattern of the empty sprite slots (Y $FF, tile $FF, 8x16,
+  4bpp) on every scanline while the bank is in the last sprite slot ($2015). A fetch log of the
+  emulator shows no fetch from these blocks for a sprite that is on a line, and no background fetch.
 * **Sea Destroyer: 7 KB of unidentified bytes.** Bank $1D2 is the game's screen bank. Its first
   1 KB ($3A4000-$3A43FF) is the stage 0 screen, which the CPU reads when the stage loads. The other
   seven 1 KB slots, where screens 1-7 would be, hold $3A4400-$3A5FFF: 7,168 bytes that no recording
   fetched or read and nothing refers to (the game's only stage record uses screen 0). In the other
   games, unused screen slots hold blank fill or data the game reads; these look random: 7.97 bits
-  of entropy per byte, no text, and no 8-byte run of them anywhere else in the ROM. What they are not:
-  - 2bpp or 4bpp tiles;
+  of entropy per byte, no text, and no 8-byte run of them anywhere else in the ROM. They are most
+  likely another piece of a file left in memory, like Fire Fight's movie and Egg Catcher's MP3
+  pieces, because they are stored the same way: bytes at even and at odd offsets form two separate
+  streams (within each, neighbouring bytes are statistically related; across them they are not).
+  Which file is not known. What they are not:
+  - 2bpp or 4bpp tiles, or anything the game displays;
   - a screen or tiles encrypted by XOR, addition or byte substitution with a key of 1-64 bytes
     (the index of coincidence is 1.01; a screen's is about 7), or XORed with any 1 KB of the ROM;
-  - a deflate, LZH (-lh5-/-lh6-/-lh7-) or ARJ stream starting inside the block, at any bit
-    offset, also after undoing the interleave of the leftover files (a block that started earlier
-    and was cut off can't be ruled out);
-  - an LFSR or common LCG stream, an archive or an executable.
+  - RealMedia packets, MP3 or other MPEG audio frames, or JPEG data (no $FF is followed by $00);
+  - a file with a recognisable container or archive tag, at any interleave;
+  - a deflate, LZH (-lh5-/-lh6-/-lh7-) or ARJ block starting inside the block, at any bit offset,
+    with or without the interleave undone (a block that started earlier can't be ruled out);
+  - evenly distributed bytes such as encrypted, LZMA or arithmetic-coded data ($B0 occurs 55 times
+    against 28 expected, $00 only 12 times; chi-squared 347 on 255 degrees of freedom);
+  - an LFSR or common LCG stream, or an executable.
 
-  The values are slightly uneven ($B0 occurs 55 times against 28 expected; chi-squared 347 on 255
-  degrees of freedom) and repeat a little more often within 64-256 bytes than chance. A good random
-  generator would not do that, but compressed data can. Whether they are part of a compressed file
-  left in memory when the image was built, like the leftover files above, is not known.
+  The statistics are closest to the output of a Huffman-coding compressor, cut out of the middle
+  of a block. The 704 bytes at $3A1D40-$3A1FFF in bank $1D0 share no byte string with this block
+  and are not identified either.
 * **Target Shoot: tables of eight read with an index of 0-6.** `TrySpawnRandomObject` ($AE89) takes
   `RandomSeed` mod 7 twice ($AEA0, $AEB6) and uses the results to index the 8-byte type table
   $B04F, the 8-byte hit-class table $B057 and the 8-word start-record table $B05F. The eighth
@@ -435,6 +452,27 @@ Found while tracing the last unidentified bytes. Each item was checked for reade
   the start of Leap's bank $092, $0E at $E000 in Egg Catcher), and nothing reads it. Some banks
   hold nothing else: Bull's Eye's bank $1AD, Target Shoot's $193 and Fungi's $027-$029 are $00
   after that byte.
+* **Ricochet: brick-count tables that nothing reads.** Two 10-byte tables, one byte per level, sit
+  after the last brick layout (bank $156, $CAD3 and $CADD). The second holds the number of bricks
+  in each level's layout (level 7's entry counts the 15 bricks of its last row, which
+  `LoadBrickLayout` never copies). The first holds lower counts: for levels 0, 3, 4 and 6 exactly
+  the bricks a normal ball can break. They look like the totals for a level-clear test against a
+  counter. The game scans the grid instead (`CheckBricksLeft`, $D812), and still counts
+  `BricksBroken` ($0677) without ever reading it. A 16-byte table at $D3EB (0-22 in steps of 2,
+  then 23-26) has no reader either; its step of 2 for 12 entries matches the 12 brick types'
+  two-tile pictures, so it may be an older brick-type table.
+* **Globs: a ready-made random list.** Bank $136 holds 256 bytes at $D477, each 0-19 in no order,
+  that nothing reads. 20 is the largest number of ball patterns a level uses, so it looks like a
+  prepared random sequence of ball patterns; `SpawnBall` ($C365) uses the random seed and the frame
+  counter instead.
+* **Bounce: two small tables.** After the ball sprite tables (bank $15E, $D422) come two 4-entry
+  tables, 1 2 3 4 and 1 1 2 2, that nothing reads. The values are those of the ball's speeds, which
+  the code sets from fixed numbers.
+* **Air War and Aero Engine: a pick-up that is never dropped.** Both have an 8-byte table
+  (1 0 1 1 0 0 0 0; $B8E5 in bank $015, $B6F7 in bank $016) and an uncalled `LDA #$25` after their
+  pick-up drop code, and two constant bytes (8, 8) before an uncalled routine that would create
+  eight enemies at once. $25 is the lowest pick-up type the collection code allows for
+  (`SBC #$25` at $B7C8), but the drop code only ever creates type $27.
 
 ## Code that never runs, and bugs
 
@@ -829,3 +867,18 @@ address anywhere in the game's ROM window.
   subtracts 9 instead of 10 (`SBC #$09` at $D3EA), so the bonus also comes out 10,000 too high on
   screen whenever that digit carries. Checked in the emulator with the score set to 90000: a time
   bonus of 13200 gave a total of 113200.
+* **Globs: the match counter runs off its digit table.** `DrawCounterTens` ($C8CA, bank $136) takes
+  the tens digit's tile from an 11-entry table with `MatchTens` as the index, and nothing limits
+  that value or ends the game on it. From the 110th match of one game the tile would come from the
+  unused random list that follows the table. Read from the code; no recording got that far.
+* **Pool Pro: the collision angle table is read past the end of a row.** The table at $D21E (bank
+  $10E) has rows of 9 bytes for distances 0-8, but the positions it is looked up with are taken at
+  the end of the movement pass, when each ball may have moved one more step, so a distance of 9
+  occurs. Column 9 of a row is column 0 of the next row, which is always 0. Seen in the emulator
+  (lookups 0/9, 1/9 and 2/9 in long runs of random play). The lookups by speed can go further
+  past the row, since speeds reach about 10.
+* **Drop and Stock: the tallest stack runs off the tables.** Read from the code, not confirmed in
+  the emulator: when the player stands on a stack of 9 crates and presses A empty-handed, the row
+  number for the cell lookup (`GetCellAtPixel`, $D64B, bank $18E) underflows to 15 and reads past
+  the 11-entry row table into the crate X table; and a crate thrown onto a 9-crate column is
+  written outside the 81-cell grid.

@@ -234,6 +234,7 @@ LC9F3:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 ; data region $2ACAC3-$2ACAD2 (unused): the last 16 bytes ($00) of the eleventh brick layout block at $C9F3 (pointer table entry 10; levels are 0-9), past the $D0 bytes that LoadBrickLayout would copy
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+; data region $2ACAD3-$2ACAE6 (unused): bank 156 $CAD3-$CAE6: two 10-byte tables of brick counts, one byte per level 0-9, between the last brick layout block ($C9F3-$CAD2) and RunGame ($CAE7). Certain: the second ($CADD-$CAE6) is the number of non-empty cells in each level's layout ($C133 + level * $E0), exact over the $D0 cells LoadBrickLayout copies for levels 0-6, 8 and 9; level 7's entry ($75 = 117) is its count with the 15 bricks of its uncopied last row (102 without). The first ($CAD3-$CADC) holds the same counts less the type 8/9 cells for levels 0, 3, 4 and 6 (the bricks a normal ball can break: 101, 137, 110, 109), 102 for level 7, and 4 to 20 less than the second table for levels 1, 2, 5, 8 and 9. Inferred: bricks-to-break and bricks-in-all per level, made for a level-clear test against a counter and not updated with the layouts; the game now scans the grid instead (CheckBricksLeft $D812) and still counts BricksBroken $0677 without reading it. Nothing refers to them: no absolute operand, indexed base up to $FF below, word or immediate pair in banks 150-157 gives an address in $CAD3-$CAE6; not a copy of other ROM bytes (exact or transposed); no recording reads them
     .byte $65,$45,$74,$89,$6E,$78,$6D,$66,$8A,$7F,$68,$59,$78,$8B,$74,$80
     .byte $6D,$75,$93,$93
 RunGame:
@@ -1297,6 +1298,7 @@ QueueScreenBlockVars:
     STA $07                     ; D3E5
     JSR QueueScreenBlock        ; D3E7
     RTS                         ; D3EA
+; data region $2AD3EB-$2AD3FA (unused): bank 156 $D3EB-$D3FA: a 16-byte table after the RTS of QueueScreenBlockVars ($D3EA) and before the sprite-number tables of DrawPaddle ($D3FB), DrawItem ($D405, 16 entries) and DrawBall ($D415). Certain: entry n is 2 * n for n = 0-11 and n + 11 for n = 12-15 (so $00-$16 in steps of 2, then $17-$1A), and nothing refers to it: no absolute operand, indexed base up to $FF below, word or immediate pair in banks 150-157 gives $D3EB-$D3FA (the bytes $EE $D3 at $B2D6 are the opcode and low operand byte of INC $06D3 in the uncalled routine $B2CF), it is not a copy of other ROM bytes (exact or transposed), and the only recorded access is the 6502's dummy read of $D3EB after the RTS at $D3EA. Not established: what it was indexed by. The step of 2 for exactly 12 entries is that of the brick tile strip, where the 12 brick types (the 12 handlers of the jump table $CE3D) have 2-tile pictures and LoadBrickLayout ($D31B-$D35E) reaches type n at screen offset 8 + 2 * n by repeated addition, so an older type-to-strip-offset table is the likeliest reading
     .byte $00,$02,$04,$06,$08,$0A,$0C,$0E,$10,$12,$14,$16,$17,$18,$19,$1A
 LD3FB:
     .byte $00,$01

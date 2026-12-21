@@ -54,6 +54,7 @@ The game's stage table has 1 entry. Each picture shows one entry, drawn by makin
 ## Technical
 
 - **The game cannot get past level 5.** Levels 1-5 are cleared by reaching a score (1,500, 3,000, 5,000, 8,000 and 12,000 points), but the score routine ($C7D1) moves the score into a separate ten-thousands counter as soon as it reaches about 10,000, so the score in hundreds that the level check reads never gets past 99. Level 5's 12,000 can never be met, and the later levels, the end sequence and the **VICTORY** lettering are never reached. From then on the displayed score is 15 points too high. Checked in the emulator with a copy of the ROM patched to start at level 4 with 9,980 points.
+- Two 4-entry tables after the ball sprite tables ($D422, bank $15E: 1 2 3 4 and 1 1 2 2) are never read. Their values are those of the ball's speeds, which the code sets from fixed numbers.
 
 Program `g29_bounce`, ROM $2B0000-$2BFFFF; built on the [JungleTac kernel](JungleTac_kernel.md).
 
