@@ -31,7 +31,8 @@ def main():
     rom = ctx['R'].rom
     n = len(rom)
     fl = gzip.open(os.path.join(ROOT, 'data', 'vgpocket.cdl.gz')).read()[:n]
-    isdata = lambda k: 0 <= k < n and fl[k] & 4 and not fl[k] & 3
+    dummy = progress.last_dummy     # dummy reads prove nothing (tools/dummyreads.py)
+    isdata = lambda k: 0 <= k < n and fl[k] & 4 and not fl[k] & 3 and k not in dummy
     lines = ['; unread bytes inside data tables: written by tools/tablegaps.py (see its docstring); do not edit',
              '; START END gap ; table label before the gap']
     total = 0

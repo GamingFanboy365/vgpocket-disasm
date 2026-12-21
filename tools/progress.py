@@ -47,6 +47,7 @@ LEFTOVERS = [
 last_copies = []
 last_libcode = []
 last_ctx = None
+last_dummy = {}
 SKIP_REGION_FILES = set()   # tools/tablegaps.py leaves out its own output while it recomputes it
 
 def read_regions():
@@ -90,6 +91,12 @@ def rom_measure(want_map=False):
             for k in range(off, off + sz): iscode[k] = 1
             for k in range(off, off + sz):
                 if not known[k]: known[k] = 1; static += 1; code += 1
+        # bytes flagged as read only through a 6502 dummy read are not identified by the flag
+        global last_dummy
+        import dummyreads
+        last_dummy = dummyreads.static_dummy(rom, flags, cmap, origins)
+        for k in last_dummy:
+            if known[k]: known[k] = 0; data -= 1
     except Exception as e:
         print('static code not counted: %s' % e, file=sys.stderr)
     stage = 0
@@ -131,7 +138,7 @@ def rom_measure(want_map=False):
     isdata = bytearray(n)
     if os.path.exists(p):
         for i, f in enumerate(flags):
-            if f & 4 and not iscode[i]: isdata[i] = 1
+            if f & 4 and not iscode[i] and i not in last_dummy: isdata[i] = 1
     last_copies = copies.copy_runs(bytes(rom), known, iscode, isdata)
     copy_code = copy_data = 0
     for a, b, kind, _ in last_copies:

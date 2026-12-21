@@ -19,7 +19,7 @@ The ROM itself is **not** included. You need your own dump.
 
 | Measure | Progress | Detail |
 |---|---|---|
-| ROM bytes identified (50% weight) | 99.8% `####################` | code 660 KB (224 KB of it decoded but not seen running), data 395 KB (plus 1 KB of stage screens and palettes found from the stage tables, 258 KB of data regions traced in the code, see `data/regions/`), CHR 1088 KB (plus 249 KB of graphics never displayed, see `unseen.py`, and 36 KB of other never-fetched tiles in banks that hold only graphics), copies of identified code 33 KB and data 58 KB elsewhere in the ROM (see `copies.py`), library code that never runs 19 KB (static decode, see `libcode.py`), padding 1273 KB, leftovers 22 KB of 4096 KB |
+| ROM bytes identified (50% weight) | 99.7% `####################` | code 660 KB (224 KB of it decoded but not seen running), data 394 KB (plus 1 KB of stage screens and palettes found from the stage tables, 255 KB of data regions traced in the code, see `data/regions/`), CHR 1088 KB (plus 249 KB of graphics never displayed, see `unseen.py`, and 36 KB of other never-fetched tiles in banks that hold only graphics), copies of identified code 32 KB and data 57 KB elsewhere in the ROM (see `copies.py`), library code that never runs 20 KB (static decode, see `libcode.py`), padding 1273 KB, leftovers 22 KB of 4096 KB |
 | Routines named (25% weight) | 100.0% `####################` | 9856 named, 0 automatic (plus 24646 branch and long-branch `JMP` targets inside routines, not counted) |
 | Games with wiki articles (25% weight) | 100.0% `####################` | 51 of 51 |
 | RAM addresses named (not in the overall figure) | 98.3% `####################` | 18241 named, 314 still numbers (distinct addresses per module that instructions use, scratch bytes $00-$0F not counted; see `data/ram/`) |
@@ -40,6 +40,12 @@ a graphics bank only if the PPU fetched at least one whole tile (16 bytes) of it
 excluded by hand (`NOT_IDENTIFIED` in `tools/progress.py`): 704 noise-like bytes in a Sea
 Destroyer sprite bank, of which the PPU fetches the last 64 only as the pattern of empty sprite
 slots.
+
+A byte the recording log marks as "read" is not always read: the 6502 reads the byte after an RTS
+or RTI, and the wrong page on a branch that crosses one, and throws the value away. Bytes whose
+only evidence is such a dummy read (`tools/dummyreads.py`) are not counted from the flag; they
+count only when something else identifies them. Dummy reads of indexed instructions that cross a
+page cannot be told from the code and are not excluded.
 
 ## Building
 
@@ -123,6 +129,7 @@ files must not be committed or shared. How the driver works and which sounds eac
 | `unknown.py` | Lists the ROM ranges that are not yet identified, per module, with bank and CPU address. |
 | `furb_banklog_patch.py` | Patches the furb_cli emulator to log, per instruction run from ROM, the ROM offset its operand reached, the mapped banks, and where read-through pointers were loaded from (`--banklog FILE`). |
 | `banklog.py` | `run`: plays every game in the patched emulator and records bank logs; `write`: turns them into `data/banks/`. |
+| `dummyreads.py` | Lists the bytes the recording log marks as read only through a 6502 dummy read (the byte after RTS/RTI, the wrong-page read of a page-crossing branch). `progress.py` does not count them from the flag alone. |
 | `tablegaps.py` | Lists the unread bytes inside data tables that the recordings read before and after them (no label between), in `data/regions/zz_table_gaps.txt`. |
 | `shifttest.py` | Inserts bytes into a bank of the generated source and checks that every reference follows (see "Relocating code"); with `--run` it also plays the game from the shifted ROM. |
 

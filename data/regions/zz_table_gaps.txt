@@ -60,12 +60,13 @@
 0212A9 0212BC gap ; inside B010_9279 (engine10), read before and after
 0212C1 0212EC gap ; inside B010_9279 (engine10), read before and after
 021BF3 021C00 gap ; inside B010_9AF3 (engine10), read before and after
-02200D 02200F gap ; read before and after, no label before it in the bank
+02200C 02200F gap ; read before and after, no label before it in the bank
 022025 02202B gap ; inside B011_A01D (engine10), read before and after
 022560 022564 gap ; inside B011_A55C (engine10), read before and after
 0225E5 0225E9 gap ; inside B011_A5E1 (engine10), read before and after
 0228F9 0228FD gap ; inside B011_A8F5 (engine10), read before and after
 022C99 022C9B gap ; inside BanditRacerMain (engine10), read before and after
+023209 02320A gap ; inside BanditRacerInitFuelStage0 (engine10), read before and after
 023BA0 023BA1 gap ; inside B011_BB9B (engine10), read before and after
 024027 024029 gap ; read before and after, no label before it in the bank
 02402B 02402D gap ; read before and after, no label before it in the bank
@@ -97,9 +98,11 @@
 026146 02614A gap ; inside B013_A142 (engine10), read before and after
 026193 026197 gap ; inside B013_A18F (engine10), read before and after
 0261F6 0261FA gap ; inside B013_A1F2 (engine10), read before and after
+026537 026538 gap ; inside B013_A519 (engine10), read before and after
 026829 026847 gap ; inside B013_A81F (engine10), read before and after
 02800D 02800F gap ; read before and after, no label before it in the bank
 0281B3 0281B7 gap ; inside B014_A1B1 (engine10), read before and after
+02820B 02820C gap ; inside B014_A206 (engine10), read before and after
 02A51F 02A521 gap ; inside B015_A513 (engine10), read before and after
 02A549 02A54B gap ; inside B015_A547 (engine10), read before and after
 02A54D 02A555 gap ; inside B015_A547 (engine10), read before and after
@@ -112,7 +115,6 @@
 02A9A8 02A9AD gap ; inside B015_A9A3 (engine10), read before and after
 02A9B2 02A9BB gap ; inside B015_A9A3 (engine10), read before and after
 02A9E1 02A9E6 gap ; inside B015_A9C4 (engine10), read before and after
-02AA84 02AA85 gap ; inside B015_AA83 (engine10), read before and after
 02AC66 02AC68 gap ; inside B015_AC64 (engine10), read before and after
 02AC6A 02AC72 gap ; inside B015_AC64 (engine10), read before and after
 02ACA2 02ACA6 gap ; inside B015_AC9B (engine10), read before and after
@@ -148,14 +150,13 @@
 02C90D 02C912 gap ; inside B016_A902 (engine10), read before and after
 02C9B9 02C9C3 gap ; inside B016_A9B4 (engine10), read before and after
 02C9C8 02C9D2 gap ; inside B016_A9B4 (engine10), read before and after
-02CBD2 02CBD3 gap ; inside B016_ABD1 (engine10), read before and after
 02CD58 02CD88 gap ; inside B016_AD49 (engine10), read before and after
 02D0AC 02D0B6 gap ; inside B016_B0A7 (engine10), read before and after
-02D1F6 02D200 gap ; inside B016_B1E4 (engine10), read before and after
 02D29F 02D2D3 gap ; inside B016_B291 (engine10), read before and after
 02D2D5 02D2D7 gap ; inside B016_B291 (engine10), read before and after
 02D2D9 02D2E9 gap ; inside B016_B291 (engine10), read before and after
 02D2EF 02D2F1 gap ; inside B016_B291 (engine10), read before and after
+02D301 02D302 gap ; inside B016_B2FE (engine10), read before and after
 02DCA1 02DCD1 gap ; inside B016_BC92 (engine10), read before and after
 02E011 02E031 gap ; read before and after, no label before it in the bank
 02E035 02E041 gap ; read before and after, no label before it in the bank
@@ -181,10 +182,12 @@
 02F804 02F855 gap ; inside B017_96BF (engine10), read before and after
 030030 030034 gap ; inside ButterflyCatchRunState (engine10), read before and after
 030036 030038 gap ; inside ButterflyCatchRunState (engine10), read before and after
+030366 030367 gap ; inside B018_A361 (engine10), read before and after
+030369 03036A gap ; inside B018_A361 (engine10), read before and after
+03036C 03036D gap ; inside B018_A361 (engine10), read before and after
 031EF1 031EF6 gap ; inside B018_BEF0 (engine10), read before and after
-032007 03200A gap ; read before and after, no label before it in the bank
+032007 03200B gap ; read before and after, no label before it in the bank
 032096 03209A gap ; inside B019_A092 (engine10), read before and after
-0323B1 032400 gap ; inside B019_A3B0 (engine10), read before and after
 032402 032432 gap ; inside B019_A3B0 (engine10), read before and after
 032577 03257B gap ; inside PipelinesMain (engine10), read before and after
 032A45 032A47 gap ; inside B019_AA3F (engine10), read before and after
@@ -307,8 +310,11 @@
 034641 034642 gap ; inside B01A_8527 (engine10), read before and after
 034679 03467A gap ; inside B01A_8527 (engine10), read before and after
 0346B1 0346B2 gap ; inside B01A_869F (engine10), read before and after
+03621C 03621D gap ; inside B01B_A21A (engine10), read before and after
 0363FF 036400 gap ; inside B01B_A3F7 (engine10), read before and after
 0364F3 0364F5 gap ; inside B01B_A4F1 (engine10), read before and after
+036500 036501 gap ; inside B01B_A4FD (engine10), read before and after
+03691F 036920 gap ; inside SpinBallMain (engine10), read before and after
 036ECC 036EDC gap ; inside B01B_AEC3 (engine10), read before and after
 036EEC 036EF8 gap ; inside B01B_AEC3 (engine10), read before and after
 036F00 036F10 gap ; inside B01B_AEC3 (engine10), read before and after
@@ -376,8 +382,6 @@
 037B86 037BA3 gap ; inside B01B_B4A3 (engine10), read before and after
 037BEE 037BF3 gap ; inside B01B_B4A3 (engine10), read before and after
 037C61 037C7A gap ; inside B01B_B4A3 (engine10), read before and after
-0380F7 03810C gap ; inside B01C_A0F1 (engine10), read before and after
-0389FD 0389FF gap ; inside B01C_A9F3 (engine10), read before and after
 038D2F 038D31 gap ; inside B01C_AD2D (engine10), read before and after
 038D37 038D3D gap ; inside B01C_AD35 (engine10), read before and after
 038DAB 038DD3 gap ; inside B01C_ADA5 (engine10), read before and after
@@ -471,15 +475,11 @@
 03E51E 03E524 gap ; inside SpawnPauseObject (engine10), read before and after
 03E526 03E528 gap ; inside SpawnPauseObject (engine10), read before and after
 03FD93 03FD95 gap ; inside LFD91 (engine10), read before and after
-03FDED 03FDF3 gap ; inside LFDEC (engine10), read before and after
 03FF0E 03FFFA gap ; inside LFED7 (engine10), read before and after
 04C53F 04C54A gap ; inside B026_8537 (g11_fungi), read before and after
-0580F7 05810C gap ; inside ApplySoundMute (g11_fungi), read before and after
-05A2E7 05A304 gap ; inside B02D_A2E5 (g11_fungi), read before and after
 05D6CC 05D6DE gap ; inside TryEnterCell (g11_fungi), read before and after
 05D6E0 05D6E2 gap ; inside TryEnterCell (g11_fungi), read before and after
 05EBD1 05EBD2 gap ; inside LEBC6 (g11_fungi), read before and after
-0780F7 07810C gap ; inside ApplySoundMute (menu), read before and after
 07CC3C 07CC3E gap ; inside LaunchSubGame (menu), read before and after
 07CC4A 07CC4B gap ; inside LaunchSubGame (menu), read before and after
 07CC6E 07CC70 gap ; inside LaunchChrBase (menu), read before and after
@@ -610,16 +610,11 @@
 0BC4E4 0BC4E8 gap ; inside LC4E0 (g09_earth_sstarfighter), read before and after
 0BC4F6 0BC4FA gap ; inside LC4F2 (g09_earth_sstarfighter), read before and after
 0BC508 0BC50C gap ; inside LC504 (g09_earth_sstarfighter), read before and after
-0BD50A 0BD511 gap ; inside LD509 (g09_earth_sstarfighter), read before and after
-0BD532 0BD533 gap ; inside LD529 (g09_earth_sstarfighter), read before and after
-0BD534 0BD541 gap ; inside LD529 (g09_earth_sstarfighter), read before and after
+0BD532 0BD541 gap ; inside LD529 (g09_earth_sstarfighter), read before and after
 0BF8A9 0BF8B1 gap ; inside LF898 (g09_earth_sstarfighter), read before and after
 0BF8C1 0BF8C9 gap ; inside LF898 (g09_earth_sstarfighter), read before and after
 0BF961 0BF963 gap ; inside LF95D (g09_earth_sstarfighter), read before and after
 0BFD3B 0BFD3D gap ; inside LFD3A (g09_earth_sstarfighter), read before and after
-0BFD60 0BFDF7 gap ; inside UploadPaletteDma (g09_earth_sstarfighter), read before and after
-0BFDF8 0BFDFF gap ; inside UploadPaletteDma (g09_earth_sstarfighter), read before and after
-0BFF72 0BFFFA gap ; inside LFF68 (g09_earth_sstarfighter), read before and after
 0C2133 0C2134 gap ; inside B061_8121 (g10_fire_fight), read before and after
 0C21C7 0C21C8 gap ; inside B061_81B5 (g10_fire_fight), read before and after
 0C21FB 0C21FC gap ; inside B061_81E9 (g10_fire_fight), read before and after
@@ -687,7 +682,6 @@
 0C35BF 0C35C0 gap ; inside B061_95AD (g10_fire_fight), read before and after
 0C3633 0C3634 gap ; inside B061_9621 (g10_fire_fight), read before and after
 0C367F 0C3680 gap ; inside B061_966D (g10_fire_fight), read before and after
-0C40F7 0C410C gap ; inside B062_80F1 (g10_fire_fight), read before and after
 0C601F 0C6023 gap ; inside B063_A001 (g10_fire_fight), read before and after
 0C617B 0C617D gap ; inside B063_A175 (g10_fire_fight), read before and after
 0C6198 0C619C gap ; inside B063_A194 (g10_fire_fight), read before and after
@@ -714,7 +708,6 @@
 0C6870 0C6874 gap ; inside B063_A86C (g10_fire_fight), read before and after
 0C68A8 0C68AC gap ; inside B063_A8A4 (g10_fire_fight), read before and after
 0C68E0 0C68E4 gap ; inside B063_A8DC (g10_fire_fight), read before and after
-0C68F0 0C6906 gap ; inside B063_A8EF (g10_fire_fight), read before and after
 0FCA64 0FCA6A gap ; inside LCA59 (g10_fire_fight), read before and after
 10002D 10002E gap ; inside B080_801B (g12_quick_shot), read before and after
 100075 100076 gap ; inside B080_8063 (g12_quick_shot), read before and after
@@ -725,11 +718,8 @@
 100201 100202 gap ; inside B080_81EF (g12_quick_shot), read before and after
 100229 10022A gap ; inside B080_8217 (g12_quick_shot), read before and after
 102F2A 102F36 gap ; inside B081_AF17 (g12_quick_shot), read before and after
-1060F7 10610C gap ; inside B083_80F1 (g12_quick_shot), read before and after
 11C3A3 11C3A5 gap ; inside LC394 (g12_quick_shot), read before and after
 129603 129645 gap ; inside B094_94EB (g13_leap), read before and after
-12A0F7 12A10C gap ; inside ApplySoundMute (g13_leap), read before and after
-12A9FD 12A9FF gap ; inside B095_89F3 (g13_leap), read before and after
 12ADCF 12ADD1 gap ; inside B095_8DCD (g13_leap), read before and after
 12B0A1 12B0AC gap ; inside B095_909C (g13_leap), read before and after
 12B0EA 12B11C gap ; inside B095_90CC (g13_leap), read before and after
@@ -795,12 +785,13 @@
 12F5C6 12F5C8 gap ; inside State4Dispatch (g13_leap), read before and after
 12FC7D 12FC83 gap ; inside B097_BC7A (g13_leap), read before and after
 13C4E6 13C4E8 gap ; inside LC4D7 (g13_leap), read before and after
-13ECF1 13ED03 gap ; inside LECE3 (g13_leap), read before and after
+13D5E9 13D5EC gap ; inside LD5E0 (g13_leap), read before and after
 157AA0 157AA5 gap ; inside B0AB_99A0 (g14_sky_fighter), read before and after
 159F6C 159FA4 gap ; inside B0AC_9F54 (g14_sky_fighter), read before and after
 1733E1 1733E3 gap ; read before and after, no label before it in the bank
 173A71 173A76 gap ; read before and after, no label before it in the bank
 17748B 177490 gap ; inside B0BB_938B (g15_road_race), read before and after
+17CCE3 17CCE4 gap ; inside LCCD7 (g15_road_race), read before and after
 17CD16 17CD17 gap ; inside LCD12 (g15_road_race), read before and after
 17CD1B 17CD1C gap ; inside LCD12 (g15_road_race), read before and after
 17CD22 17CD23 gap ; inside LCD12 (g15_road_race), read before and after
@@ -811,9 +802,7 @@
 1994F7 1994F9 gap ; inside B0CC_94F5 (g16_matching_diamonds), read before and after
 1997C6 1997D4 gap ; inside B0CC_97C4 (g16_matching_diamonds), read before and after
 199810 199844 gap ; inside B0CC_97F4 (g16_matching_diamonds), read before and after
-19A44E 19A456 gap ; inside B0CD_A44C (g16_matching_diamonds), read before and after
 19D578 19D579 gap ; inside LD573 (g16_matching_diamonds), read before and after
-1B80F7 1B810C gap ; inside ApplySoundMute (g17_paddle_ball), read before and after
 1BD9C8 1BD9CB gap ; inside LD9C5 (g17_paddle_ball), read before and after
 1C0013 1C0019 gap ; inside B0E0_8001 (g18_smart_monkey), read before and after
 1C002F 1C0031 gap ; inside B0E0_8001 (g18_smart_monkey), read before and after
@@ -824,7 +813,6 @@
 1C0319 1C0324 gap ; inside B0E0_8311 (g18_smart_monkey), read before and after
 1C0601 1C0610 gap ; inside B0E0_85FD (g18_smart_monkey), read before and after
 1C0709 1C0714 gap ; inside B0E0_8701 (g18_smart_monkey), read before and after
-1D80F7 1D810C gap ; inside ApplySoundMute (g18_smart_monkey), read before and after
 1F7008 1F701E gap ; inside B0FB_9000 (g19_fun_moves), read before and after
 1F7042 1F7044 gap ; inside B0FB_9000 (g19_fun_moves), read before and after
 1F704E 1F7054 gap ; inside B0FB_9000 (g19_fun_moves), read before and after
@@ -869,6 +857,7 @@
 1F7972 1F7973 gap ; inside B0FB_9960 (g19_fun_moves), read before and after
 1F7C9A 1F7C9B gap ; inside B0FB_9C88 (g19_fun_moves), read before and after
 1F7CDA 1F7CDB gap ; inside B0FB_9CC8 (g19_fun_moves), read before and after
+1F8224 1F8225 gap ; inside B0FC_A219 (g19_fun_moves), read before and after
 1F822D 1F8230 gap ; inside B0FC_A219 (g19_fun_moves), read before and after
 1F8231 1F8232 gap ; inside B0FC_A219 (g19_fun_moves), read before and after
 1F8365 1F8366 gap ; inside B0FC_A357 (g19_fun_moves), read before and after
@@ -895,9 +884,7 @@
 1F9699 1F969A gap ; inside B0FC_B690 (g19_fun_moves), read before and after
 1F969D 1F969E gap ; inside B0FC_B690 (g19_fun_moves), read before and after
 1F96A1 1F96A2 gap ; inside B0FC_B690 (g19_fun_moves), read before and after
-1FA0F7 1FA10C gap ; inside ApplySoundMute (g19_fun_moves), read before and after
 1FC289 1FC28B gap ; inside LC27A (g19_fun_moves), read before and after
-2180F7 21810C gap ; inside ApplySoundMute (g20_pool_pro), read before and after
 21D235 21D236 gap ; inside LD230 (g20_pool_pro), read before and after
 21D23E 21D23F gap ; inside LD239 (g20_pool_pro), read before and after
 21D349 21D34C gap ; inside LD344 (g20_pool_pro), read before and after
@@ -920,7 +907,6 @@
 22D9C0 22D9D2 gap ; read before and after, no label before it in the bank
 22D9DA 22D9F2 gap ; read before and after, no label before it in the bank
 22DDCC 22DDE0 gap ; read before and after, no label before it in the bank
-23AB02 23AB09 gap ; inside B11D_8AF4 (g21_get_it_right), read before and after
 23B66C 23B6A0 gap ; inside B11D_9650 (g21_get_it_right), read before and after
 23C1C5 23C1C7 gap ; inside LC1C4 (g21_get_it_right), read before and after
 23C1CD 23C1CF gap ; inside LC1C4 (g21_get_it_right), read before and after
@@ -962,7 +948,6 @@
 23C2F4 23C2F7 gap ; inside LC263 (g21_get_it_right), read before and after
 23C885 23C887 gap ; inside LC86B (g21_get_it_right), read before and after
 23E839 23E83D gap ; inside DrawStageNametables (g21_get_it_right), read before and after
-2480F7 24810C gap ; inside ApplySoundMute (g22_smash_ball), read before and after
 2490EA 24911C gap ; inside B124_90CC (g22_smash_ball), read before and after
 24DC55 24DC5B gap ; inside LDC54 (g22_smash_ball), read before and after
 24DC7F 24DC81 gap ; inside LDC7D (g22_smash_ball), read before and after
@@ -972,7 +957,6 @@
 24DCA0 24DCAB gap ; inside LDC9B (g22_smash_ball), read before and after
 24DCAC 24DCAF gap ; inside LDC9B (g22_smash_ball), read before and after
 24DCB4 24DCB7 gap ; inside LDCB3 (g22_smash_ball), read before and after
-26A0F7 26A10C gap ; inside ApplySoundMute (g24_globs), read before and after
 26D0ED 26D109 gap ; inside LD0AD (g24_globs), read before and after
 26D10B 26D10D gap ; inside LD0AD (g24_globs), read before and after
 26D10F 26D11A gap ; inside LD0AD (g24_globs), read before and after
@@ -999,7 +983,6 @@
 279CD6 279CD7 gap ; inside B13C_9CC4 (g25_free_throws), read before and after
 279D02 279D03 gap ; inside B13C_9CF0 (g25_free_throws), read before and after
 279DDE 279DDF gap ; inside B13C_9DCC (g25_free_throws), read before and after
-27A0F7 27A10C gap ; inside B13D_80F1 (g25_free_throws), read before and after
 27C4DC 27C4DE gap ; inside LC4CD (g25_free_throws), read before and after
 2800CF 2800D0 gap ; inside B140_80BD (g26_chuck_holes), read before and after
 28013F 280140 gap ; inside B140_812D (g26_chuck_holes), read before and after
@@ -1011,6 +994,8 @@
 28029B 28029C gap ; inside B140_8289 (g26_chuck_holes), read before and after
 2802EF 2802F0 gap ; inside B140_82DD (g26_chuck_holes), read before and after
 28039F 2803A0 gap ; inside B140_838D (g26_chuck_holes), read before and after
+280522 280523 gap ; inside B140_8515 (g26_chuck_holes), read before and after
+282033 282034 gap ; inside B141_A02D (g26_chuck_holes), read before and after
 282CE2 282CE6 gap ; inside B141_ACDE (g26_chuck_holes), read before and after
 2865F7 2865FA gap ; inside B143_A5F5 (g26_chuck_holes), read before and after
 28664D 28664E gap ; inside B143_A64B (g26_chuck_holes), read before and after
@@ -1025,7 +1010,6 @@
 28686E 286872 gap ; inside B143_A80D (g26_chuck_holes), read before and after
 28687E 286882 gap ; inside B143_A80D (g26_chuck_holes), read before and after
 28688E 286892 gap ; inside B143_A80D (g26_chuck_holes), read before and after
-2868DD 2868DE gap ; inside B143_A8DC (g26_chuck_holes), read before and after
 2869DA 2869E2 gap ; inside B143_A8F2 (g26_chuck_holes), read before and after
 286ACA 286AD2 gap ; inside B143_A8F2 (g26_chuck_holes), read before and after
 286BBA 286BC2 gap ; inside B143_A8F2 (g26_chuck_holes), read before and after
@@ -1045,14 +1029,12 @@
 29A027 29A029 gap ; inside B14D_8001 (g27_space_shooter), read before and after
 29A20B 29A20E gap ; inside B14D_81FB (g27_space_shooter), read before and after
 29A30F 29A31E gap ; inside B14D_830B (g27_space_shooter), read before and after
-29D030 29D031 gap ; inside LD02F (g27_space_shooter), read before and after
 29D044 29D045 gap ; inside LD043 (g27_space_shooter), read before and after
 29D046 29D047 gap ; inside LD043 (g27_space_shooter), read before and after
 2A9477 2A9479 gap ; inside B154_9475 (g28_ricochet), read before and after
 2A9746 2A9754 gap ; inside B154_9744 (g28_ricochet), read before and after
 2A9792 2A97C4 gap ; inside B154_9774 (g28_ricochet), read before and after
 2AAEBE 2AAEC0 gap ; inside ApplyItem (g28_ricochet), read before and after
-2AB2D0 2AB315 gap ; inside B155_B2CE (g28_ricochet), read before and after
 2AD406 2AD408 gap ; inside LD405 (g28_ricochet), read before and after
 2AD409 2AD40A gap ; inside LD405 (g28_ricochet), read before and after
 2AD40C 2AD40D gap ; inside LD405 (g28_ricochet), read before and after
@@ -1089,10 +1071,9 @@
 2DA217 2DA21E gap ; inside B16D_820B (g31_patch_n_go), read before and after
 2DA31F 2DA32A gap ; inside B16D_8317 (g31_patch_n_go), read before and after
 2DA617 2DA622 gap ; inside B16D_860F (g31_patch_n_go), read before and after
+2DD735 2DD736 gap ; inside LD734 (g31_patch_n_go), read before and after
+2EA601 2EA602 gap ; inside B175_85A3 (g32_go_bang), read before and after
 2F806D 2F806F gap ; inside B17C_A06B (g33_road_works), read before and after
-2F81BB 2F8322 gap ; inside B17C_A1B9 (g33_road_works), read before and after
-2F9119 2F9123 gap ; inside B17C_B117 (g33_road_works), read before and after
-2FA3F7 2FA40C gap ; inside B17D_83F1 (g33_road_works), read before and after
 308055 308056 gap ; inside B184_8043 (g34_egg_catcher), read before and after
 3080E9 3080EA gap ; inside B184_80D7 (g34_egg_catcher), read before and after
 3081BD 3081BE gap ; inside B184_81AB (g34_egg_catcher), read before and after
@@ -1114,10 +1095,11 @@
 308665 308666 gap ; inside B184_8653 (g34_egg_catcher), read before and after
 308699 30869A gap ; inside B184_8687 (g34_egg_catcher), read before and after
 3086CD 3086CE gap ; inside B184_86BB (g34_egg_catcher), read before and after
+30B002 30B003 gap ; inside B185_B000 (g34_egg_catcher), read before and after
 30B13E 30B142 gap ; inside B185_B13A (g34_egg_catcher), read before and after
+30B21E 30B21F gap ; inside B185_B216 (g34_egg_catcher), read before and after
 30B461 30B462 gap ; inside B185_B452 (g34_egg_catcher), read before and after
 30C8DC 30C8DE gap ; inside LC8CD (g34_egg_catcher), read before and after
-3180F7 31810C gap ; inside ApplySoundMute (g35_drop_and_stock), read before and after
 31B1DC 31B1ED gap ; inside B18D_91DA (g35_drop_and_stock), read before and after
 31B30A 31B319 gap ; inside B18D_9306 (g35_drop_and_stock), read before and after
 31B502 31B50D gap ; inside B18D_94FA (g35_drop_and_stock), read before and after
@@ -1154,8 +1136,6 @@
 32A34A 32A34E gap ; inside B195_A346 (g36_target_shoot), read before and after
 32A45D 32A461 gap ; inside B195_A459 (g36_target_shoot), read before and after
 32ABCF 32ABD1 gap ; inside B195_ABBE (g36_target_shoot), read before and after
-32C0F7 32C100 gap ; inside LC0F1 (g36_target_shoot), read before and after
-32C101 32C10C gap ; inside LC0F1 (g36_target_shoot), read before and after
 32D411 32D413 gap ; inside LD402 (g36_target_shoot), read before and after
 32E055 32E056 gap ; inside LE043 (g36_target_shoot), read before and after
 32E15D 32E15E gap ; inside LE14B (g36_target_shoot), read before and after
@@ -1180,7 +1160,6 @@
 32E6B5 32E6B6 gap ; inside LE6A3 (g36_target_shoot), read before and after
 32F807 32F870 gap ; inside LF30E (g36_target_shoot), read before and after
 32F871 32F890 gap ; inside LF30E (g36_target_shoot), read before and after
-32F891 32F90A gap ; inside LF30E (g36_target_shoot), read before and after
 33C037 33C038 gap ; inside LC025 (g37_dragon_s_tail), read before and after
 33C04F 33C050 gap ; inside LC03D (g37_dragon_s_tail), read before and after
 33C067 33C068 gap ; inside LC055 (g37_dragon_s_tail), read before and after
@@ -1215,10 +1194,10 @@
 348735 348736 gap ; inside B1A4_8723 (g38_flying_fish), read before and after
 348751 348752 gap ; inside B1A4_873F (g38_flying_fish), read before and after
 34876D 34876E gap ; inside B1A4_875B (g38_flying_fish), read before and after
-348BF6 348C0B gap ; inside B1A4_8BF0 (g38_flying_fish), read before and after
+34A22D 34A22E gap ; inside B1A5_A225 (g38_flying_fish), read before and after
 34A8C8 34A8CC gap ; inside B1A5_A8BD (g38_flying_fish), read before and after
-34F304 34F326 gap ; inside EmptyStub (g38_flying_fish), read before and after
 352049 35204D gap ; inside B1A9_A045 (g39_bulls_eye), read before and after
+352502 352503 gap ; inside B1A9_A4F2 (g39_bulls_eye), read before and after
 35250B 35250E gap ; inside B1A9_A4F2 (g39_bulls_eye), read before and after
 356037 356038 gap ; inside B1AB_8025 (g39_bulls_eye), read before and after
 356063 356064 gap ; inside B1AB_8051 (g39_bulls_eye), read before and after
@@ -1235,6 +1214,8 @@
 3563DB 3563DC gap ; inside B1AB_83C9 (g39_bulls_eye), read before and after
 356417 356418 gap ; inside B1AB_8405 (g39_bulls_eye), read before and after
 35C8DC 35C8DE gap ; inside LC8CD (g39_bulls_eye), read before and after
+366011 366012 gap ; inside B1B3_A00F (g40_grow_and_mow), read before and after
+366015 366016 gap ; inside B1B3_A013 (g40_grow_and_mow), read before and after
 366A0C 366A0E gap ; inside DrawGameOverBlock (g40_grow_and_mow), read before and after
 366A14 366A16 gap ; inside DrawGameOverBlock (g40_grow_and_mow), read before and after
 366A1C 366A1E gap ; inside DrawGameOverBlock (g40_grow_and_mow), read before and after
@@ -1290,12 +1271,10 @@
 36A31B 36A31C gap ; inside B1B5_8309 (g40_grow_and_mow), read before and after
 36D169 36D16B gap ; inside LD15A (g40_grow_and_mow), read before and after
 370FE5 370FF0 gap ; read before and after, no label before it in the bank
-378AF6 378B0B gap ; inside B1BC_8AF0 (g41_jewels), read before and after
 37A0AC 37A0AD gap ; inside B1BD_A0A2 (g41_jewels), read before and after
 37A0AE 37A0AF gap ; inside B1BD_A0A2 (g41_jewels), read before and after
 37A0B0 37A0B1 gap ; inside B1BD_A0A2 (g41_jewels), read before and after
 37A0B2 37A0B3 gap ; inside B1BD_A0A2 (g41_jewels), read before and after
-37B399 37B39A gap ; inside B1BD_B398 (g41_jewels), read before and after
 37D01E 37D020 gap ; inside LD000 (g41_jewels), read before and after
 37D022 37D024 gap ; inside LD000 (g41_jewels), read before and after
 37D026 37D028 gap ; inside LD000 (g41_jewels), read before and after
@@ -1309,7 +1288,6 @@
 37D284 37D285 gap ; inside LD272 (g41_jewels), read before and after
 37D2BC 37D2BD gap ; inside LD2AA (g41_jewels), read before and after
 37D514 37D516 gap ; inside LD505 (g41_jewels), read before and after
-37E42A 37E4FA gap ; inside LE41D (g41_jewels), read before and after
 380099 38009A gap ; inside B1C0_8087 (g42_paint), read before and after
 3800E1 3800E2 gap ; inside B1C0_80CF (g42_paint), read before and after
 3801F9 3801FA gap ; inside B1C0_81E7 (g42_paint), read before and after
@@ -1332,16 +1310,16 @@
 380671 380672 gap ; inside B1C0_865F (g42_paint), read before and after
 38068D 38068E gap ; inside B1C0_867B (g42_paint), read before and after
 3806A9 3806AA gap ; inside B1C0_8697 (g42_paint), read before and after
-3860F7 38610C gap ; inside B1C3_80F1 (g42_paint), read before and after
 386DCF 386DD1 gap ; inside B1C3_8DCD (g42_paint), read before and after
 38709D 3870AC gap ; inside B1C3_909C (g42_paint), read before and after
 3870E2 38711C gap ; inside B1C3_90CC (g42_paint), read before and after
 38D142 38D144 gap ; inside LD133 (g42_paint), read before and after
-38F310 38F332 gap ; inside LF2DD (g42_paint), read before and after
 39A209 39A214 gap ; inside B1CD_8201 (g43_road_ace), read before and after
-39D579 39D57B gap ; inside LD578 (g43_road_ace), read before and after
+39A402 39A403 gap ; inside B1CD_83F5 (g43_road_ace), read before and after
 39D595 39D596 gap ; inside LD58D (g43_road_ace), read before and after
+3A800D 3A800E gap ; inside B1D4_A001 (g44_sea_destroyer), read before and after
 3A802D 3A802F gap ; inside B1D4_A001 (g44_sea_destroyer), read before and after
+3A8BC9 3A8BCA gap ; inside B1D4_ABB1 (g44_sea_destroyer), read before and after
 3AA05F 3AA060 gap ; inside B1D5_804D (g44_sea_destroyer), read before and after
 3AA087 3AA088 gap ; inside B1D5_8075 (g44_sea_destroyer), read before and after
 3AA09F 3AA0A0 gap ; inside B1D5_808D (g44_sea_destroyer), read before and after
@@ -1364,12 +1342,12 @@
 3AA44B 3AA44C gap ; inside B1D5_8439 (g44_sea_destroyer), read before and after
 3AA50F 3AA510 gap ; inside B1D5_84FD (g44_sea_destroyer), read before and after
 3AC4DD 3AC4DF gap ; inside LC4CE (g44_sea_destroyer), read before and after
-3AECF1 3AED03 gap ; inside LECE3 (g44_sea_destroyer), read before and after
-3B8A03 3B8A18 gap ; inside B1DC_89FD (g45_sky_mission), read before and after
 3BB2AF 3BB2B3 gap ; inside B1DD_B2A5 (g45_sky_mission), read before and after
 3BB2B5 3BB2C1 gap ; inside B1DD_B2A5 (g45_sky_mission), read before and after
+3BB2CE 3BB2CF gap ; inside B1DD_B2A5 (g45_sky_mission), read before and after
 3BB2DF 3BB2E3 gap ; inside B1DD_B2D5 (g45_sky_mission), read before and after
 3BB2E5 3BB2F1 gap ; inside B1DD_B2D5 (g45_sky_mission), read before and after
+3C8010 3C8011 gap ; inside B1E4_A001 (g46_surfs_up), read before and after
 3C80F0 3C80F4 gap ; inside B1E4_A0EC (g46_surfs_up), read before and after
 3C813C 3C8140 gap ; inside B1E4_A138 (g46_surfs_up), read before and after
 3C827C 3C8280 gap ; inside B1E4_A278 (g46_surfs_up), read before and after
@@ -1412,7 +1390,6 @@
 3CA7DF 3CA800 gap ; inside B1E5_87CF (g46_surfs_up), read before and after
 3CA87D 3CA87E gap ; inside B1E5_886B (g46_surfs_up), read before and after
 3CC0DC 3CC0DE gap ; inside LC0CD (g46_surfs_up), read before and after
-3D68F6 3D690B gap ; inside B1EB_88F0 (g47_lawn_gems), read before and after
 3D900A 3D900D gap ; inside B1EC_9000 (g47_lawn_gems), read before and after
 3D9020 3D9022 gap ; inside B1EC_9000 (g47_lawn_gems), read before and after
 3D9024 3D902A gap ; inside B1EC_9000 (g47_lawn_gems), read before and after
@@ -1451,12 +1428,10 @@
 3DA17F 3DA181 gap ; inside HandlePlayerPad (g47_lawn_gems), read before and after
 3DA183 3DA189 gap ; inside HandlePlayerPad (g47_lawn_gems), read before and after
 3DA5FC 3DA600 gap ; inside B1ED_A5FA (g47_lawn_gems), read before and after
-3DC8A6 3DC8DF gap ; inside LC89F (g47_lawn_gems), read before and after
 3DCD6B 3DCD6D gap ; inside LCD69 (g47_lawn_gems), read before and after
 3DCF6D 3DCF6F gap ; inside LCF6B (g47_lawn_gems), read before and after
 3DD862 3DD864 gap ; inside LD85E (g47_lawn_gems), read before and after
-3DE802 3DE823 gap ; inside LE481 (g47_lawn_gems), read before and after
-3F68F6 3F690B gap ; inside B1FB_88F0 (g49_sub_hunter), read before and after
+3FA306 3FA308 gap ; inside B1FD_A301 (g49_sub_hunter), read before and after
 3FA5DC 3FA5DD gap ; inside B1FD_A5D9 (g49_sub_hunter), read before and after
 3FA5DE 3FA5DF gap ; inside B1FD_A5D9 (g49_sub_hunter), read before and after
 3FA80C 3FA80D gap ; inside B1FD_A807 (g49_sub_hunter), read before and after
@@ -1472,7 +1447,6 @@
 3FAB42 3FAB43 gap ; inside B1FD_AB41 (g49_sub_hunter), read before and after
 3FAB44 3FAB45 gap ; inside B1FD_AB41 (g49_sub_hunter), read before and after
 3FAB46 3FAB47 gap ; inside B1FD_AB41 (g49_sub_hunter), read before and after
-3FAD02 3FAD03 gap ; inside B1FD_ACFC (g49_sub_hunter), read before and after
 3FB488 3FB48C gap ; inside B1FD_B485 (g49_sub_hunter), read before and after
 3FB498 3FB49C gap ; inside B1FD_B495 (g49_sub_hunter), read before and after
 3FB4A6 3FB4A7 gap ; inside B1FD_B4A5 (g49_sub_hunter), read before and after
@@ -1485,11 +1459,9 @@
 3FB87F 3FB880 gap ; inside B1FD_B82E (g49_sub_hunter), read before and after
 3FB881 3FB882 gap ; inside B1FD_B82E (g49_sub_hunter), read before and after
 3FB883 3FB884 gap ; inside B1FD_B82E (g49_sub_hunter), read before and after
-3FB88D 3FB8A6 gap ; inside B1FD_B82E (g49_sub_hunter), read before and after
 3FB94D 3FB94F gap ; inside B1FD_B8F2 (g49_sub_hunter), read before and after
 3FBB80 3FBB82 gap ; inside B1FD_BB79 (g49_sub_hunter), read before and after
 3FBB90 3FBB92 gap ; inside B1FD_BB89 (g49_sub_hunter), read before and after
 3FBC8D 3FBC8F gap ; inside B1FD_BC87 (g49_sub_hunter), read before and after
 3FBC9B 3FBC9D gap ; inside B1FD_BC95 (g49_sub_hunter), read before and after
 3FBCA7 3FBCAB gap ; inside B1FD_BCA3 (g49_sub_hunter), read before and after
-3FC8A6 3FC8DF gap ; inside LC89F (g49_sub_hunter), read before and after
