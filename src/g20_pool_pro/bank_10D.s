@@ -787,7 +787,9 @@ B10D_A6D4:
     BEQ B10D_A6E9               ; A6D9
     .byte $AD
 ; data region $21A6DC-$21A6DC (code): code reachable from executed code but not decoded: BEQ fall-through at $A6D9
-    .byte $35,$0A
+    .byte $35
+; data region $21A6DD-$21A6DD (code): bank 10D $A6DD: high operand byte of LDA $0A35 at $A6DB, straight-line code after BEQ $A6E9 at $A6D9 (decoded code), on the not-taken side of that BEQ (LDA $0A35 / CMP #$00 at $A6D4: taken in every recording, the opcode at $A6DB has only the taken branch's discarded read); the read flag in the log is only the discarded read of the page-crossing BCC at $A615; the bytes after it are noted at $A6DE
+    .byte $0A
 ; data region $21A6DE-$21A6E8 (code): code reachable from executed code but not decoded: LDA fall-through at $A6DB, reached by BEQ fall-through at $A6D9
     .byte $8D,$34,$0A,$A9,$00,$8D,$35,$0A,$4C,$A2,$A5
 B10D_A6E9:
@@ -961,7 +963,9 @@ B10D_A849:
     LDA BallY                   ; A850
     CMP #$90                    ; A853
     BCC B10D_A85A               ; A855
-    .byte $4C,$BF
+    .byte $4C
+; data region $21A858-$21A858 (code): bank 10D $A858: low operand byte of JMP $A9BF at $A857, straight-line code after BCC $A85A at $A855 (decoded code), reached when BCS $A85A at $A84E (CMP #$2F) and that BCC (LDA $0650 / CMP #$90) both fall through; one of the two was taken in every recording; the read flag in the log is only the discarded read of the page-crossing BEQ at $A8F4; the bytes after it are noted at $A859
+    .byte $BF
 ; data region $21A859-$21A859 (code): bank 10D $A859: high byte of the JMP $A9BF at $A857, taken when BallX is below $2F and BallY is $90 or more (the BCS at $A84E and BCC at $A855 fall through); its other bytes are identified
     .byte $A9
 B10D_A85A:

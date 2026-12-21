@@ -1,5 +1,5 @@
 ; Free Throws -- bank $13F, file $27E000-$27FFFF, CPU $E000-$FFFF
-; code 5195 bytes, CPU data 34, graphics 0, untouched 5544
+; code 5292 bytes, CPU data 34, graphics 0, untouched 5544
 .segment "BANK_13F"
 
 ; data region $27E000-$27E027 (unused): bank number byte $1E (twice the bank's place in the program block, like $1C at $13E:$C000), then five small library routines that nothing calls: a byte stack at $0600 with pointer $0D (init $0D = $FF; push/pull with X; push/pull with Y), each ending RTS; the same bytes start the fixed bank of almost every game in the ROM; no operand, word or immediate pair for $E000-$E027 in banks 138-13F (the words that match are in graphics or in the note period table)
@@ -1168,6 +1168,7 @@ LECDE:
     TAX                         ; ECE7
     BNE LECDE                   ; ECE8
     RTS                         ; ECEA
+; data region $27ECEB-$27ECEB (unused): bank 13F $ECEB: the opcode of STA $04 that begins the never-run library routine in the next line (A * 4 + $C001 into $04/$05, JSR $EC9E; it starts on the byte after the RTS at $ECEA); no operand, word or immediate pair in banks 138-13F gives $ECEB. Its only read flag is the dummy read after that RTS
     .byte $85
 ; data region $27ECEC-$27ED0B (unused): never-run code inside a routine whose bytes before $ECEC are identified: (operand of STA $04), LDA #$00, STA $05, ASL $04, ROL $05, ASL $04, ROL $05, LDA $04, CLC, ADC #$01, STA $04, LDA $05, ADC #$C0, STA $05, LDY #$00, JSR $EC9E, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 138-13F outside this run gives an address in it, and no decoded code branches into it
     .byte $04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18
@@ -1193,6 +1194,7 @@ SpawnObjectSlot4:
     STA $07                     ; ED2A
     JSR SpawnObject             ; ED2C
     RTS                         ; ED2F
+; data region $27ED30-$27ED30 (unused): bank 13F $ED30: the opcode of LDA #$05 that begins the never-run library routine in the next line (LDA #$05 / STA $06 / LDA #$0E / STA $07 / JSR $ED54 / RTS; it starts on the byte after the RTS at $ED2F); no operand, word or immediate pair in banks 138-13F gives $ED30. Its only read flag is the dummy read after that RTS
     .byte $A9
 ; data region $27ED31-$27ED47 (unused): never-run code inside a routine whose bytes before $ED31 are identified: (operand of LDA #$05), STA $06, LDA #$0E, STA $07, JSR $ED54, RTS, LDA #$0E, STA $06, LDA #$0F, STA $07, JSR $ED54, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 138-13F outside this run gives $ED3C, and no decoded code branches into it
     .byte $05,$85,$06,$A9,$0E,$85,$07,$20,$54,$ED,$60,$A9,$0E,$85,$06,$A9
@@ -1296,6 +1298,7 @@ CheckAnimLastTick:
     CMP ObjAnimTicks,X          ; EDFB
 LEDFE:
     RTS                         ; EDFE
+; data region $27EDFF-$27EDFF (unused): bank 13F $EDFF: the opcode of LDA $0910,X that begins the never-run library routine in the next line (OR of the six speed bytes $0910-$0960 of object X, RTS; it starts on the byte after the RTS at $EDFE); no operand, word or immediate pair in banks 138-13F gives $EDFF. Its only read flag is the dummy read after that RTS
     .byte $BD
 ; data region $27EE00-$27EE11 (unused): never-run code inside a routine whose bytes before $EE00 are identified: (operand of LDA $0910,X), ORA $0920,X, ORA $0930,X, ORA $0940,X, ORA $0950,X, ORA $0960,X, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 138-13F outside this run gives an address in it, and no decoded code branches into it
     .byte $10,$09,$1D,$20,$09,$1D,$30,$09,$1D,$40,$09,$1D,$50,$09,$1D,$60
@@ -1303,6 +1306,7 @@ LEDFE:
 EmptyRoutine:
 ; a lone RTS; called before every SpawnObject wrapper call of the game and of the map records
     RTS                         ; EE12
+; data region $27EE13-$27EE13 (unused): bank 13F $EE13: the opcode of LDA $0840,X that begins the never-run library routine in the next line (the position of object X to $12-$15, RTS; it starts on the byte after the RTS at $EE12); no operand, word or immediate pair in banks 138-13F gives $EE13. Its only read flag is the dummy read after that RTS
     .byte $BD
 ; data region $27EE14-$27EE27 (unused): never-run code inside a routine whose bytes before $EE14 are identified: (operand of LDA $0840,X), STA $12, LDA $0850,X, STA $13, LDA $0870,X, STA $14, LDA $0880,X, STA $15, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 138-13F outside this run gives an address in it, and no decoded code branches into it
     .byte $40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$70,$08,$85,$14,$BD,$80
@@ -2036,15 +2040,65 @@ LF4E6:
 LF4EB:
     RTS                         ; F4EB
 ; data region $27F4EC-$27F509 (unused): never-run code (after the RTS at $F4EB): LDA $80, AND #4, BEQ; if $0840,X - $7E is above $78 then $7E plus 1; LDA $80, AND #8, BEQ (its operand is identified); called only from the never-run routine $F42E (JSR $F4EC); no other JSR/JMP operand, word or immediate pair in banks 138-13F gives $F4EC
-    .byte $A5,$80,$29,$04,$F0,$13,$BD,$40,$08,$38,$E5,$7E,$C9,$78,$F0,$09
-    .byte $90,$07,$A5,$7E,$18,$69,$01,$85,$7E,$A5,$80,$29,$08,$F0,$11
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA MapScrollFlags          ; F4EC
+    AND #$04                    ; F4EE
+    BEQ LF505                   ; F4F0
+    LDA EVTYPosiL,X             ; F4F2
+    SEC                         ; F4F5
+    SBC MapSpeedY               ; F4F6
+    CMP #$78                    ; F4F8
+    BEQ LF505                   ; F4FA
+    BCC LF505                   ; F4FC
+    LDA MapSpeedY               ; F4FE
+    CLC                         ; F500
+    ADC #$01                    ; F501
+    STA MapSpeedY               ; F503
+LF505:
+    LDA MapScrollFlags          ; F505
+    AND #$08                    ; F507
+    BEQ LF51C                   ; F509
 ; data region $27F50B-$27F568 (unused): never-run code inside a routine whose bytes before $F50B are identified: LDA $0840,X, SEC, SBC $7E, CMP #$78, BCS $F51C, LDA $7E, SEC, SBC #$01, STA $7E, LDA $80, AND #$04, BEQ $F535, LDA $0870,X, SEC, SBC $7F, CMP #$80, BEQ $F535, BCC $F535, LDA $7F, CLC, ADC #$01, STA $7F, LDA $80, AND #$02 ...; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 138-13F outside this run gives $F54D, and no decoded code branches into it
-    .byte $BD,$40,$08,$38,$E5,$7E,$C9,$78,$B0,$07,$A5,$7E,$38,$E9,$01,$85
-    .byte $7E,$A5,$80,$29,$04,$F0,$13,$BD,$70,$08,$38,$E5,$7F,$C9,$80,$F0
-    .byte $09,$90,$07,$A5,$7F,$18,$69,$01,$85,$7F,$A5,$80,$29,$02,$F0,$11
-    .byte $BD,$70,$08,$38,$E5,$7F,$C9,$80,$B0,$07,$A5,$7F,$38,$E9,$01,$85
-    .byte $7F,$60,$20,$6E,$EC,$A5,$36,$29,$01,$F0,$12,$A9,$00,$9D,$40,$09
-    .byte $A9,$01,$9D,$50,$09,$A9,$00,$9D,$60,$09,$20,$FA,$F3,$60
+    LDA EVTYPosiL,X             ; F50B
+    SEC                         ; F50E
+    SBC MapSpeedY               ; F50F
+    CMP #$78                    ; F511
+    BCS LF51C                   ; F513
+    LDA MapSpeedY               ; F515
+    SEC                         ; F517
+    SBC #$01                    ; F518
+    STA MapSpeedY               ; F51A
+LF51C:
+    LDA MapScrollFlags          ; F51C
+    AND #$04                    ; F51E
+    BEQ LF535                   ; F520
+    LDA EVTXPosiL,X             ; F522
+    SEC                         ; F525
+    SBC MapSpeedX               ; F526
+    CMP #$80                    ; F528
+    BEQ LF535                   ; F52A
+    BCC LF535                   ; F52C
+    LDA MapSpeedX               ; F52E
+    CLC                         ; F530
+    ADC #$01                    ; F531
+    STA MapSpeedX               ; F533
+LF535:
+    LDA MapScrollFlags          ; F535
+    AND #$02                    ; F537
+    BEQ LF54C                   ; F539
+    LDA EVTXPosiL,X             ; F53B
+    SEC                         ; F53E
+    SBC MapSpeedX               ; F53F
+    CMP #$80                    ; F541
+    BCS LF54C                   ; F543
+    LDA MapSpeedX               ; F545
+    SEC                         ; F547
+    SBC #$01                    ; F548
+    STA MapSpeedX               ; F54A
+LF54C:
+    RTS                         ; F54C
+    .byte $20,$6E,$EC,$A5,$36,$29,$01,$F0,$12,$A9,$00,$9D,$40,$09,$A9,$01
+    .byte $9D,$50,$09,$A9,$00,$9D,$60,$09,$20,$FA,$F3,$60
 ; data region $27F569-$27F591 (unused): never-run code from $F569 (after the RTS at $F568): LDA ObjSpeedYLo,X, AND #$80, BEQ $F599, LDA EVTYPosiL,X, SEC, SBC #$18, CMP #$08, BCS $F583, clear $0920,X/$0930,X, RTS; $F583 LDA $36, AND #$80, BNE $F591, clear $0920,X/$0930,X, RTS (as the source decodes it); no JSR/JMP operand, word or immediate pair for $F569 in banks 138-13F and no decoded code branches into it
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA ObjSpeedYLo,X           ; F569

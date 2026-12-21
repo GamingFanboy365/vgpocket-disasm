@@ -292,6 +292,7 @@ StateMajor3:
     RTS                         ; C253
 SubGameTitleStage:
 ; 10 bytes $00, $01, $FF x8, never read; fits a title stage per sub-game (FAST RUNNER for 0, Rally RACER for 1), inferred
+; data region $03C254-$03C254 (unused): bank 01E $C254: first byte ($00, sub-game 0) of the ten-byte list SubGameTitleStage $C254-$C25D whose other nine bytes are the unused region at $03C255: no instruction has $C254 as its operand; the only indexed bases within reach are LDA $C1D3,Y / $C1D4,Y at $C64F-$C654 and $D0E5-$D0EA, the map record pointer table $C0D3 taken at +$100 for map numbers $80 and up, which would need map $C0, and that table has 18 words (maps 0-17); its CPU-read flag alone is the discarded read after the RTS at $C253
     .byte $00
 ; data region $03C255-$03C25D (unused): SubGameTitleStage $C254-$C25D: one byte per sub-game ($00, $01, then $FF eight times), nothing reads it (no $C254 operand, no indexed read); fits the title stage of each sub-game (stage 0 FAST RUNNER for sub-game 0, stage 1 Rally RACER for 1), inferred from its values; SubGameIRQHooks follows at $C25E
     .byte $01,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF
@@ -414,6 +415,7 @@ ClearGameRAM:
 LC343:
     RTS                         ; C343
 SubGameKeepHooks:
+; data region $03C344-$03C344 (table): bank 01E $C344: entry 0 ($FF, sub-game 0 Bandit Racer) of the ten-byte list SubGameKeepHooks $C344, read by LDA $C344,Y at $C28E (StateMajor4) and at $C33B with Y = SubGameNumber AND $0F; a traced run of Bandit Racer reads it at both with Y = 0
     .byte $FF,$FF,$FF,$00,$00,$00,$FF,$00,$FF,$FF
 PlaySubGameMusic:
     LDA SubGameNumber           ; C34E
@@ -1048,6 +1050,7 @@ LC659:
     LDA PpuMaskCopy             ; C7FB
     STA PPUMASK                 ; C7FD
     RTS                         ; C800
+; data region $03C801-$03C801 (unused): bank 01E $C801: opcode of LDA $5A, the first instruction of the entry $C801 whose remaining bytes are the unused region at $03C802 (it runs into the map drawing loop at $C80F); no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $C801 (the byte pairs $01,$C8 in the code at $C8AB, $C966, $CA7D, $CAB6, $CB2A and $F364 are an operand byte followed by an INY opcode); its CPU-read flag alone is the discarded read after the RTS at $C800
     .byte $A5
 ; data region $03C802-$03C80E (unused): first instructions of an entry at $C801 that nothing calls (LDA $5A, STA $5C, LDA $5E, STA $60, LDA $62, STA $64, LDA #$1E), which runs into the map drawing loop at $C80F; no operand, data word or immediate lo/hi pair for it in banks 010-01F
     .byte $5A,$85,$5C,$A5,$5E,$85,$60,$A5,$62,$85,$64,$A9,$1E
@@ -1406,6 +1409,7 @@ GetMapMetatile:
     INY                         ; CA7E
 LCA7F:
     RTS                         ; CA7F
+; data region $03CA80-$03CA80 (unused): bank 01E $CA80: opcode of LDA $17, the first instruction of the library routine $CA80 whose remaining bytes are the unused region at $03CA81; no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $CA80; its CPU-read flag alone is the discarded read after the RTS at $CA7F
     .byte $A5
 ; data region $03CA81-$03CA8D (unused): two library routines at $CA80 and $CAF4 that nothing calls: each looks up a metatile through the collision table ($74) and the quadrant table ($78) and stores its two bytes into the map buffer $7C00 (one horizontally, one vertically), the same code as $D285/$D2F9 in Egg Catcher; no operand, data word or immediate lo/hi pair for it in banks 010-01F
     .byte $17,$A8,$B1,$74,$85,$04,$C8,$B1,$74,$85,$05,$A4,$16,$B1,$04,$85
@@ -2677,7 +2681,9 @@ LD3F0:
     JSR TestHitOverlap          ; D401
     BCC LD409                   ; D404
 ; data region $03D406-$03D406 (code): JSR RecordHit at $D406: the fall-through of BCC $D409 at $D404 in the hit check loop (taken when TestHitOverlap finds an overlap)
-    .byte $20,$FD
+    .byte $20
+; data region $03D407-$03D407 (code): bank 01E $D407: the low operand byte of JSR RecordHit $D2FD at $D406, between the code regions at $03D406 (its opcode) and $03D408 (its high operand byte): the fall-through of BCC $D409 at $D404 in the hit check loop; its CPU-read flag alone is the discarded read of the taken branch at $D4F4 (page crossing)
+    .byte $FD
 ; data region $03D408-$03D408 (code): JSR RecordHit at $D406: the fall-through of BCC $D409 at $D404 in the hit check loop (taken when TestHitOverlap finds an overlap)
     .byte $D2
 LD409:
@@ -2719,6 +2725,7 @@ LD440:
     CPX #$06                    ; D441
     BNE LD416                   ; D443
     RTS                         ; D445
+; data region $03D446-$03D446 (unused): bank 01E $D446: opcode of LDX #$00, the first instruction of the hit check routine $D446 whose remaining bytes are the unused region at $03D447; no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $D446; its CPU-read flag alone is the discarded read after the RTS at $D445
     .byte $A2
 ; data region $03D447-$03D482 (unused): routine at $D446 that nothing calls: a hit check loop on the hit classes at $04E8,X and $04E8,Y (& $0F), marking $05F0,X/$05F0,Y, with JSR $D1EC, $D243, $D29A and RecordHit $D2FD, like the hit checks around it; no operand, data word or immediate lo/hi pair for it in banks 010-01F
     .byte $00,$BD,$E8,$04,$29,$0F,$F0,$2E,$A9,$FF,$9D,$F0,$05,$20,$EC,$D1
@@ -2817,6 +2824,7 @@ SetEngineSoundNear:
     STA EngineToneFlags         ; D51F
 LD521:
     RTS                         ; D521
+; data region $03D522-$03D522 (unused): bank 01E $D522: opcode of LDA $B7, the first instruction of the routine $D522 (EngineToneFlags |= $80, PlaySfx 1) whose remaining bytes are the unused region at $03D523; no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $D522; its CPU-read flag alone is the discarded read after the RTS at $D521
     .byte $A5
 ; data region $03D523-$03D52D (unused): routine at $D522 that nothing calls: EngineToneFlags |= $80, PlaySfx 1, RTS; no operand, data word or immediate lo/hi pair for it in banks 010-01F
     .byte $B7,$09,$80,$85,$B7,$A9,$01,$20,$39,$D8,$60
@@ -2853,6 +2861,7 @@ PlaySfx5:
     LDA #$05                    ; D558
     JSR PlaySfx                 ; D55A
     RTS                         ; D55D
+; data region $03D55E-$03D55E (unused): bank 01E $D55E: opcode of LDA $B7, the first instruction of the routine $D55E (EngineToneFlags |= $80, PlaySfx 6) whose remaining bytes are the unused region at $03D55F; no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $D55E; its CPU-read flag alone is the discarded read after the RTS at $D55D
     .byte $A5
 ; data region $03D55F-$03D569 (unused): routine at $D55E that nothing calls: EngineToneFlags |= $80, PlaySfx 6, RTS (the only use of effect 6); no operand, data word or immediate lo/hi pair for it in banks 010-01F
     .byte $B7,$09,$80,$85,$B7,$A9,$06,$20,$39,$D8,$60
@@ -2915,6 +2924,7 @@ LD5C8:
     STA EngineWobble            ; D5C8
     RTS                         ; D5CA
 LD5CB:
+; data region $03D5CB-$03D5CB (table): bank 01E $D5CB: entry 0 ($7E, speed 0) of the engine tone period low-byte table $D5CB, read by LDA $D5CB,X at $D587 and $D59B in EngineToneSpeed with X = EngineSpeedOld / 2 (LSR at $D585); traced runs of Motor Rally, Bandit Racer and River Racing read it at both with X = 0
     .byte $7E
 LD5CC:
     .byte $63,$48,$2D,$12,$F8,$DF,$C6,$AD,$94,$7C,$64,$4D,$36,$1F,$08,$F2
@@ -2978,6 +2988,7 @@ EngineToneNear:
 LD7F0:
     RTS                         ; D7F0
 LD7F1:
+; data region $03D7F1-$03D7F1 (table): bank 01E $D7F1: entry 0 ($B1, distance 0) of the 72-byte square-1 volume table $D7F1, read by LDA $D7F1,X at $D7CD in EngineToneNear with X = EngineNearDistance $B2, which CheckCarNearPlayer $D4E1 stores at $D511 just before it requests this tone (JSR SetEngineSoundNear at $D513): the absolute Y distance between a car and the player, stored only when below $48 (CMP #$48 / BCS at $D50D), so the index is 0-$47 and 0 is a car level with the player
     .byte $B1,$B1,$B2,$B2,$B3,$B3,$B4,$B4,$B5,$B5,$B6,$B6,$B7,$B7,$B8,$B8
     .byte $B9,$B9,$BA,$BA,$BB,$BB,$BC,$BC,$BD,$BD,$BE,$BE,$BF,$BF,$BF,$BF
     .byte $BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF,$BF
@@ -3084,6 +3095,7 @@ NextSfxByte:
 LD8D5:
     RTS                         ; D8D5
 LD8D6:
+; data region $03D8D6-$03D8D6 (unused): bank 01E $D8D6: low byte of entry 0 ($D8E6) of the effect stream table $D8D6, read by LDA $D8D6,Y at $D847 in PlaySfx with Y = 2 * effect; its high byte is the unused region at $03D8D7 and the same holds for it: every JSR PlaySfx follows LDA #$01, #$03, #$04 or #$05 ($D53A-$D55A; #$01 and #$06 in the uncalled $D522/$D55E), so Y is never 0; its CPU-read flag alone is the discarded read after the RTS at $D8D5
     .byte $E6
 LD8D7:
 ; data region $03D8D7-$03D8D7 (unused): high byte of entry 0 of the effect stream table $D8D6: effect 0 means none ($CD = 0) and is never started; PlaySfx $D839 is only called with effects 1, 3, 4 and 5 (LDA # before each JSR; effect 1 and 6 also from the unused $D522/$D55E)
@@ -3224,6 +3236,7 @@ GetDirectionVelocitySpeed4:
     RTS                         ; DA6F
 GetDirectionVelocitySpeed8:
 ; GetDirectionVelocity with Y = 8: table words $DAF1/$DB31[A] shifted left three times into $E0/$E1, $E2/$E3 (saves Y in $D0 but reloads it from $D1)
+; data region $03DA70-$03DA70 (code): bank 01E $DA70: opcode of STY $D0, the first instruction of GetDirectionVelocitySpeed8 $DA70-$DA9C, the target of JMP $DA70 at $D9EC (GetDirectionVelocity $D9E1: CPY #$08 / BNE $D9EF / JMP $DA70); no recording calls it with Y = 8, and the CPU-read flags on the routine's other bytes fit the discarded reads of LDA $DAF1,X / $DAF2,X at $DA01/$DA06 when X crosses into the next page (effective address - $100), not execution; its CPU-read flag alone is the discarded read after the RTS at $DA6F
     .byte $84,$D0,$0A,$A8,$B9,$F2,$DA,$85,$E1,$B9,$F1,$DA,$0A,$26,$E1,$0A
     .byte $26,$E1,$0A,$26,$E1,$85,$E0,$B9,$32,$DB,$85,$E3,$B9,$31,$DB,$0A
     .byte $26,$E3,$0A,$26,$E3,$0A,$26,$E3,$85,$E2,$A4,$D1,$60
@@ -3240,6 +3253,7 @@ SetEnemyVelocity:
     LDA WorkVecY+1              ; DAB2
     STA ObjHandlerLo,X          ; DAB4
     RTS                         ; DAB7
+; data region $03DAB8-$03DAB8 (unused): bank 01E $DAB8: opcode of STX $D0, the first instruction of a routine $DAB8-$DAF0 that nothing calls (ASL / TAX / the direction's X and Y speed words from $DAF1,X and $DB31,X, each shifted left three times, into $0400/$0410,Y and $0440/$0450,Y / LDX $D0 / RTS: the speed-8 variant of SetEnemyVelocity for a second object set); no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $DAB8; the CPU-read flags on the rest of it fit the discarded page-crossing reads of LDA $DAF1,X / $DAF2,X at $DA01/$DA06 (effective address - $100), and the one on $DAB8 the discarded read after the RTS at $DAB7
     .byte $86,$D0,$0A,$AA,$BD,$F1,$DA,$85,$E0,$BD,$F2,$DA,$06,$E0,$2A,$06
     .byte $E0,$2A,$06,$E0,$2A,$99,$10,$04,$A5,$E0,$99,$00,$04,$BD,$31,$DB
     .byte $85,$E2,$BD,$32,$DB,$06,$E2,$2A,$06,$E2,$2A,$06,$E2,$2A,$99,$50
@@ -3411,6 +3425,7 @@ LDE10:
     ADC WorkVecX+1              ; DE1C
     STA WorkStepX+1             ; DE1E
     RTS                         ; DE20
+; data region $03DE21-$03DE21 (unused): bank 01E $DE21: opcode of STA $EB, the first instruction of the routine $DE21 whose remaining bytes are the unused region at $03DE22; no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $DE21; its CPU-read flag alone is the discarded read after the RTS at $DE20
     .byte $85
 ; data region $03DE22-$03DE41 (unused): routine at $DE21 that nothing calls: $EB = A, copies $0600,X/$05C0,X/$0630,X to $E8-$EA, JSR $DD92, adds to $0630,X, carry clear / set result; no operand, data word or immediate lo/hi pair for it in banks 010-01F
     .byte $EB,$BD,$00,$06,$85,$E8,$BD,$C0,$05,$85,$E9,$BD,$30,$06,$85,$EA
@@ -3467,6 +3482,7 @@ LDE8B:
     PLA                         ; DE8B
     TAY                         ; DE8C
     RTS                         ; DE8D
+; data region $03DE8E-$03DE8E (unused): bank 01E $DE8E: opcode of LDA $0560,X, the first instruction of the routine $DE8E (the 16-direction variant of SetEnemyFrameDiv8) whose remaining bytes are the unused region at $03DE8F; no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $DE8E; its CPU-read flag alone is the discarded read after the RTS at $DE8D
     .byte $BD
 ; data region $03DE8F-$03DE9D (unused): routine at $DE8E that nothing calls: $0490,X = (($0560,X + 8) & $7F) / 16, the 16-direction variant of SetEnemyFrameDiv8 $DE9E; no operand, data word or immediate lo/hi pair for it in banks 010-01F
     .byte $60,$05,$18,$69,$08,$29,$7F,$4A,$4A,$4A,$4A,$9D,$90,$04,$60
@@ -3481,6 +3497,7 @@ SetEnemyFrameDiv8:
     LSR A                       ; DEA8
     STA ObjSpeedYLo,X           ; DEA9
     RTS                         ; DEAC
+; data region $03DEAD-$03DEAD (unused): bank 01E $DEAD: opcode of LDA $0560,X, the first instruction of the routine $DEAD, the first of the four uncalled routines in the unused region at $03DEAE; no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $DEAD (the byte pairs $AD,$DE in bank 013 at $AC01-$AC21 and bank 018 at $B144 are an operand byte followed by an LDA abs opcode or the reverse); its CPU-read flag alone is the discarded read after the RTS at $DEAC
     .byte $BD
 ; data region $03DEAE-$03DEF5 (unused): four routines that nothing calls: $DEAD ((($0560,X + 4) & $7F) / 8 | $10 to $0490,X), $DEBE ((($0560,X + 2) & $3F) / 4 to $0490,X), $DECC ($E0-$E3 to the speed bytes $04C0/$04D0/$0500/$0510 of object X) and $DEE1 (the same for object Y); no operand, data word or immediate lo/hi pair for it in banks 010-01F
     .byte $60,$05,$18,$69,$04,$29,$7F,$4A,$4A,$4A,$09,$10,$9D,$90,$04,$60
@@ -3534,6 +3551,7 @@ LDF37:
     BPL LDF37                   ; DF41
     LDA #$01                    ; DF43
     RTS                         ; DF45
+; data region $03DF46-$03DF46 (unused): bank 01E $DF46: first byte of the $00 fill that runs from the end of the last routine of bank 01E (RTS at $DF45) to $DFDF, the rest of which is the region at $03DF47: no operand, table word or lo/hi immediate pair in banks 010-01F gives $DF46; its CPU-read flag alone is the discarded read after the RTS at $DF45
     .byte $00
 ; data region $03DF47-$03DFDF (other): $00 fill from the end of the last routine of bank 01E (RTS at $DF45) to the end of the bank
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

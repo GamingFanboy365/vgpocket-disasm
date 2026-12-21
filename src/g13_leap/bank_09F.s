@@ -1,5 +1,5 @@
 ; Leap -- bank $09F, file $13E000-$13FFFF, CPU $E000-$FFFF
-; code 5370 bytes, CPU data 60, graphics 0, untouched 4385
+; code 5467 bytes, CPU data 60, graphics 0, untouched 4385
 .segment "BANK_09F"
 
 ; data region $13E000-$13E000 (unused): bank 09F $E000: bank number byte $1E (twice the bank's place in the module, the value the game stores in Addr8000Bank for MapRom8000, which halves it); never read in the recordings and no absolute operand for it in the module's code
@@ -721,7 +721,9 @@ LE7F9:
     .byte $01,$00,$01,$00,$01,$01,$01,$00,$01,$00,$01,$01,$00,$01,$01,$01
     .byte $00,$00,$00,$01,$01,$01,$01,$00,$00,$00,$00,$00,$00,$01,$01,$01
 LE819:
-    .byte $01,$00,$01,$00,$01,$01,$00,$00,$01,$00,$01
+    .byte $01,$00,$01,$00,$01,$01,$00,$00,$01,$00
+; data region $13E823-$13E823 (unused): bank 09F $E823: one byte ($01) inside the 16 patterns of 32 bytes ($00/$01) at $E679-$E878, noted on both sides ($E679 and $E824): read only through ($02),Y by the uncalled routine $E5C5 (pointer table $E659); no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $E823 and no branch targets it (the byte pair $23,$E8 at file $132461 is in bank 099, which holds no code (graphics or data); the byte pair $23,$E8 at file $13252F is in bank 099, which holds no code (graphics or data)); its only flag in the recordings is the discarded read of the page-crossing branch at $E8F4
+    .byte $01
 ; data region $13E824-$13E878 (unused): the rest of the 16 x 32-byte pattern table read only by the uncalled routine $E5C5 (see $E679; ends at $E878)
     .byte $01,$00,$00,$01,$01,$00,$00,$00,$01,$01,$01,$01,$00,$00,$00,$00
     .byte $00,$00,$01,$01,$01
@@ -1167,6 +1169,7 @@ StopObjectX:
     STA ObjSpeedXLo,X           ; EC78
     STA ObjSpeedXHi,X           ; EC7B
     RTS                         ; EC7E
+; data region $13EC7F-$13EC7F (unused): bank 09F $EC7F: opcode byte ($20) of JSR $EC67, the first instruction of the routine $EC7F-$EC85 that nothing calls (JSR $EC67, JSR $EC67, RTS), the rest of which is noted at $EC80; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $EC7F and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $EC7E
     .byte $20
 ; data region $13EC80-$13EC90 (unused): code: the "clear both" routine $EC7F (from its second byte; JSR $EC67 twice / RTS) and the routine $EC86 (Y position $0840,X minus $0AF0,X, RTS); nothing calls $EC7F, and $EC86 only from $EC9C (no JSR/JMP operand, pointer or immediate pair for them in banks 090-09F)
     .byte $67,$EC,$20,$67,$EC,$60,$BD,$40,$08,$38,$FD,$F0,$0A,$9D,$40,$08
@@ -1178,6 +1181,7 @@ UndoObjectMoveX:
     SBC ObjStepXLo,X            ; EC95
     STA EVTXPosiL,X             ; EC98
     RTS                         ; EC9B
+; data region $13EC9C-$13EC9C (unused): bank 09F $EC9C: opcode byte ($20) of JSR $EC86, the first instruction of the routine $EC9C-$ECA2 that nothing calls (JSR $EC86, JSR $EC91, RTS), the rest of which is noted at $EC9D; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $EC9C and no branch targets it (the bytes $70,$08 at $EC92, which would be a BVS to it, are the operand of the executed LDA $0870,X at $EC91); its only flag in the recordings is the discarded read after the RTS at $EC9B
     .byte $20
 ; data region $13EC9D-$13ECA2 (unused): code: routine $EC9C (from its second byte): JSR $EC86 / JSR $EC91 / RTS; nothing calls it (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F)
     .byte $86,$EC,$20,$91,$EC,$60
@@ -1225,6 +1229,7 @@ LECE3:
     TAX                         ; ECEC
     BNE LECE3                   ; ECED
     RTS                         ; ECEF
+; data region $13ECF0-$13ED03 (unused): bank 09F $ECF0-$ED03: start of the routine $ECF0 that nothing calls (STA $04, LDA #$00, STA $05, ASL $04, ROL $05, ASL $04, ROL $05, LDA $04, CLC, ADC #$01 and the opcode of STA $04 at $ED03: the start of A * 4 + $C001 into $04/$05); the rest is noted at $ED04; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $ECF0 and no branch targets it; no instruction in it ran in the recordings: the two flags are discarded reads, $ECF0 after the RTS at $ECEF and $ED03 from the page-crossing branch at $EDF8
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
     .byte $18,$69,$01,$85
 ; data region $13ED04-$13ED10 (unused): code: part of the routine $ECF0 (A * 4 + $C001 into $04/$05, then JSR $ECA3 ...), which nothing calls (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F)
@@ -1352,6 +1357,7 @@ CheckAnimationEnd:
     CMP ObjAnimTicks,X          ; EE00
 LEE03:
     RTS                         ; EE03
+; data region $13EE04-$13EE04 (unused): bank 09F $EE04: opcode byte ($BD) of LDA $0910,X, the first instruction of the routine $EE04-$EE16 that nothing calls (LDA $0910,X, ORA $0920,X, ORA $0930,X, ORA $0940,X, ORA $0950,X, ORA $0960,X, RTS), the rest of which is noted at $EE05; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $EE04 and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $EE03
     .byte $BD
 ; data region $13EE05-$13EE16 (unused): code: routine $EE04 (from its second byte): ORs the speed and acceleration bytes $0910-$0960,X together, RTS; nothing calls it (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F)
     .byte $10,$09,$1D,$20,$09,$1D,$30,$09,$1D,$40,$09,$1D,$50,$09,$1D,$60
@@ -1359,6 +1365,7 @@ LEE03:
 EmptyRoutineEE17:
 ; RTS only; called with ($04) = an object record before each spawn
     RTS                         ; EE17
+; data region $13EE18-$13EE18 (unused): bank 09F $EE18: opcode byte ($BD) of LDA $0840,X, the first instruction of the routine $EE18-$EE2C that nothing calls (LDA $0840,X, STA $12, LDA $0850,X, STA $13, LDA $0870,X, STA $14, LDA $0880,X, STA $15, RTS), the rest of which is noted at $EE19; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $EE18 and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $EE17
     .byte $BD
 ; data region $13EE19-$13EE2C (unused): code: routine $EE18 (from its second byte): copies the object Y $0840/$0850 and X $0870/$0880 to $12-$15, RTS; nothing calls it (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F)
     .byte $40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$70,$08,$85,$14,$BD,$80
@@ -1418,6 +1425,7 @@ LEE7A:
     LDA ObjXHi,X                ; EE90
     STA HitCenterX+1            ; EE93
     RTS                         ; EE95
+; data region $13EE96-$13EE96 (unused): bank 09F $EE96: opcode byte ($BD) of LDA $0840,X, the first instruction of the routine $EE96-$EEBC that nothing calls (LDA $0840,X, STA $12, LDA $0850,X, STA $13, LDA $08C0,X, AND #$40, CMP #$40, LDA $0A90,X, ... STA $15, RTS), the rest of which is noted at $EE97; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $EE96 and no branch targets it (the bytes $70,$08 at $EE8C, which would be a BVS to it, are the operand of the executed LDA $0870,X at $EE8B); its only flag in the recordings is the discarded read after the RTS at $EE95
     .byte $BD
 ; data region $13EE97-$13EE9D (unused): code: start of the routine $EE96 (from its second byte; object Y to $12/$13, then the X of the side given by the facing bit into $14/$15, RTS at $EEBC); nothing calls it (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F)
     .byte $40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$C0,$08,$29,$40,$C9,$40
@@ -2092,16 +2100,65 @@ LF3E4:
 LF3E9:
     RTS                         ; F3E9
 ; data region $13F3EA-$13F40B (unused): code: routine $F3EA (with bit 2 of $80: adds 1 to $7E when the object Y $0840,X minus $7E is above $78; more such steps for the other bits of $80), called only from $F34C in the uncalled routine $F32C
-    .byte $A5,$80,$29,$04,$F0,$13,$BD,$40,$08,$38,$E5,$7E,$C9,$78,$F0,$09
-    .byte $90,$07,$A5,$7E,$18,$69,$01,$85,$7E,$A5,$80,$29,$08,$F0,$11,$BD
-    .byte $40,$08,$38
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA MapScrollFlags          ; F3EA
+    AND #$04                    ; F3EC
+    BEQ LF403                   ; F3EE
+    LDA EVTYPosiL,X             ; F3F0
+    SEC                         ; F3F3
+    SBC MapSpeedY               ; F3F4
+    CMP #$78                    ; F3F6
+    BEQ LF403                   ; F3F8
+    BCC LF403                   ; F3FA
+    LDA MapSpeedY               ; F3FC
+    CLC                         ; F3FE
+    ADC #$01                    ; F3FF
+    STA MapSpeedY               ; F401
+LF403:
+    LDA MapScrollFlags          ; F403
+    AND #$08                    ; F405
+    BEQ LF41A                   ; F407
+    LDA EVTYPosiL,X             ; F409
+    SEC                         ; F40C
 ; data region $13F40D-$13F466 (unused): code: rest of the routine $F3EA and the routine $F44B, called only from the uncalled routine $F32C or not at all (no JSR/JMP operand, pointer or immediate pair for $F44B in banks 090-09F)
-    .byte $E5,$7E,$C9,$78,$B0,$07,$A5,$7E,$38,$E9,$01,$85,$7E,$A5,$80,$29
-    .byte $04,$F0,$13,$BD,$70,$08,$38,$E5,$7F,$C9,$80,$F0,$09,$90,$07,$A5
-    .byte $7F,$18,$69,$01,$85,$7F,$A5,$80,$29,$02,$F0,$11,$BD,$70,$08,$38
-    .byte $E5,$7F,$C9,$80,$B0,$07,$A5,$7F,$38,$E9,$01,$85,$7F,$60,$20,$73
-    .byte $EC,$A5,$36,$29,$01,$F0,$12,$A9,$00,$9D,$40,$09,$A9,$01,$9D,$50
-    .byte $09,$A9,$00,$9D,$60,$09,$20,$F8,$F2,$60
+    SBC MapSpeedY               ; F40D
+    CMP #$78                    ; F40F
+    BCS LF41A                   ; F411
+    LDA MapSpeedY               ; F413
+    SEC                         ; F415
+    SBC #$01                    ; F416
+    STA MapSpeedY               ; F418
+LF41A:
+    LDA MapScrollFlags          ; F41A
+    AND #$04                    ; F41C
+    BEQ LF433                   ; F41E
+    LDA EVTXPosiL,X             ; F420
+    SEC                         ; F423
+    SBC MapSpeedX               ; F424
+    CMP #$80                    ; F426
+    BEQ LF433                   ; F428
+    BCC LF433                   ; F42A
+    LDA MapSpeedX               ; F42C
+    CLC                         ; F42E
+    ADC #$01                    ; F42F
+    STA MapSpeedX               ; F431
+LF433:
+    LDA MapScrollFlags          ; F433
+    AND #$02                    ; F435
+    BEQ LF44A                   ; F437
+    LDA EVTXPosiL,X             ; F439
+    SEC                         ; F43C
+    SBC MapSpeedX               ; F43D
+    CMP #$80                    ; F43F
+    BCS LF44A                   ; F441
+    LDA MapSpeedX               ; F443
+    SEC                         ; F445
+    SBC #$01                    ; F446
+    STA MapSpeedX               ; F448
+LF44A:
+    RTS                         ; F44A
+    .byte $20,$73,$EC,$A5,$36,$29,$01,$F0,$12,$A9,$00,$9D,$40,$09,$A9,$01
+    .byte $9D,$50,$09,$A9,$00,$9D,$60,$09,$20,$F8,$F2,$60
 ; data region $13F467-$13F48F (unused): code: routine $F467 (with bit 7 of $0920,X clear: object Y $0840,X compared with $18 and $08, Y speed $0920/$0930 cleared; with bit 7 of $36 the same; RTS at $F480/$F48F), which nothing calls (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F)
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA ObjSpeedYLo,X           ; F467

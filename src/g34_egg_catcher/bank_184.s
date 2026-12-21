@@ -695,6 +695,7 @@ B184_8B96:
     LDX SndScratch              ; 8B96
     LDY SndScratch+1            ; 8B98
     RTS                         ; 8B9A
+; data region $308B9B-$308B9B (unused): bank 184 $8B9B: the opcode of STA $0C6F that begins the sound-driver mute routine at $8B9B (ApplySoundMute in Fungi), which the next line identifies; its only caller is JSR $8B9B at $8C05 inside the unused entry $8BE7 (no operand, word or immediate pair in banks 180-187 gives $8BE7; the word $8B9B occurs only as that JSR operand). Its only read flag is the dummy read after the RTS at $8B9A
     .byte $8D
 ; data region $308B9C-$308BB6 (unused): rest of the sound driver mute routine at $8B9B (its first byte is identified): STA $0C6F, CMP #0, BEQ, JMP SilenceAPU $8AB8, else unless $0C1D is set and if $0C19 is, JSR RestoreMusicChannel $8BC1 for channel 0, RTS; the same code as ApplySoundMute in Fungi ($02C:$80F6); its only caller is the JSR at $8C05 inside the unused entry $8BE7 (no operand, data word or immediate lo/hi pair for it in banks 180-187)
     .byte $6F,$0C,$C9,$00,$F0,$03,$4C,$B8,$8A,$AD,$1D,$0C,$D0,$0C,$AD,$19
@@ -2156,6 +2157,7 @@ B184_9726:
     LDX SndCurChannel           ; 9726
     RTS                         ; 9729
 B184_972A:
+; data region $30972A-$30972A (code): bank 184 $972A: the opcode of LDA #$30 at $972A (LDA #$30 / STA $400C / JSR $9750 / RTS, the rest is the next line): entry 3, the noise channel, of the per-channel end-of-sound jump table $8751 (.word $972A at $8757), read by LDA $8751,X at $96CB/$96D1 with X = channel * 2. Its only read flag is the dummy read after the RTS at $9729
     .byte $A9
 ; data region $30972B-$309732 (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $96C8
     .byte $30,$8D,$0C,$40,$20,$50,$97,$60
@@ -2326,6 +2328,7 @@ B184_984C:
 B184_985F:
     RTS                         ; 985F
 B184_9860:
+; data region $309860-$309860 (sound): bank 184 $9860: byte 0 ($01, the track count) of the header of sound 6, which entry 6 ($8A54, read in recordings) of the sound pointer table $8A48 points to: StartSoundTracks reads it by LDA ($9A),Y with Y = 0 at $8B14 (LDY #$00 at $8B12) before the track entries from $9861, which the recordings read through the same pointer with INY, so the header's first byte was read too. Its own read flag is also the dummy read after the RTS at $985F
     .byte $01,$04
     .addr B184_9867             ; 9862
     .byte $05

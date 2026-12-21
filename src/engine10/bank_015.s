@@ -113,6 +113,7 @@ B015_A0CA:
     BNE B015_A0CA               ; A0D3
     RTS                         ; A0D5
 B015_A0D6:
+; data region $02A0D6-$02A0D6 (palette): bank 015 $A0D6: first byte ($0F) of the 16 Air War sprite palette bytes $A0D6-$A0E5, read by LDA $A0D6,X at $A0BD (X = 0-15, to PaletteCopy+16) and at $A0CA (X = 0-7, to the backup $0647) in AirWarInitPalettes; a traced run of Air War reads it at both with X = 0
     .byte $0F,$39,$39,$39,$0F,$39,$39,$39,$0F,$30,$21,$02,$0F,$30,$16,$06
 AirWarUpdateHitFlash:
 ; every 4 frames while $0661 is set: jump table on $0661 (restore or red sprite colours)
@@ -1071,6 +1072,7 @@ B015_AA4A:
     JSR AirWarUpdateInvincibility; AA4A
     RTS                         ; AA4D
 B015_AA4E:
+; data region $02AA4E-$02AA4E (table): bank 015 $AA4E: low byte of word 0 ($AA5E) of the four-word jump table $AA4E, read by LDA $AA4E,X at $AA1A (high byte by the LDA at $AA1F, then JSR JmpE0) with X = (PadHeld1 AND 3) * 2, the left/right bits; a traced run of Air War reads it there with X = 0
     .addr B015_AA5E             ; AA4E
     .addr B015_AA6C             ; AA50
     .addr B015_AA8B             ; AA52
@@ -1109,6 +1111,7 @@ B015_AA78:
 B015_AA82:
     RTS                         ; AA82
 B015_AA83:
+; data region $02AA83-$02AA84 (unused): bank 015 $AA83-$AA84: entries 0 and 1 ($01, $02) of the 8-byte step table $AA83 ($01-$05, $04, $03, $02), read by ADC/SBC $AA83,Y at $AA6F/$AA8E/$AAA3/$AAB2 with Y = PlayerMoveSpeed $D2; the only store to $D2 in banks 010-01F is STA $D2 at $F9FA after LDA #$02 (no zero-page indexed store has a base that reaches it with a slot index), so Y is always 2 and only entry 2 ($AA85) is read
     .byte $01,$02,$03
 ; data region $02AA86-$02AA8A (table): bank 015 $AA86-$AA8A: entries 3-7 of the 8-byte step table $AA83 ($01-$05-$02), read by ADC/SBC $AA83,Y at $AA6F/$AA8E/$AAA3/$AAB2 with Y = PlayerMoveSpeed
     .byte $04,$05,$04,$03,$02
@@ -1147,6 +1150,7 @@ B015_AABB:
     STA ShooterPlayerY          ; AABB
     RTS                         ; AABD
 B015_AABE:
+; data region $02AABE-$02AABE (table): bank 015 $AABE: entry 0 (1 shot, power 0) of the three-byte shot-count table $AABE, read by LDA $AABE,Y at $AAC3 and LDX $AABE,Y at $AACE in AirWarFireShots with Y = ShotPower $D9 (0-2: cleared at $FA0A/$FA11, INC at $B80C only while it is not 2); a traced run of Air War reads it at both with Y = 0
     .byte $01,$02
 ; data region $02AAC0-$02AAC0 (table): bank 015 $AAC0-$AAC0: entry 2 (3 shots, power 2) of the shot-count table $AABE, read by LDA/LDX $AABE,Y at $AAC3/$AACE in AirWarFireShots with Y = ShotPower
     .byte $03
@@ -1388,6 +1392,7 @@ AirWarSpawnGameOver:
     STA $0630,Y                 ; AC60
     RTS                         ; AC63
 B015_AC64:
+; data region $02AC64-$02AC64 (table): bank 015 $AC64: low byte of entry 0 ($AC74) of the Air War shot handler table $AC64 (8 words), read by LDA $AC64,Y at $A2BA in AirWarRunShot with Y = ShotType,X * 2 (high byte $AC65 by the LDA at $A2BF, then JMP ($00E0)); the handler $AC74 runs in recordings and no other entry or operand gives $AC74, so entry 0 is read
     .addr B015_AC74             ; AC64
     .addr B015_AC87             ; AC66
     .addr B015_AC87             ; AC68
@@ -1421,6 +1426,7 @@ B015_AC97:
     LSR ObjRecord,X             ; AC97
     RTS                         ; AC99
 B015_AC9A:
+; data region $02AC9A-$02AC9A (table): bank 015 $AC9A: low byte of entry 0 ($ACEA, a lone RTS) of the Air War enemy handler table $AC9A, read by LDA $AC9A,Y at $A38A in AirWarRunEnemy with Y = 2 * enemy type; the high byte is the table line at $02AC9B, read by the next LDA at $A38F; certain: the instruction pair and the table base; not shown: that an enemy of type 0 is ever run (no recording executes $ACEA)
     .byte $EA
 B015_AC9B:
 ; data region $02AC9B-$02AC9B (table): bank 015 $AC9B-$AC9B: high byte of entry 0 ($ACEA) of the enemy handler table $AC9A, read by LDA $AC9A,Y / $AC9B,Y at $A38A/$A38F in AirWarRunEnemy with Y = 2 * enemy type, then JMP ($00E0)
@@ -1608,6 +1614,7 @@ AirWarEnemy2Fly:
     JSR SetEnemyVelocity        ; AE25
     JSR SetEnemyFrameDiv10      ; AE28
     RTS                         ; AE2B
+; data region $02AE2C-$02AE2C (code): bank 015 $AE2C: opcode of JSR $DE63, the first instruction of the enemy handler $AE2C (entry 4, word at $ACA2, of the enemy handler table $AC9A; AirWarRunEnemy jumps through it at $A394); the rest is the code region at $02AE2D; its CPU-read flag alone is the discarded read after the RTS at $AE2B
     .byte $20
 ; data region $02AE2D-$02AED1 (code): bank 015 $AE2D-$AED1: rest of the enemy handlers $AE2C (JSR $DE63 / LDY $0570,X / ... / RTS at $AE7E) and $AE7F (the same with the Y-direction tests reversed, RTS at $AED1): entries 4 and 5 of the enemy handler table $AC9A (JMP ($00E0) at $A394)
     .byte $63,$DE,$BC,$70,$05,$F0,$04,$88,$F0,$1B,$60,$BD,$B0,$04,$10,$01
@@ -1830,6 +1837,7 @@ AirWarPlaceBullet:
     STA ObjAccelYHi,Y           ; B05D
     STA $0630,Y                 ; B060
     RTS                         ; B063
+; data region $02B064-$02B064 (unused): bank 015 $B064: opcode of LDY $0570,X, the first instruction of the routine $B064 whose remaining bytes are the unused region at $02B065: no JSR/JMP operand, table word or lo/hi immediate pair in bank 015 or the fixed banks gives $B064; its CPU-read flag alone is the discarded read after the RTS at $B063
     .byte $BC
 ; data region $02B065-$02B084 (unused): bank 015 $B065-$B084: rest of a routine $B064 that nothing calls (LDY $0570,X / BEQ $B070 / DEY / BEQ $B079 / JSR AirWarAnimateEnemy / RTS / ... / LDA #$00 / JSR $DEF6 / JSR $DEE1 / RTS, a phase handler like the enemy handlers): no operand, data word or lo/hi immediate pair in bank 015 gives $B064, and no recording executes it (it is not in the enemy handler table $AC9A)
     .byte $70,$05,$F0,$07,$88,$F0,$0D,$20,$85,$B0,$60,$BD,$30,$05,$30,$03
@@ -2020,6 +2028,7 @@ B015_B1ED:
     LDY $0684                   ; B1FA
     JSR SetBulletVelocity       ; B1FD
     JSR PlaceBulletAtEnemy      ; B200
+; data region $02B203-$02B204 (code): bank 015 $B203-$B204: LDY #$02, the instruction after JSR $FE12 at $B200 in AirWarFireSpreadAtPlayer, straight-line code between the JSR and the code region at $02B205 (LDA $0560,X / ...); no recording runs this routine; the CPU-read flags on the two bytes are the discarded reads of the taken branches at $B2FB and $B2F7 (page crossing)
     .byte $A0,$02
 ; data region $02B205-$02B253 (code): bank 015 $B205-$B253: rest of AirWarFireSpreadAtPlayer after JSR PlaceBulletAtEnemy at $B200 (straight-line code from $B203): four more bullets, each LDY #$02 / LDA $0560,X / ADC #$02 (#$04, SBC #$02, #$04) / JSR $D9E1 / LDY $0685-$0688 / JSR $FDFD / JSR $FE12, then RTS at $B253
     .byte $BD,$60,$05,$18,$69,$02,$20,$E1,$D9,$AC,$85,$06,$20,$FD,$FD,$20
@@ -2072,6 +2081,7 @@ B015_B268:
 B015_B2A6:
     RTS                         ; B2A6
 B015_B2A7:
+; data region $02B2A7-$02B2A7 (table): bank 015 $B2A7: low byte of entry 0 ($B2E3) of the Air War bullet handler table $B2A7, read by LDA $B2A7,Y at $A451 in AirWarRunBullet with Y = 2 * bullet type $0590,X (high byte $B2A8 by the LDA at $A456, then JMP ($00E0)); the handler $B2E3 runs in recordings and the other entries hold $B2E2, so entry 0 is read
     .addr B015_B2E3             ; B2A7
     .addr B015_B2E2             ; B2A9
     .addr B015_B2E2             ; B2AB
@@ -2187,6 +2197,7 @@ B015_B36C:
 B015_B377:
     RTS                         ; B377
 B015_B378:
+; data region $02B378-$02B378 (code): bank 015 $B378: opcode of JMP $FE95, the handler of entry 43 (word at $B502) of the Air War wave-script command table $B4AC; its operand is the code region at $02B379; its CPU-read flag alone is the discarded read after the RTS at $B377
     .byte $4C
 ; data region $02B379-$02B37A (code): bank 015 $B379-$B37A: handler $B378, entry 43 of the Air War wave-script command table $B4AC (instructions decoded from that entry)
     .byte $95,$FE
@@ -2537,6 +2548,7 @@ AirWarGetEnemyBox:
     ADC #$04                    ; B6F2
     STA WorkHalfHeight          ; B6F4
     RTS                         ; B6F6
+; data region $02B6F7-$02B6F7 (code): bank 015 $B6F7: opcode of LDX #$0F, the first instruction of the subroutine $B6F7 (loop over the 16 enemy slots, JSR $B74F for each live one), called by JSR $B6F7 at $B366 and JMP $B6F7 at $B704; the rest is the code region at $02B6F8; its CPU-read flag alone is the discarded read after the RTS at $B6F6
     .byte $A2
 ; data region $02B6F8-$02B703 (code): bank 015 $B6F8-$B703: subroutine $B6F7 called by JSR at $B366 (in code reached from handler $B366, entry 41 of the Air War wave-script command table $B4AC) (instructions decoded from that entry)
     .byte $0F,$B5,$B0,$10,$03,$20,$4F,$B7,$CA,$10,$F6,$60
@@ -2681,6 +2693,7 @@ B015_B80C:
     INC ShotPower               ; B80C
     RTS                         ; B80E
 B015_B80F:
+; data region $02B80F-$02B80F (table): bank 015 $B80F: low byte of entry 0 ($B877) of the word table $B80F, read by LDA $B80F,Y at $B741 with Y = 2 * enemy type $0480,X after AirWarAddEnemyScore; the high byte is the table line at $02B810, read by the next LDA at $B746; not shown: that an enemy of type 0 is ever destroyed (entries 1-3 hold the same $B877 and are the ones recordings read)
     .byte $77
 B015_B810:
 ; data region $02B810-$02B810 (table): bank 015 $B810-$B810: high byte of entry 0 ($B877) of the word table $B80F, read by LDA $B80F,Y / $B810,Y at $B759/$B75E with Y = 2 * enemy type, then JMP ($00E0) at $B763
@@ -2748,6 +2761,7 @@ B015_B8B5:
 B015_B8D4:
     RTS                         ; B8D4
 B015_B8D5:
+; data region $02B8D5-$02B8D5 (table): bank 015 $B8D5: low byte of entry 0 ($B928) of the 8-word jump table $B8D5, read by LDA $B8D5,Y at $B8C7 with Y = (($0666 / 16) AND 7) * 2 (LSR x4 / AND #$07 / ASL at $B8BF-$B8C5), so the index is 0-7; the high byte is the table line at $02B8D6, read by the LDA at $B8CC before JMP ($00E0)
     .byte $28
 B015_B8D6:
 ; data region $02B8D6-$02B8D6 (table): bank 015 $B8D6-$B8D6: high byte of entry 0 ($B928) of the word table $B8D5 (8 entries), read by LDA $B8D5,Y / $B8D6,Y at $B8C7/$B8CC with Y = ($0666 / 16 AND 7) * 2, then JMP ($00E0)
@@ -2906,6 +2920,7 @@ B015_B9EC:
     DEY                         ; B9EC
     BPL B015_B9A2               ; B9ED
     RTS                         ; B9EF
+; data region $02B9F0-$02B9F0 (unused): bank 015 $B9F0: opcode $4C of the JMP $B7D8 whose operand is the unused region at $02B9F1: no JSR/JMP operand, table word or lo/hi immediate pair in bank 015 or the fixed banks gives $B9F0, and the RTS at $B9EF ends the code before it
     .byte $4C
 ; data region $02B9F1-$02B9F2 (unused): bank 015 $B9F1-$B9F2: operand of JMP $B7D8 at $B9F0, after the RTS at $B9EF: no operand, data word or lo/hi immediate pair in bank 015 gives $B9F0, and no recording executes it
     .byte $D8,$B7
@@ -2991,6 +3006,7 @@ B015_BCF3:
     BNE B015_BCF3               ; BCFC
     RTS                         ; BCFE
 B015_BCFF:
+; data region $02BCFF-$02BCFF (map): bank 015 $BCFF: first of the 96 status bar tile bytes $BCFF-$BD5E that the loop at $BCDA-$BCE5 writes to PPU $2C00 (LDA $BCFF,X at $BCDC, X = 0-$5F, STA PPUDATA); a traced run of Air War reads it there with X = 0
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$E0,$E1,$00,$E2,$E2,$E2,$E2,$00,$00,$00,$E3,$E4
@@ -3031,6 +3047,7 @@ B015_BD8E:
     BPL B015_BD8E               ; BD98
     RTS                         ; BD9A
 B015_BD9B:
+; data region $02BD9B-$02BD9B (table): bank 015 $BD9B: width byte of entry 0 of the enemy size table $BD9B (width, height pairs), read by LDA $BD9B,Y at $B6E6 and $B78B with Y = 2 * enemy type; the height byte is the table line at $02BD9C, read by the LDA $BD9C,Y at $B6EE; not shown: that the test is made for an enemy of type 0
     .byte $08
 B015_BD9C:
 ; data region $02BD9C-$02BD9C (table): bank 015 $BD9C-$BD9C: entry 0 height byte of the enemy size table $BD9B (width, height pairs), read by LDA $BD9B,Y / $BD9C,Y at $B6E6/$B6EE with Y = 2 * enemy type

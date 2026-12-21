@@ -1716,6 +1716,7 @@ HandleItemSlot5Entry:
 ; HandleItemSlot5 in bank $12D
     JSR HandleItemSlot5         ; CEEE
     RTS                         ; CEF1
+; data region $25CEF2-$25CEF2 (unused): bank 12E $CEF2: a lone RTS right after the RTS at $CEF1: nothing reaches it (it does not end the code before it, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 128-12F gives $CEF2); the read flag in the log is only the discarded read after the RTS at $CEF1; the bytes after it are decoded as code
     .byte $60
 DrawLongPieceSelected:
 ; queues the picked-up tiles (screen offset $0609, 9x3) of the piece at cell $0811

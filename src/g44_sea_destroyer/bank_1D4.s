@@ -101,6 +101,7 @@ B1D4_A09E:
 B1D4_A0C0:
     RTS                         ; A0C0
 B1D4_A0C1:
+; data region $3A80C1-$3A80C1 (table): bank 1D4 $A0C1: the low byte of the first word ($A0C3, animation-set group 0) of object type 1's table, which the type table word at $A003 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A0C2 by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A0C2 only as the second byte of this word); recordings read $A0C2, so the load before it read $A0C1. Its own read flag is also the dummy read after the RTS at $A0C0
     .addr B1D4_A0C3             ; A0C1
 B1D4_A0C3:
     .addr B1D4_A0C5             ; A0C3
@@ -209,6 +210,7 @@ B1D4_A196:
     JSR SpawnEnemyShotType0E    ; A196
     RTS                         ; A199
 B1D4_A19A:
+; data region $3A819A-$3A819A (table): bank 1D4 $A19A: the low byte of the first word ($A19C, animation-set group 0) of object type 3's table, which the type table word at $A007 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A19B by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A19B only as the second byte of this word); recordings read $A19B, so the load before it read $A19A. Its own read flag is also the dummy read after the RTS at $A199
     .addr B1D4_A19C             ; A19A
 B1D4_A19C:
     .addr B1D4_A19E             ; A19C
@@ -227,6 +229,7 @@ B1D4_A1B4:
     JSR SpawnEnemyShotType0E    ; A1B4
     RTS                         ; A1B7
 B1D4_A1B8:
+; data region $3A81B8-$3A81B8 (table): bank 1D4 $A1B8: the low byte of the first word ($A1BA, animation-set group 0) of object type 4's table, which the type table word at $A009 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A1B9 by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A1B9 only as the second byte of this word); recordings read $A1B9, so the load before it read $A1B8. Its own read flag is also the dummy read after the RTS at $A1B7
     .addr B1D4_A1BA             ; A1B8
 B1D4_A1BA:
     .addr B1D4_A1BC             ; A1BA
@@ -245,6 +248,7 @@ B1D4_A1D2:
     JSR SpawnEnemyShotType0F    ; A1D2
     RTS                         ; A1D5
 B1D4_A1D6:
+; data region $3A81D6-$3A81D6 (table): bank 1D4 $A1D6: the low byte of the first word ($A1D8, animation-set group 0) of object type 5's table, which the type table word at $A00B points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A1D7 by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A1D7 only as the second byte of this word); recordings read $A1D7, so the load before it read $A1D6. Its own read flag is also the dummy read after the RTS at $A1D5
     .addr B1D4_A1D8             ; A1D6
 B1D4_A1D8:
     .addr B1D4_A1DA             ; A1D8
@@ -263,6 +267,7 @@ B1D4_A1F0:
     JSR SpawnEnemyShotType0F    ; A1F0
     RTS                         ; A1F3
 B1D4_A1F4:
+; data region $3A81F4-$3A81F4 (table): bank 1D4 $A1F4: the low byte of the first word ($A1F6, animation-set group 0) of object type 6's table, which the type table word at $A00D points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A1F5 by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A1F5 only as the second byte of this word); recordings read $A1F5, so the load before it read $A1F4. Its own read flag is also the dummy read after the RTS at $A1F3
     .addr B1D4_A1F6             ; A1F4
 B1D4_A1F6:
     .addr B1D4_A1F8             ; A1F6
@@ -280,6 +285,7 @@ B1D4_A20D:
     JSR SpawnEnemyShotType10    ; A20D
     RTS                         ; A210
 B1D4_A211:
+; data region $3A8211-$3A8211 (table): bank 1D4 $A211: the low byte of the first word ($A213, animation-set group 0) of object type 7's table, which the type table word at $A00F points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A212 by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A212 only as the second byte of this word); recordings read $A212, so the load before it read $A211. Its own read flag is also the dummy read after the RTS at $A210
     .addr B1D4_A213             ; A211
 B1D4_A213:
     .addr B1D4_A215             ; A213
@@ -297,6 +303,7 @@ B1D4_A22A:
     JSR SpawnEnemyShotType10    ; A22A
     RTS                         ; A22D
 B1D4_A22E:
+; data region $3A822E-$3A822E (table): bank 1D4 $A22E: the low byte of the first word ($A230, animation-set group 0) of object type 8's table, which the type table word at $A011 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A22F by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A22F only as the second byte of this word); recordings read $A22F, so the load before it read $A22E. Its own read flag is also the dummy read after the RTS at $A22D
     .addr B1D4_A230             ; A22E
 B1D4_A230:
     .addr B1D4_A232             ; A230
@@ -314,6 +321,7 @@ B1D4_A247:
     JSR SpawnEnemyShotType11    ; A247
     RTS                         ; A24A
 B1D4_A24B:
+; data region $3A824B-$3A824B (table): bank 1D4 $A24B: the low byte of the first word ($A24D, animation-set group 0) of object type 9's table, which the type table word at $A013 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A24C by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A24C only as the second byte of this word); recordings read $A24C, so the load before it read $A24B. Its own read flag is also the dummy read after the RTS at $A24A
     .addr B1D4_A24D             ; A24B
 B1D4_A24D:
     .addr B1D4_A24F             ; A24D
@@ -331,6 +339,7 @@ B1D4_A264:
     JSR SpawnEnemyShotType11    ; A264
     RTS                         ; A267
 B1D4_A268:
+; data region $3A8268-$3A8268 (table): bank 1D4 $A268: the low byte of the first word ($A26A, animation-set group 0) of object type 10's table, which the type table word at $A015 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A269 by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A269 only as the second byte of this word); recordings read $A269, so the load before it read $A268. Its own read flag is also the dummy read after the RTS at $A267
     .addr B1D4_A26A             ; A268
 B1D4_A26A:
     .addr B1D4_A26C             ; A26A
@@ -348,6 +357,7 @@ B1D4_A281:
     JSR SpawnEnemyShotType12    ; A281
     RTS                         ; A284
 B1D4_A285:
+; data region $3A8285-$3A8285 (table): bank 1D4 $A285: the low byte of the first word ($A287, animation-set group 0) of object type 11's table, which the type table word at $A017 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A286 by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A286 only as the second byte of this word); recordings read $A286, so the load before it read $A285. Its own read flag is also the dummy read after the RTS at $A284
     .addr B1D4_A287             ; A285
 B1D4_A287:
     .addr B1D4_A289             ; A287
@@ -365,6 +375,7 @@ B1D4_A29E:
     JSR SpawnEnemyShotType12    ; A29E
     RTS                         ; A2A1
 B1D4_A2A2:
+; data region $3A82A2-$3A82A2 (table): bank 1D4 $A2A2: the low byte of the first word ($A2A4, animation-set group 0) of object type 12's table, which the type table word at $A019 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A2A3 by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A2A3 only as the second byte of this word); recordings read $A2A3, so the load before it read $A2A2. Its own read flag is also the dummy read after the RTS at $A2A1
     .addr B1D4_A2A4             ; A2A2
 B1D4_A2A4:
     .addr B1D4_A2A6             ; A2A4
@@ -382,6 +393,7 @@ B1D4_A2BB:
     JSR SpawnEnemyShotType13    ; A2BB
     RTS                         ; A2BE
 B1D4_A2BF:
+; data region $3A82BF-$3A82BF (table): bank 1D4 $A2BF: the low byte of the first word ($A2C1, animation-set group 0) of object type 13's table, which the type table word at $A01B points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A2C0 by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A2C0 only as the second byte of this word); recordings read $A2C0, so the load before it read $A2BF. Its own read flag is also the dummy read after the RTS at $A2BE
     .addr B1D4_A2C1             ; A2BF
 B1D4_A2C1:
     .addr B1D4_A2C3             ; A2C1
@@ -399,6 +411,7 @@ B1D4_A2D8:
     JSR SpawnEnemyShotType13    ; A2D8
     RTS                         ; A2DB
 B1D4_A2DC:
+; data region $3A82DC-$3A82DC (table): bank 1D4 $A2DC: the low byte of the first word ($A2DE, animation-set group 0) of object type 14's table, which the type table word at $A01D points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A2DD by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A2DD only as the second byte of this word); recordings read $A2DD, so the load before it read $A2DC. Its own read flag is also the dummy read after the RTS at $A2DB
     .addr B1D4_A2DE             ; A2DC
 B1D4_A2DE:
     .addr B1D4_A2E0             ; A2DE
@@ -416,6 +429,7 @@ B1D4_A2EB:
 B1D4_A2F6:
     RTS                         ; A2F6
 B1D4_A2F7:
+; data region $3A82F7-$3A82F7 (table): bank 1D4 $A2F7: the low byte of the first word ($A2F9, animation-set group 0) of object type 15's table, which the type table word at $A01F points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A2F8 by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A2F8 only as the second byte of this word); recordings read $A2F8, so the load before it read $A2F7. Its own read flag is also the dummy read after the RTS at $A2F6
     .addr B1D4_A2F9             ; A2F7
 B1D4_A2F9:
     .addr B1D4_A2FB             ; A2F9
@@ -433,6 +447,7 @@ B1D4_A306:
 B1D4_A311:
     RTS                         ; A311
 B1D4_A312:
+; data region $3A8312-$3A8312 (table): bank 1D4 $A312: the low byte of the first word ($A314, animation-set group 0) of object type 16's table, which the type table word at $A021 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A313 by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A313 only as the second byte of this word); recordings read $A313, so the load before it read $A312. Its own read flag is also the dummy read after the RTS at $A311
     .addr B1D4_A314             ; A312
 B1D4_A314:
     .addr B1D4_A316             ; A314
@@ -450,6 +465,7 @@ B1D4_A321:
 B1D4_A32C:
     RTS                         ; A32C
 B1D4_A32D:
+; data region $3A832D-$3A832D (table): bank 1D4 $A32D: the low byte of the first word ($A32F, animation-set group 0) of object type 17's table, which the type table word at $A023 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A32E by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A32E only as the second byte of this word); recordings read $A32E, so the load before it read $A32D. Its own read flag is also the dummy read after the RTS at $A32C
     .addr B1D4_A32F             ; A32D
 B1D4_A32F:
     .addr B1D4_A331             ; A32F
@@ -467,6 +483,7 @@ B1D4_A33C:
 B1D4_A347:
     RTS                         ; A347
 B1D4_A348:
+; data region $3A8348-$3A8348 (table): bank 1D4 $A348: the low byte of the first word ($A34A, animation-set group 0) of object type 18's table, which the type table word at $A025 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A349 by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A349 only as the second byte of this word); recordings read $A349, so the load before it read $A348. Its own read flag is also the dummy read after the RTS at $A347
     .addr B1D4_A34A             ; A348
 B1D4_A34A:
     .addr B1D4_A34C             ; A34A
@@ -484,6 +501,7 @@ B1D4_A357:
 B1D4_A362:
     RTS                         ; A362
 B1D4_A363:
+; data region $3A8363-$3A8363 (table): bank 1D4 $A363: the low byte of the first word ($A365, animation-set group 0) of object type 19's table, which the type table word at $A027 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A364 by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A364 only as the second byte of this word); recordings read $A364, so the load before it read $A363. Its own read flag is also the dummy read after the RTS at $A362
     .addr B1D4_A365             ; A363
 B1D4_A365:
     .addr B1D4_A367             ; A365
@@ -500,6 +518,7 @@ B1D4_A375:
 B1D4_A37F:
     RTS                         ; A37F
 B1D4_A380:
+; data region $3A8380-$3A8380 (table): bank 1D4 $A380: the low byte of the first word ($A382, animation-set group 0) of object type 20's table, which the type table word at $A029 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A381 by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A381 only as the second byte of this word); recordings read $A381, so the load before it read $A380. Its own read flag is also the dummy read after the RTS at $A37F
     .addr B1D4_A382             ; A380
 B1D4_A382:
     .addr B1D4_A384             ; A382
@@ -515,6 +534,7 @@ B1D4_A395:
 B1D4_A39D:
     RTS                         ; A39D
 B1D4_A39E:
+; data region $3A839E-$3A839E (table): bank 1D4 $A39E: the low byte of the first word ($A3A0, animation-set group 0) of object type 21's table, which the type table word at $A02B points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A39F by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A39F only as the second byte of this word); recordings read $A39F, so the load before it read $A39E. Its own read flag is also the dummy read after the RTS at $A39D
     .addr B1D4_A3A0             ; A39E
 B1D4_A3A0:
     .addr B1D4_A3A2             ; A3A0
@@ -539,6 +559,7 @@ B1D4_A3B3:
 B1D4_A3CF:
     RTS                         ; A3CF
 B1D4_A3D0:
+; data region $3A83D0-$3A83D0 (table): bank 1D4 $A3D0: the low byte of the first word ($A3D2, animation-set group 0) of object type 22's table, which entry 22 ($A02D) of the object type table at $A001 points to; the next line identifies the rest of the chain. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 when an object of type 22 is set up. Certain: the structure and its reader. Not established: that any object gets type $16 (the immediate spawns in bank 1D4 use types 0, 1, $0E-$15, $17 and $18, the tables $AC06/$AC0C give 2-$0D; the map object lists read by SpawnMapObjects $D576 were not checked), so the KIND follows the next line. No recording read it: its only read flag is the dummy read after the RTS at $A3CF
     .byte $D2
 ; data region $3A83D1-$3A83DE (table): object type 22's records: entry 22 ($A02D) of the object type table at $A001 (read by EVTCVTFun $E94A) points at $A3D0, which chains type -> state $A3D2 -> animation $A3D4 -> action record $A3D6 (handler $A3DF, ticks $10, 1 frame: frame list +8 at $A3DE; +4..+7 are zero and no code reads them); read by EVTCVTFun ($E975-$E9B9) and EVTActFun ($EA61) when an object of type 22 runs
     .byte $A3,$D4,$A3,$D6,$A3,$DF,$A3,$10,$01,$00,$00,$00,$00,$08
@@ -575,6 +596,7 @@ B1D4_A3FE:
 B1D4_A418:
     RTS                         ; A418
 B1D4_A419:
+; data region $3A8419-$3A8419 (table): bank 1D4 $A419: the low byte of the first word ($A41B, animation-set group 0) of object type 24's table, which the type table word at $A031 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A41A by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A41A only as the second byte of this word); recordings read $A41A, so the load before it read $A419. Its own read flag is also the dummy read after the RTS at $A418
     .addr B1D4_A41B             ; A419
 B1D4_A41B:
     .addr B1D4_A41D             ; A41B
@@ -1248,6 +1270,7 @@ SpawnPlayerShip:
     STA $05                     ; A9BC
     JSR SpawnObjectSlot0        ; A9BE
     RTS                         ; A9C1
+; data region $3A89C2-$3A89C2 (unused): bank 1D4 $A9C2: the opcode of LDA #$17 that begins the routine at $A9C2, which the next line identifies (the same code as SpawnGameOverObject $AA1E for object type $17) and which nothing calls; no operand, word or immediate pair in banks 1D0-1D7 gives $A9C2. Its only read flag is the dummy read after the RTS at $A9C1
     .byte $A9
 ; data region $3A89C3-$3A89C3 (unused): routine at $A9C2 that nothing calls: LDA #$17 / STA $0E02 ... JSR $ED1D / RTS, the same code as SpawnGameOverObject ($AA1E) but for object type $17 (copies.py matches $A9C4-$AA08 to it); decodes cleanly to its RTS at $AA1D; no JSR/JMP operand, word or immediate pair for $A9C2 in banks 1D0-1D7
     .byte $17,$8D,$02,$0E,$A9,$00,$8D,$03,$0E,$A9,$00,$8D,$04,$0E,$A9,$00
@@ -1442,6 +1465,7 @@ B1D4_AB48:
     JSR SpawnObjectSlots1to6    ; ABAA
     RTS                         ; ABAD
 B1D4_ABAE:
+; data region $3A8BAE-$3A8BAE (table): bank 1D4 $ABAE: byte 0 ($40, the Y position) of entry 0 of the 21 4-byte enemy spawn entries read by LDA $ABAE,Y / $ABAF,Y / $ABB0,Y / $ABB1,Y at $AAE0-$AAF2 in SpawnEnemyOnTimer with Y = 4 x (RandomSeed mod $15) (ModuloByte, ASL A twice, TAY). Recordings read byte 1 of entry 0 at $ABAF, which only LDA $ABAF,Y at $AAE6 with Y = 0 reaches (Y is a multiple of 4), so the load before it read $ABAE. Its own read flag is also the dummy read after the RTS at $ABAD
     .byte $40
 B1D4_ABAF:
     .byte $00
@@ -1551,6 +1575,7 @@ DrawLives:
     JSR QueueScreenBlockX2      ; ACC6
     RTS                         ; ACC9
 B1D4_ACCA:
+; data region $3A8CCA-$3A8CCA (table): bank 1D4 $ACCA: the low byte of entry 0 (digit 0) of the digit tile table (10 words), read by LDA $ACCA,Y at $AC23, $AC45, $AC67 and $AC89 in DrawScore and at $ACAC in DrawLives, each with Y = 2 x a score digit or the lives count (ASL A / TAY). Recordings read its high byte $ACCB, which only the LDA $ACCB,Y that follows each of those loads reaches, with Y = 0 (Y is even), so the load before it read $ACCA. Its own read flag is also the dummy read after the RTS at $ACC9
     .byte $94
 B1D4_ACCB:
     .byte $00,$96,$00,$98,$00,$9A,$00,$9C,$00,$9E,$00,$B4,$00,$B6,$00,$B8
@@ -1687,6 +1712,7 @@ DrawStatusTile:
     STA $07                     ; ADF0
     JSR QueueScreenBlockX2      ; ADF2
     RTS                         ; ADF5
+; data region $3A8DF6-$3A8DF6 (unused): bank 1D4 $ADF6: the opcode of LDA #$00 that begins the routine at $ADF6 (LDA #0 / STA $30 / JSR MapRom8000 ...), which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 1D0-1D7 gives $ADF6. Its only read flag is the dummy read after the RTS at $ADF5
     .byte $A9
 ; data region $3A8DF7-$3A8E46 (unused): routine at $ADF6 that nothing calls (LDA #0 / STA $30 / JSR MapRom8000, sets $0E06-$0E10, copies 4 bytes from $81C5 with CopyMemory $E039, JSR $F583 and $F7BA, RTS at $AE46): decodes cleanly; no JSR/JMP operand, word or immediate pair for $ADF6 in banks 1D0-1D7
     .incbin "baserom.bin", $3A8DF7, $1209   ; never accessed in recorded play

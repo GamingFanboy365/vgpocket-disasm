@@ -464,6 +464,7 @@ B140_8645:
     LDX SndScratch              ; 8645
     LDY SndScratch+1            ; 8647
     RTS                         ; 8649
+; data region $28064A-$28064A (unused): bank 140 $864A: opcode byte ($8D) of STA $0EEF, the first instruction of the never-run sound driver routine $864A (the mute/unmute step), the rest of which is noted at $864B; its only caller is JSR $864A at $86B4 inside the sound driver entry $8696-$86B6 that nothing calls (noted at $8696): no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 140-147 gives $864A anywhere else and no branch targets it (the pair at $86B5 is that JSR operand); its only flag in the recordings is the discarded read after the RTS at $8649
     .byte $8D
 ; data region $28064B-$280665 (unused): bank 140 $864B-$8665: the rest of the sound driver routine at $864A (STA $0EEF, CMP #0, BEQ, JMP $8567, else unless channel 0 is busy JSR RestoreChannelRegisters $8670 for channel 0, RTS), the same code as ApplySoundMute in Fun Moves ($0FD:$80F6); its only caller is the JSR $864A at $86B4 inside the uncalled entry at $8696
     .byte $EF,$0E,$C9,$00,$F0,$03,$4C,$67,$85,$AD,$9D,$0E,$D0,$0C,$AD,$99
@@ -568,6 +569,7 @@ B140_8741:
     JMP (SndPtr)                ; 875D
 B140_8760:
     RTS                         ; 8760
+; data region $280761-$280761 (code): bank 140 $8761: opcode byte of LDA $0F23,X at $8761, the first instruction of the sound driver code $8761 (LDA $0F23,X, STA $9E, ...; the rest is noted at $8762), reached by BEQ $8761 at $8725 in the driver code noted at $8711; not executed in the recordings: $8761 is flagged only by the discarded read after the RTS at $8760
     .byte $BD
 ; data region $280762-$280770 (code): code that decoded code at $870E (bank 140) branches, falls or calls into; not decoded by disasm.py
     .byte $23,$0F,$85,$9E,$BD,$26,$0F,$85,$9F,$20,$86,$8D,$4C,$29,$87
@@ -1904,6 +1906,7 @@ B140_91D5:
     LDX SndCurChannel           ; 91D5
     RTS                         ; 91D8
 B140_91D9:
+; data region $2811D9-$2811D9 (code): bank 140 $91D9: opcode byte of LDA #$30, the first instruction of the sound driver handler $91D9 (LDA #$30, STA $400C, JSR $91FF, RTS: noise volume off; the rest is noted at $91DA); the handler is entry 3 (word at $932F) of the per-channel end-of-sound jump table $9329, read by LDA $9329,X at $917A/$9180 with X = channel * 2 and entered by JMP ($0094) at $9188 when the sound on channel 3 (noise) ends; not reached in the recordings: its only flag in the recordings is the discarded read after the RTS at $91D8
     .byte $A9
 ; data region $2811DA-$2811E1 (code): sound driver code, reached from the jump tables at $9321, $9329, $9335, $8F47 or from decoded driver code by branches and calls
     .byte $30,$8D,$0C,$40,$20,$FF,$91,$60
@@ -2074,6 +2077,7 @@ B140_92FB:
 B140_930E:
     RTS                         ; 930E
 B140_930F:
+; data region $28130F-$28130F (table): bank 140 $930F: entry 0 (sound $01, for noise-channel note 0) of the 12-byte drum sound table $930F-$931A, read by LDA $930F,X at $8A7C in the drum-note code with X = the high nibble of the note byte (four LSR before it; nibbles $0F and $0C return before the read); entries 1-$B are noted at $9310; the drum-note code did not run in the recordings: its only flag in the recordings is the discarded read after the RTS at $930E
     .byte $01
 ; data region $281310-$28131A (table): drum sound numbers for noise-channel notes 0-B, read at $8A7C
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B

@@ -649,6 +649,7 @@ B16D_8B77:
     LDX SndScratch              ; 8B77
     LDY SndScratch+1            ; 8B79
     RTS                         ; 8B7B
+; data region $2DAB7C-$2DAB7C (unused): bank 16D $8B7C: first byte (STA opcode) of the sound driver's mute routine at $8B7C (STA $055D / CMP #$00 / BEQ $8B86 / JMP $8A99 / LDA $050B / BNE $8B97 / LDA $0507 / BEQ $8B97 / LDX #$00 / LDY #$00 / JSR $8BA2 / RTS; the rest is noted at $8B7D); its only caller is the JSR $8B7C at $8BE6 in the sound driver's frame-divider entry $8BC8 (LDA $056A / BEQ / INC ... RTS, then at $8BDE the mute check), which nothing calls: no JSR/JMP operand, branch from outside, pointer word or lo/hi immediate pair in banks 168-16F gives $8BC8 or $8BDE (the live driver enters at $8BE9, the instruction after that JSR), and none gives an address inside the routine; the read flag in the log is only the discarded read after the RTS at $8B7B
     .byte $8D
 ; data region $2DAB7D-$2DAB97 (unused): rest of the sound driver routine at $8B7C (its first byte is identified): STA $055D, CMP #0, BEQ, JMP SilenceApu $8A99, else unless channel 0 is busy RestoreChannelVolume for channel 0, RTS; the same code as ApplySoundMute in Fungi ($02C:$80F6, which names it); its only caller is the JSR at $8BE6 inside the unused routine at $8BC8 (no other operand, word or immediate pair for $8B7C in banks 168-16F)
     .byte $5D,$05,$C9,$00,$F0,$03,$4C,$99,$8A,$AD,$0B,$05,$D0,$0C,$AD,$07
@@ -755,6 +756,7 @@ B16D_8C73:
     JMP (SndPtr)                ; 8C8F
 B16D_8C92:
     RTS                         ; 8C92
+; data region $2DAC93-$2DAC93 (code): bank 16D $8C93: first byte (LDA opcode) of LDA $0591,X / STA $FC / LDA $0594,X / STA $FD / JSR $92B8 / JMP $8C5B, the target of BEQ $8C93 at $8C57 in the sound channel update: on the not-taken side of the BMI at $8C3E (LDA $05BB,X there; always taken in the recordings) the code LDA $0501,X / SEC / SBC $F2 / BEQ $8C93 branches here when the two are equal; the read flag in the log is only the discarded read after the RTS at $8C92; the rest is noted at $8C94
     .byte $BD
 ; data region $2DAC94-$2DACA2 (code): code reachable from executed code but not decoded: BEQ at $8C57, reached by BMI fall-through at $8C3E
     .byte $91,$05,$85,$FC,$BD,$94,$05,$85,$FD,$20,$B8,$92,$4C,$5B,$8C
@@ -1220,7 +1222,9 @@ B16D_8FF6:
     STA SND_CHN                 ; 8FFB
     LDA B16D_9A95,X             ; 8FFE
 ; data region $2DB001-$2DB002 (code): code reachable from executed code but not decoded: LDA fall-through at $8FFE, reached by BCC fall-through at $8AD0
-    .byte $8D,$10,$40
+    .byte $8D,$10
+; data region $2DB003-$2DB003 (code): bank 16D $9003: high operand byte of STA $4010 at $9001 in the sound driver's DMC sample routine, straight-line code after LDA $9A95,X at $8FFE (decoded code); no DMC sample is played in the recordings; the read flag in the log is only the discarded read of the page-crossing BEQ at $90F8; the bytes after it are noted at $9004
+    .byte $40
 ; data region $2DB004-$2DB01D (code): code reachable from executed code but not decoded: STA fall-through at $9001, reached by BCC fall-through at $8AD0
     .byte $BD,$96,$9A,$8D,$11,$40,$BD,$97,$9A,$8D,$12,$40,$BD,$98,$9A,$8D
     .byte $13,$40,$A9,$1F,$8D,$15,$40,$A2,$03,$60
@@ -2256,6 +2260,7 @@ B16D_982D:
 B16D_9840:
     RTS                         ; 9840
 B16D_9841:
+; data region $2DB841-$2DB841 (table): bank 16D $9841: entry 0 ($01, drum sound 1) of the noise-note to drum-sound table at $9841, read by LDA $9841,X at $8FAE in the noise-channel note routine $8F93 with X = the high nibble of the stream byte (four LSR at $8F95, TAX at $8FA8; nibble $F returns at $8FA2 and $C at $8FA7, so X = 0-$B, $D or $E): a noise note with high nibble 0 reads this entry, and JMP $9780 at $8FB8 starts that sound; the read flag in the log is no evidence by itself, since the discarded read after the RTS at $9840 sets it too; entries 1-11 are noted at $9842
     .byte $01
 ; data region $2DB842-$2DB84C (table): noise-note to sound number table, 12 entries indexed by the note nibble (LDA $9841,X at $8FAE)
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B

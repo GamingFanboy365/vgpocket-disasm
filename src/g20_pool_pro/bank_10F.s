@@ -317,6 +317,7 @@ WriteChrBanks:
     LDA ChrBank1C00             ; E6B0
     STA VT_CHR_1C00             ; E6B2
     RTS                         ; E6B5
+; data region $21E6B6-$21E6B6 (unused): bank 10F $E6B6: first byte (JSR opcode) of the routine at $E6B6 (JSR $E6CA / LDA $36 / ORA $37 / STA $36 / STA $37 / LDA $34 / ORA $35 / STA $34 / STA $35 / RTS), a kernel wrapper that reads the pads (JSR $E6CA) and merges the two players ($36 = $37 = $36 | $37, $34 = $35 = $34 | $35); nothing reaches it: it follows the RTS at $E6B5, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 100-10F gives $E6B6; the read flag in the log is only the discarded read after the RTS at $E6B5; the bytes after it are noted at $E6B7
     .byte $20
 ; data region $21E6B7-$21E6C9 (unused): bank 10F $E6B7-$E6C9: the rest of library routine $E6B6 (JSR ReadPadsTwice $E6CA, then $36 = $37 = $36 | $37 and $34 = $35 = $34 | $35, RTS; its first byte is identified); no JSR/JMP operand, word or immediate pair gives $E6B6
     .byte $CA,$E6,$A5,$36,$05,$37,$85,$36,$85,$37,$A5,$34,$05,$35,$85,$34
@@ -1490,6 +1491,7 @@ LEF07:
     TAY                         ; EF10
     RTS                         ; EF11
 LEF12:
+; data region $21EF12-$21EF12 (table): bank 10F $EF12: entry 0 ($03) of the 4-byte attribute mask table at $EF12 ($03, $0C, $30, $C0: the two-bit field of each quadrant of an attribute byte), read by AND $EF12,Y at $EE1A in the attribute part of the kernel's screen block routine $ED80-$EF11 with Y = 0-3 (AND #$40 and five LSR give 0 or 2 in $0F at $EE03, AND #$02 / LSR / CLC / ADC $0F / TAY add 0 or 1 at $EE11): Y = 0 is the top-left quadrant; the routine runs in this game (JSR $ED80 at 10D:$A4FB, 10D:$A534, 10D:$B211 and 9 more is executed in the recordings, and entries 1-3 at $EF13 have real read flags), so this entry is read by the same instruction whenever a copied cell is a top-left quadrant; the read flag in the log is no evidence by itself, since the discarded read after the RTS at $EF11 sets it too
     .byte $03,$0C,$30,$C0
 LEF16:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10
@@ -1754,6 +1756,7 @@ LF0D1:
     LDA PPUMASK_Shadow          ; F108
     STA PPUMASK                 ; F10A
     RTS                         ; F10D
+; data region $21F10E-$21F11B (unused): bank 10F $F10E-$F11B: the first 14 bytes of the kernel map routine at $F10E, a redraw of the whole map screen from the camera position: LDA $5E / STA $60 / LDA $62 / STA $64 / LDA $66 / STA $68 (camera row to draw row), LDA #$1E (30 tile rows), then the row loop $F11C-$F155 (PHA, column position, JSR $F19F, wait for the frame, next row, BNE $F11C at $F154) and RTS at $F156; nothing calls it: no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 100-10F gives $F10E, and the loop at $F11C is entered only by its own BNE; no recording runs it (the loop is decoded statically)
     .byte $A5,$5E,$85,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A9,$1E
 LF11C:
     PHA                         ; F11C

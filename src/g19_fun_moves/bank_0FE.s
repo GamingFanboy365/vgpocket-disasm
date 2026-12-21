@@ -930,6 +930,7 @@ LC850:
     TAY                         ; C853
     RTS                         ; C854
 LC855:
+; data region $1FC855-$1FC855 (table): bank 0FE $C855: entry 0 ($03) of the 4-entry attribute mask table ($03 $0C $30 $C0), read by AND $C855,Y at $C763 with Y = ((($04 + $17) AND $40) >> 5) + ((($04 + $17) AND $02) >> 1), 0-3 (computed at $C747-$C760); entries 1-3 were read in recordings. Entry 0's own read flag is also the dummy read after the RTS at $C854
     .byte $03,$0C,$30,$C0
 LC859:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
@@ -1201,6 +1202,7 @@ LCA2D:
     LDA PPUMASK_Shadow          ; CA64
     STA PPUMASK                 ; CA66
     RTS                         ; CA69
+; data region $1FCA6A-$1FCA77 (unused): bank 0FE $CA6A-$CA77: the first 14 bytes of a library map routine that nothing calls (LDA $5E / STA $60 / LDA $62 / STA $64 / LDA $66 / STA $68 / LDA #$1E, then from $CA78, decoded as library code: PHA and $1E times BuildMapRow, WaitVBlankStart, the VRAM upload and a step to the next row), the same routine as Fungi's $EF43; they decode as code from the byte after the RTS at $CA69, and no operand, word or immediate pair in banks 0F0-0FF gives $CA6A
     .byte $A5,$5E,$85,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A9,$1E
 LCA78:
     PHA                         ; CA78
@@ -2787,8 +2789,9 @@ LD64E:
     .byte $0E,$D0,$D1,$60,$A2,$00,$BD,$D0,$09,$29,$0F,$F0,$2E,$A9,$FF,$9D
     .byte $E0,$0B,$20,$7C,$D4,$A0,$0F,$B9,$D0,$09,$29,$0F,$F0,$18,$A9,$FF
     .byte $99,$E0,$0B,$20,$D3,$D4,$20,$2A,$D5,$90,$0B,$20,$8D,$D5,$98,$9D
-    .byte $E0,$0B,$8A,$99,$E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$01,$D0,$C6
-    .byte $60
+    .byte $E0,$0B,$8A,$99,$E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$01
+; data region $1FD6F2-$1FD6F4 (unused): bank 0FE $D6F2-$D6F4: BNE $D6BA / RTS, the last 3 bytes of the uncalled hit-check loop at $D6B8 that the line before identifies (it names the RTS at $D6F4); they follow CPX #$01 at $D6F0 on its instruction boundary, and no operand, word or immediate pair in banks 0F0-0FF gives $D6F2 or $D6F4
+    .byte $D0,$C6,$60
 ClearHitFlags:
 ; same code as ClearHitFlags in the other kernel games: clears bit 6 of $09E0 for all 16 objects
     LDX #$00                    ; D6F5
@@ -2842,7 +2845,9 @@ SilenceSquare1:
     .byte $05,$09,$80,$8D,$55,$05,$A9,$03,$20,$D2,$DA,$60,$A9,$04,$20,$D2
     .byte $DA,$60,$AD,$55,$05,$09,$80,$8D,$55,$05,$A9,$05,$20,$D2,$DA,$60
     .byte $AD,$55,$05,$09,$80,$8D,$55,$05,$A9,$06,$20,$D2,$DA,$60,$60,$20
-    .byte $F9,$DA,$AD,$6B,$05
+    .byte $F9,$DA,$AD,$6B
+; data region $1FD7F7-$1FD7F7 (unused): bank 0FE $D7F7: the high operand byte of LDA $056B at $D7F5 in UpdateEngineSound ($D7F2) of the car-sound library copy that the lines before and after identify and that nothing in Fun Moves calls. Its only read flag is the wrong-page dummy read of the taken BNE $D6F7 at $D709
+    .byte $05
 ; data region $1FD7F8-$1FD85E (unused): bank 0FE: engine10 car-sound copy continued: UpdateEngineSound's JumpTableA call and its table at $D809 ($D80D EngineToneSpeed, $DA60 EngineToneNear), EngineToneSpeed (square 1 period from the table at $D860, written to $4000-$4003) and ScaleEngineWobble; the same code as engine10 $D56A-$D5CB with $05xx variables
     .byte $D0,$F7,$AD,$55,$05,$29,$80,$D0,$F0,$AD,$55,$05,$29,$7F,$20,$49
     .byte $E1,$0D,$D8,$60,$DA,$AD,$4F,$05,$4A,$AA,$BD,$60,$D8,$38,$FD,$61

@@ -766,6 +766,7 @@ B12D_AF18:
 B12D_AF64:
     RTS                         ; AF64
 B12D_AF65:
+; data region $25AF65-$25AF65 (table): bank 12D $AF65: entry 0 ($0C) of the 3-byte table at $AF65 ($0C, $10, $14: source offset of the cursor block of each baby), read by LDA $AF65,Y in SelectBabyFromPad at $AEFD with Y = BabyChoice ($0803) after DEC at $AEF7 (Left is ignored when BabyChoice is 0: BEQ at $AED7, so Y = 0-1) and at $AF49 after INC at $AF43 (Right is ignored at 2: CMP #$02 / BEQ at $AF21, so Y = 1-2); BabyChoice starts at 0 ($C159), so moving left from baby 1 reads this entry (entries 1-2 have real read flags); the read flag in the log is no evidence by itself, since the discarded read after the RTS at $AF64 sets it too; the bytes after it are read in the recordings
     .byte $0C,$10,$14
 B12D_AF68:
     .byte $86,$8E,$96

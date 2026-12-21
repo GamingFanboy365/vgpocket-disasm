@@ -911,6 +911,7 @@ LCAA4:
     TAY                         ; CAA7
     RTS                         ; CAA8
 LCAA9:
+; data region $3ACAA9-$3ACAA9 (table): bank 1D6 $CAA9: entry 0 ($03) of the 4-entry attribute mask table ($03 $0C $30 $C0), read by AND $CAA9,Y at $C9B7 with Y = ((($04 + $17) AND $40) >> 5) + ((($04 + $17) AND $02) >> 1), 0-3 (computed at $C99B-$C9B4); the rest of the table is counted as a copy of the same table in other games. No recording ran this copy of the routine (decoded statically)
     .byte $03,$0C,$30,$C0
 LCAAD:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
@@ -1171,6 +1172,7 @@ LCC6A:
     LDA PPUMASK_Shadow          ; CCA1
     STA PPUMASK                 ; CCA3
     RTS                         ; CCA6
+; data region $3ACCA7-$3ACCB4 (unused): bank 1D6 $CCA7-$CCB4: the first 14 bytes of a library map routine that nothing calls (LDA $5E / STA $60 / LDA $62 / STA $64 / LDA $66 / STA $68 / LDA #$1E, then from $CCB5, decoded as library code: PHA and $1E times the map row build, the vblank wait, the VRAM upload and a step to the next row), the same routine as Fungi's $EF43; they decode as code from the byte after the RTS at $CCA6, and no operand, word or immediate pair in banks 1D0-1D7 gives $CCA7
     .byte $A5,$5E,$85,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A9,$1E
 LCCB5:
     PHA                         ; CCB5
@@ -2845,6 +2847,7 @@ SilenceSquare1:
     STA SQ1_HI                  ; D963
     STA Sq1HiCopy               ; D966
     RTS                         ; D969
+; data region $3AD96A-$3AD96A (unused): bank 1D6 $D96A: the opcode of LDA $0550 that begins the routine at $D96A (copies $0550 to $054F, then negates the speed of object 0), which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 1D0-1D7 gives $D96A. Its only read flag is the dummy read after the RTS at $D969
     .byte $AD
 ; data region $3AD96B-$3AD984 (unused): start of a routine at $D96A that nothing calls (copies $0550 to $054F, then negates the speed $0998/$09B0,X into $00/$01 and goes on into the code at $D985); decodes cleanly; no JSR/JMP operand, word or immediate pair for $D96A in banks 1D0-1D7; the same bytes are at $D427 in Fire Fight
     .byte $50,$05,$8D,$4F,$05,$A2,$00,$BD,$B0,$09,$49,$FF,$18,$69,$01,$85

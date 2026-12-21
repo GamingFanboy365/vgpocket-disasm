@@ -79,6 +79,7 @@ B1ED_A086:
 B1ED_A08A:
     JSR StepPlayerDown          ; A08A
     RTS                         ; A08D
+; data region $3DA08E-$3DA08E (unused): bank 1ED $A08E: a second RTS ($60) directly after the RTS at $A08D that ends the routine before it, followed by the action record $A08F; control cannot fall into it (the byte before is an RTS) and no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 1E8-1EF gives $A08E and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $A08D
     .byte $60
 B1ED_A08F:
     .addr B1ED_A0A7             ; A08F
@@ -595,6 +596,7 @@ DrawMowedCellAtPlayer:
     JSR QueueScreenBlockX2      ; A4A8
     RTS                         ; A4AB
 B1ED_A4AC:
+; data region $3DA4AC-$3DA4AC (table): bank 1ED $A4AC: Y byte of entry 0 of the 4-entry direction offset table $A4AC (Y, X per facing: $00,$10 / $00,$F0 / $10,$00 / $F0,$00), read by LDA $A4AC,Y at $A310 (to TargetY) and $B8A6 (SpawnType2AheadOfObject) with Y = PlayerFacing * 2, right after LDA $A4AD,Y ($A30A, $B8A0) with the same Y; $A4AD of entry 0 is marked read by the recordings and is not a discarded-read address, so Y = 0 occurred there; $A4AC itself is also the discarded read after the RTS at $A4AB, so its own flag is not the evidence
     .byte $00
 B1ED_A4AD:
     .byte $10,$00,$F0,$10,$00,$F0,$00
@@ -741,6 +743,7 @@ ReleaseType4AsType13Object:
 B1ED_A5F5:
     RTS                         ; A5F5
 B1ED_A5F6:
+; data region $3DA5F6-$3DA5F6 (table): bank 1ED $A5F6: low byte of entry 0 (word $A5F8, the set list) of the group list $A5F6 of object type 1 (type table $A001 entry 1), read by EVTCVTFun $E975 (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $A5F7 at $E97A, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $A5F5, so its own flag proves nothing
     .addr B1ED_A5F8             ; A5F6
 B1ED_A5F8:
     .addr B1ED_A5FA             ; A5F8
@@ -985,6 +988,7 @@ B1ED_A7CC:
     STA EVTConvert,X            ; A7EE
     RTS                         ; A7F1
 B1ED_A7F2:
+; data region $3DA7F2-$3DA7F2 (table): bank 1ED $A7F2: low byte of entry 0 (word $A7F4, the set list) of the group list $A7F2 of object type 2 (type table $A001 entry 2), read by EVTCVTFun $E975 (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $A7F3 at $E97A, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $A7F1, so its own flag proves nothing
     .addr B1ED_A7F4             ; A7F2
 B1ED_A7F4:
     .addr B1ED_A7F6             ; A7F4
@@ -1060,6 +1064,7 @@ SetPushedBlockSpeedRight:
     STA ObjSpeedXHi,X           ; A87C
     RTS                         ; A87F
 B1ED_A880:
+; data region $3DA880-$3DA880 (table): bank 1ED $A880: low byte of the handler word $A88C at +0 of action record $A880 (object type 2, group 0, set 0, action 1: entry 1 of action list $A7F6), read by EVTCVTFun $E9A7 (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A881 at $E9AD; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A88C runs), so this byte is really read; it is also the discarded read after the RTS at $A87F, which is why its own flag proves nothing
     .addr B1ED_A88C             ; A880
     .byte $03,$04,$00,$00,$00,$00,$03,$09,$0F
 ; data region $3DA88B-$3DA88B (table): bank 1ED: byte +11 of action record $A880 (entry 1 of the action table at $A7F6): handler word, ticks, frame count 4, speeds (+4-+7, SetObjectSpeed), 4 frame numbers (+8, EVTActFun); read when EVTCVTFun sets up that action
@@ -1080,6 +1085,7 @@ B1ED_A8A6:
     JSR SettleOrDropFallingBlock; A8A6
     RTS                         ; A8A9
 B1ED_A8AA:
+; data region $3DA8AA-$3DA8AA (table): bank 1ED $A8AA: first byte (low byte of the handler word $A8B6) of the action-2 record $A8AA of object type 2, entry 2 of its action list $A7F6, read by EVTCVTFun (LDA ($04),Y with Y = 0, stored to the handler pointer) just before the high byte $A8AB; action 2 is given to a type-2 object by PlacePushedBlock ($A9F0: LDA #$02 / STA EVTAction,X at $AA49/$AA4B when the cell below is mowed), which the type's handler code calls at $A81E; the rest of the record is noted at $A8AB; that did not happen in the recordings, and its only flag in the recordings is the discarded read after the RTS at $A8A9
     .addr B1ED_A8B6             ; A8AA
     .byte $03,$04,$00,$00,$00,$00,$03,$09,$0F,$15
 B1ED_A8B6:
@@ -1329,6 +1335,7 @@ B1ED_AAA2:
     STA BlockListY,Y            ; AACA
     JSR ClearObject             ; AACD
     RTS                         ; AAD0
+; data region $3DAAD1-$3DAAD1 (code): bank 1ED $AAD1: opcode byte of LDA $0574, the first instruction of the routine $AAD1 (LDA $0574, CLC, ADC #$0E, STA $0574, CMP #$8D, BCS $AAFE, ...; the rest is noted at $AAD2), called by JSR $AAD1 at $A8D0 in the handler $A8B6 of the action-2 record $A8AA of object type 2 (the pair $D1,$AA at $A8D1 is that operand); the handler did not run in the recordings, and its only flag in the recordings is the discarded read after the RTS at $AAD0
     .byte $AD
 ; data region $3DAAD2-$3DAADE (code): bank 1ED: routine $AAD1, called by JSR $AAD1 at $A8D1 in the handler $A8B6 of action record $A8AA; decodes cleanly to RTS at $AAFD (its middle bytes are identified as table gaps)
     .byte $74,$05,$18,$69,$0E,$8D,$74,$05,$C9,$8D,$B0,$20,$AD,$74,$05,$A8
@@ -1509,6 +1516,7 @@ StateMajor1:
     LDA #$60                    ; AC8D
     JSR SetStateMajor           ; AC8F
     RTS                         ; AC92
+; data region $3DAC93-$3DAC93 (unused): bank 1ED $AC93: a second RTS ($60) directly after the RTS at $AC92 that ends the routine before it, followed by StateMajor6 (an RTS at $AC94, which the recordings execute); control cannot fall into it (the byte before is an RTS) and no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 1E8-1EF gives $AC93 and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $AC92
     .byte $60
 StateMajor6:
     RTS                         ; AC94
@@ -2034,6 +2042,7 @@ B1ED_B19C:
     LDA #$00                    ; B1A4
     STA CellAnimPhase           ; B1A6
     RTS                         ; B1A9
+; data region $3DB1AA-$3DB1AA (unused): bank 1ED $B1AA: opcode byte ($20) of JSR $B1D1, the first instruction of the routine $B1AA-$B1AD that nothing calls (JSR $B1D1, RTS), the rest of which is noted at $B1AB; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 1E8-1EF gives $B1AA and no branch targets it (the 3 places in bank 1EF where the bytes $AA,$B1 occur in decoded code are a TAX and the opcode of the LDA (zp),Y after it); its only flag in the recordings is the discarded read after the RTS at $B1A9
     .byte $20
 ; data region $3DB1AB-$3DB1AD (unused): bank 1ED: routine $B1AA (JSR $B1D1 / RTS); its first byte is identified as a copy; no JSR/JMP or pointer to $B1AA in the module
     .byte $D1,$B1,$60
@@ -2055,6 +2064,7 @@ B1ED_B1C3:
     LDA #$00                    ; B1CB
     STA CellAnimPhase           ; B1CD
     RTS                         ; B1D0
+; data region $3DB1D1-$3DB1D1 (unused): bank 1ED $B1D1: opcode byte ($AD) of LDA $0587, the first instruction of the never-run routine $B1D1-$B1F3 (flips the block choice $0587 around a JSR $D734, like FlipType7Cells), the rest of which is noted at $B1D2; its only caller is JSR $B1D1 at $B1AA, the routine that nothing calls: no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 1E8-1EF gives $B1D1 anywhere else and no branch targets it (the pair at $B1AB is that JSR operand); its only flag in the recordings is the discarded read after the RTS at $B1D0
     .byte $AD
 ; data region $3DB1D2-$3DB1F3 (unused): bank 1ED: routine $B1D1, called only by the unused $B1AA: like FlipType7Cells $B1AE, flips the block choice $0587 around a JSR $D734 (instead of $B700); RTS at $B1F3
     .byte $87,$05,$C9,$00,$F0,$0E,$A9,$00,$8D,$87,$05,$20,$34,$D7,$A9,$01
@@ -2152,6 +2162,7 @@ B1ED_B27F:
     BNE B1ED_B27F               ; B2AC
     RTS                         ; B2AE
 B1ED_B2AF:
+; data region $3DB2AF-$3DB2AF (table): bank 1ED $B2AF: Y byte of cell 0 of the cell coordinate table $B2AF (Y, X per cell, cells 0-$7D), read by LDA $B2AF,Y at $A347, $A90D, $B459, $B9BA, $BE18, $D479 and $D6CC with Y = cell * 2 (each site tests the cell against $7E first); the search loops start at cell 0 (INC from $FF) and read $B2B0,Y first: the X byte $B2B0 of cell 0 is marked read by the recordings and is not a discarded-read address; LookupCellXY0572 ($D473/$D479) reads both bytes of the cell without a test between them; $B2AF itself is also the discarded read after the RTS at $B2AE, so its own flag is not the evidence
     .byte $28
 B1ED_B2B0:
     .byte $18,$28,$28,$28,$38,$28,$48,$28,$58,$28,$68,$28,$78,$28,$88,$28
@@ -3106,6 +3117,7 @@ B1ED_BAED:
 B1ED_BB0B:
     RTS                         ; BB0B
 B1ED_BB0C:
+; data region $3DBB0C-$3DBB0C (table): bank 1ED $BB0C: low byte of entry 0 of the 11-word clock digit block table $BB0C, read by LDA $BB0C,Y at $BAC3 (to $04) with Y = ClockDigits * 2 after the DEC at $BAB6, right after LDA $BB0D,Y at $BABE with the same Y; $BB0D of entry 0 is marked read by the recordings and is not a discarded-read address, so Y = 0 (the digit reaching 0) occurred there; $BB0C itself is also the discarded read after the RTS at $BB0B, so its own flag is not the evidence
     .byte $92
 B1ED_BB0D:
     .byte $08,$80,$08,$82,$08,$84,$08,$86,$08,$88,$08,$8A,$08,$8C,$08,$8E
@@ -3205,6 +3217,7 @@ B1ED_BBCC:
 B1ED_BBD2:
     RTS                         ; BBD2
 B1ED_BBD3:
+; data region $3DBBD3-$3DBBD3 (table): bank 1ED $BBD3: low byte of entry 0 of the 11-word gems-left digit block table $BBD3, read by LDA $BBD3,Y at $BBA2 (to $04) in DecrementGemsLeft with Y = GemsLeftDigits * 2 after the DEC at $BB95, right after LDA $BBD4,Y at $BB9D with the same Y; $BBD4 of entry 0 is marked read by the recordings and is not a discarded-read address, so Y = 0 (the digit reaching 0) occurred there; $BBD3 itself is also the discarded read after the RTS at $BBD2, so its own flag is not the evidence
     .byte $12
 B1ED_BBD4:
     .byte $08,$00,$08,$02,$08,$04,$08,$06,$08,$08,$08,$0A,$08,$0C,$08,$0E

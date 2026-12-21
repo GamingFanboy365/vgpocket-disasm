@@ -307,6 +307,7 @@ WriteChrBanks:
     LDA ChrBank1C00             ; E6B0
     STA VT_CHR_1C00             ; E6B2
     RTS                         ; E6B5
+; data region $2AE6B6-$2AE6B6 (unused): bank 157 $E6B6: first byte (JSR opcode) of the routine at $E6B6 (JSR $E6BA / RTS), a kernel wrapper around ReadPadsTwice ($E6BA); nothing reaches it: it follows the RTS at $E6B5, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 150-157 gives $E6B6; the read flag in the log is only the discarded read after the RTS at $E6B5; the bytes after it are noted at $E6B7
     .byte $20
 ; data region $2AE6B7-$2AE6B9 (unused): rest of $E6B6 (JSR ReadPadsTwice / RTS) that nothing calls; no JSR/JMP operand, word or immediate pair for it in banks 154-157
     .byte $BA,$E6,$60
@@ -1496,6 +1497,7 @@ LEF32:
     TAY                         ; EF3B
     RTS                         ; EF3C
 LEF3D:
+; data region $2AEF3D-$2AEF3D (table): bank 157 $EF3D: entry 0 ($03) of the 4-byte attribute mask table at $EF3D ($03, $0C, $30, $C0: the two-bit field of each quadrant of an attribute byte), read by AND $EF3D,Y at $EE45 in the attribute part of the kernel's screen block routine $EDAB-$EF3C with Y = 0-3 (AND #$40 and five LSR give 0 or 2 in $0F at $EE2E, AND #$02 / LSR / CLC / ADC $0F / TAY add 0 or 1 at $EE3C): Y = 0 is the top-left quadrant; the routine runs in this game (JSR $EDAB at 155:$AA2C is executed in the recordings, and entries 1-3 at $EF3E have real read flags), so this entry is read by the same instruction whenever a copied cell is a top-left quadrant; the read flag in the log is no evidence by itself, since the discarded read after the RTS at $EF3C sets it too
     .byte $03,$0C,$30,$C0
 LEF41:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
@@ -1756,6 +1758,7 @@ LF0FC:
     LDA PPUMASK_Shadow          ; F133
     STA PPUMASK                 ; F135
     RTS                         ; F138
+; data region $2AF139-$2AF146 (unused): bank 157 $F139-$F146: the first 14 bytes of the kernel map routine at $F139, a redraw of the whole map screen from the camera position: LDA $5E / STA $60 / LDA $62 / STA $64 / LDA $66 / STA $68 (camera row to draw row), LDA #$1E (30 tile rows), then the row loop $F147-$F180 (PHA, column position, JSR $F1CA, wait for the frame, next row, BNE $F147 at $F17F) and RTS at $F181; nothing calls it: no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 150-157 gives $F139 (not counted: the byte pair at 152:$8697: pattern data in a graphics bank), and the loop at $F147 is entered only by its own BNE; no recording runs it (the loop is decoded statically)
     .byte $A5,$5E,$85,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A9,$1E
 LF147:
     PHA                         ; F147

@@ -59,6 +59,7 @@ B1FD_A05B:
     JSR CheckAllSubsPlaced      ; A075
     RTS                         ; A078
 B1FD_A079:
+; data region $3FA079-$3FA079 (table): bank 1FD $A079: the low byte of the handler address ($A083) that starts the record of object type 0, action 1 (action table word at $A01B). EVTCVTFun reads record bytes 0-3 in a row by LDA ($04),Y at $E9A4, $E9AA, $E9B0 and $E9B6 with Y = 0-3 (handler low and high, ticks, frame count); recordings read bytes 1-3 ($A07A-$A07C), which that code reaches only after loading byte 0 through the same pointer, so $A079 was read. Its own read flag is also the dummy read after the RTS at $A078
     .addr B1FD_A083             ; A079
     .byte $10,$02,$00,$00,$00,$00,$19,$1A
 B1FD_A083:
@@ -81,6 +82,7 @@ CheckCursorPick:
 B1FD_A0BA:
     RTS                         ; A0BA
 B1FD_A0BB:
+; data region $3FA0BB-$3FA0BB (table): bank 1FD $A0BB: the low byte of the first word ($A0BD, animation-set group 0) of object type 6's table, which the type table word at $A00D points to. EVTCVTFun reads it by LDA ($02),Y at $E972 with Y = 0 and the high byte $A0BC by LDA ($02),Y at $E977 with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A0BC only as the second byte of this word); recordings read $A0BC, so the load before it read $A0BB. Its own read flag is also the dummy read after the RTS at $A0BA
     .addr B1FD_A0BD             ; A0BB
 B1FD_A0BD:
     .addr B1FD_A0BF             ; A0BD
@@ -93,6 +95,7 @@ B1FD_A0C1:
 B1FD_A0D6:
     RTS                         ; A0D6
 B1FD_A0D7:
+; data region $3FA0D7-$3FA0D7 (table): bank 1FD $A0D7: the low byte of the first word ($A0D9, animation-set group 0) of object type 1's table, which the type table word at $A003 points to. EVTCVTFun reads it by LDA ($02),Y at $E972 with Y = 0 and the high byte $A0D8 by LDA ($02),Y at $E977 with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A0D8 only as the second byte of this word); recordings read $A0D8, so the load before it read $A0D7. Its own read flag is also the dummy read after the RTS at $A0D6
     .addr B1FD_A0D9             ; A0D7
 B1FD_A0D9:
     .addr B1FD_A0DB             ; A0D9
@@ -109,6 +112,7 @@ B1FD_A0E8:
     JSR RunPlacingSub           ; A0F0
     RTS                         ; A0F3
 B1FD_A0F4:
+; data region $3FA0F4-$3FA0F4 (table): bank 1FD $A0F4: the low byte of the handler address ($A0FD) that starts the record of object type 1, action 1 (action table word at $A0DD). EVTCVTFun reads record bytes 0-3 in a row by LDA ($04),Y at $E9A4, $E9AA, $E9B0 and $E9B6 with Y = 0-3 (handler low and high, ticks, frame count); recordings read bytes 1-3 ($A0F5-$A0F7), which that code reaches only after loading byte 0 through the same pointer, so $A0F4 was read. Its own read flag is also the dummy read after the RTS at $A0F3
     .addr B1FD_A0FD             ; A0F4
     .byte $10,$01,$00,$00,$00,$00,$0E
 B1FD_A0FD:
@@ -119,6 +123,7 @@ B1FD_A102:
     JSR SetMoveLimitsUprightA   ; A102
     JSR RunPlacingSub           ; A105
     RTS                         ; A108
+; data region $3FA109-$3FA109 (unused): bank 1FD $A109: a second RTS right after the RTS at $A108 that ends the handler before it (JSR $A43A / JSR $A3A2 / RTS), followed by object type 2's table at $A10A; no operand, word or immediate pair in banks 1F8-1FF gives $A109 and no branch in bank 1FD targets it. Its only read flag is the dummy read after the RTS at $A108
     .byte $60
 B1FD_A10A:
     .addr B1FD_A10C             ; A10A
@@ -137,6 +142,7 @@ B1FD_A11B:
     JSR RunPlacingSub           ; A123
     RTS                         ; A126
 B1FD_A127:
+; data region $3FA127-$3FA127 (table): bank 1FD $A127: the low byte of the handler address ($A130) that starts the record of object type 2, action 1 (action table word at $A110). EVTCVTFun reads record bytes 0-3 in a row by LDA ($04),Y at $E9A4, $E9AA, $E9B0 and $E9B6 with Y = 0-3 (handler low and high, ticks, frame count); recordings read bytes 1-3 ($A128-$A12A), which that code reaches only after loading byte 0 through the same pointer, so $A127 was read. Its own read flag is also the dummy read after the RTS at $A126
     .addr B1FD_A130             ; A127
     .byte $10,$01,$00,$00,$00,$00,$0F
 B1FD_A130:
@@ -146,6 +152,7 @@ B1FD_A130:
     JSR RunPlacingSub           ; A138
     RTS                         ; A13B
 B1FD_A13C:
+; data region $3FA13C-$3FA13C (table): bank 1FD $A13C: the low byte of the first word ($A13E, animation-set group 0) of object type 3's table, which the type table word at $A007 points to. EVTCVTFun reads it by LDA ($02),Y at $E972 with Y = 0 and the high byte $A13D by LDA ($02),Y at $E977 with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A13D only as the second byte of this word); recordings read $A13D, so the load before it read $A13C. Its own read flag is also the dummy read after the RTS at $A13B
     .addr B1FD_A13E             ; A13C
 B1FD_A13E:
     .addr B1FD_A140             ; A13E
@@ -162,6 +169,7 @@ B1FD_A14D:
     JSR RunPlacingSub           ; A155
     RTS                         ; A158
 B1FD_A159:
+; data region $3FA159-$3FA159 (table): bank 1FD $A159: the low byte of the handler address ($A162) that starts the record of object type 3, action 1 (action table word at $A142). EVTCVTFun reads record bytes 0-3 in a row by LDA ($04),Y at $E9A4, $E9AA, $E9B0 and $E9B6 with Y = 0-3 (handler low and high, ticks, frame count); recordings read bytes 1-3 ($A15A-$A15C), which that code reaches only after loading byte 0 through the same pointer, so $A159 was read. Its own read flag is also the dummy read after the RTS at $A158
     .addr B1FD_A162             ; A159
     .byte $10,$01,$00,$00,$00,$00,$0F
 B1FD_A162:
@@ -171,6 +179,7 @@ B1FD_A162:
     JSR RunPlacingSub           ; A16A
     RTS                         ; A16D
 B1FD_A16E:
+; data region $3FA16E-$3FA16E (table): bank 1FD $A16E: the low byte of the first word ($A170, animation-set group 0) of object type 4's table, which the type table word at $A009 points to. EVTCVTFun reads it by LDA ($02),Y at $E972 with Y = 0 and the high byte $A16F by LDA ($02),Y at $E977 with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A16F only as the second byte of this word); recordings read $A16F, so the load before it read $A16E. Its own read flag is also the dummy read after the RTS at $A16D
     .addr B1FD_A170             ; A16E
 B1FD_A170:
     .addr B1FD_A172             ; A170
@@ -187,6 +196,7 @@ B1FD_A17F:
     JSR RunPlacingSub           ; A187
     RTS                         ; A18A
 B1FD_A18B:
+; data region $3FA18B-$3FA18B (table): bank 1FD $A18B: the low byte of the handler address ($A194) that starts the record of object type 4, action 1 (action table word at $A174). EVTCVTFun reads record bytes 0-3 in a row by LDA ($04),Y at $E9A4, $E9AA, $E9B0 and $E9B6 with Y = 0-3 (handler low and high, ticks, frame count); recordings read bytes 1-3 ($A18C-$A18E), which that code reaches only after loading byte 0 through the same pointer, so $A18B was read. Its own read flag is also the dummy read after the RTS at $A18A
     .addr B1FD_A194             ; A18B
     .byte $10,$01,$00,$00,$00,$00,$10
 B1FD_A194:
@@ -228,6 +238,7 @@ B1FD_A1DE:
     JSR SetShotActionFromResult ; A1E3
     RTS                         ; A1E6
 B1FD_A1E7:
+; data region $3FA1E7-$3FA1E7 (code): bank 1FD $A1E7: the opcode of LDA #$14 at $A1E7 (LDA #$14 / STA $0CDF / JSR $A1F0 / RTS: sound request $14), the target of the executed BEQ $A1E7 at $A1CC (LDA $05B1 / CMP #$03 at $A1C7); the twin of the executed cases $A1D5 (sound $13) and $A1DE (sound $12). The dummy read after the RTS at $A1E6 accounts for its read flag; $A1E8-$A1EF carry a read flag and no execution flag in the log
     .byte $A9,$14,$8D,$DF,$0C,$20,$F0,$A1,$60
 SetShotActionFromResult:
 ; EVTAction = $05B1 and an animation change requested (EVTConvert bit 7); called by the type 7 action 0 handler at the target Y $0581 after the sound for the result
@@ -241,6 +252,7 @@ SetShotActionFromResult:
 B1FD_A201:
     RTS                         ; A201
 B1FD_A202:
+; data region $3FA202-$3FA202 (table): bank 1FD $A202: the low byte of the handler address ($A210) that starts the record of object type 7, action 1 (action table word at $A1A6). EVTCVTFun reads record bytes 0-3 in a row by LDA ($04),Y at $E9A4, $E9AA, $E9B0 and $E9B6 with Y = 0-3 (handler low and high, ticks, frame count); recordings read bytes 1-3 ($A203-$A205), which that code reaches only after loading byte 0 through the same pointer, so $A202 was read. Its own read flag is also the dummy read after the RTS at $A201
     .addr B1FD_A210             ; A202
     .byte $08,$05,$00,$00,$00,$00,$05,$06,$07,$08,$09,$0A
 B1FD_A210:
@@ -285,6 +297,7 @@ B1FD_A210:
 B1FD_A260:
     RTS                         ; A260
 B1FD_A261:
+; data region $3FA261-$3FA261 (table): bank 1FD $A261: the low byte of the handler address ($A26F) that starts the record of object type 7, action 2 (action table word at $A1A8). EVTCVTFun reads record bytes 0-3 in a row by LDA ($04),Y at $E9A4, $E9AA, $E9B0 and $E9B6 with Y = 0-3 (handler low and high, ticks, frame count); recordings read bytes 1-3 ($A262-$A264), which that code reaches only after loading byte 0 through the same pointer, so $A261 was read. Its own read flag is also the dummy read after the RTS at $A260
     .addr B1FD_A26F             ; A261
     .byte $08,$05,$00,$00,$00,$00,$00,$01,$01,$02,$03,$04
 B1FD_A26F:
@@ -318,6 +331,7 @@ B1FD_A299:
 B1FD_A2A8:
     RTS                         ; A2A8
 B1FD_A2A9:
+; data region $3FA2A9-$3FA2A9 (table): bank 1FD $A2A9: the low byte of the handler address ($A2B7) that starts the record of object type 7, action 3 (action table word at $A1AA). EVTCVTFun reads record bytes 0-3 in a row by LDA ($04),Y at $E9A4, $E9AA, $E9B0 and $E9B6 with Y = 0-3 (handler low and high, ticks, frame count); recordings read bytes 1-3 ($A2AA-$A2AC), which that code reaches only after loading byte 0 through the same pointer, so $A2A9 was read. Its own read flag is also the dummy read after the RTS at $A2A8
     .addr B1FD_A2B7             ; A2A9
     .byte $08,$05,$00,$00,$00,$00,$05,$06,$07,$08,$09,$0A
 B1FD_A2B7:
@@ -347,6 +361,7 @@ B1FD_A2F2:
     JSR SpawnType8Object        ; A2F7
     RTS                         ; A2FA
 B1FD_A2FB:
+; data region $3FA2FB-$3FA2FB (table): bank 1FD $A2FB: the low byte of the first word ($A2FD, animation-set group 0) of object type 5's table, which the type table word at $A00B points to. EVTCVTFun reads it by LDA ($02),Y at $E972 with Y = 0 and the high byte $A2FC by LDA ($02),Y at $E977 with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A2FC only as the second byte of this word); recordings read $A2FC, so the load before it read $A2FB. Its own read flag is also the dummy read after the RTS at $A2FA
     .addr B1FD_A2FD             ; A2FB
 B1FD_A2FD:
     .addr B1FD_A2FF             ; A2FD
@@ -536,6 +551,7 @@ SetMoveLimitsAcrossC:
     LDA #$A8                    ; A488
     STA MoveLimitBottom         ; A48A
     RTS                         ; A48D
+; data region $3FA48E-$3FA48E (code): bank 1FD $A48E: the opcode of LDA #$1A that begins the routine at $A48E (four immediate stores to $0586-$0589, RTS; the twin of the executed routine at $A479), called by JSR $A48E at $A199 in the handler $A194 of the action record $A18B (object type 4, action 1, action table word at $A174), whose bytes recordings read. The dummy read after the RTS at $A48D accounts for its read flag; $A48F-$A4A2 and the handler $A194-$A19F carry a read flag and no execution flag in the log
     .byte $A9,$1A,$8D,$86,$05,$A9,$68,$8D,$87,$05,$A9,$66,$8D,$88,$05,$A9
     .byte $A8,$8D,$89,$05,$60
 CheckSubOnBoard:
@@ -572,6 +588,7 @@ B1FD_A4BA:
 B1FD_A4E5:
     RTS                         ; A4E5
 B1FD_A4E6:
+; data region $3FA4E6-$3FA4E6 (table): bank 1FD $A4E6: the first byte ($0C) of entry 0 of the board box table read by LDA $A4E6,Y at $A4BF in CheckSubOnBoard with Y = 4 x SelectedSub $0585, + 2 when SubOrientation $058C is 0. Recordings read the next byte $A4E7, which only LDA $A4E7,Y at $A4C7 with Y = 0 reaches (Y is even), and the load at $A4BF comes before it with the same Y, so it read $A4E6. Its own read flag is also the dummy read after the RTS at $A4E5
     .byte $0C
 B1FD_A4E7:
     .byte $25,$5C,$05,$0C,$15,$4C,$05,$0C,$15,$4C,$05,$0C,$15,$4C,$05
@@ -670,6 +687,7 @@ DrawPlacedSubAtColumn:
     JSR QueueScreenBlockX2      ; A5BB
     RTS                         ; A5BE
 B1FD_A5BF:
+; data region $3FA5BF-$3FA5BF (table): bank 1FD $A5BF: the first byte ($08, the row offset) of entry 0 of the 8 offset pairs read by LDA $A5BF,Y at $A521 in DrawPlacedSub with Y = 2 x (SelectedSub $0585, + 4 when SubOrientation $058C is 0): entry 0 is submarine 0 with a nonzero orientation. Entries 1-7 and the second byte of entry 0 ($A5C0, read at $A57F with the same index) were read in recordings. Its own read flag is also the dummy read after the RTS at $A5BE
     .byte $08
 B1FD_A5C0:
     .byte $28,$08,$18,$08,$18,$08,$18,$28,$08,$18,$08,$18,$08,$18,$08
@@ -804,6 +822,7 @@ B1FD_A6B9:
     STA BoardColumn             ; A6DB
     RTS                         ; A6DE
 B1FD_A6DF:
+; data region $3FA6DF-$3FA6DF (table): bank 1FD $A6DF: the first byte ($08, the row offset) of entry 0 of the 8 row/column offset pairs read by LDA $A6DF,Y at $A6BE and LDA $A6E0,Y at $A6CE in GetSubBoardCell with Y = 2 x (SelectedSub $0585, + 4 when SubOrientation $058C is 0). Recordings read the second byte $A6E0, which only the load at $A6CE with Y = 0 reaches (Y is even), so the load at $A6BE before it read $A6DF. Its own read flag is also the dummy read after the RTS at $A6DE
     .byte $08
 B1FD_A6E0:
     .byte $28,$08,$18,$08,$18,$08,$18,$28,$08,$18,$08,$18,$08
@@ -1021,6 +1040,7 @@ B1FD_A881:
     JSR CheckSubCellOverlap     ; A893
     RTS                         ; A896
 B1FD_A897:
+; data region $3FA897-$3FA897 (table): bank 1FD $A897: byte 0 ($02) of record 0 of the 8-byte submarine pair records read by LDA $A897,Y at $A819 in CheckSubCells with Y = TurnSign $05AA, here a record offset from the lists of $A770 ($00, $08, $10 ...; CheckSubOverlap $A72F). Recordings read byte 1 of record 0 at $A898, which only LDA $A898,Y at $A826 with Y = 0 reaches (Y is a multiple of 8), and the load at $A819 comes before it with the same Y, so it read $A897. Its own read flag is also the dummy read after the RTS at $A896
     .byte $02
 B1FD_A898:
     .byte $02
@@ -1118,6 +1138,7 @@ B1FD_A95A:
     CMP #$05                    ; A991
     BCC B1FD_A95A               ; A993
     RTS                         ; A995
+; data region $3FA996-$3FA996 (unused): bank 1FD $A996: a second RTS right after the RTS at $A995 that ends the never-run code the line before identifies, followed by the word table at $A997; no operand or pointer in banks 1F8-1FF gives $A996 (the byte pair $96 $A9 at $941C of bank 1FB lies across decoded instructions) and no branch in bank 1FD targets it. Its only read flag is the dummy read after the RTS at $A995
     .byte $60
 B1FD_A997:
     .byte $64
@@ -1526,6 +1547,7 @@ DrawPlayerSubHitSegment:
     JSR QueueScreenBlockX2      ; ACD0
     RTS                         ; ACD3
 B1FD_ACD4:
+; data region $3FACD4-$3FACD4 (table): bank 1FD $ACD4: the first byte ($00, the row step) of entry 0 of the 8 cell-step pairs read by LDA $ACD5,Y at $AC52 and LDA $ACD4,Y at $AC61 in MarkHitOnPlayerSubCell with Y = 2 x ListIndex $058B; ListIndex starts at 0 for a submarine lying across (LDA #$00 at $AC28; 4 when upright), and the load at $AC61 runs when the column matches at $AC5C, so entry 0 is read for a hit on the first cell of a submarine lying across. Its own read flag is also the dummy read after the RTS at $ACD3
     .byte $00
 B1FD_ACD5:
     .byte $00,$00,$10,$00,$10,$00,$10
@@ -1541,7 +1563,9 @@ B1FD_ACEC:
 ; data region $3FACF4-$3FACFB (table): bank 1FD: upright segments 4-7 of submarine 0's block list at $ACEC (pointer $ACE4; DrawPlayerSubHitSegment $AC97/$AC9C, Y = 2 x ListIndex 4-7, length 4 + 4 from HitPlayerSub0 $AB69 and $AC43)
     .byte $09,$84,$0A,$04,$0A,$84,$0B,$04
 B1FD_ACFC:
-    .byte $09,$20,$09,$24,$09,$28,$00,$00
+    .byte $09,$20,$09,$24,$09,$28
+; data region $3FAD02-$3FAD03 (unused): bank 1FD $AD02-$AD03: segment 3 ($00,$00) of submarine 1's block list at $ACFC (pointer $ACE6), read through ($00),Y at $AC97 in DrawPlayerSubHitSegment with Y = 2 x ListIndex; submarine 1 has 3 cells (HitPlayerSub1: LDA #$03 / STA DelayLo at $AB9C), so ListIndex is 0-2 lying across and 4-6 upright (MarkHitOnPlayerSubCell $AC28-$AC80), as for the same gap of submarine 2 at $AD10; no operand or pointer reaches $AD02 (the byte pair $02 $AD at $B515 lies across decoded instructions). The read flag on $AD03 is the wrong-page dummy read of the taken BNE $AE03 at $ADF8
+    .byte $00,$00
 ; data region $3FAD04-$3FAD09 (table): bank 1FD: upright segments 4-6 of submarine 1's block list at $ACFC (pointer $ACE6; DrawPlayerSubHitSegment $AC97, Y = 2 x ListIndex 4-6, length 3 + 4 from HitPlayerSub1 $AB9C)
     .byte $08,$B0,$09,$30,$09,$B0
 B1FD_AD0A:
@@ -1762,6 +1786,7 @@ DrawLevelNumber:
     JSR QueueScreenBlockX2      ; AE8E
     RTS                         ; AE91
 B1FD_AE92:
+; data region $3FAE92-$3FAE92 (unused): bank 1FD $AE92: the low byte of entry 0 ($0000) of the level digit table $AE92, read by LDA $AE92,Y at $AE79 in DrawLevelNumber with Y = 2 x LevelNumber $05CD; the next line identifies the high byte as never read, for the same reason: LevelNumber is set to 0 only at $AF1C and StartNextLevel ($AF1F, +1 at $AE04) raises it before the one call of DrawLevelNumber at $AF5D, so Y is never 0. Its only read flag is the dummy read after the RTS at $AE91
     .byte $00
 B1FD_AE93:
 ; data region $3FAE93-$3FAE93 (unused): bank 1FD $AE93: high byte of entry 0 ($0000) of the level digit table $AE92 (DrawLevelNumber $AE74/$AE79, Y = 2 x LevelNumber $05CD); LevelNumber is 1-5: set to 0 only at $AF1C and then raised by StartNextLevel $AF1F before DrawLevelNumber ($AF5D) runs; the low byte $AE92 is only the discarded read after the RTS at $AE91
@@ -1951,6 +1976,7 @@ B1FD_B02F:
     LDA #$30                    ; B042
     JSR SetStateMajor           ; B044
     RTS                         ; B047
+; data region $3FB048-$3FB048 (unused): bank 1FD $B048: a second RTS right after the RTS at $B047, before the executed RTS at $B049; no operand or pointer in banks 1F8-1FF gives $B048 (the byte pair $48 $B0 at $B8EA is two halves of (y, x) pairs of the cell grid $B88F) and no branch in bank 1FD targets it. Its only read flag is the dummy read after the RTS at $B047
     .byte $60
 StateMajor3:
     RTS                         ; B049
@@ -2126,6 +2152,7 @@ B1FD_B19E:
     JSR FindPlacedSubUnderCursor; B1AE
     RTS                         ; B1B1
 B1FD_B1B2:
+; data region $3FB1B2-$3FB1B2 (table): bank 1FD $B1B2: the first byte ($98) of entry 0 of the list box table read by LDA $B1B2,Y at $B175 in FindSubUnderCursor with Y = 2 x SelectedSub $0585. Recordings read the next byte $B1B3, which only LDA $B1B3,Y at $B17D with Y = 0 reaches (Y is even), and the load at $B175 comes before it with the same Y, so it read $B1B2. Its own read flag is also the dummy read after the RTS at $B1B1
     .byte $98
 B1FD_B1B3:
     .byte $48,$A8,$58,$A8,$68,$B8,$78
@@ -2238,6 +2265,7 @@ DrawSubListEntry:
     JSR WaitNMI                 ; B28F
     RTS                         ; B292
 B1FD_B293:
+; data region $3FB293-$3FB293 (table): bank 1FD $B293: the low byte of entry 0 of the list entry source table (words), read by LDA $B293,Y at $B26A in DrawSubListEntry with Y = 2 x ListIndex $058B, right after LDA $B294,Y at $B265. Recordings read $B294, which only that load with Y = 0 reaches (Y is even), so the load after it read $B293. Its own read flag is also the dummy read after the RTS at $B292
     .byte $40
 B1FD_B294:
     .byte $0C,$4A,$0C,$80,$0D,$8A,$0D
@@ -2253,7 +2281,9 @@ B1FD_B29C:
     .byte $8A,$0D
 ; data region $3FB2E5-$3FB2F8 (unused): bank 1FD $B2E5-$B2F8: tables of the unused routine at $B2A3 (LDA $B2E6,Y/$B2E5,Y and $B2F1,Y/$B2F2,Y): block sizes 4x2, 2x4, 6x2, 2x6, 8x2, 2x8 and PPU addresses $0880-$0990
     .byte $04,$02,$02,$04,$06,$02,$02,$06,$08,$02,$02,$08,$80,$08,$90,$08
-    .byte $AC,$08,$A0,$08,$80
+    .byte $AC,$08,$A0,$08
+; data region $3FB2F9-$3FB2F9 (unused): bank 1FD $B2F9: the first byte ($80) of entry 4 ($80 $09) of the six 2-byte PPU addresses at $B2F1 that the lines before and after identify as read only by the unused routine at $B2A3 (LDA $B2F1,Y / $B2F2,Y). Its only read flag is the wrong-page dummy read of the taken BEQ $B1F9 at $B243
+    .byte $80
 ; data region $3FB2FA-$3FB2FC (unused): bank 1FD $B2FA-$B2FC: end of the PPU address table at $B2F1 of the unused routine at $B2A3
     .byte $09,$90,$09
 B1FD_B2FD:
@@ -2281,6 +2311,7 @@ DrawSelectedListEntry:
     JSR QueueScreenBlockX2      ; B328
     RTS                         ; B32B
 B1FD_B32C:
+; data region $3FB32C-$3FB32C (table): bank 1FD $B32C: the low byte of entry 0 of the selected entry source table (words), read by LDA $B32C,Y at $B30F in DrawSelectedListEntry with Y = 2 x SelectedSub $0585, right after LDA $B32D,Y at $B30A. Recordings read $B32D, which only that load with Y = 0 reaches (Y is even), so the load after it read $B32C. Its own read flag is also the dummy read after the RTS at $B32B
     .byte $94
 B1FD_B32D:
     .byte $0C,$18,$0D,$98,$0D,$1C,$0E
@@ -2891,6 +2922,7 @@ B1FD_B819:
     JSR SpawnType7Object        ; B829
     RTS                         ; B82C
 B1FD_B82D:
+; data region $3FB82D-$3FB82D (table): bank 1FD $B82D: the y byte ($40) of pair 0 of the 49 (y, x) pairs of the player's 7 x 7 cell grid, read by LDA $B82D,Y at $AA06 in TakeComShot with Y = 2 x CellIndex $05A7, a random cell 0-48 (RandomSeed AND $3F, drawn again from $31 up at $A9F7), and at $AAAE in MarkPlacedSubsOnBoard; the x byte $B82E, read just before it at $AA00, has its read flag from recordings. Its own read flag is also the dummy read after the RTS at $B82C
     .byte $40
 B1FD_B82E:
     .byte $08,$40,$18,$40,$28,$40,$38,$40,$48,$40,$58,$40,$68,$50,$08,$50
@@ -2898,9 +2930,12 @@ B1FD_B82E:
     .byte $28,$60,$38,$60,$48,$60,$58,$60,$68,$70,$08,$70,$18,$70,$28,$70
     .byte $38,$70,$48,$70,$58,$70,$68,$80,$08,$80,$18,$80,$28,$80,$38,$80
     .byte $48,$80,$58,$80,$68,$90,$08,$90,$18,$90,$28,$90,$38,$90,$48,$90
-    .byte $58,$90,$68,$A0,$08,$A0,$18,$A0,$28,$A0,$38,$A0,$48,$A0,$58,$A0
-    .byte $68,$50,$18,$50,$28,$50,$38,$50,$48,$50,$58,$50,$68,$50,$78,$60
-    .byte $18,$60,$28,$60,$38,$60,$48,$60,$58
+    .byte $58,$90,$68,$A0,$08,$A0,$18,$A0,$28,$A0,$38,$A0,$48,$A0,$58
+; data region $3FB88D-$3FB88E (table): bank 1FD $B88D-$B88E: pair 48, the last ($A0, $68), of the 49 (y, x) pairs of the player's cell grid $B82D, read by LDA $B82E,Y at $AA00 and LDA $B82D,Y at $AA06 in TakeComShot with Y = 2 x CellIndex $05A7, a random cell 0-48 (CMP #$31 / BCS at $A9F7 draws again from 49 up); no recording had the computer shoot at the last cell
+    .byte $A0,$68
+; data region $3FB88F-$3FB8A6 (unused): bank 1FD $B88F-$B8A6: pairs 0-11 of the 49 (y, x) pairs at $B88F whose rest the next line identifies (the grid of $B82D moved 16 pixels down and right). Certain: no operand of decoded code has a base in $B88F-$B8F0 and no pointer gives an address in it (the byte pairs with such values in banks 1FB and 1FD lie across table entries or instructions). The one reach is index 49 of the search loop in MarkPlacedSubsOnBoard (LDA $B82E,Y at $AAA6 / LDA $B82D,Y at $AAAE, Y = 2 x SubLoop, left only at CMP #$32 at $AB2B): it reads $B890, and $B88F if that equals the column, when a submarine's row/column matches none of the 49 cells. Inferred, not proven: that this never happens with placed submarines. The read flag on $B8A6 is the wrong-page dummy read of the taken BCC $B7A6 at $B816
+    .byte $50,$18,$50,$28,$50,$38,$50,$48,$50,$58,$50,$68,$50,$78,$60,$18
+    .byte $60,$28,$60,$38,$60,$48,$60,$58
 ; data region $3FB8A7-$3FB8F0 (unused): bank 1FD $B8A7-$B8F0: rest of 49 (y, x) pairs at $B88F, the 7x7 cell grid of $B82D moved 16 pixels down and right (y $50-$B0, x $18-$78); the loop to $31 at $AB2B can reach its first pair ($B88F/$B890) as entry 49 of $B82D and the recordings read $B8A6 once; nothing else reads or points to it
     .byte $60,$68,$60,$78,$70,$18,$70,$28,$70,$38,$70,$48,$70,$58,$70,$68
     .byte $70,$78,$80,$18,$80,$28,$80,$38,$80,$48,$80,$58,$80,$68,$80,$78
@@ -3159,6 +3194,7 @@ DrawSunkSubUpright:
     JSR QueueScreenBlockX2      ; BB70
     RTS                         ; BB73
 B1FD_BB74:
+; data region $3FBB74-$3FBB74 (table): bank 1FD $BB74: entry 0 ($00) of the 4-byte table $00-$03 read by LDA $BB74,Y at $BAD5, $BAF9, $BB17 and $BE74 with Y = SunkSubNumber $0579, the submarine 0-3 just sunk (HitComSub0 stores 0 at $BA66 before the code at $BACD); entries 1-3 were read in recordings. Its own read flag is also the dummy read after the RTS at $BB73
     .byte $00,$01,$02,$03
 B1FD_BB78:
     .byte $10
@@ -3268,6 +3304,7 @@ B1FD_BC3E:
     JSR QueueScreenBlockX2      ; BC6B
     RTS                         ; BC6E
 B1FD_BC6F:
+; data region $3FBC6F-$3FBC6F (table): bank 1FD $BC6F: the low byte of entry 0 ($BC77) of the four per-submarine list pointers read by LDA $BC6F,Y at $BC24 in MarkHitInSubList with Y = 2 x SubLoop $058D (submarine 0-3). Recordings read its high byte $BC70, which only LDA $BC70,Y at $BC29 with Y = 0 reaches (Y is even), so the load before it read $BC6F. Its own read flag is also the dummy read after the RTS at $BC6E
     .addr B1FD_BC77             ; BC6F
     .addr B1FD_BC87             ; BC71
     .addr B1FD_BC95             ; BC73
@@ -3369,6 +3406,7 @@ B1FD_BD30:
     JSR QueueScreenBlockX2      ; BD5D
     RTS                         ; BD60
 B1FD_BD61:
+; data region $3FBD61-$3FBD61 (table): bank 1FD $BD61: the low byte of entry 0 of the turn sign source table (words), read by LDA $BD61,Y at $BCB9 in DrawTurnSigns with Y = 2 x TurnSign $05AA (0 or 1), right after LDA $BD62,Y at $BCB4. Recordings read $BD62, which only that load with Y = 0 reaches (Y is even), so the load after it read $BD61. Its own read flag is also the dummy read after the RTS at $BD60
     .byte $80
 B1FD_BD62:
     .byte $0B,$88,$0B

@@ -682,6 +682,7 @@ B0AD_A5B1:
     RTS                         ; A5B1
 CheckEnergyPickup:
 ; energy pickup at $0886/$0887 (box +-$10) touching the player: $0885 = 0, sound $11, energy tens $0868 + 2 (at most 9)
+; data region $15A5B2-$15A5B2 (code): bank 0AD $A5B2: first byte (LDA opcode) of the pickup routine at $A5B2 (LDA $0886 / SEC / SBC #$10 / STA $0888 ...), called by JSR $A5B2 at 0AE:$C29F (decoded code; none of these calls ran in the recordings); the read flag in the log is only the discarded read after the RTS at $A5B1; the bytes after it are noted at $A5B3
     .byte $AD
 ; data region $15A5B3-$15A65B (code): bank 0AD $A5B2-$A65B pickup routines: JSR $A5B2 at $C29F (while $0885 = $FF, energy pickup: +2 to $0868, cap 9) and JSR $A610 at $C286 (while $0896 = $FF: INC $0D07); recursive descent from both entries covers $A5B2-$A65B, every path ends in RTS
     .byte $86,$08,$38,$E9,$10,$8D,$88,$08,$AD,$86,$08,$18,$69,$10,$8D,$89

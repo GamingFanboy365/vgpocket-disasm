@@ -1644,6 +1644,7 @@ DrawFlameCounterTens:
     JSR QueueScreenBlockX2      ; CF86
     RTS                         ; CF89
 LCF8A:
+; data region $33CF8A-$33CF8A (table): bank 19E $CF8A: entry 0 ($00) of the 10-byte digit tile table at $CF8A, read by LDA $CF8A,Y in DrawStageNumber at $CFDA with Y = the tens digit and at $CFFD with Y = the ones digit of the stage number (also at $D0D8/$D0FB): the tens digit is 0 for stages 1-9, so this entry is read on every such stage (entry 1 at $CF8B has a real read flag); the read flag in the log is no evidence by itself, since the discarded read after the RTS at $CF89 sets it too; the bytes after it are read in the recordings
     .byte $00,$02
 ; data region $33CF8C-$33CF93 (table): entries 2-9 of the 10-byte digit tile table $CF8A, read by DrawStageNumber at $CFDA/$CFFD with Y = the ones and tens digits of StageIndex + 1 (Divide32by16 by 10; StageIndex wraps at $14 in CheckStageClear, so digits 0-9)
     .byte $04,$06,$08,$0A,$0C,$0E,$10,$12
@@ -2922,6 +2923,7 @@ LDEEA:
     TAY                         ; DEED
     RTS                         ; DEEE
 LDEEF:
+; data region $33DEEF-$33DEEF (unused): bank 19E $DEEF: entry 0 ($03) of the 4-byte attribute mask table at $DEEF ($03, $0C, $30, $C0: the two-bit field of each quadrant of an attribute byte), read by AND $DEEF,Y at $DDFD in the attribute part of the kernel's screen block routine $DD5D-$DEEE with Y = 0-3 (AND #$40 and five LSR give 0 or 2 in $0F at $DDE6, AND #$02 / LSR / CLC / ADC $0F / TAY add 0 or 1 at $DDF4): Y = 0 is the top-left quadrant; in this game the routine is never run: nothing reaches that routine: no JSR/JMP operand or branch from outside gives an instruction address in $DD5D-$DEEE, and no pointer word or lo/hi immediate pair in banks 198-19F gives its entry $DD5D; no recording reads the table (no read flag on $DEEF-$DEF2); entries 1-3 at $DEF0 are counted as copies of bytes that other games read
     .byte $03,$0C,$30,$C0
 LDEF3:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0

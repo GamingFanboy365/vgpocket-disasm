@@ -280,6 +280,7 @@ QueueCellBlock:
     STA $07                     ; A201
     JSR QueueScreenBlock_2      ; A203
     RTS                         ; A206
+; data region $05A207-$05A207 (unused): bank 02D $A207: the opcode of LDA #$D8, first byte of the routine at $A207 that nothing calls (the next line holds the rest, to the RTS at $A240). Its only read flag is the dummy read after the RTS at $A206. The only bytes $07 $A2 in banks 020-02F are at $8109 in bank 02C, the operand of BEQ $8111 and the opcode of LDX #$00 inside ApplySoundMute, not a pointer
     .byte $A9
 ; data region $05A208-$05A240 (unused): bank 02D $A208-$A240: rest of a routine at $A207 that nothing calls: queues the same block twice ($04/$05 = $00D8, $02/$03 = $009A, $06 = 6, $07 = 4) with QueueScreenBlock ($E98D) and QueueScreenBlock_2 ($EA20), then EndFrame, RTS; no JSR/JMP, word or pair points to $A207
     .byte $D8,$85,$04,$A9,$00,$85,$05,$A9,$9A,$85,$02,$A9,$00,$85,$03,$A9
@@ -315,6 +316,7 @@ B02D_A29A:
     RTS                         ; A29A
 ShowAllLevelsClear:
 ; after level $0E: sound $15, time bonus ($A515), then the score and sprite $31 at ($78,$27) every frame until PadPressed bit 7 (A)
+; data region $05A29B-$05A29B (code): bank 02D $A29B: the opcode of LDA #$15 at $A29B, the entry of the routine that JSR $A29B at $CC16 (decoded code in bank 02E) calls; the next line holds the rest. Its only read flag is the dummy read after the RTS at $A29A
     .byte $A9
 ; data region $05A29C-$05A2C1 (code): code that decoded code at $CC16 (bank 02D) branches, falls or calls into; not decoded by disasm.py; bank 02D is the only bank of the module placed at $A000-$BFFF
     .byte $15,$8D,$CD,$05,$20,$BA,$E5,$20,$15,$A5,$20,$B7,$E5,$20,$BA,$E5
@@ -339,6 +341,7 @@ B02D_A2C7:
     JMP B02D_A2C7               ; A2E2
 B02D_A2E5:
     RTS                         ; A2E5
+; data region $05A2E6-$05A304 (unused): bank 02D $A2E6-$A304: the start of the routine at $A2E6, which decodes as code from here (LDA $06C6 / CMP #$00 / BEQ $A2F0 / JMP $A38B / LDA #$18 / STA $06C6 / INC $06C7 / LDA $06C7 / AND #$01 / BNE $A307 / LDA #$0A / STA $06C4 / JMP opcode); the next line holds the rest. Its only caller is JSR $A2E6 at $CB6E in the title loop at $CB5B that never runs; no other operand or word in banks 020-02F gives $A2E6. The read flags on $A2E6 and $A304 are dummy reads (byte after the RTS at $A2E5; wrong-page read of the taken BCC $A404 at $A3F9)
     .byte $AD,$C6,$06,$C9,$00,$F0,$03,$4C,$8B,$A3,$A9,$18,$8D,$C6,$06,$EE
     .byte $C7,$06,$AD,$C7,$06,$29,$01,$D0,$08,$A9,$0A,$8D,$C4,$06,$4C
 ; data region $05A305-$05A38E (unused): bank 02D $A305-$A38E: rest of the routine at $A2E6 (when the counter $06C6 is 0 it reloads $18, flips $06C7 and queues two 6 x 2 blocks from $020A or $028A ($06C4) with QueueScreenBlock and QueueScreenBlock_2, with EndFrame between; DEC $06C6 / RTS at $A38B); its only caller is JSR $A2E6 at $CB6E in the title loop after the lone RTS of TitleScreenStub, which never runs
@@ -540,6 +543,7 @@ B02D_A508:
     JSR DrawSpriteAt            ; A511
 B02D_A514:
     RTS                         ; A514
+; data region $05A515-$05A515 (code): bank 02D $A515: the opcode of JSR $E5B4 at $A515, the entry of the routine called by JSR $A515 at $A249 (in the routine at $A241 that decoded code calls from $CC0D) and at $A2A3 (in the routine at $A29B, called from $CC16), and reached by JMP $A515 at $A569; the next line holds the rest. Its only read flag is the dummy read after the RTS at $A514
     .byte $20
 ; data region $05A516-$05A594 (code): code that decoded code at $CC0D (bank 02D) branches, falls or calls into; not decoded by disasm.py; bank 02D is the only bank of the module placed at $A000-$BFFF
     .incbin "baserom.bin", $05A516, $1AEA   ; never accessed in recorded play

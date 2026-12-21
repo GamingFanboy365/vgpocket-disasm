@@ -1512,7 +1512,10 @@ LD569:
     BCC LD569                   ; D575
     RTS                         ; D577
 LD578:
-    .byte $0B,$0C,$1B,$1C,$1D,$1E,$1F
+; data region $39D578-$39D578 (table): bank 1CE $D578: entry 0 ($0B) of the 7-byte sprite number table at $D578, read by LDA $D578,Y at $CA71 and $CAB7, each right after LDY #$00 ($CA6F, $CAB5), in the intro animation that runs before the first attempt ($062E = 0 at $CA51); the read flag in the log is no evidence by itself, since the discarded read after the RTS at $D577 sets it too (the entries from $D57B on have real read flags)
+    .byte $0B
+; data region $39D579-$39D57A (unused): bank 1CE $D579-$D57A: entries 1-2 ($0C, $1B) of the 7-byte sprite number table at $D578: all seven readers of the table load a constant index first: LDY #$00 before LDA $D578,Y at $CA71 and $CAB7, LDX/LDY #$04 before $CA83 and $CAC8, LDX #$05 before $CB68, LDX #$06 before $CB8C and LDX #$03 before $CBE2, so only entries 0 and 3-6 are read; no other operand, pointer word or lo/hi immediate pair in banks 1C8-1CF gives $D579 or $D57A, and neither byte has a read flag
+    .byte $0C,$1B,$1C,$1D,$1E,$1F
 LD57F:
     .byte $0D,$0E,$0F,$10,$11,$12,$13,$14,$15,$16
 LD589:

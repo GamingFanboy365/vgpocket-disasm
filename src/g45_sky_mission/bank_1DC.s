@@ -740,6 +740,7 @@ B1DC_89FD:
     LDX SndScratch              ; 89FD
     LDY SndScratch+1            ; 89FF
     RTS                         ; 8A01
+; data region $3B8A02-$3B8A18 (unused): bank 1DC $8A02-$8A18: the sound driver's mute routine at $8A02 up to the opcode of its LDY #$00 (STA $055D / CMP #$00 / BEQ $8A0C / JMP $891F / LDA $050B / BNE $8A1D / LDA $0507 / BEQ $8A1D / LDX #$00 / LDY #$00 / JSR $8A28 / RTS; the last 5 bytes are noted at $8A19); its only caller is the JSR $8A02 at $8A6C in the sound driver's frame-divider entry $8A4E (LDA $056A / BEQ / INC ... RTS, then at $8A64 the mute check), which nothing calls: no JSR/JMP operand, branch from outside, pointer word or lo/hi immediate pair in banks 1D8-1DF gives $8A4E or $8A64 (the live driver enters at $8A6F, the instruction after that JSR), and none gives an address inside the routine (not counted: the byte pair at 1DB:$8E10: in another bank mapped at the same address range, so it cannot point into this bank; the byte pair at 1DF:$F090: a two-byte instruction); the two read flags in the log are the discarded read after the RTS at $8A01 ($8A02) and the discarded read of the page-crossing BNE at $8AFC ($8A18, the LDY opcode)
     .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$1F,$89,$AD,$0B,$05,$D0,$0C,$AD
     .byte $07,$05,$F0,$07,$A2,$00,$A0
 ; data region $3B8A19-$3B8A1D (unused): code: end of the sound driver's mute routine at $8A02 (LDY #0 operand, JSR, RTS; Leap $80F6-$8111 has the same code), whose only caller is the JSR at $8A6C inside the never-run entry $8A4E
@@ -2184,6 +2185,7 @@ B1DC_958D:
     LDX SndCurChannel           ; 958D
     RTS                         ; 9590
 B1DC_9591:
+; data region $3B9591-$3B9591 (code): bank 1DC $9591: first byte (LDA opcode) of the noise channel's end routine (LDA #$30 / STA $400C / JSR $95B7 / RTS): entry 3 (word $9591 at $96E7) of the per-channel end-routine table $96E1, which the end-of-sound code reads at $9532/$9538 with X = channel * 2 (TXA / ASL A / TAX at $952F) and enters with JMP ($00F2) at $9540 when the sound on channel 3 (noise) ends; the read flag in the log is only the discarded read after the RTS at $9590; the rest is noted at $9592
     .byte $A9
 ; data region $3B9592-$3B9599 (code): sound driver code, reached from the jump tables at $96D9, $96E1, $96ED, $92FF or from decoded driver code by branches and calls
     .byte $30,$8D,$0C,$40,$20,$B7,$95,$60
@@ -2253,6 +2255,7 @@ StartRequestedSound:
     LDA B1DC_99A8,Y             ; 95FF
     JSR PlaySound               ; 9602
     RTS                         ; 9605
+; data region $3B9606-$3B9606 (code): bank 1DC $9606: first byte (STA opcode) of the drum-sound routine at $9606 (STA $05CB / LDA #$3D / JSR $9618 / LDA $05CB / JSR $8951 / TAY / LDA #$07 / RTS), the target of JMP $9606 at $8E3E in the noise-channel note routine: taken for a drum-table value below $37 (CMP #$37 / BCS at $8E3A), i.e. table entries 0-4 ($01-$05); the read flag in the log is only the discarded read after the RTS at $9605; the rest is noted at $9607
     .byte $8D
 ; data region $3B9607-$3B9617 (code): sound driver code, reached from the jump tables at $96D9, $96E1, $96ED, $92FF or from decoded driver code by branches and calls
     .byte $CB,$05,$A9,$3D,$20,$18,$96,$AD,$CB,$05,$20,$51,$89,$A8,$A9,$07
@@ -2348,6 +2351,7 @@ B1DC_96B3:
 B1DC_96C6:
     RTS                         ; 96C6
 B1DC_96C7:
+; data region $3B96C7-$3B96C7 (table): bank 1DC $96C7: entry 0 ($01, drum sound 1) of the noise-note to drum-sound table at $96C7, read by LDA $96C7,X at $8E34 in the noise-channel note routine $8E19 with X = the high nibble of the stream byte (four LSR at $8E1B, TAX at $8E2E; nibble $F returns at $8E28 and $C at $8E2D, so X = 0-$B, $D or $E): a noise note with high nibble 0 reads this entry, and JMP $9606 at $8E3E starts that sound; the read flag in the log is no evidence by itself, since the discarded read after the RTS at $96C6 sets it too; entries 1-11 are noted at $96C8
     .byte $01
 ; data region $3B96C8-$3B96D2 (table): drum sound numbers for noise-channel notes 0-B, read at $8E34
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B

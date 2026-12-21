@@ -820,6 +820,7 @@ LC7D7:
     JSR ShiftGridDown           ; C7DD
     RTS                         ; C7E0
 LC7E1:
+; data region $29C7E1-$29C7E1 (table): bank 14E $C7E1: the high byte ($24) of entry 0 of the 60-entry PPU address table at $C7E1 (high/low byte pairs $2408, $2428 ... one per nametable row), read by LDA $C7E1,Y at $C763 in QueueGridRowToPpu (and at $CAE9, $CB36, $CB8B, $CBD8, $CD77, $CE38, $CF71) with Y = ScreenRowCounter * 2 (LDA $0625 / ASL A at $C75E); ScrollInGridRow counts $0625 down from $3B (reload at $C7C5 when it is 0) to 0 (DEC at $C7A7) and queues a row after each step, so row 0 reads this entry (its low byte at $C7E2 and the rows after it have real read flags); the read flag in the log is no evidence by itself, since the discarded read after the RTS at $C7E0 sets it too; the bytes after it are read in the recordings
     .byte $24
 LC7E2:
     .byte $08,$24,$28,$24,$48,$24,$68,$24,$88,$24,$A8,$24,$C8,$24,$E8,$25
@@ -1803,7 +1804,10 @@ LCFED:
 LD02E:
     RTS                         ; D02E
 LD02F:
-    .byte $03,$00,$04
+; data region $29D02F-$29D02F (table): bank 14E $D02F: low byte of word 0 of the score digit table at $D02F = sprite frame of digit 0 ($03), read by LDA $D02F,Y in UpdateScore at $CEC7/$CED6/$CEE5/$CEF4 with Y = digit * 2 (LDA ScoreDigits+n / ASL A / TAY; the digits count 0-9, CMP #$0A at $CE8F/$CE9E/$CEAD): a digit 0 reads this byte, like the low bytes of words 1-9 noted after it; the read flag in the log is no evidence by itself, since the discarded read after the RTS at $D02E sets it too
+    .byte $03
+; data region $29D030-$29D030 (unused): bank 14E $D030: high byte of word 0 of the score digit table at $D02F: its readers (LDA $D02F,Y at $CEC7, $CED6, $CEE5, $CEF4 with Y = digit * 2) read only the even offsets, like the high bytes of words 1-9 noted after it; no read flag in the log
+    .byte $00,$04
 ; data region $29D032-$29D032 (unused): high byte of word 1 of the score digit table $D02F (bank 14E): its readers (LDA $D02F,Y at $CEC7, $CED6, $CEE5, $CEF4 with Y = digit * 2) read only the low bytes
     .byte $00
 ; data region $29D033-$29D033 (table): score digit table $D02F (bank 14E): low byte of word 2 = sprite frame of digit 2, read by UpdateScore at $CEC7/$CED6/$CEE5/$CEF4 with digit*2 (digits count 0-9, CMP #$0A at $CE8F/$CE9E/$CEAD); the high bytes are not read

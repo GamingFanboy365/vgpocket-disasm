@@ -51,6 +51,7 @@ B011_A038:
 B011_A04D:
     RTS                         ; A04D
 B011_A04E:
+; data region $02204E-$02204E (table): bank 011 $A04E: low byte of the handler word $A057 at +0 of the action record $A04E (type 0, ObjAnimSet high nibble 0, low nibble 0, action 1: word at $A01F of the action table, through type table word $A001, anim-set list word $A019 and action-table list word $A01B); EVTCVTFun copies the handler to ObjHandlerLo/Hi with LDA ($04),Y at $E734 (Y = 0) and $E73A (Y = 1), and recordings read the high byte $A04F, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A04D
     .addr B011_A057             ; A04E
     .byte $10,$01,$00,$00,$00,$00,$00
 B011_A057:
@@ -445,6 +446,7 @@ BanditRacerSlowDown:
 B011_A315:
     RTS                         ; A315
 B011_A316:
+; data region $022316-$022316 (table): bank 011 $A316: low byte of the handler word $A326 at +0 of the action record $A316 (type 0, ObjAnimSet high nibble 0, low nibble 0, action 2: word at $A021 of the action table, through type table word $A001, anim-set list word $A019 and action-table list word $A01B); EVTCVTFun copies the handler to ObjHandlerLo/Hi with LDA ($04),Y at $E734 (Y = 0) and $E73A (Y = 1), and recordings read the high byte $A317, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A315
     .addr B011_A326             ; A316
     .byte $10,$08,$00,$00,$00,$00,$00,$FF,$00,$FF,$00,$FF,$00,$FF
 B011_A326:
@@ -476,6 +478,7 @@ B011_A34F:
 B011_A359:
     RTS                         ; A359
 B011_A35A:
+; data region $02235A-$02235A (table): bank 011 $A35A: low byte of the handler word $A363 at +0 of the action record $A35A (type 0, ObjAnimSet high nibble 0, low nibble 0, action 3: word at $A023 of the action table, through type table word $A001, anim-set list word $A019 and action-table list word $A01B); EVTCVTFun copies the handler to ObjHandlerLo/Hi with LDA ($04),Y at $E734 (Y = 0) and $E73A (Y = 1), and recordings read the high byte $A35B, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A359
     .addr B011_A363             ; A35A
     .byte $10,$01,$00,$00,$00,$00,$FF
 B011_A363:
@@ -573,6 +576,7 @@ B011_A410:
     STA ObjXLo,X                ; A416
     RTS                         ; A419
 B011_A41A:
+; data region $02241A-$02241A (table): bank 011 $A41A: low byte of the handler word $A42A at +0 of the action record $A41A (type 0, ObjAnimSet high nibble 0, low nibble 0, action 4: word at $A025 of the action table, through type table word $A001, anim-set list word $A019 and action-table list word $A01B); EVTCVTFun copies the handler to ObjHandlerLo/Hi with LDA ($04),Y at $E734 (Y = 0) and $E73A (Y = 1); no recording sets up this action, and the line at $02241B covers the rest of the record by the same pointer chain; its own CPU-read flag is the discarded read after the RTS at $A419
     .addr B011_A42A             ; A41A
     .byte $10,$08,$00,$00,$00,$00,$00,$FF,$00,$FF,$00,$FF,$00,$FF
 B011_A42A:
@@ -625,6 +629,7 @@ B011_A547:
 B011_A55B:
     RTS                         ; A55B
 B011_A55C:
+; data region $02255C-$02255C (table): bank 011 $A55C: low byte of the handler word $A565 at +0 of the action record $A55C (type 0, ObjAnimSet high nibble 0, low nibble 0, action 8: word at $A02D of the action table, through type table word $A001, anim-set list word $A019 and action-table list word $A01B); EVTCVTFun copies the handler to ObjHandlerLo/Hi with LDA ($04),Y at $E734 (Y = 0) and $E73A (Y = 1), and recordings read the high byte $A55D, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A55B
     .addr B011_A565             ; A55C
     .byte $10,$01,$00,$00,$00,$00,$00
 B011_A565:
@@ -684,6 +689,7 @@ B011_A5D6:
 B011_A5DC:
     RTS                         ; A5DC
 B011_A5DD:
+; data region $0225DD-$0225DD (table): bank 011 $A5DD: low byte of word 0 ($A5DF) of the anim-set list $A5DD of type 1 (type table word at $A003, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A5DE, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A5DC
     .addr B011_A5DF             ; A5DD
 B011_A5DF:
     .addr B011_A5E1             ; A5DF
@@ -796,6 +802,7 @@ BanditRacerCheckPlayerContact:
 B011_A6BD:
     RTS                         ; A6BD
 B011_A6BE:
+; data region $0226BE-$0226BE (table): bank 011 $A6BE: low byte of the handler word $A6C7 at +0 of the action record $A6BE (type 1, ObjAnimSet high nibble 0, low nibble 0, action 2: word at $A5E5 of the action table, through type table word $A003, anim-set list word $A5DD and action-table list word $A5DF); EVTCVTFun copies the handler to ObjHandlerLo/Hi with LDA ($04),Y at $E734 (Y = 0) and $E73A (Y = 1); no recording sets up this action, and the line at $0226BF covers the rest of the record by the same pointer chain; its own CPU-read flag is the discarded read after the RTS at $A6BD
     .addr B011_A6C7             ; A6BE
     .byte $10,$01,$00,$FF,$80,$00,$01
 B011_A6C7:
@@ -824,6 +831,7 @@ B011_A756:
 B011_A75E:
     RTS                         ; A75E
 B011_A75F:
+; data region $02275F-$02275F (table): bank 011 $A75F: low byte of word 0 ($A761) of the anim-set list $A75F of type 2 (type table word at $A005, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A760, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A75E
     .addr B011_A761             ; A75F
 B011_A761:
     .addr B011_A763             ; A761
@@ -886,6 +894,7 @@ B011_A7C4:
 B011_A7D8:
     RTS                         ; A7D8
 B011_A7D9:
+; data region $0227D9-$0227D9 (table): bank 011 $A7D9: low byte of word 0 ($A7DB) of the anim-set list $A7D9 of type 3 (type table word at $A007, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A7DA, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A7D8
     .addr B011_A7DB             ; A7D9
 B011_A7DB:
     .addr B011_A7DD             ; A7DB
@@ -947,6 +956,7 @@ B011_A844:
     JSR ClearObject             ; A844
     RTS                         ; A847
 B011_A848:
+; data region $022848-$022848 (table): bank 011 $A848: low byte of word 0 ($A84A) of the anim-set list $A848 of type 4 (type table word at $A009, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A849, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A847
     .addr B011_A84A             ; A848
 B011_A84A:
     .addr B011_A84C             ; A84A
@@ -1038,6 +1048,7 @@ B011_A8ED:
     JSR ClearObject             ; A8ED
     RTS                         ; A8F0
 B011_A8F1:
+; data region $0228F1-$0228F1 (table): bank 011 $A8F1: low byte of word 0 ($A8F3) of the anim-set list $A8F1 of type 5 (type table word at $A00B, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A8F2, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A8F0
     .addr B011_A8F3             ; A8F1
 B011_A8F3:
     .addr B011_A8F5             ; A8F3
@@ -1120,6 +1131,7 @@ B011_A98F:
     JSR BanditRacerCheckPlayerContact; A98F
     RTS                         ; A992
 B011_A993:
+; data region $022993-$022993 (table): bank 011 $A993: low byte of the handler word $A99C at +0 of the action record $A993 (type 5, ObjAnimSet high nibble 0, low nibble 0, action 2: word at $A8F9 of the action table, through type table word $A00B, anim-set list word $A8F1 and action-table list word $A8F3); EVTCVTFun copies the handler to ObjHandlerLo/Hi with LDA ($04),Y at $E734 (Y = 0) and $E73A (Y = 1); no recording sets up this action, and the line at $022994 covers the rest of the record by the same pointer chain; its own CPU-read flag is the discarded read after the RTS at $A992
     .addr B011_A99C             ; A993
     .byte $10,$01,$00,$FF,$80,$00,$05
 B011_A99C:
@@ -1148,6 +1160,7 @@ B011_AA2B:
 B011_AA33:
     RTS                         ; AA33
 B011_AA34:
+; data region $022A34-$022A34 (table): bank 011 $AA34: low byte of word 0 ($AA36) of the anim-set list $AA34 of type 6 (type table word at $A00D, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1); no recording sets up this type, and the line at $022A35 covers the high byte by the same pointer; its own CPU-read flag is the discarded read after the RTS at $AA33
     .byte $36
 ; data region $022A35-$022A35 (table): bank 011 $AA35-$AA35: word 0 ($AA34) of the anim-set list $AA34 of type 6 (bank 011): pointer $AA36, read by EVTCVTFun $E702 at the list + (ObjAnimSet & $F0) / 8
     .byte $AA
@@ -1280,6 +1293,7 @@ B011_AB2C:
     LDA #$80                    ; AB39
     STA ObjDispX,X              ; AB3B
     RTS                         ; AB3E
+; data region $022B3F-$022B3F (unused): bank 011 $AB3F: a second RTS ($60) after the RTS at $AB3E, in front of type 9's anim-set list $AB40: no JSR/JMP operand, data word or lo/hi immediate pair in bank 011 or the fixed banks gives $AB3F and code cannot run into it past the RTS at $AB3E; certain: it is never reached; inferred: a leftover byte of the routine before it
     .byte $60
 B011_AB40:
 ; data region $022B40-$022B41 (table): bank 011 $AB40-$AB41: word 0 ($AB40) of the anim-set list $AB40 of type 9 (bank 011): pointer $AB42, read by EVTCVTFun $E702 at the list + (ObjAnimSet & $F0) / 8
@@ -1552,6 +1566,7 @@ BanditRacerLoadStageStart:
     STA ObjRecord+7             ; AE2B
     RTS                         ; AE2D
 B011_AE2E:
+; data region $022E2E-$022E2E (table): bank 011 $AE2E: byte 0 of stage 0's record in the Bandit Racer stage start table $AE2E (16 bytes per stage, 13 used), read by LDA $AE2E,Y at $ADEC in BanditRacerLoadStageStart with Y = $0604 * 16 (ASL x4 at $ADE7-$ADEA), stored to $88; the next 12 bytes go to $89-$8B, $5A/$5B, $5E/$5F, $58, $A4-$A7 at $ADF1-$AE2B; a traced run of Bandit Racer reads it there with Y = 0
     .byte $00
 B011_AE2F:
     .byte $1D
@@ -1959,6 +1974,7 @@ BanditRacerSetStatusAttributes:
     JSR BanditRacerDrawTileRect ; B10A
     RTS                         ; B10D
 B011_B10E:
+; data region $02310E-$02310E (map): bank 011 $B10E: first tile of the Bandit Racer status bar picture: pointer $B10E from LDA #$0E / LDA #$B1 at $B0D2/$B0D6, read by LDA ($04),Y (Y = 0, pointer stepped) at $B081 in BanditRacerDrawTileRect $B062, which queues 6 rows of 64 bytes ($06 = 6, $07 = $3F counted down to $FF) for PPU $2C00, i.e. $B10E-$B28D; a traced run of Bandit Racer reads $B10E there
     .byte $7F,$80,$80,$80,$80,$80,$81,$82,$82,$82,$82,$82,$82,$7F,$80,$80
     .byte $80,$80,$81,$82,$82,$7F,$80,$80,$80,$80,$80,$81,$82,$82,$82,$82
     .byte $83,$84,$85,$86,$87,$88,$89,$8A,$8A,$8A,$8A,$8A,$8A,$83,$90,$91
@@ -1986,6 +2002,7 @@ BanditRacerInitFuelStage0:
     LDA #$06                    ; B1EB
     STA $0609                   ; B1ED
     RTS                         ; B1F0
+; data region $0231F1-$0231F1 (code): bank 011 $B1F1: opcode of LDA #$00 (then STA $0608 / LDA #$05 / STA $0609 / RTS to $B1FB), entry 1 (word $B1F1 at $B1DE) of the jump table after LDA $0604 / JSR JumpTableA at $B1D6-$B1D9 (start fuel digits per stage); no recording reaches stage 1, and the byte is also data: it lies inside the 384 bytes $B10E-$B28D that BanditRacerDrawTileRect copies through LDA ($04),Y at $B081 (see $02310E), which a traced run of Bandit Racer reads
     .byte $A9,$00,$8D,$08,$06,$A9,$05,$8D,$09,$06,$60,$A9,$00,$8D,$08,$06
     .byte $A9,$07,$8D,$09,$06,$60,$A9,$00,$8D,$08,$06,$A9,$06,$8D,$09,$06
     .byte $60,$A9,$00,$8D,$08,$06,$A9,$06,$8D,$09,$06,$60
@@ -2062,6 +2079,7 @@ BanditRacerDrawFuel:
     STX VramQueueTail           ; B29A
     RTS                         ; B29C
 B011_B29D:
+; data region $02329D-$02329D (table): bank 011 $B29D: entry 0 (tile $8A, digit 0) of the Bandit Racer digit tile table $B29D, read by LDA $B29D,Y at $B2C1/$B2CB (fuel digits $0609/$0608) and $B420/$B42B/$B436 with Y = a decimal digit; a traced run of Bandit Racer reads it at all five with Y = 0
     .byte $8A,$8B,$8C,$8D,$8E,$8F,$93,$94,$97,$98
 BanditRacerDrawSpeed:
 ; BanditRacerGetSpeedDigits, queues three digits at VRAM $2C3C
@@ -2508,6 +2526,7 @@ BirdDroppingsState3:
 B011_B60F:
     JSR BirdDroppingsDrawEndMessage; B60F
     RTS                         ; B612
+; data region $023613-$023613 (unused): bank 011 $B613: a second RTS ($60) between the RTS at $B612 and BirdDroppingsState4 $B614 (the state table word at $B54F gives $B614): no JSR/JMP operand, data word or lo/hi immediate pair in bank 011 or the fixed banks gives $B613 and code cannot run into it past the RTS at $B612
     .byte $60
 BirdDroppingsState4:
     RTS                         ; B614
@@ -2771,11 +2790,13 @@ B011_B7F7:
     CMP #$0A                    ; B806
     BCC B011_B815               ; B808
     INC $066F                   ; B80A
+; data region $02380D-$02380D (code): bank 011 $B80D: opcode of LDA #$00, between INC $066F at $B80A and the code region at $02380E (its operand, then STA $0670 / JMP $B816): BirdDroppingsCheckEggCaught falls into it when the egg count $0670 reaches 10 (CMP #$0A / BCC at $B806 not taken); its CPU-read flag alone is the discarded read of the taken branch at $B8ED (page crossing)
     .byte $A9
 ; data region $02380E-$023814 (code): bank 011 $B80E-$B814: operand of LDA #$00 at $B80D, then STA $0670 / JMP $B816: BirdDroppingsCheckEggCaught after INC $066F at $B80A, when the egg count $0670 reaches 10 (CMP #$0A / BCC at $B806)
     .byte $00,$8D,$70,$06,$4C,$16,$B8
 B011_B815:
     RTS                         ; B815
+; data region $023816-$023816 (code): bank 011 $B816: opcode of LDA #$01, the target of JMP $B816 at $B812 (then STA $0673 / LDA #$43 / JSR SetStateMajor / RTS in the code region at $023817); its CPU-read flag alone is the discarded read after the RTS at $B815
     .byte $A9
 ; data region $023817-$023820 (code): bank 011 $B817-$B820: rest of LDA #$01 / STA $0673 / LDA #$43 / JSR SetStateMajor / RTS at $B816, the target of JMP $B816 at $B812 (BirdDroppingsCheckEggCaught: at 10 eggs $0673 = 1 and state $43)
     .byte $01,$8D,$73,$06,$A9,$43,$20,$B5,$E1,$60
@@ -3203,6 +3224,7 @@ BirdDroppingsDrawReady:
     JSR DrawSpriteByIndex       ; BB97
     RTS                         ; BB9A
 B011_BB9B:
+; data region $023B9B-$023B9B (table): bank 011 $BB9B: entry 0 (sprite $57, digit 0) of the Bird Droppings digit sprite table $BB9B, read by LDA $BB9B,Y at $BB0E/$BB1B/$BB28/$BB35 with Y = a digit of the egg and score counters ($066F/$0670 start at 0 in BirdDroppingsInitRound); a traced run of Bird Droppings reads it at all four with Y = 0
     .byte $57,$58,$59,$5A,$5B,$5C,$5D,$5E,$5F,$60
 B011_BBA5:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

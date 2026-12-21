@@ -1,5 +1,5 @@
 ; Drop and Stock -- bank $18F, file $31E000-$31FFFF, CPU $E000-$FFFF
-; code 6842 bytes, CPU data 53, graphics 0, untouched 5678
+; code 6938 bytes, CPU data 53, graphics 0, untouched 5678
 .segment "BANK_18F"
 
 ; data region $31E000-$31E000 (unused): bank 18F $E000: bank number byte $07 (the bank's index in the module); never read in the recordings and no instruction has it as operand
@@ -649,6 +649,7 @@ SetSprites8x8:
     AND #$DF                    ; E50B
     STA PPUCTRL_Shadow          ; E50D
     RTS                         ; E50F
+; data region $31E510-$31E519 (unused): bank 18F $E510-$E519: two library routines that nothing calls: LDA #$FE / STA $05CD / RTS ($E510, sound request $FE) and STA $05CD / RTS ($E516, sound request A); they decode as code from the byte after the RTS at $E50F up to the JMP at $E51A, and are the same bytes as Fungi's $E5AA-$E5B3; no operand, word or immediate pair in banks 188-18F gives $E510 or $E516
     .byte $A9,$FE,$8D,$CD,$05,$60,$8D,$CD,$05,$60
 JmpClrACTFun:
 ; JMP ClrACTFun
@@ -731,12 +732,60 @@ LE552:
 ReadBankedWordTableSigned:
 ; ROM bank $20 + ($06/$07 >> 7) at $8000; word at $8000 + 2 * (((($06/$07) >> 3) & $0F) * 256 + ($00/$01 / 4 & $FF)) -> $02/$03, then sign-applied with $04/$05 (EOR mask) and $0F (+1); its caller passes the absolute value of $14/$15 and $12/$13 and adds $80 + $59 to the result
 ; data region $31E5A2-$31E600 (unused): code: ReadBankedWordTableSigned ($E5A2-$E600), called only by the JSR at $E56E inside the never-run library routine $E53A (no JSR/JMP operand or pointer for $E53A in banks 188-18F); decodes cleanly to its RTS at $E600
-    .byte $A5,$06,$46,$07,$6A,$46,$07,$6A,$46,$07,$6A,$46,$07,$6A,$46,$07
-    .byte $6A,$46,$07,$6A,$46,$07,$6A,$18,$69,$20,$85,$30,$20,$8A,$E1,$46
-    .byte $01,$66,$00,$46,$01,$66,$00,$46,$07,$66,$06,$46,$07,$66,$06,$46
-    .byte $07,$66,$06,$A5,$06,$29,$0F,$85,$01,$06,$00,$26,$01,$A5,$01,$09
-    .byte $80,$85,$01,$A0,$00,$B1,$00,$85,$02,$C8,$B1,$00,$85,$03,$A5,$02
-    .byte $45,$04,$18,$65,$0F,$85,$02,$A5,$03,$45,$05,$69,$00,$85,$03,$60
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA $06                     ; E5A2
+    LSR $07                     ; E5A4
+    ROR A                       ; E5A6
+    LSR $07                     ; E5A7
+    ROR A                       ; E5A9
+    LSR $07                     ; E5AA
+    ROR A                       ; E5AC
+    LSR $07                     ; E5AD
+    ROR A                       ; E5AF
+    LSR $07                     ; E5B0
+    ROR A                       ; E5B2
+    LSR $07                     ; E5B3
+    ROR A                       ; E5B5
+    LSR $07                     ; E5B6
+    ROR A                       ; E5B8
+    CLC                         ; E5B9
+    ADC #$20                    ; E5BA
+    STA Addr8000Bank            ; E5BC
+    JSR MapRom8000              ; E5BE
+    LSR $01                     ; E5C1
+    ROR $00                     ; E5C3
+    LSR $01                     ; E5C5
+    ROR $00                     ; E5C7
+    LSR $07                     ; E5C9
+    ROR $06                     ; E5CB
+    LSR $07                     ; E5CD
+    ROR $06                     ; E5CF
+    LSR $07                     ; E5D1
+    ROR $06                     ; E5D3
+    LDA $06                     ; E5D5
+    AND #$0F                    ; E5D7
+    STA $01                     ; E5D9
+    ASL $00                     ; E5DB
+    ROL $01                     ; E5DD
+    LDA $01                     ; E5DF
+    ORA #$80                    ; E5E1
+    STA $01                     ; E5E3
+    LDY #$00                    ; E5E5
+    LDA ($00),Y                 ; E5E7
+    STA $02                     ; E5E9
+    INY                         ; E5EB
+    LDA ($00),Y                 ; E5EC
+    STA $03                     ; E5EE
+    LDA $02                     ; E5F0
+    EOR $04                     ; E5F2
+    CLC                         ; E5F4
+    ADC $0F                     ; E5F5
+    STA $02                     ; E5F7
+    LDA $03                     ; E5F9
+    EOR $05                     ; E5FB
+    ADC #$00                    ; E5FD
+    STA $03                     ; E5FF
+    RTS                         ; E601
 ReadBankedWordTable:
 ; ROM bank $20 + $07 / 2 at $8000; word at $8000 + 2 * (((($06/$07) & $1FF) >> 3) * 64 OR ($00/$01 / 4 & $FF)) -> $02/$03; its caller passes $00/$01 = 0 and $12/$13 and adds $58 to the result
 ; library code that never runs (static decode, see tools/libcode.py)
@@ -1485,6 +1534,7 @@ LEB0D:
     TAY                         ; EB16
     RTS                         ; EB17
 LEB18:
+; data region $31EB18-$31EB18 (table): bank 18F $EB18: entry 0 ($03) of the 4-entry attribute mask table ($03 $0C $30 $C0), read by AND $EB18,Y at $EA20 with Y = ((($04 + $17) AND $40) >> 5) + ((($04 + $17) AND $02) >> 1), 0-3 (computed at $EA04-$EA1D); entries 1-3 were read in recordings. Entry 0's own read flag is also the dummy read after the RTS at $EB17
     .byte $03,$0C,$30,$C0
 LEB1C:
     .byte $00
@@ -1749,6 +1799,7 @@ LECD7:
     LDA PPUMASK_Shadow          ; ED0E
     STA PPUMASK                 ; ED10
     RTS                         ; ED13
+; data region $31ED14-$31ED21 (unused): bank 18F $ED14-$ED21: the first 14 bytes of a library map routine that nothing calls (LDA $5E / STA $60 / LDA $62 / STA $64 / LDA $66 / STA $68 / LDA #$1E, then from $ED22, decoded as library code: PHA and $1E times the map row build, the vblank wait, the VRAM upload and a step to the next row), the same routine as Fungi's $EF43; they decode as code from the byte after the RTS at $ED13, and no operand, word or immediate pair in banks 188-18F gives $ED14
     .byte $A5,$5E,$85,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A9,$1E
 LED22:
     PHA                         ; ED22
@@ -2961,6 +3012,7 @@ LF5D1:
     JSR MapRom8000              ; F64C
     TYA                         ; F64F
     RTS                         ; F650
+; data region $31F651-$31F653 (unused): bank 18F $F651-$F653: LDA $30 / PHA, the first 3 bytes of a library map lookup that nothing calls (it saves the $8000 bank, maps MapBank $81 and looks up the cell of $13/$15; from $F654 it is decoded as library code, with PLA / STA $30 / JSR MapRom8000 / TYA / RTS at its end); they follow the RTS at $F650, and no operand, word or immediate pair in banks 188-18F gives $F651
     .byte $A5,$30,$48
     LDA MapBank                 ; F654
     STA Addr8000Bank            ; F656
@@ -2998,6 +3050,7 @@ LF5D1:
     JSR MapRom8000              ; F68C
     TYA                         ; F68F
     RTS                         ; F690
+; data region $31F691-$31F693 (unused): bank 18F $F691-$F693: LDA $30 / PHA, the first 3 bytes of a second library map lookup that nothing calls (the same start as $F651: it saves the $8000 bank and maps MapBank $81; from $F694 it is decoded as library code); they follow the RTS at $F690, and no operand, word or immediate pair in banks 188-18F gives $F691
     .byte $A5,$30,$48
     LDA MapBank                 ; F694
     STA Addr8000Bank            ; F696

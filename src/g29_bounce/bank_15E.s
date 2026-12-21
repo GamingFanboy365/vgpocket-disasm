@@ -401,6 +401,7 @@ LC3EF:
     JSR InitGameVars            ; C3F5
     JSR ScreenOff               ; C3F8
     RTS                         ; C3FB
+; data region $2BC3FC-$2BC3FC (unused): bank 15E $C3FC: the opcode of LDA $0401 that begins the routine at $C3FC, which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 158-15F gives $C3FC. Its only read flag is the dummy read after the RTS at $C3FB
     .byte $AD
 ; data region $2BC3FD-$2BC411 (unused): rest of the routine at $C3FC (swaps $0401 and $0402 through $0623, then JSR $EA05, RTS) that nothing calls; decodes cleanly; no JSR/JMP operand, word or immediate pair for it in banks 15D-15F
     .byte $01,$04,$8D,$23,$06,$AD,$02,$04,$8D,$01,$04,$AD,$23,$06,$8D,$02
@@ -633,6 +634,7 @@ LC5D5:
     LDX PaddleRightX            ; C5FF
     LDY PaddleRightY            ; C602
     JSR DrawSpriteAt            ; C605
+; data region $2BC608-$2BC608 (code): bank 15E $C608: the opcode of LDA #$B8 at $C608, the instruction after the decoded JSR $E997 at $C605; the next line holds its operand and the code after it. Its only read flag is the wrong-page dummy read of the taken BCC $C708 at $C6C2
     .byte $A9
 ; data region $2BC609-$2BC619 (code): code reachable from executed code but not decoded: JSR fall-through at $C605, reached by BNE at $C5A4
     .byte $B8,$8D,$79,$06,$A9,$A0,$8D,$7A,$06,$A9,$38,$8D,$1C,$06,$4C,$5C
@@ -847,6 +849,7 @@ AddScore:
     BCC LC808                   ; C7FB
     LDA #$00                    ; C7FD
     STA Score+1                 ; C7FF
+; data region $2BC802-$2BC802 (code): bank 15E $C802: the opcode of DEC $0634 at $C802, the instruction after the decoded STA $0635 at $C7FF (fall-through of BCC $C808 at $C7FB); the next line holds its operand and the code after it. Its only read flag is the wrong-page dummy read of the taken BCC $C902 at $C8FD
     .byte $CE
 ; data region $2BC803-$2BC807 (code): code reachable from executed code but not decoded: STA fall-through at $C7FF, reached by BCC fall-through at $C7FB
     .byte $34,$06,$EE,$30,$06
@@ -874,6 +877,7 @@ LC823:
     BCC LC838                   ; C833
     JMP LC9A0                   ; C835
 LC838:
+; data region $2BC838-$2BC838 (code): bank 15E $C838: the opcode of JSR $D2D3 at $C838, the target of the executed BCC $C838 at $C833; the next line holds the rest. Its only read flag is the wrong-page dummy read of the taken BCC $C938 at $C8D9
     .byte $20
 ; data region $2BC839-$2BC85B (code): code reachable from executed code but not decoded: target of BCC $C838 at $C833 (ball side check): JSR $D2D3, then by $0606 sets $0604 to 0 or 1 and $063D to 1, and JMP $C996 on both paths
     .byte $D3,$D2,$AD,$06,$06,$C9,$01,$D0,$0D,$A9,$00,$8D,$04,$06,$A9,$01
@@ -1060,6 +1064,7 @@ LC9F3:
     LDA #$00                    ; C9FB
     STA ItemShown               ; C9FD
     STA ItemDelay               ; CA00
+; data region $2BCA03-$2BCA03 (code): bank 15E $CA03: the opcode of STA $065B at $CA03, the instruction after the decoded STA $0650 at $CA00; the next line holds its operand and the code after it. Its only read flag is the wrong-page dummy read of the taken BEQ $CB03 at $CAFD
     .byte $8D
 ; data region $2BCA04-$2BCA79 (code): code reachable from executed code but not decoded: STA fall-through at $CA00, reached by BCC at $C9EE
     .byte $5B,$06,$AD,$54,$06,$C9,$00,$D0,$0D,$A9,$11,$8D,$CD,$05,$A9,$01
@@ -1072,6 +1077,7 @@ LC9F3:
     .byte $06,$A9,$11,$8D,$CD,$05
 LCA7A:
     RTS                         ; CA7A
+; data region $2BCA7B-$2BCA7B (unused): bank 15E $CA7B: the opcode of LDA $0604 that begins the routine at $CA7B, which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 158-15F gives $CA7B. Its only read flag is the dummy read after the RTS at $CA7A
     .byte $AD
 ; data region $2BCA7C-$2BCABF (unused): rest of the routine at $CA7B that nothing calls: $061F = $0603 minus or plus $061E depending on the direction $0604 (0-3), RTS at $CABF; decodes cleanly; no JSR/JMP operand, word or immediate pair for it in banks 15D-15F
     .byte $04,$06,$C9,$00,$D0,$0C,$AD,$03,$06,$ED,$1E,$06,$8D,$1F,$06,$4C
@@ -1803,6 +1809,7 @@ RestoreCenterBlock_3:
     STA BlockHeight             ; D111
     LDA BlockSrc                ; D114
     CLC                         ; D117
+; data region $2BD118-$2BD118 (code): bank 15E $D118: the opcode of ADC $0644 at $D118, the instruction after the decoded CLC at $D117; the next line holds its operand and the code after it. Its only read flag is the wrong-page dummy read of the taken BCS $D218 at $D1FC
     .byte $6D
 ; data region $2BD119-$2BD129 (code): code reachable from executed code but not decoded: CLC fall-through at $D117, reached by BNE at $C46F
     .byte $44,$06,$8D,$4D,$06,$A9,$40,$8D,$4F,$06,$20,$05,$EA,$20,$92,$D1
@@ -2133,6 +2140,7 @@ ResetRound:
     STA MoveInterval            ; D40E
     RTS                         ; D411
 LD412:
+; data region $2BD412-$2BD412 (table): bank 15E $D412: entry 0 ($00) of the first of the four 4-entry ball sprite tables ($D412/$D416/$D41A/$D41E, chosen by BallSprites), read by LDA $D412,Y at $C342 with Y = BallAnimFrame $0608 (0-3: INC at $C278, reset to 0 at $C284 when it reaches 4); entries 1-3 were read in recordings. Its own read flag is also the dummy read after the RTS at $D411
     .byte $00,$01,$02,$03
 LD416:
     .byte $04,$05,$06,$07

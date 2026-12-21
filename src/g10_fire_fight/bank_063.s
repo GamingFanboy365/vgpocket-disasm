@@ -59,6 +59,7 @@ B063_A046:
 B063_A069:
     RTS                         ; A069
 B063_A06A:
+; data region $0C606A-$0C606A (table): bank 063 $A06A: low byte of the handler word $A073 at +0 of action record $A06A (object type 0, group 0, set 0, action 1: entry 1 of action list $A037), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A06B at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A073 runs), so this byte is really read; it is also the discarded read after the RTS at $A069, which is why its own flag proves nothing
     .addr B063_A073             ; A06A
     .byte $40,$01,$00,$00,$00,$00,$00
 B063_A073:
@@ -77,6 +78,7 @@ B063_A073:
 B063_A091:
     RTS                         ; A091
 B063_A092:
+; data region $0C6092-$0C6092 (table): bank 063 $A092: low byte of the handler word $A09B at +0 of action record $A092 (object type 0, group 0, set 0, action 2: entry 2 of action list $A037), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A093 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A09B runs), so this byte is really read; it is also the discarded read after the RTS at $A091, which is why its own flag proves nothing
     .addr B063_A09B             ; A092
     .byte $08,$01,$00,$00,$00,$00,$00
 B063_A09B:
@@ -93,6 +95,7 @@ B063_A09B:
 B063_A0B5:
     RTS                         ; A0B5
 B063_A0B6:
+; data region $0C60B6-$0C60B6 (table): bank 063 $A0B6: low byte of entry 0 (word $A0B8, the set list) of the group list $A0B6 of object type 1 (type table $A001 entry 1), read by EVTCVTFun $EA1A (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $A0B7 at $EA1F, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $A0B5, so its own flag proves nothing
     .addr B063_A0B8             ; A0B6
 B063_A0B8:
     .addr B063_A0BA             ; A0B8
@@ -122,6 +125,7 @@ B063_A0D2:
 B063_A0F8:
     RTS                         ; A0F8
 B063_A0F9:
+; data region $0C60F9-$0C60F9 (table): bank 063 $A0F9: low byte of the handler word $A10B at +0 of action record $A0F9 (object type 1, group 0, set 0, action 1: entry 1 of action list $A0BA), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A0FA at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A10B runs), so this byte is really read; it is also the discarded read after the RTS at $A0F8, which is why its own flag proves nothing
     .addr B063_A10B             ; A0F9
     .byte $40,$01,$00,$00,$00,$00
 B063_A101:
@@ -145,6 +149,7 @@ B063_A10B:
 B063_A127:
     RTS                         ; A127
 B063_A128:
+; data region $0C6128-$0C6128 (table): bank 063 $A128: low byte of the handler word $A13A at +0 of action record $A128 (object type 1, group 0, set 0, action 2: entry 2 of action list $A0BA), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A129 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A13A runs), so this byte is really read; it is also the discarded read after the RTS at $A127, which is why its own flag proves nothing
     .addr B063_A13A             ; A128
     .byte $80,$0A,$00,$00,$00,$00,$84,$85,$86,$87,$88,$89,$8A,$8B,$8C,$8D
 B063_A13A:
@@ -160,6 +165,7 @@ B063_A13A:
 B063_A152:
     RTS                         ; A152
 B063_A153:
+; data region $0C6153-$0C6153 (table): bank 063 $A153: low byte of entry 0 (word $A155, the set list) of the group list $A153 of object type 2 (type table $A001 entry 2), read by EVTCVTFun $EA1A (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $A154 at $EA1F, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $A152, so its own flag proves nothing
     .addr B063_A155             ; A153
 B063_A155:
     .addr B063_A157             ; A155
@@ -177,6 +183,7 @@ B063_A163:
 B063_A170:
     RTS                         ; A170
 B063_A171:
+; data region $0C6171-$0C6171 (table): bank 063 $A171: low byte of entry 0 (word $A173, the set list) of the group list $A171 of object type 3 (type table $A001 entry 3), read by EVTCVTFun $EA1A (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $A172 at $EA1F, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $A170, so its own flag proves nothing
     .addr B063_A173             ; A171
 B063_A173:
     .addr B063_A175             ; A173
@@ -197,6 +204,7 @@ B063_A18D:
     JSR MoveObjectByPad         ; A190
     RTS                         ; A193
 B063_A194:
+; data region $0C6194-$0C6194 (table): bank 063 $A194: low byte of the handler word $A19E at +0 of action record $A194 (object type 3, group 0, set 0, action 1: entry 1 of action list $A175), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A195 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A19E runs), so this byte is really read; it is also the discarded read after the RTS at $A193, which is why its own flag proves nothing
     .addr B063_A19E             ; A194
     .byte $10,$02,$00,$00,$00,$00,$05,$06
 B063_A19E:
@@ -205,6 +213,7 @@ B063_A19E:
     JSR CheckType3Hit           ; A1A4
     RTS                         ; A1A7
 B063_A1A8:
+; data region $0C61A8-$0C61A8 (table): bank 063 $A1A8: low byte of the handler word $A1B8 at +0 of action record $A1A8 (object type 3, group 0, set 0, action 2: entry 2 of action list $A175), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A1A9 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A1B8 runs), so this byte is really read; it is also the discarded read after the RTS at $A1A7, which is why its own flag proves nothing
     .addr B063_A1B8             ; A1A8
     .byte $08,$08,$00,$00,$00,$00,$07,$05,$08,$05,$07,$05,$08,$05
 B063_A1B8:
@@ -222,6 +231,7 @@ B063_A1B8:
 B063_A1D5:
     RTS                         ; A1D5
 B063_A1D6:
+; data region $0C61D6-$0C61D6 (unused): bank 063 $A1D6: first byte (low byte of the handler word $A1E0) of the action-3 record $A1D6 of object type 3, whose other bytes are noted at $A1D7: the record is named only by entry 3 (word at $A17B) of type 3's action list $A175, and a type-3 object only ever has actions 0, 1, 2, 4 and 5 (the ObjAction stores are listed in the note at $A181), so EVTCVTFun ($EA4C) never reads it; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 060-07F gives $A1D6 anywhere else and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $A1D5
     .addr B063_A1E0             ; A1D6
     .byte $10,$02,$00,$00,$00,$00,$01,$02
 B063_A1E0:
@@ -235,6 +245,7 @@ B063_A1EE:
     JSR CheckType3Hit           ; A1F4
     RTS                         ; A1F7
 B063_A1F8:
+; data region $0C61F8-$0C61F8 (table): bank 063 $A1F8: low byte of the handler word $A208 at +0 of action record $A1F8 (object type 3, group 0, set 0, action 5: entry 5 of action list $A175), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A1F9 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A208 runs), so this byte is really read; it is also the discarded read after the RTS at $A1F7, which is why its own flag proves nothing
     .addr B063_A208             ; A1F8
     .byte $08,$08,$00,$00,$00,$00,$0B,$09,$0C,$09,$0B,$09,$0C,$09
 B063_A208:
@@ -252,6 +263,7 @@ B063_A208:
 B063_A225:
     RTS                         ; A225
 B063_A226:
+; data region $0C6226-$0C6226 (unused): bank 063 $A226: first byte (low byte of the handler word $A230) of the action-6 record $A226 of object type 3, whose other bytes are noted at $A227: the record is named only by entry 6 (word at $A181, noted as unused) of type 3's action list $A175, and a type-3 object only ever has actions 0, 1, 2, 4 and 5 (see the note at $A181), so EVTCVTFun ($EA4C) never reads it; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 060-07F gives $A226 anywhere else and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $A225
     .addr B063_A230             ; A226
     .byte $10,$02,$00,$00,$00,$00,$09,$0A
 B063_A230:
@@ -317,6 +329,7 @@ B063_A249:
 B063_A2BB:
     RTS                         ; A2BB
 B063_A2BC:
+; data region $0C62BC-$0C62BC (table): bank 063 $A2BC: low byte of the handler word $A2C6 at +0 of action record $A2BC (object type 4, group 0, set 0, action 1: entry 1 of action list $A238), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A2BD at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A2C6 runs), so this byte is really read; it is also the discarded read after the RTS at $A2BB, which is why its own flag proves nothing
     .addr B063_A2C6             ; A2BC
     .byte $10,$02,$00,$00,$00,$00,$0D,$0E
 B063_A2C6:
@@ -327,6 +340,7 @@ B063_A2C6:
     JSR CheckBouncerFell        ; A2D2
     RTS                         ; A2D5
 B063_A2D6:
+; data region $0C62D6-$0C62D6 (table): bank 063 $A2D6: low byte of the handler word $A2DF at +0 of action record $A2D6 (object type 4, group 0, set 0, action 2: entry 2 of action list $A238), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A2D7 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A2DF runs), so this byte is really read; it is also the discarded read after the RTS at $A2D5, which is why its own flag proves nothing
     .addr B063_A2DF             ; A2D6
     .byte $10,$01,$00,$00,$00,$00,$0F
 B063_A2DF:
@@ -335,6 +349,7 @@ B063_A2DF:
     JSR RestartStageWhenAboveA0 ; A2E5
     RTS                         ; A2E8
 B063_A2E9:
+; data region $0C62E9-$0C62E9 (unused): bank 063 $A2E9: first byte (low byte of the handler word $A2F2) of the action-3 record $A2E9 of object type 4, whose other bytes are noted at $A2EA: the record is named only by entry 3 (word at $A23E, noted as unused) of type 4's action list $A238, and a type-4 object is spawned with action 0 and set only to 1 and 2 (see the note at $A23E), so EVTCVTFun ($EA4C) never reads it; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 060-07F gives $A2E9 anywhere else and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $A2E8
     .addr B063_A2F2             ; A2E9
     .byte $80,$01,$00,$00,$00,$00,$0D
 B063_A2F2:
@@ -357,6 +372,7 @@ B063_A30D:
     JSR CountType5Action0       ; A313
     RTS                         ; A316
 B063_A317:
+; data region $0C6317-$0C6317 (table): bank 063 $A317: low byte of the handler word $A322 at +0 of action record $A317 (object type 5, group 0, set 0, action 1: entry 1 of action list $A2FA), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A318 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A322 runs), so this byte is really read; it is also the discarded read after the RTS at $A316, which is why its own flag proves nothing
     .addr B063_A322             ; A317
     .byte $10,$03,$00,$00,$00,$00,$2B,$2C,$2D
 B063_A322:
@@ -365,6 +381,7 @@ B063_A322:
     JSR CountType5Action1       ; A328
     RTS                         ; A32B
 B063_A32C:
+; data region $0C632C-$0C632C (table): bank 063 $A32C: low byte of the handler word $A337 at +0 of action record $A32C (object type 5, group 0, set 0, action 2: entry 2 of action list $A2FA), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A32D at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A337 runs), so this byte is really read; it is also the discarded read after the RTS at $A32B, which is why its own flag proves nothing
     .addr B063_A337             ; A32C
     .byte $10,$03,$00,$00,$00,$00,$2E,$2F,$30
 B063_A337:
@@ -373,6 +390,7 @@ B063_A337:
     JSR CountType5Action2       ; A33D
     RTS                         ; A340
 B063_A341:
+; data region $0C6341-$0C6341 (table): bank 063 $A341: low byte of the handler word $A34B at +0 of action record $A341 (object type 5, group 0, set 0, action 3: entry 3 of action list $A2FA), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A342 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A34B runs), so this byte is really read; it is also the discarded read after the RTS at $A340, which is why its own flag proves nothing
     .addr B063_A34B             ; A341
     .byte $10,$02,$00,$00,$00,$00,$27,$27
 B063_A34B:
@@ -415,6 +433,7 @@ B063_A38E:
 B063_A39C:
     RTS                         ; A39C
 B063_A39D:
+; data region $0C639D-$0C639D (table): bank 063 $A39D: low byte of entry 0 (word $A39F, the set list) of the group list $A39D of object type 6 (type table $A001 entry 6), read by EVTCVTFun $EA1A (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $A39E at $EA1F, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $A39C, so its own flag proves nothing
     .addr B063_A39F             ; A39D
 B063_A39F:
     .addr B063_A3A1             ; A39F
@@ -426,6 +445,7 @@ B063_A3A3:
 B063_A3AC:
     RTS                         ; A3AC
 B063_A3AD:
+; data region $0C63AD-$0C63AD (table): bank 063 $A3AD: low byte of entry 0 (word $A3AF, the set list) of the group list $A3AD of object type 7 (type table $A001 entry 7), read by EVTCVTFun $EA1A (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $A3AE at $EA1F, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $A3AC, so its own flag proves nothing
     .addr B063_A3AF             ; A3AD
 B063_A3AF:
     .addr B063_A3B1             ; A3AF
@@ -450,6 +470,7 @@ B063_A3C7:
 B063_A3DA:
     RTS                         ; A3DA
 B063_A3DB:
+; data region $0C63DB-$0C63DB (table): bank 063 $A3DB: low byte of the handler word $A3E5 at +0 of action record $A3DB (object type 7, group 0, set 0, action 1: entry 1 of action list $A3B1), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A3DC at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A3E5 runs), so this byte is really read; it is also the discarded read after the RTS at $A3DA, which is why its own flag proves nothing
     .addr B063_A3E5             ; A3DB
     .byte $10,$02,$40,$00,$40,$00,$17,$18
 B063_A3E5:
@@ -463,6 +484,7 @@ B063_A3E5:
 B063_A3F8:
     RTS                         ; A3F8
 B063_A3F9:
+; data region $0C63F9-$0C63F9 (table): bank 063 $A3F9: low byte of the handler word $A403 at +0 of action record $A3F9 (object type 7, group 0, set 0, action 2: entry 2 of action list $A3B1), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A3FA at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A403 runs), so this byte is really read; it is also the discarded read after the RTS at $A3F8, which is why its own flag proves nothing
     .addr B063_A403             ; A3F9
     .byte $10,$02,$C0,$FF,$C0,$FF,$19,$1A
 B063_A403:
@@ -476,6 +498,7 @@ B063_A403:
 B063_A416:
     RTS                         ; A416
 B063_A417:
+; data region $0C6417-$0C6417 (table): bank 063 $A417: low byte of the handler word $A421 at +0 of action record $A417 (object type 7, group 0, set 0, action 3: entry 3 of action list $A3B1), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A418 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A421 runs), so this byte is really read; it is also the discarded read after the RTS at $A416, which is why its own flag proves nothing
     .addr B063_A421             ; A417
     .byte $10,$02,$40,$00,$C0,$FF,$19,$1A
 B063_A421:
@@ -489,6 +512,7 @@ B063_A421:
 B063_A434:
     RTS                         ; A434
 B063_A435:
+; data region $0C6435-$0C6435 (table): bank 063 $A435: low byte of the handler word $A43F at +0 of action record $A435 (object type 7, group 0, set 0, action 4: entry 4 of action list $A3B1), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A436 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A43F runs), so this byte is really read; it is also the discarded read after the RTS at $A434, which is why its own flag proves nothing
     .addr B063_A43F             ; A435
     .byte $10,$02,$00,$00,$80,$FE,$21,$22
 B063_A43F:
@@ -496,6 +520,7 @@ B063_A43F:
     JSR RestartType7FromSide    ; A442
     RTS                         ; A445
 B063_A446:
+; data region $0C6446-$0C6446 (table): bank 063 $A446: low byte of the handler word $A450 at +0 of action record $A446 (object type 7, group 0, set 0, action 5: entry 5 of action list $A3B1), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A447 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A450 runs), so this byte is really read; it is also the discarded read after the RTS at $A445, which is why its own flag proves nothing
     .addr B063_A450             ; A446
     .byte $10,$02,$00,$00,$80,$01,$21,$22
 B063_A450:
@@ -503,6 +528,7 @@ B063_A450:
     JSR RestartType7FromSide    ; A453
     RTS                         ; A456
 B063_A457:
+; data region $0C6457-$0C6457 (table): bank 063 $A457: low byte of entry 0 (word $A459, the set list) of the group list $A457 of object type 8 (type table $A001 entry 8), read by EVTCVTFun $EA1A (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $A458 at $EA1F, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $A456, so its own flag proves nothing
     .addr B063_A459             ; A457
 B063_A459:
     .addr B063_A45B             ; A459
@@ -556,6 +582,7 @@ B063_A4BA:
     JSR CheckType8Hit           ; A4BA
     RTS                         ; A4BD
 B063_A4BE:
+; data region $0C64BE-$0C64BE (table): bank 063 $A4BE: low byte of the handler word $A4C7 at +0 of action record $A4BE (object type 8, group 0, set 0, action 1: entry 1 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A4BF at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A4C7 runs), so this byte is really read; it is also the discarded read after the RTS at $A4BD, which is why its own flag proves nothing
     .addr B063_A4C7             ; A4BE
     .byte $11,$01,$00,$00,$00,$00,$39
 B063_A4C7:
@@ -568,6 +595,7 @@ B063_A4D5:
     JSR CheckType8Hit           ; A4D5
     RTS                         ; A4D8
 B063_A4D9:
+; data region $0C64D9-$0C64D9 (table): bank 063 $A4D9: low byte of the handler word $A4E2 at +0 of action record $A4D9 (object type 8, group 0, set 0, action 2: entry 2 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A4DA at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A4E2 runs), so this byte is really read; it is also the discarded read after the RTS at $A4D8, which is why its own flag proves nothing
     .addr B063_A4E2             ; A4D9
     .byte $1A,$01,$00,$00,$00,$00,$3D
 B063_A4E2:
@@ -580,6 +608,7 @@ B063_A4F0:
     JSR CheckType8Hit           ; A4F0
     RTS                         ; A4F3
 B063_A4F4:
+; data region $0C64F4-$0C64F4 (table): bank 063 $A4F4: low byte of the handler word $A4FD at +0 of action record $A4F4 (object type 8, group 0, set 0, action 3: entry 3 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A4F5 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A4FD runs), so this byte is really read; it is also the discarded read after the RTS at $A4F3, which is why its own flag proves nothing
     .addr B063_A4FD             ; A4F4
     .byte $33,$01,$00,$00,$00,$00,$41
 B063_A4FD:
@@ -592,6 +621,7 @@ B063_A50B:
     JSR CheckType8Hit           ; A50B
     RTS                         ; A50E
 B063_A50F:
+; data region $0C650F-$0C650F (table): bank 063 $A50F: low byte of the handler word $A518 at +0 of action record $A50F (object type 8, group 0, set 0, action 4: entry 4 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A510 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A518 runs), so this byte is really read; it is also the discarded read after the RTS at $A50E, which is why its own flag proves nothing
     .addr B063_A518             ; A50F
     .byte $24,$01,$00,$00,$00,$00,$45
 B063_A518:
@@ -604,6 +634,7 @@ B063_A526:
     JSR CheckType8Hit           ; A526
     RTS                         ; A529
 B063_A52A:
+; data region $0C652A-$0C652A (table): bank 063 $A52A: low byte of the handler word $A533 at +0 of action record $A52A (object type 8, group 0, set 0, action 5: entry 5 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A52B at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A533 runs), so this byte is really read; it is also the discarded read after the RTS at $A529, which is why its own flag proves nothing
     .addr B063_A533             ; A52A
     .byte $1F,$01,$00,$00,$00,$00,$49
 B063_A533:
@@ -616,6 +647,7 @@ B063_A541:
     JSR CheckType8Hit           ; A541
     RTS                         ; A544
 B063_A545:
+; data region $0C6545-$0C6545 (table): bank 063 $A545: low byte of the handler word $A54E at +0 of action record $A545 (object type 8, group 0, set 0, action 6: entry 6 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A546 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A54E runs), so this byte is really read; it is also the discarded read after the RTS at $A544, which is why its own flag proves nothing
     .addr B063_A54E             ; A545
     .byte $26,$01,$00,$00,$00,$00,$4D
 B063_A54E:
@@ -628,6 +660,7 @@ B063_A55C:
     JSR CheckType8Hit           ; A55C
     RTS                         ; A55F
 B063_A560:
+; data region $0C6560-$0C6560 (table): bank 063 $A560: low byte of the handler word $A569 at +0 of action record $A560 (object type 8, group 0, set 0, action 7: entry 7 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A561 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A569 runs), so this byte is really read; it is also the discarded read after the RTS at $A55F, which is why its own flag proves nothing
     .addr B063_A569             ; A560
     .byte $11,$01,$00,$00,$00,$00,$51
 B063_A569:
@@ -640,6 +673,7 @@ B063_A577:
     JSR CheckType8Hit           ; A577
     RTS                         ; A57A
 B063_A57B:
+; data region $0C657B-$0C657B (table): bank 063 $A57B: low byte of the handler word $A584 at +0 of action record $A57B (object type 8, group 0, set 0, action 8: entry 8 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A57C at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A584 runs), so this byte is really read; it is also the discarded read after the RTS at $A57A, which is why its own flag proves nothing
     .addr B063_A584             ; A57B
     .byte $12,$01,$00,$00,$00,$00,$55
 B063_A584:
@@ -652,6 +686,7 @@ B063_A592:
     JSR CheckType8Hit           ; A592
     RTS                         ; A595
 B063_A596:
+; data region $0C6596-$0C6596 (table): bank 063 $A596: low byte of the handler word $A59F at +0 of action record $A596 (object type 8, group 0, set 0, action 9: entry 9 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A597 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A59F runs), so this byte is really read; it is also the discarded read after the RTS at $A595, which is why its own flag proves nothing
     .addr B063_A59F             ; A596
     .byte $28,$01,$00,$00,$00,$00,$59
 B063_A59F:
@@ -664,6 +699,7 @@ B063_A5AD:
     JSR CheckType8Hit           ; A5AD
     RTS                         ; A5B0
 B063_A5B1:
+; data region $0C65B1-$0C65B1 (table): bank 063 $A5B1: low byte of the handler word $A5BA at +0 of action record $A5B1 (object type 8, group 0, set 0, action 10: entry 10 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A5B2 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A5BA runs), so this byte is really read; it is also the discarded read after the RTS at $A5B0, which is why its own flag proves nothing
     .addr B063_A5BA             ; A5B1
     .byte $10,$01,$00,$00,$00,$00,$5D
 B063_A5BA:
@@ -676,6 +712,7 @@ B063_A5C8:
     JSR CheckType8Hit           ; A5C8
     RTS                         ; A5CB
 B063_A5CC:
+; data region $0C65CC-$0C65CC (table): bank 063 $A5CC: low byte of the handler word $A5D5 at +0 of action record $A5CC (object type 8, group 0, set 0, action 11: entry 11 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A5CD at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A5D5 runs), so this byte is really read; it is also the discarded read after the RTS at $A5CB, which is why its own flag proves nothing
     .addr B063_A5D5             ; A5CC
     .byte $18,$01,$00,$00,$00,$00,$61
 B063_A5D5:
@@ -688,6 +725,7 @@ B063_A5E3:
     JSR CheckType8Hit           ; A5E3
     RTS                         ; A5E6
 B063_A5E7:
+; data region $0C65E7-$0C65E7 (table): bank 063 $A5E7: low byte of the handler word $A5F1 at +0 of action record $A5E7 (object type 8, group 0, set 0, action 12: entry 12 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A5E8 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A5F1 runs), so this byte is really read; it is also the discarded read after the RTS at $A5E6, which is why its own flag proves nothing
     .addr B063_A5F1             ; A5E7
     .byte $10,$02,$00,$00,$00,$00,$37,$38
 B063_A5F1:
@@ -698,6 +736,7 @@ B063_A5F1:
     JSR ClearObjectIf0580       ; A5FA
     RTS                         ; A5FD
 B063_A5FE:
+; data region $0C65FE-$0C65FE (table): bank 063 $A5FE: low byte of the handler word $A608 at +0 of action record $A5FE (object type 8, group 0, set 0, action 13: entry 13 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A5FF at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A608 runs), so this byte is really read; it is also the discarded read after the RTS at $A5FD, which is why its own flag proves nothing
     .addr B063_A608             ; A5FE
     .byte $10,$02,$00,$00,$00,$00,$3B,$3C
 B063_A608:
@@ -708,6 +747,7 @@ B063_A608:
     JSR ClearObjectIf0580       ; A611
     RTS                         ; A614
 B063_A615:
+; data region $0C6615-$0C6615 (table): bank 063 $A615: low byte of the handler word $A61F at +0 of action record $A615 (object type 8, group 0, set 0, action 14: entry 14 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A616 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A61F runs), so this byte is really read; it is also the discarded read after the RTS at $A614, which is why its own flag proves nothing
     .addr B063_A61F             ; A615
     .byte $10,$02,$00,$00,$00,$00,$3F,$40
 B063_A61F:
@@ -718,6 +758,7 @@ B063_A61F:
     JSR ClearObjectIf0580       ; A628
     RTS                         ; A62B
 B063_A62C:
+; data region $0C662C-$0C662C (table): bank 063 $A62C: low byte of the handler word $A636 at +0 of action record $A62C (object type 8, group 0, set 0, action 15: entry 15 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A62D at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A636 runs), so this byte is really read; it is also the discarded read after the RTS at $A62B, which is why its own flag proves nothing
     .addr B063_A636             ; A62C
     .byte $10,$02,$00,$00,$00,$00,$43,$44
 B063_A636:
@@ -728,6 +769,7 @@ B063_A636:
     JSR ClearObjectIf0580       ; A63F
     RTS                         ; A642
 B063_A643:
+; data region $0C6643-$0C6643 (table): bank 063 $A643: low byte of the handler word $A64D at +0 of action record $A643 (object type 8, group 0, set 0, action 16: entry 16 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A644 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A64D runs), so this byte is really read; it is also the discarded read after the RTS at $A642, which is why its own flag proves nothing
     .addr B063_A64D             ; A643
     .byte $10,$02,$00,$00,$00,$00,$47,$48
 B063_A64D:
@@ -738,6 +780,7 @@ B063_A64D:
     JSR ClearObjectIf0580       ; A656
     RTS                         ; A659
 B063_A65A:
+; data region $0C665A-$0C665A (table): bank 063 $A65A: low byte of the handler word $A664 at +0 of action record $A65A (object type 8, group 0, set 0, action 17: entry 17 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A65B at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A664 runs), so this byte is really read; it is also the discarded read after the RTS at $A659, which is why its own flag proves nothing
     .addr B063_A664             ; A65A
     .byte $10,$02,$00,$00,$00,$00,$4B,$4C
 B063_A664:
@@ -748,6 +791,7 @@ B063_A664:
     JSR ClearObjectIf0580       ; A66D
     RTS                         ; A670
 B063_A671:
+; data region $0C6671-$0C6671 (table): bank 063 $A671: low byte of the handler word $A67B at +0 of action record $A671 (object type 8, group 0, set 0, action 18: entry 18 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A672 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A67B runs), so this byte is really read; it is also the discarded read after the RTS at $A670, which is why its own flag proves nothing
     .addr B063_A67B             ; A671
     .byte $10,$02,$00,$00,$00,$00,$4F,$50
 B063_A67B:
@@ -758,6 +802,7 @@ B063_A67B:
     JSR ClearObjectIf0580       ; A684
     RTS                         ; A687
 B063_A688:
+; data region $0C6688-$0C6688 (table): bank 063 $A688: low byte of the handler word $A692 at +0 of action record $A688 (object type 8, group 0, set 0, action 19: entry 19 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A689 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A692 runs), so this byte is really read; it is also the discarded read after the RTS at $A687, which is why its own flag proves nothing
     .addr B063_A692             ; A688
     .byte $10,$02,$00,$00,$00,$00,$53,$54
 B063_A692:
@@ -768,6 +813,7 @@ B063_A692:
     JSR ClearObjectIf0580       ; A69B
     RTS                         ; A69E
 B063_A69F:
+; data region $0C669F-$0C669F (table): bank 063 $A69F: low byte of the handler word $A6A9 at +0 of action record $A69F (object type 8, group 0, set 0, action 20: entry 20 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A6A0 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A6A9 runs), so this byte is really read; it is also the discarded read after the RTS at $A69E, which is why its own flag proves nothing
     .addr B063_A6A9             ; A69F
     .byte $10,$02,$00,$00,$00,$00,$57,$58
 B063_A6A9:
@@ -778,6 +824,7 @@ B063_A6A9:
     JSR ClearObjectIf0580       ; A6B2
     RTS                         ; A6B5
 B063_A6B6:
+; data region $0C66B6-$0C66B6 (table): bank 063 $A6B6: low byte of the handler word $A6C0 at +0 of action record $A6B6 (object type 8, group 0, set 0, action 21: entry 21 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A6B7 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A6C0 runs), so this byte is really read; it is also the discarded read after the RTS at $A6B5, which is why its own flag proves nothing
     .addr B063_A6C0             ; A6B6
     .byte $10,$02,$00,$00,$00,$00,$5B,$5C
 B063_A6C0:
@@ -788,6 +835,7 @@ B063_A6C0:
     JSR ClearObjectIf0580       ; A6C9
     RTS                         ; A6CC
 B063_A6CD:
+; data region $0C66CD-$0C66CD (table): bank 063 $A6CD: low byte of the handler word $A6D7 at +0 of action record $A6CD (object type 8, group 0, set 0, action 22: entry 22 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A6CE at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A6D7 runs), so this byte is really read; it is also the discarded read after the RTS at $A6CC, which is why its own flag proves nothing
     .addr B063_A6D7             ; A6CD
     .byte $10,$02,$00,$00,$00,$00,$5F,$60
 B063_A6D7:
@@ -798,6 +846,7 @@ B063_A6D7:
     JSR ClearObjectIf0580       ; A6E0
     RTS                         ; A6E3
 B063_A6E4:
+; data region $0C66E4-$0C66E4 (table): bank 063 $A6E4: low byte of the handler word $A6EE at +0 of action record $A6E4 (object type 8, group 0, set 0, action 23: entry 23 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A6E5 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A6EE runs), so this byte is really read; it is also the discarded read after the RTS at $A6E3, which is why its own flag proves nothing
     .addr B063_A6EE             ; A6E4
     .byte $10,$02,$00,$00,$00,$00,$63,$64
 B063_A6EE:
@@ -808,36 +857,42 @@ B063_A6EE:
     JSR ClearObjectIf0580       ; A6F7
     RTS                         ; A6FA
 B063_A6FB:
+; data region $0C66FB-$0C66FB (table): bank 063 $A6FB: low byte of the handler word $A705 at +0 of action record $A6FB (object type 8, group 0, set 0, action 24: entry 24 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A6FC at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A705 runs), so this byte is really read; it is also the discarded read after the RTS at $A6FA, which is why its own flag proves nothing
     .addr B063_A705             ; A6FB
     .byte $10,$02,$00,$00,$00,$00,$37,$38
 B063_A705:
     JSR ClearObjectBelowE0      ; A705
     RTS                         ; A708
 B063_A709:
+; data region $0C6709-$0C6709 (table): bank 063 $A709: low byte of the handler word $A713 at +0 of action record $A709 (object type 8, group 0, set 0, action 25: entry 25 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A70A at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A713 runs), so this byte is really read; it is also the discarded read after the RTS at $A708, which is why its own flag proves nothing
     .addr B063_A713             ; A709
     .byte $10,$02,$00,$00,$00,$00,$3B,$3C
 B063_A713:
     JSR ClearObjectBelowE0      ; A713
     RTS                         ; A716
 B063_A717:
+; data region $0C6717-$0C6717 (table): bank 063 $A717: low byte of the handler word $A721 at +0 of action record $A717 (object type 8, group 0, set 0, action 26: entry 26 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A718 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A721 runs), so this byte is really read; it is also the discarded read after the RTS at $A716, which is why its own flag proves nothing
     .addr B063_A721             ; A717
     .byte $10,$02,$00,$00,$00,$00,$3F,$40
 B063_A721:
     JSR ClearObjectBelowE0      ; A721
     RTS                         ; A724
 B063_A725:
+; data region $0C6725-$0C6725 (table): bank 063 $A725: low byte of the handler word $A72F at +0 of action record $A725 (object type 8, group 0, set 0, action 27: entry 27 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A726 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A72F runs), so this byte is really read; it is also the discarded read after the RTS at $A724, which is why its own flag proves nothing
     .addr B063_A72F             ; A725
     .byte $10,$02,$00,$00,$00,$00,$43,$44
 B063_A72F:
     JSR ClearObjectBelowE0      ; A72F
     RTS                         ; A732
 B063_A733:
+; data region $0C6733-$0C6733 (table): bank 063 $A733: low byte of the handler word $A73D at +0 of action record $A733 (object type 8, group 0, set 0, action 28: entry 28 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A734 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A73D runs), so this byte is really read; it is also the discarded read after the RTS at $A732, which is why its own flag proves nothing
     .addr B063_A73D             ; A733
     .byte $10,$02,$00,$00,$00,$00,$47,$48
 B063_A73D:
     JSR ClearObjectBelowE0      ; A73D
     RTS                         ; A740
 B063_A741:
+; data region $0C6741-$0C6741 (table): bank 063 $A741: first byte (low byte of the handler word $A74B) of the action record $A741 of object type 8 (entry 29 of its action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0) just before the high byte $A742; the rest of the record is noted at $A742: type 8's actions are computed (ObjAction + 12 at $B141/$B1AD), action 29 did not occur in the recordings while the neighbouring records $A733 and $A74F (actions 28 and 30, same layout and handler) were read; the flag on $A741 itself is only the discarded read after the RTS at $A740
     .addr B063_A74B             ; A741
     .byte $10,$02,$00,$00,$00,$00,$4B,$4C
 B063_A74B:
@@ -849,36 +904,42 @@ B063_A759:
     JSR ClearObjectBelowE0      ; A759
     RTS                         ; A75C
 B063_A75D:
+; data region $0C675D-$0C675D (table): bank 063 $A75D: low byte of the handler word $A767 at +0 of action record $A75D (object type 8, group 0, set 0, action 31: entry 31 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A75E at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A767 runs), so this byte is really read; it is also the discarded read after the RTS at $A75C, which is why its own flag proves nothing
     .addr B063_A767             ; A75D
     .byte $10,$02,$00,$00,$00,$00,$53,$54
 B063_A767:
     JSR ClearObjectBelowE0      ; A767
     RTS                         ; A76A
 B063_A76B:
+; data region $0C676B-$0C676B (table): bank 063 $A76B: low byte of the handler word $A775 at +0 of action record $A76B (object type 8, group 0, set 0, action 32: entry 32 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A76C at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A775 runs), so this byte is really read; it is also the discarded read after the RTS at $A76A, which is why its own flag proves nothing
     .addr B063_A775             ; A76B
     .byte $10,$02,$00,$00,$00,$00,$57,$58
 B063_A775:
     JSR ClearObjectBelowE0      ; A775
     RTS                         ; A778
 B063_A779:
+; data region $0C6779-$0C6779 (table): bank 063 $A779: low byte of the handler word $A783 at +0 of action record $A779 (object type 8, group 0, set 0, action 33: entry 33 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A77A at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A783 runs), so this byte is really read; it is also the discarded read after the RTS at $A778, which is why its own flag proves nothing
     .addr B063_A783             ; A779
     .byte $10,$02,$00,$00,$00,$00,$5B,$5C
 B063_A783:
     JSR ClearObjectBelowE0      ; A783
     RTS                         ; A786
 B063_A787:
+; data region $0C6787-$0C6787 (table): bank 063 $A787: low byte of the handler word $A791 at +0 of action record $A787 (object type 8, group 0, set 0, action 34: entry 34 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A788 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A791 runs), so this byte is really read; it is also the discarded read after the RTS at $A786, which is why its own flag proves nothing
     .addr B063_A791             ; A787
     .byte $10,$02,$00,$00,$00,$00,$5F,$60
 B063_A791:
     JSR ClearObjectBelowE0      ; A791
     RTS                         ; A794
 B063_A795:
+; data region $0C6795-$0C6795 (table): bank 063 $A795: low byte of the handler word $A79F at +0 of action record $A795 (object type 8, group 0, set 0, action 35: entry 35 of action list $A45B), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A796 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A79F runs), so this byte is really read; it is also the discarded read after the RTS at $A794, which is why its own flag proves nothing
     .addr B063_A79F             ; A795
     .byte $10,$02,$00,$00,$00,$00,$63,$64
 B063_A79F:
     JSR ClearObjectBelowE0      ; A79F
     RTS                         ; A7A2
 B063_A7A3:
+; data region $0C67A3-$0C67A3 (table): bank 063 $A7A3: low byte of entry 0 (word $A7A5, the set list) of the group list $A7A3 of object type 9 (type table $A001 entry 9), read by EVTCVTFun $EA1A (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $A7A4 at $EA1F, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $A7A2, so its own flag proves nothing
     .addr B063_A7A5             ; A7A3
 B063_A7A5:
     .addr B063_A7A7             ; A7A5
@@ -900,6 +961,7 @@ B063_A7B4:
     STA ObjConvert,X            ; A7C3
     RTS                         ; A7C6
 B063_A7C7:
+; data region $0C67C7-$0C67C7 (table): bank 063 $A7C7: low byte of the handler word $A7D0 at +0 of action record $A7C7 (object type 9, group 0, set 0, action 1: entry 1 of action list $A7A7), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A7C8 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A7D0 runs), so this byte is really read; it is also the discarded read after the RTS at $A7C6, which is why its own flag proves nothing
     .addr B063_A7D0             ; A7C7
     .byte $80,$01,$00,$00,$00,$00,$1B
 B063_A7D0:
@@ -908,6 +970,7 @@ B063_A7D0:
     JSR BounceObjectAtSides     ; A7D6
     RTS                         ; A7D9
 B063_A7DA:
+; data region $0C67DA-$0C67DA (table): bank 063 $A7DA: low byte of entry 0 (word $A7DC, the set list) of the group list $A7DA of object type 10 (type table $A001 entry 10), read by EVTCVTFun $EA1A (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $A7DB at $EA1F, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $A7D9, so its own flag proves nothing
     .addr B063_A7DC             ; A7DA
 B063_A7DC:
     .addr B063_A7DE             ; A7DC
@@ -929,6 +992,7 @@ B063_A7EB:
     STA ObjConvert,X            ; A7FA
     RTS                         ; A7FD
 B063_A7FE:
+; data region $0C67FE-$0C67FE (table): bank 063 $A7FE: low byte of the handler word $A807 at +0 of action record $A7FE (object type 10, group 0, set 0, action 1: entry 1 of action list $A7DE), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A7FF at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A807 runs), so this byte is really read; it is also the discarded read after the RTS at $A7FD, which is why its own flag proves nothing
     .addr B063_A807             ; A7FE
     .byte $80,$01,$00,$00,$00,$00,$1C
 B063_A807:
@@ -937,6 +1001,7 @@ B063_A807:
     JSR BounceObjectAtSides     ; A80D
     RTS                         ; A810
 B063_A811:
+; data region $0C6811-$0C6811 (table): bank 063 $A811: low byte of entry 0 (word $A813, the set list) of the group list $A811 of object type 11 (type table $A001 entry 11), read by EVTCVTFun $EA1A (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $A812 at $EA1F, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $A810, so its own flag proves nothing
     .addr B063_A813             ; A811
 B063_A813:
     .addr B063_A815             ; A813
@@ -958,6 +1023,7 @@ B063_A822:
     STA ObjConvert,X            ; A831
     RTS                         ; A834
 B063_A835:
+; data region $0C6835-$0C6835 (table): bank 063 $A835: low byte of the handler word $A83E at +0 of action record $A835 (object type 11, group 0, set 0, action 1: entry 1 of action list $A815), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A836 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A83E runs), so this byte is really read; it is also the discarded read after the RTS at $A834, which is why its own flag proves nothing
     .addr B063_A83E             ; A835
     .byte $80,$01,$00,$00,$00,$00,$1D
 B063_A83E:
@@ -966,6 +1032,7 @@ B063_A83E:
     JSR BounceObjectAtSides     ; A844
     RTS                         ; A847
 B063_A848:
+; data region $0C6848-$0C6848 (table): bank 063 $A848: low byte of entry 0 (word $A84A, the set list) of the group list $A848 of object type 12 (type table $A001 entry 12), read by EVTCVTFun $EA1A (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $A849 at $EA1F, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $A847, so its own flag proves nothing
     .addr B063_A84A             ; A848
 B063_A84A:
     .addr B063_A84C             ; A84A
@@ -987,6 +1054,7 @@ B063_A859:
     STA ObjConvert,X            ; A868
     RTS                         ; A86B
 B063_A86C:
+; data region $0C686C-$0C686C (table): bank 063 $A86C: low byte of the handler word $A875 at +0 of action record $A86C (object type 12, group 0, set 0, action 1: entry 1 of action list $A84C), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A86D at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A875 runs), so this byte is really read; it is also the discarded read after the RTS at $A86B, which is why its own flag proves nothing
     .addr B063_A875             ; A86C
     .byte $80,$01,$00,$00,$00,$00,$1E
 B063_A875:
@@ -995,6 +1063,7 @@ B063_A875:
     JSR BounceObjectAtSides     ; A87B
     RTS                         ; A87E
 B063_A87F:
+; data region $0C687F-$0C687F (table): bank 063 $A87F: low byte of entry 0 (word $A881, the set list) of the group list $A87F of object type 13 (type table $A001 entry 13), read by EVTCVTFun $EA1A (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $A880 at $EA1F, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $A87E, so its own flag proves nothing
     .addr B063_A881             ; A87F
 B063_A881:
     .addr B063_A883             ; A881
@@ -1016,6 +1085,7 @@ B063_A891:
     STA ObjConvert,X            ; A8A0
     RTS                         ; A8A3
 B063_A8A4:
+; data region $0C68A4-$0C68A4 (table): bank 063 $A8A4: low byte of the handler word $A8AE at +0 of action record $A8A4 (object type 13, group 0, set 0, action 1: entry 1 of action list $A883), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A8A5 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A8AE runs), so this byte is really read; it is also the discarded read after the RTS at $A8A3, which is why its own flag proves nothing
     .addr B063_A8AE             ; A8A4
     .byte $08,$02,$00,$00,$00,$00,$1F,$20
 B063_A8AE:
@@ -1024,6 +1094,7 @@ B063_A8AE:
     JSR BounceObjectAtSides     ; A8B4
     RTS                         ; A8B7
 B063_A8B8:
+; data region $0C68B8-$0C68B8 (table): bank 063 $A8B8: low byte of entry 0 (word $A8BA, the set list) of the group list $A8B8 of object type 14 (type table $A001 entry 14), read by EVTCVTFun $EA1A (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $A8B9 at $EA1F, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $A8B7, so its own flag proves nothing
     .addr B063_A8BA             ; A8B8
 B063_A8BA:
     .addr B063_A8BC             ; A8BA
@@ -1045,6 +1116,7 @@ B063_A8C9:
     STA ObjConvert,X            ; A8D8
     RTS                         ; A8DB
 B063_A8DC:
+; data region $0C68DC-$0C68DC (table): bank 063 $A8DC: low byte of the handler word $A8E5 at +0 of action record $A8DC (object type 14, group 0, set 0, action 1: entry 1 of action list $A8BC), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A8DD at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A8E5 runs), so this byte is really read; it is also the discarded read after the RTS at $A8DB, which is why its own flag proves nothing
     .addr B063_A8E5             ; A8DC
     .byte $80,$01,$00,$00,$00,$00,$23
 B063_A8E5:
@@ -1053,8 +1125,10 @@ B063_A8E5:
     JSR BounceObjectAtSides     ; A8EB
     RTS                         ; A8EE
 B063_A8EF:
-    .byte $F1,$A8,$F3,$A8,$F5,$A8,$FE,$A8,$10,$01,$00,$00,$80,$FF,$24,$8E
-    .byte $B2,$05,$A9,$00,$9D,$C0,$08,$9D
+; data region $0C68EF-$0C68FD (table): bank 063 $A8EF-$A8FD: the object tables of type 15 ($0F), entry 15 (word at $A01F) of the type table $A001: group list $A8EF (word $A8F1), set list $A8F1 (word $A8F3), action list $A8F3 (one word, $A8F5) and the action-0 record $A8F5 (handler word $A8FE, ticks $10, 1 frame, speed bytes $00,$00,$80,$FF, frame $24), read by EVTCVTFun ($EA1A-$EA5E; the speed bytes by SetObjectSpeed $ED4D-$ED6B, the frame by EVTActFun $EB06) for a type-15 object; SpawnType0F ($B5D3, called at $B3DC by the type-13 hit code) creates one with action 0 and anim set 0, which did not happen in the recordings: $A8EF is flagged only as the discarded read after the RTS at $A8EE
+    .byte $F1,$A8,$F3,$A8,$F5,$A8,$FE,$A8,$10,$01,$00,$00,$80,$FF,$24
+; data region $0C68FE-$0C6906 (code): bank 063 $A8FE-$A906: start of the action-0 handler $A8FE of object type 15 (handler word of the record $A8F5): STX $05B2, LDA #$00, STA $08C0,X and the opcode of STA $0878,X at $A906; the rest is noted at $A907; EVTRunFun ($EAAD, JMP ($0004)) enters it for every type-15 object (created by SpawnType0F $B5D3, called at $B3DC), which did not happen in the recordings; $A906 is flagged only as the discarded read of the page-crossing branch at $A9F0
+    .byte $8E,$B2,$05,$A9,$00,$9D,$C0,$08,$9D
 ; data region $0C6907-$0C6918 (code): the rest of the type-15 action-0 handler $A8FE (record $A8F5): the operand of STA $0878,X at $A906, LDA $08A8,X, CMP #$10, BCS $A918, JSR $EABB, LDA #$00, STA $0576, RTS; the handler is called through ObjHandler for every type-15 object
     .byte $78,$08,$BD,$A8,$08,$C9,$10,$B0,$08,$20,$BB,$EA,$A9,$00,$8D,$76
     .byte $05,$60
@@ -1105,11 +1179,13 @@ B063_A9C0:
 B063_A9CC:
     RTS                         ; A9CC
 B063_A9CD:
+; data region $0C69CD-$0C69CD (table): bank 063 $A9CD: low byte of the handler word $A9D9 at +0 of action record $A9CD (object type 17, group 0, set 0, action 1: entry 1 of action list $A9B0), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A9CE at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A9D9 runs), so this byte is really read; it is also the discarded read after the RTS at $A9CC, which is why its own flag proves nothing
     .addr B063_A9D9             ; A9CD
     .byte $08,$04,$00,$00,$00,$00,$31,$32,$33,$34
 B063_A9D9:
     RTS                         ; A9D9
 B063_A9DA:
+; data region $0C69DA-$0C69DA (table): bank 063 $A9DA: low byte of entry 0 (word $A9DC, the set list) of the group list $A9DA of object type 18 (type table $A001 entry 18), read by EVTCVTFun $EA1A (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $A9DB at $EA1F, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $A9D9, so its own flag proves nothing
     .addr B063_A9DC             ; A9DA
 B063_A9DC:
     .addr B063_A9DE             ; A9DC
@@ -1134,6 +1210,7 @@ B063_A9EB:
 B063_AA06:
     RTS                         ; AA06
 B063_AA07:
+; data region $0C6A07-$0C6A07 (table): bank 063 $AA07: low byte of the handler word $AA22 at +0 of action record $AA07 (object type 18, group 0, set 0, action 1: entry 1 of action list $A9DE), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $AA08 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $AA22 runs), so this byte is really read; it is also the discarded read after the RTS at $AA06, which is why its own flag proves nothing
     .addr B063_AA22             ; AA07
     .byte $08,$13,$00,$00,$00,$00,$66,$67,$68,$69,$6A,$69,$6A,$6B,$6C,$6D
     .byte $6E,$69,$6A,$69,$6A,$6B,$6C,$6D,$6E
@@ -1146,6 +1223,7 @@ B063_AA22:
 B063_AA2F:
     RTS                         ; AA2F
 B063_AA30:
+; data region $0C6A30-$0C6A30 (table): bank 063 $AA30: low byte of entry 0 (word $AA32, the set list) of the group list $AA30 of object type 19 (type table $A001 entry 19), read by EVTCVTFun $EA1A (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $AA31 at $EA1F, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $AA2F, so its own flag proves nothing
     .addr B063_AA32             ; AA30
 B063_AA32:
     .addr B063_AA34             ; AA32
@@ -1173,6 +1251,7 @@ B063_AA44:
 B063_AA66:
     RTS                         ; AA66
 B063_AA67:
+; data region $0C6A67-$0C6A67 (table): bank 063 $AA67: low byte of the handler word $AA71 at +0 of action record $AA67 (object type 19, group 0, set 0, action 1: entry 1 of action list $AA34), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $AA68 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $AA71 runs), so this byte is really read; it is also the discarded read after the RTS at $AA66, which is why its own flag proves nothing
     .addr B063_AA71             ; AA67
     .byte $08,$02,$00,$00,$00,$00,$03,$04
 B063_AA71:
@@ -1191,6 +1270,7 @@ B063_AA71:
 B063_AA91:
     RTS                         ; AA91
 B063_AA92:
+; data region $0C6A92-$0C6A92 (table): bank 063 $AA92: low byte of the handler word $AA9C at +0 of action record $AA92 (object type 19, group 0, set 0, action 2: entry 2 of action list $AA34), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $AA93 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $AA9C runs), so this byte is really read; it is also the discarded read after the RTS at $AA91, which is why its own flag proves nothing
     .addr B063_AA9C             ; AA92
     .byte $08,$02,$00,$00,$00,$FF,$03,$04
 B063_AA9C:
@@ -1201,6 +1281,7 @@ B063_AA9C:
 B063_AAA7:
     RTS                         ; AAA7
 B063_AAA8:
+; data region $0C6AA8-$0C6AA8 (table): bank 063 $AAA8: low byte of entry 0 (word $AAAA, the set list) of the group list $AAA8 of object type 20 (type table $A001 entry 20), read by EVTCVTFun $EA1A (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $AAA9 at $EA1F, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $AAA7, so its own flag proves nothing
     .addr B063_AAAA             ; AAA8
 B063_AAAA:
     .addr B063_AAAC             ; AAAA
@@ -1214,6 +1295,7 @@ B063_AAB2:
 B063_AABB:
     RTS                         ; AABB
 B063_AABC:
+; data region $0C6ABC-$0C6ABC (table): bank 063 $AABC: low byte of the handler word $AACE at +0 of action record $AABC (object type 20, group 0, set 0, action 1: entry 1 of action list $AAAC), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $AABD at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $AACE runs), so this byte is really read; it is also the discarded read after the RTS at $AABB, which is why its own flag proves nothing
     .addr B063_AACE             ; AABC
     .byte $80,$01,$00,$00,$00,$00,$7A,$7B,$7C,$7D,$7E,$7F,$80,$81,$82,$83
 B063_AACE:
@@ -1224,6 +1306,7 @@ B063_AACE:
     STA ObjAnimFrame,X          ; AAD9
     RTS                         ; AADC
 B063_AADD:
+; data region $0C6ADD-$0C6ADD (table): bank 063 $AADD: low byte of the handler word $AAEF at +0 of action record $AADD (object type 20, group 0, set 0, action 2: entry 2 of action list $AAAC), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $AADE at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $AAEF runs), so this byte is really read; it is also the discarded read after the RTS at $AADC, which is why its own flag proves nothing
     .addr B063_AAEF             ; AADD
     .byte $80,$01,$00,$00,$00,$00,$7A,$7B,$7C
 ; data region $0C6AE8-$0C6AEE (table): frame entries 3-9 ($7D-$83) of the 10-entry frame list of the record $AADD (tens digit of the arrival counter): its handler $AAEF freezes the animation (ObjConvert bit 4) and sets ObjAnimFrame = ArrivalTens (0-9, held at 9 by IncrementArrivalCount $B798), and EVTActFun reads the frame with Y = ObjAnimFrame; tens digits 3-9 did not occur in recorded play
@@ -1236,6 +1319,7 @@ B063_AAEF:
     STA ObjAnimFrame,X          ; AAFA
     RTS                         ; AAFD
 B063_AAFE:
+; data region $0C6AFE-$0C6AFE (table): bank 063 $AAFE: low byte of entry 0 (word $AB00, the set list) of the group list $AAFE of object type 21 (type table $A001 entry 21), read by EVTCVTFun $EA1A (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $AAFF at $EA1F, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $AAFD, so its own flag proves nothing
     .addr B063_AB00             ; AAFE
 B063_AB00:
     .addr B063_AB02             ; AB00
@@ -1253,6 +1337,7 @@ B063_AB16:
     JSR CheckType15Arrived      ; AB16
     RTS                         ; AB19
 B063_AB1A:
+; data region $0C6B1A-$0C6B1A (unused): bank 063 $AB1A: first byte (low byte of the handler word $AB24) of the action-1 record $AB1A of object type $15, whose other bytes are noted at $AB1B: the record is named only by entry 1 (word at $AB04) of the action list $AB02, and a type-$15 object always has action 0 (see the note at $AB06), so EVTCVTFun ($EA4C) never reads it; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 060-07F gives $AB1A anywhere else and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $AB19
     .addr B063_AB24             ; AB1A
     .byte $10,$02,$00,$00,$80,$FE,$71,$72
 B063_AB24:
@@ -1304,6 +1389,7 @@ B063_AB6B:
 B063_AB8E:
     RTS                         ; AB8E
 B063_AB8F:
+; data region $0C6B8F-$0C6B8F (table): bank 063 $AB8F: low byte of the handler word $AB98 at +0 of action record $AB8F (object type 22, group 0, set 0, action 1: entry 1 of action list $AB56), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $AB90 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $AB98 runs), so this byte is really read; it is also the discarded read after the RTS at $AB8E, which is why its own flag proves nothing
     .addr B063_AB98             ; AB8F
     .byte $80,$01,$00,$00,$00,$00,$8E
 B063_AB98:
@@ -1320,6 +1406,7 @@ B063_AB98:
 B063_ABB1:
     RTS                         ; ABB1
 B063_ABB2:
+; data region $0C6BB2-$0C6BB2 (table): bank 063 $ABB2: low byte of the handler word $ABBB at +0 of action record $ABB2 (object type 22, group 0, set 0, action 2: entry 2 of action list $AB56), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $ABB3 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $ABBB runs), so this byte is really read; it is also the discarded read after the RTS at $ABB1, which is why its own flag proves nothing
     .addr B063_ABBB             ; ABB2
     .byte $80,$01,$00,$00,$00,$00,$8E
 B063_ABBB:
@@ -1334,6 +1421,7 @@ B063_ABBB:
 B063_ABD0:
     RTS                         ; ABD0
 B063_ABD1:
+; data region $0C6BD1-$0C6BD1 (table): bank 063 $ABD1: low byte of the handler word $ABDA at +0 of action record $ABD1 (object type 22, group 0, set 0, action 3: entry 3 of action list $AB56), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $ABD2 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $ABDA runs), so this byte is really read; it is also the discarded read after the RTS at $ABD0, which is why its own flag proves nothing
     .addr B063_ABDA             ; ABD1
     .byte $10,$01,$00,$00,$00,$00,$8F
 B063_ABDA:
@@ -1354,6 +1442,7 @@ B063_ABDA:
 B063_ABFD:
     RTS                         ; ABFD
 B063_ABFE:
+; data region $0C6BFE-$0C6BFE (table): bank 063 $ABFE: low byte of the handler word $AC07 at +0 of action record $ABFE (object type 22, group 0, set 0, action 4: entry 4 of action list $AB56), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $ABFF at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $AC07 runs), so this byte is really read; it is also the discarded read after the RTS at $ABFD, which is why its own flag proves nothing
     .addr B063_AC07             ; ABFE
     .byte $80,$01,$00,$00,$00,$00,$8F
 B063_AC07:
@@ -1370,6 +1459,7 @@ B063_AC07:
 B063_AC20:
     RTS                         ; AC20
 B063_AC21:
+; data region $0C6C21-$0C6C21 (table): bank 063 $AC21: low byte of the handler word $AC2A at +0 of action record $AC21 (object type 22, group 0, set 0, action 5: entry 5 of action list $AB56), read by EVTCVTFun $EA4C (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $AC22 at $EA52; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $AC2A runs), so this byte is really read; it is also the discarded read after the RTS at $AC20, which is why its own flag proves nothing
     .addr B063_AC2A             ; AC21
     .byte $10,$01,$00,$00,$00,$00,$8F
 B063_AC2A:
@@ -1386,6 +1476,7 @@ B063_AC2A:
 B063_AC44:
     RTS                         ; AC44
 B063_AC45:
+; data region $0C6C45-$0C6C45 (table): bank 063 $AC45: low byte of entry 0 (word $AC47, the set list) of the group list $AC45 of object type 23 (type table $A001 entry 23), read by EVTCVTFun $EA1A (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $AC46 at $EA1F, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $AC44, so its own flag proves nothing
     .addr B063_AC47             ; AC45
 B063_AC47:
     .addr B063_AC49             ; AC47
@@ -1414,6 +1505,7 @@ B063_AC5C:
 B063_AC76:
     RTS                         ; AC76
 B063_AC77:
+; data region $0C6C77-$0C6C77 (unused): bank 063 $AC77: low byte of the word $AC79 at $AC77, the group list of object type 24 ($18), whose other bytes and tables are noted at $AC78: named only by entry 24 (word at $A031, noted as unused) of the type table $A001, and no object of type 24 is ever created (see the note at $A031), so EVTCVTFun ($EA1A) never reads it; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 060-07F gives $AC77 anywhere else and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $AC76
     .byte $79
 ; data region $0C6C78-$0C6CB0 (unused): the object tables of type 24 ($18), which is never created (see $A031): the high byte of its set list word $AC79, the subset list $AC79 ($AC7B), the action list $AC7B ($AC81, $AC95, $ACED), the action-0 record $AC81 (handler $AC8B, ticks $10, count 2, flags, frames $12,$13), its handler $AC8B (STX $05B4, JSR $BB4C, JSR $BBD5, RTS) and the action-1 record $AC95 (handler $ACB1, ticks $10, count $14, frames $14/$15 ten times)
     .byte $AC,$7B,$AC,$81,$AC,$95,$AC,$ED,$AC,$8B,$AC,$10,$02,$00,$01,$00
@@ -3278,6 +3370,7 @@ RestoreWindowBlock:
     JSR QueueScreenBlockX2      ; BB45
     JSR WaitFrameRunObjects     ; BB48
     RTS                         ; BB4B
+; data region $0C7B4C-$0C7B4C (unused): bank 063 $BB4C: opcode byte ($AD) of LDA $0580, the first instruction of the never-run routine $BB4C-$BB67 (LDA $0580, BNE $BB67, LDA $0AD0,X, AND #$40, BEQ, ... CMP #$02, BEQ $BB68, RTS: a hit test like CheckType0EHit), the rest of which is noted at $BB4D; its only caller is JSR $BB4C at $AC8E in the action-0 handler $AC8B of object type 24, which is never created (see the notes at $AC78 and $A031): no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 060-07F gives $BB4C anywhere else and no branch targets it (the pair at $AC8F is that JSR operand); its only flag in the recordings is the discarded read after the RTS at $BB4B
     .byte $AD
 ; data region $0C7B4D-$0C7B89 (unused): never-run code inside a routine whose bytes before $BB4D are identified: (operand of LDA $0580), BNE $BB67, LDA $0AD0,X, AND #$40, BEQ $BB67, LDA $0AD0,X, AND #$3F, TAY, LDA $0AB8,Y, AND #$0F, CMP #$02, BEQ $BB68, RTS, JSR $BBE5, JSR $EABB, RTS, LDA $0583, BNE $BBD4, LDA #$FF, STA $0583, LDA #$18 ... (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 060-07F outside this run gives its entry points $BB68, $BB6F (the instructions after each RTS/JMP), and no decoded code branches into it
     .byte $80,$05,$D0,$16,$BD,$D0,$0A,$29,$40,$F0,$0F,$BD,$D0,$0A,$29,$3F

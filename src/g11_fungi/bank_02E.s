@@ -326,6 +326,7 @@ RunGame:
 TitleScreenStub:
 ; a lone RTS; the bytes after it are never run (a loop that waits for Start, PadPressed bit 4)
     RTS                         ; CB5A
+; data region $05CB5B-$05CB5B (unused): bank 02E $CB5B: the opcode of LDA #$00, first byte of the title loop after the lone RTS of TitleScreenStub ($CB5A) that the next line identifies; nothing points to $CB5B (no operand, word or immediate pair in banks 020-02F) and no branch reaches it. Its only read flag is the dummy read after that RTS
     .byte $A9
 ; data region $05CB5C-$05CB83 (unused): bank 02E $CB5C-$CB83: the title loop after the lone RTS of TitleScreenStub ($CB5A): request 0, $58/$59 = 0, LoadStageNumber, ScreenOn, then each frame JSR $A2E6, JmpBiosKeyFun and EndFrame until Start ($34 bit 4), ScreenOff, RTS; the RTS at $CB5A means it never runs, and nothing points to $CB5B
     .byte $00,$8D,$CD,$05,$A9,$00,$85,$58,$A9,$00,$85,$59,$20,$42,$E5,$20
@@ -1872,6 +1873,7 @@ LD7F9:
     CLC                         ; D807
     SBC PushFromCell            ; D808
     CMP #$10                    ; D80B
+; data region $05D80D-$05D80D (code): bank 02E $D80D: the opcode of BCC $D82F at $D80D, the instruction after the decoded CMP #$10 at $D80B (LDA $C138,X / CLC / SBC $06C8 / CMP #$10 / BCC); the next line holds its operand and the code after it. Its only read flag is the wrong-page dummy read of the taken BEQ $D90D at $D8EC
     .byte $90
 ; data region $05D80E-$05D82E (code): code that decoded code at $D80B (bank 02E) branches, falls or calls into; not decoded by disasm.py
     .byte $20,$AD,$C8,$06,$18,$69,$10,$AA,$BD,$00,$08,$C9,$01,$D0,$12,$AD

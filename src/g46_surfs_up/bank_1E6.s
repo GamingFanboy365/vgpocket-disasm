@@ -1166,6 +1166,7 @@ LC869:
     LDA PPUMASK_Shadow          ; C8A0
     STA PPUMASK                 ; C8A2
     RTS                         ; C8A5
+; data region $3CC8A6-$3CC8B3 (unused): bank 1E6 $C8A6-$C8B3: the first 14 bytes of a library map routine that nothing calls (LDA $5E / STA $60 / LDA $62 / STA $64 / LDA $66 / STA $68 / LDA #$1E, then from $C8B4, decoded as library code: PHA and $1E times the map row build, the vblank wait, the VRAM upload and a step to the next row), the same routine as Fungi's $EF43; they decode as code from the byte after the RTS at $C8A5. No operand or immediate pair in banks 1E0-1E7 gives $C8A6; the one byte pair $A6 $C8, at $AC62 of bank 1E4, is bytes 2-3 of entry 1 of the difficulty table $AC58, read as two interval bytes
     .byte $A5,$5E,$85,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A9,$1E
 LC8B4:
     PHA                         ; C8B4
@@ -2762,8 +2763,9 @@ LD48A:
     .byte $0E,$D0,$D1,$60,$A2,$00,$BD,$D0,$09,$29,$0F,$F0,$2E,$A9,$FF,$9D
     .byte $E0,$0B,$20,$B8,$D2,$A0,$0F,$B9,$D0,$09,$29,$0F,$F0,$18,$A9,$FF
     .byte $99,$E0,$0B,$20,$0F,$D3,$20,$66,$D3,$90,$0B,$20,$C9,$D3,$98,$9D
-    .byte $E0,$0B,$8A,$99,$E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$01,$D0,$C6
-    .byte $60
+    .byte $E0,$0B,$8A,$99,$E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$01
+; data region $3CD52E-$3CD530 (unused): bank 1E6 $D52E-$D530: BNE $D4F6 / RTS, the last 3 bytes of the never-run hit-check loop that the line before identifies (LDX #$00 at $D4F4 ... CPX #$01); they follow CPX #$01 at $D52C on its instruction boundary, and no operand, word or immediate pair in banks 1E0-1E7 gives $D52E or $D530
+    .byte $D0,$C6,$60
 ClearHitFlags:
     LDX #$00                    ; D531
 LD533:
@@ -2792,6 +2794,7 @@ SilenceSquare1:
     STA SQ1_HI                  ; D562
     STA Sq1HiCopy               ; D565
     RTS                         ; D568
+; data region $3CD569-$3CD569 (unused): bank 1E6 $D569: the opcode of LDA $0550 that begins the routine at $D569 (copies $0550 to $054F, then negates the speed of object 0), which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 1E0-1E7 gives $D569. Its only read flag is the dummy read after the RTS at $D568
     .byte $AD
 ; data region $3CD56A-$3CD583 (unused): never-run code inside a routine whose bytes before $D56A are identified: (operand of LDA $0550), STA $054F, LDX #$00, LDA $0920,X, EOR #$FF, CLC, ADC #$01, STA $01, LDA $0910,X, EOR #$FF, ADC #$00, STA $00 (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 1E0-1E7 outside this run gives an address in it, and no decoded code branches into it
     .byte $50,$05,$8D,$4F,$05,$A2,$00,$BD,$20,$09,$49,$FF,$18,$69,$01,$85

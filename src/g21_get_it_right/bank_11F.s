@@ -685,6 +685,7 @@ LoadStageNumber:
     STA Addr8000Bank            ; E505
     JSR MapRom8000              ; E507
     RTS                         ; E50A
+; data region $23E50B-$23E50B (unused): bank 11F $E50B: first byte (STA opcode) of the routine at $E50B (STA $60 / LDA $91 / STA $62 / LDA $90 / LSR / LSR / LSR / LSR / STA $66 / LDA $93 / STA $63 / LDA $92 / LSR / LSR ...), the kernel's map loader entry (map number A into $60, camera from $90-$93 into $62/$63/$66/$67, then the map load); nothing reaches it: it follows the RTS at $E50A, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 110-11F gives $E50B; the read flag in the log is only the discarded read after the RTS at $E50A; the bytes after it are noted at $E50C
     .byte $85
 ; data region $23E50C-$23E531 (unused): code: the library routine at $E50B (STA $60 map number, camera from $90-$93 into $62/$63/$66/$67, JSR LoadMapHoldPalette $EE48 with the bank saved; RTS at $E531), the same code as Wake the Baby $E50B; no JSR/JMP or pointer to $E50B in the module's banks (the recorded read of $E50B is the dummy read of the RTS at $E50A)
     .byte $60,$A5,$91,$85,$62,$A5,$90,$4A,$4A,$4A,$4A,$85,$66,$A5,$93,$85
@@ -741,6 +742,7 @@ LE585:
     ORA #$80                    ; E590
     STA NMIFlag                 ; E592
     RTS                         ; E594
+; data region $23E595-$23E595 (unused): bank 11F $E595: first byte (LDA opcode) of the routine at $E595 (LDA #$00 / STA $05 / STA $04 / LDA #$00 / STA $0F / LDA $15 / BPL $E5AD / LDA #$FF / STA $05 / STA $04 / LDA #$01 / STA $0F / LDA $14 / EOR $04 ...), the kernel's signed table lookup (sign of $15 into $04/$05/$0F, absolute value of $14/$15 into $00/$01, then the banked word-table read); nothing reaches it: it follows the RTS at $E594, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 110-11F gives $E595 (not counted: the byte pair at 116:$9BDD: two bytes inside the stage screen data of bank 116 (read as map data), not a pointer); the read flag in the log is only the discarded read after the RTS at $E594; the bytes after it are noted at $E596
     .byte $A9
 ; data region $23E596-$23E5DA (unused): code: the routine at $E595 (absolute value of $14/$15 into $00/$01 with its sign in $04/$05/$0F, $12/$13 into $06/$07, JSR $E5FD with the bank saved, then $02 + $80 + $59; RTS at $E5DA), the same code as Rainbows $E53A; no JSR/JMP or pointer to $E595 in the code banks (one word hit inside the stage screen data of bank 116)
     .byte $00,$85,$05,$85,$04,$A9,$00,$85,$0F,$A5,$15,$10,$0A,$A9,$FF,$85
@@ -1617,6 +1619,7 @@ LEC8B:
     TAY                         ; EC94
     RTS                         ; EC95
 LEC96:
+; data region $23EC96-$23EC96 (table): bank 11F $EC96: entry 0 ($03) of the 4-byte attribute mask table at $EC96 ($03, $0C, $30, $C0: the two-bit field of each quadrant of an attribute byte), read by AND $EC96,Y at $EB9E in the attribute part of the kernel's screen block routine $EB04-$EC95 with Y = 0-3 (AND #$40 and five LSR give 0 or 2 in $0F at $EB87, AND #$02 / LSR / CLC / ADC $0F / TAY add 0 or 1 at $EB95): Y = 0 is the top-left quadrant; the routine runs in this game (JSR $EB04 at 11E:$CD7C, 11E:$CE09, 11E:$CE55 and 6 more is executed in the recordings, and entries 1-3 at $EC97 have real read flags), so this entry is read by the same instruction whenever a copied cell is a top-left quadrant; the read flag in the log is no evidence by itself, since the discarded read after the RTS at $EC95 sets it too
     .byte $03,$0C,$30,$C0
 LEC9A:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0

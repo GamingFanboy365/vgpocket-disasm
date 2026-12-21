@@ -1499,6 +1499,7 @@ LCD23:
     LSR MatchScratch+12         ; CD23
     BCC LCD2C                   ; CD26
     CLC                         ; CD28
+; data region $24CD29-$24CD29 (code): bank 126 $CD29: opcode of ADC $060C at $CD29 in the shift-and-add multiply loop $CD23-$CD32, straight-line code after CLC at $CD28 (decoded code), on the not-taken side of BCC $CD2C at $CD26; the loop is not run in the recordings; the read flag in the log is only the discarded read of the page-crossing BNE at $CDE9; the bytes after it are noted at $CD2A
     .byte $6D
 ; data region $24CD2A-$24CD2B (code): bank 126 $CD2A-$CD2C: reached from the fall-through of CLC $CD28
     .byte $0C,$06
@@ -2732,6 +2733,7 @@ LD6E5:
     LSR A                       ; D6EA
     STA MatchScratch            ; D6EB
     LDA OpponentCharacter       ; D6EE
+; data region $24D6F1-$24D6F1 (code): bank 126 $D6F1: the SEC at $D6F1, straight-line code after LDA $0642 at $D6EE (decoded code); not run in the recordings; the read flag in the log is only the discarded read of the page-crossing BCC at $D633; the bytes after it are noted at $D6F2
     .byte $38
 ; data region $24D6F2-$24D6FE (code): bank 126 $D6F2-$D6FF: reached from the fall-through of LDA $D6EE
     .byte $E9,$01,$18,$6D,$02,$06,$AA,$BD,$DF,$DC,$8D,$32,$06
@@ -3384,6 +3386,7 @@ ResetMatchState:
     STA MatchClock              ; DC3B
     RTS                         ; DC3E
 LDC3F:
+; data region $24DC3F-$24DC3F (table): bank 126 $DC3F: entry 0 ($01) of the 16-byte bracket character table at $DC3F, read by LDA $DC3F,X at $DBBD in InitBracket with X = $0604, which starts at $FF (STA at $DBB3), is raised before each read (INC at $DBB7) and stops the loop at 15 (CMP #$0F / BCC at $DBCC): X = 0-15, so the first pass reads this entry (entries 1-15 have real read flags); the read flag in the log is no evidence by itself, since the discarded read after the RTS at $DC3E sets it too; the bytes after it are read in the recordings
     .byte $01,$00,$01,$02,$01,$02,$03,$02,$01,$03,$02,$02,$04,$03,$04,$01
 LDC4F:
     .byte $13,$48,$7F,$B6,$EB

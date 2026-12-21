@@ -130,8 +130,10 @@ LC0F1:
     LDX SndScratch              ; C0F1
     LDY SndScratch+1            ; C0F3
     RTS                         ; C0F5
-    .byte $8D,$5D,$07,$C9,$00,$F0,$03,$4C,$13,$C0,$AD,$0B,$07,$D0,$0C,$AD
-    .byte $07,$07,$F0,$07,$A2,$00,$A0
+; data region $32C0F6-$32C0FF (unused): bank 196 $C0F6-$C0FF: start of the never-run sound driver routine $C0F6 (the mute/unmute step: STA $075D, CMP #$00, BEQ $C100, JMP $C013); it continues at $C100 (see the line for $C101; its end, JSR $C11C / RTS, is noted at $C10D); its only caller is JSR $C0F6 at $C160 inside the never-run code $C142-$C162 (noted at $C142, which nothing reaches): no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 190-197 gives $C0F6 anywhere else and no branch targets it (the pair at $C161 is that JSR operand); no instruction in it ran in the recordings: the one flag, on $C0F6, is the discarded read after the RTS at $C0F5
+    .byte $8D,$5D,$07,$C9,$00,$F0,$03,$4C,$13,$C0,$AD
+; data region $32C101-$32C10C (unused): bank 196 $C101-$C10C: second part of the never-run sound driver routine $C0F6 (see the line for $C0F6): the operand bytes of LDA $070B at $C100, then BNE $C111, LDA $0707, BEQ $C111, LDX #$00 and the opcode of LDY #$00 at $C10C (its operand, JSR $C11C and the RTS are noted at $C10D); reached only by the BEQ at $C0FB inside the routine, whose only caller is the never-run JSR at $C160: no JSR/JMP operand or branch outside the routine gives an address in $C100-$C10C (the byte pairs $00,$C1 found are graphics in bank 190; the pairs $01,$C1 at $D1C3 and $D239-$D23E in bank 196 are table data read by the CPU, and $C101 is the middle of an instruction); no instruction in it ran in the recordings: the flag on $C10C is the discarded read of the page-crossing branch at $C1F0, and the opcode byte $C100 before it carries a read mark that no executed instruction explains (a discarded read of a kind the tool does not list)
+    .byte $0B,$07,$D0,$0C,$AD,$07,$07,$F0,$07,$A2,$00,$A0
 ; data region $32C10D-$32C111 (unused): end of the sound driver routine at $C0F6 (LDY #0, JSR $C11C, RTS), called only from $C160 in the routine at $C142, which nothing calls (same as Sea Destroyer's $8722)
     .byte $00,$20,$1C,$C1,$60
 LC112:
@@ -274,7 +276,9 @@ LC21D:
     BCC LC248                   ; C23D
     STA SndTriLinear            ; C23F
 ; data region $32C242-$32C242 (code): code reachable from executed code but not decoded: BCC fall-through at $C23D
-    .byte $8D,$08
+    .byte $8D
+; data region $32C243-$32C243 (code): bank 196 $C243: low operand byte ($08) of STA $4008 at $C242, in the triangle-channel code of the sound driver: reached in line when the BCC at $C23D is not taken (the instructions on both sides, STA $0789 at $C23F and the code from $C245, are identified); not executed in the recordings; its only flag in the recordings is the discarded read of the page-crossing branch at $C2C2
+    .byte $08
 ; data region $32C244-$32C247 (code): code reachable from executed code but not decoded: STA fall-through at $C23F, reached by BCC fall-through at $C23D
     .byte $40,$20,$AB,$CC
 LC248:
@@ -667,7 +671,9 @@ PlayDrumNote:
     .byte $4A
 ; data region $32C511-$32C52E (code): code reachable from executed code but not decoded: LSR fall-through at $C510, reached by BEQ at $C8E4
     .byte $4A,$4A,$C9,$0F,$D0,$06,$A9,$0F,$8D,$15,$40,$60,$C9,$0C,$D0,$01
-    .byte $60,$AA,$AD,$16,$07,$30,$38,$BD,$BB,$CD,$AE,$58,$07,$C9,$37
+    .byte $60,$AA,$AD,$16,$07,$30,$38,$BD,$BB,$CD,$AE,$58,$07,$C9
+; data region $32C52F-$32C52F (code): bank 196 $C52F: operand byte ($37) of CMP #$37 at $C52E, in the drum-note code $C50D-$C534 of the sound driver (LDX $0758 at $C52B, CMP #$37, BCS $C567, JMP $CCFA), reached in line from the table read LDA $CDBB,X at $C528; that code did not run in the recordings; its only flag in the recordings is the discarded read of the page-crossing branch at $C5BA
+    .byte $37
 ; data region $32C530-$32C534 (code): code reachable from executed code but not decoded: CMP fall-through at $C52E, reached by BEQ at $C8E4
     .byte $B0,$35,$4C,$FA,$CC
 LC535:
@@ -1576,6 +1582,7 @@ LCC81:
     LDX SndCurChannel           ; CC81
     RTS                         ; CC84
 LCC85:
+; data region $32CC85-$32CC85 (code): bank 196 $CC85: opcode byte of LDA #$30, the first instruction of the sound driver handler $CC85 (LDA #$30, STA $400C, JSR $CCAB, RTS: noise volume off; the rest is noted at $CC86); the handler is entry 3 (word at $CDDB) of the per-channel end-of-sound jump table $CDD5, read by LDA $CDD5,X at $CC26/$CC2C with X = channel * 2 and entered by JMP ($0094) at $CC34 when the sound on channel 3 (noise) ends; not reached in the recordings: its only flag in the recordings is the discarded read after the RTS at $CC84
     .byte $A9
 ; data region $32CC86-$32CC8D (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $CC23
     .byte $30,$8D,$0C,$40,$20,$AB,$CC,$60
@@ -1645,6 +1652,7 @@ StartRequestedSound:
     LDA LD09C,Y                 ; CCF3
     JSR StartSound              ; CCF6
     RTS                         ; CCF9
+; data region $32CCFA-$32CCFA (code): bank 196 $CCFA: opcode byte of STA $07CB, the first instruction of the sound driver routine $CCFA-$CD0B (STA $07CB, LDA #$3D, JSR $CD0C, LDA $07CB, JSR $C045, TAY, LDA #$07, RTS; the rest is noted at $CCFB), reached by JMP $CCFA at $C532 in the drum-note code (drum sound number below $37); not reached in the recordings: its only flag in the recordings is the discarded read after the RTS at $CCF9
     .byte $8D
 ; data region $32CCFB-$32CD0B (code): code reachable from executed code but not decoded: JMP at $C532, reached by BEQ at $C8E4
     .byte $CB,$07,$A9,$3D,$20,$0C,$CD,$AD,$CB,$07,$20,$45,$C0,$A8,$A9,$07
@@ -1739,6 +1747,7 @@ LCDA7:
     STA WarmBootSignature+3     ; CDB7
 LCDBA:
     RTS                         ; CDBA
+; data region $32CDBB-$32CDBB (table): bank 196 $CDBB: entry 0 (sound $01, for noise-channel note 0) of the 12-byte drum sound table $CDBB-$CDC6, read by LDA $CDBB,X at $C528 in the drum-note code with X = the high nibble of the note byte (four LSR before it; nibbles $0F and $0C return before the read); entries 1-$B are noted at $CDBC; the drum-note code did not run in the recordings: its only flag in the recordings is the discarded read after the RTS at $CDBA
     .byte $01
 ; data region $32CDBC-$32CDC6 (table): noise-note to sound number table, 12 entries indexed by the note nibble (LDA $CDBB,X at $C528)
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B

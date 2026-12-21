@@ -715,6 +715,7 @@ LC63D:
     JMP LC5EA                   ; C640
 LC643:
     RTS                         ; C643
+; data region $2CC644-$2CC644 (unused): bank 166 $C644: a lone RTS right after the RTS at $C643: nothing reaches it (it does not end the code before it, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 160-167 gives $C644); the read flag in the log is only the discarded read after the RTS at $C643; the bytes after it are decoded as code
     .byte $60
 RemoveLifeIcon:
 ; moves $060C back two tiles and queues the stage screen's own 2x4 block at that position (erasing the icon) through QueueScreenBlockBoth
@@ -828,6 +829,7 @@ LC72A:
 LC735:
     RTS                         ; C735
 LC736:
+; data region $2CC736-$2CC736 (table): bank 166 $C736: entry 0 ($17) of the 5-byte bird row Y table at $C736 ($17, $37, $57, $77, $97), read by LDA $C736,Y at $C1FC in the bird setup loop with Y = 0-4 (LDY #$00 at $C1F8, INY / CPY #$05 / BCC at $C22C) and by LDA $C736,Y at $C39F/$C3C0 in UpdateBirds with Y = the bird number: bird 0 reads this entry (entries 1-4 have real read flags); the read flag in the log is no evidence by itself, since the discarded read after the RTS at $C735 sets it too; the bytes after it are read in the recordings
     .byte $17,$37,$57,$77,$97
 LC73B:
     .byte $20

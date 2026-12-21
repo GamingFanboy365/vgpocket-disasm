@@ -44,6 +44,7 @@ B01B_A033:
     STA ObjConvert,X            ; A03F
     RTS                         ; A042
 B01B_A043:
+; data region $036043-$036043 (table): bank 01B $A043: low byte of the handler word $A05D at +0 of the action record $A043 (type 0, ObjAnimSet high nibble 0, low nibble 0, action 1: word at $A01D of the action table, through type table word $A001, anim-set list word $A017 and action-table list word $A019); EVTCVTFun copies the handler to ObjHandlerLo/Hi with LDA ($04),Y at $E734 (Y = 0) and $E73A (Y = 1), and recordings read the high byte $A044, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A042
     .addr B01B_A05D             ; A043
     .byte $08,$06,$00,$00,$00,$00
 B01B_A04B:
@@ -83,6 +84,7 @@ B01B_A08F:
     JSR SpinBallSteer           ; A097
     RTS                         ; A09A
 B01B_A09B:
+; data region $03609B-$03609B (table): bank 01B $A09B: low byte of the handler word $A0B5 at +0 of the action record $A09B (type 0, ObjAnimSet high nibble 0, low nibble 0, action 2: word at $A01F of the action table, through type table word $A001, anim-set list word $A017 and action-table list word $A019); EVTCVTFun copies the handler to ObjHandlerLo/Hi with LDA ($04),Y at $E734 (Y = 0) and $E73A (Y = 1), and recordings read the high byte $A09C, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A09A
     .addr B01B_A0B5             ; A09B
     .byte $08,$06,$00,$00,$00,$00
 B01B_A0A3:
@@ -121,6 +123,7 @@ B01B_A0E7:
     JSR SpinBallSteer           ; A0ED
     RTS                         ; A0F0
 B01B_A0F1:
+; data region $0360F1-$0360F1 (table): bank 01B $A0F1: low byte of the handler word $A10B at +0 of the action record $A0F1 (type 0, ObjAnimSet high nibble 0, low nibble 0, action 3: word at $A021 of the action table, through type table word $A001, anim-set list word $A017 and action-table list word $A019); EVTCVTFun copies the handler to ObjHandlerLo/Hi with LDA ($04),Y at $E734 (Y = 0) and $E73A (Y = 1), and recordings read the high byte $A0F2, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A0F0
     .addr B01B_A10B             ; A0F1
     .byte $08,$06,$00,$00,$00,$00
 B01B_A0F9:
@@ -159,6 +162,7 @@ B01B_A13D:
     JSR SpinBallSteer           ; A143
     RTS                         ; A146
 B01B_A147:
+; data region $036147-$036147 (table): bank 01B $A147: low byte of the handler word $A161 at +0 of the action record $A147 (type 0, ObjAnimSet high nibble 0, low nibble 0, action 4: word at $A023 of the action table, through type table word $A001, anim-set list word $A017 and action-table list word $A019); EVTCVTFun copies the handler to ObjHandlerLo/Hi with LDA ($04),Y at $E734 (Y = 0) and $E73A (Y = 1), and recordings read the high byte $A148, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A146
     .addr B01B_A161             ; A147
     .byte $08,$06,$00,$00,$00,$00
 B01B_A14F:
@@ -198,6 +202,7 @@ B01B_A193:
     JSR SpinBallSteer           ; A19C
     RTS                         ; A19F
 B01B_A1A0:
+; data region $0361A0-$0361A0 (table): bank 01B $A1A0: low byte of the handler word $A1BA at +0 of the action record $A1A0 (type 0, ObjAnimSet high nibble 0, low nibble 0, action 5: word at $A025 of the action table, through type table word $A001, anim-set list word $A017 and action-table list word $A019); EVTCVTFun copies the handler to ObjHandlerLo/Hi with LDA ($04),Y at $E734 (Y = 0) and $E73A (Y = 1), and recordings read the high byte $A1A1, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A19F
     .addr B01B_A1BA             ; A1A0
     .byte $08,$06,$00,$00,$00,$00
 B01B_A1A8:
@@ -237,6 +242,7 @@ B01B_A1EC:
     JSR SpinBallSteer           ; A1F5
     RTS                         ; A1F8
 B01B_A1F9:
+; data region $0361F9-$0361F9 (table): bank 01B $A1F9: low byte of the handler word $A205 at +0 of the action record $A1F9 (type 0, ObjAnimSet high nibble 0, low nibble 0, action 6: word at $A027 of the action table, through type table word $A001, anim-set list word $A017 and action-table list word $A019); EVTCVTFun copies the handler to ObjHandlerLo/Hi with LDA ($04),Y at $E734 (Y = 0) and $E73A (Y = 1); no recording sets up this action, and the line at $0361FA covers the rest of the record by the same pointer chain; its own CPU-read flag is the discarded read after the RTS at $A1F8
     .addr B01B_A205             ; A1F9
     .byte $10,$04,$00,$00,$00,$00,$22,$23,$24,$25
 B01B_A205:
@@ -290,6 +296,7 @@ B01B_A243:
 B01B_A278:
     RTS                         ; A278
 B01B_A279:
+; data region $036279-$036279 (table): bank 01B $A279: low byte of the handler word $A285 at +0 of the action record $A279 (type 1, ObjAnimSet high nibble 0, low nibble 0, action 1: word at $A21C of the action table, through type table word $A003, anim-set list word $A216 and action-table list word $A218); EVTCVTFun copies the handler to ObjHandlerLo/Hi with LDA ($04),Y at $E734 (Y = 0) and $E73A (Y = 1), and recordings read the high byte $A27A, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A278
     .addr B01B_A285             ; A279
     .byte $04,$04,$00,$00,$00,$00,$04,$05,$FF,$FF
 B01B_A285:
@@ -301,6 +308,7 @@ B01B_A285:
     STA $060C                   ; A292
     RTS                         ; A295
 B01B_A296:
+; data region $036296-$036296 (table): bank 01B $A296: low byte of word 0 ($A298) of the anim-set list $A296 of type 2 (type table word at $A005, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A297, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A295
     .addr B01B_A298             ; A296
 B01B_A298:
     .addr B01B_A29A             ; A298
@@ -360,12 +368,15 @@ B01B_A2FA:
     STA $060A                   ; A313
     STA $060B                   ; A316
 ; data region $036319-$036319 (code): bank 01B $A319-$A319: handler $A2AC of action record $A2A0 (type 2, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
-    .byte $8D,$0C
+    .byte $8D
+; data region $03631A-$03631A (code): bank 01B $A31A: the low operand byte of STA $060C at $A319, between the code regions at $036319 (its opcode) and $03631B (its high operand byte), in the handler $A2AC of the action record $A2A0 after LDA #$00 / STA $060A / STA $060B; its CPU-read flag alone is the discarded read of the taken branch at $A3FC (page crossing)
+    .byte $0C
 ; data region $03631B-$03631B (code): bank 01B $A31B-$A31B: handler $A2AC of action record $A2A0 (type 2, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
     .byte $06
 B01B_A31C:
     RTS                         ; A31C
 B01B_A31D:
+; data region $03631D-$03631D (table): bank 01B $A31D: low byte of the handler word $A32A at +0 of the action record $A31D (type 2, ObjAnimSet high nibble 0, low nibble 0, action 1: word at $A29C of the action table, through type table word $A005, anim-set list word $A296 and action-table list word $A298); EVTCVTFun copies the handler to ObjHandlerLo/Hi with LDA ($04),Y at $E734 (Y = 0) and $E73A (Y = 1), and recordings read the high byte $A31E, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A31C
     .addr B01B_A32A             ; A31D
     .byte $04,$05,$00,$00,$00,$00,$06,$07,$08,$FF,$FF
 B01B_A32A:
@@ -382,6 +393,7 @@ B01B_A32A:
     STA SndRequest              ; A343
     RTS                         ; A346
 B01B_A347:
+; data region $036347-$036347 (table): bank 01B $A347: low byte of the handler word $A353 at +0 of the action record $A347 (type 2, ObjAnimSet high nibble 0, low nibble 0, action 2: word at $A29E of the action table, through type table word $A005, anim-set list word $A296 and action-table list word $A298); EVTCVTFun copies the handler to ObjHandlerLo/Hi with LDA ($04),Y at $E734 (Y = 0) and $E73A (Y = 1), and recordings read the high byte $A348, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A346
     .addr B01B_A353             ; A347
     .byte $10,$04,$00,$00,$00,$00,$22,$23,$24,$25
 B01B_A353:
@@ -395,6 +407,7 @@ B01B_A353:
 B01B_A366:
     RTS                         ; A366
 B01B_A367:
+; data region $036367-$036367 (table): bank 01B $A367: low byte of word 0 ($A369) of the anim-set list $A367 of type 3 (type table word at $A007, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A368, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A366
     .addr B01B_A369             ; A367
 B01B_A369:
     .addr B01B_A36B             ; A369
@@ -439,6 +452,7 @@ B01B_A396:
 B01B_A3C5:
     RTS                         ; A3C5
 B01B_A3C6:
+; data region $0363C6-$0363C7 (table): bank 01B $A3C6-$A3C7: handler word ($A3D4) of the action record $A3C6 (Spin Ball type 3, action 1: the action table word at $A36D gives $A3C6; then 4 ticks, 6 frames), read by EVTCVTFun LDA ($04),Y at $E734 (Y = 0) and $E73A (Y = 1) into ObjHandlerLo/Hi; a traced run of Spin Ball reads both bytes there; the CDL flags on them could also be discarded reads (after the RTS at $A3C5; the taken branch at $A330)
     .addr B01B_A3D4             ; A3C6
     .byte $04,$06,$00,$00,$00,$00,$12,$13,$14,$15,$FF,$FF
 B01B_A3D4:
@@ -450,6 +464,7 @@ B01B_A3D4:
     STA $060C                   ; A3E1
     RTS                         ; A3E4
 B01B_A3E5:
+; data region $0363E5-$0363E5 (table): bank 01B $A3E5: low byte of word 0 ($A3E7) of the anim-set list $A3E5 of type 4 (type table word at $A009, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A3E6, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A3E4
     .addr B01B_A3E7             ; A3E5
 B01B_A3E7:
     .addr B01B_A3E9             ; A3E7
@@ -469,6 +484,7 @@ B01B_A3F7:
 B01B_A41A:
     RTS                         ; A41A
 B01B_A41B:
+; data region $03641B-$03641B (table): bank 01B $A41B: low byte of word 0 ($A41D) of the anim-set list $A41B of type 5 (type table word at $A00B, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A41C, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A41A
     .addr B01B_A41D             ; A41B
 B01B_A41D:
     .addr B01B_A41F             ; A41D
@@ -518,6 +534,7 @@ B01B_A44C:
 B01B_A487:
     RTS                         ; A487
 B01B_A488:
+; data region $036488-$036488 (table): bank 01B $A488: low byte of the handler word $A498 at +0 of the action record $A488 (type 5, ObjAnimSet high nibble 0, low nibble 0, action 1: word at $A421 of the action table, through type table word $A00B, anim-set list word $A41B and action-table list word $A41D); EVTCVTFun copies the handler to ObjHandlerLo/Hi with LDA ($04),Y at $E734 (Y = 0) and $E73A (Y = 1), and recordings read the high byte $A489, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A487
     .addr B01B_A498             ; A488
     .byte $04,$08,$00,$00,$00,$00,$0C,$0D,$0E,$0F,$10,$11,$FF,$FF
 B01B_A498:
@@ -529,6 +546,7 @@ B01B_A498:
     STA $060C                   ; A4A5
     RTS                         ; A4A8
 B01B_A4A9:
+; data region $0364A9-$0364A9 (table): bank 01B $A4A9: low byte of word 0 ($A4AB) of the anim-set list $A4A9 of type 6 (type table word at $A00D, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A4AA, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A4A8
     .addr B01B_A4AB             ; A4A9
 B01B_A4AB:
     .addr B01B_A4AD             ; A4AB
@@ -547,6 +565,7 @@ B01B_A4B8:
     STA ObjDispX,X              ; A4C7
     RTS                         ; A4CA
 B01B_A4CB:
+; data region $0364CB-$0364CB (table): bank 01B $A4CB: low byte of word 0 ($A4CD) of the anim-set list $A4CB of type 7 (type table word at $A00F, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A4CC, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A4CA
     .addr B01B_A4CD             ; A4CB
 B01B_A4CD:
     .addr B01B_A4CF             ; A4CD
@@ -565,6 +584,7 @@ B01B_A4DA:
     STA ObjDispX,X              ; A4E9
     RTS                         ; A4EC
 B01B_A4ED:
+; data region $0364ED-$0364ED (table): bank 01B $A4ED: low byte of word 0 ($A4EF) of the anim-set list $A4ED of type 8 (type table word at $A011, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A4EE, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A4EC
     .addr B01B_A4EF             ; A4ED
 B01B_A4EF:
     .addr B01B_A4F1             ; A4EF
@@ -590,6 +610,7 @@ B01B_A50B:
     STA ObjDispX,X              ; A51A
     RTS                         ; A51D
 B01B_A51E:
+; data region $03651E-$03651E (table): bank 01B $A51E: low byte of the handler word $A50B at +0 of the action record $A51E (type 8, ObjAnimSet high nibble 0, low nibble 0, action 1: word at $A4F3 of the action table, through type table word $A011, anim-set list word $A4ED and action-table list word $A4EF); EVTCVTFun copies the handler to ObjHandlerLo/Hi with LDA ($04),Y at $E734 (Y = 0) and $E73A (Y = 1); no recording sets up this action, and the line at $03651F covers the rest of the record by the same pointer chain; its own CPU-read flag is the discarded read after the RTS at $A51D
     .addr B01B_A50B             ; A51E
     .byte $10,$02,$00,$00,$00,$00,$1D,$FF
 B01B_A528:
@@ -1056,6 +1077,7 @@ B01B_A8ED:
     STA $0613                   ; A8EF
     RTS                         ; A8F2
 B01B_A8F3:
+; data region $0368F3-$0368F3 (table): bank 01B $A8F3: X low byte of level 0 in the Spin Ball start position table $A8F3 (4 bytes per level), read by LDA $A8F3,X at $A5AA; the other bytes are the table line at $0368F4, read by the LDA $A8F4/$A8F5/$A8F6,X that follow with the same X = level $0601 * 4; no recording runs that code
     .byte $89
 B01B_A8F4:
 ; data region $0368F4-$036902 (table): bank 01B $A8F4-$A902: Spin Ball start positions, 4 bytes per level (X lo, X hi, Y lo, Y hi), levels 0-3 ($0601 counts 0-3: STA at $A92B, INC under CMP #$03 at $AA55-$AA5C): read by LDA $A8F3/$A8F4/$A8F5/$A8F6,X at $A5AA-$A5BC with X = 4 * $0601 (byte $A8F3 is read elsewhere; these are level 0 bytes 1-3 and levels 1-3)
@@ -1803,6 +1825,7 @@ SpinBallLoseTry:
 B01B_AEB2:
     RTS                         ; AEB2
 B01B_AEB3:
+; data region $036EB3-$036EB3 (table): bank 01B $AEB3: low byte of word 0 ($AEC3) of the per-level place list table $AEB3, read by LDA $AEB3,Y at $ACF7 in SpinBallPickItemPlace and at $AE0E in SpinBallSpawnType4 with Y = level $0601 * 2 (high byte by the LDA after each); a traced run of Spin Ball reads it at both with Y = 0
     .addr B01B_AEC3             ; AEB3
     .addr B01B_AFA8             ; AEB5
     .addr B01B_B091             ; AEB7

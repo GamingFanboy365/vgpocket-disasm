@@ -1661,6 +1661,7 @@ LCCFA:
     LDY #$80                    ; CCFC
     JSR DrawSpriteAt            ; CCFE
     RTS                         ; CD01
+; data region $2ECD02-$2ECD02 (unused): bank 176 $CD02: first byte (LDA opcode) of the routine at $CD02 (LDA $0884 / BNE $CD14 / LDA #$02 / STA $0888 / LDA #$20 / STA $0889 / JMP $CD1E), which draws a sprite chosen by the difficulty $0884 ($0888/$0889 = 2/$20 or 3/$40) at X $E4; nothing reaches it: it follows the RTS at $CD01, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 170-177 gives $CD02; the read flag in the log is only the discarded read after the RTS at $CD01; the bytes after it are noted at $CD03
     .byte $AD
 ; data region $2ECD03-$2ECD29 (unused): bank 176 $CD03-$CD29: rest of a routine at $CD02 that nothing calls (by Difficulty $0884: $0888/$0889 = 2/$20 or 3/$40, then DrawSpriteAt with sprite $0888 at X $E4, Y $0889; RTS); no JSR/JMP or word points to $CD02
     .byte $84,$08,$D0,$0D,$A9,$02,$8D,$88,$08,$A9,$20,$8D,$89,$08,$4C,$1E
@@ -1776,6 +1777,7 @@ QueueBoardTiles:
     STA $07                     ; CE07
     RTS                         ; CE09
 LCE0A:
+; data region $2ECE0A-$2ECE0A (unused): bank 176 $CE0A: entry 0 ($00) of the 240-byte board-square table at $CE0A (square = row * 16 + column), the square of row 0, column 0, which no reader indexes. Certain: its four readers are LDA $CE0A,X at $C3C9 (PlacePlayerStone, X = (CursorY AND $F0) + (CursorX >> 4); the cursor starts at $58/$58 and moves in steps of $10 within Y $18-$D8 (CMP #$18 at $C373, CMP #$D8 at $C360) and X $08-$C8 (CMP #$08 at $C386, CMP #$C8 at $C399), so X = $10-$DC), LDA $CE0A,X at $C7DB (PlaceComputerStone, X = BestCell $0818, chosen by the scans that start at LDX #$10 at $C25A and $C7A0 and end at CMP #$E0) and LDA $CE0A,Y at $CADC/$CB10 (the cells of a winning run $0860-$0864). Inferred: BestCell is never left at its start value 0 ($C257), because FindBestCell replaces it at the first empty square (a tie goes to the square nearer the centre, and square 0 is 13 away, farther than any square of rows 1-13), and a winning run holds only squares where a stone was placed; so row 0 ($CE0A-$CE19) is never read. The read flags on $CE0A-$CE14 come from discarded reads: for $CE0A the discarded read after the RTS at $CE09, and LDA $CEFA,X at $C3CF/$C7E1 with X = $10-$1A crosses a page and first reads $CDFA + X = $CE0A-$CE14; no other operand, pointer word or lo/hi immediate pair in banks 170-177 gives $CE0A
     .byte $00,$02,$04,$06,$08,$0A,$0C,$0E,$10,$12,$14
 ; data region $2ECE15-$2ECEF9 (table): bank 176: board-square table at $CE0A, 240 bytes (the next table starts $F0 later), indexed by square number (cursor X >> 4) + (cursor Y & $F0) at $C3C9, $C7DB, $CADC, $CB10; value stored to $0802
     .byte $16,$18,$1A,$1C,$00,$40,$42,$44,$46,$48,$4A,$4C,$4E,$50,$52,$54

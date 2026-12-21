@@ -2074,6 +2074,7 @@ B155_B2C9:
     STA SndRequest              ; B2CB
 B155_B2CE:
     RTS                         ; B2CE
+; data region $2AB2CF-$2AB315 (unused): bank 155 $B2CF-$B315: the first 71 bytes of the routine at $B2CF (LDA $06D2 / CMP #$01 / BEQ $B313 / INC $06D3 / LDA $06D3 / CMP #$08 / BNE $B2F4 / LDA #$00 / STA $06D3 / INC $06D4 / LDA $06D4 / CMP #$03 / BNE $B2F4 / LDA #$00 ...), which steps a 3-frame animation every 8 frames ($06D3/$06D4), draws two sprites from the tables $B41B/$B41E at X $06D0/$06D1, Y $C0 with JSR $E997 and moves them left, or draws sprite $24 at ($80,$70) once $06D2 is 1 (BEQ $B313); nothing reaches it: it follows the RTS at $B2CE, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 150-157 gives $B2CF or any of the 26 instruction addresses after it up to $B313; the read flags in the log are only the discarded read after the RTS at $B2CE ($B2CF) and the discarded read of the page-crossing BNE at $B3BC ($B315); the bytes after it are noted at $B316
     .byte $AD,$D2,$06,$C9,$01,$F0,$3D,$EE,$D3,$06,$AD,$D3,$06,$C9,$08,$D0
     .byte $14,$A9,$00,$8D,$D3,$06,$EE,$D4,$06,$AD,$D4,$06,$C9,$03,$D0,$05
     .byte $A9,$00,$8D,$D4,$06,$AC,$D4,$06,$B9,$1B,$B4,$AE,$D0,$06,$A0,$C0
@@ -2181,6 +2182,7 @@ B155_B415:
     LDA #$00                    ; B415
     STA LevelRedraw             ; B417
     RTS                         ; B41A
+; data region $2AB41B-$2AB41B (unused): bank 155 $B41B: entry 0 ($1E) of the 3-byte sprite table at $B41B, read only by LDA $B41B,Y at $B2F7 (Y = $06D4, 0-2: reset at 3 by CMP #$03 at $B2EB) in the routine $B2CF, which nothing reaches (noted at $B2CF); no other operand, pointer word or lo/hi immediate pair in banks 150-157 gives $B41B; the read flag in the log is only the discarded read after the RTS at $B41A; entries 1-2 and the table $B41E are noted at $B41C
     .byte $1E
 ; data region $2AB41C-$2AB420 (unused): entries 1-2 of the sprite table $B41B ($1F, $20) and the table $B41E ($21-$23), read only by LDA $B41B,Y / LDA $B41E,Y at $B2F7/$B305 (Y = $06D4, 0-2) in the uncalled routine $B2CF; the byte $B41B itself is only the 6502's dummy read after the RTS at $B41A
     .byte $1F,$20,$21,$22,$23

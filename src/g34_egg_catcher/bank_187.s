@@ -1,5 +1,5 @@
 ; Egg Catcher -- bank $187, file $30E000-$30FFFF, CPU $E000-$FFFF
-; code 5220 bytes, CPU data 87, graphics 4, untouched 5412
+; code 5317 bytes, CPU data 87, graphics 4, untouched 5412
 .segment "BANK_187"
 
 ; data region $30E000-$30E000 (unused): bank number byte $0E at the start of the fixed bank (bank 184 starts with $08, 185 with $0A); no code reads $E000 (no operand, data word or immediate lo/hi pair for it in banks 180-187; the word at $184:$85D3 is sprite data)
@@ -1319,6 +1319,7 @@ ClearObjectAccelX:
     STA ObjAccelXLo,X           ; EA6E
     STA ObjAccelXHi,X           ; EA71
     RTS                         ; EA74
+; data region $30EA75-$30EA75 (unused): bank 187 $EA75: the opcode of JSR $EA5D that begins the routine at $EA75 (JSR $EA5D twice, RTS), which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 180-187 gives $EA75. Its only read flag is the dummy read after the RTS at $EA74
     .byte $20
 ; data region $30EA76-$30EA7B (unused): rest of a routine at $EA75 that nothing calls (JSR $EA5D twice, RTS); no operand, data word or immediate lo/hi pair for it in banks 180-187
     .byte $5D,$EA,$20,$5D,$EA,$60
@@ -1334,6 +1335,7 @@ StopObjectX:
     STA ObjSpeedXLo,X           ; EA8D
     STA ObjSpeedXHi,X           ; EA90
     RTS                         ; EA93
+; data region $30EA94-$30EA94 (unused): bank 187 $EA94: the opcode of JSR $EA7C that begins the routine at $EA94 (JSR StopObjectY twice, RTS), which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 180-187 gives $EA94. Its only read flag is the dummy read after the RTS at $EA93
     .byte $20
 ; data region $30EA95-$30EAA5 (unused): rest of a routine at $EA94 (JSR StopObjectY twice, RTS) and a routine at $EA9B (subtract $0AF0,X from $0840,X), called only by the unused $EAB1; no operand, data word or immediate lo/hi pair for it in banks 180-187
     .byte $7C,$EA,$20,$7C,$EA,$60,$BD,$40,$08,$38,$FD,$F0,$0A,$9D,$40,$08
@@ -1389,6 +1391,7 @@ LEAF8:
     TAX                         ; EB01
     BNE LEAF8                   ; EB02
     RTS                         ; EB04
+; data region $30EB05-$30EB05 (unused): bank 187 $EB05: the opcode of STA $04 that begins the routine at $EB05 (A * 4 into $04/$05, SetObjectSpeed), which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 180-187 gives $EB05. Its only read flag is the dummy read after the RTS at $EB04
     .byte $85
 ; data region $30EB06-$30EB21 (unused): rest of a routine at $EB05 that nothing calls: pointer ($04) = A * 4 (with no table base added) and JSR SetObjectSpeed with Y = 0; no operand, data word or immediate lo/hi pair for it in banks 180-187
     .byte $04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18
@@ -1516,6 +1519,7 @@ CheckAnimLastTick:
     CMP ObjAnimTicks,X          ; EC11
 LEC14:
     RTS                         ; EC14
+; data region $30EC15-$30EC15 (unused): bank 187 $EC15: the opcode of LDA $0910,X that begins the routine at $EC15 (OR of the six speed bytes of object X), which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 180-187 gives $EC15. Its only read flag is the dummy read after the RTS at $EC14
     .byte $BD
 ; data region $30EC16-$30EC27 (unused): rest of a routine at $EC15 that nothing calls: OR of the six speed bytes $0910-$0960 of object X (is it moving), RTS; no operand, data word or immediate lo/hi pair for it in banks 180-187
     .byte $10,$09,$1D,$20,$09,$1D,$30,$09,$1D,$40,$09,$1D,$50,$09,$1D,$60
@@ -1523,6 +1527,7 @@ LEC14:
 EmptyRoutine:
 ; a lone RTS; called just before the SpawnObject wrappers of the map records and at $BB1F
     RTS                         ; EC28
+; data region $30EC29-$30EC29 (unused): bank 187 $EC29: the opcode of LDA $0840,X that begins the routine at $EC29 (the position of object X to $12-$15), which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 180-187 gives $EC29. Its only read flag is the dummy read after the RTS at $EC28
     .byte $BD
 ; data region $30EC2A-$30EC3D (unused): rest of a routine at $EC29 that nothing calls: copies the position of object X ($0840/$0850/$0870/$0880) to $12-$15; no operand, data word or immediate lo/hi pair for it in banks 180-187
     .byte $40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$70,$08,$85,$14,$BD,$80
@@ -2044,15 +2049,65 @@ LF1EC:
 LF1F1:
     RTS                         ; F1F1
 ; data region $30F1F2-$30F20F (unused): instructions of the collision routines at $F1F2-$F20F: part of the kernel object-against-map collision code ($EC3E.. $F2AB: point ahead of the object, metatile lookup through the map pointers ($7C)/($78) with MapRom8000, class & 7 through JumpTableA, snap or stop the object), which nothing in this game calls (no operand, data word or immediate pair in banks 180-187 for its entries $EF5F, $EF9D, $EFC2, $EFE7, $F00C, $F031, $F043, $F099, $F0B6, $F134, $F26F, $F289, $F298); other bytes of it are copies of identified code or library code
-    .byte $A5,$80,$29,$04,$F0,$13,$BD,$40,$08,$38,$E5,$7E,$C9,$78,$F0,$09
-    .byte $90,$07,$A5,$7E,$18,$69,$01,$85,$7E,$A5,$80,$29,$08,$F0,$11
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA MapScrollFlags          ; F1F2
+    AND #$04                    ; F1F4
+    BEQ LF20B                   ; F1F6
+    LDA EVTYPosiL,X             ; F1F8
+    SEC                         ; F1FB
+    SBC MapSpeedY               ; F1FC
+    CMP #$78                    ; F1FE
+    BEQ LF20B                   ; F200
+    BCC LF20B                   ; F202
+    LDA MapSpeedY               ; F204
+    CLC                         ; F206
+    ADC #$01                    ; F207
+    STA MapSpeedY               ; F209
+LF20B:
+    LDA MapScrollFlags          ; F20B
+    AND #$08                    ; F20D
+    BEQ LF222                   ; F20F
 ; data region $30F211-$30F26E (unused): instructions of the collision routines at $F211-$F26E: part of the kernel object-against-map collision code ($EC3E.. $F2AB: point ahead of the object, metatile lookup through the map pointers ($7C)/($78) with MapRom8000, class & 7 through JumpTableA, snap or stop the object), which nothing in this game calls (no operand, data word or immediate pair in banks 180-187 for its entries $EF5F, $EF9D, $EFC2, $EFE7, $F00C, $F031, $F043, $F099, $F0B6, $F134, $F26F, $F289, $F298); other bytes of it are copies of identified code or library code
-    .byte $BD,$40,$08,$38,$E5,$7E,$C9,$78,$B0,$07,$A5,$7E,$38,$E9,$01,$85
-    .byte $7E,$A5,$80,$29,$04,$F0,$13,$BD,$70,$08,$38,$E5,$7F,$C9,$80,$F0
-    .byte $09,$90,$07,$A5,$7F,$18,$69,$01,$85,$7F,$A5,$80,$29,$02,$F0,$11
-    .byte $BD,$70,$08,$38,$E5,$7F,$C9,$80,$B0,$07,$A5,$7F,$38,$E9,$01,$85
-    .byte $7F,$60,$20,$88,$EA,$A5,$36,$29,$01,$F0,$12,$A9,$00,$9D,$40,$09
-    .byte $A9,$01,$9D,$50,$09,$A9,$00,$9D,$60,$09,$20,$00,$F1,$60
+    LDA EVTYPosiL,X             ; F211
+    SEC                         ; F214
+    SBC MapSpeedY               ; F215
+    CMP #$78                    ; F217
+    BCS LF222                   ; F219
+    LDA MapSpeedY               ; F21B
+    SEC                         ; F21D
+    SBC #$01                    ; F21E
+    STA MapSpeedY               ; F220
+LF222:
+    LDA MapScrollFlags          ; F222
+    AND #$04                    ; F224
+    BEQ LF23B                   ; F226
+    LDA EVTXPosiL,X             ; F228
+    SEC                         ; F22B
+    SBC MapSpeedX               ; F22C
+    CMP #$80                    ; F22E
+    BEQ LF23B                   ; F230
+    BCC LF23B                   ; F232
+    LDA MapSpeedX               ; F234
+    CLC                         ; F236
+    ADC #$01                    ; F237
+    STA MapSpeedX               ; F239
+LF23B:
+    LDA MapScrollFlags          ; F23B
+    AND #$02                    ; F23D
+    BEQ LF252                   ; F23F
+    LDA EVTXPosiL,X             ; F241
+    SEC                         ; F244
+    SBC MapSpeedX               ; F245
+    CMP #$80                    ; F247
+    BCS LF252                   ; F249
+    LDA MapSpeedX               ; F24B
+    SEC                         ; F24D
+    SBC #$01                    ; F24E
+    STA MapSpeedX               ; F250
+LF252:
+    RTS                         ; F252
+    .byte $20,$88,$EA,$A5,$36,$29,$01,$F0,$12,$A9,$00,$9D,$40,$09,$A9,$01
+    .byte $9D,$50,$09,$A9,$00,$9D,$60,$09,$20,$00,$F1,$60
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA ObjSpeedYLo,X           ; F26F
     AND #$80                    ; F272

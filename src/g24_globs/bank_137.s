@@ -1,5 +1,5 @@
 ; Globs -- bank $137, file $26E000-$26FFFF, CPU $E000-$FFFF
-; code 6847 bytes, CPU data 32, graphics 0, untouched 6104
+; code 6943 bytes, CPU data 32, graphics 0, untouched 6104
 .segment "BANK_137"
 
 ; data region $26E000-$26E027 (unused): bank 137 $E000: bank number byte $07 (like $04-$06 at the start of banks 134-136), then five stack helpers on a byte stack at $0600 with its pointer in $0D ($E001 init, $E006 push, $E00F pop, $E017 push with Y, $E020 pop with Y), byte-identical to Bounce's $E502-$E528; no JSR/JMP operand, word or immediate pair for them in banks 134-137
@@ -723,12 +723,60 @@ LE552:
 ReadBankedWordTableSigned:
 ; ROM bank $20 + ($06/$07 >> 7) at $8000; word at $8000 + 2 * (((($06/$07) >> 3) & $0F) * 256 + ($00/$01 / 4 & $FF)) -> $02/$03, then sign-applied with $04/$05 (EOR mask) and $0F (+1); its caller passes the absolute value of $14/$15 and $12/$13 and adds $80 + $59 to the result
 ; data region $26E5A2-$26E600 (unused): ReadBankedWordTableSigned $E5A2 (to its RTS at $E601), called only by the JSR at $E56E in the routine at $E53A, which is library code that never runs (no JSR/JMP operand, word or immediate pair for $E53A)
-    .byte $A5,$06,$46,$07,$6A,$46,$07,$6A,$46,$07,$6A,$46,$07,$6A,$46,$07
-    .byte $6A,$46,$07,$6A,$46,$07,$6A,$18,$69,$20,$85,$30,$20,$8A,$E1,$46
-    .byte $01,$66,$00,$46,$01,$66,$00,$46,$07,$66,$06,$46,$07,$66,$06,$46
-    .byte $07,$66,$06,$A5,$06,$29,$0F,$85,$01,$06,$00,$26,$01,$A5,$01,$09
-    .byte $80,$85,$01,$A0,$00,$B1,$00,$85,$02,$C8,$B1,$00,$85,$03,$A5,$02
-    .byte $45,$04,$18,$65,$0F,$85,$02,$A5,$03,$45,$05,$69,$00,$85,$03,$60
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA $06                     ; E5A2
+    LSR $07                     ; E5A4
+    ROR A                       ; E5A6
+    LSR $07                     ; E5A7
+    ROR A                       ; E5A9
+    LSR $07                     ; E5AA
+    ROR A                       ; E5AC
+    LSR $07                     ; E5AD
+    ROR A                       ; E5AF
+    LSR $07                     ; E5B0
+    ROR A                       ; E5B2
+    LSR $07                     ; E5B3
+    ROR A                       ; E5B5
+    LSR $07                     ; E5B6
+    ROR A                       ; E5B8
+    CLC                         ; E5B9
+    ADC #$20                    ; E5BA
+    STA Addr8000Bank            ; E5BC
+    JSR MapRom8000              ; E5BE
+    LSR $01                     ; E5C1
+    ROR $00                     ; E5C3
+    LSR $01                     ; E5C5
+    ROR $00                     ; E5C7
+    LSR $07                     ; E5C9
+    ROR $06                     ; E5CB
+    LSR $07                     ; E5CD
+    ROR $06                     ; E5CF
+    LSR $07                     ; E5D1
+    ROR $06                     ; E5D3
+    LDA $06                     ; E5D5
+    AND #$0F                    ; E5D7
+    STA $01                     ; E5D9
+    ASL $00                     ; E5DB
+    ROL $01                     ; E5DD
+    LDA $01                     ; E5DF
+    ORA #$80                    ; E5E1
+    STA $01                     ; E5E3
+    LDY #$00                    ; E5E5
+    LDA ($00),Y                 ; E5E7
+    STA $02                     ; E5E9
+    INY                         ; E5EB
+    LDA ($00),Y                 ; E5EC
+    STA $03                     ; E5EE
+    LDA $02                     ; E5F0
+    EOR $04                     ; E5F2
+    CLC                         ; E5F4
+    ADC $0F                     ; E5F5
+    STA $02                     ; E5F7
+    LDA $03                     ; E5F9
+    EOR $05                     ; E5FB
+    ADC #$00                    ; E5FD
+    STA $03                     ; E5FF
+    RTS                         ; E601
 ReadBankedWordTable:
 ; ROM bank $20 + $07 / 2 at $8000; word at $8000 + 2 * (((($06/$07) & $1FF) >> 3) * 64 OR ($00/$01 / 4 & $FF)) -> $02/$03; its caller passes $00/$01 = 0 and $12/$13 and adds $58 to the result
 ; library code that never runs (static decode, see tools/libcode.py)
@@ -1743,6 +1791,7 @@ LECBA:
     JSR GetMapScreenInfo        ; ED15
     STA MapScrollFlags          ; ED18
     RTS                         ; ED1A
+; data region $26ED1B-$26ED28 (unused): bank 137 $ED1B-$ED28: the first 14 bytes of the kernel map routine at $ED1B, a redraw of the whole map screen from the camera position: LDA $5E / STA $60 / LDA $62 / STA $64 / LDA $66 / STA $68 (camera row to draw row), LDA #$1E (30 tile rows), then the row loop $ED29-$ED62 (PHA, column position, JSR $EDAC, wait for the frame, next row, BNE $ED29 at $ED61) and RTS at $ED63; nothing calls it: no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 130-137 gives $ED1B, and the loop at $ED29 is entered only by its own BNE; no recording runs it (the loop is decoded statically)
     .byte $A5,$5E,$85,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A9,$1E
 LED29:
     PHA                         ; ED29
@@ -2955,6 +3004,7 @@ LF5D8:
     JSR MapRom8000              ; F653
     TYA                         ; F656
     RTS                         ; F657
+; data region $26F658-$26F65A (unused): bank 137 $F658-$F65A: the first two instructions of the kernel map routine at $F658: LDA $30 / PHA (keep the bank mapped at $8000), then map bank $81 in and return in A the metatile number at the position $12-$15 from the screen table ($72); PLA at $F690 restores the bank, RTS at $F697; nothing calls it: no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 130-137 gives $F658; $F65B, where the static decode starts, is no entry of its own (the PLA at $F690 takes what this PHA pushes); no recording runs it
     .byte $A5,$30,$48
     LDA MapBank                 ; F65B
     STA Addr8000Bank            ; F65D
@@ -2992,6 +3042,7 @@ LF5D8:
     JSR MapRom8000              ; F693
     TYA                         ; F696
     RTS                         ; F697
+; data region $26F698-$26F69A (unused): bank 137 $F698-$F69A: the first two instructions of the kernel map routine at $F698: LDA $30 / PHA (keep the bank mapped at $8000), then map bank $81 in, take the screen's metatile at the position $12-$15 from the screen table ($72), multiply it by 5, add the metatile table pointer and return the byte for the quadrant in A; PLA at $F70F restores the bank, RTS at $F716; nothing calls it: no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 130-137 gives $F698; $F69B, where the static decode starts, is no entry of its own (the PLA at $F70F takes what this PHA pushes); no recording runs it
     .byte $A5,$30,$48
     LDA MapBank                 ; F69B
     STA Addr8000Bank            ; F69D

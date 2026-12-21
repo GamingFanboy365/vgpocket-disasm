@@ -132,6 +132,7 @@ B19C_80F1:
     LDX SndScratch              ; 80F1
     LDY SndScratch+1            ; 80F3
     RTS                         ; 80F5
+; data region $3380F6-$3380F6 (unused): bank 19C $80F6: first byte (STA opcode) of the sound driver's mute routine at $80F6 (STA $075D / CMP #$00 / BEQ $8100 / JMP $8013 / LDA $070B / BNE $8111 / LDA $0707 / BEQ $8111 / LDX #$00 / LDY #$00 / JSR $811C / RTS; the rest is noted at $80F7); its only caller is the JSR $80F6 at $8160 in the sound driver's frame-divider entry $8142 (LDA $076A / BEQ / INC ... RTS, then at $8158 the mute check), which nothing calls: no JSR/JMP operand, branch from outside, pointer word or lo/hi immediate pair in banks 198-19F gives $8142 or $8158 (the live driver enters at $8163, the instruction after that JSR), and none gives an address inside the routine (not counted: the byte pairs at 19B:$8A5F, 19B:$8B13, 19B:$8B15: in another bank mapped at the same address range, so it cannot point into this bank; the byte pair at 19E:$C163: two data bytes of the 4-byte records at $C15B-$C16A (.. 00 41 03 FC 00 81 03 04 00 C1 ..), read as data); the read flag in the log is only the discarded read after the RTS at $80F5
     .byte $8D
 ; data region $3380F7-$338111 (unused): rest of the sound driver routine at $80F6 (STA $075D, JMP $8013 when A is not 0, else JSR $811C when $070B = 0 and $0707 is not 0; RTS), called only from $8160 in the routine at $8142 below, which nothing calls; decodes cleanly; the words $80F6 at $334A5F/$336A5F are in graphics banks (same routine as Sea Destroyer's $8722)
     .byte $5D,$07,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$0B,$07,$D0,$0C,$AD,$07
@@ -1589,6 +1590,7 @@ B19C_8C81:
     LDX SndCurChannel           ; 8C81
     RTS                         ; 8C84
 B19C_8C85:
+; data region $338C85-$338C85 (code): bank 19C $8C85: first byte (LDA opcode) of the noise channel's end routine (LDA #$30 / STA $400C / JSR $8CAB / RTS): entry 3 (word $8C85 at $8DDB) of the per-channel end-routine table $8DD5, which the end-of-sound code reads at $8C26/$8C2C with X = channel * 2 (TXA / ASL A / TAX at $8C23) and enters with JMP ($0094) at $8C34 when the sound on channel 3 (noise) ends; the read flag in the log is only the discarded read after the RTS at $8C84; the rest is noted at $8C86
     .byte $A9
 ; data region $338C86-$338C8D (code): sound driver code, reached from the jump tables at $8DCD, $8DD5, $8DE1, $89F3 or from decoded driver code by branches and calls
     .byte $30,$8D,$0C,$40,$20,$AB,$8C,$60
@@ -1658,6 +1660,7 @@ StartRequestedSound:
     LDA B19C_909C,Y             ; 8CF3
     JSR StartSound              ; 8CF6
     RTS                         ; 8CF9
+; data region $338CFA-$338CFA (code): bank 19C $8CFA: first byte (STA opcode) of the drum-sound routine at $8CFA (STA $07CB / LDA #$3D / JSR $8D0C / LDA $07CB / JSR $8045 / TAY / LDA #$07 / RTS), the target of JMP $8CFA at $8532 in the noise-channel note routine: taken for a drum-table value below $37 (CMP #$37 / BCS at $852E), i.e. table entries 0-4 ($01-$05); the read flag in the log is only the discarded read after the RTS at $8CF9; the rest is noted at $8CFB
     .byte $8D
 ; data region $338CFB-$338D0B (code): bank 19C $8CFB-$8D0C: reached from the fall-through of LDX $852B
     .byte $CB,$07,$A9,$3D,$20,$0C,$8D,$AD,$CB,$07,$20,$45,$80,$A8,$A9,$07
@@ -1753,6 +1756,7 @@ B19C_8DA7:
 B19C_8DBA:
     RTS                         ; 8DBA
 B19C_8DBB:
+; data region $338DBB-$338DBB (table): bank 19C $8DBB: entry 0 ($01, drum sound 1) of the noise-note to drum-sound table at $8DBB, read by LDA $8DBB,X at $8528 in the noise-channel note routine $850D with X = the high nibble of the stream byte (four LSR at $850F, TAX at $8522; nibble $F returns at $851C and $C at $8521, so X = 0-$B, $D or $E): a noise note with high nibble 0 reads this entry, and JMP $8CFA at $8532 starts that sound; the read flag in the log is no evidence by itself, since the discarded read after the RTS at $8DBA sets it too; entries 1-11 are noted at $8DBC
     .byte $01
 ; data region $338DBC-$338DC6 (table): bank 19C: byte table read at $8529 with X = command >> 4 (values $F and $C branch away before), entries 0-11 here (13-14 fall in the next table)
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B

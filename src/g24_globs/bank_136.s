@@ -778,6 +778,7 @@ SetBallRingSlot:
     LDA BallColour              ; C767
     STA Ring0Slots,Y            ; C76A
     RTS                         ; C76D
+; data region $26C76E-$26C76E (unused): bank 136 $C76E: first byte (LDA opcode) of the routine at $C76E (LDA $0611 / SEC / SBC #$01 / TAX ...: colour $0618 into the ring slot of the cell left of the ball's cell), whose only caller is JSR $C76E at $C6F3 in the code block $C6E0-$C6FE after JMP $C702 at $C6DD, which nothing reaches: no JSR/JMP operand or branch from outside gives an instruction address in $C6E0-$C6FE, and no pointer word or lo/hi immediate pair in banks 130-137 gives its entry $C6E0; no other JSR/JMP operand, branch, pointer word or lo/hi immediate pair gives $C76E; the read flag in the log is only the discarded read after the RTS at $C76D; the bytes after it are noted at $C76F
     .byte $AD
 ; data region $26C76F-$26C797 (unused): routines $C76E and $C780 (colour $0618 into the ring slot, table $D1B4, of the cell left / right of the ball's cell $0611) and the start of $C792 (queue tile 0 at the PPU address of the matched cell $0614, tables $D274/$D334, JSR $E8F3); $C76E and $C780 are called only from the dead block at $C6E0, and nothing calls $C792 (no JSR/JMP operand, word or immediate pair)
     .byte $11,$06,$38,$E9,$01,$AA,$BD,$B4,$D1,$A8,$AD,$18,$06,$99,$00,$0B
@@ -1162,6 +1163,7 @@ BlinkMatchEnd:
     LDA #$01                    ; CABA
     STA LevelEntryPending       ; CABC
     RTS                         ; CABF
+; data region $26CAC0-$26CAC0 (unused): bank 136 $CAC0: first byte (LDA opcode) of the routine at $CAC0 (LDA $0611 / SEC / SBC #$01 / TAX ...: queues colour $0618 at the PPU address of cell $0611 - 1), whose only caller is JSR $CAC0 at $C6F0 in the code block $C6E0-$C6FE after JMP $C702 at $C6DD, which nothing reaches: no JSR/JMP operand or branch from outside gives an instruction address in $C6E0-$C6FE, and no pointer word or lo/hi immediate pair in banks 130-137 gives its entry $C6E0; no other JSR/JMP operand, branch, pointer word or lo/hi immediate pair gives $CAC0; the read flag in the log is only the discarded read after the RTS at $CABF; the bytes after it are noted at $CAC1
     .byte $AD
 ; data region $26CAC1-$26CAC5 (unused): part of the routine at $CAC0 (queue colour $0618 at the PPU address of cell $0611 - 1, tables $D274/$D334, JSR $E8F3), called only from the dead block at $C6E0 (JSR $CAC0 at $C6F0)
     .byte $11,$06,$38,$E9,$01,$AA,$AD,$18,$06,$85,$04,$A9,$04,$85,$05,$BD
@@ -1890,6 +1892,7 @@ LD92A:
     LDA #$01                    ; D95F
     STA Ring3Redraw,X           ; D961
     RTS                         ; D964
+; data region $26D965-$26D965 (unused): bank 136 $D965: first byte (LDA opcode) of the routine at $D965 (LDA #$00 / STA $06E5 / INC $06E5 / LDA $06E5 / TAX / LDA $06E5 / CMP #$0B / BCS $D980 / LDA $0740,X / BEQ $D96A / JSR $D981 / RTS), the ring-4 redraw step (first set flag of $0741-$074A, JSR $D981); nothing reaches it: it follows the RTS at $D964, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 130-137 gives $D965; the read flag in the log is only the discarded read after the RTS at $D964; the bytes after it are noted at $D966
     .byte $A9
 ; data region $26D966-$26D9DA (unused): ring-4 draw routines that nothing calls: $D965 (the first set flag of $0741-$074A, ring 4's Ring4Redraw, up to 10 parts) and $D981 (queues 4 ring-4 slot tiles from $0B80 at the PPU addresses of the word table $D0ED, then passes the flag on), the same code as DrawRing3Step/DrawRing3Part with $06E5-$06E8; nothing calls $D965 (no JSR/JMP operand, word or immediate pair) and $D981 is called only at $D97D inside it, so Ring4Redraw is set by RotateRing4Left/Right but never read
     .byte $00,$8D,$E5,$06,$EE,$E5,$06,$AD,$E5,$06,$AA,$AD,$E5,$06,$C9,$0B
@@ -2061,6 +2064,7 @@ SkipLevelEntry5:
     LDA #$00                    ; DAF9
     STA LevelEntryPending       ; DAFB
     RTS                         ; DAFE
+; data region $26DAFF-$26DAFF (code): bank 136 $DAFF: first byte (LDA opcode) of LDA #$01 / STA $0693 / RTS at $DAFF, entry 8 (word $DAFF at $DA4C) of the jump table after JSR JumpTableA at $DA39 in RunLevelEntry, indexed by the level index $0690 (the entry is noted at $DA4C; index 8 is not reached in the recordings); the read flag in the log is only the discarded read of the page-crossing BCC at $DA0C; the bytes after it are noted at $DB00
     .byte $A9
 ; data region $26DB00-$26DB04 (code): code reachable from executed code but not decoded: jump table entry after JSR at $DA39
     .byte $01,$8D,$93,$06,$60

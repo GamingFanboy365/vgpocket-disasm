@@ -1175,7 +1175,9 @@ LCBD4:
     INC ItemsTaken              ; CBFC
 LCBFF:
 ; data region $2DCBFF-$2DCBFF (code): code reachable from executed code but not decoded: INC fall-through at $CBFC, reached by BNE at $CB5A
-    .byte $4C,$49
+    .byte $4C
+; data region $2DCC00-$2DCC00 (code): bank 16E $CC00: low operand byte of JMP $CC49 at $CBFF, straight-line code after INC $0864 at $CBFC (decoded code); not run in the recordings; the read flag in the log is only the discarded read of the page-crossing BNE at $CCF1; the bytes after it are noted at $CC01
+    .byte $49
 ; data region $2DCC01-$2DCC01 (code): code reachable from executed code but not decoded: INC fall-through at $CBFC, reached by BNE at $CB5A
     .byte $CC
 LCC02:
@@ -1959,6 +1961,7 @@ LD28B:
     STA LevelDone               ; D299
 LD29C:
     RTS                         ; D29C
+; data region $2DD29D-$2DD29D (unused): bank 16E $D29D: first byte (LDA opcode) of the routine at $D29D (LDA $0830 / CMP #$18 / BCS $D2CD / INC $0830 / LDA #$05 / STA $30 / JSR $E15E / LDY #$00 / LDA $D770,Y / LDX #$78 / LDY #$77 / JSR $E4E6 / LDA #$05 / STA $30 ...), which counts $0830 up to $18 and draws two sprite frames (tables $D770/$D77B) at ($78,$77) and ($98,$77); nothing reaches it: it follows the RTS at $D29C, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 168-16F gives $D29D; the read flag in the log is only the discarded read after the RTS at $D29C; the bytes after it are noted at $D29E
     .byte $AD
 ; data region $2DD29E-$2DD2CD (unused): rest of a routine at $D29D that nothing calls (its first byte is identified): if $0830 < $18 it counts $0830 up and draws sprite frames $D770 (entry 0, frame $33) at ($78,$77) and $D77B (entry 0, frame $34) at ($98,$77) with DrawSpriteAt, bank 5; RTS at $D2CD; no JSR/JMP, word or immediate pair for $D29D in banks 168-16F
     .byte $30,$08,$C9,$18,$B0,$29,$EE,$30,$08,$A9,$05,$85,$30,$20,$5E,$E1
@@ -2225,6 +2228,7 @@ LD4E8:
     JSR DrawSpriteAt            ; D500
 LD503:
     RTS                         ; D503
+; data region $2DD504-$2DD504 (unused): bank 16E $D504: first byte (LDA opcode) of the routine at $D504 (LDA #$00 / STA $58 / LDA #$00 / STA $59 / LDA #$02 / JSR $E4F8 / LDA #$05 / STA $30 / JSR $E15E / LDA #$00 / STA $00 / LDA #$00 / STA $01 / LDA #$0C ...), a screen routine that clears $58/$59, loads stage 2 (JSR $E4F8) and sets up sprite banks and a palette; nothing reaches it: it follows the RTS at $D503, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 168-16F gives $D504; the read flag in the log is only the discarded read after the RTS at $D503; the bytes after it are noted at $D505
     .byte $A9
 ; data region $2DD505-$2DD50D (unused): bytes of a screen routine at $D504 that nothing calls (the rest of it, $D50E-$D532, is a copy of identified code): LDA #0/STA $58, LDA #0/STA $59, LDA #2 then LoadStageNumber (stage 2, used nowhere else), sprite CHR banks and palette $8A47, then the loop at $D550 (see the next line)
     .byte $00,$85,$58,$A9,$00,$85,$59,$A9,$02,$20,$F8,$E4,$A9,$05,$85,$30

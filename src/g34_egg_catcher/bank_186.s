@@ -840,6 +840,7 @@ LCE03:
     TAY                         ; CE06
     RTS                         ; CE07
 LCE08:
+; data region $30CE08-$30CE08 (table): bank 186 $CE08: entry 0 ($03) of the 4-entry attribute mask table ($03 $0C $30 $C0), read by AND $CE08,Y at $CD16 with Y = ((($04 + $17) AND $40) >> 5) + ((($04 + $17) AND $02) >> 1), 0-3 (computed at $CCFA-$CD13); entries 1-3 were read in recordings. Entry 0's own read flag is also the dummy read after the RTS at $CE07
     .byte $03,$0C,$30,$C0
 LCE0C:
 ; data region $30CE0C-$30CE1B (table): attribute ORA mask table, 16 entries, read by ORA $CE0C,Y at $CDAC with Y = attribute quadrant (0-3) * 4 + palette (0-3)
@@ -1102,6 +1103,7 @@ LCFC9:
     LDA PPUMASK_Shadow          ; D000
     STA PPUMASK                 ; D002
     RTS                         ; D005
+; data region $30D006-$30D013 (unused): bank 186 $D006-$D013: the first 14 bytes of a library map routine that nothing calls (LDA $5E / STA $60 / LDA $62 / STA $64 / LDA $66 / STA $68 / LDA #$1E, then from $D014, decoded as library code: PHA and $1E times the map row build, the vblank wait, the VRAM upload and a step to the next row), the same routine as Fungi's $EF43; they decode as code from the byte after the RTS at $D005, and no operand or pointer in banks 180-187 gives $D006 (the byte pairs $06 $D0 at $B1E5, $B23D, $CC4B and $F4FD lie across decoded instructions)
     .byte $A5,$5E,$85,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A9,$1E
 LD014:
     PHA                         ; D014
@@ -2698,8 +2700,9 @@ LDBEA:
     .byte $0C,$D0,$D1,$60,$A2,$00,$BD,$D0,$09,$29,$0F,$F0,$2E,$A9,$FF,$9D
     .byte $E0,$0B,$20,$18,$DA,$A0,$0F,$B9,$D0,$09,$29,$0F,$F0,$18,$A9,$FF
     .byte $99,$E0,$0B,$20,$6F,$DA,$20,$C6,$DA,$90,$0B,$20,$29,$DB,$98,$9D
-    .byte $E0,$0B,$8A,$99,$E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$01,$D0,$C6
-    .byte $60
+    .byte $E0,$0B,$8A,$99,$E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$01
+; data region $30DC8E-$30DC90 (unused): bank 186 $DC8E-$DC90: BNE $DC56 / RTS, the last 3 bytes of the third unused hit check at $DC54 that the line before identifies; they follow CPX #$01 at $DC8C on its instruction boundary, and no operand, word or immediate pair in banks 180-187 gives $DC8E or $DC90
+    .byte $D0,$C6,$60
 ClearHitFlags:
     LDX #$00                    ; DC91
 LDC93:

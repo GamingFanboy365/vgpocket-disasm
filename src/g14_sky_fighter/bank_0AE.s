@@ -300,6 +300,7 @@ SetUpwardScrollSpeed:
     LDA #$FF                    ; C2F3
     STA MapSpeedY               ; C2F5
     RTS                         ; C2F7
+; data region $15C2F8-$15C2F8 (unused): bank 0AE $C2F8: first byte (LDA opcode) of the routine at $C2F8 (LDA $40 / AND #$03 / JSR $E149), which masks $40 with 3 and calls the kernel's inline jump table $E149 with four words that each point at an RTS ($C307-$C30A); nothing reaches it: it follows the RTS at $C2F7, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 0A0-0AF gives $C2F8; the read flag in the log is only the discarded read after the RTS at $C2F7; the bytes after it are noted at $C2F9
     .byte $A5
 ; data region $15C2F9-$15C30A (unused): rest of an uncalled routine at $C2F8: LDA $40, AND #$03, JSR JumpTableA ($E149) with the inline words $C307/$C308/$C309/$C30A, each pointing at one of the four RTS bytes $C307-$C30A; no JSR/JMP operand, word or immediate pair in banks 0A0-0AF gives $C2F8
     .byte $40,$29,$03,$20,$49,$E1,$07,$C3,$08,$C3,$09,$C3,$0A,$C3,$60,$60
@@ -607,6 +608,7 @@ LC5A7:
     LDA AimShotX,X              ; C5B1
     STA EnemyIndex              ; C5B4
     LDA AimShotY,X              ; C5B7
+; data region $15C5BA-$15C5BA (code): bank 0AE $C5BA: opcode of STA $0846 in the aimed-shot drawing, straight-line code after LDA $0D40,X at $C5B7, on the not-taken side of BEQ $C5C9 at $C5AF (taken in every recording, so the LDA $0D30,X at $C5B1 never ran); the read flag in the log is only the discarded read of the page-crossing BCC at $C50A; the bytes after it are noted at $C5BB
     .byte $8D
 ; data region $15C5BB-$15C5C8 (code): aimed-shot drawing at $C5BA: STA $0846, LDA $DF4A (sprite), LDX $0845, LDY $0846, JSR $E496 for each AimShotActive,X that is not 0 (BEQ $C5C9 at $C5AF not taken); not run in recorded play
     .byte $46,$08,$AD,$4A,$DF,$AE,$45,$08,$AC,$46,$08,$20,$96,$E4

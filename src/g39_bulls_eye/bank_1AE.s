@@ -1113,6 +1113,7 @@ LCFDA:
     LDA PPUMASK_Shadow          ; D011
     STA PPUMASK                 ; D013
     RTS                         ; D016
+; data region $35D017-$35D024 (unused): bank 1AE $D017-$D024: the first 14 bytes of a library map routine that nothing calls (LDA $5E / STA $60 / LDA $62 / STA $64 / LDA $66 / STA $68 / LDA #$1E, then from $D025, decoded as library code: PHA and $1E times the map row build, the vblank wait, the VRAM upload and a step to the next row), the same routine as Fungi's $EF43; they decode as code from the byte after the RTS at $D016, and no operand, word or immediate pair in banks 1A8-1AF gives $D017
     .byte $A5,$5E,$85,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A9,$1E
 LD025:
     PHA                         ; D025
@@ -2413,6 +2414,7 @@ SpawnMapRecordSlot15:
     AND #$3F                    ; D9FE
     STA SpawnHitClass           ; DA00
     LDA #$02                    ; DA03
+; data region $35DA05-$35DA05 (code): bank 1AE $DA05: the opcode of STA $04 at $DA05, the instruction after the decoded LDA #$02 at $DA03; the next line holds its operand and the code after it. Its only read flag is the wrong-page dummy read of the taken BPL $DB05 at $DAF2
     .byte $85
 ; data region $35DA06-$35DA11 (code): code reachable from executed code but not decoded: LDA fall-through at $DA03, reached by BNE fall-through at $D8EA
     .byte $04,$A9,$0C,$85,$05,$20,$32,$EC,$20,$68,$EB,$60
@@ -2706,8 +2708,9 @@ LDBFB:
     .byte $0C,$D0,$D1,$60,$A2,$00,$BD,$D0,$09,$29,$0F,$F0,$2E,$A9,$FF,$9D
     .byte $E0,$0B,$20,$29,$DA,$A0,$0F,$B9,$D0,$09,$29,$0F,$F0,$18,$A9,$FF
     .byte $99,$E0,$0B,$20,$80,$DA,$20,$D7,$DA,$90,$0B,$20,$3A,$DB,$98,$9D
-    .byte $E0,$0B,$8A,$99,$E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$01,$D0,$C6
-    .byte $60
+    .byte $E0,$0B,$8A,$99,$E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$01
+; data region $35DC9F-$35DCA1 (unused): bank 1AE $DC9F-$DCA1: BNE $DC67 / RTS, the last 3 bytes of the uncalled hit-check routine at $DC65 that the line before identifies (it names the RTS at $DCA1); they follow CPX #$01 at $DC9D on its instruction boundary, and no operand, word or immediate pair in banks 1A8-1AF gives $DC9F or $DCA1
+    .byte $D0,$C6,$60
 ClearHitFlags:
     LDX #$00                    ; DCA2
 LDCA4:

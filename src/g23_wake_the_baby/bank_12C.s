@@ -376,7 +376,9 @@ B12C_88DD:
     .byte $3D,$09
 B12C_8901:
 ; data region $258901-$258901 (table): bank 12C: sprite record at $8901 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
-    .byte $00,$00
+    .byte $00
+; data region $258902-$258902 (table): bank 12C $8902: byte +1 of the frame record at $8901 (frame 35 of the pointer table at $8001, word at $8047): the high byte ($00) of its CHR bank word, read by LDA ($04),Y at $FA4D (Y = 1, INY at $FA4C) in SetObjectChrBanks when the record is drawn through DrawObject, like the same byte of the other frame records; no recording draws this frame (byte +0 at $8901 and the header bytes from $8903 have no read flag): the read flag in the log is only the discarded read of the page-crossing BCC at $89FD; the rest of the header is noted at $8901 and $8903
+    .byte $00
 ; data region $258903-$258912 (table): bank 12C: sprite record at $8901 header: +0/+1 CHR bank word (SetObjectChrBanks), +2..+9 four palette pointers (SetObjectPalettes), +$0A..+$11 hitbox bytes (SetObjectHitbox), read when the record is drawn through DrawObject; the record is an entry target of the pointer table at $8001
     .byte $00,$00
     .addr B12C_897D             ; 8905
@@ -532,6 +534,7 @@ B12C_8A9D:
     LDX SndScratch              ; 8A9D
     LDY SndScratch+1            ; 8A9F
     RTS                         ; 8AA1
+; data region $258AA2-$258AA2 (unused): bank 12C $8AA2: first byte (STA opcode) of the sound driver's mute routine at $8AA2 (STA $055D / CMP #$00 / BEQ $8AAC / JMP $89BF / LDA $050B / BNE $8ABD / LDA $0507 / BEQ $8ABD / LDX #$00 / LDY #$00 / JSR $8AC8 / RTS; the rest is noted at $8AA3); its only caller is the JSR $8AA2 at $8B0C in the sound driver's frame-divider entry $8AEE (LDA $056A / BEQ / INC ... RTS, then at $8B04 the mute check), which nothing calls: no JSR/JMP operand, branch from outside, pointer word or lo/hi immediate pair in banks 128-12F gives $8AEE or $8B04 (the live driver enters at $8B0F, the instruction after that JSR), and none gives an address inside the routine; the read flag in the log is only the discarded read after the RTS at $8AA1
     .byte $8D
 ; data region $258AA3-$258ABD (unused): code: ApplySoundMute (STA $055D / CMP #0 / BEQ / JMP $89BF / ... JSR $8AC8 / RTS), the same code as ApplySoundMute in Fungi (file $0580F6); its only caller is the JSR $8AA2 in the uncalled entry at $8AEE
     .byte $5D,$05,$C9,$00,$F0,$03,$4C,$BF,$89,$AD,$0B,$05,$D0,$0C,$AD,$07
@@ -1995,6 +1998,7 @@ B12C_962D:
     LDX SndCurChannel           ; 962D
     RTS                         ; 9630
 B12C_9631:
+; data region $259631-$259631 (code): bank 12C $9631: first byte (LDA opcode) of the noise channel's end routine (LDA #$30 / STA $400C / JSR $9657 / RTS): entry 3 (word $9631 at $9787) of the per-channel end-routine table $9781, which the end-of-sound code reads at $95D2/$95D8 with X = channel * 2 (TXA / ASL A / TAX at $95CF) and enters with JMP ($00F2) at $95E0 when the sound on channel 3 (noise) ends; the read flag in the log is only the discarded read after the RTS at $9630; the rest is noted at $9632
     .byte $A9
 ; data region $259632-$259639 (code): sound driver code, reached from the jump tables at $9779, $9781, $978D, $939F or from decoded driver code by branches and calls
     .byte $30,$8D,$0C,$40,$20,$57,$96,$60
@@ -2165,6 +2169,7 @@ B12C_9753:
 B12C_9766:
     RTS                         ; 9766
 B12C_9767:
+; data region $259767-$259767 (table): bank 12C $9767: entry 0 ($01, drum sound 1) of the noise-note to drum-sound table at $9767, read by LDA $9767,X at $8ED4 in the noise-channel note routine $8EB9 with X = the high nibble of the stream byte (four LSR at $8EBB, TAX at $8ECE; nibble $F returns at $8EC8 and $C at $8ECD, so X = 0-$B, $D or $E): a noise note with high nibble 0 reads this entry, and JMP $96A6 at $8EDE starts that sound; the read flag in the log is no evidence by itself, since the discarded read after the RTS at $9766 sets it too; entries 1-11 are noted at $9768
     .byte $01
 ; data region $259768-$259772 (table): drum sound numbers for noise-channel notes 0-B, read at $8ED4
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B

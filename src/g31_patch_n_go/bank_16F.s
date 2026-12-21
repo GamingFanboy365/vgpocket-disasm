@@ -743,6 +743,7 @@ SetSprites8x8:
     AND #$DF                    ; E560
     STA PPUCTRL_Shadow          ; E562
     RTS                         ; E564
+; data region $2DE565-$2DE565 (unused): bank 16F $E565: first byte (LDA opcode) of the routine at $E565 (LDA #$FE / STA $05CD / JSR $E57B / RTS), which requests "stop all sounds" ($05CD = $FE) and ends the frame (JSR $E57B); nothing reaches it: it follows the RTS at $E564, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 168-16F gives $E565; the read flag in the log is only the discarded read after the RTS at $E564; the bytes after it are noted at $E566
     .byte $A9
 ; data region $2DE566-$2DE574 (unused): rest of two routines that nothing calls (the first byte $A9 at $E565 is identified): LDA #$FE / STA $05CD / JSR $E57B (EndFrame) / RTS (stop all sound and end the frame), and at $E56E STA $05CD / JSR EndFrame / RTS (request sound A); no operand, word or immediate pair for $E565 or $E56E in banks 168-16F
     .byte $FE,$8D,$CD,$05,$20,$7B,$E5,$60,$8D,$CD,$05,$20,$7B,$E5,$60

@@ -249,6 +249,7 @@ B17C_A1A6:
     STA ScoreDigits+4           ; A1B6
 B17C_A1B9:
     RTS                         ; A1B9
+; data region $2F81BA-$2F8322 (unused): code: bank 17C $A1BA-$A322, the player 2 half of the unused two-player score library and its first dispatcher; decodes on instruction boundaries from $A1BA into the region at $A323: $A1BA INC $06A9 with decimal carry into $06AA-$06AC, RTS $A1F6 (add 100 to player 2's score, the routine $A07D on the digits $06A7-$06AC); $A1F7 ADC #$05 on $06A9 with carry, RTS $A238 (add 500); $A239 INC $06AA with carry, RTS $A266 (add 1000); $A267 ADC #$05 on $06AA with carry, RTS $A299 (add 5000); $A29A takes 1 from $06A7 with borrow through $06A8-$06AC, RTS $A310 (the player 2 form of $A15D); $A311 LDA $06B6 / BEQ / JSR $A1BA / JMP $A31F / JSR $A07D / RTS (add 100 for the current player) and LDA $06B6, the first instruction of the dispatcher $A320. Nothing reaches them: the only operands for $A1BA, $A1F7, $A239, $A267 and $A29A are the JSRs of the unused dispatchers ($A316, $A32B, $A349, $A358, $A33A), no JSR/JMP, jump table word or lo/hi immediate pair gives $A311 or $A320, and no decoded instruction in Road Works reads or writes $06A7-$06AC or $06B6. The CPU-read flags on $A1BA and $A322 are discarded reads (after the RTS at $A1B9; the taken BNE at $A3EE to $A422 reads $A322); no other byte is flagged
     .byte $EE,$A9,$06,$AD,$A9,$06,$C9,$0A,$D0,$32,$A9,$00,$8D,$A9,$06,$EE
     .byte $AA,$06,$AD,$AA,$06,$C9,$0A,$D0,$23,$A9,$00,$8D,$AA,$06,$EE,$AB
     .byte $06,$AD,$AB,$06,$C9,$0A,$D0,$14,$A9,$00,$8D,$AB,$06,$EE,$AC,$06
@@ -949,6 +950,7 @@ ResetPlacedRange:
     STA PlacedRangeStart        ; A9B2
 B17C_A9B5:
     RTS                         ; A9B5
+; data region $2F89B6-$2F89B6 (unused): code: bank 17C $A9B6, the opcode of LDA $061F, first byte of the uncalled routine $A9B6-$A9C5 (see $2F89B7: unless KeepPlacedRange is set, PlacedRangeEnd = $62 and PlacedRangeStart = 1, RTS); its only CPU-read flag is the discarded read after the RTS at $A9B5 (end of ResetPlacedRange); no JSR/JMP operand, jump table word or lo/hi immediate pair for $A9B6 in banks 178-17F (the bytes $B6,$A9 occur once, inside the operand of JMP $B6A6 / LDA #$00 at $B5BE)
     .byte $AD
 ; data region $2F89B7-$2F89C5 (unused): code: bank 17C $A9B7-$A9C5, the routine $A9B6 after ResetPlacedRange (its first byte is the dummy read after that routine's RTS at $A9B5): unless KeepPlacedRange ($061F) is set, PlacedRangeEnd = $62 and PlacedRangeStart = 1 (ResetPlacedRange at $A9A6 does the same with $02/$01), RTS at $A9C5; no JSR/JMP, word or operand for $A9B6 in Road Works' banks
     .byte $1F,$06,$D0,$0A,$A9,$62,$8D,$1C,$06,$A9,$01,$8D,$1D,$06,$60
@@ -1840,6 +1842,7 @@ ReturnHeldPiece:
     STA HeldPiece               ; B114
 B17C_B117:
     RTS                         ; B117
+; data region $2F9118-$2F9123 (unused): code: bank 17C $B118-$B123: $B118 JSR $DC68 / RTS (a wrapper like the one at $DC64, which the game does call), then LDA $06BA / BNE $B154 / LDA $06BB, the first 8 bytes of the routine $B11C that goes on in the region at $2F9124; no JSR/JMP operand, jump table word or lo/hi immediate pair for $B118 or $B11C in banks 178-17F; the CPU-read flags on $B118 and $B123 are discarded reads (after the RTS at $B117; the taken branch at $B1DC that crosses into the next page reads $B123)
     .byte $20,$68,$DC,$60,$AD,$BA,$06,$D0,$33,$AD,$BB,$06
 ; data region $2F9124-$2F9157 (unused): code: bank 17C $B124-$B157, the rest of the routine $B11C (whose first bytes are identified as a copy): when the time digits read under 5 seconds ($06BA, $06BB, $06BC zero and $06B9 < 5, CMP #$05 at $B12F) it clears NoFieldRedraw, sets ScoreDrawPending, clears CountsDrawn, calls AdvanceLevel ($A471), sets KeepPlacedRange and the placed range $62/$01, then RTS at $B154; then $B155 JSR $B0FA / RTS; no JSR/JMP, jump table word or operand for $B11C or $B155 in Road Works' code banks (word matches only in data bank 17D)
     .byte $D0,$2E,$AD,$BC,$06,$D0,$29,$AD,$B9,$06,$C9,$05,$B0,$22,$A9,$00
@@ -2295,6 +2298,7 @@ B17C_B4CE:
     STA VanX                    ; B4FD
     JMP B17C_B582               ; B500
 B17C_B503:
+; data region $2F9503-$2F9503 (code): bank 17C $B503: the opcode of LDA $0768, the instruction that the code region $2F9504 continues; it is the target of BEQ $B503 at $B4D3, $B4DA and $B4E5 in the decoded code before it; its CPU-read flag alone is the discarded read of the taken branch at $B5F9 (page crossing)
     .byte $AD
 ; data region $2F9504-$2F9581 (code): bank 17C $B504-$B582: reached from the target of BEQ $B4D3
     .byte $68,$07,$C9,$09,$F0,$37,$AD,$66,$07,$29,$04,$F0,$30,$AD,$65,$07
@@ -2439,6 +2443,7 @@ B17C_B6A3:
     JMP B17C_B5CC               ; B6A3
 B17C_B6A6:
     RTS                         ; B6A6
+; data region $2F96A7-$2F96A7 (unused): code: bank 17C $B6A7, the opcode of LDA $A068, first byte of the uncalled routine $B6A7-$B713 (see $2F96A8: grid address from the word $A068/$A069, SplitUnits and SplitTens); its only CPU-read flag is the discarded read after the RTS at $B6A6; no JSR/JMP operand, jump table word or lo/hi immediate pair for $B6A7 in banks 17C-17F
     .byte $AD
 ; data region $2F96A8-$2F9713 (unused): code: bank 17C $B6A8-$B713, the routine $B6A7 (its first byte is read as the dummy read after the RTS at $B6A6): grid address from the base word $A068/$A069 plus SplitUnits * 4 (after JSR SplitTensAndUnits $B44C) plus SplitTens shifted left 7 times (seven ROL $0603 / ROL $0604 pairs, SplitTens * 128), RTS at $B713, a variant of DrawGridSquare's address computation ($BD4E); no JSR/JMP, jump table word or operand for $B6A7 in Road Works' code banks (word matches only in the graphics banks 179/17A)
     .byte $68,$A0,$8D,$02,$06,$AD,$69,$A0,$8D,$01,$06,$20,$4C,$B4,$AD,$67
@@ -2478,6 +2483,7 @@ B17C_B72E:
     JSR DrawSpriteByIndex       ; B74C
 B17C_B74F:
     RTS                         ; B74F
+; data region $2F9750-$2F9750 (unused): code: bank 17C $B750, the opcode of JSR $E1B5, first byte of the uncalled routine $B750-$B761 (see $2F9751: the Select-button pause toggle); its only CPU-read flag is the discarded read after the RTS at $B74F; no JSR/JMP operand, jump table word or lo/hi immediate pair for $B750 in banks 178-17F
     .byte $20
 ; data region $2F9751-$2F9761 (unused): code: bank 17C $B751-$B761, the routine $B750 (its first byte is the dummy read after the RTS at $B74F): JSR $E1B5, LDA $34 / AND #$20 / BEQ, then Paused ($0623) EOR #$01: a Select-button pause toggle; Paused is otherwise only cleared (InitPlayState) and tested, and no JSR/JMP, word or operand for $B750 exists in Road Works' code banks
     .byte $B5,$E1,$A5,$34,$29,$20,$F0,$08,$AD,$23,$06,$49,$01,$8D,$23,$06

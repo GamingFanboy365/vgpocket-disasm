@@ -344,6 +344,7 @@ LC478:
     STA SavedCategory           ; C485
     RTS                         ; C488
 LC489:
+; data region $07C489-$07C489 (table): bank 03E $C489: low byte of word 0 ($0109) of the word table $C489, read by LDA $C489,Y at $C440 (Y = 0 when $CC is 0, else 2) and at $C44D with Y = X * 2 = 0 (LDX #$00 at $C436), each followed by LDA $C48A,Y for the high byte ($C445, $C452), which recordings read; its own CPU-read flag is the discarded read after the RTS at $C488
     .byte $09
 LC48A:
     .byte $01,$69,$01,$C9,$01,$29,$02,$89,$02
@@ -554,6 +555,7 @@ DrawListRowBar:
     JSR EndFrame                ; C61D
     RTS                         ; C620
 LC621:
+; data region $07C621-$07C621 (table): bank 03E $C621: low byte of word 0 ($0064) of the 8-word row address table $C621, read with a fixed address by LDA $C621 at $C5CA (executed in recordings, followed by LDA $C622 at $C5CF) and by LDA $C621,Y at $C5DC and $C66E with Y = X * 2; its own CPU-read flag is the discarded read after the RTS at $C620
     .byte $64
 LC622:
     .byte $00,$C4,$00,$24,$01,$84,$01,$E4,$01,$44,$02,$A4,$02,$04,$03
@@ -749,6 +751,7 @@ LC772:
     LDA ListCursor              ; C779
     STA ListShownEntry          ; C77B
     RTS                         ; C77D
+; data region $07C77E-$07C77E (unused): code: bank 03E $C77E, an RTS after the RTS at $C77D that ends the game list drawer (the region at $07C77F is a third RTS, and the uncalled routine $C780 follows); nothing reaches it: no JSR/JMP operand, branch, jump table word or lo/hi immediate pair for $C77E in the menu's code banks; its only CPU-read flag is the discarded read after the RTS at $C77D
     .byte $60
 ; data region $07C77F-$07C77F (unused): code: a second RTS after the RTS at $C77D that ends the game list drawer; nothing reaches it
     .byte $60
@@ -899,6 +902,7 @@ LC8A6:
     JSR QueueScreenBlock        ; C8C5
     RTS                         ; C8C8
 LC8C9:
+; data region $07C8C9-$07C8C9 (table): bank 03E $C8C9: low byte of word 0 ($0010) of the word table $C8C9, read by LDA $C8C9,X at $C83C and $C886 with X = Y * 2 for each set bit Y = 0-7 of the pad bytes copied to $D1/$D2 (loops at $C820-$C834, LSR $D1 / LSR $D2), each followed by LDA $C8CA,X for the high byte ($C841, $C88B), which recordings read; its own CPU-read flag is the discarded read after the RTS at $C8C8
     .byte $10
 LC8CA:
     .byte $00,$11,$00,$12,$00,$13,$00,$14,$00,$15,$00,$16,$00,$17,$00
@@ -973,6 +977,7 @@ LcdSendByte:
     RTS                         ; C96C
 GameNamePointers:
 ; pointers to the 50 game names, indexed by game (launch-table) number
+; data region $07C96D-$07C96D (table): bank 03E $C96D: low byte of word 0 ($C9D1, the name "Motor Rally") of the game name pointer table $C96D, read by LDA $C96D,Y at $C661 with Y = name number * 2 (the number from the list $CC06, $C64E-$C660), followed by LDA $C96E,Y for the high byte at $C666, which recordings read; its own CPU-read flag is the discarded read after the RTS at $C96C
     .addr LC9D1                 ; C96D
     .addr LC9DD                 ; C96F
     .addr LC9EA                 ; C971
@@ -1957,6 +1962,7 @@ LoadStageNumber:
     STA Addr8000Bank            ; D3CF
     JSR MapRom8000              ; D3D1
     RTS                         ; D3D4
+; data region $07D3D5-$07D3D5 (unused): code: bank 03E $D3D5, the opcode of STA $60, first byte of the uncalled library routine $D3D5-$D3FB (see $07D3D6); its only CPU-read flag is the discarded read after the RTS at $D3D4; no JSR/JMP operand, jump table word or lo/hi immediate pair for $D3D5 in the menu's code banks
     .byte $85
 ; data region $07D3D6-$07D3FB (unused): code: the library routine at $D3D5 (STA $60 map number, camera from $90-$93 into $62/$63/$66/$67, JSR $E7C3 map loader with the bank saved; RTS at $D3FB), the same code as Get It Right $E50B; no JSR/JMP or pointer to $D3D5 in the module's banks (its first byte is read only as the dummy read of the RTS at $D3D4)
     .byte $60,$A5,$91,$85,$62,$A5,$90,$4A,$4A,$4A,$4A,$85,$66,$A5,$93,$85
@@ -1977,6 +1983,7 @@ ClearScreenFrame:
     JSR ClearPaletteBuffer      ; D41A
     JSR EndFrame                ; D41D
     RTS                         ; D420
+; data region $07D421-$07D421 (unused): code: bank 03E $D421, the opcode of LDA $18, first byte of the uncalled routine $D421-$D427 (see $07D422: 8x16 sprites on); its only CPU-read flag is the discarded read after the RTS at $D420; no JSR/JMP operand, jump table word or lo/hi immediate pair for $D421 in the menu's code banks
     .byte $A5
 ; data region $07D422-$07D427 (unused): code: the rest of the routine at $D421 (LDA $18 / ORA #$20 / STA $18 / RTS: 8x16 sprites on); no JSR/JMP or pointer to $D421 in the module's banks
     .byte $18,$09,$20,$85,$18,$60
@@ -1985,6 +1992,7 @@ SetSprites8x8:
     AND #$DF                    ; D42A
     STA PPUCTRL_Shadow          ; D42C
     RTS                         ; D42E
+; data region $07D42F-$07D42F (unused): code: bank 03E $D42F, the opcode of LDA #$FE, first byte of the uncalled routine $D42F-$D437 (see $07D430: stop all sounds); its only CPU-read flag is the discarded read after the RTS at $D42E; no JSR/JMP operand, jump table word or lo/hi immediate pair for $D42F in the menu's code banks
     .byte $A9
 ; data region $07D430-$07D437 (unused): code: the rest of LDA #$FE / STA SndRequest ($05CD) / JSR $D445 / RTS at $D42F (stop all sounds); no JSR/JMP or pointer to $D42F in the module's banks
     .byte $FE,$8D,$CD,$05,$20,$45,$D4,$60
@@ -2008,6 +2016,7 @@ LD44F:
     ORA #$80                    ; D45A
     STA NMIFlag                 ; D45C
     RTS                         ; D45E
+; data region $07D45F-$07D45F (unused): code: bank 03E $D45F, the opcode of LDA #$00, first byte of the uncalled library routine $D45F-$D4A4 (see $07D460); its only CPU-read flag is the discarded read after the RTS at $D45E; no JSR/JMP operand, jump table word or lo/hi immediate pair for $D45F in the menu's code banks
     .byte $A9
 ; data region $07D460-$07D4A4 (unused): code: the routine at $D45F (absolute value of $14/$15 into $00/$01 with its sign in $04/$05/$0F, $12/$13 into $06/$07, JSR $D4C7 with the bank saved, then $02 + $80 + $59; RTS at $D4A4), the same code as Get It Right $E595; no JSR/JMP or pointer to $D45F in the module's banks
     .byte $00,$85,$05,$85,$04,$A9,$00,$85,$0F,$A5,$15,$10,$0A,$A9,$FF,$85

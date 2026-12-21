@@ -51,6 +51,7 @@ B081_A03A:
 B081_A04E:
     RTS                         ; A04E
 B081_A04F:
+; data region $10204F-$10204F (table): bank 081 $A04F: the low byte of the first word ($A051, animation-set group 0) of object type 1's table, which the type table word at $A003 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A050 by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A050 only as the second byte of this word); recordings read $A050, so the load before it read $A04F. Its own read flag is also the dummy read after the RTS at $A04E
     .addr B081_A051             ; A04F
 B081_A051:
     .addr B081_A053             ; A051
@@ -91,6 +92,7 @@ B081_A084:
 B081_A098:
     RTS                         ; A098
 B081_A099:
+; data region $102099-$102099 (table): bank 081 $A099: the low byte of the first word ($A09B, animation-set group 0) of object type 2's table, which the type table word at $A005 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A09A by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A09A only as the second byte of this word); recordings read $A09A, so the load before it read $A099. Its own read flag is also the dummy read after the RTS at $A098
     .addr B081_A09B             ; A099
 B081_A09B:
     .addr B081_A09D             ; A09B
@@ -127,6 +129,7 @@ B081_A0C4:
 B081_A0D8:
     RTS                         ; A0D8
 B081_A0D9:
+; data region $1020D9-$1020D9 (table): bank 081 $A0D9: the low byte of the first word ($A0DB, animation-set group 0) of object type 3's table, which the type table word at $A007 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A0DA by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A0DA only as the second byte of this word); recordings read $A0DA, so the load before it read $A0D9. Its own read flag is also the dummy read after the RTS at $A0D8
     .addr B081_A0DB             ; A0D9
 B081_A0DB:
     .addr B081_A0DD             ; A0DB
@@ -203,6 +206,7 @@ B081_A156:
     JSR SpawnPlayerDeathObject  ; A167
     RTS                         ; A16A
 B081_A16B:
+; data region $10216B-$10216B (table): bank 081 $A16B: the low byte of the first word ($A16D, animation-set group 0) of object type 4's table, which the type table word at $A009 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A16C by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A16C only as the second byte of this word); recordings read $A16C, so the load before it read $A16B. Its own read flag is also the dummy read after the RTS at $A16A
     .addr B081_A16D             ; A16B
 B081_A16D:
     .addr B081_A16F             ; A16D
@@ -214,6 +218,7 @@ B081_A171:
 B081_A17C:
     RTS                         ; A17C
 B081_A17D:
+; data region $10217D-$10217D (table): bank 081 $A17D: the low byte of the first word ($A17F, animation-set group 0) of object type 5's table, which the type table word at $A00B points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A17E by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A17E only as the second byte of this word); recordings read $A17E, so the load before it read $A17D. Its own read flag is also the dummy read after the RTS at $A17C
     .addr B081_A17F             ; A17D
 B081_A17F:
     .addr B081_A181             ; A17F
@@ -234,6 +239,7 @@ B081_A19A:
     JSR CheckShotHitsFormation  ; A19A
     RTS                         ; A19D
 B081_A19E:
+; data region $10219E-$10219E (table): bank 081 $A19E: the low byte of the first word ($A1A0) of object type 6's table, which the type table word at $A00D points to; the next line holds the rest of the chain. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 when an object of type 6 is converted; type 6 is the second shot type (table $A3CB entry 1). No recording had such an object: the byte's only read flag is the dummy read after the RTS at $A19D
     .byte $A0
 ; data region $10219F-$1021AC (table): bank 081 $A19E: object type 6 records (word chain to the handler, tick, frame count, speed and frame list = frame 6), read by EVTCVTFun ($E93E); laid out like type 5 at $A17D, whose same bytes the recordings read
     .byte $A1,$A2,$A1,$A4,$A1,$AD,$A1,$10,$01,$00,$FB,$00,$00,$06
@@ -260,6 +266,7 @@ B081_A1D9:
     JSR CheckDropHitsBarriers   ; A1D9
     RTS                         ; A1DC
 B081_A1DD:
+; data region $1021DD-$1021DD (table): bank 081 $A1DD: the low byte of the first word ($A1DF) of object type 8's table, which the type table word at $A011 points to; the next line holds the rest of the chain. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 when an object of type 8 is converted (dropped by kind-4 creatures, $B4B9 entry 4). No recording had such an object: the byte's only read flag is the dummy read after the RTS at $A1DC
     .byte $DF
 ; data region $1021DE-$1021EB (table): bank 081 $A1DD: object type 8 records (word chain to the handler, tick, frame count, speed and frame list = frame 7), read by EVTCVTFun ($E93E); laid out like type 7 at $A1BF
     .byte $A1,$E1,$A1,$E3,$A1,$EC,$A1,$10,$01,$80,$02,$00,$00,$07
@@ -303,6 +310,7 @@ RunPlayerDeathObject:
 B081_A27E:
     RTS                         ; A27E
 B081_A27F:
+; data region $10227F-$10227F (table): bank 081 $A27F: the low byte of the first word ($A281, animation-set group 0) of object type 11's table, which the type table word at $A017 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A280 by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A280 only as the second byte of this word); recordings read $A280, so the load before it read $A27F. Its own read flag is also the dummy read after the RTS at $A27E
     .addr B081_A281             ; A27F
 B081_A281:
     .addr B081_A283             ; A281
@@ -464,6 +472,7 @@ SpawnPlayerShot:
     JSR SpawnObjectSlots5to7    ; A3C7
     RTS                         ; A3CA
 B081_A3CB:
+; data region $1023CB-$1023CB (table): bank 081 $A3CB: entry 0 ($05, the shot object type for shot type 0) of the 2-entry table read by LDA $A3CB,Y at $A36A in SpawnPlayerShot with Y = ShotType $058A (0-1); the next line holds entry 1 and the second table. Its own read flag is also the dummy read after the RTS at $A3CA
     .byte $05
 ; data region $1023CC-$1023CE (table): bank 081 $A3CB/$A3CD: shot object type and $0C4A by shot type $058A (0-1; 1 after CollectShotTypeItem at $A541), read by SpawnPlayerShot ($A357)
     .byte $06
@@ -1021,6 +1030,7 @@ AddScoreAndDraw:
     PLA                         ; A91B
     TAX                         ; A91C
     RTS                         ; A91D
+; data region $10291E-$10291E (unused): bank 081 $A91E: the opcode of JSR $A925 that begins the routine at $A91E (JSR $A925 / JSR $B573 / RTS), which the next line identifies: its only caller is JSR $A91E at $A251 in the handler $A20A of object type 9, a type spawned only by the uncalled routine $B4C4, so the handler never runs. No other operand or pointer in banks 080-08F gives $A91E (the byte pair $1E $A9 at $E000 of bank 08F is the bank's first byte and the opcode of the never-run LDA #$FF at $E001, not a pointer). Its only read flag is the dummy read after the RTS at $A91D
     .byte $20
 ; data region $10291F-$10293C (unused): code: routine $A91E (from its second byte): JSR $A925 (counter $05A2 wraps at 10 into $05A3) and JSR $B573; its only caller is the JSR $A91E in the type-9 object handler $A20A, which never runs (no other JSR/JMP operand, pointer or immediate pair for $A91E/$A925 in banks 080-08F)
     .byte $25,$A9,$20,$73,$B5,$60,$EE,$A2,$05,$AD,$A2,$05,$C9,$0A,$B0,$01
@@ -1498,6 +1508,7 @@ SpawnTitleCursor:
     JSR SpawnObjectSlot0        ; AD54
     RTS                         ; AD57
 B081_AD58:
+; data region $102D58-$102D58 (table): bank 081 $AD58: entry 0 ($00) of the 3-entry object type table read by LDA $AD58,Y at $ACF9 in SpawnTitleCursor with Y = TitleCursor $0570 (0-2); entries 1 and 2 were read in recordings. Its own read flag is also the dummy read after the RTS at $AD57
     .byte $00,$01,$02
 B081_AD5B:
     .byte $3C,$7C,$B8
@@ -2034,6 +2045,7 @@ AnimateRandomCreature:
     STA CreatureState,Y         ; B3A7
     RTS                         ; B3AA
 B081_B3AB:
+; data region $1033AB-$1033AB (unused): bank 081 $B3AB: byte 0 ($00) of entry 0 of the 4-byte animation records read by LDA $B3AB,X at $B38D in AnimateRandomCreature with X = 4 x CreatureKind; the next line shows that entry 0 is never used (only creatures in state 2 are picked at $B383, and those have kinds 1-4). Its only read flag is the dummy read after the RTS at $B3AA
     .byte $00
 B081_B3AC:
 ; data region $1033AC-$1033AE (unused): bank 081 $B3AC-$B3AE: bytes 1-3 ($18,$0F,$12) of entry 0 of the animation records $B3AB (4 bytes per kind) read by AnimateRandomCreature ($B38D-$B39F, X = 4 x CreatureKind); only creatures in state 2 are picked ($B383), and those have kinds 1-4 (see $A4C2)
@@ -2168,6 +2180,7 @@ B081_B437:
     JSR SpawnObjectSlots8to15   ; B4B5
     RTS                         ; B4B8
 B081_B4B9:
+; data region $1034B9-$1034B9 (unused): bank 081 $B4B9: entry 0 ($07) of the drop object type table read by LDA $B4B9,Y at $B442 in DropFromColumn with Y = CreatureKind of the first creature in state 2 of the column ($B423); creatures in state 2 have kinds 1-4 (LoadFormationKinds; kind 0 is stored only for state-0 creatures at $B805, see the line for $A4C2), so entry 0 is never read, like entry 0 of the second table at $B4BE. Its only read flag is the dummy read after the RTS at $B4B8
     .byte $07,$07,$07,$07
 ; data region $1034BD-$1034BD (table): bank 081 $B4B9: drop object type by kind 1-4 (kind 4 gives type 8), read by DropFromColumn ($B442)
     .byte $08
@@ -2181,7 +2194,9 @@ B081_B4BE:
 ; data region $1034C4-$1034EB (unused): code: routine $B4C4 (JSR $B538; when $059E >= $059F and $059C = 0 fills the spawn record $0C42 with type 9 and JSR SpawnObjectSlots1to2 $ED19, $059C = 1), the only place that spawns object type 9; nothing calls it (no JSR/JMP operand, pointer or immediate pair for it in banks 080-08F)
     .byte $20,$38,$B5,$AD,$9E,$05,$CD,$9F,$05,$90,$F4,$A9,$00,$8D,$9E,$05
     .byte $AD,$9C,$05,$D0,$EA,$A9,$09,$8D,$42,$0C,$A9,$00,$8D,$43,$0C,$A9
-    .byte $00,$8D,$44,$0C,$A9,$00,$8D,$45,$0C
+    .byte $00,$8D,$44,$0C,$A9,$00,$8D,$45
+; data region $1034EC-$1034EC (unused): bank 081 $B4EC: the high operand byte of STA $0C45 at $B4EA inside the uncalled routine $B4C4 that the lines before and after identify (it stores the type-9 spawn record). Its only read flag is the wrong-page dummy read of the taken BEQ $B3EC at $B40F
+    .byte $0C
 ; data region $1034ED-$103500 (unused): code: middle of the uncalled routine $B4C4 (stores of the type-9 spawn record $0C42-$0C51)
     .byte $A9,$00,$8D,$48,$0C,$A9,$20,$8D,$46,$0C,$A9,$00,$8D,$47,$0C,$8D
     .byte $49,$0C,$A9,$05,$8D,$4A,$0C,$A9,$00,$8D,$4B,$0C,$A9,$FF,$8D,$4C
@@ -2809,6 +2824,7 @@ SetLevelBackdrop:
     STA PaletteBytes+28         ; B9B5
     RTS                         ; B9B8
 B081_B9B9:
+; data region $1039B9-$1039B9 (unused): bank 081 $B9B9: entry 0 ($21) of the backdrop colour table read by LDA $B9B9,Y at $B99D in SetLevelBackdrop with Y = LevelNumber $057E; the level is 1-9 whenever the routine runs (called at $AA50 after LevelNumber is set to 1 at $AA00/$AB51 or INC to 2-9 at $B9F9; 10 ends the game at $B9FF), so entry 0 is never read. Its only read flag is the dummy read after the RTS at $B9B8
     .byte $21,$21
 ; data region $1039BB-$1039C2 (table): bank 081 $B9B9: backdrop colour of levels 1-9, read by SetLevelBackdrop ($B99A)
     .byte $13,$03,$13,$03,$21,$03,$13,$21
@@ -2819,6 +2835,7 @@ SetLevelStage:
     STA StageNumber             ; B9C9
     RTS                         ; B9CB
 B081_B9CC:
+; data region $1039CC-$1039CC (unused): bank 081 $B9CC: entry 0 ($01) of the stage number table read by LDA $B9CC,Y at $B9C6 in SetLevelStage with Y = LevelNumber $057E; the level is 1-9 whenever the routine runs (called at $AA4A after LevelNumber is set to 1 at $AA00/$AB51 or INC to 2-9 at $B9F9; 10 ends the game at $B9FF), so entry 0 is never read. Its only read flag is the dummy read after the RTS at $B9CB
     .byte $01,$01
 ; data region $1039CE-$1039D5 (table): bank 081 $B9CC: stage number of levels 1-9, read by SetLevelStage ($B9C3)
     .byte $01,$01,$02,$02,$02,$03,$03,$03
@@ -3423,6 +3440,7 @@ SpawnPauseMessage:
     STA $05                     ; BF18
     JSR SpawnObjectSlots1to2    ; BF1A
     RTS                         ; BF1D
+; data region $103F1E-$103F1E (other): bank 081 $BF1E: the first byte of the $00 fill after the last code of the bank (RTS at $BF1D) that the next line identifies up to $BFFF; no operand, word or immediate pair in banks 080-08F gives $BF1E. Its only read flag is the dummy read after that RTS
     .byte $00
 ; data region $103F1F-$103FFF (other): bank 081 $BF1F-$BFFF: $00 fill after the last code of the bank up to the end of the 8 KB bank
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

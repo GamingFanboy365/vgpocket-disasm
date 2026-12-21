@@ -171,6 +171,7 @@ LE5A1:
     LDA PPUSTATUS               ; E5A1
     BPL LE5A1                   ; E5A4
     RTS                         ; E5A6
+; data region $24E5A7-$24E5A7 (unused): bank 127 $E5A7: first byte (LDA opcode) of the routine at $E5A7 (LDA $2002 / BPL $E5A7 / LDA $2002 / BMI $E5AC / RTS), which waits for PPUSTATUS bit 7 to be set and then clear; nothing reaches it: it follows the RTS at $E5A6, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 120-127 gives $E5A7; the read flag in the log is only the discarded read after the RTS at $E5A6; the bytes after it are noted at $E5A8
     .byte $AD
 ; data region $24E5A8-$24E5B1 (unused): never-run code inside a routine whose bytes before $E5A8 are identified: (operand of LDA $2002), BPL $E5A7, LDA $2002, BMI $E5AC, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 120-127 outside this run gives an address in it, and no decoded code branches into it
     .byte $02,$20,$10,$FB,$AD,$02,$20,$30,$FB,$60
@@ -287,6 +288,7 @@ WriteChrBanks:
     LDA ChrBank1C00             ; E6B0
     STA VT_CHR_1C00             ; E6B2
     RTS                         ; E6B5
+; data region $24E6B6-$24E6B6 (unused): bank 127 $E6B6: first byte (JSR opcode) of the routine at $E6B6 (JSR $E6BA / RTS), a kernel wrapper around ReadPadsTwice ($E6BA); nothing reaches it: it follows the RTS at $E6B5, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 120-127 gives $E6B6; the read flag in the log is only the discarded read after the RTS at $E6B5; the bytes after it are noted at $E6B7
     .byte $20
 ; data region $24E6B7-$24E6B9 (unused): never-run code inside a routine whose bytes before $E6B7 are identified: (operand of JSR $E6BA), RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 120-127 outside this run gives an address in it, and no decoded code branches into it
     .byte $BA,$E6,$60
@@ -603,6 +605,7 @@ LoadStageNumber:
     STA StageStartNametable     ; E9AD
     JSR LoadStage               ; E9AF
     RTS                         ; E9B2
+; data region $24E9B3-$24E9B3 (unused): bank 127 $E9B3: first byte (STA opcode) of the routine at $E9B3 (STA $61 / LDA $92 / STA $63 / LDA $91 / LSR / LSR / LSR / LSR / STA $67 / LDA $94 / STA $64 / LDA $93 / LSR / LSR ...), the kernel's map position setup (camera $91-$94 into $61/$63/$67/$64/$68, then JSR $EF61); nothing reaches it: it follows the RTS at $E9B2, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 120-127 gives $E9B3; the read flag in the log is only the discarded read after the RTS at $E9B2; the bytes after it are noted at $E9B4
     .byte $85
 ; data region $24E9B4-$24E9D3 (unused): never-run code inside a routine whose bytes before $E9B4 are identified: (operand of STA $61), LDA $92, STA $63, LDA $91, LSR, LSR, LSR, LSR, STA $67, LDA $94, STA $64, LDA $93, LSR, LSR, LSR, LSR, STA $68, JSR $EF61, RTS, JMP $F4A1; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 120-127 outside this run gives $E9D1, and no decoded code branches into it
     .byte $61,$A5,$92,$85,$63,$A5,$91,$4A,$4A,$4A,$4A,$85,$67,$A5,$94,$85
@@ -624,6 +627,7 @@ SetSprites8x16:
     ORA #$20                    ; E9E9
     STA PPUCTRL_Shadow          ; E9EB
     RTS                         ; E9ED
+; data region $24E9EE-$24E9EE (unused): bank 127 $E9EE: first byte (LDA opcode) of the routine at $E9EE (LDA $1D / AND #$DF / STA $1D / RTS), which clears bit 5 of $1D; nothing reaches it: it follows the RTS at $E9ED, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 120-127 gives $E9EE; the read flag in the log is only the discarded read after the RTS at $E9ED; the bytes after it are noted at $E9EF
     .byte $A5
 ; data region $24E9EF-$24E9FE (unused): never-run code inside a routine whose bytes before $E9EF are identified: (operand of LDA $1D), AND #$DF, STA $1D, RTS, LDA #$FE, STA $05CD, RTS, STA $05CD, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 120-127 outside this run gives its entry points $E9F5, $E9FB (the instructions after each RTS/JMP), and no decoded code branches into it
     .byte $1D,$29,$DF,$85,$1D,$60,$A9,$FE,$8D,$CD,$05,$60,$8D,$CD,$05,$60
@@ -1403,6 +1407,7 @@ LEF32:
     TAY                         ; EF3B
     RTS                         ; EF3C
 LEF3D:
+; data region $24EF3D-$24EF3D (unused): bank 127 $EF3D: entry 0 ($03) of the 4-byte attribute mask table at $EF3D ($03, $0C, $30, $C0: the two-bit field of each quadrant of an attribute byte), read by AND $EF3D,Y at $EE45 in the attribute part of the kernel's screen block routine $EDAB-$EF3C with Y = 0-3 (AND #$40 and five LSR give 0 or 2 in $0F at $EE2E, AND #$02 / LSR / CLC / ADC $0F / TAY add 0 or 1 at $EE3C): Y = 0 is the top-left quadrant; in this game the routine is never run: its only caller is JSR $EDAB at $EA52 in the kernel wrapper that saves $04/$05/$02/$03/$06/$07 in $17-$1C around JSR $ED18 and reloads them for this routine ($EA1F-$EA55), which nothing reaches either: no JSR/JMP operand or branch from outside gives an instruction address in $EA1F-$EA55, and no pointer word or lo/hi immediate pair in banks 120-127 gives its entry $EA1F; the same holds for $EDAB-$EF3C apart from that JSR; no recording reads the table (no read flag on $EF3D-$EF40); entries 1-3 at $EF3E are counted as copies of bytes that other games read
     .byte $03,$0C,$30,$C0
 LEF41:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0

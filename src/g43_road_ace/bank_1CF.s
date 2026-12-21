@@ -744,6 +744,7 @@ SetSprites8x8:
     AND #$DF                    ; E560
     STA PPUCTRL_Shadow          ; E562
     RTS                         ; E564
+; data region $39E565-$39E574 (unused): bank 1CF $E565-$E574: two kernel wrappers that nothing reaches: LDA #$FE / STA $05CD / JSR $E57B / RTS at $E565 (sound request "stop all", then end the frame) and STA $05CD / JSR $E57B / RTS at $E56E (sound request A); they follow the RTS at $E564, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 1C8-1CF gives $E565 or $E56E, and no JSR/JMP operand or branch gives an instruction address inside them; no recording reads or runs these bytes (no flags in the log)
     .byte $A9,$FE,$8D,$CD,$05,$20,$7B,$E5,$60,$8D,$CD,$05,$20,$7B,$E5,$60
 JmpClrACTFun:
 ; JMP ClrACTFun
@@ -1616,6 +1617,7 @@ LEB6A:
     TAY                         ; EB73
     RTS                         ; EB74
 LEB75:
+; data region $39EB75-$39EB75 (table): bank 1CF $EB75: entry 0 ($03) of the 4-byte attribute mask table at $EB75 ($03, $0C, $30, $C0: the two-bit field of each quadrant of an attribute byte), read by AND $EB75,Y at $EA7D in the attribute part of the kernel's screen block routine $E9E3-$EB74 with Y = 0-3 (AND #$40 and five LSR give 0 or 2 in $0F at $EA66, AND #$02 / LSR / CLC / ADC $0F / TAY add 0 or 1 at $EA74): Y = 0 is the top-left quadrant; the routine runs in this game (JSR $E9E3 at 1CE:$D5CB is executed in the recordings, and entries 1-3 at $EB76 have real read flags), so this entry is read by the same instruction whenever a copied cell is a top-left quadrant; the read flag in the log is no evidence by itself, since the discarded read after the RTS at $EB74 sets it too
     .byte $03,$0C,$30,$C0
 LEB79:
 ; data region $39EB79-$39EB85 (table): attribute ORA mask table, 16 entries, read by ORA $EB79,Y at $EB13 with Y = attribute quadrant (0-3) * 4 + palette (0-3)

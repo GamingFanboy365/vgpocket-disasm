@@ -613,7 +613,9 @@ LC8E3:
 LC8FD:
     JMP RunGameFrameLoop        ; C8FD
 ; data region $1BC900-$1BC902 (unused): bank 0DE $C900-$C902: start of a routine nothing calls (LDA $0602 / CMP #$08 / BEQ / JSR $D55C / JSR $D886 / JMP $C68F); no JSR/JMP or word in the game's code points to $C900
-    .byte $AD,$02,$06,$C9
+    .byte $AD,$02,$06
+; data region $1BC903-$1BC903 (unused): bank 0DE $C903: opcode of CMP #$08, the second instruction of the routine at $C900 (LDA $0602 / CMP #$08 / BEQ $C90A / JSR $D55C / JSR $D886 / JMP $C68F), which nothing reaches: it follows JMP $C68F at $C8FD, no JSR/JMP operand or branch from outside gives an instruction address in $C900-$C90F, and no pointer word or lo/hi immediate pair in banks 0D0-0DF gives its entry $C900 (not counted: the byte pairs at 0DE:$DBCF, 0DE:$DC3B, 0DE:$DCBB, 0DE:$DE4F: a $00 byte and the next byte in a table of byte values each followed by $00); the read flag in the log is only the discarded read of the page-crossing BNE at $C9F9; the bytes around it are noted at $C900 and $C904
+    .byte $C9
 ; data region $1BC904-$1BC917 (unused): bank 0DE $C904-$C917: rest of the uncalled routine at $C900 and the routine $C910 (JSR $E4F6 / LDA #$00 / STA $47 / RTS), which nothing calls either
     .byte $08,$F0,$03,$20,$5C,$D5,$20,$86,$D8,$4C,$8F,$C6,$20,$F6,$E4,$A9
     .byte $00,$85,$47,$60

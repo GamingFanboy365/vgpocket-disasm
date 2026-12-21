@@ -1519,6 +1519,7 @@ LCCB4:
 LCCB9:
     RTS                         ; CCB9
 LCCBA:
+; data region $17CCBA-$17CCBA (table): bank 0BE $CCBA: entry 0 ($01) of the scene map number table at $CCBA, read by LDA $CCBA,X at $C2E9 in LoadSceneMap with X = SceneNumber - 1 (LDX SceneNumber / DEX at $C2E5): SceneNumber is 0 after InitGame ($C166), PlayScene raises it (INC at $C208) before LoadSceneMap is called at $C21C, and CheckGameComplete ($CC11) ends the game when it reaches 5 (CMP #$05 / BCC), so X = 0-3 and scene 1 reads this entry (entries 1-3 at $CCBB-$CCBD have real read flags); the read flag in the log is no evidence by itself, since the discarded read after the RTS at $CCB9 sets it too; the bytes after it are read in the recordings
     .byte $01,$02,$00,$03
 LCCBE:
 ; data region $17CCBE-$17CCBE (unused): entry 0 of the per-scene object limit table $CCBE: SpawnRoadObject reads it with LDX SceneNumber / CMP $CCBE,X ($C6C3), and runs only from the PlayScene loop ($C254), which is entered after INC SceneNumber at $C208 (InitGame sets SceneNumber to 0 at $C166; CheckGameComplete ends the game after scene 5), so the index is 1-5 and entry 0 is never read

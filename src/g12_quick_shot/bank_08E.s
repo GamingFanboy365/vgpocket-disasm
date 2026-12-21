@@ -978,6 +978,7 @@ LC96A:
     TAY                         ; C96D
     RTS                         ; C96E
 LC96F:
+; data region $11C96F-$11C96F (table): bank 08E $C96F: entry 0 ($03) of the 4-entry attribute mask table ($03 $0C $30 $C0), read by AND $C96F,Y at $C87D with Y = ((($04 + $17) AND $40) >> 5) + ((($04 + $17) AND $02) >> 1), 0-3 (computed at $C861-$C87A); the rest of the table is counted as a copy of the same table in other games. No recording ran this copy of the routine (decoded statically)
     .byte $03,$0C,$30,$C0
 LC973:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
@@ -1238,6 +1239,7 @@ LCB30:
     LDA PPUMASK_Shadow          ; CB67
     STA PPUMASK                 ; CB69
     RTS                         ; CB6C
+; data region $11CB6D-$11CB7A (unused): bank 08E $CB6D-$CB7A: the first 14 bytes of a library map routine that nothing calls (LDA $5E / STA $60 / LDA $62 / STA $64 / LDA $66 / STA $68 / LDA #$1E, then from $CB7B, decoded as library code: PHA and $1E times BuildMapRow, WaitVBlankStart, NmiVramBurst and a step to the next row; RTS at $CBB5), the same routine as Fungi's $EF43; they decode as code from the byte after the RTS at $CB6C, and no operand, word or immediate pair in banks 080-08F gives $CB6D
     .byte $A5,$5E,$85,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A9,$1E
 LCB7B:
     PHA                         ; CB7B
@@ -1598,7 +1600,9 @@ LCDEB:
     .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
 ; data region $11CE18-$11CE36 (unused): code: rest of the uncalled map tile routine $CDEC
     .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
-    .byte $B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06
+    .byte $B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05
+; data region $11CE37-$11CE37 (unused): bank 08E $CE37: the opcode of the second ASL $04 in the shift chain of the uncalled map tile routine $CDEC that the lines before and after identify. Its only read flag is the wrong-page dummy read of the taken BEQ $CF37 at $CED9
+    .byte $06
 ; data region $11CE38-$11CE6D (unused): code: end of the uncalled routine $CDEC and start of the map tile routine $CE60 (the same code as Leap $D015 and Paddle Ball $F007), which nothing calls (no JSR/JMP operand, pointer or immediate pair for it in banks 080-08F)
     .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5
     .byte $04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00
@@ -2919,6 +2923,7 @@ SilenceSquare1:
     STA SQ1_HI                  ; D829
     STA Sq1RegCopy+3            ; D82C
     RTS                         ; D82F
+; data region $11D830-$11D830 (unused): bank 08E $D830: the opcode of LDA $0550 that begins UpdateEngineSpeed, the first routine of the engine-sound library that the next line identifies and that nothing in Quick Shot calls; no operand, word or immediate pair in banks 080-08F gives $D830. Its only read flag is the dummy read after the RTS at $D82F
     .byte $AD
 ; data region $11D831-$11D84A (unused): code: UpdateEngineSpeed $D830 (from its second byte) of the engine10 car-engine sound library (Quick Shot's copy is Leap's at -$1B8); nothing in Quick Shot calls into the library (no JSR/JMP operand, pointer or immediate pair for $D830-$DCA2 in banks 080-08F)
     .byte $50,$05,$8D,$4F,$05,$A2,$00,$BD,$32,$09,$49,$FF,$18,$69,$01,$85
@@ -2944,7 +2949,9 @@ SilenceSquare1:
     .byte $05,$09,$80,$8D,$55,$05,$A9,$03,$20,$D5,$DB,$60,$A9,$04,$20,$D5
     .byte $DB,$60,$AD,$55,$05,$09,$80,$8D,$55,$05,$A9,$05,$20,$D5,$DB,$60
     .byte $AD,$55,$05,$09,$80,$8D,$55,$05,$A9,$06,$20,$D5,$DB,$60,$60,$20
-    .byte $FC,$DB,$AD,$6B,$05
+    .byte $FC,$DB,$AD,$6B
+; data region $11D8FA-$11D8FA (unused): bank 08E $D8FA: the high operand byte of LDA $056B at $D8F8 in UpdateEngineSound ($D8F5) of the uncalled engine-sound library that the lines before and after identify. Its only read flag is the wrong-page dummy read of the taken BNE $D7FA at $D80C
+    .byte $05
 ; data region $11D8FB-$11D961 (unused): code: UpdateEngineSound $D8F5 of the uncalled engine10 sound library (see $11D831)
     .byte $D0,$F7,$AD,$55,$05,$29,$80,$D0,$F0,$AD,$55,$05,$29,$7F,$20,$49
     .byte $E1,$10,$D9,$63,$DB,$AD,$4F,$05,$4A,$AA,$BD,$63,$D9,$38,$FD,$64

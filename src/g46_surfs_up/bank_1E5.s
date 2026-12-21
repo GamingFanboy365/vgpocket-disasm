@@ -535,6 +535,7 @@ B1E5_8A43:
     LDX SndScratch              ; 8A43
     LDY SndScratch+1            ; 8A45
     RTS                         ; 8A47
+; data region $3CAA48-$3CAA48 (unused): bank 1E5 $8A48: the opcode of STA $0C6F that begins the sound-driver mute routine at $8A48 (ApplySoundMute in Fungi), whose rest the next line identifies; its only caller is JSR $8A48 at $8AB2 in the routine at $8A94, which nothing calls (no operand, word or immediate pair in banks 1E0-1E7 gives $8A94; the word $8A48 occurs only as that JSR operand). Its only read flag is the dummy read after the RTS at $8A47
     .byte $8D
 ; data region $3CAA49-$3CAA63 (unused): never-run code inside a routine whose bytes before $8A49 are identified: (operand of STA $0C6F), CMP #$00, BEQ $8A52, JMP $8965, LDA $0C1D, BNE $8A63, LDA $0C19, BEQ $8A63, LDX #$00, LDY #$00, JSR $8A6E, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 1E0-1E7 outside this run gives $8A52, and no decoded code branches into it
     .byte $6F,$0C,$C9,$00,$F0,$03,$4C,$65,$89,$AD,$1D,$0C,$D0,$0C,$AD,$19
@@ -640,6 +641,7 @@ B1E5_8B3F:
     JMP (SndPtr)                ; 8B5B
 B1E5_8B5E:
     RTS                         ; 8B5E
+; data region $3CAB5F-$3CAB5F (code): bank 1E5 $8B5F: the opcode of LDA $0CA3,X at $8B5F, the target of BEQ $8B5F at $8B23 in the never-run driver code that the lines for $8B0F-$8B2F identify (the fall-through of the BMI at $8B0A); the next line holds the rest up to JMP $8B27. Its only read flag is the dummy read after the RTS at $8B5E
     .byte $BD
 ; data region $3CAB60-$3CAB6E (code): code reachable from executed code but not decoded: BEQ at $8B23, reached by BMI fall-through at $8B0A
     .byte $A3,$0C,$85,$9E,$BD,$A6,$0C,$85,$9F,$20,$84,$91,$4C,$27,$8B
@@ -726,6 +728,7 @@ B1E5_8BFE:
     LDX SndCurChannel           ; 8BFE
     RTS                         ; 8C01
 B1E5_8C02:
+; data region $3CAC02-$3CAC03 (code): bank 1E5 $8C02-$8C03: LDA #$01, the target of BCC $8C02 at $8BE1 and BEQ $8C02 at $8BE3 in executed sound-driver code of ApplyChannelVolume (a nonzero volume that the subtraction of the attenuation $0C7F,X at $8BDE brings to 0 or below becomes 1; BNE $8BE5 at $8C04 then goes back to write it); neither branch was taken in recordings. Both bytes' read flags are dummy reads (byte after the RTS at $8C01; wrong-page read of the taken BCC $8D03 at $8CFC)
     .byte $A9,$01
 ; data region $3CAC04-$3CAC05 (unused): never-run code inside a routine whose bytes before $8C04 are identified: BNE $8BE5 (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 1E0-1E7 outside this run gives an address in it, and no decoded code branches into it
     .byte $D0,$DF
@@ -1406,7 +1409,9 @@ B1E5_90F4:
     BEQ B1E5_9120               ; 9103
     LDA SndEchoMode,X           ; 9105
     BMI B1E5_910D               ; 9108
-    .byte $20,$84
+    .byte $20
+; data region $3CB10B-$3CB10B (code): bank 1E5 $910B: the low operand byte of JSR $9184 at $910A, the fall-through of the executed BMI $910D at $9108, which recordings always took. Its only read flag is the wrong-page dummy read of the taken BEQ $920B at $91FC
+    .byte $84
 ; data region $3CB10C-$3CB10C (unused): never-run code inside a routine whose bytes before $910C are identified: (operand of JSR $9184) (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 1E0-1E7 outside this run gives an address in it, and no decoded code branches into it
     .byte $91
 B1E5_910D:
@@ -1757,7 +1762,9 @@ B1E5_93CB:
     .byte $C8,$B1,$92,$F0,$3F,$38,$E9,$50,$9D,$C3,$0C,$BD,$84,$0C,$09,$10
     .byte $9D,$84,$0C,$C8,$B1,$92,$29,$F0,$4A,$4A,$4A,$4A,$C9,$00,$F0,$16
     .byte $85,$94,$C6,$94,$F0,$0D,$BD,$1F,$0C,$18,$7D,$1F,$0C,$C6,$94,$D0
-    .byte $F9,$F0,$03,$BD,$1F,$0C,$9D,$BD,$0C,$B1,$92,$29
+    .byte $F9,$F0,$03,$BD,$1F,$0C,$9D,$BD,$0C,$B1,$92
+; data region $3CB406-$3CB406 (code): bank 1E5 $9406: the opcode of AND #$0F at $9406 (LDA ($92),Y / AND #$0F / STA $0CC1,X / INY / JMP $8DFE), between the never-run driver command handler the line before identifies and its rest in the next line. Its only read flag is the wrong-page dummy read of the taken BEQ $9506 at $94F9
+    .byte $29
 ; data region $3CB407-$3CB466 (code): code reachable from executed code but not decoded: LDA fall-through at $9404, reached by entry of the sound driver jump table read by the code at $932D
     .byte $0F,$9D,$C1,$0C,$C8,$4C,$FE,$8D,$BD,$84,$0C,$29,$EF,$9D,$84,$0C
     .byte $C8,$4C,$FE,$8D
@@ -1955,6 +1962,7 @@ B1E5_95D3:
     LDX SndCurChannel           ; 95D3
     RTS                         ; 95D6
 B1E5_95D7:
+; data region $3CB5D7-$3CB5D7 (code): bank 1E5 $95D7: the opcode of LDA #$30 at $95D7 (LDA #$30 / STA $400C / JSR $95FD / RTS, the rest is the next line): entry 3, the noise channel, of the per-channel end-of-sound jump table $9727 (.word $95D7 at $972D), read by LDA $9727,X at $9578/$957E with X = channel * 2. Its only read flag is the dummy read after the RTS at $95D6
     .byte $A9
 ; data region $3CB5D8-$3CB5DF (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $9575
     .byte $30,$8D,$0C,$40,$20,$FD,$95,$60
@@ -2125,6 +2133,7 @@ B1E5_96F9:
 B1E5_970C:
     RTS                         ; 970C
 B1E5_970D:
+; data region $3CB70D-$3CB70D (table): bank 1E5 $970D: entry 0 ($01) of the 12-entry drum sound table read by LDA $970D,X at $8E7A, X = the high nibble of the noise-channel stream byte; the next line holds entries 1-$B. No recording played a drum note (the reader has no execution flag): the byte's read flag is the dummy read after the RTS at $970C
     .byte $01
 ; data region $3CB70E-$3CB718 (table): noise-note to sound number table, 12 entries indexed by the note nibble (LDA $970D,X at $8E7A)
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B

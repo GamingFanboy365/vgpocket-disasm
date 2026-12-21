@@ -8,9 +8,10 @@ code/data log (flag 4, "CPU read") cannot tell them from real reads:
   B  a taken branch that crosses a page first reads the old page with the new
      low byte, (PC after the branch AND $FF00) OR (target AND $FF).
 
+  C  a taken branch also reads the opcode after it (the instruction it skips).
+
 A byte whose only flag is 4, that is not decoded as code, and that is the dummy
-address of an executed RTS/RTI or page-crossing branch is therefore not proven
-to be read. tools/progress.py does not count such a byte as identified from the
+address of an executed RTS/RTI or branch is therefore not proven to be read. tools/progress.py does not count such a byte as identified from the
 flag alone, and tools/tablegaps.py does not take it as the edge of a table. It
 still counts when something else identifies it (a region note, a copy, a table
 gap between two real reads).
@@ -28,7 +29,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 BRANCH = {0x10, 0x30, 0x50, 0x70, 0x90, 0xB0, 0xD0, 0xF0}
 
 def static_dummy(rom, flags, cmap, origins):
-    """{file offset of the dummy-read byte: (kind 'A' or 'B', file offset of the instruction)}"""
+    """{file offset of the dummy-read byte: (kind 'A', 'B' or 'C', file offset of the instruction)}"""
     out = {}
     for off in cmap:
         if not flags[off] & 1: continue
@@ -48,6 +49,8 @@ def static_dummy(rom, flags, cmap, origins):
                 if 0 <= rel < 0x2000:
                     d = bank * 0x2000 + rel
                     if flags[d] == 4 and d not in cmap: out.setdefault(d, ('B', off))
+            d = off + 2
+            if d >> 13 == bank and flags[d] == 4 and d not in cmap: out.setdefault(d, ('C', off))
     return out
 
 def main():
@@ -62,7 +65,7 @@ def main():
         org = c['origins'][bank]
         print('%06X %s bank %03X $%04X  %s at $%04X  %s' % (
             k, c['owner'][bank]['name'], bank, org + (k & 0x1FFF),
-            'RTS/RTI' if kind == 'A' else 'branch', org + (src & 0x1FFF),
+            {'A': 'RTS/RTI', 'B': 'branch (wrong page)', 'C': 'branch (next opcode)'}[kind], org + (src & 0x1FFF),
             'identified otherwise' if known[k] else 'unknown'))
     print('%d bytes, %d still unknown' % (len(d), sum(1 for k in d if not known[k])))
 

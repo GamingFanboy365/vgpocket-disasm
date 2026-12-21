@@ -646,7 +646,9 @@ LE481:
     .byte $00,$00,$01,$01,$01,$01,$00,$00,$00,$00,$00,$00,$01,$01,$01,$01
     .byte $01,$00,$01,$00,$01,$01,$01,$00,$01,$00,$01,$01,$00,$01,$01,$01
     .byte $00,$00,$00,$01,$01,$01,$01,$00,$00,$00,$00,$00,$00,$01,$01,$01
-    .byte $01,$00,$01,$00,$01,$01,$00,$00,$01,$00,$01
+    .byte $01,$00,$01,$00,$01,$01,$00,$00,$01,$00
+; data region $36E823-$36E823 (unused): bank 1B7 $E823: byte 10 of row 13 ($E819-$E838) of the 16 rows of 32 bytes of 0/1 at $E679-$E878, which are reached only through the word table $E659 (word 13 at $E673 = $E819); that table is read only by the kernel routine $E5C5, which nothing reaches (no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 1B0-1B7 gives $E5C5); the read flag in the log is only the discarded read of the page-crossing BEQ at $E8F4; the rows around it are noted at $E659 and $E824
+    .byte $01
 ; data region $36E824-$36E878 (unused): bank 1B7: the rest of the rows of 0/1 at $E679-$E878 pointed to by the unused word table $E659 (see $36E659)
     .byte $01,$00,$00,$01,$01,$00,$00,$00,$01,$01,$01,$01,$00,$00,$00,$00
     .byte $00,$00,$01,$01,$01,$01,$00,$01,$00,$01,$01,$00,$00,$01,$00,$00
@@ -1088,6 +1090,7 @@ StopObjectX:
     STA ObjSpeedXLo,X           ; EC78
     STA ObjSpeedXHi,X           ; EC7B
     RTS                         ; EC7E
+; data region $36EC7F-$36EC7F (unused): bank 1B7 $EC7F: first byte (JSR opcode) of the routine at $EC7F (JSR $EC67 / JSR $EC67 / RTS), which calls $EC67 twice; nothing reaches it: it follows the RTS at $EC7E, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 1B0-1B7 gives $EC7F; the read flag in the log is only the discarded read after the RTS at $EC7E; the bytes after it are noted at $EC80
     .byte $20
 ; data region $36EC80-$36EC90 (unused): bank 1B7: the rest of library routine $EC7F (JSR StopObjectY twice / RTS, its first byte identified) and routine $EC86 (EVTXPosiL - $0AF0,X / RTS), decoding cleanly; nothing calls $EC7F, and $EC86 is called only by the routine at $EC9C (JSR $EC86, JSR $EC91, RTS), which nothing calls (no JSR/JMP operand or word gives $EC9C) (Fun Moves $0FF:$EC90)
     .byte $67,$EC,$20,$67,$EC,$60,$BD,$40,$08,$38,$FD,$F0,$0A,$9D,$40,$08
@@ -1099,6 +1102,7 @@ UndoObjectMoveX:
     SBC ObjStepXLo,X            ; EC95
     STA EVTXPosiL,X             ; EC98
     RTS                         ; EC9B
+; data region $36EC9C-$36ECA2 (unused): bank 1B7 $EC9C-$ECA2: the kernel routine JSR $EC86 / JSR $EC91 / RTS (subtracts $0AF0,X and $0B20,X from the object position bytes), which nothing reaches: it follows the RTS at $EC9B, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 1B0-1B7 gives $EC9C, $EC9F or $ECA2; no recording reads or runs these bytes (no flags in the log)
     .byte $20,$86,$EC,$20,$91,$EC,$60
 SetObjectSpeed:
     LDA #$00                    ; ECA3
@@ -1144,6 +1148,7 @@ LECE3:
     TAX                         ; ECEC
     BNE LECE3                   ; ECED
     RTS                         ; ECEF
+; data region $36ECF0-$36ECF0 (unused): bank 1B7 $ECF0: first byte (STA opcode) of the routine at $ECF0 (STA $04 / LDA #$00 / STA $05 / ASL $04 / ROL $05 / ASL $04 / ROL $05 / LDA $04 / CLC / STA $04 / LDA $05 / STA $05 / LDY #$00 / JSR $ECA3 ...), a kernel helper (A * 4 into $04/$05, then JSR $ECA3 with Y = 0); nothing reaches it: it follows the RTS at $ECEF, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 1B0-1B7 gives $ECF0; the read flag in the log is only the discarded read after the RTS at $ECEF; the bytes after it are noted at $ECF1
     .byte $85
 ; data region $36ECF1-$36ED0C (unused): bank 1B7: library routine $ECF0 (A * 4 into $04/$05, LDY #0, JSR SetObjectSpeed $ECA3, RTS; its first byte is identified as a copy); nothing calls it (Fun Moves $0FF:$ED01)
     .byte $04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18
@@ -1277,6 +1282,7 @@ LEDFF:
 EmptyRoutine:
 ; a lone RTS, called before each spawn
     RTS                         ; EE13
+; data region $36EE14-$36EE14 (unused): bank 1B7 $EE14: first byte (LDA opcode) of the routine at $EE14 (LDA $0840,X / STA $12 / LDA $0850,X / STA $13 / LDA $0870,X / STA $14 / LDA $0880,X / STA $15 / RTS), which copies the position of object X ($0840/$0850/$0870/$0880,X) to $12-$15; nothing reaches it: it follows the RTS at $EE13, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 1B0-1B7 gives $EE14; the read flag in the log is only the discarded read after the RTS at $EE13; the bytes after it are noted at $EE15
     .byte $BD
 ; data region $36EE15-$36EE28 (unused): bank 1B7: library routine $EE14 (copy $0840/$0850/$0870/$0880,X to $12-$15 / RTS, its first byte identified), decoding cleanly; nothing calls it
     .byte $40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$70,$08,$85,$14,$BD,$80

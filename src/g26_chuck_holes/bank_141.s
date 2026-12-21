@@ -5,6 +5,7 @@
 ; data region $282000-$282000 (unused): bank 141 $A000: bank ID byte, the bank's offset in the module in 4 KB units ($02; bank 143 holds $06 and 147 $0E); nothing reads it; the object type table follows at $A001
     .byte $02
 B141_A001:
+; data region $282001-$282001 (table): bank 141 $A001: low byte of entry 0 (word $A025, object type 0, the player) of the object type table $A001, read by EVTCVTFun at $E947 (LDA $A001,Y with Y = 2 * the object type) just before the high byte $A002; $A002 is marked read by the recordings and is not a discarded-read address, so Y = 0 (a type-0 object) occurred there; $A001 itself is also the discarded read of the page-crossing branch at $A0EC, so its own flag is not the evidence
     .addr B141_A025             ; A001
     .addr B141_A22D             ; A003
     .addr B141_A354             ; A005
@@ -41,7 +42,9 @@ B141_A037:
 B141_A039:
     .byte $02,$03
 B141_A03B:
-    .byte $00,$01
+    .byte $00
+; data region $28203C-$28203C (table): bank 141 $A03C: second byte ($01) of the 2-frame animation list $A03B ($00,$01) that SetPlayerMovingRight stores in ObjAnimListLo/Hi (LDA #$3B / LDA #$A0 at $A1E1/$A1E6, executed), read by EVTActFun $EA59 (LDA ($04),Y with Y = ObjAnimFrame) when the frame index is 1; the player's action record $A02D has 2 frames (+3 = $02 at $A030), and the first byte $A03B is marked read by the recordings, like both bytes of the three sister lists $A035/$A037/$A039; its only flag in the recordings is the discarded read of the page-crossing branch at $A0D8
+    .byte $01
 B141_A03D:
     RTS                         ; A03D
 B141_A03E:
@@ -274,6 +277,7 @@ B141_A202:
     JSR StopObject              ; A207
     RTS                         ; A20A
 B141_A20B:
+; data region $28220B-$28220B (table): bank 141 $A20B: low byte of the handler word $A217 at +0 of action record $A20B (object type 0, group 0, set 0, action 1: entry 1 of action list $A029), read by EVTCVTFun $E9A4 (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A20C at $E9AA; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A217 runs), so this byte is really read; it is also the discarded read after the RTS at $A20A, which is why its own flag proves nothing
     .addr B141_A217             ; A20B
     .byte $10,$04,$00,$00,$00,$00,$0A,$FF,$0D,$FF
 B141_A217:
@@ -289,6 +293,7 @@ B141_A227:
     STA LifeLost                ; A229
     RTS                         ; A22C
 B141_A22D:
+; data region $28222D-$28222D (table): bank 141 $A22D: low byte of entry 0 (word $A22F, the set list) of the group list $A22D of object type 1 (type table $A001 entry 1), read by EVTCVTFun $E972 (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $A22E at $E977, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $A22C, so its own flag proves nothing
     .addr B141_A22F             ; A22D
 B141_A22F:
     .addr B141_A231             ; A22F
@@ -407,6 +412,7 @@ B141_A31E:
     JSR SetObjectAction         ; A342
     RTS                         ; A345
 B141_A346:
+; data region $282346-$282346 (table): bank 141 $A346: first byte (low byte of the handler word $A350) of the action-2 record $A346 of object type 1, entry 2 of its action list $A231, read by EVTCVTFun $E9A4 (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A347 at $E9AA; action 2 is set on a type-1 object by LDA #$02 / JSR SetObjectAction ($BF38) at $A264 and $A2E8 in its own handlers, and by CheckFallingObjectHit ($BB2E, called at $A276 and $A303; LDA #$02 at $BB50/$BB5E/$BB78); the rest of the record is noted at $A347; that did not happen in the recordings, and its only flag in the recordings is the discarded read after the RTS at $A345
     .addr B141_A350             ; A346
     .byte $01,$01
 ; data region $28234A-$28234D (table): bank 141: speed bytes +4-+7 (all zero) of action record $A346 (entry 2 of the action table at $A231), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
@@ -532,6 +538,7 @@ B141_A436:
     JSR SetObjectAction         ; A45A
     RTS                         ; A45D
 B141_A45E:
+; data region $28245E-$28245E (table): bank 141 $A45E: first byte (low byte of the handler word $A468) of the action-2 record $A45E of object type 2, entry 2 of its action list $A358, read by EVTCVTFun $E9A4 (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A45F at $E9AA; action 2 is set on a type-2 object by LDA #$02 / JSR SetObjectAction ($BF38) at $A38B and $A400 in its own handlers, and by CheckFallingObjectHit ($BB2E, called at $A41B); the rest of the record is noted at $A45F; that did not happen in the recordings, and its only flag in the recordings is the discarded read after the RTS at $A45D
     .addr B141_A468             ; A45E
     .byte $01,$01
 ; data region $282462-$282465 (table): bank 141: speed bytes +4-+7 (all zero) of action record $A45E (entry 2 of the action table at $A358), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
@@ -614,6 +621,7 @@ B141_A4F5:
     LDA TypeDtoFBelow           ; A504
     BEQ B141_A4F4               ; A507
     LDA Type3Column             ; A509
+; data region $28250C-$28250D (code): bank 141 $A50C-$A50D: opcode and low operand byte of STA $0574 at $A50C, the instruction after the decoded LDA $0597 at $A509, which falls into it (the rest is noted at $A50E); not executed in the recordings: $A50C is flagged only by the discarded read of the page-crossing branch at $A5B2; $A50D is flagged only by the discarded read of the page-crossing branch at $A5C9
     .byte $8D,$74
 ; data region $28250E-$28251D (code): code that decoded code at $A509 (bank 141) branches, falls or calls into; not decoded by disasm.py
     .byte $05,$AD,$98,$05,$8D,$73,$05,$20,$1D,$B4,$A9,$02,$20,$38,$BF,$60
@@ -696,6 +704,7 @@ B141_A5C1:
     STA Type4Row                ; A5EB
     LDA Type4Row                ; A5EE
     STA CellRow                 ; A5F1
+; data region $2825F4-$2825F4 (code): bank 141 $A5F4: opcode byte of LDA $0599 at $A5F4, the instruction after the decoded STA $0573 at $A5F1, which falls into it (the rest is noted at $A5F5); not executed in the recordings: $A5F4 is flagged only by the discarded read of the page-crossing branch at $A507
     .byte $AD
 ; data region $2825F5-$28260B (code): code that decoded code at $A5F1 (bank 141) branches, falls or calls into; not decoded by disasm.py
     .byte $99,$05,$8D,$74,$05,$A9,$33,$8D,$94,$05,$20,$4E,$B8,$A9,$02,$9D
@@ -958,7 +967,9 @@ B141_A8CF:
     .byte $AD,$A9,$05,$8D,$73,$05,$AD,$A8,$05,$8D,$74,$05,$20,$2E,$BB,$BD
     .byte $68,$08,$CD,$AB,$05,$B0,$10,$A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62
     .byte $0D,$A9,$00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$A9,$05,$8D,$73,$05
-    .byte $AD,$A8,$05,$8D,$74,$05,$AD,$7C
+    .byte $AD,$A8,$05,$8D,$74,$05
+; data region $282905-$282906 (code): bank 141 $A905-$A906: opcode and low operand byte of LDA $057C (LevelIndex) at $A905 in the handler $A8CF of action record $A8C6, between the two parts of that handler noted at $A8CF and $A907 (STA $0574 at $A902 before it, ASL A / TAY / LDA $BF22,Y after it); reached in line; the handler did not run in the recordings: $A905 is flagged only by the discarded read of the page-crossing branch at $A99C and $A906 by the one at $A9C2
+    .byte $AD,$7C
 ; data region $282907-$28295F (code): bank 141 $A907-$A95F: the rest of handler $A8CF (target-cell table $BF22 by LevelIndex, JSR $B84E/$BDC1/$BDEB/$B393/$BF38, RTS at $A93A and $A95F); $A905-$A906 are identified as copies
     .byte $05,$0A,$A8,$B9,$22,$BF,$CD,$74,$05,$D0,$29,$B9,$23,$BF,$CD,$73
     .byte $05,$D0,$21,$AD,$CD,$05,$F0,$1B,$CE,$CD,$05,$A9,$11,$8D,$94,$05
@@ -1042,6 +1053,7 @@ B141_A9AB:
     JSR WriteGridCell           ; A9F8
     LDA #$03                    ; A9FB
     STA ObjHitClass,X           ; A9FD
+; data region $282A00-$282A00 (code): bank 141 $AA00: opcode byte of LDA #$01 at $AA00, the instruction after the decoded STA $0AF2,X at $A9FD, which falls into it (the rest is noted at $AA01); not executed in the recordings: $AA00 is flagged only by the discarded read of the page-crossing branch at $AAEF
     .byte $A9
 ; data region $282A01-$282A04 (code): code that decoded code at $A9FD (bank 141) branches, falls or calls into; not decoded by disasm.py
     .byte $01,$20,$38,$BF
@@ -1235,6 +1247,7 @@ B141_AC54:
 B141_AC68:
     RTS                         ; AC68
 B141_AC69:
+; data region $282C69-$282C69 (table): bank 141 $AC69: low byte of the handler word $AC73 at +0 of action record $AC69 (object type 9, group 0, set 0, action 1: entry 1 of action list $AC44), read by EVTCVTFun $E9A4 (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $AC6A at $E9AA; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $AC73 runs), so this byte is really read; it is also the discarded read after the RTS at $AC68, which is why its own flag proves nothing
     .addr B141_AC73             ; AC69
     .byte $30,$02,$00,$00,$00,$00,$0F,$FF
 B141_AC73:
@@ -1247,6 +1260,7 @@ B141_AC73:
 B141_AC82:
     RTS                         ; AC82
 B141_AC83:
+; data region $282C83-$282C83 (table): bank 141 $AC83: low byte of the handler word $AC8C at +0 of action record $AC83 (object type 9, group 0, set 0, action 2: entry 2 of action list $AC44), read by EVTCVTFun $E9A4 (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $AC84 at $E9AA; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $AC8C runs), so this byte is really read; it is also the discarded read after the RTS at $AC82, which is why its own flag proves nothing
     .addr B141_AC8C             ; AC83
     .byte $20,$01,$00,$00,$00,$00,$FF
 B141_AC8C:
@@ -1254,6 +1268,7 @@ B141_AC8C:
     STA LevelRunning            ; AC8E
     RTS                         ; AC91
 B141_AC92:
+; data region $282C92-$282C92 (table): bank 141 $AC92: low byte of entry 0 (word $AC94, the set list) of the group list $AC92 of object type 11 (type table $A001 entry 11), read by EVTCVTFun $E972 (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $AC93 at $E977, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $AC91, so its own flag proves nothing
     .addr B141_AC94             ; AC92
 B141_AC94:
     .addr B141_AC96             ; AC94
@@ -1293,6 +1308,7 @@ B141_ACCE:
     STA ObjConvert,X            ; ACDA
     RTS                         ; ACDD
 B141_ACDE:
+; data region $282CDE-$282CDE (table): bank 141 $ACDE: low byte of the handler word $ACE8 at +0 of action record $ACDE (object type 11, group 0, set 0, action 1: entry 1 of action list $AC96), read by EVTCVTFun $E9A4 (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $ACDF at $E9AA; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $ACE8 runs), so this byte is really read; it is also the discarded read after the RTS at $ACDD, which is why its own flag proves nothing
     .addr B141_ACE8             ; ACDE
     .byte $05,$02,$00,$00,$00,$00,$12,$13
 B141_ACE8:
@@ -1318,6 +1334,7 @@ B141_AD08:
     STA ObjConvert,X            ; AD14
     RTS                         ; AD17
 B141_AD18:
+; data region $282D18-$282D18 (table): bank 141 $AD18: first byte (low byte of the handler word $AD22) of the action-2 record $AD18 of object type 11, entry 2 of its action list $AC96, read by EVTCVTFun $E9A4 (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $AD19 at $E9AA; action 2 is set on a type-11 object by CheckHitClearSideCells ($BA09: LDA #$02 / JSR SetObjectAction at $BAB1), which the type's handlers call at $ACB3 and $ACED; the rest of the record is noted at $AD19; that did not happen in the recordings, and its only flag in the recordings is the discarded read after the RTS at $AD17
     .addr B141_AD22             ; AD18
     .byte $10,$02
 ; data region $282D1C-$282D1F (table): bank 141: speed bytes +4-+7 (all zero) of action record $AD18 (entry 2 of the action table at $AC96), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
@@ -1559,6 +1576,7 @@ B141_AF08:
     CMP #$03                    ; AF0D
     BEQ B141_AF19               ; AF0F
     CMP #$06                    ; AF11
+; data region $282F13-$282F13 (code): bank 141 $AF13: opcode byte of BEQ $AF19 at $AF13, the instruction after the decoded CMP #$06 at $AF11, which falls into it (the rest is noted at $AF14); not executed in the recordings: $AF13 is flagged only by the discarded read of the page-crossing branch at $AFEE
     .byte $F0
 ; data region $282F14-$282F18 (code): code reached by the fall-through of the instruction at $AF11 (bank 141) (decoded code) at $AF13; not decoded by disasm.py; single stray data read at $AF13 (no reader known; a dummy read)
     .byte $04,$C9,$04,$D0,$49
@@ -1676,6 +1694,7 @@ B141_AFDF:
 B141_B013:
     RTS                         ; B013
 B141_B014:
+; data region $283014-$283014 (table): bank 141 $B014: first byte (low byte of the handler word $B01D) of the action-1 record $B014 of object type 13, entry 1 of its action list $AF9C, read by EVTCVTFun $E9A4 (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $B015 at $E9AA; action 1 is set on a type-13 object by LDA #$01 / JSR SetObjectAction ($BF38) at $B00E in the type's own handler code; the rest of the record is noted at $B015; that did not happen in the recordings, and its only flag in the recordings is the discarded read after the RTS at $B013
     .addr B141_B01D             ; B014
     .byte $10,$01
 ; data region $283018-$28301B (table): bank 141: speed bytes +4-+7 (all zero) of action record $B014 (entry 1 of the action table at $AF9C), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
@@ -1771,6 +1790,7 @@ B141_B0EC:
 B141_B120:
     RTS                         ; B120
 B141_B121:
+; data region $283121-$283121 (table): bank 141 $B121: first byte (low byte of the handler word $B12A) of the action-1 record $B121 of object type 14, entry 1 of its action list $B0A9, read by EVTCVTFun $E9A4 (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $B122 at $E9AA; action 1 is set on a type-14 object by LDA #$01 / JSR SetObjectAction ($BF38) at $B11B in the type's own handler code; the rest of the record is noted at $B122; that did not happen in the recordings, and its only flag in the recordings is the discarded read after the RTS at $B120
     .addr B141_B12A             ; B121
     .byte $10,$01
 ; data region $283125-$283128 (table): bank 141: speed bytes +4-+7 (all zero) of action record $B121 (entry 1 of the action table at $B0A9), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
@@ -1858,12 +1878,14 @@ B141_B1F9:
     STA CellRow                 ; B217
     LDA TypeFColumn             ; B21A
     STA CellColumn              ; B21D
+; data region $283220-$283220 (code): bank 141 $B220: opcode byte of JSR $B41D at $B220, the instruction after the decoded STA $0574 at $B21D, which falls into it (the rest is noted at $B221); not executed in the recordings: $B220 is flagged only by the discarded read of the page-crossing branch at $B2FA
     .byte $20
 ; data region $283221-$28322C (code): code that decoded code at $B21D (bank 141) branches, falls or calls into; not decoded by disasm.py
     .byte $1D,$B4,$A9,$09,$9D,$F2,$0A,$A9,$01,$20,$38,$BF
 B141_B22D:
     RTS                         ; B22D
 B141_B22E:
+; data region $28322E-$28322E (table): bank 141 $B22E: first byte (low byte of the handler word $B237) of the action-1 record $B22E of object type 15, entry 1 of its action list $B1B6, read by EVTCVTFun $E9A4 (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $B22F at $E9AA; action 1 is set on a type-15 object by LDA #$01 / JSR SetObjectAction ($BF38) at $B228 in the type's own handler code (noted at $B221); the rest of the record is noted at $B22F; that did not happen in the recordings, and its only flag in the recordings is the discarded read after the RTS at $B22D
     .addr B141_B237             ; B22E
     .byte $10,$01
 ; data region $283232-$283235 (table): bank 141: speed bytes +4-+7 (all zero) of action record $B22E (entry 1 of the action table at $B1B6), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
@@ -1916,6 +1938,7 @@ B141_B2D1:
     JSR CheckPlayerTouchOpensCell; B2D1
     RTS                         ; B2D4
 B141_B2D5:
+; data region $2832D5-$2832D5 (table): bank 141 $B2D5: first byte (low byte of the handler word $B2DF) of the action-1 record $B2D5 of object type 16, entry 1 of its action list $B2C3, read by EVTCVTFun $E9A4 (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $B2D6 at $E9AA; action 1 is set on a type-16 object by CheckPlayerTouchOpensCell ($BB88: LDA #$01 / STA ObjAction,X at $BBF0), which the type's handler calls at $B2D1; the rest of the record is noted at $B2D6; that did not happen in the recordings, and its only flag in the recordings is the discarded read after the RTS at $B2D4
     .addr B141_B2DF             ; B2D5
     .byte $01,$01
 ; data region $2832D9-$2832DC (table): bank 141: speed bytes +4-+7 (all zero) of action record $B2D5 (entry 1 of the action table at $B2C3), read by SetObjectSpeed from EVTCVTFun ($E9D7) only when ObjConvert bit 5 is clear (BNE at $E9C1); the game sets these actions with ORA #$B0 (keep speed and animation: $ACD8, $AD12, $BB82, $BBFA), so the recordings never read them
@@ -1965,6 +1988,7 @@ B141_B320:
     STA ObjAnimListHi,X         ; B327
     RTS                         ; B32A
 B141_B32B:
+; data region $28332B-$28332B (table): bank 141 $B32B: low byte of entry 0 (word $B32D, the set list) of the group list $B32B of object type 10 (type table $A001 entry 10), read by EVTCVTFun $E972 (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $B32C at $E977, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $B32A, so its own flag proves nothing
     .addr B141_B32D             ; B32B
 B141_B32D:
 ; data region $28332D-$28332E (table): bank 141: object direction list at $B32D, 1 pointers up to the next table, read by EVTCVTFun with the low nibble of the object direction byte * 2
@@ -2132,6 +2156,7 @@ DrawCellType1:
     JSR WriteGridCell           ; B454
     RTS                         ; B457
 B141_B458:
+; data region $283458-$283458 (unused): bank 141 $B458: high byte of the row-0 word of the row-address table $B458 (word per grid row, high byte first, row * $80), read by LDA $B458,Y at $B362, $B398, $B3CE and $B422 in the cell drawers with Y = CellRow * 2; the level grid only has rows 3-13 (see the note at $B459, which marks rows 0-2 as unused for that reason), so Y is at least 6 and this byte is never read; those four LDAs are the only instructions naming $B458; its only flag in the recordings is the discarded read after the RTS at $B457
     .byte $00
 B141_B459:
 ; data region $283459-$28345D (unused): bank 141 $B459-$B45D: grid rows 0-2 of the row-address table $B458 (word per row, high byte first, row * $80), read by DrawCellBlockA84 and the other cell drawers ($B362/$B367, $B398/$B39D, $B3CE/$B3D3, $B422/$B427) with CellRow * 2; the level grid only has rows 3-13 (DrawLevelGridSlowly walks grid offsets $30-$DE), so these are never read ($B458 is marked read only by the dummy read after the RTS at $B457)
@@ -2930,6 +2955,7 @@ B141_BAF9:
     LDA CellValue               ; BAF9
     AND #$0F                    ; BAFC
     CMP #$04                    ; BAFE
+; data region $283B00-$283B00 (code): bank 141 $BB00: opcode byte of BNE $BB08 at $BB00, the instruction after the decoded CMP #$04 at $BAFE, which falls into it (the rest is noted at $BB01); not executed in the recordings: $BB00 is flagged only by the discarded read of the page-crossing branch at $BB8D
     .byte $D0
 ; data region $283B01-$283B17 (code): code reached by the fall-through of the instruction at $BAFE (bank 141) (decoded code) at $BB00; not decoded by disasm.py; single stray data read at $BB00 (no reader known; a dummy read)
     .byte $06,$AD,$77,$05,$8D,$D4,$05,$AD,$C3,$05,$8D,$74,$05,$AD,$C4,$05
@@ -3051,12 +3077,15 @@ CheckPlayerTouchOpensCell:
 B141_BC00:
     RTS                         ; BC00
 B141_BC01:
+; data region $283C01-$283C01 (unused): bank 141 $BC01: column byte of the level-0 entry of the cell table $BC01 (column, row per level), read by LDA $BC01,Y at $BBA3 and $BBB7 in CheckPlayerTouchOpensCell with Y = LevelIndex * 2; LevelIndex ($057C) is set to 1 (LDA #$01 / STA $057C at $A054 in bank 143) and only increased (INC $057C at $B4B2, its only other store), so Y is at least 2 and entry 0 is never read (its row byte $BC02 is noted as unused for the same reason); its only flag in the recordings is the discarded read after the RTS at $BC00
     .byte $00
 B141_BC02:
 ; data region $283C02-$283C02 (unused): bank 141 $BC02: the row byte of the level-0 entry of the cell table $BC01 (column, row per level), read by CheckPlayerTouchOpensCell at $BBA3/$BBA9/$BBB7/$BBBD with LevelIndex * 2; levels run 1-10 (INC $057C at $B4B2, CMP #$0B at $A107), so entry 0 is never read ($BC01 is marked read only by the dummy read after the RTS at $BC00)
     .byte $00
 ; data region $283C03-$283C05 (table): bank 141 $BC03-$BC05: level 1 and the column of level 2 of the cell table $BC01 (see $283C02), read by CheckPlayerTouchOpensCell with LevelIndex * 2 when the player touches the object (the path at $BB9E never ran in the recordings)
-    .byte $00,$00,$00,$00
+    .byte $00,$00,$00
+; data region $283C06-$283C06 (table): bank 141 $BC06: row byte of the level-2 entry of the cell table $BC01 (column, row per level; the entry is $BC05/$BC06), read by LDA $BC02,Y at $BBA9 and $BBBD in CheckPlayerTouchOpensCell with Y = LevelIndex * 2 = 4; LevelIndex runs 1-10, and the rest of levels 1-10 is noted at $BC03 and $BC07; the path at $BB9E did not run in the recordings, and its only flag in the recordings is the discarded read of the page-crossing branch at $BCF5
+    .byte $00
 ; data region $283C07-$283C16 (table): bank 141 $BC07-$BC16: levels 3-10 of the cell table $BC01 (see $283C02/$283C03); $BC06 is identified
     .byte $00,$00,$03,$0C,$08,$0B,$06,$03,$00,$00,$0E,$04,$06,$08,$00,$00
 CountOpenCellsBelowTypeD:
@@ -3452,6 +3481,7 @@ PlaceObjectAtCell:
     ADC #$08                    ; BF5B
     STA ObjYLo,X                ; BF5D
     RTS                         ; BF60
+; data region $283F61-$283F61 (code): bank 141 $BF61: opcode byte of LDA #$00 at $BF61, the first instruction of the routine $BF61 (the rest is noted at $BF62), called by JSR $BF61 at $B6E3 (code noted at $B6E3, reached by the decoded BCC at $B6E0); not executed in the recordings: $BF61 is flagged only by the discarded read after the RTS at $BF60
     .byte $A9
 ; data region $283F62-$283F7C (code): code that decoded code at $B6E0 (bank 141) branches, falls or calls into; not decoded by disasm.py
     .byte $00,$85,$04,$A9,$0B,$85,$05,$A9,$DA,$85,$02,$A9,$03,$85,$03,$A9
@@ -3471,6 +3501,7 @@ LoadSavedTypeCCell:
     LDA TypeCSavedColumn        ; BF93
     STA CellColumn              ; BF96
     RTS                         ; BF99
+; data region $283F9A-$283F9A (unused): bank 141 $BF9A: first byte of the $00 fill $BF9A-$BFFF after the last routine of the bank (STA $0574 / RTS, the RTS at $BF99); the fill is noted at $BF9B; nothing can fall into it (the byte before is an RTS) and no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 140-147 gives $BF9A and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $BF99
     .byte $00
 ; data region $283F9B-$283FFF (other): bank 141 $BF9B-$BFFF: $00 fill to the end of the bank after the last routine (RTS at $BF9A)
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

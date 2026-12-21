@@ -304,6 +304,7 @@ WriteChrBanks:
     LDA ChrBank1C00             ; E6B0
     STA VT_CHR_1C00             ; E6B2
     RTS                         ; E6B5
+; data region $2BE6B6-$2BE6B6 (unused): bank 15F $E6B6: the opcode of JSR $E6BA that begins the 4-byte routine at $E6B6 (JSR ReadPadsTwice / RTS), which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 158-15F gives $E6B6. Its only read flag is the dummy read after the RTS at $E6B5
     .byte $20
 ; data region $2BE6B7-$2BE6B9 (unused): rest of $E6B6 (JSR ReadPadsTwice / RTS) that nothing calls; no JSR/JMP operand, word or immediate pair for it in banks 15D-15F
     .byte $BA,$E6,$60
@@ -1469,6 +1470,7 @@ LEEFB:
     TAY                         ; EF04
     RTS                         ; EF05
 LEF06:
+; data region $2BEF06-$2BEF06 (table): bank 15F $EF06: entry 0 ($03) of the 4-entry attribute mask table ($03 $0C $30 $C0), read by AND $EF06,Y at $EE0E with Y = ((($04 + $17) AND $40) >> 5) + ((($04 + $17) AND $02) >> 1), 0-3 (computed at $EDF2-$EE0B); entries 1-3 were read in recordings. Entry 0's own read flag is also the dummy read after the RTS at $EF05
     .byte $03,$0C,$30,$C0
 LEF0A:
     .byte $00,$01,$02
@@ -1733,6 +1735,7 @@ LF0C5:
     LDA PPUMASK_Shadow          ; F0FC
     STA PPUMASK                 ; F0FE
     RTS                         ; F101
+; data region $2BF102-$2BF10F (unused): bank 15F $F102-$F10F: the first 14 bytes of a library map routine that nothing calls (LDA $5E / STA $60 / LDA $62 / STA $64 / LDA $66 / STA $68 / LDA #$1E, then from $F110, decoded as library code: PHA and $1E times the map row build, the vblank wait, the VRAM upload and a step to the next row), the same routine as Fungi's $EF43; they decode as code from the byte after the RTS at $F101, and no operand, word or immediate pair in banks 158-15F gives $F102
     .byte $A5,$5E,$85,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A9,$1E
 LF110:
     PHA                         ; F110

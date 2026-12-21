@@ -717,6 +717,7 @@ B1F5_8B05:
     LDX SndScratch              ; 8B05
     LDY SndScratch+1            ; 8B07
     RTS                         ; 8B09
+; data region $3EAB0A-$3EAB0A (unused): bank 1F5 $8B0A: first byte (STA opcode) of the sound driver's mute routine at $8B0A (STA $055D / CMP #$00 / BEQ $8B14 / JMP $8A27 / LDA $050B / BNE $8B25 / LDA $0507 / BEQ $8B25 / LDX #$00 / LDY #$00 / JSR $8B30 / RTS; the rest is noted at $8B0B); its only caller is the JSR $8B0A at $8B74 in the sound driver's frame-divider entry $8B56 (LDA $056A / BEQ / INC ... RTS, then at $8B6C the mute check), which nothing calls: no JSR/JMP operand, branch from outside, pointer word or lo/hi immediate pair in banks 1F0-1F7 gives $8B56 or $8B6C (the live driver enters at $8B77, the instruction after that JSR), and none gives an address inside the routine; the read flag in the log is only the discarded read after the RTS at $8B09
     .byte $8D
 ; data region $3EAB0B-$3EAB25 (unused): code: ApplySoundMute ($8B0A: STA $055D / CMP #0 / BEQ / JMP $8A27 / ... JSR $8B30 / RTS), the same code as ApplySoundMute in Fungi (file $0580F6) and Bird Craze ($2CA779); its only caller is the JSR $8B0A at $8B74 in the uncalled entry at $8B56
     .byte $5D,$05,$C9,$00,$F0,$03,$4C,$27,$8A,$AD,$0B,$05,$D0,$0C,$AD,$07
@@ -1498,6 +1499,7 @@ B1F5_90E5:
     AND #$BB                    ; 90FB
     ORA #$02                    ; 90FD
     STA SndChanFlags,X          ; 90FF
+; data region $3EB102-$3EB102 (code): bank 1F5 $9102: opcode of LDA $0572,X at $9102 in the sound driver, straight-line code after STA $0513,X at $90FF (decoded code); not run in the recordings; the read flag in the log is only the discarded read of the page-crossing BEQ at $91F8; the bytes after it are noted at $9103
     .byte $BD
 ; data region $3EB103-$3EB10C (code): bank 1F5 $9103-$910D: reached from the fall-through of STA $90FF
     .byte $72,$05,$29,$DF,$9D,$72,$05,$4C,$7D,$91
@@ -2173,6 +2175,7 @@ B1F5_9695:
     LDX SndCurChannel           ; 9695
     RTS                         ; 9698
 B1F5_9699:
+; data region $3EB699-$3EB699 (code): bank 1F5 $9699: first byte (LDA opcode) of the noise channel's end routine (LDA #$30 / STA $400C / JSR $96BF / RTS): entry 3 (word $9699 at $97EF) of the per-channel end-routine table $97E9, which the end-of-sound code reads at $963A/$9640 with X = channel * 2 (TXA / ASL A / TAX at $9637) and enters with JMP ($00F2) at $9648 when the sound on channel 3 (noise) ends; the read flag in the log is only the discarded read after the RTS at $9698; the rest is noted at $969A
     .byte $A9
 ; data region $3EB69A-$3EB6A1 (code): sound driver code, reached from the jump tables at $97E1, $97E9, $97F5, $9407 or from decoded driver code by branches and calls
     .byte $30,$8D,$0C,$40,$20,$BF,$96,$60
@@ -2242,6 +2245,7 @@ StartSoundRequest:
     LDA B1F5_9AB0,Y             ; 9707
     JSR StartSound              ; 970A
     RTS                         ; 970D
+; data region $3EB70E-$3EB70E (code): bank 1F5 $970E: first byte (STA opcode) of the drum-sound routine at $970E (STA $05CB / LDA #$3D / JSR $9720 / LDA $05CB / JSR $8A59 / TAY / LDA #$07 / RTS), the target of JMP $970E at $8F46 in the noise-channel note routine: taken for a drum-table value below $37 (CMP #$37 / BCS at $8F42), i.e. table entries 0-4 ($01-$05); the read flag in the log is only the discarded read after the RTS at $970D; the rest is noted at $970F
     .byte $8D
 ; data region $3EB70F-$3EB71F (code): bank 1F5 $970F-$9720: reached from the fall-through of LDX $8F3F
     .byte $CB,$05,$A9,$3D,$20,$20,$97,$AD,$CB,$05,$20,$59,$8A,$A8,$A9,$07
@@ -2337,6 +2341,7 @@ B1F5_97BB:
 B1F5_97CE:
     RTS                         ; 97CE
 B1F5_97CF:
+; data region $3EB7CF-$3EB7CF (table): bank 1F5 $97CF: entry 0 ($01, drum sound 1) of the noise-note to drum-sound table at $97CF, read by LDA $97CF,X at $8F3C in the noise-channel note routine $8F21 with X = the high nibble of the stream byte (four LSR at $8F23, TAX at $8F36; nibble $F returns at $8F30 and $C at $8F35, so X = 0-$B, $D or $E): a noise note with high nibble 0 reads this entry, and JMP $970E at $8F46 starts that sound; the read flag in the log is no evidence by itself, since the discarded read after the RTS at $97CE sets it too; entries 1-11 are noted at $97D0
     .byte $01
 ; data region $3EB7D0-$3EB7DA (table): bank 1F5: byte table read at $8F3D with X = command >> 4 (values $F and $C branch away before), entries 0-11 here (13-14 fall in the next table)
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B

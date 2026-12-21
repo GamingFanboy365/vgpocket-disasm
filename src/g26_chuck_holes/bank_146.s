@@ -923,6 +923,7 @@ LD730:
     TAY                         ; D733
     RTS                         ; D734
 LD735:
+; data region $28D735-$28D735 (table): bank 146 $D735: entry 0 ($03) of the 4-byte attribute mask table $D735 ($03,$0C,$30,$C0), read by AND $D735,Y at $D643 in CopyScreenAttribute with Y = 0-3 (two position bits: (v AND $40) >> 5 plus (v AND $02) >> 1, added into $0F and moved to Y by the TAY just before), so entry 0 is read when both bits are clear; the routine did not run in the recordings (entries 1-3 are counted as a copy of the same library table read in other games): no recording touches it
     .byte $03,$0C,$30,$C0
 LD739:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
@@ -1256,6 +1257,7 @@ LD988:
     CPX #$0E                    ; D989
     BNE LD95E                   ; D98B
     RTS                         ; D98D
+; data region $28D98E-$28D98E (unused): bank 146 $D98E: opcode byte ($A2) of LDX #$00, the first instruction of the routine $D98E-$D9CA that nothing calls (LDX #$00, LDA $0AF2,X, AND #$0F, BEQ $D9C5, LDA #$FF, STA $0E4C,X, JSR $D759, LDY #$19, LDA $0AF2,Y, AND #$0F, ... BNE $D990, RTS), the rest of which is noted at $D98F; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 140-147 gives $D98E and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $D98D
     .byte $A2
 ; data region $28D98F-$28D9CA (unused): bank 146 $D98F-$D9CA: the rest of a hit-check loop at $D98E (its first byte is identified): for object 0 when its hit class is set, mark $0E4C,X = $FF and test it against object 25 (HitCenterOfX $D759, HitCenterOfY $D7B0, TestHitOverlap $D807, RecordHit $D86A, partners into $0E4C), RTS at $D9CA; like CheckPlayerHits of other kernel games; no JSR/JMP operand, word or immediate pair gives $D98E
     .byte $00,$BD,$F2,$0A,$29,$0F,$F0,$2E,$A9,$FF,$9D,$4C,$0E,$20,$59,$D7

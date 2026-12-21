@@ -40,6 +40,7 @@ B19D_B831:
     STA ObjDispX,X              ; B842
     RTS                         ; B845
 B19D_B846:
+; data region $33B846-$33B846 (table): bank 19D $B846: first byte of the table of object type 1 (low byte of its word $B848, the list for animation set 0); it is reached through the word $B846 at $B803 and read by LDA ($02),Y at $E95A (Y = 0) in EVTCVTFun (bank 19F) when such an object is converted; the bytes after it have real read flags, so this byte was read on the same pass; the read flag in the log is no evidence by itself, since the discarded read after the RTS at $B845 sets it too; the bytes after it are read in the recordings
     .addr B19D_B848             ; B846
 B19D_B848:
     .addr B19D_B84A             ; B848
@@ -86,6 +87,7 @@ B19D_B8A4:
     JSR ClearObject             ; B8A4
     JSR SpawnObjectType2        ; B8A7
     RTS                         ; B8AA
+; data region $33B8AB-$33B8AB (unused): bank 19D $B8AB: a lone RTS right after the RTS at $B8AA: nothing reaches it (it does not end the code before it, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 198-19F gives $B8AB); the read flag in the log is only the discarded read after the RTS at $B8AA; the bytes after it are decoded as code
     .byte $60
 EraseSegmentTile:
 ; queues a 1x1 blank stage block at the screen address of $05BC/$05BD
@@ -181,6 +183,7 @@ SpawnObjectType2:
     JSR SpawnObjectSlots1to3    ; B97A
     RTS                         ; B97D
 B19D_B97E:
+; data region $33B97E-$33B97E (table): bank 19D $B97E: first byte of the table of object type 2 (low byte of its word $B980, the list for animation set 0); it is reached through the word $B97E at $B805 and read by LDA ($02),Y at $E95A (Y = 0) in EVTCVTFun (bank 19F) when such an object is converted; the bytes after it have real read flags, so this byte was read on the same pass; the read flag in the log is no evidence by itself, since the discarded read after the RTS at $B97D sets it too; the bytes after it are read in the recordings
     .addr B19D_B980             ; B97E
 B19D_B980:
     .addr B19D_B982             ; B980
@@ -221,6 +224,7 @@ B19D_B9C4:
     JSR ClearObject             ; B9CE
     RTS                         ; B9D1
 B19D_B9D2:
+; data region $33B9D2-$33B9D2 (table): bank 19D $B9D2: entry 0 ($18) of the Y list at $B9D2 (44 values and a $FF end mark) of the end-of-game object (type 2), read by LDA $B9D2,Y at $B996 in its handler $B98D with Y = the step $05C0: set to 0 when the object is spawned (STA at $B910) and raised by one after each read ($B9A0-$B9A6), so the first step reads this entry (the entries after it have real read flags); the read flag in the log is no evidence by itself, since the discarded read after the RTS at $B9D1 sets it too; the bytes after it are read in the recordings
     .byte $18,$20,$28,$30,$38,$40,$48,$50,$58,$60,$68,$70,$70,$68,$60,$58
     .byte $64,$68,$6C,$70,$70,$6C,$68,$64,$6A,$6C,$6E,$70,$70,$6E,$6C,$6A
     .byte $6D,$6E,$6F,$70,$70,$6F,$6F,$70,$70,$6F,$6F,$70,$FF
@@ -275,6 +279,7 @@ B19D_BA76:
     STA ObjConvert,X            ; BA82
     RTS                         ; BA85
 B19D_BA86:
+; data region $33BA86-$33BA86 (table): bank 19D $BA86: entry 0 ($CC) of the X list at $BA86 ($CC, $B8, $7C, $70 and a $FF end mark) of the pause object (type 3), read by LDA $BA86,Y at $BA48 in its handler $BA3F with Y = the step $05C3: set to 0 when the object is spawned (STA at $CE73) and raised by one after each read ($BA52-$BA58), so the first step reads this entry (entries 1-4 have real read flags); the read flag in the log is no evidence by itself, since the discarded read after the RTS at $BA85 sets it too; the bytes after it are read in the recordings
     .byte $CC,$B8,$7C,$70,$FF
 B19D_BA8B:
     .byte $02,$02,$01,$01
@@ -301,6 +306,7 @@ B19D_BA9A:
 B19D_BABA:
     RTS                         ; BABA
 B19D_BABB:
+; data region $33BABB-$33BABB (table): bank 19D $BABB: first byte of the action record at $BABB of object type 3 (the pause object): low byte of its handler word $BAC4. The record is entry 2 (word $BABB at $BA34) of the type's action table $BA30; action 2 is set by the handler of action 1 (LDA #$02 / STA ObjAction,X at $BAAA) when Start is pressed (PadPressed AND #$10 at $BA9A, BEQ $BABA at $BA9E not taken), and EVTCVTFun then reads this byte with LDA ($04),Y at $E98C (bank 19F, Y = 0) into the handler pointer; no recording takes that path (the record bytes after it have no read flag): the read flag in the log is only the discarded read after the RTS at $BABA; the rest of the record is noted at $BABC
     .addr B19D_BAC4             ; BABB
     .byte $04,$01,$00,$00,$00,$00,$0C
 B19D_BAC4:

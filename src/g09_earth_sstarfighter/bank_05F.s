@@ -356,6 +356,7 @@ DrawRoundIntroMessage:
     JSR JumpIndirect06          ; E2B9
     RTS                         ; E2BC
 LE2BD:
+; data region $0BE2BD-$0BE2BD (table): bank 05F $E2BD: low byte of entry 0 ($E2C1, player 1) of the two-word jump table $E2BD, read by LDA $E2BD,Y at $E2AF in DrawRoundIntroMessage $E2A7 with Y = (CurrentPlayer - 1) * 2; a traced run of Earth'sstarfighter reads it there with Y = 0
     .addr LE2C1                 ; E2BD
     .addr LE38D                 ; E2BF
 LE2C1:
@@ -369,6 +370,7 @@ LE2C1:
     JSR JumpIndirect06          ; E2D0
     RTS                         ; E2D3
 LE2D4:
+; data region $0BE2D4-$0BE2D4 (table): bank 05F $E2D4: low byte of entry 0 ($E2DE, round 0) of the player 1 round-intro jump table $E2D4, read by LDA $E2D4,Y at $E2C6 with Y = Round * 2; a traced run of Earth'sstarfighter reads it there with Y = 0
     .addr LE2DE                 ; E2D4
     .addr LE301                 ; E2D6
     .addr LE324                 ; E2D8
@@ -459,6 +461,7 @@ LE38D:
     JSR JumpIndirect06          ; E39C
     RTS                         ; E39F
 LE3A0:
+; data region $0BE3A0-$0BE3A0 (table): bank 05F $E3A0: low byte of entry 0 ($E3AA, round 0) of the player 2 round-intro jump table $E3A0 (entries 1-3 are the table line at $0BE3A2), read by LDA $E3A0,Y at $E392 with Y = Round * 2; a traced run of Earth'sstarfighter reads it there with Y = 0 (a two-player game)
     .addr LE3AA                 ; E3A0
 ; data region $0BE3A2-$0BE3A7 (table): LE3A0 entries 1-3 (player 2 intro handlers for rounds 1-3), read by LDA $E3A0,Y at $E392
     .addr LE3CD                 ; E3A2
@@ -492,7 +495,9 @@ LE3F0:
     .byte $20,$83,$C0,$A9,$70,$85,$46,$85,$48,$A9,$38,$85,$40,$20,$EE,$FA
     .byte $A9,$70,$85,$46,$A9,$60,$85,$48,$A9
 ; data region $0BE409-$0BE40A (code): player 2 round-2 intro handler (reached through LE3A0)
-    .byte $4C,$85,$40
+    .byte $4C,$85
+; data region $0BE40B-$0BE40B (code): bank 05F $E40B: operand of STA $40 at $E40A in the player 2 round-2 intro handler $E3F0-$E412 (entry 2 of the jump table $E3A0, read at $E392/$E397 with Y = Round * 2); the bytes before and after it are the code regions at $0BE409 and $0BE40C (LDA #$4C / STA $40 / JSR $FAEE / JSR $EDAB / RTS); no recording has player 2 start round 2; its CPU-read flag alone is the discarded wrong-page read of the taken BNE at $E4FB (target $E50B)
+    .byte $40
 ; data region $0BE40C-$0BE412 (code): player 2 round-2 intro handler tail: JSR $FAEE / JSR $EDAB / RTS
     .byte $20,$EE,$FA,$20,$AB,$ED,$60
 LE413:
@@ -611,6 +616,7 @@ LE529:
     STA PadPressed12            ; E529
     RTS                         ; E52B
 LE52C:
+; data region $0BE52C-$0BE52C (unused): bank 05F $E52C: input byte ($01) of entry 0 of the demo input table $E52C (2-byte input/timer entries), read only by LDA $E52C,Y at $E517 with Y = DemoInputIndex; the index and DemoInputTimer are both cleared at $E06B/$E06E, so the first call takes the timer-zero path at $E4FD, which adds 2 to the index (INY / INY / STY at $E500-$E502) before any read, and the index never goes down (its only stores are $E06B and $E502), so Y is 2 or more at $E517; the timer byte of the same entry is the unused region at $0BE52D; its CPU-read flag alone is the discarded read after the RTS at $E52B
     .byte $01
 LE52D:
 ; data region $0BE52D-$0BE52D (unused): timer byte of demo input entry 0: DemoInputIndex is set to 0 at $E06B and raised by 2 at $E500 before the first LDA $E52D,Y at $E505, so entry 0's timer is skipped
@@ -719,6 +725,7 @@ LE6CA:
     STA ScoreDigits+4           ; E6D5
     STA ScoreDigits+4           ; E6D8
     RTS                         ; E6DB
+; data region $0BE6DC-$0BE6DC (unused): bank 05F $E6DC: first byte of the $00 fill between the RTS at $E6DB and $E700 (the other 35 bytes are the region at $0BE6DD); no instruction operand, table word or lo/hi immediate pair in banks 040-05F gives $E6DC; that it is assembler fill is inferred from the unbroken run of $00; its CPU-read flag alone is the discarded read after the RTS at $E6DB
     .byte $00
 ; data region $0BE6DD-$0BE6FF (other): 35 bytes of $00 fill before $E700
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -1394,6 +1401,7 @@ GetRowVramAddresses:
     JSR GetRowAttributeAddress  ; ECE3
     RTS                         ; ECE6
 LECE7:
+; data region $0BECE7-$0BECE7 (table): bank 05F $ECE7: low byte of entry 0 ($2000) of the 15-word name table row address table $ECE7-$ED04 ($2000-$2380 in steps of $40), read by LDA $ECE7,X at $ED0E with X = (MapRow >> 4) * 2, the result stored to RowTilePpuAddr; a traced run of Earth'sstarfighter reads it there with X = 0
     .byte $00
 LECE8:
     .byte $20,$40,$20,$80,$20,$C0,$20,$00,$21,$40,$21,$80,$21,$C0,$21,$00
@@ -1502,6 +1510,7 @@ MapRoundBank:
     STA Bank8000Copy            ; EDAD
     STA VT_PRG_8000             ; EDAF
     RTS                         ; EDB2
+; data region $0BEDB3-$0BEDB3 (unused): bank 05F $EDB3: opcode of LDA #$FE, the first instruction of the never-run routine $EDB3-$EDBD (LDA #$FE / STA $0ECD / LDA #$01 / STA $0645 / RTS) whose remaining bytes are the unused region at $0BEDB4; no JSR/JMP operand, branch, table word or lo/hi immediate pair in banks 040-05F gives $EDB3 (the indexed reads LDA $ECE7,X / $ECE8,X at $ED0E/$ED14 take X = (MapRow >> 4) * 2 and stay below $ED07), and it follows an RTS, so nothing runs into it; its CPU-read flag alone is the discarded read after the RTS at $EDB2
     .byte $A9
 ; data region $0BEDB4-$0BEDBD (unused): never-run code inside a routine whose bytes before $EDB4 are identified: (operand of LDA #$FE), STA $0ECD, LDA #$01, STA $0645, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 040-05F outside this run gives an address in it, and no decoded code branches into it
     .byte $FE,$8D,$CD,$0E,$A9,$01,$8D,$45,$06,$60
@@ -1512,6 +1521,7 @@ PlayRoundMusic:
     ADC #$02                    ; EDC2
     STA SndRequest              ; EDC4
     RTS                         ; EDC7
+; data region $0BEDC8-$0BEDC8 (unused): bank 05F $EDC8: opcode of LDA #$00, the first instruction of the never-run routine $EDC8-$EDCD (LDA #$00 / STA $0645 / RTS) whose remaining bytes are the unused region at $0BEDC9; no JSR/JMP operand, branch, table word or lo/hi immediate pair in banks 040-05F gives $EDC8, and it follows an RTS, so nothing runs into it; its CPU-read flag alone is the discarded read after the RTS at $EDC7
     .byte $A9
 ; data region $0BEDC9-$0BEDCD (unused): never-run code inside a routine whose bytes before $EDC9 are identified: (operand of LDA #$00), STA $0645, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 040-05F outside this run gives an address in it, and no decoded code branches into it
     .byte $00,$8D,$45,$06,$60
@@ -1713,6 +1723,7 @@ MapSoundBank:
     STA Bank8000Copy            ; EF71
     JSR SetBank8000             ; EF73
     RTS                         ; EF76
+; data region $0BEF77-$0BEF77 (unused): bank 05F $EF77: first byte of the $00 fill between the RTS at $EF76 and $F000 (the other 136 bytes are the region at $0BEF78); no instruction operand, table word or lo/hi immediate pair in banks 040-05F gives $EF77; that it is assembler fill is inferred from the unbroken run of $00; its CPU-read flag alone is the discarded read after the RTS at $EF76
     .byte $00
 ; data region $0BEF78-$0BEFFF (other): 136 bytes of $00 fill before $F000
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -2402,6 +2413,7 @@ UpdateTopScores:
     JSR ResolveSameRank         ; F57A
     RTS                         ; F57D
 LF57E:
+; data region $0BF57E-$0BF57E (unused): bank 05F $F57E: low byte of entry 0 of the jump table $F57E, read by LDA $F57E,Y at $F56D in UpdateTopScores $F55D with Y = PlayerCount * 2; PlayerCount $0400 is stored as 1 or 2 by the select screen ($8F98, $8FA9, $900B in bank 041) before any game, so Y is 2 or 4 and entry 0 is never fetched; its high byte is the unused region at $0BF57F; its CPU-read flag alone is the discarded read after the RTS at $F57D
     .byte $00
 LF57F:
 ; data region $0BF57F-$0BF57F (unused): high byte of entry 0 of the jump table $F57E (LDA $F57E,Y / $F57F,Y at $F56D/$F572, Y = PlayerCount*2 = 2 or 4)
@@ -2770,6 +2782,7 @@ DrawBigScore:
     STA PPUDATA                 ; F88D
     RTS                         ; F890
 LF891:
+; data region $0BF891-$0BF891 (table): bank 05F $F891: first byte ($01) of the digit table $F891 (8 bytes per digit), read by LDA $F891,Y at $F691, $F6F5, $F75E, $F7C7 and $F830 in the number drawing code at $F68B-$F83F with Y = digit * 8 (three ASL A of a NumberDigits byte); a traced run of Earth'sstarfighter reads it there with Y = 0 (digit 0) at all five places
     .byte $01
 LF892:
     .byte $09
@@ -2808,6 +2821,7 @@ DrawPlayer1RankMark:
     JSR JumpIndirect06b         ; F8F7
     RTS                         ; F8FA
 LF8FB:
+; data region $0BF8FB-$0BF8FB (table): bank 05F $F8FB: low byte of entry 0 ($F907, a lone RTS for no rank) of the jump table $F8FB (6 words), read by LDA $F8FB,Y at $F8ED in DrawPlayer1RankMark $F8E8 with Y = Player1Rank * 2; a traced run of Earth'sstarfighter reads it there with Y = 0
     .addr LF907                 ; F8FB
     .addr LF908                 ; F8FD
     .addr LF912                 ; F8FF
@@ -2859,6 +2873,7 @@ DrawPlayer2RankMark:
     JSR JumpIndirect06b         ; F959
     RTS                         ; F95C
 LF95D:
+; data region $0BF95D-$0BF95D (table): bank 05F $F95D: low byte of entry 0 ($F969) of the jump table $F95D, read by LDA $F95D,Y at $F94F in DrawPlayer2RankMark $F94A with Y = Player2Rank * 2; a traced run of Earth'sstarfighter reads it there with Y = 0
     .addr LF969                 ; F95D
     .addr LF96A                 ; F95F
     .addr LF974                 ; F961
@@ -2895,6 +2910,7 @@ LF99C:
     JSR MapSceneBank            ; F9A7
     RTS                         ; F9AA
 LF9AB:
+; data region $0BF9AB-$0BF9AB (table): bank 05F $F9AB: first of the six bytes $F9AB-$F9B0 ($00,$00,$00,$00,$08,$00) that ReturnToMenu $F9B1 pushes on the stack with LDA $F9AB,Y / PHA at $F9F3 through LDA $F9B0,Y / PHA at $FA07; Y is 0 from the LDY #$00 at $F9B1 and no instruction between changes it, and the instruction at $F9F3 runs in recordings; its CPU-read flag alone is the discarded read after the RTS at $F9AA
     .byte $00
 LF9AC:
     .byte $00
@@ -3008,6 +3024,7 @@ RotateOamOffset:
     RTS                         ; FACC
 LFACD:
     RTS                         ; FACD
+; data region $0BFACE-$0BFACE (unused): bank 05F $FACE: opcode of LDA $45, the first instruction of the never-run entry $FACE-$FAED in front of DrawMetasprite $FAEE (LDA $45 / CMP #$40 / BCS $FACD, then the position $41-$44 minus $50-$53 into $46-$49, falling into DrawMetasprite) whose remaining bytes are the unused region at $0BFACF; every caller uses JSR $FAEE; no JSR/JMP operand, branch, table word or lo/hi immediate pair in banks 040-05F gives $FACE (the copy loop LDA $FA1F,X at $FA0D stops at $FA4A), and it follows the RTS at $FACD; its CPU-read flag alone is the discarded read after the RTS at $FACD
     .byte $A5
 ; data region $0BFACF-$0BFAED (unused): never-run code inside a routine whose bytes before $FACF are identified: (operand of LDA $45), CMP #$40, BCS $FACD, LDA $41, SEC, SBC $50, STA $46, LDA $42, SBC $51, STA $47, LDA $43, SEC, SBC $52, STA $48, LDA $44, SBC $53, STA $49 (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 040-05F outside this run gives an address in it, and no decoded code branches into it
     .byte $45,$C9,$40,$B0,$F9,$A5,$41,$38,$E5,$50,$85,$46,$A5,$42,$E5,$51
@@ -3206,6 +3223,7 @@ ClearPaletteToBlack:
 ; only calls BlackOutPalette
     JSR BlackOutPalette         ; FC37
     RTS                         ; FC3A
+; data region $0BFC3B-$0BFC3B (unused): bank 05F $FC3B: opcode of LSR $0502, the first instruction of the never-run routine $FC3B-$FC43 (LSR $0502 / BCC $FC43 / JSR $FD45 / RTS) whose remaining bytes are the unused region at $0BFC3C; no JSR/JMP operand, branch, table word or lo/hi immediate pair in banks 040-05F gives $FC3B, and it follows the RTS at $FC3A; its CPU-read flag alone is the discarded read after the RTS at $FC3A
     .byte $4E
 ; data region $0BFC3C-$0BFC43 (unused): never-run code inside a routine whose bytes before $FC3C are identified: (operand of LSR $0502), BCC $FC43, JSR $FD45, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 040-05F outside this run gives an address in it, and no decoded code branches into it
     .byte $02,$05,$90,$03,$20,$45,$FD,$60
@@ -3228,6 +3246,7 @@ LFC50:
     STA $0F                     ; FC63
     BCS LFC50                   ; FC65
     RTS                         ; FC67
+; data region $0BFC68-$0BFC68 (unused): bank 05F $FC68: opcode of LDY #$00, the first instruction of the routine $FC68 whose remaining bytes are the unused region at $0BFC69; its only callers are the JSR $FC68 at $FDD5 and $FE13, both inside the uncalled library block $FD5F-$FE7B; no JSR/JMP operand, branch, table word or lo/hi immediate pair in banks 040-05F gives $FC68 apart from those two; its CPU-read flag alone is the discarded read after the RTS at $FC67
     .byte $A0
 ; data region $0BFC69-$0BFC86 (unused): routine $FC68, called only by the JSRs at $FDD5 and $FE13 inside the uncalled library block $FD5F-$FE7B
     .byte $00,$B1,$0A,$18,$65,$10,$91,$0C,$20,$87,$FC,$20,$8E,$FC,$A5,$0E
@@ -3359,6 +3378,7 @@ UploadPaletteDma:
     LDA #$00                    ; FD59
     STA VT_DMACTRL              ; FD5B
     RTS                         ; FD5E
+; data region $0BFD5F-$0BFDFF (unused): bank 05F $FD5F-$FDFF: first part of the uncalled library block $FD5F-$FE7B (its rest is the unused region at $0BFE00), decoded in full with legal opcodes: $FD5F-$FD88 writes $0F to $4034, sets PPU address $3F01, writes $03 to $4014, sets PPU address $3FFF, copies $03FF to $2007 and clears $4034; $FD89-$FDB7 adds the signed 16-bit value at ($0A)+3/+4 to the 24-bit value at ($0A)+0..+2; $FDB8-$FDDE sets up $0A-$10 from $70 and calls $FC68; $FDDF-$FDEE looks for the first non-zero byte of $68,X and stores $30 when all are zero; $FDEF onwards continues into the next region; no byte of it is flagged as executed, no JSR/JMP operand or branch outside the block gives an address in it, and the only byte pairs in banks 040-05F equal to an entry address ($FD5F, $FD89, $FDB8, $FDDF, $FDEF) are $FD89 in tile graphics (bank 044 $8D3C, PPU-fetched, and bank 046 $81FC); LoadChrBankList's LDA $FD39,X at $FD1B takes X = 0-5 only; the three CPU-read flags in the run are discarded reads: $FD5F after the RTS at $FD5E, $FDF7 and $FDFF the wrong-page reads of the taken branches at $FD11 and $FD15
     .byte $A9,$0F,$8D,$34,$40,$A9,$3F,$8D,$06,$20,$A9,$01,$8D,$06,$20,$A9
     .byte $03,$8D,$14,$40,$A9,$3F,$8D,$06,$20,$A9,$FF,$8D,$06,$20,$AD,$FF
     .byte $03,$8D,$07,$20,$A9,$00,$8D,$34,$40,$60,$98,$48,$A0,$00,$B1,$0A
@@ -3512,6 +3532,7 @@ LFF68:
     BNE LFF61                   ; FF6C
     STA MulProduct+1            ; FF6E
     RTS                         ; FF70
+; data region $0BFF71-$0BFFF9 (unused): bank 05F $FF71-$FFF9: 137 bytes of $00 between the RTS at $FF70 that ends Multiply8x8To68 and the vectors at $FFFA; no instruction operand in banks 040-05F addresses the run, and the lo/hi immediate pairs that would form an address in it are unrelated instructions (LDX #$FF / TXS with LDA #$88 at $8EC8 in bank 041, CMP #$FF with AND #$80 at $8D67 in bank 054, ADC #$FF with CMP #$F0 / CMP #$F9 at $FB2A / $FB94); that it is assembler fill is inferred from the unbroken run of $00; the CPU-read flag of $FF71 alone is the discarded read after the RTS at $FF70
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

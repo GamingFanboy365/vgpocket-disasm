@@ -1099,6 +1099,7 @@ SilenceSquare1:
     STA SQ1_HI                  ; D8AB
     STA Sq1RegCopy+3            ; D8AE
     RTS                         ; D8B1
+; data region $36D8B2-$36D8B2 (unused): bank 1B6 $D8B2: first byte (LDA opcode) of the routine at $D8B2 (LDA $0550 / STA $054F / LDX #$00 / LDA $0920,X / EOR #$FF / CLC / ADC #$01 / STA $01 / LDA $0910,X / EOR #$FF / ADC #$00 / STA $00), UpdateEngineSpeed of the car-sound library ($0550 minus the object's Y speed / 8 into $054F); nothing reaches it: it follows the RTS at $D8B1, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 1B0-1B7 gives $D8B2; the read flag in the log is only the discarded read after the RTS at $D8B1; the bytes after it are noted at $D8B3
     .byte $AD
 ; data region $36D8B3-$36D8CC (unused): bank 1B6 $D8B3-$D8CC: a copy of the shared engine10 car-sound library (the same bytes as Fun Moves $0FE:$D72D-$DB9F, shifted by +$185): the rest of UpdateEngineSpeed ($D8B2: $0550 minus object 0's Y speed / 8 into $054F; engine10 $D4B7), up to the decoded code at $D8CD; nothing calls $D8B2 (no JSR/JMP operand, word or immediate pair gives it)
     .byte $50,$05,$8D,$4F,$05,$A2,$00,$BD,$20,$09,$49,$FF,$18,$69,$01,$85

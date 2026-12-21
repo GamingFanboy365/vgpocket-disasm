@@ -460,6 +460,7 @@ B1D5_871D:
     LDX SndScratch              ; 871D
     LDY SndScratch+1            ; 871F
     RTS                         ; 8721
+; data region $3AA722-$3AA722 (unused): bank 1D5 $8722: the opcode of STA $0E6F that begins the sound-driver mute routine at $8722 (ApplySoundMute in Fungi), which the next line identifies; its only caller is JSR $8722 at $878C in the routine at $876E, which nothing calls (no operand, word or immediate pair in banks 1D0-1D7 gives $876E; the word $8722 occurs only as that JSR operand). Its only read flag is the dummy read after the RTS at $8721
     .byte $8D
 ; data region $3AA723-$3AA73D (unused): sound driver routine at $8722 (STA $0E6F, JMP $863F when A is not 0, else JSR $8748 when $0E1D = 0 and $0E19 is not 0; RTS), called only from $878C in the routine at $876E below, which nothing calls; decodes cleanly
     .byte $6F,$0E,$C9,$00,$F0,$03,$4C,$3F,$86,$AD,$1D,$0E,$D0,$0C,$AD,$19
@@ -1848,6 +1849,7 @@ B1D5_92AD:
     LDX SndCurChannel           ; 92AD
     RTS                         ; 92B0
 B1D5_92B1:
+; data region $3AB2B1-$3AB2B1 (code): bank 1D5 $92B1: the opcode of LDA #$30 at $92B1 (LDA #$30 / STA $400C / JSR $92D7 / RTS, the rest is the next line): entry 3, the noise channel, of the per-channel end-of-sound jump table $9401 (.word $92B1 at $9407), read by LDA $9401,X at $9252/$9258 with X = channel * 2. Its only read flag is the dummy read after the RTS at $92B0
     .byte $A9
 ; data region $3AB2B2-$3AB2B9 (code): sound driver code, reached from the jump tables at $93F9, $9401, $940D, $901F or from decoded driver code by branches and calls
     .byte $30,$8D,$0C,$40,$20,$D7,$92,$60
@@ -1917,6 +1919,7 @@ PlayRequestedSound:
     LDA B1D5_96C8,Y             ; 931F
     JSR PlaySound               ; 9322
     RTS                         ; 9325
+; data region $3AB326-$3AB326 (code): bank 1D5 $9326: the opcode of STA $0EDD at $9326 (STA $0EDD / LDA #$3D / JSR $9338 / LDA $0EDD / JSR $8671 / TAY / LDA #$07 / RTS, the rest is the next line): the target of JMP $9326 at $8B5E in the drum-note code, taken for a drum sound number below $37 (CMP #$37 / BCS at $8B5A). Its only read flag is the dummy read after the RTS at $9325
     .byte $8D
 ; data region $3AB327-$3AB337 (code): sound driver code, reached from the jump tables at $93F9, $9401, $940D, $901F or from decoded driver code by branches and calls
     .byte $DD,$0E,$A9,$3D,$20,$38,$93,$AD,$DD,$0E,$20,$71,$86,$A8,$A9,$07
@@ -2012,6 +2015,7 @@ B1D5_93D3:
 B1D5_93E6:
     RTS                         ; 93E6
 B1D5_93E7:
+; data region $3AB3E7-$3AB3E7 (table): bank 1D5 $93E7: entry 0 ($01) of the drum sound table read by LDA $93E7,X at $8B54 in the drum-note code, X = the high nibble of the noise-channel stream byte; the next line holds entries 1-$B. No recording played a drum note (the reader is decoded statically): the byte's only read flag is the dummy read after the RTS at $93E6
     .byte $01
 ; data region $3AB3E8-$3AB3F2 (table): drum sound numbers for noise-channel notes 0-B, read at $8B54
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B

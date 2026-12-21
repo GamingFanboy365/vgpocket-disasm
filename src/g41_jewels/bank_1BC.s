@@ -198,6 +198,7 @@ B1BC_8AF0:
     LDX SndScratch              ; 8AF0
     LDY SndScratch+1            ; 8AF2
     RTS                         ; 8AF4
+; data region $378AF5-$378B0B (unused): code: bank 1BC $8AF5-$8B0B, the sound driver routine ApplySoundMute $8AF5 up to the opcode of LDY #$00 (its end is the region at $378B0C): STA $0E6F / CMP #$00 / BEQ $8AFF / JMP $8A12 / LDA $0E1D / BNE $8B10 / LDA $0E19 / BEQ $8B10 / LDX #$00 / LDY #$00, the same instructions as Fungi's $80F6 with $0Exx variables; its only caller is the JSR $8AF5 at $8B5F in the uncalled driver entry $8B41 (see $378B41), and the word $8AF5 occurs nowhere else in banks 1B8-1BF; the CPU-read flags on $8AF5 and $8B0B are discarded reads (after the RTS at $8AF4; the taken BNE at $8BEF to $8C0B reads $8B0B)
     .byte $8D,$6F,$0E,$C9,$00,$F0,$03,$4C,$12,$8A,$AD,$1D,$0E,$D0,$0C,$AD
     .byte $19,$0E,$F0,$07,$A2,$00,$A0
 ; data region $378B0C-$378B10 (unused): code: the end (LDY #$00 / JSR RestoreChannelRegisters / RTS) of ApplySoundMute at $8AF5, the same code as ApplySoundMute in Fungi (file $0580F6); its only caller is the JSR $8AF5 at $8B5E in the uncalled entry at $8B41
@@ -1633,6 +1634,7 @@ B1BC_9680:
     LDX SndCurChannel           ; 9680
     RTS                         ; 9683
 B1BC_9684:
+; data region $379684-$379684 (code): bank 1BC $9684: the opcode of LDA #$30 (then STA $400C / JSR $96AA / RTS in the code region at $379685), the channel 3 entry of the per-channel end-of-sound jump table $97D4 (word $9684 at $97DA, read by LDA $97D4,X at $9625/$962B with X = channel * 2 and * 2 + 1, then JMP ($0094) at $9633); its CPU-read flag alone is the discarded read after the RTS at $9683
     .byte $A9
 ; data region $379685-$37968C (code): sound driver code, reached from the jump tables at $97CC, $97D4, $97E0, $93F2 or from decoded driver code by branches and calls
     .byte $30,$8D,$0C,$40,$20,$AA,$96,$60
@@ -1702,6 +1704,7 @@ StartRequestedSound:
     LDA B1BC_9A9B,Y             ; 96F2
     JSR PlaySound               ; 96F5
     RTS                         ; 96F8
+; data region $3796F9-$3796F9 (code): bank 1BC $96F9: the opcode of STA $0EDD, first byte of the routine in the code region at $3796FA; reached by JMP $96F9 at $8F31 (after LDA $97BA,X / LDX $0E6A / CMP #$37 / BCS in the sound driver's command decoder); its CPU-read flag alone is the discarded read after the RTS at $96F8
     .byte $8D
 ; data region $3796FA-$37970A (code): sound driver code, reached from the jump tables at $97CC, $97D4, $97E0, $93F2 or from decoded driver code by branches and calls
     .byte $DD,$0E,$A9,$3D,$20,$0B,$97,$AD,$DD,$0E,$20,$44,$8A,$A8,$A9,$07
@@ -1796,6 +1799,7 @@ B1BC_97A6:
     STA WarmBootSignature+3     ; 97B6
 B1BC_97B9:
     RTS                         ; 97B9
+; data region $3797BA-$3797BA (table): bank 1BC $97BA: entry 0 ($01) of the drum sound number table read by LDA $97BA,X at $8F27 with X = the high nibble of the stream byte (LDA ($92),Y at $8F0C and four LSR A; $F returns after writing $4015 and $C returns, any other value indexes the table, so 0 is a valid index for a stream byte $00-$0F); the line at $3797BB covers entries 1-11; the byte's CPU-read flag alone is the discarded read after the RTS at $97B9
     .byte $01
 ; data region $3797BB-$3797C5 (table): drum sound numbers for noise-channel notes 0-B, read at $8F27
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B

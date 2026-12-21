@@ -1572,7 +1572,9 @@ LF486:
     .byte $40,$F0,$03,$20,$29,$E6,$E8,$E0,$08,$D0,$F1,$60,$A2,$00,$BD,$B8
     .byte $60,$29,$40,$F0,$0B,$BD,$50,$61,$85,$31,$20,$90,$E1,$20,$7F,$E5
     .byte $E8,$E0,$01,$D0,$E9,$60,$A2,$01,$BD,$B8,$60,$29,$40,$F0,$0B,$BD
-    .byte $50,$61
+    .byte $50
+; data region $2FF4F3-$2FF4F3 (unused): code: bank 17F $F4F3, the high operand byte of LDA $6150,X at $F4F1 inside the uncalled kernel loop $F4E8 (slots 1-7: JSR $E57F), between the regions at $2FF4A2 and $2FF4F4 that cover the rest of the loop; its only CPU-read flag is the discarded read of the taken branch at $F3FE (page crossing)
+    .byte $61
 ; data region $2FF4F4-$2FF53B (unused): code: rest of the uncalled per-frame loops $F4E8, $F502 and $F51A of the kernel object library ($6000 object tables, see $2FE4AF) (see $2FF4A2)
     .byte $85,$31,$20,$90,$E1,$20,$7F,$E5,$E8,$E0,$08,$D0,$E9,$60,$A5,$3E
     .byte $29,$F7,$85,$3E,$A2,$00,$BD,$B8,$60,$29,$40,$F0,$03,$20,$C5,$E5

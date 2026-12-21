@@ -801,6 +801,7 @@ LC640:
     TAY                         ; C643
     RTS                         ; C644
 LC645:
+; data region $3DC645-$3DC645 (table): bank 1EE $C645: entry 0 ($03) of the 4-byte attribute mask table $C645 ($03,$0C,$30,$C0), read by AND $C645,Y at $C553 in CopyScreenAttribute with Y = 0-3 (two position bits: (v AND $40) >> 5 plus (v AND $02) >> 1, added into $0F and moved to Y by the TAY just before), so entry 0 is read when both bits are clear; the routine did not run in the recordings (entries 1-3 are counted as a copy of the same library table read in other games): no recording touches it
     .byte $03,$0C,$30,$C0
 LC649:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
@@ -1131,6 +1132,7 @@ LC89F:
     CPX #$09                    ; C8A0
     BNE LC875                   ; C8A2
     RTS                         ; C8A4
+; data region $3DC8A5-$3DC8DF (unused): bank 1EE $C8A5-$C8DF: the kernel hit-check loop $C8A5 that nothing calls (LDX #$00, LDA $09D0,X, AND #$0F, BEQ $C8DC, LDA #$FF, STA $0BE0,X, JSR $C669, LDY #$0F, LDA $09D0,Y, AND #$0F, BEQ $C8D7, LDA #$FF, STA $0BE0,Y, JSR $C6C0, JSR $C717, BCC $C8D7, JSR $C77A, TYA, STA $0BE0,X, TXA, STA $0BE0,Y, INY, CPY #$10, BNE $C8B8, INX, CPX #$02, BNE $C8A7, RTS: objects 0-1 against object $0F, partners stored in $0BE0), whose last two instructions BNE $C8A7 / RTS are noted at $C8E0; every byte decodes in line from $C8A5 to that RTS; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 1E8-1EF gives $C8A5 and no branch targets it; no instruction in it ran in the recordings: the two flags are discarded reads, $C8A5 after the RTS at $C8A4 and $C8DF from the page-crossing branch at $C80C
     .byte $A2,$00,$BD,$D0,$09,$29,$0F,$F0,$2E,$A9,$FF,$9D,$E0,$0B,$20,$69
     .byte $C6,$A0,$0F,$B9,$D0,$09,$29,$0F,$F0,$18,$A9,$FF,$99,$E0,$0B,$20
     .byte $C0,$C6,$20,$17,$C7,$90,$0B,$20,$7A,$C7,$98,$9D,$E0,$0B,$8A,$99
@@ -1354,6 +1356,7 @@ CheckPlayerBButton:
 LCAC3:
     RTS                         ; CAC3
 LCAC4:
+; data region $3DCAC4-$3DCAC4 (table): bank 1EE $CAC4: low byte of the word $CAC6 at $CAC4, entry 0 of the group list of object type $0A (entry 10, word at $A015, of the type table $A001 in bank 1ED), read by EVTCVTFun $E975 (LDA ($02),Y with Y = 2 * (ObjAnimSet >> 4)) just before the high byte $CAC5 at $E97A; a type-$0A object is created by SpawnType10Slots2to8 (called at $BEEC); the high byte is noted at $CAC5; no such object was created in the recordings, and its only flag in the recordings is the discarded read after the RTS at $CAC3
     .byte $C6
 ; data region $3DCAC5-$3DCAC5 (table): bank 1EE: entry 0 of the group table at $CAC4 (entry 10 of the object type table at $A001) (1 word up to $CAC6), read by EVTCVTFun with (ObjAnimSet >> 4) * 2
     .byte $CA
@@ -1392,6 +1395,7 @@ HandleHitByClass4:
 LCB22:
     RTS                         ; CB22
 LCB23:
+; data region $3DCB23-$3DCB23 (table): bank 1EE $CB23: low byte of entry 0 (word $CB25, the set list) of the group list $CB23 of object type 11 (type table $A001 entry 11), read by EVTCVTFun $E975 (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $CB24 at $E97A, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $CB22, so its own flag proves nothing
     .addr LCB25                 ; CB23
 LCB25:
     .addr LCB27                 ; CB25
@@ -1408,6 +1412,7 @@ LCB35:
 LCB3B:
     RTS                         ; CB3B
 LCB3C:
+; data region $3DCB3C-$3DCB3C (table): bank 1EE $CB3C: low byte of the handler word $CB48 at +0 of action record $CB3C (object type 11, group 0, set 0, action 1: entry 1 of action list $CB27), read by EVTCVTFun $E9A7 (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $CB3D at $E9AD; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $CB48 runs), so this byte is really read; it is also the discarded read after the RTS at $CB3B, which is why its own flag proves nothing
     .addr LCB48                 ; CB3C
     .byte $08,$04,$00,$00,$00,$00,$55,$56,$57,$58
 LCB48:
@@ -1456,6 +1461,7 @@ LCB8F:
 LCBA5:
     RTS                         ; CBA5
 LCBA6:
+; data region $3DCBA6-$3DCBA6 (table): bank 1EE $CBA6: low byte of entry 0 (word $CBA8, the set list) of the group list $CBA6 of object type 9 (type table $A001 entry 9), read by EVTCVTFun $E975 (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $CBA7 at $E97A, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $CBA5, so its own flag proves nothing
     .addr LCBA8                 ; CBA6
 LCBA8:
     .addr LCBAA                 ; CBA8
@@ -1529,6 +1535,7 @@ LCC32:
 LCC3E:
     RTS                         ; CC3E
 LCC3F:
+; data region $3DCC3F-$3DCC3F (table): bank 1EE $CC3F: low byte of the word $CC41 at $CC3F, entry 0 of the group list of object type 7 (entry 7, word at $A00F, of the type table $A001 in bank 1ED), read by EVTCVTFun $E975 (LDA ($02),Y with Y = 2 * (ObjAnimSet >> 4)) just before the high byte $CC40 at $E97A; a type-7 object is created by SpawnType7Slots2to8 (called at $BE29, at a random mowed cell once both gems-left digits are $0A); the high byte is noted at $CC40; no such object was created in the recordings, and its only flag in the recordings is the discarded read after the RTS at $CC3E
     .byte $41
 ; data region $3DCC40-$3DCC40 (table): bank 1EE: entry 0 of the group table at $CC3F (entry 7 of the object type table at $A001) (1 word up to $CC41), read by EVTCVTFun with (ObjAnimSet >> 4) * 2
     .byte $CC
@@ -1850,6 +1857,7 @@ DrawLevelNumber:
     JSR QueueScreenBlockX2      ; D165
     RTS                         ; D168
 LD169:
+; data region $3DD169-$3DD169 (table): bank 1EE $D169: low byte of entry 0 (level 0) of the level number block table $D169, read by LDA $D169,Y at $D150 (to $04) in DrawLevelNumber with Y = Level * 2 (ASL A, TAY at $D149), right after LDA $D16A,Y at $D14B with the same Y; $D16A of entry 0 is marked read by the recordings and is not a discarded-read address, so Y = 0 (the first level) occurred there; $D169 itself is also the discarded read after the RTS at $D168, so its own flag is not the evidence
     .byte $10
 LD16A:
     .byte $09,$94,$08,$98,$08,$14,$09,$18,$09
@@ -1913,6 +1921,7 @@ LD1D5:
     STA EVTConvert,X            ; D1EA
     RTS                         ; D1ED
 LD1EE:
+; data region $3DD1EE-$3DD1EE (table): bank 1EE $D1EE: low byte of the handler word $D1F7 at +0 of action record $D1EE (object type 5, group 0, set 0, action 1: entry 1 of action list $D177), read by EVTCVTFun $E9A7 (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $D1EF at $E9AD; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $D1F7 runs), so this byte is really read; it is also the discarded read after the RTS at $D1ED, which is why its own flag proves nothing
     .addr LD1F7                 ; D1EE
     .byte $20,$01,$00,$00,$00,$00,$0A
 LD1F7:
@@ -1963,6 +1972,7 @@ LD247:
     STA EVTConvert,X            ; D25C
     RTS                         ; D25F
 LD260:
+; data region $3DD260-$3DD260 (table): bank 1EE $D260: first byte (low byte of the handler word $D269) of the action-2 record $D260 of object type 5, entry 2 of its action list $D177, read by EVTCVTFun (LDA ($04),Y with Y = 0, stored to the handler pointer) just before the high byte $D261; action 2 is given to a type-5 object by SetPlayerHitPartnerAction2 ($DABD: LDA #$02 / STA EVTAction,Y at $DACC/$DACE, Y = the object that hit the player), reached from CheckPlayerHitByClass4 for a partner of hit class 4, the class type 5 is spawned with; the rest of the record is noted at $D261; that did not happen in the recordings, and its only flag in the recordings is the discarded read after the RTS at $D25F
     .addr LD269                 ; D260
     .byte $10,$01,$00,$00,$00,$00,$FF
 LD269:
@@ -2159,6 +2169,7 @@ DrawMowedCellAt:
     LSR A                       ; D403
     STA $03                     ; D404
     LDA MowBlockY               ; D406
+; data region $3DD409-$3DD409 (code): bank 1EE $D409: opcode byte ($4A) of LSR A at $D409, the instruction after the decoded LDA $05CE at $D406, which falls into it; the rest of this code is noted at $D40A (reachable from decoded code, not run in the recordings); its only flag in the recordings is the discarded read of the page-crossing branch at $D4B8
     .byte $4A
 ; data region $3DD40A-$3DD437 (code): code that decoded code at $D406 (bank 1EE) branches, falls or calls into; not decoded by disasm.py
     .byte $29,$0F,$0A,$0A,$0A,$0A,$8D,$CE,$05,$AD,$CD,$05,$4A,$4A,$8D,$CD
@@ -2271,6 +2282,7 @@ MowAroundCell0572:
 LD509:
     RTS                         ; D509
 LD50A:
+; data region $3DD50A-$3DD50A (table): bank 1EE $D50A: low byte of entry 0 (word $D50C, the set list) of the group list $D50A of object type 12 (type table $A001 entry 12), read by EVTCVTFun $E975 (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $D50B at $E97A, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $D509, so its own flag proves nothing
     .addr LD50C                 ; D50A
 LD50C:
     .addr LD50E                 ; D50C
@@ -2328,6 +2340,7 @@ LD56A:
     STA EVTConvert,X            ; D57F
     RTS                         ; D582
 LD583:
+; data region $3DD583-$3DD583 (table): bank 1EE $D583: low byte of the handler word $D58F at +0 of action record $D583 (object type 12, group 0, set 0, action 1: entry 1 of action list $D50E), read by EVTCVTFun $E9A7 (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $D584 at $E9AD; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $D58F runs), so this byte is really read; it is also the discarded read after the RTS at $D582, which is why its own flag proves nothing
     .addr LD58F                 ; D583
     .byte $10,$04,$00,$00,$00,$00,$0C,$0D,$0E,$0D
 LD58F:
@@ -2378,6 +2391,7 @@ LD5DA:
     STA EVTConvert,X            ; D5F5
     RTS                         ; D5F8
 LD5F9:
+; data region $3DD5F9-$3DD5F9 (table): bank 1EE $D5F9: first byte (low byte of the handler word $D602) of the action-2 record $D5F9 of object type $0C, entry 2 of its action list $D50E, read by EVTCVTFun (LDA ($04),Y with Y = 0, stored to the handler pointer) just before the high byte $D5FA; action 2 is given to a type-$0C object by SetPlayerHitPartnerAction2 ($DABD: LDA #$02 / STA EVTAction,Y at $DACC/$DACE), reached from CheckPlayerHitByClass6 for a partner of hit class 6, the class type $0C is spawned with (SpawnType12Slots9to13); the rest of the record is noted at $D5FA; that did not happen in the recordings, and its only flag in the recordings is the discarded read after the RTS at $D5F8
     .addr LD602                 ; D5F9
     .byte $10,$01,$00,$00,$00,$00,$FF
 LD602:
@@ -2665,6 +2679,7 @@ LD8C6:
     JSR SettleOrDropType13Object; D8C6
     RTS                         ; D8C9
 LD8CA:
+; data region $3DD8CA-$3DD8CA (table): bank 1EE $D8CA: low byte of the handler word $D8D3 at +0 of action record $D8CA (object type 13, group 0, set 0, action 3: entry 3 of action list $D85E), read by EVTCVTFun $E9A7 (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $D8CB at $E9AD; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $D8D3 runs), so this byte is really read; it is also the discarded read after the RTS at $D8C9, which is why its own flag proves nothing
     .addr LD8D3                 ; D8CA
     .byte $08,$04,$00,$00,$00,$00
 ; data region $3DD8D2-$3DD8D2 (table): bank 1EE: byte +8 of action record $D8CA (entry 3 of the action table at $D85E): handler word, ticks, frame count 4, speeds (+4-+7, SetObjectSpeed), 4 frame numbers (+8, EVTActFun); read when EVTCVTFun sets up that action
@@ -2741,6 +2756,7 @@ LD948:
     JSR QueueScreenBlockX2      ; D960
     RTS                         ; D963
 LD964:
+; data region $3DD964-$3DD964 (table): bank 1EE $D964: low byte of entry 0 (word $D966, the set list) of the group list $D964 of object type 14 (type table $A001 entry 14), read by EVTCVTFun $E975 (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $D965 at $E97A, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $D963, so its own flag proves nothing
     .addr LD966                 ; D964
 LD966:
     .addr LD968                 ; D966
@@ -2757,6 +2773,7 @@ LD976:
 LD97B:
     RTS                         ; D97B
 LD97C:
+; data region $3DD97C-$3DD97C (table): bank 1EE $D97C: first byte (low byte of the handler word $D985) of the action-1 record $D97C of object type $0E, entry 1 of its action list $D968, read by EVTCVTFun (LDA ($04),Y with Y = 0, stored to the handler pointer) just before the high byte $D97D; action 1 is given to a type-$0E object by CheckPlayerHitByClass7 ($D9A4: LDA #$01 / STA EVTAction,Y at $D9C2/$D9C4, Y = the object that hit the player) for a partner of hit class 7, the class type $0E is spawned with (SpawnType14Slots2to8); the rest of the record is noted at $D97D; that did not happen in the recordings, and its only flag in the recordings is the discarded read after the RTS at $D97B
     .addr LD985                 ; D97C
     .byte $10,$01,$00,$00,$00,$00,$FF
 LD985:
@@ -2807,6 +2824,7 @@ SpawnPauseObject:
     JSR SpawnType8Slots9to13    ; D9F3
     RTS                         ; D9F6
 LD9F7:
+; data region $3DD9F7-$3DD9F7 (table): bank 1EE $D9F7: first byte (low byte of the handler word $DA03) of the action-4 record $D9F7 of object type 1, entry 4 of its action list $A5FA, read by EVTCVTFun (LDA ($04),Y with Y = 0, stored to the handler pointer) just before the high byte $D9F8; action 4 is given to a type-1 object by its spawn record: LDA #$04 / STA SpawnAction at $D7C4/$D7C6 and $D82A/$D82C right before JSR SpawnType1Slots2to8 ($D7C9, $D82F), and InitObject copies SpawnAction to EVTAction ($ED78/$ED7A); the rest of the record is noted at $D9F8; that did not happen in the recordings, and its only flag in the recordings is the discarded read after the RTS at $D9F6
     .addr LDA03                 ; D9F7
     .byte $03,$04,$00,$00,$00,$00,$03,$09,$0F,$15
 LDA03:
@@ -2950,6 +2968,7 @@ SetPlayerHitPartnerAction3:
 LDB91:
     RTS                         ; DB91
 LDB92:
+; data region $3DDB92-$3DDB92 (table): bank 1EE $DB92: low byte of the word $DB94 at $DB92, entry 0 of the group list of object type $0F (entry 15, word at $A01F, of the type table $A001 in bank 1ED), read by EVTCVTFun $E975 (LDA ($02),Y with Y = 2 * (ObjAnimSet >> 4)) just before the high byte $DB93 at $E97A; a type-$0F object is created by SpawnType15Slots2to8 (called at $ABBD by ReleaseType4AsType15Object); the high byte is noted at $DB93; no such object was created in the recordings, and its only flag in the recordings is the discarded read after the RTS at $DB91
     .byte $94
 ; data region $3DDB93-$3DDB93 (table): bank 1EE: entry 0 of the group table at $DB92 (entry 15 of the object type table at $A001) (1 word up to $DB94), read by EVTCVTFun with (ObjAnimSet >> 4) * 2
     .byte $DB

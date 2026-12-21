@@ -304,6 +304,7 @@ B17D_83F1:
     LDX SndScratch              ; 83F1
     LDY SndScratch+1            ; 83F3
     RTS                         ; 83F5
+; data region $2FA3F6-$2FA40C (unused): code: bank 17D $83F6-$840C, the sound driver routine $83F6 up to the opcode of LDY #$00 (its end is the region at $2FA40D): STA $045D / CMP #$00 / BEQ $8400 / JMP $8313 / LDA $040B / BNE $8411 / LDA $0407 / BEQ $8411 / LDX #$00 / LDY #$00 (ApplySoundMute in the games that run it, the same instructions as Fungi's $80F6 with $05xx variables); its only caller is the JSR $83F6 at $8460 in the uncalled driver entry $8442 (see $2FA442), and the word $83F6 occurs nowhere else in banks 178-17F; the CPU-read flags on $83F6 and $840C are discarded reads (after the RTS at $83F5; the taken branch at $84F0 that crosses into the next page reads $840C)
     .byte $8D,$5D,$04,$C9,$00,$F0,$03,$4C,$13,$83,$AD,$0B,$04,$D0,$0C,$AD
     .byte $07,$04,$F0,$07,$A2,$00,$A0
 ; data region $2FA40D-$2FA411 (unused): code: the operand of LDY #0 at $840C, JSR $841C, RTS: the end of the sound-driver routine $83F6 (ApplySoundMute in other games); its only caller is the JSR $83F6 at $8460 inside the uncalled driver entry $8442
@@ -829,6 +830,7 @@ PlayDrumNote:
 ; sound driver: noise-channel note: high nibble $F stops the DMC (SND_CHN $0F), $C is a rest, other values through a drum table to a sound number: $37 and up PlayDmcSample, lower ones PlayDrumSound; with the drum-kit flag (bit 7) nibble + kit offset picks the DMC sample directly; Smart Monkey bank 0EC $850D
     LDA (SndStreamPtr),Y        ; 880D
     LSR A                       ; 880F
+; data region $2FA810-$2FA810 (code): bank 17D $8810: the second of the four LSR A after LDA ($F0),Y at $880D in the sound driver (high nibble of a stream byte, then CMP #$0F at $8813); $880D is reached by the JMP $880D at $8BA1 and the code falls through $880F into this byte and the code region at $2FA811; its CPU-read flag alone is the discarded read of the taken branch at $88EB (page crossing)
     .byte $4A
 ; data region $2FA811-$2FA82D (code): sound driver code, reached from the jump tables at $90CD, $90D5, $90E1, $8CF3 or from decoded driver code by branches and calls
     .byte $4A,$4A,$C9,$0F,$D0,$06,$A9,$0F,$8D,$15,$40,$60,$C9,$0C,$D0,$01
@@ -1745,6 +1747,7 @@ B17D_8F81:
     LDX SndCurChannel           ; 8F81
     RTS                         ; 8F84
 B17D_8F85:
+; data region $2FAF85-$2FAF85 (code): bank 17D $8F85: the opcode of LDA #$30 (then STA $400C / JSR $8FAB / RTS in the code region at $2FAF86), the channel 3 entry of the per-channel stop table $90D5 (word $8F85 at $90DB, read by LDA $90D5,X at $8F26/$8F2C with X = channel * 2 and * 2 + 1, then JMP ($00F2) at $8F34); its CPU-read flag alone is the discarded read after the RTS at $8F84
     .byte $A9
 ; data region $2FAF86-$2FAF8D (code): sound driver code, reached from the jump tables at $90CD, $90D5, $90E1, $8CF3 or from decoded driver code by branches and calls
     .byte $30,$8D,$0C,$40,$20,$AB,$8F,$60
@@ -1815,6 +1818,7 @@ PlayRequestedSound:
     LDA B17D_939C,Y             ; 8FF3
     JSR StartSound              ; 8FF6
     RTS                         ; 8FF9
+; data region $2FAFFA-$2FAFFA (code): bank 17D $8FFA: the opcode of STA $04CB, first byte of the routine in the code region at $2FAFFB; reached by JMP $8FFA at $8832 (after LDA $90BB,X / CMP #$37 / BCS in the sound driver's command decoder); its CPU-read flag alone is the discarded read after the RTS at $8FF9
     .byte $8D
 ; data region $2FAFFB-$2FB00B (code): bank 17D $8FFB-$900C: reached from the fall-through of LDX $882B
     .byte $CB,$04,$A9,$3D,$20,$0C,$90,$AD,$CB,$04,$20,$45,$83,$A8,$A9,$07
@@ -1909,6 +1913,7 @@ B17D_90A7:
     STA WarmBootSignature+3     ; 90B7
 B17D_90BA:
     RTS                         ; 90BA
+; data region $2FB0BB-$2FB0BB (table): bank 17D $90BB: entry 0 ($01) of the byte table read by LDA $90BB,X at $8828 with X = the high nibble of the stream byte (LDA ($F0),Y at $880D and four LSR A; $F returns after writing $4015 and $C returns, any other value indexes the table, so 0 is a valid index for a stream byte $00-$0F); the line at $2FB0BC covers entries 1-11; the byte's CPU-read flag alone is the discarded read after the RTS at $90BA
     .byte $01
 ; data region $2FB0BC-$2FB0C6 (table): bank 17D: byte table read at $8829 with X = command >> 4 (values $F and $C branch away before), entries 0-11 here (13-14 fall in the next table)
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B

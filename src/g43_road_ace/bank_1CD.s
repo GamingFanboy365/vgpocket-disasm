@@ -367,6 +367,7 @@ B1CD_8525:
     LDX SndScratch              ; 8525
     LDY SndScratch+1            ; 8527
     RTS                         ; 8529
+; data region $39A52A-$39A52A (unused): bank 1CD $852A: first byte (STA opcode) of the sound driver's mute routine at $852A (STA $055D / CMP #$00 / BEQ $8534 / JMP $8447 / LDA $050B / BNE $8545 / LDA $0507 / BEQ $8545 / LDX #$00 / LDY #$00 / JSR $8550 / RTS; the rest is noted at $852B); its only caller is the JSR $852A at $8594 in the sound driver's frame-divider entry $8576 (LDA $056A / BEQ / INC ... RTS, then at $858C the mute check), which nothing calls: no JSR/JMP operand, branch from outside, pointer word or lo/hi immediate pair in banks 1C8-1CF gives $8576 or $858C (the live driver enters at $8597, the instruction after that JSR), and none gives an address inside the routine (not counted: the byte pairs at 1CF:$F868, 1CF:$F86D, 1CF:$F8A8, 1CF:$F8AD, 1CF:$F8E9, 10 more: a zero-page operand and the next opcode); the read flag in the log is only the discarded read after the RTS at $8529
     .byte $8D
 ; data region $39A52B-$39A545 (unused): rest of the sound driver routine at $852A (its first byte is identified): STA $055D, CMP #0, BEQ, JMP SilenceApu $8447, else unless channel 0 is busy JSR RestoreMusicChannel $8550 for channel 0, RTS; the same code as ApplySoundMute in Fungi ($02C:$80F6) and $8B7C in Patch'n Go; its only caller is the JSR at $8594 inside the unused routine at $8576 (no other operand, word or immediate pair for $852A in banks 1C8-1CF)
     .byte $5D,$05,$C9,$00,$F0,$03,$4C,$47,$84,$AD,$0B,$05,$D0,$0C,$AD,$07
@@ -511,7 +512,9 @@ B1CD_8651:
     BCC B1CD_867C               ; 8671
     STA SndTriLinear            ; 8673
 ; data region $39A676-$39A676 (code): code reachable from executed code but not decoded: BCC fall-through at $8671
-    .byte $8D,$08
+    .byte $8D
+; data region $39A677-$39A677 (code): bank 1CD $8677: low operand byte of STA $4008 (triangle linear counter) at $8676, straight-line code after STA $0589 at $8673 on the not-taken side of the BCC $867C at $8671 (always taken in the recordings); the read flag in the log is only the discarded read of the page-crossing BCS at $86F6; the opcode and the bytes after are noted at $8676 and $8678
+    .byte $08
 ; data region $39A678-$39A67B (code): code reachable from executed code but not decoded: STA fall-through at $8673, reached by BCC fall-through at $8671
     .byte $40,$20,$DF,$90
 B1CD_867C:
@@ -913,7 +916,9 @@ B1CD_8956:
     LDA B1CD_91EF,X             ; 895C
     LDX SndCurChannel           ; 895F
 ; data region $39A962-$39A962 (code): code reachable from executed code but not decoded: LDX fall-through at $895F, reached by BEQ at $8D18
-    .byte $C9,$37
+    .byte $C9
+; data region $39A963-$39A963 (code): bank 1CD $8963: operand byte of CMP #$37 at $8962 in the noise-channel note routine, straight-line code after LDX $0558 at $895F (decoded code); no noise note is played in the recordings; the read flag in the log is only the discarded read of the page-crossing BNE at $89EE; the bytes after it are noted at $8964
+    .byte $37
 ; data region $39A964-$39A968 (code): code reachable from executed code but not decoded: CMP fall-through at $8962, reached by BEQ at $8D18
     .byte $B0,$35,$4C,$2E,$91
 B1CD_8969:
@@ -1138,6 +1143,7 @@ B1CD_8AFC:
 B1CD_8AFF:
     SEC                         ; 8AFF
     SBC #$80                    ; 8B00
+; data region $39AB02-$39AB02 (code): bank 1CD $8B02: opcode of JMP $8AEA at $8B02 in the sound driver, straight-line code after SBC #$80 at $8B00 (decoded code); not run in the recordings; the read flag in the log is only the discarded read of the page-crossing BEQ at $8BE5; the bytes after it are noted at $8B03
     .byte $4C
 ; data region $39AB03-$39AB04 (code): code reachable from executed code but not decoded: SBC fall-through at $8B00, reached by BCS at $8AD3
     .byte $EA,$8A
@@ -1747,7 +1753,9 @@ B1CD_8FE8:
 B1CD_9002:
     INY                         ; 9002
 ; data region $39B003-$39B003 (code): code reachable from executed code but not decoded: INY fall-through at $9002, reached by BEQ at $8FD7
-    .byte $BD,$13
+    .byte $BD
+; data region $39B004-$39B004 (code): bank 1CD $9004: low operand byte of LDA $0513,X at $9003 in the sound driver, straight-line code after INY at $9002 (decoded code); not run in the recordings; the read flag in the log is only the discarded read of the page-crossing BEQ at $90F6; the bytes after it are noted at $9005
+    .byte $13
 ; data region $39B005-$39B00D (code): code reachable from executed code but not decoded: INY fall-through at $9002, reached by BEQ at $8FD7
     .byte $05,$29,$DF,$9D,$13,$05,$4C,$DA,$88
 B1CD_900E:
@@ -1834,6 +1842,7 @@ B1CD_90B5:
     LDX SndCurChannel           ; 90B5
     RTS                         ; 90B8
 B1CD_90B9:
+; data region $39B0B9-$39B0B9 (code): bank 1CD $90B9: first byte (LDA opcode) of the noise channel's end routine (LDA #$30 / STA $400C / JSR $90DF / RTS): entry 3 (word $90B9 at $920F) of the per-channel end-routine table $9209, which the end-of-sound code reads at $905A/$9060 with X = channel * 2 (TXA / ASL A / TAX at $9057) and enters with JMP ($00F2) at $9068 when the sound on channel 3 (noise) ends; the read flag in the log is only the discarded read after the RTS at $90B8; the rest is noted at $90BA
     .byte $A9
 ; data region $39B0BA-$39B0C1 (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $9057
     .byte $30,$8D,$0C,$40,$20,$DF,$90,$60
@@ -1903,6 +1912,7 @@ PlayRequestedSound:
     LDA B1CD_94D0,Y             ; 9127
     JSR PlaySound               ; 912A
     RTS                         ; 912D
+; data region $39B12E-$39B12E (code): bank 1CD $912E: first byte (STA opcode) of the drum-sound routine at $912E (STA $05CB / LDA #$3D / JSR $9140 / LDA $05CB / JSR $8479 / TAY / LDA #$07 / RTS), the target of JMP $912E at $8966 in the noise-channel note routine: taken for a drum-table value below $37 (CMP #$37 / BCS at $8962), i.e. table entries 0-4 ($01-$05); the read flag in the log is only the discarded read after the RTS at $912D; the rest is noted at $912F
     .byte $8D
 ; data region $39B12F-$39B13F (code): code reachable from executed code but not decoded: JMP at $8966, reached by BEQ at $8D18
     .byte $CB,$05,$A9,$3D,$20,$40,$91,$AD,$CB,$05,$20,$79,$84,$A8,$A9,$07
@@ -1998,6 +2008,7 @@ B1CD_91DB:
 B1CD_91EE:
     RTS                         ; 91EE
 B1CD_91EF:
+; data region $39B1EF-$39B1EF (table): bank 1CD $91EF: entry 0 ($01, drum sound 1) of the noise-note to drum-sound table at $91EF, read by LDA $91EF,X at $895C in the noise-channel note routine $8941 with X = the high nibble of the stream byte (four LSR at $8943, TAX at $8956; nibble $F returns at $8950 and $C at $8955, so X = 0-$B, $D or $E): a noise note with high nibble 0 reads this entry, and JMP $912E at $8966 starts that sound; the read flag in the log is no evidence by itself, since the discarded read after the RTS at $91EE sets it too; entries 1-11 are noted at $91F0
     .byte $01
 ; data region $39B1F0-$39B1FA (table): noise-note to sound number table, 12 entries indexed by the note nibble (LDA $91EF,X at $895C)
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B

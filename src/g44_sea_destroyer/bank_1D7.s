@@ -675,7 +675,9 @@ LE7F9:
     .byte $01,$00,$01,$00,$01,$01,$01,$00,$01,$00,$01,$01,$00,$01,$01,$01
     .byte $00,$00,$00,$01,$01,$01,$01,$00,$00,$00,$00,$00,$00,$01,$01,$01
 LE819:
-    .byte $01,$00,$01,$00,$01,$01,$00,$00,$01,$00,$01
+    .byte $01,$00,$01,$00,$01,$01,$00,$00,$01,$00
+; data region $3AE823-$3AE823 (unused): bank 1D7 $E823: byte 10 ($01) of pattern 13 of the 16 x 32-byte $00/$01 pattern table $E679-$E878 that the lines before and after identify as read only by the uncalled routine $E5C5 (ORA ($02),Y at $E64C). Its only read flag is the wrong-page dummy read of the taken BEQ $E923 at $E8F4
+    .byte $01
 ; data region $3AE824-$3AE878 (unused): the rest of the 16 x 32-byte pattern table read only by the uncalled routine $E5C5 (see $E679; ends at $E878)
     .byte $01,$00,$00,$01,$01,$00,$00,$00,$01,$01,$01,$01,$00,$00,$00,$00
     .byte $00,$00,$01,$01,$01
@@ -1158,6 +1160,7 @@ LECE3:
     TAX                         ; ECEC
     BNE LECE3                   ; ECED
     RTS                         ; ECEF
+; data region $3AECF0-$3AED03 (unused): bank 1D7 $ECF0-$ED03: the first 20 bytes of the routine at $ECF0 that nothing calls and whose end the next line identifies: STA $04 / LDA #$00 / STA $05 / ASL $04 / ROL $05 / ASL $04 / ROL $05 / LDA $04 / CLC / ADC #$01 / STA opcode (A * 4 + $C001 into $04/$05, then SetObjectSpeed); it decodes as code from the byte after the RTS at $ECEF. No operand or immediate pair in banks 1D0-1D7 gives $ECF0; the one byte pair $F0 $EC, at $90D6 of bank 1D2, lies in the random-looking block $3A4400-$3A6000 that no code reads as pointers. The read flags on $ECF0 and $ED03 are dummy reads (byte after the RTS at $ECEF; wrong-page read of the taken BNE $EE03 at $EDF8)
     .byte $85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04
     .byte $18,$69,$01,$85
 ; data region $3AED04-$3AED10 (unused): the end of a routine at $ECF0 that nothing calls (object speed from the 4-byte entry A of the table at $C001: STA $04 ... ADC #$C0 / STA $05 / LDY #0 / JSR SetObjectSpeed / RTS); decodes cleanly; the first bytes are copies.py matches; no JSR/JMP operand, word or immediate pair for $ECF0 in banks 1D0-1D7
@@ -1296,6 +1299,7 @@ CheckAnimationEnd:
     CMP ObjAnimTicks,X          ; EE00
 LEE03:
     RTS                         ; EE03
+; data region $3AEE04-$3AEE04 (unused): bank 1D7 $EE04: the opcode of LDA $0998,X that begins the routine at $EE04 (OR of the six speed bytes of object X), which the next line identifies and which nothing calls; no operand or pointer in banks 1D0-1D7 gives $EE04 (the byte pair $04 $EE at $AA80 of bank 1D4 lies across decoded instructions). Its only read flag is the dummy read after the RTS at $EE03
     .byte $BD
 ; data region $3AEE05-$3AEE16 (unused): routine at $EE04 that nothing calls: ORs the six speed bytes $0998-$0A10,X (RTS at $EE16); decodes cleanly; the same bytes are in Fire Fight and Jewels; no JSR/JMP operand, word or immediate pair for $EE04 in banks 1D0-1D7
     .byte $98,$09,$1D,$B0,$09,$1D,$C8,$09,$1D,$E0,$09,$1D,$F8,$09,$1D,$10
@@ -1303,6 +1307,7 @@ LEE03:
 EmptyRoutine:
 ; a lone RTS; called with ($04) = $0E02 just before SpawnObjectSlots* calls
     RTS                         ; EE17
+; data region $3AEE18-$3AEE18 (unused): bank 1D7 $EE18: the opcode of LDA $0860,X that begins the routine at $EE18 (the position of object X to $12-$15), which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 1D0-1D7 gives $EE18. Its only read flag is the dummy read after the RTS at $EE17
     .byte $BD
 ; data region $3AEE19-$3AEE2C (unused): routine at $EE18 that nothing calls: object position $0860/$0878/$08A8/$08C0,X to the probe point $12-$15 (RTS at $EE2C); decodes cleanly; the same bytes are in Fire Fight and Jewels; no JSR/JMP operand, word or immediate pair for $EE18 in banks 1D0-1D7
     .byte $60,$08,$85,$12,$BD,$78,$08,$85,$13,$BD,$A8,$08,$85,$14,$BD,$C0

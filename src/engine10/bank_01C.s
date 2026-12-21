@@ -130,6 +130,7 @@ B01C_A0F1:
     LDX SndScratch              ; A0F1
     LDY SndScratch+1            ; A0F3
     RTS                         ; A0F5
+; data region $0380F6-$03810C (unused): bank 01C $A0F6-$A10C: the sound driver routine ApplySoundMute $A0F6 up to the opcode of LDY #$00 (its end is the unused region at $03810D): STA $075D / CMP #$00 / BEQ $A100 / JMP $A013 / LDA $070B / BNE $A111 / LDA $0707 / BEQ $A111 / LDX #$00 / LDY #$00; its only caller is the JSR $A0F6 at $A160 in the driver entry $A142, which nothing calls, and the word $A0F6 occurs nowhere else in bank 01C or the fixed banks; EVTCVTFun's LDA $A001,Y / $A101,Y reads ($E6D7-$E6E8) are made with an object bank at $A000, not this one; the CPU-read flags on $A0F6 and $A10C are discarded reads (after the RTS at $A0F5; the taken branch at $A1F0, page crossing)
     .byte $8D,$5D,$07,$C9,$00,$F0,$03,$4C,$13,$A0,$AD,$0B,$07,$D0,$0C,$AD
     .byte $07,$07,$F0,$07,$A2,$00,$A0
 ; data region $03810D-$038111 (unused): bank 01C $A10D-$A111: end of the routine $A0F6 (LDX #$00 / LDY #$00 / JSR $A11C / RTS, after STA $075D / CMP #$00 / BEQ / JMP SoundSilenceApu / LDA $070B / BNE / LDA $0707 / BEQ); its only caller is the JSR $A0F6 at $A160 inside the routine $A142, which nothing calls (see the next line)
@@ -1337,6 +1338,7 @@ B01C_A9F3:
     .addr B01C_AA30             ; A9F7
     .addr B01C_AA34             ; A9F9
     .addr B01C_AA66             ; A9FB
+; data region $0389FD-$0389FF (table): bank 01C $A9FD-$A9FF: entry 5 ($AA79, command low nibble $B) and the low byte of entry 6 ($AAC9, nibble $C) of the stream-command jump table $A9F3 (10 entries for nibbles 6-$F, see $0389F3), read by LDA $A9F3,X at $A9E2/$A9E8 with X = (nibble - 6) * 2 and + 1, then JMP ($00F2) at $A9F0; no recording plays a stream with these two commands (the handlers $AA79 and $AAC9 never run); the CPU-read flag on $A9FF is the discarded read of the taken branch at $A90B (page crossing)
     .addr B01C_AA79             ; A9FD
     .byte $C9
 ; data region $038A00-$038A06 (table): bank 01C $AA00-$AA06: high byte of entry 6 and entries 7-9 ($AAF9, $AB06, $AAF9) of the stream-command jump table $A9F3, read by LDA $A9F3,X at $A9E2/$A9E8
@@ -1586,6 +1588,7 @@ B01C_AC81:
     LDX SndCurChannel           ; AC81
     RTS                         ; AC84
 B01C_AC85:
+; data region $038C85-$038C85 (code): bank 01C $AC85: opcode of LDA #$30 (then STA NOISE_VOL / JSR SoundDelay / RTS in the code region at $038C86), the channel 3 entry (word $AC85 at $AD3B) of the per-channel end-of-sound jump table $AD35, read by LDA $AD35,Y at $AC26/$AC2C; its CPU-read flag alone is the discarded read after the RTS at $AC84
     .byte $A9
 ; data region $038C86-$038C8D (code): bank 01C $AC86-$AC8D: rest of the routine $AC85 (LDA #$30 / STA NOISE_VOL / JSR SoundDelay / RTS): entry 3 of the table $AD35, read by LDA $AD35,Y at $AC26/$AC2C
     .byte $30,$8D,$0C,$40,$20,$AB,$AC,$60
@@ -1655,6 +1658,7 @@ SoundStartRequest:
     LDA B01C_AFFC,Y             ; ACF3
     JSR SoundPlay               ; ACF6
     RTS                         ; ACF9
+; data region $038CFA-$038CFA (code): bank 01C $ACFA: opcode of STA $07CB, the first instruction of the routine $ACFA whose remaining bytes are the code region at $038CFB, the target of JMP $ACFA at $A532 in PlayDrumNote; its CPU-read flag alone is the discarded read after the RTS at $ACF9
     .byte $8D
 ; data region $038CFB-$038D0B (code): bank 01C $ACFB-$AD0B: routine $ACFA (STA $07CB / LDA #$3D / JSR SelectSoundStubY $AD0C / LDA $07CB / JSR SoundPlay $A045 / TAY / LDA #$07 / RTS), reached by JMP $ACFA at $A532 in PlayDrumNote for drum sounds below $37
     .byte $CB,$07,$A9,$3D,$20,$0C,$AD,$AD,$CB,$07,$20,$45,$A0,$A8,$A9,$07
@@ -1671,6 +1675,7 @@ B01C_AD18:
     LDA #$07                    ; AD18
     RTS                         ; AD1A
 B01C_AD1B:
+; data region $038D1B-$038D1B (table): bank 01C $AD1B: entry 0 ($01) of the 12-byte drum sound table $AD1B, read by LDA $AD1B,X at $A528 in PlayDrumNote with X = high nibble of the noise-stream byte; entries 1-11 are the table line at $038D1C; no recording runs that instruction
     .byte $01
 ; data region $038D1C-$038D26 (table): bank 01C $AD1C-$AD26: entries 1-11 of the drum sound table $AD1B ($02-$05, $3A, $3A, $37-$3B), read by LDA $AD1B,X at $A528 in PlayDrumNote with X = high nibble of the noise-stream byte
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B

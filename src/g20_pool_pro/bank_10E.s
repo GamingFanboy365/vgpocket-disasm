@@ -535,6 +535,7 @@ LC708:
     STA ComponentAngle          ; C712
     JMP LC799                   ; C715
 LC718:
+; data region $21C718-$21C718 (code): bank 10E $C718: opcode of CMP #$04 at $C718, the target of BNE $C718 at $C70A (decoded code, after CMP #$03 at $C708; the chain of compares before it always ended earlier in the recordings); the read flag in the log is only the discarded read of the page-crossing BCC at $C7FA; the bytes after it are noted at $C719
     .byte $C9
 ; data region $21C719-$21C733 (code): code reached by the branch at $C70A (bank 10E) (decoded code) at $C718; not decoded by disasm.py; single stray data read at $C718 (no reader known; a dummy read)
     .byte $04,$D0,$0C,$AC,$D6,$06,$B9,$42,$D2,$8D,$94,$06,$4C,$99,$C7,$AC
@@ -1453,7 +1454,9 @@ ShowVictoryBlock0440:
 ; the same as ShowVictoryBlock0400 with screen offset $0440 (mostly not decoded: never ran)
     LDA #$00                    ; CEFF
 ; data region $21CF01-$21CF01 (code): code reachable from executed code but not decoded: JMP at $AC13, reached by BCC fall-through at $ABED
-    .byte $8D,$30
+    .byte $8D
+; data region $21CF02-$21CF02 (code): bank 10E $CF02: low operand byte of STA $0A30 at $CF01, straight-line code after LDA #$00 at $CEFF (decoded code), the entry reached by JMP $CEFF from bank 10D ($AB05, $AB15, $AC13, $AC23; none of them ran in the recordings); the read flag in the log is only the discarded read of the page-crossing BNE at $CFFA; the bytes after it are noted at $CF03
+    .byte $30
 ; data region $21CF03-$21CF3F (code): code reachable from executed code but not decoded: LDA fall-through at $CEFF, reached by BCC fall-through at $ABED
     .byte $0A,$8D,$ED,$09,$8D,$31,$0A,$8D,$E0,$09,$8D,$20,$0A,$8D,$C3,$09
     .byte $A9,$00,$8D,$E3,$09,$20,$0B,$EA,$20,$11,$EA,$A9,$00,$85,$58,$A9
@@ -1530,6 +1533,7 @@ LD002:
     JSR ScreenOff               ; D002
     RTS                         ; D005
 LD006:
+; data region $21D006-$21D006 (table): bank 10E $D006: entry 0 ($CA) of the 8-byte title cursor sprite table at $D006 ($CA, $CA, $CB, $CB, $CC, $CC, $CD, $CD), read by LDA $D006,Y at $A0C0 (bank 10D, title screen loop) with Y = the animation step $0800: cleared at $A049, INC at $A0CE and back to 0 when it reaches 8 (CMP #$08 / BCC at $A0D4), so Y = 0-7 and the first frame of every cycle reads this entry (entries 1-7 have real read flags); the read flag in the log is no evidence by itself, since the discarded read after the RTS at $D005 sets it too; the bytes after it are read in the recordings
     .byte $CA,$CA,$CB,$CB,$CC,$CC,$CD,$CD
 LD00E:
     .byte $C9,$C0,$C1,$C2,$C3,$C4,$C5

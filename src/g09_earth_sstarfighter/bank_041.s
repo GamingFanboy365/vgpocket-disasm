@@ -121,6 +121,7 @@ StopSceneSound:
     JSR UpdateSound             ; 8960
     RTS                         ; 8963
 B041_8964:
+; data region $082964-$082964 (map): bank 041 $8964: first byte ($01) of the $0400-byte name table $8964-$8D63 of scene 1: the 7-byte block record at $8D64 (source $8964, PPU address $2000, count $03FF) is entry 1 of the scene table $8F3D (bank 040), which DrawSceneScreens $DF7B hands to DrawVramBlockList $FCBC, and CopyToVram's LDA ($0A),Y at $FC50 reads the block from its first byte; a traced run of Earth'sstarfighter reads it there with Y = 0, bank 041 mapped and the PPU address at $2000
     .incbin "baserom.bin", $082964, $0401   ; 100% read by CPU
     .addr B041_8964             ; 8D65
     .byte $00,$20,$FF,$03,$FF,$07,$00,$17,$00,$27,$00,$38,$00,$0F,$00,$0F
@@ -249,6 +250,7 @@ DrawSelectCursor:
     JSR JumpIndirect06          ; 8EFC
     RTS                         ; 8EFF
 B041_8F00:
+; data region $082F00-$082F00 (table): bank 041 $8F00: low byte of entry 0 ($8F08) of the cursor-drawing jump table $8F00, read by LDA $8F00,Y at $8EF2 in DrawSelectCursor $8EED with Y = SelectCursor * 2; a traced run of Earth'sstarfighter reads it there with Y = 0 (cursor on the first choice)
     .addr B041_8F08             ; 8F00
     .addr B041_8F18             ; 8F02
     .addr B041_8F28             ; 8F04
@@ -330,6 +332,7 @@ SelectChoose:
     JSR JumpIndirect06          ; 8F8A
     RTS                         ; 8F8D
 SelectActions:
+; data region $082F8E-$082F8E (table): bank 041 $8F8E: low byte of entry 0 ($8F96) of the SelectActions jump table $8F8E, read by LDA $8F8E,Y at $8F80 in SelectChoose $8F74 with Y = SelectCursor * 2; a traced run of Earth'sstarfighter reads it there with Y = 0 (first choice picked)
     .addr SelectOnePlayer       ; 8F8E
     .addr SelectTwoPlayers      ; 8F90
     .addr SelectTopScore        ; 8F92

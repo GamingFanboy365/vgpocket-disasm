@@ -143,6 +143,7 @@ DrawScore:
     JSR QueueDigitTile          ; C4AE
     RTS                         ; C4B1
 LC4B2:
+; data region $38C4B2-$38C4B2 (table): bank 1C6 $C4B2: the low byte of entry 0 (digit 0) of the digit tile table (10 words), read by LDA $C4B2,Y at $C4C6 in QueueDigitTile with Y = 2 x digit (every caller does ASL A / TAY before the JSR). Recordings read its high byte $C4B3, which only LDA $C4B3,Y at $C4CB with Y = 0 reaches (Y is even), so the load before it read $C4B2. Its own read flag is also the dummy read after the RTS at $C4B1
     .byte $00
 LC4B3:
     .byte $08,$02,$08,$04,$08,$06,$08,$08,$08,$0A,$08,$0C,$08,$0E,$08,$10
@@ -1275,6 +1276,7 @@ LD67A:
     TAY                         ; D67D
     RTS                         ; D67E
 LD67F:
+; data region $38D67F-$38D67F (table): bank 1C6 $D67F: entry 0 ($03) of the 4-entry attribute mask table ($03 $0C $30 $C0), read by AND $D67F,Y at $D58D with Y = ((($04 + $17) AND $40) >> 5) + ((($04 + $17) AND $02) >> 1), 0-3 (computed at $D571-$D58A); the rest of the table is counted as a copy of the same table in other games. No recording ran this copy of the routine (decoded statically)
     .byte $03,$0C,$30,$C0
 LD683:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
@@ -1781,7 +1783,9 @@ LDA1D:
     .byte $A2,$00,$BD,$D0,$09,$29,$0F,$F0,$2E,$A9,$FF,$9D,$E0,$0B,$20,$E7
     .byte $D7,$A0,$0F,$B9,$D0,$09,$29,$0F,$F0,$18,$A9,$FF,$99,$E0,$0B,$20
     .byte $3E,$D8,$20,$95,$D8,$90,$0B,$20,$F8,$D8,$98,$9D,$E0,$0B,$8A,$99
-    .byte $E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$01,$D0,$C6,$60
+    .byte $E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$01
+; data region $38DA5D-$38DA5F (unused): bank 1C6 $DA5D-$DA5F: BNE $DA25 / RTS, the last 3 bytes of the uncalled hit-check loop at $DA23 that the line before identifies (it names the RTS at $DA5F); they follow CPX #$01 at $DA5B on its instruction boundary, and no operand, word or immediate pair in banks 1C0-1C7 gives $DA5D or $DA5F
+    .byte $D0,$C6,$60
 ClearHitFlags:
     LDX #$00                    ; DA60
 LDA62:

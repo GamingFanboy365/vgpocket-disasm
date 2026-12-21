@@ -131,7 +131,9 @@ ButterflyCatchState4:
     LDA #$04                    ; A101
     STA ObjRecord+14            ; A103
 ; data region $030105-$030105 (code): bank 018 $A105-$A105: LDA #$3F (first byte): straight-line code after STA ObjRecord+14 at $A103, reached when PadPressed1 is not $80 (BEQ $A110 at $A0F3 not taken)
-    .byte $A9,$3F
+    .byte $A9
+; data region $030106-$030106 (code): bank 018 $A106: the operand byte $3F of LDA #$3F at $A105, between the code regions at $030105 (its opcode) and $030107 (JSR DrawSpriteByIndex $F4B2 / ...): the path where PadPressed1 is not $80 (BEQ $A110 at $A0F3 not taken); its CPU-read flag alone is the discarded read of the taken branch at $A1E4 (page crossing)
+    .byte $3F
 ; data region $030107-$03010F (code): bank 018 $A107-$A10F: JSR DrawSpriteByIndex $F4B2 (A = $3F) / JSR $B8FA / JMP $A118 (RTS): straight-line code after LDA #$3F at $A105 (the path where PadPressed1 is not $80)
     .byte $20,$B2,$F4,$20,$FA,$B8,$4C,$18,$A1
 B018_A110:
@@ -252,6 +254,7 @@ B018_A201:
     .byte $A9,$42,$20,$B5,$E1
 B018_A206:
     RTS                         ; A206
+; data region $030207-$030207 (unused): bank 018 $A207: a $00 byte between the RTS at $A206 and the first Butterfly Catch path table: ButterflyCatchSetPath0 points ($B0) at $A208 (LDA #<$A208 / #>$A208 at $A496/$A49A) and the path readers index it with step $0633 = 0-14, so $A207 is not a step; no operand, data word or lo/hi immediate pair in bank 018 or the fixed banks gives $A207 (the #$A2 / #$07 immediates at $A532/$A536 belong to the two pointers $A2F8 and $A307); certain: nothing reads it; inferred: a pad byte in front of the all-zero X steps of path 0
     .byte $00
 B018_A208:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -1791,7 +1794,9 @@ B018_AEF3:
 B018_AF0F:
     LDA (EngineNearDistance),Y  ; AF0F
 ; data region $030F11-$030F11 (code): bank 018 $AF11-$AF11: AND #$0F (first byte) after LDA ($B2),Y at $AF0F (branch target B018_AF0F): straight-line code of the second path stepper
-    .byte $29,$0F
+    .byte $29
+; data region $030F12-$030F12 (code): bank 018 $AF12: the operand byte $0F of AND #$0F at $AF11, between the code regions at $030F11 (its opcode) and $030F13 (CLC / ADC $067E / ...) in the second path stepper; its CPU-read flag alone is the discarded read of the taken branch at $AFF3 (page crossing)
+    .byte $0F
 ; data region $030F13-$030F1B (code): bank 018 $AF13-$AF1B: CLC / ADC $067E / BCS $AEB7 / STA $067E: straight-line code after AND #$0F at $AF11, falling into $AF1C
     .byte $18,$6D,$7E,$06,$B0,$9E,$8D,$7E,$06
 B018_AF1C:
@@ -3160,6 +3165,7 @@ B018_B9C9:
     INC $0616                   ; B9DB
 B018_B9DE:
     RTS                         ; B9DE
+; data region $0319DF-$0319DF (unused): bank 018 $B9DF: opcode of DEC $0615, the first instruction of the palette-cycling routine $B9DF whose remaining bytes are the unused region at $0319E0: no JSR/JMP operand, table word or lo/hi immediate pair in bank 018 or the fixed banks gives $B9DF; its CPU-read flag alone is the discarded read after the RTS at $B9DE
     .byte $CE
 ; data region $0319E0-$031A07 (unused): bank 018 $B9E0-$BA07: rest of a routine $B9DF that nothing calls: DEC $0615 / LDA $0615 / BEQ $B9EA / JMP $BA07 (RTS) / LDA #$0A / STA $0615 / then rotates the three palette bytes $0169-$016B through $0612 / RTS (like the palette cycling of $B9C9 above it); no operand, data word or lo/hi immediate pair in bank 018 gives $B9DF, and no recording executes it (the CDL read of $B9DF is the dummy read after RTS $B9DE)
     .byte $15,$06,$AD,$15,$06,$F0,$03,$4C,$07,$BA,$A9,$0A,$8D,$15,$06,$AD
@@ -3536,6 +3542,7 @@ B018_BCEF:
 B018_BCF2:
     RTS                         ; BCF2
 B018_BCF3:
+; data region $031CF3-$031CF3 (table): bank 018 $BCF3: first of the $2C bytes $BCF3-$BD1E that CopyMemory $E039 copies to $0650 (LDA #<$BCF3 / #>$BCF3 at $BC07/$BC0B into $04/$05, LDA ($04),Y at $E03B with the pointer stepped); a traced run of Go Ball reads it there
     .byte $80,$06
     .addr B017_8F15             ; BCF5
     .byte $00,$00
@@ -3783,6 +3790,7 @@ GoBallSpawnPlayer:
     JSR SpawnObjectSlot0        ; BEE2
     RTS                         ; BEE5
 B018_BEE6:
+; data region $031EE6-$031EE6 (table): bank 018 $BEE6: byte 0 of layout 0 in the Go Ball hole position table $BEE6 (16 bytes per layout), read by LDA $BEE6,X at $BB67 in GoBallLoadHolePositions with X = layout $0614 * 16 (ASL x4), stored to $0622; a traced run of Go Ball reads it there with X = 0
     .byte $30
 B018_BEE7:
     .byte $40

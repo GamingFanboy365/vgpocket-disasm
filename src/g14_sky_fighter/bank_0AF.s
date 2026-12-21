@@ -634,6 +634,7 @@ DrawSpriteAt:
     PLA                         ; E4A3
     JSR DrawSpriteByIndex       ; E4A4
     RTS                         ; E4A7
+; data region $15E4A8-$15E4A8 (unused): bank 0AF $E4A8: first byte (STA opcode) of the routine at $E4A8 (STA $52 / LDA #$00 / STA $55 / LDA $30 / PHA / JSR $E662 / PLA / STA $30 / JSR $E18A / RTS), a kernel wrapper that stores A in $52, clears $55 and calls $E662 with the bank at $8000 saved (LDA $30 / PHA) and restored; nothing reaches it: it follows the RTS at $E4A7, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 0A0-0AF gives $E4A8; the read flag in the log is only the discarded read after the RTS at $E4A7; the bytes after it are noted at $E4A9
     .byte $85
 ; data region $15E4A9-$15E4B2 (unused): never-run code inside a routine whose bytes before $E4A9 are identified: (operand of STA $52), LDA #$00, STA $55, LDA $30, PHA, JSR $E662 (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 0A0-0AF outside this run gives an address in it, and no decoded code branches into it
     .byte $52,$A9,$00,$85,$55,$A5,$30,$48,$20,$62,$E6,$68,$85,$30,$20,$8A
@@ -719,6 +720,7 @@ LE52D:
     ORA #$80                    ; E538
     STA NMIFlag                 ; E53A
     RTS                         ; E53C
+; data region $15E53D-$15E53D (unused): bank 0AF $E53D: first byte (LDA opcode) of the routine at $E53D (LDA #$00 / STA $05 / STA $04 / LDA #$00 / STA $0F / LDA $15 / BPL $E555 / LDA #$FF / STA $05 / STA $04 / LDA #$01 / STA $0F / LDA $14 / EOR $04 ...), the kernel's signed table lookup (sign of $15 into $04/$05/$0F, absolute value of $14/$15 into $00/$01, then the banked word-table read); nothing reaches it: it follows the RTS at $E53C, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 0A0-0AF gives $E53D; the read flag in the log is only the discarded read after the RTS at $E53C; the bytes after it are noted at $E53E
     .byte $A9
 ; data region $15E53E-$15E5A4 (unused): never-run code inside a routine whose bytes before $E53E are identified: (operand of LDA #$00), STA $05, STA $04, LDA #$00, STA $0F, LDA $15, BPL $E555, LDA #$FF, STA $05, STA $04, LDA #$01, STA $0F, LDA $14, EOR $04, CLC, ADC $0F, STA $00, LDA $15, EOR $05, ADC #$00, STA $01, LDA $13, STA $07 ...; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 0A0-0AF outside this run gives $E583, and no decoded code branches into it
     .byte $00,$85,$05,$85,$04,$A9,$00,$85,$0F,$A5,$15,$10,$0A,$A9,$FF,$85
@@ -1529,6 +1531,7 @@ LEB10:
     TAY                         ; EB19
     RTS                         ; EB1A
 LEB1B:
+; data region $15EB1B-$15EB1B (unused): bank 0AF $EB1B: entry 0 ($03) of the 4-byte attribute mask table at $EB1B ($03, $0C, $30, $C0: the two-bit field of each quadrant of an attribute byte), read by AND $EB1B,Y at $EA23 in the attribute part of the kernel's screen block routine $E989-$EB1A with Y = 0-3 (AND #$40 and five LSR give 0 or 2 in $0F at $EA0C, AND #$02 / LSR / CLC / ADC $0F / TAY add 0 or 1 at $EA1A): Y = 0 is the top-left quadrant; in this game the routine is never run: nothing reaches that routine: no JSR/JMP operand or branch from outside gives an instruction address in $E989-$EB1A, and no pointer word or lo/hi immediate pair in banks 0A0-0AF gives its entry $E989; no recording reads the table (no read flag on $EB1B-$EB1E); entries 1-3 at $EB1C are counted as copies of bytes that other games read
     .byte $03,$0C,$30,$C0
 LEB1F:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
@@ -1789,6 +1792,7 @@ LECD9:
     LDA PPUMASK_Shadow          ; ED10
     STA PPUMASK                 ; ED12
     RTS                         ; ED15
+; data region $15ED16-$15ED16 (unused): bank 0AF $ED16: first byte (LDA opcode) of the kernel map routine at $ED16, a redraw of the whole map screen from the camera position: LDA $5E / STA $60 / LDA $62 / STA $64 / LDA $66 / STA $68 (camera row to draw row), LDA #$1E (30 tile rows), then the row loop $ED24-$ED5D (PHA, column position, JSR $EDA7, wait for the frame, next row, BNE $ED24 at $ED5C) and RTS at $ED5E; nothing calls it: no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 0A0-0AF gives $ED16, and the loop at $ED24 is entered only by its own BNE; the read flag in the log is only the discarded read after the RTS at $ED15; the rest of the head is noted at $ED17
     .byte $A5
 ; data region $15ED17-$15ED23 (unused): never-run code inside a routine whose bytes before $ED17 are identified: (operand of LDA $5E), STA $60, LDA $62, STA $64, LDA $66, STA $68, LDA #$1E (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 0A0-0AF outside this run gives an address in it, and no decoded code branches into it
     .byte $5E,$85,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A9,$1E
@@ -2146,6 +2150,7 @@ GetMapMetatile:
     INY                         ; EF93
 LEF94:
     RTS                         ; EF94
+; data region $15EF95-$15EF95 (unused): bank 0AF $EF95: first byte (LDA opcode) of the routine at $EF95 (LDA $17 / TAY / LDA ($78),Y / STA $04 / INY / LDA ($78),Y / STA $05 / LDY $16 / LDA ($04),Y / STA $04 / LDA #$00 / STA $05 / ASL $04 / ROL $05 ...), a kernel map routine (metatile from the screen table ($78) at the row/column in $17/$16); nothing reaches it: it follows the RTS at $EF94, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 0A0-0AF gives $EF95; the read flag in the log is only the discarded read after the RTS at $EF94; the bytes after it are noted at $EF96
     .byte $A5
 ; data region $15EF96-$15EFA2 (unused): never-run code inside a routine whose bytes before $EF96 are identified: (operand of LDA $17), TAY, LDA ($78),Y, STA $04, INY, LDA ($78),Y, STA $05, LDY $16 (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 0A0-0AF outside this run gives an address in it, and no decoded code branches into it
     .byte $17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05,$A4,$16,$B1,$04,$85
@@ -3010,6 +3015,7 @@ LF5D3:
     JSR MapRom8000              ; F64E
     TYA                         ; F651
     RTS                         ; F652
+; data region $15F653-$15F655 (unused): bank 0AF $F653-$F655: the first two instructions of the kernel map routine at $F653: LDA $30 / PHA (keep the bank mapped at $8000), then map bank $81 in and return in A the metatile number at the position $12-$15 from the screen table ($72); PLA at $F68B restores the bank, RTS at $F692; nothing calls it: no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 0A0-0AF gives $F653; $F656, where the static decode starts, is no entry of its own (the PLA at $F68B takes what this PHA pushes); no recording runs it
     .byte $A5,$30,$48
     LDA MapBank                 ; F656
     STA Addr8000Bank            ; F658
@@ -3047,6 +3053,7 @@ LF5D3:
     JSR MapRom8000              ; F68E
     TYA                         ; F691
     RTS                         ; F692
+; data region $15F693-$15F695 (unused): bank 0AF $F693-$F695: the first two instructions of the kernel map routine at $F693: LDA $30 / PHA (keep the bank mapped at $8000), then map bank $81 in, take the screen's metatile at the position $12-$15 from the screen table ($72), multiply it by 5, add the metatile table pointer and return the byte for the quadrant in A; PLA at $F70A restores the bank, RTS at $F711; nothing calls it: no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 0A0-0AF gives $F693; $F696, where the static decode starts, is no entry of its own (the PLA at $F70A takes what this PHA pushes); no recording runs it
     .byte $A5,$30,$48
     LDA MapBank                 ; F696
     STA Addr8000Bank            ; F698

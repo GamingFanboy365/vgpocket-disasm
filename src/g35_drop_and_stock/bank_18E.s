@@ -1044,9 +1044,13 @@ LC926:
 LC933:
     INC RowFlashTimer           ; C933
 ; data region $31C936-$31C937 (code): code reachable from executed code but not decoded: INC fall-through at $C933, reached by BEQ at $C839
-    .byte $20,$97,$C7
+    .byte $20,$97
+; data region $31C938-$31C938 (code): bank 18E $C938: the high operand byte of JSR $C797 at $C936, between the bytes of the same instruction and of the next one that the lines before and after identify (fall-through of INC $0858 at $C933, reached by the BEQ at $C839). Its only read flag is the wrong-page dummy read of the taken BEQ $CA38 at $C9CB
+    .byte $C7
 ; data region $31C939-$31C93A (code): code reachable from executed code but not decoded: JSR fall-through at $C936, reached by BEQ at $C839
-    .byte $20,$20,$E5
+    .byte $20,$20
+; data region $31C93B-$31C93B (code): bank 18E $C93B: the high operand byte of JSR $E520 at $C939, between the bytes of the same instruction and the JMP $C8D5 at $C93C that the lines before and after identify (fall-through of JSR $C797 at $C936). Its only read flag is the wrong-page dummy read of the taken BNE $CA3B at $C9DD
+    .byte $E5
 ; data region $31C93C-$31C93E (code): code reachable from executed code but not decoded: JSR fall-through at $C939, reached by BEQ at $C839
     .byte $4C,$D5,$C8
 LC93F:
@@ -2177,6 +2181,7 @@ CheckCrateCrushesItem:
     BEQ LD243                   ; D227
     LDA ItemX                   ; D229
     SEC                         ; D22C
+; data region $31D22D-$31D22D (code): bank 18E $D22D: the opcode of SBC #$10 at $D22D, the instruction after the decoded SEC at $D22C (LDA $085F / SEC / SBC #$10); the next line holds its operand and the code after it. Its only read flag is the wrong-page dummy read of the taken BEQ $D32D at $D2C9
     .byte $E9
 ; data region $31D22E-$31D242 (code): code reachable from executed code but not decoded: SEC fall-through at $D22C, reached by BEQ fall-through at $D227
     .byte $10,$20,$31,$D6,$AA,$AD,$60,$08,$38,$FD,$29,$09,$C9,$10,$B0,$05
@@ -2399,6 +2404,7 @@ LD3F5:
     CMP #$1E                    ; D400
     BNE LD424                   ; D402
     LDA #$00                    ; D404
+; data region $31D406-$31D406 (code): bank 18E $D406: the opcode of STA $0861 at $D406, the instruction after the decoded LDA #$00 at $D404; the next line holds its operand and the JMP $D424 after it. Its only read flag is the wrong-page dummy read of the taken BNE $D506 at $D4D0
     .byte $8D
 ; data region $31D407-$31D40B (code): code reachable from executed code but not decoded: LDA fall-through at $D404, reached by BEQ fall-through at $D3AE
     .byte $61,$08,$4C,$24,$D4
@@ -2760,6 +2766,7 @@ LD6C7:
 LD6CF:
     RTS                         ; D6CF
 LD6D0:
+; data region $31D6D0-$31D6D0 (table): bank 18E $D6D0: entry 0 ($48) of the 7-entry limit table read by CMP $D6D0,X at $C509 in UpdateStartSprites with X = 0-6, the start sprite number (LDX #$00 at $C4FF; INX / TXA / CMP #$07 / BNE at $C53B); entries 1-6 were read in recordings. Its own read flag is also the dummy read after the RTS at $D6CF
     .byte $48,$50,$58,$60,$68,$60,$88
 LD6D7:
     .byte $98,$90,$88,$80,$78,$40,$40

@@ -1025,6 +1025,7 @@ LEC4B:
     DEY                         ; EC53
     BNE LEC28                   ; EC54
     RTS                         ; EC56
+; data region $32EC57-$32EC57 (unused): bank 197 $EC57: opcode byte ($A0) of LDY #$00, the first instruction of the routine $EC57-$EC82 that nothing calls (LDY #$00, LDA $06, STA $00, LDA $07, STA $01, LDA #$00, STA $02, STA $03, ... BNE $EC59, RTS), the rest of which is noted at $EC58; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 190-197 gives $EC57 and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $EC56
     .byte $A0
 ; data region $32EC58-$32EC82 (unused): rest of the decimal conversion at $EC57 (five Divide32by16 calls with the place values at $EC83/$EC88, digits to $10-$14), which nothing calls; no JSR/JMP operand, word or immediate pair for it in banks 195-197
     .byte $00,$A5,$06,$85,$00,$A5,$07,$85,$01,$A9,$00,$85,$02,$85,$03,$B9
@@ -1074,6 +1075,7 @@ LED22:
     STA PauseState              ; ED45
 LED47:
     RTS                         ; ED47
+; data region $32ED48-$32ED48 (unused): bank 197 $ED48: opcode byte ($A5) of LDA $18, the first instruction of the routine $ED48-$ED60 that nothing calls (LDA $18, AND #$7F, STA $2000, JSR $EB67, JSR $E832, JSR $E848, JSR $E83D, LDA $18, STA $2000, RTS), the rest of which is noted at $ED49; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 190-197 gives $ED48 and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $ED47
     .byte $A5
 ; data region $32ED49-$32EE4B (unused): rest of the routine $ED48 (palette upload with the screen off: ClearPaletteBuffer, WaitVBlankStart, UploadPalette, $E83D) and the routine $ED61 (angle-based speeds through $EBA7 into $056D-$056F and the object's speed fields, ends PLA/TAY/RTS), which nothing calls; decode cleanly; no JSR/JMP operand, word or immediate pair for it in banks 195-197
     .byte $18,$29,$7F,$8D,$00,$20,$20,$67,$EB,$20,$32,$E8,$20,$48,$E8,$20
@@ -1467,6 +1469,7 @@ ClearObjectAccelX:
     STA ObjAccelXLo,X           ; F168
     STA ObjAccelXHi,X           ; F16B
     RTS                         ; F16E
+; data region $32F16F-$32F16F (unused): bank 197 $F16F: opcode byte ($20) of JSR $F157, the first instruction of the routine $F16F-$F175 that nothing calls (JSR $F157, JSR $F157, RTS), the rest of which is noted at $F170; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 190-197 gives $F16F and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $F16E
     .byte $20
 ; data region $32F170-$32F1B1 (unused): library speed helpers that no live code calls: the rest of $F16F (JSR $F157 twice), $F176 and $F182 (clear three speed bytes), $F18E (JSR $F176 twice), $F195 and $F1A0 (subtract $0D82/$0DDC from the position) and $F1AB (JSR $F195, JSR $F1A0); $F182/$F1A0 are called only from the never-run routines at $F793-$F87D and $F94D, $F195 only from $F1AB; decode cleanly; no JSR/JMP operand or word from live code in banks 195-197
     .byte $57,$F1,$20,$57,$F1,$60,$A9,$00,$9D,$FE,$09,$9D,$1C,$0A,$9D,$3A
@@ -1519,6 +1522,7 @@ LF1F2:
     TAX                         ; F1FB
     BNE LF1F2                   ; F1FC
     RTS                         ; F1FE
+; data region $32F1FF-$32F1FF (unused): bank 197 $F1FF: opcode byte ($85) of STA $04, the first instruction of the routine $F1FF-$F21B that nothing calls (STA $04, LDA #$00, STA $05, ASL $04, ROL $05, ASL $04, ROL $05, LDA $04, ... JSR $F1B2, RTS), the rest of which is noted at $F200; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 190-197 gives $F1FF and no branch targets it (the 3 byte pairs $FF,$F1 in bank 192 are graphics fetched by the PPU or lie in banks that hold no code); its only flag in the recordings is the discarded read after the RTS at $F1FE
     .byte $85
 ; data region $32F200-$32F21B (unused): rest of the routine at $F1FF (A * 4 into $04/$05, LDY #0, JSR SetObjectSpeed, RTS) that nothing calls; the same bytes are in about 13 other games; the words $F1FF at $3246AD/$325BD3/$325C53 are in graphics bank 192; no JSR/JMP operand, word or immediate pair for it in banks 195-197
     .byte $04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18
@@ -1558,6 +1562,7 @@ SpawnObjectSlot26:
     STA $07                     ; F252
     JSR SpawnObject             ; F254
     RTS                         ; F257
+; data region $32F258-$32F258 (unused): bank 197 $F258: opcode byte ($A9) of LDA #$1B, the first instruction of the routine $F258-$F263 that nothing calls (LDA #$1B, STA $06, LDA #$1E, STA $07, JSR $F264, RTS), the rest of which is noted at $F259; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 190-197 gives $F258 and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $F257
     .byte $A9
 ; data region $32F259-$32F263 (unused): rest of the spawn wrapper $F258 (slots $1B-$1D: LDA #$1B / STA $06 / LDA #$1E / STA $07 / JSR SpawnObject / RTS) that nothing calls, next to the live SpawnObjectSlot0..Slot26 wrappers; no JSR/JMP operand, word or immediate pair for it in banks 195-197
     .byte $1B,$85,$06,$A9,$1E,$85,$07,$20,$64,$F2,$60
@@ -1653,6 +1658,7 @@ CheckObjectAnimEnd:
     CMP ObjAnimTicks,X          ; F30B
 LF30E:
     RTS                         ; F30E
+; data region $32F30F-$32F30F (unused): bank 197 $F30F: opcode byte ($BD) of LDA $09FE,X, the first instruction of the routine $F30F-$F321 that nothing calls (LDA $09FE,X, ORA $0A1C,X, ORA $0A3A,X, ORA $0A58,X, ORA $0A76,X, ORA $0A94,X, RTS), the rest of which is noted at $F310; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 190-197 gives $F30F and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $F30E
     .byte $BD
 ; data region $32F310-$32F5B4 (unused): library map probe routines in the never-run block $F30F-$F9A5 (the source has it as one incbin, 0% read): $F30F, $F323, $F338, $F376, $F3A1, $F3C8, $F3F3, $F42C, $F469, $F4A6, $F4E7 and $F4F4 (the same set as Dragon's Tail's $EDE5-$F0C7); all decode cleanly; they are called only from inside the block; no JSR/JMP operand or word from live code in banks 195-197 (the words $F3F3 at $D966.. are attribute mask bytes)
     .byte $FE,$09,$1D,$1C,$0A,$1D,$3A,$0A,$1D,$58,$0A,$1D,$76,$0A,$1D,$94
@@ -1746,14 +1752,16 @@ LF30E:
     .byte $A5,$12,$C9,$F8,$90,$06,$20,$A0,$F1,$20,$82,$F1,$60,$BD,$DC,$0D
     .byte $C9,$80,$90,$F9,$20,$2C,$F4,$A5,$12,$C9,$08,$B0,$06,$20,$A0,$F1
     .byte $20,$82,$F1,$60,$BD,$82,$0D,$C9,$80,$B0,$13,$A5,$80,$29,$04,$F0
-    .byte $07,$BD,$78,$08,$C9,$78,$B0,$06,$A9,$00,$9D,$82,$0D,$60,$BD,$82
-    .byte $0D,$C9,$80,$90,$14,$A5,$80,$29,$08,$F0,$09,$BD,$78,$08,$C9,$78
-    .byte $F0,$07,$90,$05,$A9,$00,$9D,$82,$0D,$60,$BD,$DC,$0D,$C9,$80,$B0
-    .byte $13,$A5,$80,$29,$01,$F0,$07,$BD,$D2,$08,$C9,$80,$B0,$06,$A9,$00
-    .byte $9D,$DC,$0D,$60,$BD,$DC,$0D,$C9,$80,$90,$14,$A5,$80,$29,$02,$F0
-    .byte $09,$BD,$D2,$08,$C9,$80,$F0,$07,$90,$05,$A9,$00,$9D,$DC,$0D,$60
-    .byte $A5,$80,$29,$04,$F0,$13,$BD,$78,$08,$38,$E5,$7E,$C9,$78,$F0,$09
-    .byte $90,$07,$A5,$7E,$18,$69,$01,$85,$7E,$A5,$80,$29,$08,$F0,$11
+    .byte $07,$BD,$78,$08,$C9
+; data region $32F891-$32F90A (unused): bank 197 $F891-$F90A: never-run kernel code, from the operand byte of CMP #$78 at $F890 to the operand byte of BEQ $F91C at $F909: the tail of routine $F880 (BCS $F89A, LDA #$00, STA $0D82,X, RTS at $F899), its second half $F89A-$F8B5 (LDA $0D82,X, CMP #$80, BCC, LDA $80, AND #$08, ... RTS), the twin pair $F8B6-$F8CF / $F8D0-$F8EB for $0DDC,X and $08D2,X (AND #$01 / AND #$02), and the start of $F8EC (LDA $80, AND #$04, BEQ $F905, LDA $0878,X, SEC, SBC $7E, CMP #$78, ... STA $7E, LDA $80, AND #$08, BEQ); every byte decodes in line with the code before and after it (the instruction stream continues into the code noted at $F90B); the entries are reached only from the never-run routine $F82E: JSR $F880 at $F83E, JSR $F8B6 at $F841, JSR $F8EC at $F84E, the branches at $F885/$F892 to $F89A and at $F8BB/$F8C8 to $F8D0; nothing refers to $F82E, and no other JSR/JMP operand, pointer word or lo/hi immediate pair in banks 190-197 gives $F880, $F89A, $F8B6, $F8D0 or $F8EC (the pair $80,$F8 at file $324137 is in graphics bank 192; the bytes $D0,$F8 found in decoded code are BNE instructions with offset -8); no instruction in the range ran in the recordings; the one flag, on $F90A, is the discarded read of the page-crossing branch at $F9B7
+    .byte $78,$B0,$06,$A9,$00,$9D,$82,$0D,$60,$BD,$82,$0D,$C9,$80,$90,$14
+    .byte $A5,$80,$29,$08,$F0,$09,$BD,$78,$08,$C9,$78,$F0,$07,$90,$05,$A9
+    .byte $00,$9D,$82,$0D,$60,$BD,$DC,$0D,$C9,$80,$B0,$13,$A5,$80,$29,$01
+    .byte $F0,$07,$BD,$D2,$08,$C9,$80,$B0,$06,$A9,$00,$9D,$DC,$0D,$60,$BD
+    .byte $DC,$0D,$C9,$80,$90,$14,$A5,$80,$29,$02,$F0,$09,$BD,$D2,$08,$C9
+    .byte $80,$F0,$07,$90,$05,$A9,$00,$9D,$DC,$0D,$60,$A5,$80,$29,$04,$F0
+    .byte $13,$BD,$78,$08,$38,$E5,$7E,$C9,$78,$F0,$09,$90,$07,$A5,$7E,$18
+    .byte $69,$01,$85,$7E,$A5,$80,$29,$08,$F0,$11
 ; data region $32F90B-$32F9A5 (unused): three never-run routines $F90B, $F94D (calls $F182 and $F7FA) and $F969 at the end of the block $F30F-$F9A5 (like Dragon's Tail's $F43F/$F468); decode cleanly; no JSR/JMP operand, word or immediate pair for it in banks 195-197
     .byte $BD,$78,$08,$38,$E5,$7E,$C9,$78,$B0,$07,$A5,$7E,$38,$E9,$01,$85
     .byte $7E,$A5,$80,$29,$04,$F0,$13,$BD,$D2,$08,$38,$E5,$7F,$C9,$80,$F0
@@ -2185,6 +2193,7 @@ DrawSpriteByIndex:
 LFCDD:
     JSR DrawObjectSprites       ; FCDD
     RTS                         ; FCE0
+; data region $32FCE1-$32FCE1 (unused): bank 197 $FCE1: opcode byte ($20) of JSR $FCEE, the first instruction of the routine $FCE1-$FCED that nothing calls (JSR $FCEE, JSR $FCF6, JSR $FCFE, JSR $FD06, RTS), the rest of which is noted at $FCE2; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 190-197 gives $FCE1 and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $FCE0
     .byte $20
 ; data region $32FCE2-$32FD0B (unused): the rest of $FCE1, which calls four palette loaders $FCEE/$FCF6/$FCFE/$FD06 (LDY #$00/$10/$20/$30, LDX #$00/$04/$08/$0C, JSR CopyPaletteBlock), none reached by live code; the words $FCFE in banks 190/192 are graphics; no JSR/JMP operand, word or immediate pair for it in banks 195-197
     .byte $EE,$FC,$20,$F6,$FC,$20,$FE,$FC,$20,$06,$FD,$60,$A0,$00,$A2,$00
@@ -2423,6 +2432,7 @@ LFECF:
     CPX #$1E                    ; FED0
     BNE LFEBD                   ; FED2
     RTS                         ; FED4
+; data region $32FED5-$32FED5 (unused): bank 197 $FED5: opcode byte ($A2) of LDX #$00, the first instruction of the routine $FED5-$FEF6 that nothing calls (LDX #$00, LDA $0AB2,X, AND #$40, BEQ $FEF1, LDA $0AEE,X, AND #$80, BNE $FEF1, LDA $0878,X, ... BNE $FED7, RTS), the rest of which is noted at $FED6; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 190-197 gives $FED5 and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $FED4
     .byte $A2
 ; data region $32FED6-$32FEF6 (unused): the rest of an object loop at $FED5 (copies $0878/$08D2 to $090E/$092C for objects with $0AB2 bit 6 set and $0AEE bit 7 clear) that nothing calls; no JSR/JMP operand, word or immediate pair for it in banks 195-197
     .byte $00,$BD,$B2,$0A,$29,$40,$F0,$13,$BD,$EE,$0A,$29,$80,$D0,$0C,$BD

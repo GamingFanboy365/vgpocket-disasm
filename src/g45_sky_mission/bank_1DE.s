@@ -629,6 +629,7 @@ LC617:
     JSR RemoveType15Entry       ; C629
     LDA #$3C                    ; C62C
     JSR AddEnergy               ; C62E
+; data region $3BC631-$3BC631 (code): bank 1DE $C631: opcode of LDA #$13 at $C631, straight-line code after JSR $A0F6 at $C62E (decoded code): the return address of that JSR; not run in the recordings; the read flag in the log is only the discarded read of the page-crossing BNE at $C6E5; the bytes after it are noted at $C632
     .byte $A9
 ; data region $3BC632-$3BC63D (code): code reached by the fall-through of the instruction at $C62E (bank 1DE) (decoded code) at $C631; not decoded by disasm.py; single stray data read at $C631, $C634 (no reader known; a dummy read); target $B152 outside view
     .byte $13,$8D,$CD,$05,$A9,$FA,$20,$52,$B1,$4C,$6D,$C6
@@ -1176,6 +1177,7 @@ LCAFC:
     BNE LCB52                   ; CB01
     LDA #$14                    ; CB03
     LDX HitX                    ; CB05
+; data region $3BCB08-$3BCB08 (code): bank 1DE $CB08: opcode of LDY $0676 at $CB08, straight-line code after LDX $0674 at $CB05 (decoded code), on the not-taken side of BNE $CB52 at $CB01 (LDA $0604 / CMP #$14; taken in every recording); the read flag in the log is only the discarded read of the page-crossing BNE at $CBF1; the bytes after it are noted at $CB09
     .byte $AC
 ; data region $3BCB09-$3BCB44 (code): code reached by the fall-through of the instruction at $CB05 (bank 1DE) (decoded code) at $CB08; not decoded by disasm.py; single stray data read at $CB08 (no reader known; a dummy read); target $A1BC outside view; target $B152 outside view
     .byte $76,$06,$20,$BC,$A1,$AA,$BD,$41,$0D,$C9,$02,$D0,$03,$4C,$4F,$CB

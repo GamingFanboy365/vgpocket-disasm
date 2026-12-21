@@ -893,6 +893,7 @@ LEA98:
     STA ObjAnimTick,X           ; EA98
 LEA9B:
     RTS                         ; EA9B
+; data region $33EA9C-$33EA9C (unused): bank 19F $EA9C: first byte (LDA opcode) of the kernel object-movement routine at $EA9C (LDA $065C,X / AND #$20 / BNE $EAB2 / LDA $0664,X ...), whose only caller is JSR $EA9C at $F943 in the object loop $F93A-$F94B, which nothing reaches: no JSR/JMP operand or branch from outside gives an instruction address in $F93A-$F94B, and no pointer word or lo/hi immediate pair in banks 198-19F gives its entry $F93A; no other JSR/JMP operand, branch, pointer word or lo/hi immediate pair gives $EA9C; the read flag in the log is only the discarded read after the RTS at $EA9B; the bytes after it are noted at $EA9D
     .byte $BD
 ; data region $33EA9D-$33EC87 (unused): library object-movement helpers that no live code calls, all decoding cleanly to RTS: the rest of $EA9C (JSR $EAB3 and $EB70 for objects with $065C bit 5 clear), called only by the uncalled loop $F93A; $EAB3/$EB70 (speed + acceleration on $0644.. and $0650..), called only from $EA9C; $EC2D, $EC39, $EC45, $EC4C, $EC58, $EC64 (clear speed bytes), $EC6B, $EC76, $EC81 (subtract $06BC/$06C8 from the position); $EC58/$EC76 are called only from the uncalled routines at $F269-$F43E; no JSR/JMP operand or word from known code for any of these entries in banks 19C-19F
     .byte $5C,$06,$29,$20,$D0,$0F,$BD,$64,$06,$29,$7F,$25,$26,$D0,$06,$20
@@ -971,6 +972,7 @@ LECC8:
     TAX                         ; ECD1
     BNE LECC8                   ; ECD2
     RTS                         ; ECD4
+; data region $33ECD5-$33ECD5 (unused): bank 19F $ECD5: first byte (STA opcode) of the routine at $ECD5 (STA $04 / LDA #$00 / STA $05 / ASL $04 / ROL $05 / ASL $04 / ROL $05 / LDA $04 / CLC / STA $04 / LDA $05 / STA $05 / LDY #$00 / JSR $EC88 ...), a kernel helper (A * 4 into $04/$05, then JSR $EC88 with Y = 0); nothing reaches it: it follows the RTS at $ECD4, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 198-19F gives $ECD5; the read flag in the log is only the discarded read after the RTS at $ECD4; the bytes after it are noted at $ECD6
     .byte $85
 ; data region $33ECD6-$33ECF1 (unused): rest of the routine at $ECD5 (A * 4 into $04/$05, LDY #0, JSR $EC88, RTS) that nothing calls; the same bytes are in about 13 other games; no JSR/JMP operand, word or immediate pair for it in banks 19C-19F
     .byte $04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18
@@ -989,6 +991,7 @@ SpawnObjectSlots1to3:
     STA $07                     ; ED04
     JSR SpawnObject             ; ED06
     RTS                         ; ED09
+; data region $33ED0A-$33ED0A (unused): bank 19F $ED0A: first byte (LDA opcode) of the routine at $ED0A (LDA #$04 / STA $06 / LDA #$04 / STA $07 / JSR $ED3A / RTS), the first of four spawn wrappers (size 4x4 into $06/$07, JSR $ED3A); nothing reaches it: it follows the RTS at $ED09, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 198-19F gives $ED0A; the read flag in the log is only the discarded read after the RTS at $ED09; the bytes after it are noted at $ED0B
     .byte $A9
 ; data region $33ED0B-$33ED39 (unused): four spawn wrappers $ED0A, $ED16, $ED22, $ED2E (LDA #$04 / STA $06 / LDA #$04 / STA $07 / JSR $ED3A / RTS) that nothing calls (rest of $ED0A from $ED0B); no JSR/JMP operand, word or immediate pair for it in banks 19C-19F (the words at $333527 etc. are in graphics banks)
     .byte $04,$85,$06,$A9,$04,$85,$07,$20,$3A,$ED,$60,$A9,$04,$85,$06,$A9
@@ -1086,6 +1089,7 @@ CheckObjectAnimEnd:
     CMP ObjAnimTicks,X          ; EDE1
 LEDE4:
     RTS                         ; EDE4
+; data region $33EDE5-$33EDE5 (unused): bank 19F $EDE5: first byte (LDA opcode) of the routine at $EDE5 (LDA $0644,X / ORA $0648,X / ORA $064C,X / ORA $0650,X / ORA $0654,X / ORA $0658,X / RTS), which ORs the six speed bytes of object X ($0644-$0658,X); nothing reaches it: it follows the RTS at $EDE4, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 198-19F gives $EDE5; the read flag in the log is only the discarded read after the RTS at $EDE4; the bytes after it are noted at $EDE6
     .byte $BD
 ; data region $33EDE6-$33EDF7 (unused): rest of the routine at $EDE5 that ORs the six speed bytes $0644-$0658,X, which nothing calls; no JSR/JMP operand, word or immediate pair for it in banks 19C-19F
     .byte $44,$06,$1D,$48,$06,$1D,$4C,$06,$1D,$50,$06,$1D,$54,$06,$1D,$58
@@ -1093,6 +1097,7 @@ LEDE4:
 EmptyStub:
 ; a lone RTS, called before every SpawnObject wrapper
     RTS                         ; EDF8
+; data region $33EDF9-$33EDF9 (unused): bank 19F $EDF9: first byte (LDA opcode) of the routine at $EDF9 (LDA $0610,X / STA $12 / LDA $0614,X / STA $13 / LDA $061C,X / STA $14 / LDA $0620,X / STA $15 / RTS), which copies the position of object X ($0610/$0614/$061C/$0620,X) to $12-$15; nothing reaches it: it follows the RTS at $EDF8, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 198-19F gives $EDF9; the read flag in the log is only the discarded read after the RTS at $EDF8; the bytes after it are noted at $EDFA
     .byte $BD
 ; data region $33EDFA-$33EE75 (unused): three probe helpers that no live code calls: the rest of $EDF9 (copies the object position to $12-$15), $EE0E (position plus a signed offset, called only from the uncalled routines at $F12F-$F1DF) and $EE4C (position minus the hitbox edge); decode cleanly; the words $EE4C at $C80F.. are JMP $C8EE opcodes, $EE0E at $3329EB is in a graphics bank
     .byte $10,$06,$85,$12,$BD,$14,$06,$85,$13,$BD,$1C,$06,$85,$14,$BD,$20
@@ -1840,6 +1845,7 @@ LF934:
     CPX #$04                    ; F935
     BNE LF922                   ; F937
     RTS                         ; F939
+; data region $33F93A-$33F93A (unused): bank 19F $F93A: first byte (LDX opcode) of the routine at $F93A (LDX #$00 / LDA $065C,X / AND #$40 / BEQ $F946 / JSR $EA9C / INX / CPX #$04 / BNE $F93C / RTS), which calls $EA9C for each of the 4 objects with bit 6 of $065C,X set; nothing reaches it: it follows the RTS at $F939, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 198-19F gives $F93A; the read flag in the log is only the discarded read after the RTS at $F939; the bytes after it are noted at $F93B
     .byte $A2
 ; data region $33F93B-$33F94B (unused): the rest of an object loop at $F93A (for each of 4 objects with $065C bit 6 set, JSR $EA9C) that nothing calls; no JSR/JMP operand, word or immediate pair for it in banks 19C-19F
     .byte $00,$BD,$5C,$06,$29,$40,$F0,$03,$20,$9C,$EA,$E8,$E0,$04,$D0,$F1
@@ -1893,6 +1899,7 @@ LF99A:
     CPX #$04                    ; F99B
     BNE LF988                   ; F99D
     RTS                         ; F99F
+; data region $33F9A0-$33F9A0 (unused): bank 19F $F9A0: first byte (LDX opcode) of the routine at $F9A0 (LDX #$00 / LDA $065C,X / AND #$40 / BEQ $F9BC / LDA $0664,X / AND #$80 / BNE $F9BC / LDA $0610,X / STA $0624,X / LDA $061C,X / STA $0628,X / INX / CPX #$04 / BNE $F9A2 ...), which copies $0610/$061C to $0624/$0628 for each of the 4 objects with bit 6 of $065C,X set and bit 7 of $0664,X clear; nothing reaches it: it follows the RTS at $F99F, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 198-19F gives $F9A0; the read flag in the log is only the discarded read after the RTS at $F99F; the bytes after it are noted at $F9A1
     .byte $A2
 ; data region $33F9A1-$33F9C1 (unused): the rest of an object loop at $F9A0 (copies $0610/$061C to $0624/$0628 for objects with $065C bit 6 set and $0664 bit 7 clear) that nothing calls; no JSR/JMP operand, word or immediate pair for it in banks 19C-19F
     .byte $00,$BD,$5C,$06,$29,$40,$F0,$13,$BD,$64,$06,$29,$80,$D0,$0C,$BD

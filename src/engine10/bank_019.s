@@ -78,6 +78,7 @@ B019_A08E:
 B019_A091:
     RTS                         ; A091
 B019_A092:
+; data region $032092-$032092 (table): bank 019 $A092: low byte of the handler word $A09E at +0 of the action record $A092 (type 0, ObjAnimSet high nibble 0, low nibble 0, action 1: word at $A01B of the action table, through type table word $A001, anim-set list word $A015 and action-table list word $A017); EVTCVTFun copies the handler to ObjHandlerLo/Hi with LDA ($04),Y at $E734 (Y = 0) and $E73A (Y = 1), and recordings read the high byte $A093, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A091
     .addr B019_A09E             ; A092
     .byte $10,$04,$00,$00,$00,$00,$0D,$0E,$0F,$10
 B019_A09E:
@@ -150,6 +151,7 @@ B019_A123:
     JSR PipelinesCheckScrollRight; A131
 B019_A134:
     RTS                         ; A134
+; data region $032135-$032135 (code): bank 019 $A135: opcode of LDA $0648, the first instruction of the subroutine $A135 called by JSR $A135 at $A41B (in the handler $A40C of type 4's action record $A400); the rest is the code region at $032136; its CPU-read flag alone is the discarded read after the RTS at $A134
     .byte $AD
 ; data region $032136-$03214D (code): bank 019 $A136-$A14D: subroutine $A135 called by JSR at $A41B (in code reached from handler $A40C of action record $A400 (type 4, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004))) (instructions decoded from that entry)
     .byte $48,$06,$C9,$03,$B0,$0C,$18,$69,$01,$8D,$48,$06,$A9,$41,$20,$B5
@@ -218,6 +220,7 @@ PipelinesStopY:
     JSR StopObjectY             ; A1AD
     JSR ClearObjectAccelY       ; A1B0
     RTS                         ; A1B3
+; data region $0321B4-$0321B4 (unused): bank 019 $A1B4: opcode of LDA #$00, the first instruction of the routine $A1B4 whose remaining bytes are the unused region at $0321B5 (PipelinesSetAction with A = 0): no JSR/JMP operand, table word or lo/hi immediate pair in bank 019 or the fixed banks gives $A1B4; its CPU-read flag alone is the discarded read after the RTS at $A1B3
     .byte $A9
 ; data region $0321B5-$0321C3 (unused): bank 019 $A1B5-$A1C3: rest of the routine $A1B4 (LDA #$00 / STA $0408,X / LDA $04B8,X / AND #$8F / ORA #$80 / STA $04B8,X / RTS, the same as PipelinesSetAction $A164 with A = 0), which nothing calls: no operand, data word or lo/hi immediate pair in bank 019 gives $A1B4, and no recording executes it
     .byte $00,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04,$60
@@ -289,6 +292,7 @@ B019_A233:
     LDA #$04                    ; A238
     STA $0646                   ; A23A
     RTS                         ; A23D
+; data region $03223E-$03223E (unused): bank 019 $A23E: opcode of LDA $0438,X, the first instruction of the X-snap routine $A23E whose remaining bytes are the unused region at $03223F: no JSR/JMP operand, table word or lo/hi immediate pair in bank 019 or the fixed banks gives $A23E; its CPU-read flag alone is the discarded read after the RTS at $A23D
     .byte $BD
 ; data region $03223F-$0322C7 (unused): bank 019 $A23F-$A2C7: two routines that nothing calls, $A23E (LDA $0438,X / AND #$0F, then by the low nibble sets it to 3, $B, $B or $13 with carry into $0440,X: snaps the X position) and $A287 (the same on $0420,X with 4, $C, $C, 4: snaps the Y position), each ending in RTS; no operand, data word or lo/hi immediate pair in bank 019 gives $A23E, $A287 or their entry points, and no recording executes them
     .byte $38,$04,$29,$0F,$C9,$0F,$B0,$14,$C9,$0B,$B0,$24,$C9,$07,$B0,$2C
@@ -393,6 +397,7 @@ PipelinesAccelRight:
     STA ObjAccelXHi,X           ; A350
     RTS                         ; A353
 B019_A354:
+; data region $032354-$032354 (table): bank 019 $A354: low byte of word 0 ($A356) of the anim-set list $A354 of type 1 (type table word at $A003, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A355, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A353
     .addr B019_A356             ; A354
 B019_A356:
     .addr B019_A358             ; A356
@@ -411,6 +416,7 @@ B019_A363:
     STA ObjDispX,X              ; A372
     RTS                         ; A375
 B019_A376:
+; data region $032376-$032376 (table): bank 019 $A376: low byte of word 0 ($A378) of the anim-set list $A376 of type 2 (type table word at $A005, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A377, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A375
     .addr B019_A378             ; A376
 B019_A378:
     .addr B019_A37A             ; A378
@@ -441,15 +447,19 @@ B019_A39D:
     STA ObjDispX,X              ; A3AC
     RTS                         ; A3AF
 B019_A3B0:
+; data region $0323B0-$0323C1 (table): bank 019 $A3B0-$A3C1: the object data of Pipelines type 3 (type table word $A3B0 at $A007): anim-set list $A3B0 (word $A3B2), action-table list $A3B2 (word $A3B4), action table $A3B4 (word $A3B6) and the action record $A3B6-$A3C1 (handler $A3C2, $20 ticks, 4 frames, speeds 0, frames $17 x4), read by EVTCVTFun through LDA SubGameObjectTypes,Y at $E6D7 and the LDA ($02),Y / ($04),Y chain at $E702-$E73A like every other type; type 3 is spawned by PipelinesSpawnType3 $A8BA (LDA #$03 / STA ObjRecord), called at $A6C5 in PipelinesState6 (state $46, set at $A851); no recording reaches that state
     .byte $B2,$A3,$B4,$A3,$B6,$A3,$C2,$A3,$20,$04,$00,$00,$00,$00,$17,$17
-    .byte $17,$17,$20,$58,$EB,$D0,$1A,$8A,$48,$20,$61,$EA,$68,$AA,$20,$56
-    .byte $C3,$AD,$41,$06,$C9,$01,$F0,$1C,$CE,$41,$06,$A9,$41,$20,$B5,$E1
-    .byte $60,$BD,$C8,$04,$09,$80,$9D,$C8,$04,$A9,$60,$9D,$48,$04,$A9,$80
-    .byte $9D,$50,$04,$60,$A9,$30,$20,$B5,$E1,$60,$FC,$A3,$FE,$A3,$00,$A4
-    .byte $0C,$A4,$20,$04,$00,$00,$00,$00,$19,$19,$19,$19,$20,$58,$EB,$D0
-    .byte $0E,$8A,$48,$20,$61,$EA,$68,$AA,$20,$56,$C3,$20,$35,$A1,$60,$BD
+    .byte $17,$17
+; data region $0323C2-$0323F9 (code): bank 019 $A3C2-$A3F9: handler of Pipelines type 3 (handler word of the action record $A3B6, see $0323B0; EVTRunFun jumps to it through ObjHandlerLo/Hi): JSR $EB58 / BNE $A3E1 / TXA / PHA / JSR $EA61 / PLA / TAX / JSR $C356 / LDA $0641 / CMP #$01 / BEQ $A3F4 / DEC $0641 / LDA #$41 / JSR SetStateMajor / RTS; $A3E1 ORA #$80 into $04C8,X, $60 and $80 into $0448,X/$0450,X, RTS; $A3F4 LDA #$30 / JSR SetStateMajor / RTS; decodes cleanly from the handler word and each branch stays inside it; no recording runs it
+    .byte $20,$58,$EB,$D0,$1A,$8A,$48,$20,$61,$EA,$68,$AA,$20,$56,$C3,$AD
+    .byte $41,$06,$C9,$01,$F0,$1C,$CE,$41,$06,$A9,$41,$20,$B5,$E1,$60,$BD
     .byte $C8,$04,$09,$80,$9D,$C8,$04,$A9,$60,$9D,$48,$04,$A9,$80,$9D,$50
-    .byte $04,$60
+    .byte $04,$60,$A9,$30,$20,$B5,$E1,$60
+; data region $0323FA-$0323FF (table): bank 019 $A3FA-$A3FF: the pointer chain of Pipelines type 4 (type table word $A3FA at $A009): anim-set list $A3FA (word $A3FC), action-table list $A3FC (word $A3FE) and action table $A3FE (word $A400, the record whose handler is $A40C), read by EVTCVTFun through the LDA ($02),Y / ($04),Y chain at $E702-$E72E; type 4 is spawned by PipelinesSpawnType4 $A880 (LDA #$04 / STA ObjRecord), called at $A6B3 in PipelinesState5; no recording reaches that state
+    .byte $FC,$A3,$FE,$A3,$00,$A4,$0C,$A4,$20,$04,$00,$00,$00,$00,$19,$19
+    .byte $19,$19,$20,$58,$EB,$D0,$0E,$8A,$48,$20,$61,$EA,$68,$AA,$20,$56
+    .byte $C3,$20,$35,$A1,$60,$BD,$C8,$04,$09,$80,$9D,$C8,$04,$A9,$60,$9D
+    .byte $48,$04,$A9,$80,$9D,$50,$04,$60
     .addr B019_A434             ; A432
 B019_A434:
     .addr B019_A436             ; A434
@@ -474,6 +484,7 @@ B019_A454:
     LDA #$80                    ; A461
     STA ObjDispX,X              ; A463
     RTS                         ; A466
+; data region $032467-$032467 (unused): bank 019 $A467: a second RTS ($60) after the RTS at $A466, in front of the anim-set list $A468: no JSR/JMP operand, data word or lo/hi immediate pair in bank 019 or the fixed banks gives $A467 and code cannot run into it past the RTS at $A466
     .byte $60
     .addr B019_A46A             ; A468
 B019_A46A:
@@ -507,6 +518,7 @@ B019_A477:
     STA SndRequest              ; A4A7
 B019_A4AA:
     RTS                         ; A4AA
+; data region $0324AB-$0324AB (table): bank 019 $A4AB: low byte of word 0 ($A4AD) of the anim-set list $A4AB of type 7 (type table word at $A00F, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A4AC, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A4AA
     .addr B019_A4AD             ; A4AB
 B019_A4AD:
     .addr B019_A4AF             ; A4AD
@@ -574,6 +586,7 @@ B019_A503:
     STA $0646                   ; A530
 B019_A533:
     RTS                         ; A533
+; data region $032534-$032534 (table): bank 019 $A534: low byte of word 0 ($A536) of the anim-set list $A534 of type 9 (type table word at $A013, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A535, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A533
     .addr B019_A536             ; A534
 B019_A536:
     .addr B019_A538             ; A536
@@ -828,6 +841,7 @@ PipelinesInitStatusSprites:
     JSR CopyMemory              ; A721
     RTS                         ; A724
 B019_A725:
+; data region $032725-$032725 (table): bank 019 $A725: first of the $3C bytes $A725-$A760 that CopyMemory $E039 copies to $0605 (LDA #$25 / LDA #$A7 at $A709/$A70D into $04/$05, count $3C at $A719, LDA ($04),Y at $E03B with the pointer stepped): the Pipelines start values; a traced run of Pipelines reads it there
     .byte $C0,$05
     .addr B019_A755             ; A727
     .addr B019_A759             ; A729
@@ -875,6 +889,7 @@ PipelinesGetDigitTile:
     LDA B019_A7A3,X             ; A79F
     RTS                         ; A7A2
 B019_A7A3:
+; data region $0327A3-$0327A3 (table): bank 019 $A7A3: entry 0 (tile $08, digit 0) of the Pipelines digit tile table $A7A3, read by LDA $A7A3,X at $A79F in PipelinesGetDigitTile with X = the digit in A; a traced run of Pipelines reads it there with X = 0
     .byte $08,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12
 PipelinesUpdateTimer:
 ; 60-frame counter $0645, then $A7C7
@@ -1065,6 +1080,7 @@ PipelinesGetStartPos:
     STA ObjRecord+7             ; A8F2
     RTS                         ; A8F4
 B019_A8F5:
+; data region $0328F5-$0328F5 (table): bank 019 $A8F5: byte 0 of level 0 in the Pipelines player start table $A8F5 (4 bytes per level), read by LDA $A8F5,Y at $A8DD in PipelinesGetStartPos with Y = level $0648 * 4, stored to ObjRecord+4 (the other three by the LDAs at $A8E3/$A8E9/$A8EF after INY); a traced run of Pipelines reads it there with Y = 0
     .byte $84,$00,$1C,$00,$54,$00,$14,$00,$64,$00,$14,$00,$64,$00,$14,$00
 PipelinesGetType6Pos:
 ; spawn position of object type 6 for level $0648 from $A923
@@ -1085,6 +1101,7 @@ PipelinesGetType6Pos:
     STA ObjRecord+7             ; A920
     RTS                         ; A922
 B019_A923:
+; data region $032923-$032923 (table): bank 019 $A923: byte 0 of level 0 in the type 6 spawn position table $A923 (4 bytes per level), read by LDA $A923,Y at $A90B in PipelinesGetType6Pos with Y = level $0648 * 4 (the other three at $A911/$A917/$A91D); a traced run of Pipelines reads it there with Y = 0
     .byte $30,$00,$50,$01,$30,$00,$00,$01,$20,$00,$8C,$00,$30,$00,$E0,$00
 PipelinesGetType7Pos:
 ; spawn position of object type 7 for level $0648 from $A951
@@ -1105,6 +1122,7 @@ PipelinesGetType7Pos:
     STA ObjRecord+7             ; A94E
     RTS                         ; A950
 B019_A951:
+; data region $032951-$032951 (table): bank 019 $A951: byte 0 of level 0 in the type 7 spawn position table $A951 (4 bytes per level), read by LDA $A951,Y at $A939 in PipelinesGetType7Pos with Y = level $0648 * 4 (the other three at $A93F/$A945/$A94B); a traced run of Pipelines reads it there with Y = 0
     .byte $9F,$00,$82,$01,$5F,$00,$CB,$01,$CF,$00,$AD,$01,$7F,$00,$95,$01
 PipelinesGetType8Pos:
 ; spawn position of object type 8 for level $0648 from $A97F
@@ -1125,6 +1143,7 @@ PipelinesGetType8Pos:
     STA ObjRecord+7             ; A97C
     RTS                         ; A97E
 B019_A97F:
+; data region $03297F-$03297F (table): bank 019 $A97F: byte 0 of level 0 in the type 8 spawn position table $A97F (4 bytes per level), read by LDA $A97F,Y at $A967 in PipelinesGetType8Pos with Y = level $0648 * 4 (the other three at $A96D/$A973/$A979); a traced run of Pipelines reads it there with Y = 0
     .byte $40,$00,$E8,$01,$60,$00,$E8,$01,$40,$00,$E8,$01,$40,$00,$E8,$01
 PipelinesGetMapNumber:
 ; map $0A-$0D for level $0648 (stored in $58 before LoadMap)
@@ -1175,6 +1194,7 @@ PipelinesSpawnObject:
     JSR SpawnObjectSlots1to5    ; A9DB
     RTS                         ; A9DE
 B019_A9DF:
+; data region $0329DF-$0329DF (map): bank 019 $A9DF: byte 0 (MapHeight, value 4) of the Pipelines map header $A9DF, read by LDA ($00),Y with Y = 0 at $C677 in the map loader (into MapHeight; the pointer is bytes 2-3 of the map record, the word $A9DF at $C149); a traced run of Pipelines reads it there
     .byte $04,$02,$40,$00,$20,$00,$00,$04,$B6,$00
     .addr B019_B29B             ; A9E9
     .byte $AB,$BA

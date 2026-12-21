@@ -921,6 +921,7 @@ LCB28:
     PLA                         ; CB2A
     TAY                         ; CB2B
     RTS                         ; CB2C
+; data region $13CB2D-$13CB2D (table): bank 09E $CB2D: entry 0 ($03) of the 4-byte attribute mask table $CB2D ($03,$0C,$30,$C0), read by AND $CB2D,Y at $CA3B in CopyScreenAttribute with Y = 0-3 (two position bits: (v AND $40) >> 5 plus (v AND $02) >> 1, added into $0F and moved to Y by the TAY just before), so entry 0 is read when both bits are clear; the routine did not run in the recordings (entries 1-3 are counted as a copy of the same library table read in other games): no recording touches it
     .byte $03,$0C,$30,$C0
 LCB31:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
@@ -1178,6 +1179,7 @@ LCCE5:
     LDA PPUMASK_Shadow          ; CD1C
     STA PPUMASK                 ; CD1E
     RTS                         ; CD21
+; data region $13CD22-$13CD22 (unused): bank 09E $CD22: opcode byte ($A5) of LDA $5E, the first instruction of the routine $CD22-$CD6A that nothing calls (LDA $5E, STA $60, LDA $62, STA $64, LDA $66, STA $68, LDA #$1E, PHA, ... BNE $CD30, RTS), the rest of which is noted at $CD23; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $CD22 and no branch targets it (the byte pair $22,$CD at file $1207E6 is in bank 090, graphics fetched by the PPU); its only flag in the recordings is the discarded read after the RTS at $CD21
     .byte $A5
 ; data region $13CD23-$13CD2F (unused): code: start of the routine $CD22 (from its second byte; $CD22 is the dummy read after the RTS at $CD21): copies the camera position $5E/$62/$66 to the draw position $60/$64/$68, pushes 30 and enters the row loop at $CD30 (JSR $CDB3/$E09B/$E21C per row, RTS before DrawMapScreen $CD6B); the loop is entered only from here and nothing calls $CD22 (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F)
     .byte $5E,$85,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A9,$1E
@@ -1535,6 +1537,7 @@ GetMapMetatile:
     INY                         ; CF9F
 LCFA0:
     RTS                         ; CFA0
+; data region $13CFA1-$13CFA1 (unused): bank 09E $CFA1: opcode byte ($A5) of LDA $17, the first instruction of the routine $CFA1-$D014 that nothing calls (LDA $17, TAY, LDA ($78),Y, STA $04, INY, LDA ($78),Y, STA $05, LDY $16, ... STA ($04),Y, RTS), the rest of which is noted at $CFA2; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $CFA1 and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $CFA0
     .byte $A5
 ; data region $13CFA2-$13CFAE (unused): code: start of the map tile routine $CFA1 ($CFA1-$D014: metatile from the screen table ($78) at row/column $16/$17, two tile bytes stored side by side at $7C00 + offset), the same bytes as $CDEC in Quick Shot; nothing calls it (no JSR/JMP operand, pointer or immediate pair for $CFA1 in banks 090-09F)
     .byte $17,$A8,$B1,$78,$85,$04,$C8,$B1,$78,$85,$05,$A4,$16,$B1,$04,$85
@@ -1542,6 +1545,7 @@ LCFA0:
     .byte $65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
 ; data region $13CFCD-$13CFDC (unused): code: middle of the uncalled map tile routine $CFA1 (see $CFA2)
     .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
+; data region $13CFDD-$13CFDD (unused): bank 09E $CFDD: opcode byte ($B1) of LDA ($04),Y at $CFDD inside the map tile routine $CFA1-$D014 that nothing calls (the bytes on both sides are noted at $CFCD and $CFDE; the non-reference check for $CFA1 is in the line for $CFA1); it is reached only in line from the INY at $CFDC, no branch in the routine targets it, and it is no routine entry: no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $CFDD and no branch targets it; its only flag in the recordings is the discarded read of the page-crossing branch at $CF04
     .byte $B1
 ; data region $13CFDE-$13D022 (unused): code: end of the uncalled map tile routine $CFA1 (RTS at $D014) and start of its twin $D015 (the same bytes as $CE60 in Quick Shot), which nothing calls either (no JSR/JMP operand, pointer or immediate pair for $D015 in banks 090-09F)
     .byte $04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04
@@ -2690,6 +2694,7 @@ LD87B:
     STA ObjHealth,Y             ; D87B
 LD87E:
     RTS                         ; D87E
+; data region $13D87F-$13D87F (unused): bank 09E $D87F: opcode byte ($A2) of LDX #$00, the first instruction of the routine $D87F-$D8B0 that nothing calls (LDX #$00, LDA $09D0,X, AND #$0F, BEQ $D8AB, JSR $D73D, LDY #$0E, TYA, EOR $26, ... BNE $D881, RTS), the rest of which is noted at $D880; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $D87F and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $D87E
     .byte $A2
 ; data region $13D880-$13D8B0 (unused): code: the kernel collision loop $D87F (from its second byte; object 0 against object 14 on alternate frames by $26, JSR $D73D/$D794/$D7EB/$D84E, to RTS at $D8B0), which nothing calls (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F; docs/unused.md, collision loops with no caller)
     .byte $00,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$3D,$D7,$A0,$0E,$98,$45,$26
@@ -2722,6 +2727,7 @@ LD8D7:
     CPX #$01                    ; D8D8
     BNE LD8B3                   ; D8DA
     RTS                         ; D8DC
+; data region $13D8DD-$13D8DD (unused): bank 09E $D8DD: opcode byte ($A2) of LDX #$00, the first instruction of the routine $D8DD-$D90E that nothing calls (LDX #$00, LDA $09D0,X, AND #$0F, BEQ $D909, JSR $D73D, LDY #$0C, TYA, EOR $26, ... BNE $D8DF, RTS), the rest of which is noted at $D8DE; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $D8DD and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $D8DC
     .byte $A2
 ; data region $13D8DE-$13D9AC (unused): code: the kernel collision loops $D8DD, $D90F, $D941 and $D973 (from the second byte of $D8DD; one object against a range of others with JSR $D73D/$D794/$D7EB, each to RTS), which nothing calls (no JSR/JMP operand, pointer or immediate pair for them in banks 090-09F)
     .byte $00,$BD,$D0,$09,$29,$0F,$F0,$23,$20,$3D,$D7,$A0,$0C,$98,$45,$26
@@ -2736,8 +2742,9 @@ LD8D7:
     .byte $E0,$0C,$D0,$D1,$60,$A2,$00,$BD,$D0,$09,$29,$0F,$F0,$2E,$A9,$FF
     .byte $9D,$E0,$0B,$20,$3D,$D7,$A0,$0F,$B9,$D0,$09,$29,$0F,$F0,$18,$A9
     .byte $FF,$99,$E0,$0B,$20,$94,$D7,$20,$EB,$D7,$90,$0B,$20,$4E,$D8,$98
-    .byte $9D,$E0,$0B,$8A,$99,$E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$01,$D0
-    .byte $C6,$60
+    .byte $9D,$E0,$0B,$8A,$99,$E0,$0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$01
+; data region $13D9AD-$13D9AF (unused): bank 09E $D9AD-$D9AF: BNE $D975 / RTS, the last two instructions of the kernel collision loop $D973 (LDX #$00, LDA $09D0,X, AND #$0F, BEQ, ... INX, CPX #$01, BNE $D975, RTS), the last of the four loops $D8DD/$D90F/$D941/$D973 noted at $D8DE as code that nothing calls; these three bytes continue that instruction stream to its RTS (the next routine starts at $D9B0, executed); no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $D973 and no branch targets it; no recording touches them
+    .byte $D0,$C6,$60
 ClearHitFlags:
     LDX #$00                    ; D9B0
 LD9B2:
@@ -2766,6 +2773,7 @@ SilenceSquare1:
     STA SQ1_HI                  ; D9E1
     STA Sq1RegCopy+3            ; D9E4
     RTS                         ; D9E7
+; data region $13D9E8-$13D9E8 (unused): bank 09E $D9E8: opcode byte ($AD) of LDA $0550, the first instruction of the routine $D9E8-$DA14 that nothing calls (LDA $0550, STA $054F, LDX #$00, LDA $0920,X, EOR #$FF, CLC, ADC #$01, STA $01, ... STA $0550, RTS), the rest of which is noted at $D9E9; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $D9E8 and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $D9E7
     .byte $AD
 ; data region $13D9E9-$13DA02 (unused): code: UpdateEngineSpeed of the engine10 car-sound library ($D9E8, from its second byte; the same code as engine10 bank 01E $D4B7: speed from $0910/$0920 of object 0 into $0550, old value in $054F); no recording reaches $D9E8-$DF30 and nothing calls it (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F)
     .byte $50,$05,$8D,$4F,$05,$A2,$00,$BD,$20,$09,$49,$FF,$18,$69,$01,$85
@@ -2925,6 +2933,7 @@ SetObjectGravity:
     LDA #$00                    ; DF87
     STA ObjAccelYHi,X           ; DF89
     RTS                         ; DF8C
+; data region $13DF8D-$13DF8D (unused): bank 09E $DF8D: opcode byte ($AD) of LDA $0575, the first instruction of the routine $DF8D-$DF9C that nothing calls (LDA $0575, CMP #$00, BNE $DF9D, LDA $0970,X, AND #$CF, STA $0970,X, RTS), the rest of which is noted at $DF8E; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $DF8D and no branch targets it (the 24 places in banks 095-09E where the bytes $8D,$DF occur are the opcode and low operand byte of STA $0CDF (the sound request)); its only flag in the recordings is the discarded read after the RTS at $DF8C
     .byte $AD
 ; data region $13DF8E-$13DFA4 (unused): code: routine $DF8D (from its second byte): with $0575 = 0 clears bits 4-5 of $0970,X (RTS at $DF9C), otherwise sets them (ORA #$30 at $DF9D, RTS at $DFA5); nothing calls $DF8D (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F; the word matches for $DF8D are STA $0CDF instructions)
     .byte $75,$05,$C9,$00,$D0,$09,$BD,$70,$09,$29,$CF,$9D,$70,$09,$60,$BD

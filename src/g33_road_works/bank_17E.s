@@ -760,6 +760,7 @@ LCA07:
     TAY                         ; CA0A
     RTS                         ; CA0B
 LCA0C:
+; data region $2FCA0C-$2FCA0C (unused): bank 17E $CA0C: entry 0 ($03) of the 4-entry attribute mask table $CA0C ($03,$0C,$30,$C0), read by AND $CA0C,Y at $C91A with Y = 0-3 (bit 6 and bit 1 of $04+$17 combined at $C8FE-$C917) in the kernel routine $C888 (decoded from $C888 to the RTS at $CA0B); Road Works never calls that routine (no JSR/JMP operand, jump table word or lo/hi immediate pair for $C888 in banks 178-17F, no recording executes it) and no other operand reaches $CA0C; the tables after it ($CA0D-$CA2F) are the same bytes as Fungi's $EBB3, where the routine runs and reads its table at $EBB2
     .byte $03,$0C,$30,$C0
 LCA10:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
@@ -1033,6 +1034,7 @@ LCBE2:
     LDA PPUMASK_Shadow          ; CC19
     STA PPUMASK                 ; CC1B
     RTS                         ; CC1E
+; data region $2FCC1F-$2FCC2C (unused): code: bank 17E $CC1F-$CC2C, the start of the kernel map routine $CC1F: LDA $5E / STA $60 / LDA $62 / STA $64 / LDA $66 / STA $68 / LDA #$1E, copying the camera position to the draw position and loading 30 rows before the row loop $CC2D-$CC67 (PHA, JSR $CCB0 / $E09B / $E21A per row, RTS at $CC67), which is entered only from here; the same 14 bytes start the same routine in 23 other games (Leap $CD22, Sky Fighter $ED16, Flying Fish $D017 ...); no JSR/JMP operand, jump table word or lo/hi immediate pair for $CC1F in banks 178-17F, and no recording executes or reads it
     .byte $A5,$5E,$85,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A9,$1E
 LCC2D:
     PHA                         ; CC2D

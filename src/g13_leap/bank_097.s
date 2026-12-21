@@ -59,6 +59,7 @@ B097_A04D:
     JSR CheckFallStandLeft      ; A053
     RTS                         ; A056
 B097_A057:
+; data region $12E057-$12E057 (table): bank 097 $A057: low byte of the handler word $A065 at +0 of action record $A057 (object type 0, group 0, set 0, action 1: entry 1 of action list $A013), read by EVTCVTFun $E9A7 (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A058 at $E9AD; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A065 runs), so this byte is really read; it is also the discarded read after the RTS at $A056, which is why its own flag proves nothing
     .addr B097_A065             ; A057
     .byte $10,$02,$00,$00,$00,$00
 B097_A05F:
@@ -83,6 +84,7 @@ B097_A071:
     JSR CheckFallStandRight     ; A077
     RTS                         ; A07A
 B097_A07B:
+; data region $12E07B-$12E07B (unused): bank 097 $A07B: first byte (low byte of the handler word $A086) of the action-2 record $A07B of object type 0, whose other bytes are noted as unused at $A07C: the record is named only by entry 2 (word at $A017) of the action list $A013, and a type-0 object only gets actions 0, 1, 4, 5, 8, 9, $C and $D (the EVTAction stores are listed in the note at $A07C), so EVTCVTFun never reads it; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $A07B anywhere else and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $A07A
     .addr B097_A086             ; A07B
     .byte $10,$03,$00,$00,$00,$00,$03,$04,$05
 B097_A086:
@@ -121,6 +123,7 @@ B097_A0B1:
 B097_A0C0:
     JSR StopObjectX             ; A0C0
     RTS                         ; A0C3
+; data region $12E0C4-$12E0C4 (unused): bank 097 $A0C4: a second RTS ($60) directly after the RTS at $A0C3 that ends the routine before it, followed by the action record $A0C5; control cannot fall into it (the byte before is an RTS) and no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $A0C4 and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $A0C3
     .byte $60
 B097_A0C5:
     .addr B097_A0D7             ; A0C5
@@ -151,6 +154,7 @@ B097_A0E3:
 B097_A0F2:
     JSR StopObjectX             ; A0F2
     RTS                         ; A0F5
+; data region $12E0F6-$12E0F6 (unused): bank 097 $A0F6: a second RTS ($60) directly after the RTS at $A0F5 that ends the routine before it, followed by the action record $A0F7; control cannot fall into it (the byte before is an RTS) and no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $A0F6 and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $A0F5
     .byte $60
 B097_A0F7:
 ; data region $12E0F7-$12E10E (unused): action records $A0F7 and $A103 (entries 6 and 7 of the action list $A013): handler pointers $A102/$A10E (an RTS byte each), frame time 8, 3 frames; type-0 objects only get actions 0, 1, 4, 5, 8, 9, $C and $D (every store to EVTAction $0810 in banks 090-09F, decoded or not, is LDA # of one of these values except LDA #$02 at $B571 in the type-6 handler $B567; InitObject $ED74 takes the spawn record byte +1, which is 0 in all map object records and 0 or 1 in the records the code builds at $0C02)
@@ -224,6 +228,7 @@ B097_A173:
 B097_A191:
     JSR CheckPlayerAtScreenBottom; A191
     RTS                         ; A194
+; data region $12E195-$12E195 (unused): bank 097 $A195: a second RTS ($60) directly after the RTS at $A194 that ends the routine before it, followed by the action record $A196; control cannot fall into it (the byte before is an RTS) and no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $A195 and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $A194
     .byte $60
 B097_A196:
 ; data region $12E196-$12E196 (table): first byte (handler pointer low byte) of the action record $A196, entry 9 of the action list $A013, read by EVTCVTFun when an object is in action 9 (set by CheckBounceFloorRight $A769 at $A77A and at $A79A/$A7BA/$A8AD); no recording reached action 9
@@ -506,6 +511,7 @@ SetObjectGravityCopy:
     STA ObjAccelYHi,X           ; A401
     RTS                         ; A404
 B097_A405:
+; data region $12E405-$12E405 (unused): bank 097 $A405: first byte (low byte of the handler word $A410) of the action-10 record $A405 of object type 0, whose other bytes are noted as unused at $A406: the record is named only by entry 10 (word at $A027) of the action list $A013, and a type-0 object only gets actions 0, 1, 4, 5, 8, 9, $C and $D (the EVTAction stores are listed in the note at $A406), so EVTCVTFun never reads it; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $A405 anywhere else and no branch targets it (the same bytes at $CF62 and $F0D6 are the operand of a decoded STA $05 and the next opcode; the bytes $05,$A4 at $CFAC and $D020 in bank 09E are the operand of STA $05 followed by an LDY opcode); its only flag in the recordings is the discarded read after the RTS at $A404
     .addr B097_A410             ; A405
     .byte $10,$03,$00,$FB,$00,$00,$00,$01,$02
 B097_A410:
@@ -612,6 +618,7 @@ B097_A4B4:
     JSR CheckPlayerAtScreenBottom; A4B7
     RTS                         ; A4BA
 B097_A4BB:
+; data region $12E4BB-$12E4BB (table): bank 097 $A4BB: low byte of the handler word $A4ED at +0 of action record $A4BB (object type 0, group 0, set 0, action 13: entry 13 of action list $A013), read by EVTCVTFun $E9A7 (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $A4BC at $E9AD; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $A4ED runs), so this byte is really read; it is also the discarded read after the RTS at $A4BA, which is why its own flag proves nothing
     .addr B097_A4ED             ; A4BB
     .byte $08,$02,$20,$00,$00,$00
 B097_A4C3:
@@ -708,6 +715,7 @@ B097_A552:
     JSR CheckPlayerAtScreenBottom; A555
     RTS                         ; A558
 B097_A559:
+; data region $12E559-$12E559 (unused): bank 097 $A559: first byte (low byte of the handler word $A564) of the action-14 record $A559 of object type 0, whose other bytes are noted as unused at $A55A: the record is named only by entry 14 (word at $A02F) of the action list $A013, and a type-0 object only gets actions 0, 1, 4, 5, 8, 9, $C and $D (the EVTAction stores are listed in the note at $A55A), so EVTCVTFun never reads it; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $A559 anywhere else and no branch targets it (the byte pair $59,$A5 at file $133CFD is in bank 099, which holds no code (graphics or data)); its only flag in the recordings is the discarded read after the RTS at $A558
     .addr B097_A564             ; A559
     .byte $10,$03,$40,$00,$00,$00,$03,$04,$05
 B097_A564:
@@ -756,9 +764,11 @@ B097_A5B6:
     .byte $A5
 ; data region $12E5B8-$12E5BC (code): routine $A5B7 (Right held: X speed +1, facing bit cleared, $056F = 1): AND #$01 / BEQ at $A5B9-$A5BC, decoding in line from $A5B7; called by JSR $A5B7 at $A1B5 in the action-9 handler $A19E
     .byte $36,$29,$01,$F0,$1C,$A9,$00,$9D,$40,$09,$A9,$01,$9D,$50,$09,$A9
-    .byte $00,$9D,$60,$09,$BD,$C0,$08,$29,$BF,$9D,$C0,$08,$A9,$01,$8D,$6F
-    .byte $05,$60,$A5,$36,$29,$02,$F0,$1C,$A9,$00,$9D,$40,$09,$A9,$FF,$9D
-    .byte $50,$09,$A9,$FF,$9D,$60,$09,$BD,$C0,$08
+    .byte $00,$9D,$60,$09,$BD,$C0,$08
+; data region $12E5CF-$12E5D0 (code): bank 097 $A5CF-$A5D0: the instruction AND #$BF in the routine $A5B7-$A5D9 (LDA $36, AND #$01, BEQ $A5D9, LDA #$00, STA $0940,X, LDA #$01, STA $0950,X, LDA #$00, STA $0960,X, LDA $08C0,X, AND #$BF, STA $08C0,X, LDA #$01, STA $056F, RTS), reached in line from LDA $08C0,X at $A5CC; the routine is called by JSR $A5B7 at $A1B5 in the action-9 handler $A19E of object type 0 (record $A196, noted at $A196 as reachable: action 9 is set by CheckBounceFloorRight); the bytes on both sides are counted as copies of the twin routine $A571 (which has ORA #$40 at this place, the only difference); the routine did not run in the recordings and no recording touches these two bytes
+    .byte $29,$BF,$9D,$C0,$08,$A9,$01,$8D,$6F,$05,$60,$A5,$36,$29,$02,$F0
+    .byte $1C,$A9,$00,$9D,$40,$09,$A9,$FF,$9D,$50,$09,$A9,$FF,$9D,$60,$09
+    .byte $BD,$C0,$08
 ; data region $12E5F2-$12E5FC (code): routine $A5DA (Left held: X speed -1, facing bit set, $056F = 1): ORA #$40 / STA $08C0,X / LDA #1 / STA $056F / RTS at $A5F2-$A5FC, decoding in line from $A5DA; called by JSR $A5DA at $A1B8 in the action-9 handler $A19E
     .byte $09,$40,$9D,$C0,$08,$A9,$01,$8D,$6F,$05,$60
 SteerInFallLeft:
@@ -1903,6 +1913,7 @@ B097_AF67:
     ORA #$80                    ; AF71
     STA EVTConvert,X            ; AF73
     RTS                         ; AF76
+; data region $12EF77-$12EF77 (unused): bank 097 $AF77: a second RTS ($60) directly after the RTS at $AF76 that ends the routine before it, followed by the routine $AF78; control cannot fall into it (the byte before is an RTS) and no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $AF77 and no branch targets it; no recording touches it
     .byte $60
 FallLeftUnlessContact:
 ; types 4-7: without a contact flag ($09E0 bit 6), not on the floor -> action $0C
@@ -2044,6 +2055,7 @@ B097_B082:
     ORA #$80                    ; B08C
     STA EVTConvert,X            ; B08E
     RTS                         ; B091
+; data region $12F092-$12F092 (unused): bank 097 $B092: a second RTS ($60) directly after the RTS at $B091 that ends the routine before it, followed by the routine $B093; control cannot fall into it (the byte before is an RTS) and no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $B092 and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $B091
     .byte $60
 FallRightUnlessContact:
 ; without a contact flag, not on the floor -> action $0D
@@ -2095,6 +2107,7 @@ B097_B0D9:
     ORA #$80                    ; B0E3
     STA EVTConvert,X            ; B0E5
     RTS                         ; B0E8
+; data region $12F0E9-$12F0E9 (unused): bank 097 $B0E9: a second RTS ($60) directly after the RTS at $B0E8 that ends the routine before it, followed by the routine $B0EA; control cannot fall into it (the byte before is an RTS) and no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $B0E9 and no branch targets it (the bytes at $B06B that would be a branch to it lie in a data table read by the CPU, not in code); its only flag in the recordings is the discarded read after the RTS at $B0E8
     .byte $60
 FallRightUnlessContact_2:
 ; same code as FallRightUnlessContact
@@ -2191,6 +2204,7 @@ B097_B192:
     ORA #$80                    ; B19C
     STA EVTConvert,X            ; B19E
     RTS                         ; B1A1
+; data region $12F1A2-$12F1A2 (unused): bank 097 $B1A2: a second RTS ($60) directly after the RTS at $B1A1 that ends the routine before it, followed by the routine $B1A3; control cannot fall into it (the byte before is an RTS) and no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $B1A2 and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $B1A1
     .byte $60
 FallLeftUnlessContact_2:
 ; same as FallLeftUnlessContact
@@ -2553,6 +2567,7 @@ B097_B4C4:
     JSR StartGameOverWait       ; B4DD
     RTS                         ; B4E0
 B097_B4E1:
+; data region $12F4E1-$12F4E1 (table): bank 097 $B4E1: low byte of entry 0 (word $B4E3, the set list) of the group list $B4E1 of object type 2 (type table $A001 entry 2), read by EVTCVTFun $E975 (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $B4E2 at $E97A, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $B4E0, so its own flag proves nothing
     .addr B097_B4E3             ; B4E1
 B097_B4E3:
     .addr B097_B4E5             ; B4E3
@@ -2565,6 +2580,7 @@ B097_B4E9:
 B097_B4F2:
     RTS                         ; B4F2
 B097_B4F3:
+; data region $12F4F3-$12F4F3 (table): bank 097 $B4F3: low byte of the handler word $B501 at +0 of action record $B4F3 (object type 2, group 0, set 0, action 1: entry 1 of action list $B4E5), read by EVTCVTFun $E9A7 (LDA ($04),Y with Y = 0, stored to ObjHandlerLo) just before the high byte $B4F4 at $E9AD; the record is used in recorded play (its +1 to +3 bytes, none of them a discarded-read address, are marked read there by the same EVTCVTFun pass, and its handler $B501 runs), so this byte is really read; it is also the discarded read after the RTS at $B4F2, which is why its own flag proves nothing
     .addr B097_B501             ; B4F3
     .byte $08,$06,$00,$00,$00,$00,$21,$20,$22,$21,$20,$21
 B097_B501:
@@ -2579,6 +2595,7 @@ B097_B501:
 B097_B515:
     RTS                         ; B515
 B097_B516:
+; data region $12F516-$12F516 (table): bank 097 $B516: low byte of the word $B518 at $B516, entry 0 of the group list of object type 3 (entry 3, word at $A007, of the type table $A001), read by EVTCVTFun (LDA ($02),Y with Y = 2 * (ObjAnimSet >> 4)) just before the high byte $B517; the rest of type 3's tables is noted at $B517 (the map object list creates type-3 objects, which the recordings did not reach); its only flag in the recordings is the discarded read after the RTS at $B515
     .byte $18
 ; data region $12F517-$12F526 (table): object type 3 records at $B516 (entry 3 of the type table $A001): the word chain $B518 -> $B51A -> $B51C to the action record $B51C (handler $B527, frame time 4, 3 frames $23-$25), read by EVTCVTFun; the map object list at $8001 (bank 093) holds 10 type-3 records (records 17, 20, 31, ...) that SpawnMapObjects spawns as the map scrolls; the recordings spawned only records 0-13
     .byte $B5,$1A,$B5,$1C,$B5,$27,$B5,$04,$03,$00,$00,$00,$00,$23,$24,$25
@@ -2596,6 +2613,7 @@ B097_B52E:
 B097_B537:
     RTS                         ; B537
 B097_B538:
+; data region $12F538-$12F538 (table): bank 097 $B538: low byte of entry 0 (word $B53A, the set list) of the group list $B538 of object type 5 (type table $A001 entry 5), read by EVTCVTFun $E975 (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $B539 at $E97A, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $B537, so its own flag proves nothing
     .addr B097_B53A             ; B538
 B097_B53A:
     .addr B097_B53C             ; B53A
@@ -2607,6 +2625,7 @@ B097_B53E:
 B097_B549:
     RTS                         ; B549
 B097_B54A:
+; data region $12F54A-$12F54A (table): bank 097 $B54A: low byte of entry 0 (word $B54C, the set list) of the group list $B54A of object type 6 (type table $A001 entry 6), read by EVTCVTFun $E975 (LDA ($02),Y with Y = 0 after adding 2 * (ObjAnimSet >> 4) = 0) just before the high byte $B54B at $E97A, which the recordings mark as read (not a discarded-read address); this byte is also the discarded read after the RTS at $B549, so its own flag proves nothing
     .addr B097_B54C             ; B54A
 B097_B54C:
     .addr B097_B54E             ; B54C
@@ -2621,6 +2640,7 @@ B097_B554:
 B097_B55D:
     RTS                         ; B55D
 B097_B55E:
+; data region $12F55E-$12F55E (table): bank 097 $B55E: first byte (low byte of the handler word $B567) of the action-1 record $B55E of object type 6, entry 1 (word at $B550) of its action list $B54E, read by EVTCVTFun $E9A7 (LDA ($04),Y with Y = 0) just before the high byte $B55F at $E9AD; a type-6 object is given action 1 by ContactType7 ($AB78), see the note at $B55F for the rest of the record; that did not happen in the recordings, and its only flag in the recordings is the discarded read after the RTS at $B55D
     .addr B097_B567             ; B55E
     .byte $10,$01,$00,$00,$00,$00,$27
 B097_B567:
@@ -2803,6 +2823,7 @@ InitPlayState:
     LDA #$00                    ; B709
     STA LastLayerScreen         ; B70B
     RTS                         ; B70E
+; data region $12F70F-$12F70F (unused): bank 097 $B70F: opcode byte ($AD) of LDA $0574, the first instruction of the routine $B70F-$B725 that nothing calls (LDA $0574, BNE $B72B, LDA $0573, CMP #$01, BEQ $B726, LDA $0573, BNE $B72B, LDA #$00, STA $0575, RTS), the rest of which is noted at $B710; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $B70F and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $B70E
     .byte $AD
 ; data region $12F710-$12F742 (unused): code: the timer routine $B70F (from its second byte; counts $0573/$0574 down, $0575 flag, sound $01 via $0CDF) and the RTS at $B742; nothing calls $B70F or $B726 (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F)
     .byte $74,$05,$D0,$17,$AD,$73,$05,$C9,$01,$F0,$0B,$AD,$73,$05,$D0,$0B
@@ -2870,6 +2891,7 @@ InitTimer059A:
     LDA #$00                    ; B7AC
     STA Timer059A+1             ; B7AE
     RTS                         ; B7B1
+; data region $12F7B2-$12F7B2 (unused): bank 097 $B7B2: opcode byte ($AD) of LDA $059A, the first instruction of the routine $B7B2-$B7C1 that nothing calls (LDA $059A, BNE $B7C2, CMP $059B, BNE $B7C2, LDA #$00, STA $059C, RTS), the rest of which is noted at $B7B3; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $B7B2 and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $B7B1
     .byte $AD
 ; data region $12F7B3-$12F7D8 (unused): code: the counter routine $B7B2 (from its second byte; counts $059A/$059B down and sets $059C); nothing calls it (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F); InitTimer059A sets the counter but no other code reads it
     .byte $9A,$05,$D0,$0B,$CD,$9B,$05,$D0,$06,$A9,$00,$8D,$9C,$05,$60,$AD
@@ -2884,6 +2906,7 @@ ClearAirPose:
     LDA #$00                    ; B7DE
     STA AirSteering             ; B7E0
     RTS                         ; B7E3
+; data region $12F7E4-$12F7E4 (unused): bank 097 $B7E4: opcode byte ($AD) of LDA $0599, the first instruction of the never-run routine $B7E4 (LDA $0599, JSR JumpTableA with four entries $B7F2/$B827/$B85C/$B891), the rest of which is noted at $B7E5; its only callers are JSR $B7E4 at $AE87 and $AEAE, both inside the routine $AE7E that nothing calls (noted at $AE7E): no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $B7E4 anywhere else and no branch targets it (the pairs at $AE88 and $AEAF are those JSR operands); its only flag in the recordings is the discarded read after the RTS at $B7E3
     .byte $AD
 ; data region $12F7E5-$12F8C7 (unused): code: the routine $B7E4 (from its second byte) and the four routines of its JumpTableA ($B7F2, $B827, $B85C, $B891, picked by $0599) that queue three tile bytes from $B8C6 into the $0300 buffer, plus the two bytes at $B8C6-$B8C7 they read; $B7E4 is called only from $AE87/$AEAE in the uncalled routine $AE7E
     .byte $99,$05,$20,$49,$E1,$F2,$B7,$27,$B8,$5C,$B8,$91,$B8,$A6,$2D,$A9
@@ -2966,6 +2989,7 @@ B097_B935:
     LDA B097_B958,Y             ; B951
     STA MapSpeedY               ; B954
     RTS                         ; B956
+; data region $12F957-$12F957 (unused): bank 097 $B957: a second RTS ($60) directly after the RTS at $B956 that ends the routine before it, followed by the scroll speed table $B958; control cannot fall into it (the byte before is an RTS) and no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 090-09F gives $B957 and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $B956
     .byte $60
 B097_B958:
     .byte $01
@@ -3112,6 +3136,7 @@ DrawStatusBarAttributes:
     JSR QueueVramRows           ; BC0E
     RTS                         ; BC11
 B097_BC12:
+; data region $12FC12-$12FC12 (table): bank 097 $BC12: first byte of the status bar tile block $BC12, whose address is loaded by LDA #$12 / LDA #$BC at $BBD6/$BBDA (executed) into $04/$05 for QueueVramRows ($BC84), which copies it with LDA ($04),Y from Y = 0 ($BCA3); the following bytes $BC13... are marked read by that copy in the recordings and are not discarded-read addresses, so the copy ran from its first byte; $BC12 itself is also the discarded read after the RTS at $BC11, so its own flag is not the evidence
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$01,$02,$03,$04,$04,$04,$04,$04,$04,$04,$04,$00,$05,$06,$07
@@ -3317,6 +3342,7 @@ DrawLifeHearts:
     STX VramQueueWrite          ; BDEA
     RTS                         ; BDEC
 B097_BDED:
+; data region $12FDED-$12FDED (table): bank 097 $BDED: low byte of entry 0 (word $BDFF) of the life-heart pointer table $BDED, whose address is loaded by LDA #$ED / LDA #$BD at $BDA2/$BDA6 (executed) for LoadWordFromTable ($DF31), which reads ($14),Y with Y = LifeHearts * 2 (low byte) and Y + 1 (high byte); the high byte $BDEE of entry 0 is marked read by the recordings and is not a discarded-read address, so LifeHearts = 0 occurred there; $BDED itself is also the discarded read after the RTS at $BDEC, so its own flag is not the evidence
     .addr B097_BDFF             ; BDED
     .addr B097_BE07             ; BDEF
     .addr B097_BE0F             ; BDF1

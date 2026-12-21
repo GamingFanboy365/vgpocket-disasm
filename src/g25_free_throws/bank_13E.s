@@ -871,6 +871,7 @@ LCA4B:
     TAY                         ; CA4E
     RTS                         ; CA4F
 LCA50:
+; data region $27CA50-$27CA50 (table): bank 13E $CA50: entry 0 ($03) of the 4-entry attribute mask table ($03 $0C $30 $C0), read by AND $CA50,Y at $C95E with Y = ((($04 + $17) AND $40) >> 5) + ((($04 + $17) AND $02) >> 1), 0-3 (computed at $C942-$C95B); the rest of the table is counted as a copy of the same table in other games. No recording ran this copy of the routine (decoded statically)
     .byte $03,$0C,$30,$C0
 LCA54:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
@@ -1131,6 +1132,7 @@ LCC11:
     LDA PPUMASK_Shadow          ; CC48
     STA PPUMASK                 ; CC4A
     RTS                         ; CC4D
+; data region $27CC4E-$27CC5B (unused): bank 13E $CC4E-$CC5B: the first 14 bytes of a library map routine that nothing calls (LDA $5E / STA $60 / LDA $62 / STA $64 / LDA $66 / STA $68 / LDA #$1E, then from $CC5C, decoded as library code: PHA and $1E times the map row build, the vblank wait, the VRAM upload and a step to the next row), the same routine as Fungi's $EF43; they decode as code from the byte after the RTS at $CC4D, and no operand, word or immediate pair in banks 138-13F gives $CC4E
     .byte $A5,$5E,$85,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A9,$1E
 LCC5C:
     PHA                         ; CC5C
@@ -1491,7 +1493,9 @@ LCECC:
     .byte $18,$65,$7C,$85,$04,$A5,$05,$65,$7D,$85,$05,$A5
 ; data region $27CEF9-$27CF17 (unused): never-run code inside a routine whose bytes before $CEF9 are identified: (operand of LDA $68), AND #$01, ASL, TAY, LDA $69, AND #$01, BEQ $CF05, INY, LDA ($04),Y, PHA, INY, LDA ($04),Y, PHA, LDA $68, STA $04, LDA #$00, STA $05, ASL $04, ROL $05 (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 138-13F outside this run gives an address in it, and no decoded code branches into it
     .byte $68,$29,$01,$0A,$A8,$A5,$69,$29,$01,$F0,$01,$C8,$B1,$04,$48,$C8
-    .byte $B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05,$06
+    .byte $B1,$04,$48,$A5,$68,$85,$04,$A9,$00,$85,$05,$06,$04,$26,$05
+; data region $27CF18-$27CF18 (unused): bank 13E $CF18: the opcode of the second ASL $04 in the shift chain of the never-run map tile routine that the lines before and after identify. Its only read flag is the wrong-page dummy read of the taken BEQ $D018 at $CFBA
+    .byte $06
 ; data region $27CF19-$27CF4E (unused): never-run code inside a routine whose bytes before $CF19 are identified: (operand of ASL $04), ROL $05, ASL $04, ROL $05, ASL $04, ROL $05, ASL $04, ROL $05, LDA $04, CLC, ADC $69, STA $04, LDA $05, CLC, ADC #$7C, STA $05, PLA, LDY #$00, STA ($04),Y, PLA, LDY #$01, STA ($04),Y, RTS, LDA $17, TAY ... (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 138-13F outside this run gives $CF41, and no decoded code branches into it
     .byte $04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5
     .byte $04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0,$00
@@ -2773,12 +2777,15 @@ LD896:
     CPX #$04                    ; D897
     BNE LD86C                   ; D899
     RTS                         ; D89B
+; data region $27D89C-$27D89C (unused): bank 13E $D89C: the opcode of LDX #$00 that begins the never-run routine in the next line (a hit-check loop over the objects with $09D0,X AND $0F set, recording partners in $0BE0; it starts on the byte after the RTS at $D89B); no operand, word or immediate pair in banks 138-13F gives $D89C. Its only read flag is the dummy read after that RTS
     .byte $A2
 ; data region $27D89D-$27D8D5 (unused): never-run code inside a routine whose bytes before $D89D are identified: (operand of LDX #$00), LDA $09D0,X, AND #$0F, BEQ $D8D3, LDA #$FF, STA $0BE0,X, JSR $D660, LDY #$0F, LDA $09D0,Y, AND #$0F, BEQ $D8CE, LDA #$FF, STA $0BE0,Y, JSR $D6B7, JSR $D70E, BCC $D8CE, JSR $D771, TYA, STA $0BE0,X, TXA ... (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 138-13F outside this run gives an address in it, and no decoded code branches into it
     .byte $00,$BD,$D0,$09,$29,$0F,$F0,$2E,$A9,$FF,$9D,$E0,$0B,$20,$60,$D6
     .byte $A0,$0F,$B9,$D0,$09,$29,$0F,$F0,$18,$A9,$FF,$99,$E0,$0B,$20,$B7
     .byte $D6,$20,$0E,$D7,$90,$0B,$20,$71,$D7,$98,$9D,$E0,$0B,$8A,$99,$E0
-    .byte $0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$01,$D0,$C6,$60
+    .byte $0B,$C8,$C0,$10,$D0,$DC,$E8,$E0,$01
+; data region $27D8D6-$27D8D8 (unused): bank 13E $D8D6-$D8D8: BNE $D89E / RTS, the last 3 bytes of the never-run hit-check loop at $D89C that the line before identifies; they follow CPX #$01 at $D8D4 on its instruction boundary, and no operand, word or immediate pair in banks 138-13F gives $D8D6 or $D8D8
+    .byte $D0,$C6,$60
 ClearHitFlags:
     LDX #$00                    ; D8D9
 LD8DB:
@@ -2924,6 +2931,7 @@ IndexWordTable:
     PLA                         ; DE64
     STA HitCenterX              ; DE65
     RTS                         ; DE67
+; data region $27DE68-$27DE68 (unused): bank 13E $DE68: the opcode of LDA $0B00,X that begins the never-run routine in the next line (it starts on the byte after the RTS at $DE67); no operand, word or immediate pair in banks 138-13F gives $DE68. Its only read flag is the dummy read after that RTS
     .byte $BD
 ; data region $27DE69-$27DECD (unused): never-run code inside a routine whose bytes before $DE69 are identified: (operand of LDA $0B00,X), CMP #$80, BCS $DE71, CLC, RTS, JSR $EE66, JSR $EFD7, LDA $0E, AND #$40, BEQ $DE82, JSR $EC62, SEC, RTS, JSR $EF96, JSR $EFD7, LDA $0E, AND #$40, BEQ $DE93, JSR $EC62, SEC, RTS, JSR $EF59, JSR $EFD7 ... (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 138-13F outside this run gives its entry points $DE71, $DE82, $DE93, $DEA4, $DEA6, $DEB6, $DEC6 (the instructions after each RTS/JMP), and no decoded code branches into it
     .byte $00,$0B,$C9,$80,$B0,$02,$18,$60,$20,$66,$EE,$20,$D7,$EF,$A5,$0E

@@ -771,7 +771,9 @@ LE8D9:
     .byte $01,$00,$01,$00,$01,$01,$00,$00,$01,$00,$00,$01,$00,$00,$01,$01
     .byte $00,$00,$00,$00,$01,$01,$01,$01,$00,$00,$00,$00,$00,$00,$01,$01
 LE8F9:
-    .byte $01,$00,$01,$00,$01,$01,$00,$00,$01,$00,$00,$01,$00
+    .byte $01,$00,$01,$00,$01,$01,$00,$00,$01,$00,$00,$01
+; data region $0FE905-$0FE905 (unused): bank 07F $E905: byte 12 of row 15 ($E8F9) of the 16 rows of 32 bytes ($00/$01) pointed to by the table $E6F9, noted on both sides ($E719 and $E906): read only through ($02),Y in the never-run routine $E665; no operand or word in banks 060-07F gives $E905 (the pair $05,$E9 at $CDB0 in bank 07E is the operand of LDA $05 followed by an ADC opcode in decoded code); its only flag in the recordings is the discarded read of the page-crossing branch at $E9F9
+    .byte $00
 ; data region $0FE906-$0FE918 (unused): the rest of the 16 rows of 32 bytes pointed to by the table $E6F9 (after the identified byte $E905), read only by the never-run routine $E665
     .byte $00,$01,$01,$01,$00,$00,$00,$01,$01,$01,$01,$01,$00,$00,$00,$00
     .byte $00,$00,$01
@@ -817,6 +819,7 @@ LE9BB:
     STA PauseState              ; E9DB
 LE9DD:
     RTS                         ; E9DD
+; data region $0FE9DE-$0FE9DE (unused): bank 07F $E9DE: opcode byte ($20) of JSR $E470, the first instruction of the routine $E9DE-$E9E1 that nothing calls (JSR $E470, RTS), the rest of which is noted at $E9DF; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 060-07F gives $E9DE and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $E9DD
     .byte $20
 ; data region $0FE9DF-$0FE9E0 (unused): never-run code inside a routine whose bytes before $E9DF are identified: (operand of JSR $E470) (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 060-07F outside this run gives an address in it, and no decoded code branches into it
     .byte $70,$E4,$60
@@ -1187,6 +1190,7 @@ ClearObjectAccelY:
     STA ObjAccelYLo,X           ; ECF2
     STA ObjAccelYHi,X           ; ECF5
     RTS                         ; ECF8
+; data region $0FECF9-$0FECF9 (unused): bank 07F $ECF9: opcode byte ($A9) of LDA #$00, the first instruction of the routine $ECF9-$ED04 that nothing calls (clears three object bytes $0D28/$0D40/$0D58,X: LDA #$00, STA $0D28,X, STA $0D40,X, STA $0D58,X, RTS), the rest of which is noted at $ECFA; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 060-07F gives $ECF9 and no branch targets it (the byte pair $F9,$EC at file $0E368E is in bank 071, which holds no code (graphics or data)); its only flag in the recordings is the discarded read after the RTS at $ECF8
     .byte $A9
 ; data region $0FECFA-$0FED17 (unused): never-run code inside a routine whose bytes before $ECFA are identified: (operand of LDA #$00), STA $0D28,X, STA $0D40,X, STA $0D58,X, RTS, JSR $ECED, JSR $ECED, RTS, LDA #$00, STA $0998,X, STA $09B0,X, STA $09C8,X, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 060-07F outside this run gives its entry points $ED05, $ED0C (the instructions after each RTS/JMP) other than JSRs in never-run code at $ED24, $ED27, and no decoded code branches into it; the only equal byte pairs are sprite entry bytes of the frame records $900D and $9051 in bank 061 ($0C303D, $0C308D), not pointers
     .byte $00,$9D,$28,$0D,$9D,$40,$0D,$9D,$58,$0D,$60,$20,$ED,$EC,$20,$ED
@@ -1198,6 +1202,7 @@ StopObjectX:
     STA ObjSpeedXLo,X           ; ED1D
     STA ObjSpeedXHi,X           ; ED20
     RTS                         ; ED23
+; data region $0FED24-$0FED24 (unused): bank 07F $ED24: opcode byte ($20) of JSR $ED0C, the first instruction of the routine $ED24-$ED2A that nothing calls (calls the never-run $ED0C twice: JSR $ED0C, JSR $ED0C, RTS), the rest of which is noted at $ED25; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 060-07F gives $ED24 and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $ED23
     .byte $20
 ; data region $0FED25-$0FED47 (unused): never-run code inside a routine whose bytes before $ED25 are identified: (operand of JSR $ED0C), JSR $ED0C, RTS, LDA $0860,X, SEC, SBC $0C68,X, STA $0860,X, RTS, LDA $08A8,X, SEC, SBC $0CB0,X, STA $08A8,X, RTS, JSR $ED2B, JSR $ED36, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 060-07F outside this run gives its entry points $ED2B, $ED36, $ED41 (the instructions after each RTS/JMP) other than JSRs in never-run code at $F342, $F358, $F3FC, $F413, and no decoded code branches into it
     .byte $0C,$ED,$20,$0C,$ED,$60,$BD,$60,$08,$38,$FD,$68,$0C,$9D,$60,$08
@@ -1248,6 +1253,7 @@ LED88:
     TAX                         ; ED91
     BNE LED88                   ; ED92
     RTS                         ; ED94
+; data region $0FED95-$0FED95 (unused): bank 07F $ED95: opcode byte ($85) of STA $04, the first instruction of the routine $ED95-$EDB5 that nothing calls (A * 4 + $C001 into $04/$05, then SetObjectSpeed $ED48: STA $04, LDA #$00, STA $05, ASL $04, ROL $05, ASL $04, ROL $05, LDA $04, CLC, ADC #$01, STA $04, LDA $05, ADC #$C0, STA $05, LDY #$00, JSR $ED48, RTS), the rest of which is noted at $ED96; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 060-07F gives $ED95 and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $ED94
     .byte $85
 ; data region $0FED96-$0FEDB5 (unused): never-run code inside a routine whose bytes before $ED96 are identified: (operand of STA $04), LDA #$00, STA $05, ASL $04, ROL $05, ASL $04, ROL $05, LDA $04, CLC, ADC #$01, STA $04, LDA $05, ADC #$C0, STA $05, LDY #$00, JSR $ED48, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 060-07F outside this run gives an address in it, and no decoded code branches into it
     .byte $04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18
@@ -1385,6 +1391,7 @@ CheckAnimLastTick:
     CMP ObjAnimTicks,X          ; EEA5
 LEEA8:
     RTS                         ; EEA8
+; data region $0FEEA9-$0FEEA9 (unused): bank 07F $EEA9: opcode byte ($BD) of LDA $0998,X, the first instruction of the routine $EEA9-$EEBB that nothing calls (ORs the six speed bytes of object X together: LDA $0998,X, ORA $09B0,X, ORA $09C8,X, ORA $09E0,X, ORA $09F8,X, ORA $0A10,X, RTS), the rest of which is noted at $EEAA; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 060-07F gives $EEA9 and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $EEA8
     .byte $BD
 ; data region $0FEEAA-$0FEEBB (unused): never-run code inside a routine whose bytes before $EEAA are identified: (operand of LDA $0998,X), ORA $09B0,X, ORA $09C8,X, ORA $09E0,X, ORA $09F8,X, ORA $0A10,X, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 060-07F outside this run gives an address in it, and no decoded code branches into it
     .byte $98,$09,$1D,$B0,$09,$1D,$C8,$09,$1D,$E0,$09,$1D,$F8,$09,$1D,$10
@@ -1392,6 +1399,7 @@ LEEA8:
 EmptyHook:
 ; RTS only
     RTS                         ; EEBC
+; data region $0FEEBD-$0FEEBD (unused): bank 07F $EEBD: opcode byte ($BD) of LDA $0860,X, the first instruction of the routine $EEBD-$EED1 that nothing calls (copies the object position $0860/$0878/$08A8/$08C0,X to $12-$15: LDA $0860,X, STA $12, LDA $0878,X, STA $13, LDA $08A8,X, STA $14, LDA $08C0,X, STA $15, RTS), the rest of which is noted at $EEBE; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 060-07F gives $EEBD and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $EEBC
     .byte $BD
 ; data region $0FEEBE-$0FEED1 (unused): never-run code inside a routine whose bytes before $EEBE are identified: (operand of LDA $0860,X), STA $12, LDA $0878,X, STA $13, LDA $08A8,X, STA $14, LDA $08C0,X, STA $15, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 060-07F outside this run gives an address in it, and no decoded code branches into it
     .byte $60,$08,$85,$12,$BD,$78,$08,$85,$13,$BD,$A8,$08,$85,$14,$BD,$C0

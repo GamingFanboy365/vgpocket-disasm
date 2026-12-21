@@ -615,6 +615,7 @@ B0CC_8819:
     LDX SndScratch              ; 8819
     LDY SndScratch+1            ; 881B
     RTS                         ; 881D
+; data region $19881E-$19881E (unused): bank 0CC $881E: first byte (STA opcode) of the sound driver's mute routine at $881E (STA $055D / CMP #$00 / BEQ $8828 / JMP $873B / LDA $050B / BNE $8839 / LDA $0507 / BEQ $8839 / LDX #$00 / LDY #$00 / JSR $8844 / RTS; the rest is noted at $881F); its only caller is the JSR $881E at $8888 in the sound driver's frame-divider entry $886A (LDA $056A / BEQ / INC ... RTS, then at $8880 the mute check), which nothing calls: no JSR/JMP operand, branch from outside, pointer word or lo/hi immediate pair in banks 0C0-0CF gives $886A or $8880 (the live driver enters at $888B, the instruction after that JSR), and none gives an address inside the routine (not counted: the immediate operands at 0CF:$FBE8, 0CF:$FBE2: values the reset code stores to registers and their shadows (LDA #$1E / STA $2001, LDA #$80 / STA $3E, LDA #$88 / STA $18), not an address); the read flag in the log is only the discarded read after the RTS at $881D
     .byte $8D
 ; data region $19881F-$198839 (unused): bank 0CC $881F-$8839: rest of the sound-driver routine at $881E (ApplySoundMute in Paddle Ball's copy: store the mute request $055D, silence or rewrite channel 0, RTS at $8839); its only caller is the unused routine at $8880 (JSR $881E at $8888)
     .byte $5D,$05,$C9,$00,$F0,$03,$4C,$3B,$87,$AD,$0B,$05,$D0,$0C,$AD,$07
@@ -2077,6 +2078,7 @@ B0CC_93A9:
     LDX SndCurChannel           ; 93A9
     RTS                         ; 93AC
 B0CC_93AD:
+; data region $1993AD-$1993AD (code): bank 0CC $93AD: first byte (LDA opcode) of the noise channel's end routine (LDA #$30 / STA $400C / JSR $93D3 / RTS): entry 3 (word $93AD at $9503) of the per-channel end-routine table $94FD, which the end-of-sound code reads at $934E/$9354 with X = channel * 2 (TXA / ASL A / TAX at $934B) and enters with JMP ($00F2) at $935C when the sound on channel 3 (noise) ends; the read flag in the log is only the discarded read after the RTS at $93AC; the rest is noted at $93AE
     .byte $A9
 ; data region $1993AE-$1993B5 (code): bank 0CC $93AE-$93B5: rest of the noise channel's end routine at $93AD (LDA #$30 / STA $400C / JSR ApuWriteDelay / RTS), entry 3 ($9503) of the per-channel end-routine table $94FD that EndChannelTrack reads at $934E/$9354 with X = channel * 2 and jumps through with JMP (SndPtr) at $935C
     .byte $30,$8D,$0C,$40,$20,$D3,$93,$60
@@ -2142,6 +2144,7 @@ StartRequestedSound:
     LDA B0CC_97C4,Y             ; 941B
     JSR StartSound              ; 941E
     RTS                         ; 9421
+; data region $199422-$199422 (code): bank 0CC $9422: first byte (STA opcode) of the drum-sound routine at $9422 (STA $05CB / LDA #$3D / JSR $9434 / LDA $05CB / JSR $876D / TAY / LDA #$07 / RTS), the target of JMP $9422 at $8C5A in the noise-channel note routine: taken for a drum-table value below $37 (CMP #$37 / BCS at $8C56), i.e. table entries 0-4 ($01-$05); the read flag in the log is only the discarded read after the RTS at $9421; the rest is noted at $9423
     .byte $8D
 ; data region $199423-$199433 (code): bank 0CC $9423-$9434: reached from the fall-through of LDX $8C53
     .byte $CB,$05,$A9,$3D,$20,$34,$94,$AD,$CB,$05,$20,$6D,$87,$A8,$A9,$07
@@ -2237,6 +2240,7 @@ B0CC_94CF:
 B0CC_94E2:
     RTS                         ; 94E2
 B0CC_94E3:
+; data region $1994E3-$1994E3 (table): bank 0CC $94E3: entry 0 ($01, drum sound 1) of the noise-note to drum-sound table at $94E3, read by LDA $94E3,X at $8C50 in the noise-channel note routine $8C35 with X = the high nibble of the stream byte (four LSR at $8C37, TAX at $8C4A; nibble $F returns at $8C44 and $C at $8C49, so X = 0-$B, $D or $E): a noise note with high nibble 0 reads this entry, and JMP $9422 at $8C5A starts that sound; the read flag in the log is no evidence by itself, since the discarded read after the RTS at $94E2 sets it too; entries 1-11 are noted at $94E4
     .byte $01
 ; data region $1994E4-$1994EE (table): bank 0CC: byte table read at $8C51 with X = command >> 4 (values $F and $C branch away before), entries 0-11 here (13-14 fall in the next table)
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B

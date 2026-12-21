@@ -131,6 +131,7 @@ B083_80F1:
     LDX SndScratch              ; 80F1
     LDY SndScratch+1            ; 80F3
     RTS                         ; 80F5
+; data region $1060F6-$10610C (unused): bank 083 $80F6-$810C: the start of the sound-driver routine ApplySoundMute, decoded by hand as code up to the RTS at $8111 (STA $0CAF / CMP #$00 / BEQ $8100 / JMP $8013 / LDA $0C5D / BNE $8111 / LDA $0C59 / BEQ $8111 / LDX #$00 / LDY opcode; the next line holds its last 5 bytes). Its only caller is JSR $80F6 at $8160 inside the uncalled driver entry $8142; the word $80F6 occurs only as that operand in banks 080-08F. The read flags on $80F6 and $810C are dummy reads (byte after the RTS at $80F5; wrong-page read of the taken BNE $820C at $81F0)
     .byte $8D,$AF,$0C,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$5D,$0C,$D0,$0C,$AD
     .byte $59,$0C,$F0,$07,$A2,$00,$A0
 ; data region $10610D-$106111 (unused): code: the operand of LDY #0 at $810C, JSR $811C, RTS: the end of the driver routine $80F6 (ApplySoundMute in other games); its only caller is the JSR $80F6 at $8160 inside the uncalled driver entry $8142 (no JSR/JMP operand, word or immediate pair for $8142 in banks 080-08F; the word $80F6 occurs only as that operand)
@@ -641,6 +642,7 @@ PlayDrumNote:
 ; sound driver: noise-channel note: high nibble $F stops the DMC (SND_CHN $0F), $C is a rest, other values through a drum table to a sound number: $37 and up PlayDmcSample, lower ones PlayDrumSound; with the drum-kit flag (bit 7) nibble + kit offset picks the DMC sample directly
     LDA (SndStreamPtr),Y        ; 850D
     LSR A                       ; 850F
+; data region $106510-$106510 (unused): bank 083 $8510: the second LSR A of PlayDrumNote ($850D: LDA ($92),Y / LSR A x 4), between the decoded LSR A at $850F and the rest of the routine in the next line, which shows that it is never reached (no sound header uses channel 3). Its only read flag is the wrong-page dummy read of the taken BEQ $8610 at $85EB
     .byte $4A
 ; data region $106511-$10652D (unused): code: rest of PlayDrumNote $850D (high nibble $F stops the DMC, $C is a rest, else a drum table lookup), reached only by the JMP at $88A1 from BEQ $889D at $88E4 when the channel is 3 (music noise); no sound header in the bank uses channel 3 (sound pointer table $90CC entries 1-16 use channels 4-5, entries $28-$2C and the unpointed header $9126 channels 0-2), and with hooks on $850D/$88A1 none of sounds 0-$2F reaches it in the driver run by tools/musiclist.py
     .byte $4A,$4A,$C9,$0F,$D0,$06,$A9,$0F,$8D,$15,$40,$60,$C9,$0C,$D0,$01
@@ -1536,6 +1538,7 @@ B083_8C81:
     LDX SndCurChannel           ; 8C81
     RTS                         ; 8C84
 B083_8C85:
+; data region $106C85-$106C85 (code): bank 083 $8C85: the opcode of LDA #$30 at $8C85 (LDA #$30 / STA $400C / JSR $8CAB / RTS, the rest is the next line): entry 3, the noise channel, of the per-channel end-of-sound jump table $8DD5 (.word $8C85 at $8DDB), read by LDA $8DD5,X at $8C26/$8C2C with X = channel * 2. Its only read flag is the dummy read after the RTS at $8C84
     .byte $A9
 ; data region $106C86-$106C8D (code): sound driver code, reached from the jump tables at $8DCD, $8DD5, $8DE1, $89F3 or from decoded driver code by branches and calls
     .byte $30,$8D,$0C,$40,$20,$AB,$8C,$60
@@ -1606,6 +1609,7 @@ PlayRequestedSound:
     LDA B083_909C,Y             ; 8CF3
     JSR StartSound              ; 8CF6
     RTS                         ; 8CF9
+; data region $106CFA-$106CFA (code): bank 083 $8CFA: the opcode of STA $0D1D at $8CFA (STA $0D1D / LDA #$3D / JSR $8D0C / LDA $0D1D / JSR $8045 / TAY / LDA #$07 / RTS, the rest is the next line): the target of JMP $8CFA at $8532 in PlayDrumNote ($850D), taken for a drum sound number below $37. Its only read flag is the dummy read after the RTS at $8CF9
     .byte $8D
 ; data region $106CFB-$106D0B (code): code that decoded code at $852B (bank 083) branches, falls or calls into; not decoded by disasm.py
     .byte $1D,$0D,$A9,$3D,$20,$0C,$8D,$AD,$1D,$0D,$20,$45,$80,$A8,$A9,$07
@@ -1700,6 +1704,7 @@ B083_8DA7:
     STA WarmBootSignature+3     ; 8DB7
 B083_8DBA:
     RTS                         ; 8DBA
+; data region $106DBB-$106DBB (table): bank 083 $8DBB: entry 0 ($01) of the drum sound table read by LDA $8DBB,X at $8528 in PlayDrumNote, X = the high nibble of the noise-channel stream byte (0-$B; $C and $F return before the read); entries 1-$B are the next line. Its only read flag is the dummy read after the RTS at $8DBA
     .byte $01
 ; data region $106DBC-$106DC6 (table): drum sound numbers for noise-channel notes 0-B, read at $8528
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B

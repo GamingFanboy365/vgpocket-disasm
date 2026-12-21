@@ -489,6 +489,7 @@ B15D_8863:
     LDX SndScratch              ; 8863
     LDY SndScratch+1            ; 8865
     RTS                         ; 8867
+; data region $2BA868-$2BA868 (unused): bank 15D $8868: the opcode of STA $055D that begins the sound-driver routine at $8868 (ApplySoundMute in other games), which the next line identifies; its only caller is JSR $8868 at $88D2 in the routine at $88B4, which nothing calls (no operand, word or immediate pair in banks 158-15F gives $88B4; the word $8868 occurs only as that JSR operand). Its only read flag is the dummy read after the RTS at $8867
     .byte $8D
 ; data region $2BA869-$2BA883 (unused): rest of the sound driver routine at $8868 (STA $055D, JMP $8785 when A is not 0, else JSR $888E when $050B = 0 and $0507 is not 0; RTS), called only from $88D2 in the routine at $88B4, which nothing calls (same as Sea Destroyer's $8722)
     .byte $5D,$05,$C9,$00,$F0,$03,$4C,$85,$87,$AD,$0B,$05,$D0,$0C,$AD,$07
@@ -594,6 +595,7 @@ B15D_895F:
     JMP (SndPtr)                ; 897B
 B15D_897E:
     RTS                         ; 897E
+; data region $2BA97F-$2BA97F (code): bank 15D $897F: the opcode of LDA $0591,X at $897F, the target of BEQ $897F at $8943 (decoded code); the next line holds the rest (to JMP $8947). Its only read flag is the dummy read after the RTS at $897E
     .byte $BD
 ; data region $2BA980-$2BA98E (code): code reachable from executed code but not decoded: BEQ at $8943, reached by BMI fall-through at $892A
     .byte $91,$05,$85,$FC,$BD,$94,$05,$85,$FD,$20,$A4,$8F,$4C,$47,$89
@@ -1933,6 +1935,7 @@ B15D_93F3:
     LDX SndCurChannel           ; 93F3
     RTS                         ; 93F6
 B15D_93F7:
+; data region $2BB3F7-$2BB3F7 (code): bank 15D $93F7: the opcode of LDA #$30 at $93F7 (LDA #$30 / STA $400C / JSR $941D / RTS, the rest is the next line): entry 3, the noise channel, of the per-channel end-of-sound jump table $9547 (.word $93F7 at $954D), read by LDA $9547,X at $9398/$939E with X = channel * 2. Its only read flag is the dummy read after the RTS at $93F6
     .byte $A9
 ; data region $2BB3F8-$2BB3FF (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $9395
     .byte $30,$8D,$0C,$40,$20,$1D,$94,$60
@@ -2103,6 +2106,7 @@ B15D_9519:
 B15D_952C:
     RTS                         ; 952C
 B15D_952D:
+; data region $2BB52D-$2BB52D (table): bank 15D $952D: entry 0 ($01) of the noise-note to sound number table read by LDA $952D,X at $8C9A in PlayDrumNote ($8C7F), X = the high nibble of the noise-channel stream byte (0-$B; $C and $F return before the read); entries 1-$B are the next line. Its only read flag is the dummy read after the RTS at $952C
     .byte $01
 ; data region $2BB52E-$2BB538 (table): noise-note to sound number table, 12 entries indexed by the note nibble (LDA $952D,X at $8C9A)
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B

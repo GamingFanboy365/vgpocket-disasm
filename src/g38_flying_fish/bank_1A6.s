@@ -849,6 +849,7 @@ LCE14:
     TAY                         ; CE17
     RTS                         ; CE18
 LCE19:
+; data region $34CE19-$34CE19 (table): bank 1A6 $CE19: entry 0 ($03) of the 4-byte attribute mask table $CE19 ($03,$0C,$30,$C0), read by AND $CE19,Y at $CD27 in CopyScreenAttribute with Y = 0-3 (two position bits: (v AND $40) >> 5 plus (v AND $02) >> 1, added into $0F and moved to Y by the TAY just before), so entry 0 is read when both bits are clear; the routine runs in the recordings and entries 1-3 are marked read there; entry 0 was marked only by the discarded read after the RTS at $CE18
     .byte $03,$0C,$30,$C0
 LCE1D:
 ; data region $34CE1D-$34CE2C (table): attribute ORA mask table, 16 entries, read by ORA $CE1D,Y at $CDBD with Y = attribute quadrant (0-3) * 4 + palette (0-3)
@@ -2405,6 +2406,7 @@ SpawnMapObjectSlot20:
     AND #$3F                    ; D9FE
     STA SpawnHitClass           ; DA00
     LDA #$42                    ; DA03
+; data region $34DA05-$34DA05 (code): bank 1A6 $DA05: opcode byte ($85) of STA $04 at $DA05, the instruction after the decoded LDA #$42 at $DA03, which falls into it; the rest of this code is noted at $DA06 (reachable from executed code, not run in the recordings); its only flag in the recordings is the discarded read of the page-crossing branch at $DAF2
     .byte $85
 ; data region $34DA06-$34DA11 (code): code reachable from executed code but not decoded: LDA fall-through at $DA03, reached by BNE fall-through at $D8EA
     .byte $04,$A9,$0D,$85,$05,$20,$3E,$ED,$20,$74,$EC,$60

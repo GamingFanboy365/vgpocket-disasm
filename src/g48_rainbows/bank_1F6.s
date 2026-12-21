@@ -285,6 +285,7 @@ LC2BD:
 LC2C3:
     RTS                         ; C2C3
 LC2C4:
+; data region $3EC2C4-$3EC2C4 (table): bank 1F6 $C2C4: entry 0 ($2A) of the 4-byte round result sprite table at $C2C4, read by LDA $C2C4,Y at $C2B3 in EndRound with Y = RoundResult $0629 (LDY at $C2B0): 0 for a passed round, 1 short of the target, 2 no lives left ($C295), 3 last level passed ($C2AD), so a passed round reads this entry (entry 1 at $C2C5 has a real read flag; entries 2-3 are noted at $C2C6); the read flag in the log is no evidence by itself, since the discarded read after the RTS at $C2C3 sets it too; the bytes after it are read in the recordings
     .byte $2A,$25
 ; data region $3EC2C6-$3EC2C7 (table): entries 2 and 3 of the round result sprite table at $C2C4, read by LDA $C2C4,Y at $C2B3 with Y = RoundResult (2 when no lives are left, set at $C295; 3 when level 4 is passed, set at $C2AD)
     .byte $29,$3A
@@ -515,6 +516,7 @@ RandomizeStarX:
     STA StarX                   ; C47E
     RTS                         ; C481
 LC482:
+; data region $3EC482-$3EC482 (table): bank 1F6 $C482: entry 0 ($00) of the rainbow trail sprite table at $C482, read by LDA $C482,Y at $C343 in DrawRainbowTrail with Y = TrailFrame $0609 (LDY at $C340), which SelectTrailFrame ($C350, called at $C33D) sets to 0-23 from the star's height: 0 when StarY is $B8 or more, so a star near the bottom reads this entry (entries 1-23 have real read flags); the read flag in the log is no evidence by itself, since the discarded read after the RTS at $C481 sets it too; the bytes after it are read in the recordings
     .byte $00,$01,$02,$03,$04,$05,$06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F
     .byte $10,$11,$12,$13,$14,$15,$16,$17
 ; data region $3EC49A-$3EC49A (unused): entry 24 ($18) of the rainbow trail sprite table at $C482 (25 bytes $00-$18), read by LDA $C482,Y at $C343 with Y = TrailFrame; SelectTrailFrame ($C350), called just before, always sets TrailFrame to 0-23 (its last test CMP #$00 always sets the carry), so the $18 stored at $C1D4 is overwritten before any read and entry 24 is never read
@@ -619,6 +621,7 @@ LC575:
 LC580:
     RTS                         ; C580
 LC581:
+; data region $3EC581-$3EC581 (table): bank 1F6 $C581: entry 0 ($19) of the 4-byte sparkle sprite table at $C581, read by LDA $C581,Y at $C56C with Y = the sparkle step just reset to 0 (LDA #$00 / STA at $C561-$C563 once the step reaches 4) and at $C554 with Y = the step after INC (1-4): the reset reads this entry (entries 1-3 have real read flags; at step 4 the read at $C554 takes the byte after the table, the JSR opcode at $C585, which the reset overwrites at once); the read flag in the log is no evidence by itself, since the discarded read after the RTS at $C580 sets it too; the bytes after it are read in the recordings
     .byte $19,$1A,$1B,$1C
 UpdatePot:
 ; JmpBiosKeyFun; moves the pot X $0603/$0604 with Left/Right at the level's speed, clamped to the screen (unless $0619 holds it); Start toggles the pause flag $0623
@@ -787,6 +790,7 @@ DrawRainbowCount:
     STA $07                     ; C6CB
     JSR QueueScreenBlock        ; C6CD
     RTS                         ; C6D0
+; data region $3EC6D1-$3EC6D1 (unused): bank 1F6 $C6D1: byte 0 ($30) of the ten-byte table $30-$39 at $C6D1-$C6DA (the ASCII codes of the digits 0-9) between the RTS at $C6D0 and the code at $C6DB; nothing reads it: no absolute or indexed operand, pointer word or lo/hi immediate pair in banks 1F0-1F7 gives an address in $C6D1-$C6DA; the read flag in the log is only the discarded read after the RTS at $C6D0; bytes 1-9 are noted at $C6D2
     .byte $30
 ; data region $3EC6D2-$3EC6DA (unused): bytes 1-9 of a ten-byte table at $C6D1 holding $30-$39 in order (the ASCII digit codes '0'-'9'), right after the RTS at $C6D0; nothing refers to $C6D1 (no word, immediate pair or operand in the module's banks), and the only recorded read of $C6D1 is the dummy read of the RTS before it (every executed RTS in this bank has its next byte marked read)
     .byte $31,$32,$33,$34,$35,$36,$37,$38,$39
@@ -894,6 +898,7 @@ DrawPauseSprite:
 LC79D:
     RTS                         ; C79D
 LC79E:
+; data region $3EC79E-$3EC79E (table): bank 1F6 $C79E: entry 0 ($00) of the 5-byte star fall speed (fraction) table at $C79E, read by ADC $C79E,Y at $C4C3 in UpdateFallingStar with Y = Level $0624 (LDY at $C4BC; 0-4, see the note at $C79F): level 0, the first, reads this entry (the whole-part table entry $C7A3 for the same level has a real read flag); the read flag in the log is no evidence by itself, since the discarded read after the RTS at $C79D sets it too; the bytes after it are noted at $C79F
     .byte $00
 ; data region $3EC79F-$3EC7A2 (table): entries 1-4 of the star fall speed (fraction) table at $C79E, read by ADC $C79E,Y at $C4C3 with Y = Level ($0624, 0-4: StartNextRound raises it, and level 4 passed sets RoundResult 3, which resets it)
     .byte $C0,$80,$40,$00

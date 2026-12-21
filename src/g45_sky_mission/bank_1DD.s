@@ -181,6 +181,7 @@ B1DD_A147:
     RTS                         ; A169
 RemoveType15Entry:
 ; A = index: shifts the type-$15 tables $0D46/$0D4C down over it ($0D7B = index), then RemoveNthEntryOfType $15; code in a data region, called by CheckPlayerContacts and CheckShotHits
+; data region $3BA16A-$3BA16A (code): bank 1DD $A16A: first byte (STA opcode) of the routine at $A16A, called by JSR $A16A at 1DE:$C629, 1DE:$CB64 (decoded code; none of these calls ran in the recordings); the read flag in the log is only the discarded read after the RTS at $A169; the bytes after it are noted at $A16B
     .byte $8D
 ; data region $3BA16B-$3BA192 (code): code reached by the JSR at $C629 (bank 1DE) (decoded code) at $A16A; not decoded by disasm.py; bank 1DD is the only bank of the module at $A000-$BFFF
     .byte $2E,$06,$8D,$7B,$0D,$18,$EE,$2E,$06,$AE,$2E,$06,$BD,$46,$0D,$CA
@@ -1727,6 +1728,7 @@ CellToPixel:
     RTS                         ; AE20
 PixelToScreenOffset:
 ; X/Y = pixel position: X:A = (Y + $20) * 4 + X / 8 (shift-add multiply in $0686-$068B), passed to QueueScreenBlockBoth in $02/$03 by CheckShotHits; code in a data region
+; data region $3BAE21-$3BAE21 (code): bank 1DD $AE21: first byte (STY opcode) of the routine at $AE21, called by JSR $AE21 at 1DE:$C7F5, 1DE:$C82F, 1DE:$C850, 1DE:$C8B9 and 2 more (decoded code; none of these calls ran in the recordings); the read flag in the log is only the discarded read after the RTS at $AE20; the bytes after it are noted at $AE22
     .byte $8C
 ; data region $3BAE22-$3BAE60 (code): code reached by the JSR at $C7F5 (bank 1DE) (decoded code) at $AE21; not decoded by disasm.py; bank 1DD is the only bank of the module at $A000-$BFFF
     .byte $86,$06,$AD,$86,$06,$18,$69,$20,$8D,$86,$06,$A9,$04,$8D,$88,$06
@@ -1801,6 +1803,7 @@ CountFrames:
     ADC FrameCount+1            ; AEDC
     STA FrameCount+1            ; AEDF
     RTS                         ; AEE2
+; data region $3BAEE3-$3BAEE3 (unused): bank 1DD $AEE3: first byte (SEC opcode) of the routine at $AEE3 (SEC / SBC #$01 / ASL / TAY / LDA $B305,Y / STA $B9 / LDA $B306,Y / STA $BA / RTS), which loads the word for stage A - 1 from the table $B305 into $B9/$BA; nothing reaches it: it follows the RTS at $AEE2, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 1D8-1DF gives $AEE3; the read flag in the log is only the discarded read after the RTS at $AEE2; the bytes after it are noted at $AEE4
     .byte $38
 ; data region $3BAEE4-$3BAEF2 (unused): code: routine $AEE3 (from its second byte): (CurrentStage - 1) * 2 indexes the word table $B305 into $B9/$BA, RTS; the same steps as the used code at $A2A0; nothing calls $AEE3 (no JSR/JMP operand, pointer or immediate pair for it in banks 1D8-1DF)
     .byte $E9,$01,$0A,$A8,$B9,$05,$B3,$85,$B9,$B9,$06,$B3,$85,$BA,$60
@@ -2220,6 +2223,7 @@ B1DD_B228:
 B1DD_B256:
     RTS                         ; B256
 B1DD_B257:
+; data region $3BB257-$3BB257 (table): bank 1DD $B257: entry 0 ($02) of the 16-byte sprite number table at $B257, read by LDA $B257,X at $A974 with X = FrameCount AND #$06 (AND at $A971: 0, 2, 4 or 6), and by LDA $B257,X at $A9DD and $C1D4 and LDA $B257,Y at $C1F4 with other indexes: X = 0 at $A974 reads this entry (entries 1-15 have real read flags); the read flag in the log is no evidence by itself, since the discarded read after the RTS at $B256 sets it too; the bytes after it are read in the recordings
     .byte $02,$03,$06,$07,$00,$01,$04,$05,$32,$33,$36,$37,$30,$31,$34,$35
 B1DD_B267:
     .byte $08,$13

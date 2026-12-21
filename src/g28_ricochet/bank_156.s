@@ -494,6 +494,7 @@ SwapPaletteBytes:
     LDA PaletteSwapTemp         ; CD2A
     STA PaletteBytes+2          ; CD2D
     RTS                         ; CD30
+; data region $2ACD31-$2ACD31 (unused): bank 156 $CD31: a lone RTS right after the RTS at $CD30: nothing reaches it (it does not end the code before it, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 150-157 gives $CD31); the read flag in the log is only the discarded read after the RTS at $CD30; the bytes after it are decoded as code
     .byte $60
 ShowLevelClearScreen:
 ; when $06B2 is set: ResetGameVars, stage 1, RunLevelClearText

@@ -34,6 +34,7 @@ B1BD_A024:
 B1BD_A032:
     RTS                         ; A032
 B1BD_A033:
+; data region $37A033-$37A033 (table): bank 1BD $A033: low byte of the first word ($A035) of the object type 1 record at $A033 (type table word at $A003, LDA $A001,Y / $A002,Y at $E91D/$E922 with Y = EVTType * 2); the object set-up at $E911 adds (ObjAnimSet & $F0) >> 3 to that address and reads the word with LDA ($02),Y at $E948 (Y = 0) and $E94D (Y = 1), so this byte is read whenever its high byte $A034 is, and recordings read $A034; its own CPU-read flag is the discarded read after the RTS at $A032
     .addr B1BD_A035             ; A033
 B1BD_A035:
     .addr B1BD_A037             ; A035
@@ -60,6 +61,7 @@ B1BD_A061:
     STA PointsShown             ; A066
     RTS                         ; A069
 B1BD_A06A:
+; data region $37A06A-$37A06A (table): bank 1BD $A06A: low byte of the first word ($A06C) of the object type 2 record at $A06A (type table word at $A005, LDA $A001,Y / $A002,Y at $E91D/$E922); read by LDA ($02),Y at $E948 with Y = 0 in the object set-up $E911, one instruction pair with the read of the high byte $A06B at $E94D, which recordings show; its own CPU-read flag is the discarded read after the RTS at $A069
     .addr B1BD_A06C             ; A06A
 B1BD_A06C:
     .addr B1BD_A06E             ; A06C
@@ -86,6 +88,7 @@ B1BD_A098:
     JSR ClearObject             ; A098
     RTS                         ; A09B
 B1BD_A09C:
+; data region $37A09C-$37A09C (table): bank 1BD $A09C: low byte of the first word ($A09E) of the object type 3 record at $A09C (type table word at $A007, LDA $A001,Y / $A002,Y at $E91D/$E922); read by LDA ($02),Y at $E948 with Y = 0 in the object set-up $E911, one instruction pair with the read of the high byte $A09D at $E94D, which recordings show; its own CPU-read flag is the discarded read after the RTS at $A09B
     .addr B1BD_A09E             ; A09C
 B1BD_A09E:
     .addr B1BD_A0A0             ; A09E
@@ -108,6 +111,7 @@ B1BD_A0CA:
     JSR ClearObject             ; A0CA
     RTS                         ; A0CD
 B1BD_A0CE:
+; data region $37A0CE-$37A0CE (table): bank 1BD $A0CE: low byte of the first word ($A0D0) of the object type 4 record at $A0CE (type table word at $A009, LDA $A001,Y / $A002,Y at $E91D/$E922); read by LDA ($02),Y at $E948 with Y = 0 in the object set-up $E911, one instruction pair with the read of the high byte $A0CF at $E94D, which recordings show; its own CPU-read flag is the discarded read after the RTS at $A0CD
     .addr B1BD_A0D0             ; A0CE
 B1BD_A0D0:
     .addr B1BD_A0D2             ; A0D0
@@ -132,6 +136,7 @@ B1BD_A0FC:
     JSR ClearObject             ; A0FC
     RTS                         ; A0FF
 B1BD_A100:
+; data region $37A100-$37A100 (table): bank 1BD $A100: low byte of the first word ($A102) of the object type 5 record at $A100 (type table word at $A00B, LDA $A001,Y / $A002,Y at $E91D/$E922); read by LDA ($02),Y at $E948 with Y = 0 in the object set-up $E911, one instruction pair with the read of the high byte $A101 at $E94D, which recordings show; its own CPU-read flag is the discarded read after the RTS at $A0FF
     .addr B1BD_A102             ; A100
 B1BD_A102:
     .addr B1BD_A104             ; A102
@@ -156,6 +161,7 @@ B1BD_A12E:
     JSR ClearObject             ; A12E
     RTS                         ; A131
 B1BD_A132:
+; data region $37A132-$37A132 (table): bank 1BD $A132: low byte of the first word ($A134) of the object type 6 record at $A132 (type table word at $A00D, LDA $A001,Y / $A002,Y at $E91D/$E922); read by LDA ($02),Y at $E948 with Y = 0 in the object set-up $E911, one instruction pair with the read of the high byte $A133 at $E94D, which recordings show; its own CPU-read flag is the discarded read after the RTS at $A131
     .addr B1BD_A134             ; A132
 B1BD_A134:
     .addr B1BD_A136             ; A134
@@ -180,6 +186,7 @@ B1BD_A144:
 B1BD_A15E:
     RTS                         ; A15E
 B1BD_A15F:
+; data region $37A15F-$37A15F (table): bank 1BD $A15F: low byte of the first word ($A161) of the object type 7 record at $A15F (type table word at $A00F, LDA $A001,Y / $A002,Y at $E91D/$E922); read by LDA ($02),Y at $E948 with Y = 0 in the object set-up $E911, one instruction pair with the read of the high byte $A160 at $E94D, which recordings show; its own CPU-read flag is the discarded read after the RTS at $A15E
     .addr B1BD_A161             ; A15F
 B1BD_A161:
     .addr B1BD_A163             ; A161
@@ -196,6 +203,7 @@ B1BD_A16E:
     STA ObjFlags,X              ; A178
     RTS                         ; A17B
 B1BD_A17C:
+; data region $37A17C-$37A17C (table): bank 1BD $A17C: low byte of the first word ($A17E) of the object type 8 record at $A17C (type table word at $A011, LDA $A001,Y / $A002,Y at $E91D/$E922); read by LDA ($02),Y at $E948 with Y = 0 in the object set-up $E911, one instruction pair with the read of the high byte $A17D at $E94D, which recordings show; its own CPU-read flag is the discarded read after the RTS at $A17B
     .addr B1BD_A17E             ; A17C
 B1BD_A17E:
     .addr B1BD_A180             ; A17E
@@ -212,6 +220,7 @@ B1BD_A18B:
     STA ObjFlags,X              ; A195
     RTS                         ; A198
 B1BD_A199:
+; data region $37A199-$37A199 (table): bank 1BD $A199: low byte of the first word ($A19B) of the object type 9 record at $A199 (type table word at $A013, LDA $A001,Y / $A002,Y at $E91D/$E922); read by LDA ($02),Y at $E948 with Y = 0 in the object set-up $E911, one instruction pair with the read of the high byte $A19A at $E94D, which recordings show; its own CPU-read flag is the discarded read after the RTS at $A198
     .addr B1BD_A19B             ; A199
 B1BD_A19B:
     .addr B1BD_A19D             ; A19B
@@ -733,6 +742,7 @@ DrawScorePanel:
     JSR DrawSpriteByIndex       ; A652
     RTS                         ; A655
 B1BD_A656:
+; data region $37A656-$37A656 (table): bank 1BD $A656: entry 0 (sprite index $01, the digit 0) of the 10-entry digit sprite table $A656, read by LDA $A656,Y at $A617 and $A639 with Y = the quotient $00 of TakeDecimalDigit and at $A64F with Y = the remainder DigitValue (and by the 19 other LDA $A656,Y of the score panel, $A38E-$A5EA); at $A617 the value is LevelNumber / 100, 0 for every level below 100, so the entry is read each time the level number is drawn; its own CPU-read flag is the discarded read after the RTS at $A655
     .byte $01,$02,$03,$04,$05,$06,$07,$08,$09,$0A
 QueueWellBlock:
 ; block ($0578) of $057A x $057B tiles at screen offset ($0576) into both nametables; every third call RunDrawingFrame
@@ -794,6 +804,7 @@ RunDrawingFrame:
     JSR DrawScorePanel          ; A6E0
     RTS                         ; A6E3
 B1BD_A6E4:
+; data region $37A6E4-$37A6E4 (table): bank 1BD $A6E4: first byte (PPU address high, $00) of the entry of well cell 0 in the cell address table $A6E4 (2 bytes per cell); every reader loads the pair with the same Y = cell * 2, LDA $A6E4,Y then LDA $A6E5,Y (18 places, $A8D1/$A8D7 ... $B4AA/$B4B3), and recordings read the second byte $A6E5 (not a discarded read: an indexed read from $A6E4 or $A6E5 that crosses the page discards a read at or below $A6E3), so this byte is read with it; its own CPU-read flag is the discarded read after the RTS at $A6E3
     .byte $00
 B1BD_A6E5:
     .byte $10,$00,$14,$00,$18,$00,$1C,$00,$20,$00,$24,$00,$90,$00,$94,$00
@@ -1504,6 +1515,7 @@ LoadPieceCursor:
     LDA PieceCell               ; AD1E
     STA CursorCell              ; AD21
     RTS                         ; AD24
+; data region $37AD25-$37AD25 (unused): code: bank 1BD $AD25, the opcode of LDA $0582, first byte of the uncalled routine $AD25-$AD37 (see $37AD26: the cursor copied back into the piece position); its only CPU-read flag is the discarded read after the RTS at $AD24 (end of LoadPieceCursor); no JSR/JMP operand, jump table word or lo/hi immediate pair for $AD25 in banks 1B8-1BF (the bytes $25,$AD occur once, across the operand of STA $25 at $F8AF and the opcode of the LDA after it)
     .byte $AD
 ; data region $37AD26-$37AD37 (unused): code: the routine at $AD25, LDA $0582 / STA $057C / LDA $0583 / STA $057D / LDA $0584 / STA $057E / RTS (the cursor back into the piece position, the reverse of LoadPieceCursor $AD12); no JSR/JMP or pointer to $AD25 in the module's banks
     .byte $82,$05,$8D,$7C,$05,$AD,$83,$05,$8D,$7D,$05,$AD,$84,$05,$8D,$7E
@@ -1623,6 +1635,7 @@ B1BD_AE0E:
     INC PieceRow                ; AE13
     RTS                         ; AE16
 B1BD_AE17:
+; data region $37AE17-$37AE17 (unused): bank 1BD $AE17: entry 0 ($00, row 0 * 6) of the 14-entry row offset table $AE17, read only by LDA $AE17,Y at $AD3B in GetWellCellIndex with Y = CursorRow; CursorRow is at least 1 at every call: LoadPieceCursor copies PieceRow (1 from State43 $A272 and FindMatches $ABB1, then only INC), CollapseWellColumns and RedrawColumn store 1 ($AEE9-$AF52, $AFD5), StackColumnJewels starts at 13 and steps down once per gathered jewel (at most 13, rows 13-1) and its clearing loop leaves at 0 before the call ($AFBC-$AFC1), the CountMatch and Gather loops only INC, and the bomb code steps down twice from the landed row ($B4EA, $B4F9; $B430), which is 3 or more because CheckPieceLanded ends the game for a row below 3 ($A9B4-$A9B9); rows 1-13 ($AE18-$AE24) are read in recordings; the byte's own CPU-read flag is the discarded read after the RTS at $AE16
     .byte $00,$06,$0C,$12,$18,$1E,$24,$2A,$30,$36,$3C,$42,$48,$4E
 FlashMatchedJewels:
 ; ten times: DrawMatchedJewelsCycled, EraseMatchedJewels
@@ -2269,6 +2282,7 @@ SetLevelBackgroundColor:
     STA PaletteBytes+28         ; B394
     RTS                         ; B397
 B1BD_B398:
+; data region $37B398-$37B399 (unused): bank 1BD $B398-$B399: entries 0 and 1 ($2C, $28) of the fall-delay table $B398, read only by LDA $B398,Y at $B355 in AdvanceLevel with Y = LevelNumber after INC $059B at $B347 (below $0A); LevelNumber is set to 1 by ResetGameVariables ($B134, called at $A217 before play starts) and otherwise only incremented there, so Y is 2-9; ResetGameVariables loads level 1's delay $28, the value of entry 1, with LDA #$28 at $B139; the CPU-read flag on $B398 is the discarded read after the RTS at $B397
     .byte $2C,$28
 ; data region $37B39A-$37B3A1 (table): bank 1BD $B39A-$B3A1: fall delays for levels 2-9, read by AdvanceLevel ($B347) after INC $059B (level starts at 1; level $0A and up uses 2 without the table)
     .byte $20,$18,$10,$0C,$0A,$08,$06,$04

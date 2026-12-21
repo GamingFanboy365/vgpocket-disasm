@@ -128,6 +128,7 @@ B054_80F0:
     LDX SndScratch              ; 80F0
     LDY SndScratch+1            ; 80F2
     RTS                         ; 80F4
+; data region $0A80F5-$0A80F5 (unused): bank 054 $80F5: opcode of STA $0E5D, the first instruction of the sound driver routine $80F5 whose remaining bytes are the unused region at $0A80F6 (the same routine as ApplySoundMute in the shared engine's copy of this driver); its only caller is the JSR $80F5 at $815F, inside the never-run entry code $8141-$8161 (the unused region at $0A8141, whose own note shows nothing reaches $8141 or $8157); no JSR/JMP operand, branch, table word or lo/hi immediate pair in banks 040-05F gives $80F5 apart from that JSR; its CPU-read flag alone is the discarded read after the RTS at $80F4
     .byte $8D
 ; data region $0A80F6-$0A8110 (unused): never-run code inside a routine whose bytes before $80F6 are identified: (operand of STA $0E5D), CMP #$00, BEQ $80FF, JMP $8012, LDA $0E0B, BNE $8110, LDA $0E07, BEQ $8110, LDX #$00, LDY #$00, JSR $811B, RTS; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 040-05F outside this run gives $80FF, and no decoded code branches into it
     .byte $5D,$0E,$C9,$00,$F0,$03,$4C,$12,$80,$AD,$0B,$0E,$D0,$0C,$AD,$07
@@ -1582,6 +1583,7 @@ B054_8C80:
     LDX SndCurChannel           ; 8C80
     RTS                         ; 8C83
 B054_8C84:
+; data region $0A8C84-$0A8C84 (code): bank 054 $8C84: opcode of LDA #$30, the first instruction of the noise-channel end-of-sound handler whose remaining bytes are the code region at $0A8C85 (STA $400C / JSR $8CAA / RTS); it is entry 3 (word $8C84 at $8DDA) of the per-channel jump table $8DD4 read by LDA $8DD4,X at $8C25/$8C2B with X = channel * 2 and + 1, then JMP ($00A2); not shown: that channel 3 ever reaches the end of a sound in this game (the recordings read only the entries of channels 4 and 5); its CPU-read flag alone is the discarded read after the RTS at $8C83
     .byte $A9
 ; data region $0A8C85-$0A8C8C (code): noise end-of-sound handler $8C84 (entry 3 of the per-channel table $8DD4, word at $8DDA): LDA #$30 / STA $400C / JSR $8CAA / RTS
     .byte $30,$8D,$0C,$40,$20,$AA,$8C,$60
@@ -1652,6 +1654,7 @@ PlayRequestedSound:
     LDA B054_909B,Y             ; 8CF2
     JSR StartSound              ; 8CF5
     RTS                         ; 8CF8
+; data region $0A8CF9-$0A8CF9 (code): bank 054 $8CF9: opcode of STA $0ECB, the first instruction of PlayDrumSound $8CF9 whose remaining bytes are the code region at $0A8CFA; reached by the JMP $8CF9 at $8531 in the noise-note code ($850C-$8531), which no recording runs; its CPU-read flag alone is the discarded read after the RTS at $8CF8
     .byte $8D
 ; data region $0A8CFA-$0A8D0A (code): PlayDrumSound $8CF9, reached by the JMP at $8531
     .byte $CB,$0E,$A9,$3D,$20,$0B,$8D,$AD,$CB,$0E,$20,$44,$80,$A8,$A9,$07
@@ -1747,6 +1750,7 @@ B054_8DA6:
 B054_8DB9:
     RTS                         ; 8DB9
 B054_8DBA:
+; data region $0A8DBA-$0A8DBA (table): bank 054 $8DBA: entry 0 ($01) of the 12-byte noise-note to sound number table $8DBA, read by LDA $8DBA,X at $8527 with X = high nibble of the noise-stream byte, so with X = 0 for a note whose high nibble is 0; entries 1-11 are the table line at $0A8DBB; no recording runs that instruction; its CPU-read flag alone is the discarded read after the RTS at $8DB9
     .byte $01
 ; data region $0A8DBB-$0A8DC5 (table): noise-note to sound number table at $8DBA (bank 054), 12 entries: LDA $8DBA,X at $8527 with X = high nibble of a noise-channel byte (0-B; $C is a rest, $D-$F are commands); same driver and layout as Get It Right ($933F)
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B

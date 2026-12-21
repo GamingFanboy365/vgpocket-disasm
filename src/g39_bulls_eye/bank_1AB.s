@@ -558,6 +558,7 @@ B1AB_88E0:
     LDX SndScratch              ; 88E0
     LDY SndScratch+1            ; 88E2
     RTS                         ; 88E4
+; data region $3568E5-$3568E5 (unused): bank 1AB $88E5: the opcode of STA $0C6F that begins ApplySoundMute at $88E5, which the next line identifies; its only caller is JSR $88E5 at $894F in the routine at $8931, which nothing calls (no operand, word or immediate pair in banks 1A8-1AF gives $8931; the word $88E5 occurs only as that JSR operand). Its only read flag is the dummy read after the RTS at $88E4
     .byte $8D
 ; data region $3568E6-$356900 (unused): rest of ApplySoundMute $88E5 (STA $0C6F, JMP $8802 for a nonzero A, else JSR $890B when channel 4 is silent and channel 0 plays; RTS), called only by the JSR at $894F in the routine at $8931, which nothing calls (same as Globs' $80F6/$8142 and Bounce's $8868/$88B4)
     .byte $6F,$0C,$C9,$00,$F0,$03,$4C,$02,$88,$AD,$1D,$0C,$D0,$0C,$AD,$19
@@ -702,7 +703,9 @@ B1AB_8A0C:
     BCC B1AB_8A37               ; 8A2C
     STA SndTriLinear            ; 8A2E
 ; data region $356A31-$356A31 (code): code reachable from executed code but not decoded: STA fall-through at $8A2E, reached by BEQ at $8999
-    .byte $8D,$08
+    .byte $8D
+; data region $356A32-$356A32 (code): bank 1AB $8A32: the low operand byte of STA $4008 at $8A31, between the opcode and the rest that the lines before and after identify as the fall-through of STA $0C9B at $8A2E. Its only read flag is the wrong-page dummy read of the taken BCS $8B32 at $8AB1
+    .byte $08
 ; data region $356A33-$356A36 (code): code reachable from executed code but not decoded: STA fall-through at $8A2E, reached by BEQ at $8999
     .byte $40,$20,$9A,$94
 B1AB_8A37:
@@ -1104,7 +1107,9 @@ B1AB_8D11:
     LDA B1AB_8481,X             ; 8D17
     LDX SndCurChannel           ; 8D1A
 ; data region $356D1D-$356D1D (code): code reachable from executed code but not decoded: LDX fall-through at $8D1A, reached by BEQ at $90D3
-    .byte $C9,$37
+    .byte $C9
+; data region $356D1E-$356D1E (code): bank 1AB $8D1E: the operand of CMP #$37 at $8D1D in the drum-note code (LDA $8481,X / LDX $0C6A / CMP #$37 / BCS $8D56 / JMP $94E9), between the opcode and the rest that the lines before and after identify. Its only read flag is the wrong-page dummy read of the taken BNE $8E1E at $8DA9
+    .byte $37
 ; data region $356D1F-$356D23 (code): code reachable from executed code but not decoded: CMP fall-through at $8D1D, reached by BEQ at $90D3
     .byte $B0,$35,$4C,$E9,$94
 B1AB_8D24:
@@ -1365,7 +1370,9 @@ B1AB_8EFF:
     TXA                         ; 8F03
     SEC                         ; 8F04
 ; data region $356F05-$356F05 (code): code reachable from executed code but not decoded: SEC fall-through at $8F04, reached by BMI at $8F6A
-    .byte $E5,$96
+    .byte $E5
+; data region $356F06-$356F06 (code): bank 1AB $8F06: the operand of SBC $96 at $8F05 (SEC / SBC $96 / BCS $8F71), between the opcode and the rest that the lines before and after identify as reached by the BMI at $8F6A. Its only read flag is the wrong-page dummy read of the taken BNE $9006 at $8FF2
+    .byte $96
 ; data region $356F07-$356F1A (code): code reachable from executed code but not decoded: SBC fall-through at $8F05, reached by BMI at $8F6A
     .byte $B0,$68,$38,$E9,$E8,$AA,$BD,$AF,$84,$85,$9E,$E8,$BD,$AF,$84,$85
     .byte $9F,$4C,$7D,$8F
@@ -2010,6 +2017,7 @@ B1AB_9470:
     LDX SndCurChannel           ; 9470
     RTS                         ; 9473
 B1AB_9474:
+; data region $357474-$357474 (code): bank 1AB $9474: the opcode of LDA #$30 at $9474 (LDA #$30 / STA $400C / JSR $949A / RTS, the rest is the next line): entry 3, the noise channel, of the per-channel end-of-sound jump table $849B (.word $9474 at $84A1), read by the code at $9412 with X = channel * 2. Its only read flag is the dummy read after the RTS at $9473
     .byte $A9
 ; data region $357475-$35747C (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $9412
     .byte $30,$8D,$0C,$40,$20,$9A,$94,$60
@@ -2079,6 +2087,7 @@ StartSoundRequest:
     LDA B1AB_8762,Y             ; 94E2
     JSR StartSound              ; 94E5
     RTS                         ; 94E8
+; data region $3574E9-$3574E9 (code): bank 1AB $94E9: the opcode of STA $0CDD at $94E9 (STA $0CDD / LDA #$3D / JSR $94FB / LDA $0CDD / JSR $8834 / TAY / LDA #$07 / RTS, the rest is the next line): the target of JMP $94E9 at $8D21 in the drum-note code, taken for a drum sound number below $37. Its only read flag is the dummy read after the RTS at $94E8
     .byte $8D
 ; data region $3574EA-$3574FA (code): code reachable from executed code but not decoded: JMP at $8D21, reached by BEQ at $90D3
     .byte $DD,$0C,$A9,$3D,$20,$FB,$94,$AD,$DD,$0C,$20,$34,$88,$A8,$A9,$07
@@ -2174,6 +2183,7 @@ B1AB_9596:
 B1AB_95A9:
     RTS                         ; 95A9
 B1AB_95AA:
+; data region $3575AA-$3575AA (sound): bank 1AB $95AA: byte 0 ($00, the track count) of the header of sound 6, which entry 6 ($879E, read in recordings) of the sound pointer table $8792 points to: StartSoundTracks reads it by LDA ($9A),Y with Y = 0 at $885E (LDY #$00 at $885C) before the track entries from $95AB, which the recordings read through the same pointer after INY, so the header's first byte was read too. Its own read flag is also the dummy read after the RTS at $95A9
     .byte $00,$04
     .addr B1AB_95AE             ; 95AC
 B1AB_95AE:

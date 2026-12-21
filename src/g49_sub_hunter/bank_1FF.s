@@ -1072,6 +1072,7 @@ StopObjectX:
     STA ObjSpeedXLo,X           ; EC75
     STA ObjSpeedXHi,X           ; EC78
     RTS                         ; EC7B
+; data region $3FEC7C-$3FEC7C (unused): bank 1FF $EC7C: the opcode of JSR $EC64 that begins the library routine at $EC7C (JSR StopObjectY twice / RTS), which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 1F8-1FF gives $EC7C. Its only read flag is the dummy read after the RTS at $EC7B
     .byte $20
 ; data region $3FEC7D-$3FEC8D (unused): bank 1FF $EC7D-$EC8D: rest of the never-called JSR StopObjectY / JSR StopObjectY / RTS at $EC7C (docs/unused.md) and the routine $EC83 (EVTYPosiL -= $0AF0,X, RTS), called only from the unused $EC99
     .byte $64,$EC,$20,$64,$EC,$60,$BD,$40,$08,$38,$FD,$F0,$0A,$9D,$40,$08
@@ -1127,6 +1128,7 @@ LECE0:
     TAX                         ; ECE9
     BNE LECE0                   ; ECEA
     RTS                         ; ECEC
+; data region $3FECED-$3FECED (unused): bank 1FF $ECED: the opcode of STA $04 that begins the library routine at $ECED (A * 4 into $04/$05 by two ASL $04 / ROL $05, SetObjectSpeed), which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 1F8-1FF gives $ECED. Its only read flag is the dummy read after the RTS at $ECEC
     .byte $85
 ; data region $3FECEE-$3FED09 (unused): bank 1FF $ECEE-$ED09: rest of the routine at $ECED (A x 16 into ($04), JSR SetObjectSpeed, RTS); nothing calls $ECED
     .byte $04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18
@@ -1152,6 +1154,7 @@ SpawnObjectSlots9to13:
     STA $07                     ; ED28
     JSR SpawnObject             ; ED2A
     RTS                         ; ED2D
+; data region $3FED2E-$3FED2E (unused): bank 1FF $ED2E: the opcode of LDA #$0E that begins the first of the three SpawnObject wrappers at $ED2E, $ED3A and $ED46, which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 1F8-1FF gives $ED2E. Its only read flag is the dummy read after the RTS at $ED2D
     .byte $A9
 ; data region $3FED2F-$3FED51 (unused): bank 1FF $ED2F-$ED51: three SpawnObject wrappers ($06/$07 = $0E/$0F, $0F/$0F (an empty range) and $0F/$10, JSR SpawnObject, RTS); nothing calls them
     .byte $0E,$85,$06,$A9,$0F,$85,$07,$20,$52,$ED,$60,$A9,$0F,$85,$06,$A9
@@ -1249,6 +1252,7 @@ CheckAnimLastTick:
     CMP ObjAnimTicks,X          ; EDF9
 LEDFC:
     RTS                         ; EDFC
+; data region $3FEDFD-$3FEDFD (unused): bank 1FF $EDFD: the opcode of LDA $0910,X that begins the library routine at $EDFD (OR of the six speed bytes of object X), which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 1F8-1FF gives $EDFD. Its only read flag is the dummy read after the RTS at $EDFC
     .byte $BD
 ; data region $3FEDFE-$3FEE0F (unused): bank 1FF $EDFE-$EE0F: rest of the routine at $EDFD (OR of $0910-$0960,X, RTS); nothing calls it
     .byte $10,$09,$1D,$20,$09,$1D,$30,$09,$1D,$40,$09,$1D,$50,$09,$1D,$60
@@ -1256,6 +1260,7 @@ LEDFC:
 EmptyRoutine:
 ; a lone RTS; called with ($04) = $0C02 just before each SpawnObjectSlots* call
     RTS                         ; EE10
+; data region $3FEE11-$3FEE11 (unused): bank 1FF $EE11: the opcode of LDA $0840,X that begins the library routine at $EE11 (the position of object X to $12-$15), which the next line identifies and which nothing calls; no operand or pointer in banks 1F8-1FF gives $EE11 (the byte pair $11 $EE at $8945 of bank 1FB is the operand of BEQ $8957 and the opcode of INC $0C82). Its only read flag is the dummy read after the RTS at $EE10
     .byte $BD
 ; data region $3FEE12-$3FEE25 (unused): bank 1FF $EE12-$EE25: rest of the routine at $EE11 ($0840/$0850,X to $12/$13 and $0870/$0880,X to $14/$15, RTS); nothing calls it
     .byte $40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$70,$08,$85,$14,$BD,$80

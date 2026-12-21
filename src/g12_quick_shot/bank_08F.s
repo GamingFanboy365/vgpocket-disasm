@@ -673,7 +673,9 @@ LE7F9:
     .byte $01,$00,$01,$00,$01,$01,$01,$00,$01,$00,$01,$01,$00,$01,$01,$01
     .byte $00,$00,$00,$01,$01,$01,$01,$00,$00,$00,$00,$00,$00,$01,$01,$01
 LE819:
-    .byte $01,$00,$01,$00,$01,$01,$00,$00,$01,$00,$01
+    .byte $01,$00,$01,$00,$01,$01,$00,$00,$01,$00
+; data region $11E823-$11E823 (unused): bank 08F $E823: byte $1AA ($01) of the 16 x 32-byte pattern table at $E679 that the lines before and after identify, read only by the uncalled routine $E5C5. Its only read flag is the wrong-page dummy read of the taken BEQ $E923 at $E8F4
+    .byte $01
 ; data region $11E824-$11E878 (unused): the rest of the 16 x 32-byte pattern table read only by the uncalled routine $E5C5 (see $E679; ends at $E878)
     .byte $01,$00,$00,$01,$01,$00,$00,$00,$01,$01,$01,$01,$00,$00,$00,$00
     .byte $00,$00,$01,$01,$01
@@ -1146,6 +1148,7 @@ LECE3:
     TAX                         ; ECEC
     BNE LECE3                   ; ECED
     RTS                         ; ECEF
+; data region $11ECF0-$11ECF0 (unused): bank 08F $ECF0: the opcode of STA $04 that begins the routine at $ECF0, which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 080-08F gives $ECF0. Its only read flag is the dummy read after the RTS at $ECEF
     .byte $85
 ; data region $11ECF1-$11ED0C (unused): code: routine $ECF0 (from its second byte): A * 4 into $04/$05, Y = 0, JSR SetObjectSpeed $ECA3, RTS; nothing calls it (no JSR/JMP operand, pointer or immediate pair for it in banks 080-08F)
     .byte $04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18
@@ -1284,6 +1287,7 @@ CheckAnimationEnding:
     CMP ObjAnimTicks,X          ; EDFC
 LEDFF:
     RTS                         ; EDFF
+; data region $11EE00-$11EE00 (unused): bank 08F $EE00: the opcode of LDA $0921,X that begins the routine at $EE00, which the next line identifies and which nothing calls. The bytes $00 $EE occur elsewhere only as values, not pointers: in the period table at $DD3D in bank 08E (... $00 $FD $00 $EE $00 $E1 ...), across the padding and the NMI vector at $FFF9, and in graphics banks. Its only read flag is the dummy read after the RTS at $EDFF
     .byte $BD
 ; data region $11EE01-$11EE12 (unused): code: routine $EE00 (from its second byte): ORs the object bytes $0921-$0976,X together, RTS; nothing calls it (no JSR/JMP operand, pointer or immediate pair for it in banks 080-08F)
     .byte $21,$09,$1D,$32,$09,$1D,$43,$09,$1D,$54,$09,$1D,$65,$09,$1D,$76
@@ -2141,6 +2145,7 @@ LF9C6:
     CPX #$11                    ; F9C7
     BNE LF9B4                   ; F9C9
     RTS                         ; F9CB
+; data region $11F9CC-$11F9CC (unused): bank 08F $F9CC: the opcode of LDX #$00 that begins the routine at $F9CC, which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 080-08F gives $F9CC. Its only read flag is the dummy read after the RTS at $F9CB
     .byte $A2
 ; data region $11F9CD-$11F9ED (unused): code: routine $F9CC (from its second byte; for 17 objects: when bit 6 of $0987,X is set and bit 7 of $09A9,X clear, copy $0844,X to $0899,X and $0877,X to $08AA,X), RTS; nothing calls it (no JSR/JMP operand, pointer or immediate pair for it in banks 080-08F)
     .byte $00,$BD,$87,$09,$29,$40,$F0,$13,$BD,$A9,$09,$29,$80,$D0,$0C,$BD

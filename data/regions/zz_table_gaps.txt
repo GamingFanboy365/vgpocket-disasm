@@ -311,7 +311,6 @@
 034679 03467A gap ; inside B01A_8527 (engine10), read before and after
 0346B1 0346B2 gap ; inside B01A_869F (engine10), read before and after
 03621C 03621D gap ; inside B01B_A21A (engine10), read before and after
-0363FF 036400 gap ; inside B01B_A3F7 (engine10), read before and after
 0364F3 0364F5 gap ; inside B01B_A4F1 (engine10), read before and after
 036500 036501 gap ; inside B01B_A4FD (engine10), read before and after
 03691F 036920 gap ; inside SpinBallMain (engine10), read before and after

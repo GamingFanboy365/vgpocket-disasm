@@ -1,5 +1,5 @@
 ; Paint -- bank $1C7, file $38E000-$38FFFF, CPU $E000-$FFFF
-; code 4818 bytes, CPU data 87, graphics 184, untouched 5236
+; code 4969 bytes, CPU data 87, graphics 184, untouched 5236
 .segment "BANK_1C7"
 
 ; data region $38E000-$38E000 (unused): bank 1C7 $E000: bank ID byte ($0E, the bank's offset in the module in 4 KB units, see $380000); nothing reads it (ReturnToMenu reads its stub bytes from $E001,Y with Y = 0)
@@ -1183,6 +1183,7 @@ StopObjectX:
     STA ObjSpeedXLo,X           ; EBAB
     STA ObjSpeedXHi,X           ; EBAE
     RTS                         ; EBB1
+; data region $38EBB2-$38EBB2 (unused): bank 1C7 $EBB2: the opcode of JSR $EB9A that begins the library routine at $EBB2 (JSR StopObjectY twice / RTS), which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 1C0-1C7 gives $EBB2. Its only read flag is the dummy read after the RTS at $EBB1
     .byte $20
 ; data region $38EBB3-$38EBC3 (unused): bank 1C7 $EBB3-$EBC3: the rest of library routine $EBB2 (JSR StopObjectY twice / RTS, its first byte identified) and routine $EBB9 (EVTYPosiL - $0AF0,X / RTS); nothing calls $EBB2, and $EBB9 is called only by $EBCF
     .byte $9A,$EB,$20,$9A,$EB,$60,$BD,$40,$08,$38,$FD,$F0,$0A,$9D,$40,$08
@@ -1238,6 +1239,7 @@ LEC16:
     TAX                         ; EC1F
     BNE LEC16                   ; EC20
     RTS                         ; EC22
+; data region $38EC23-$38EC23 (unused): bank 1C7 $EC23: the opcode of STA $04 that begins the library routine at $EC23 (A * 4 + $C5BE into $04/$05, SetObjectSpeed), which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 1C0-1C7 gives $EC23. Its only read flag is the dummy read after the RTS at $EC22
     .byte $85
 ; data region $38EC24-$38EC43 (unused): bank 1C7 $EC24-$EC43: the rest of library routine $EC23 (A * 4 + $C5BE into $04/$05, LDY #0, JSR SetObjectSpeed $EBD6, RTS; its first byte is identified); nothing calls it
     .byte $04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18
@@ -1370,6 +1372,7 @@ LED36:
 EmptyRoutine:
 ; a lone RTS, called by the spawn code at $BDEB (reached from the fixed bank at $E739) just before SpawnObjectSlots1to11
     RTS                         ; ED4A
+; data region $38ED4B-$38ED4B (unused): bank 1C7 $ED4B: the opcode of LDA $0840,X that begins the library routine at $ED4B (the position of object X to $12-$15), which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 1C0-1C7 gives $ED4B. Its only read flag is the dummy read after the RTS at $ED4A
     .byte $BD
 ; data region $38ED4C-$38ED5F (unused): bank 1C7 $ED4C-$ED5F: the rest of library routine $ED4B (copy $0840/$0850/$0870/$0880,X to $12-$15 / RTS, its first byte identified); nothing calls it
     .byte $40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$70,$08,$85,$14,$BD,$80
@@ -1861,19 +1864,95 @@ LF2D8:
 LF2DD:
     RTS                         ; F2DD
 ; data region $38F2DE-$38F30E (unused): bank 1C7 $F2DE-$F30E: library routine $F2DE (clear $0B20,X when the camera cannot scroll that way, by $80 bits 0/1 and X against $80), decoding cleanly to RTS at $F313; called only by the unused $F256
-    .byte $BD,$20,$0B,$C9,$80,$B0,$13,$A5,$80,$29,$01,$F0,$07,$BD,$70,$08
-    .byte $C9,$80,$B0,$06,$A9,$00,$9D,$20,$0B,$60,$BD,$20,$0B,$C9,$80,$90
-    .byte $14,$A5,$80,$29,$02,$F0,$09,$BD,$70,$08,$C9,$80,$F0,$07,$90,$05
-    .byte $A9,$00,$9D,$20,$0B,$60,$A5,$80,$29,$04,$F0,$13,$BD,$40,$08,$38
-    .byte $E5,$7E,$C9,$78,$F0,$09,$90,$07,$A5,$7E,$18,$69,$01,$85,$7E,$A5
-    .byte $80,$29,$08,$F0,$11
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA ObjStepXLo,X            ; F2DE
+    CMP #$80                    ; F2E1
+    BCS LF2F8                   ; F2E3
+    LDA MapScrollFlags          ; F2E5
+    AND #$01                    ; F2E7
+    BEQ LF2F2                   ; F2E9
+    LDA EVTXPosiL,X             ; F2EB
+    CMP #$80                    ; F2EE
+    BCS LF2F8                   ; F2F0
+LF2F2:
+    LDA #$00                    ; F2F2
+    STA ObjStepXLo,X            ; F2F4
+    RTS                         ; F2F7
+LF2F8:
+    LDA ObjStepXLo,X            ; F2F8
+    CMP #$80                    ; F2FB
+    BCC LF313                   ; F2FD
+    LDA MapScrollFlags          ; F2FF
+    AND #$02                    ; F301
+    BEQ LF30E                   ; F303
+    LDA EVTXPosiL,X             ; F305
+    CMP #$80                    ; F308
+    BEQ LF313                   ; F30A
+    BCC LF313                   ; F30C
+LF30E:
+    LDA #$00                    ; F30E
+    STA ObjStepXLo,X            ; F310
+LF313:
+    RTS                         ; F313
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA MapScrollFlags          ; F314
+    AND #$04                    ; F316
+    BEQ LF32D                   ; F318
+    LDA EVTYPosiL,X             ; F31A
+    SEC                         ; F31D
+    SBC MapSpeedY               ; F31E
+    CMP #$78                    ; F320
+    BEQ LF32D                   ; F322
+    BCC LF32D                   ; F324
+    LDA MapSpeedY               ; F326
+    CLC                         ; F328
+    ADC #$01                    ; F329
+    STA MapSpeedY               ; F32B
+LF32D:
+    LDA MapScrollFlags          ; F32D
+    AND #$08                    ; F32F
+    BEQ LF344                   ; F331
 ; data region $38F333-$38F390 (unused): bank 1C7 $F333-$F390: the rest of library routine $F314 (move the camera speed $7E/$7F toward the object by the scroll bits in $80; called only by the unused $F256) and library routine $F375 (StopObjectX, then with $36 bit 0: $0940/$0950/$0960 = 0/1/0 and JSR $F222; RTS at $F390); nothing calls $F375 (Fun Moves $F44F)
-    .byte $BD,$40,$08,$38,$E5,$7E,$C9,$78,$B0,$07,$A5,$7E,$38,$E9,$01,$85
-    .byte $7E,$A5,$80,$29,$04,$F0,$13,$BD,$70,$08,$38,$E5,$7F,$C9,$80,$F0
-    .byte $09,$90,$07,$A5,$7F,$18,$69,$01,$85,$7F,$A5,$80,$29,$02,$F0,$11
-    .byte $BD,$70,$08,$38,$E5,$7F,$C9,$80,$B0,$07,$A5,$7F,$38,$E9,$01,$85
-    .byte $7F,$60,$20,$A6,$EB,$A5,$36,$29,$01,$F0,$12,$A9,$00,$9D,$40,$09
-    .byte $A9,$01,$9D,$50,$09,$A9,$00,$9D,$60,$09,$20,$22,$F2,$60
+    LDA EVTYPosiL,X             ; F333
+    SEC                         ; F336
+    SBC MapSpeedY               ; F337
+    CMP #$78                    ; F339
+    BCS LF344                   ; F33B
+    LDA MapSpeedY               ; F33D
+    SEC                         ; F33F
+    SBC #$01                    ; F340
+    STA MapSpeedY               ; F342
+LF344:
+    LDA MapScrollFlags          ; F344
+    AND #$04                    ; F346
+    BEQ LF35D                   ; F348
+    LDA EVTXPosiL,X             ; F34A
+    SEC                         ; F34D
+    SBC MapSpeedX               ; F34E
+    CMP #$80                    ; F350
+    BEQ LF35D                   ; F352
+    BCC LF35D                   ; F354
+    LDA MapSpeedX               ; F356
+    CLC                         ; F358
+    ADC #$01                    ; F359
+    STA MapSpeedX               ; F35B
+LF35D:
+    LDA MapScrollFlags          ; F35D
+    AND #$02                    ; F35F
+    BEQ LF374                   ; F361
+    LDA EVTXPosiL,X             ; F363
+    SEC                         ; F366
+    SBC MapSpeedX               ; F367
+    CMP #$80                    ; F369
+    BCS LF374                   ; F36B
+    LDA MapSpeedX               ; F36D
+    SEC                         ; F36F
+    SBC #$01                    ; F370
+    STA MapSpeedX               ; F372
+LF374:
+    RTS                         ; F374
+    .byte $20,$A6,$EB,$A5,$36,$29,$01,$F0,$12,$A9,$00,$9D,$40,$09,$A9,$01
+    .byte $9D,$50,$09,$A9,$00,$9D,$60,$09,$20,$22,$F2,$60
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA ObjSpeedYLo,X           ; F391
     AND #$80                    ; F394

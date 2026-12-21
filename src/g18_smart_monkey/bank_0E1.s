@@ -1694,6 +1694,7 @@ QueueScreenBlockVars:
     JSR QueueScreenBlock        ; AE41
     RTS                         ; AE44
 B0E1_AE45:
+; data region $1C2E45-$1C2E45 (table): bank 0E1 $AE45: entry 0 ($A0) of the 4-byte turn X table at $AE45 ($A0, $82, $65, $48), read by CMP $AE45,X at $A74D in WalkFoxOnBottomBranch with X = the fox slot (the caller's loop at $A716: LDX #$00 ... INX / TXA / CMP #$04 / BNE, so 0-3) and by CMP $AE45,X at $AB7B in UpdateTopBranchWalker with X = WalkerTurnCount AND #$03 (AND at $AB65): fox slot 0 and turn 0 read this entry (entries 1-3 at $AE46-$AE48 have real read flags); the read flag in the log is no evidence by itself, since the discarded read after the RTS at $AE44 sets it too; the bytes after it are read in the recordings
     .byte $A0,$82,$65,$48
 B0E1_AE49:
     .byte $48,$65,$82,$A0

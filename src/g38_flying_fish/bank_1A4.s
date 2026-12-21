@@ -685,6 +685,7 @@ B1A4_8BF0:
     LDX SndScratch              ; 8BF0
     LDY SndScratch+1            ; 8BF2
     RTS                         ; 8BF4
+; data region $348BF5-$348C0B (unused): bank 1A4 $8BF5-$8C0B: never-run sound driver routine $8BF5 (the mute/unmute step: STA $0DAF, CMP #$00, BEQ $8BFF, JMP $8B12, LDA $0D5D, BNE $8C10, LDA $0D59, BEQ $8C10, LDX #$00, LDY #$00 (opcode byte only)); its end, JSR $8C1B / RTS, is noted at $8C0C; its only caller is JSR $8BF5 at $8C5F, inside the uncalled frame-divider entry $8C41 (noted at $8C41, which nothing reaches): no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 1A0-1A7 gives $8BF5 anywhere else and no branch targets it (the pair at $8C60 is that JSR operand); the flags are discarded reads only: $8BF5 after the RTS at $8BF4, $8C0B of the page-crossing branch at $8CEF
     .byte $8D,$AF,$0D,$C9,$00,$F0,$03,$4C,$12,$8B,$AD,$5D,$0D,$D0,$0C,$AD
     .byte $59,$0D,$F0,$07,$A2,$00,$A0
 ; data region $348C0C-$348C10 (unused): code: the end of ApplySoundMute ($8BF5: STA $0DAF / CMP #0 / BEQ / JMP $8B12 / ... LDY #$00 / JSR $8C1B / RTS), the same code as ApplySoundMute in Fungi (file $0580F6); its only caller is the JSR $8BF5 at $8C5F in the uncalled entry at $8C41
@@ -829,7 +830,9 @@ B1A4_8D1C:
     BCC B1A4_8D47               ; 8D3C
     STA SndTriLinear            ; 8D3E
 ; data region $348D41-$348D41 (code): code reachable from executed code but not decoded: BCC fall-through at $8D3C
-    .byte $8D,$08
+    .byte $8D
+; data region $348D42-$348D42 (code): bank 1A4 $8D42: low operand byte ($08) of STA $4008 at $8D41, in the triangle-channel code of the sound driver, reached in line when the BCC at $8D3C is not taken (STA $0DDB at $8D3E follows it) (the instructions on both sides are identified); not executed in the recordings; its only flag in the recordings is the discarded read of the page-crossing branch at $8DC1
+    .byte $08
 ; data region $348D43-$348D46 (code): code reachable from executed code but not decoded: STA fall-through at $8D3E, reached by BCC fall-through at $8D3C
     .byte $40,$20,$AA,$97
 B1A4_8D47:
@@ -1229,7 +1232,9 @@ B1A4_9021:
     LDA B1A4_98C1,X             ; 9027
     LDX SndCurChannel           ; 902A
 ; data region $34902D-$34902D (code): code reachable from executed code but not decoded: LDX fall-through at $902A, reached by BEQ at $93E3
-    .byte $C9,$37
+    .byte $C9
+; data region $34902E-$34902E (code): bank 1A4 $902E: operand byte ($37) of CMP #$37 at $902D, in the drum-note code of the sound driver (LDX $0DAA at $902A, CMP #$37, BCS, JMP $97F9 at $9031), reached in line from the table read LDA $98C1,X at $9027; that code did not run in the recordings; its only flag in the recordings is the discarded read of the page-crossing branch at $90B9
+    .byte $37
 ; data region $34902F-$349033 (code): code reachable from executed code but not decoded: CMP fall-through at $902D, reached by BEQ at $93E3
     .byte $B0,$35,$4C,$F9,$97
 B1A4_9034:
@@ -2142,6 +2147,7 @@ B1A4_9780:
     LDX SndCurChannel           ; 9780
     RTS                         ; 9783
 B1A4_9784:
+; data region $349784-$349784 (code): bank 1A4 $9784: opcode byte of LDA #$30, the first instruction of the sound driver handler $9784 (LDA #$30, STA $400C, JSR $97AA, RTS: noise volume off; the rest is noted at $9785); the handler is entry 3 (word at $98E1) of the per-channel end-of-sound jump table $98DB, read by LDA $98DB,X at $9725/$972B with X = channel * 2 and entered by JMP ($0094) at $9733 when the sound on channel 3 (noise) ends; not reached in the recordings: its only flag in the recordings is the discarded read after the RTS at $9783
     .byte $A9
 ; data region $349785-$34978C (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $9722
     .byte $30,$8D,$0C,$40,$20,$AA,$97,$60
@@ -2211,6 +2217,7 @@ StartRequestedSound:
     LDA B1A4_9BA2,Y             ; 97F2
     JSR StartSound              ; 97F5
     RTS                         ; 97F8
+; data region $3497F9-$3497F9 (code): bank 1A4 $97F9: opcode byte of STA $0E1D, the first instruction of the sound driver routine $97F9-$980A (STA $0E1D, LDA #$3D, JSR $980B, LDA $0E1D, JSR $8B44, TAY, LDA #$07, RTS; the rest is noted at $97FA), reached by JMP $97F9 at $9031 in the drum-note code (drum sound number below $37); not reached in the recordings: its only flag in the recordings is the discarded read after the RTS at $97F8
     .byte $8D
 ; data region $3497FA-$34980A (code): code reachable from executed code but not decoded: JMP at $9031, reached by BEQ at $93E3
     .byte $1D,$0E,$A9,$3D,$20,$0B,$98,$AD,$1D,$0E,$20,$44,$8B,$A8,$A9,$07
@@ -2309,6 +2316,7 @@ B1A4_98AD:
 B1A4_98C0:
     RTS                         ; 98C0
 B1A4_98C1:
+; data region $3498C1-$3498C1 (table): bank 1A4 $98C1: entry 0 (sound $01, for noise-channel note 0) of the 12-byte drum sound table $98C1-$98CC, read by LDA $98C1,X at $9027 in the drum-note code with X = the high nibble of the note byte (four LSR before it; nibbles $0F and $0C return before the read); entries 1-$B are noted at $98C2; the drum-note code did not run in the recordings: its only flag in the recordings is the discarded read after the RTS at $98C0
     .byte $01
 ; data region $3498C2-$3498CC (table): noise-note to sound number table, 12 entries indexed by the note nibble (LDA $98C1,X at $9027)
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B

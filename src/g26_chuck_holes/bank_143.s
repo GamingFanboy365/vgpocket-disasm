@@ -679,6 +679,7 @@ DrawClock:
     JSR QueueScreenBlockX2      ; A5C2
     RTS                         ; A5C5
 B143_A5C6:
+; data region $2865C6-$2865C6 (table): bank 143 $A5C6: low byte ($00) of entry 0 (block word $0A00, digit 0) of the 10-word digit block table $A5C6, read by LDA $A5C6,Y at $A586 and $A5A8 in DrawClock (Y = ClockOnes * 2, ClockTens * 2) and at $B2F6 in QueueDigit1x2, just before LDA $A5C7,Y with the same Y; $A5C7 of entry 0 is marked read by the recordings and is not a discarded-read address, so Y = 0 (a digit 0) occurred there; $A5C6 itself is also the discarded read after the RTS at $A5C5, so its own flag is not the evidence
     .byte $00
 B143_A5C7:
     .byte $0A,$02,$0A,$04,$0A,$06,$0A,$08,$0A,$0A,$0A,$0C,$0A,$0E,$0A,$10
@@ -902,6 +903,7 @@ LoadLevelGrid:
     JSR CopyMemory              ; A8D8
     RTS                         ; A8DB
 B143_A8DC:
+; data region $2868DC-$2868DD (unused): bank 143 $A8DC-$A8DD: entry 0 (word $A8F2, the same pointer as entry 1) of the level grid pointer table $A8DC, whose address LoadLevelGrid loads (LDA #$DC / LDA #$A8 at $A8B2/$A8B6) for LoadWordFromTable with A = LevelIndex ($057C); LevelIndex is set to 1 (LDA #$01 / STA $057C at $A054) and only increased (INC $057C at $B4B2, its only other store), so entry 0 is never read: its high byte $A8DD has no flag in any recording while entries 1-9 are all marked read; the flag on $A8DC is only the discarded read after the RTS at $A8DB
     .byte $F2,$A8
     .addr B143_A8F2             ; A8DE
     .byte $E2,$A9,$D2,$AA,$C2,$AB,$B2,$AC,$A2,$AD,$92,$AE,$82,$AF,$72,$B0
@@ -965,6 +967,7 @@ DrawLives:
     JSR WaitNMI                 ; B288
     RTS                         ; B28B
 B143_B28C:
+; data region $28728C-$28728C (unused): bank 143 $B28C: high byte of the 0-lives entry of the lives-block table $B28C, read by LDA $B28C,Y at $B265 in DrawLives with Y = LivesLeft * 2; DrawLives runs only with 1-3 lives (see the note at $B28D, which marks the low byte of this entry as unused for that reason; it has no flag), so Y is at least 2; that LDA is the only instruction naming $B28C; its only flag in the recordings is the discarded read after the RTS at $B28B
     .byte $09
 B143_B28D:
 ; data region $28728D-$28728D (unused): bank 143 $B28D: the low byte of the 0-lives entry of the lives-block table $B28C (DrawLives, $B265/$B26A with LivesLeft * 2); DrawLives runs only at a level start with 1-3 lives (lives start at 3, and at 0 the game goes to game over at $A12E), so entry 0 is never read ($B28C is marked read only by the dummy read after the RTS at $B28B)
@@ -1360,6 +1363,7 @@ B143_B57D:
     STA $04                     ; B58C
     RTS                         ; B58E
 B143_B58F:
+; data region $28758F-$28758F (table): bank 143 $B58F: first byte of entry 0 of the 2-byte cell block table $B58F, read by LDA $B58F,X at $B584 with X = (CellValue AND $0F) * 2 (AND #$0F, ASL A, TAX at $B580-$B583), just before LDA $B590,X at $B589 with the same X; $B590 of entry 0 is marked read by the recordings and is not a discarded-read address, so X = 0 occurred there; $B58F itself is also the discarded read after the RTS at $B58E, so its own flag is not the evidence
     .byte $08
 B143_B590:
     .byte $10,$0A,$80,$08,$18,$0A,$84,$0A,$88,$08,$14,$08,$20

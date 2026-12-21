@@ -634,6 +634,7 @@ DrawNametablesLayout3:
     LDA #$20                    ; CCEE
     STA $01                     ; CCF0
     JSR DrawNametable           ; CCF2
+; data region $0FCCF5-$0FCCF5 (code): bank 07E $CCF5: opcode byte of LDA #$01, the instruction after JSR DrawNametable ($CD23) at $CCF2 in DrawNametablesLayout3 ($CCE6-$CD22: four DrawNametable calls with ScreenOffset 0-3 and nametables $2000/$2400/$2800/$2C00; the rest is noted at $CCF6); the routine is entry 3 (word at $CC96) of the jump table after JSR JumpTableA at $CC8D in DrawStageNametables, indexed by StageLayout & 3, and its start $CCE6-$CCF4 is decoded from that table; layout 3 did not occur in the recordings, and the flag on $CCF5 is only the discarded read of the page-crossing branch at $CC04 (which is why the decoding stopped here)
     .byte $A9
 ; data region $0FCCF6-$0FCD21 (unused): never-run code inside a routine whose bytes before $CCF6 are identified: (operand of LDA #$01), STA $17, LDA #$00, STA $00, LDA #$24, STA $01, JSR $CD23, LDA #$02, STA $17, LDA #$00, STA $00, LDA #$28, STA $01, JSR $CD23, LDA #$03, STA $17, LDA #$00, STA $00, LDA #$2C, STA $01, JSR $CD23 (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 060-07F outside this run gives an address in it, and no decoded code branches into it
     .byte $01,$85,$17,$A9,$00,$85,$00,$A9,$24,$85,$01,$20,$23,$CD,$A9,$02
@@ -1079,6 +1080,7 @@ LCFF6:
     TAY                         ; CFF9
     RTS                         ; CFFA
 LCFFB:
+; data region $0FCFFB-$0FCFFB (table): bank 07E $CFFB: entry 0 ($03) of the 4-byte attribute mask table $CFFB ($03,$0C,$30,$C0), read by AND $CFFB,Y at $CF09 in CopyScreenAttribute with Y = ((v & $40) >> 5) + ((v & $02) >> 1), v = $04 + ScreenOffset ($CEED-$CF06), so Y is 0-3 and entry 0 is read when both bits are clear; the routine did not run in the recordings (entries 1-3 are counted as a copy of the same library table read in other games)
     .byte $03,$0C,$30,$C0
 LCFFF:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
@@ -1431,6 +1433,7 @@ LD295:
     STA ObjHealth,Y             ; D295
 LD298:
     RTS                         ; D298
+; data region $0FD299-$0FD299 (unused): bank 07E $D299: opcode byte ($A2) of LDX #$00, the first instruction of the routine $D299-$D2CA that nothing calls (a kernel collision loop: LDX #$00, LDA $0AB8,X, AND #$0F, BEQ $D2C5, JSR $D157, LDY #$18, TYA, EOR $26, AND #$01, BNE $D2C0, ... BNE $D29B, RTS), the rest of which is noted at $D29A; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 060-07F gives $D299 and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $D298
     .byte $A2
 ; data region $0FD29A-$0FD29A (unused): never-run code inside a routine whose bytes before $D29A are identified: (operand of LDX #$00) (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 060-07F outside this run gives an address in it, and no decoded code branches into it
     .byte $00,$BD,$B8,$0A,$29,$0F,$F0,$23,$20,$57,$D1,$A0,$18,$98,$45,$26
@@ -1483,6 +1486,7 @@ LD316:
     CPX #$01                    ; D317
     BNE LD2CD                   ; D319
     RTS                         ; D31B
+; data region $0FD31C-$0FD31C (unused): bank 07E $D31C: opcode byte ($A2) of LDX #$00, the first instruction of the routine $D31C-$D34D that nothing calls (a kernel collision loop: LDX #$00, LDA $0AB8,X, AND #$0F, BEQ $D348, JSR $D157, LDY #$08, TYA, EOR $26, AND #$01, BNE $D343, ... BNE $D31E, RTS), the rest of which is noted at $D31D; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 060-07F gives $D31C and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $D31B
     .byte $A2
 ; data region $0FD31D-$0FD31D (unused): never-run code inside a routine whose bytes before $D31D are identified: (operand of LDX #$00) (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 060-07F outside this run gives an address in it, and no decoded code branches into it
     .byte $00,$BD,$B8,$0A,$29,$0F,$F0,$23,$20,$57,$D1,$A0,$08,$98,$45,$26
@@ -1548,6 +1552,7 @@ LD3AC:
     CPX #$08                    ; D3AD
     BNE LD382                   ; D3AF
     RTS                         ; D3B1
+; data region $0FD3B2-$0FD3B2 (unused): bank 07E $D3B2: opcode byte ($A2) of LDX #$00, the first instruction of the routine $D3B2-$D3EE that nothing calls (a kernel collision loop: LDX #$00, LDA $0AB8,X, AND #$0F, BEQ $D3E9, LDA #$FF, STA $0DD0,X, JSR $D157, LDY #$18, LDA $0AB8,Y, AND #$0F, ... BNE $D3B4, RTS), the rest of which is noted at $D3B3; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 060-07F gives $D3B2 and no branch targets it (the byte pair $B2,$D3 at $9402 in bank 062 is sound stream data read by the driver); its only flag in the recordings is the discarded read after the RTS at $D3B1
     .byte $A2
 ; data region $0FD3B3-$0FD3EE (unused): never-run code inside a routine whose bytes before $D3B3 are identified: (operand of LDX #$00), LDA $0AB8,X, AND #$0F, BEQ $D3E9, LDA #$FF, STA $0DD0,X, JSR $D157, LDY #$18, LDA $0AB8,Y, AND #$0F, BEQ $D3E4, LDA #$FF, STA $0DD0,Y, JSR $D1AE, JSR $D205, BCC $D3E4, JSR $D268, TYA, STA $0DD0,X, TXA ...; decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 060-07F outside this run gives an address in it, and no decoded code branches into it
     .byte $00,$BD,$B8,$0A,$29,$0F,$F0,$2E,$A9,$FF,$9D,$D0,$0D,$20,$57,$D1
@@ -1607,7 +1612,9 @@ SilenceSquare1:
     .byte $05,$09,$80,$8D,$55,$05,$A9,$03,$20,$CC,$D7,$60,$A9,$04,$20,$CC
     .byte $D7,$60,$AD,$55,$05,$09,$80,$8D,$55,$05,$A9,$05,$20,$CC,$D7,$60
     .byte $AD,$55,$05,$09,$80,$8D,$55,$05,$A9,$06,$20,$CC,$D7,$60,$60,$20
-    .byte $F3,$D7,$AD,$6B,$05
+    .byte $F3,$D7,$AD,$6B
+; data region $0FD4F1-$0FD4F1 (unused): bank 07E $D4F1: high operand byte ($05) of LDA $056B at $D4EF in the never-run sound-effect engine noted on both sides ($D47D and $D4F2): the dispatcher $D4EC (JSR $D7F3, LDA $056B, BNE $D4EB, ...) lies between the RTS at $D4EB and the notes' code, and no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 060-07F gives $D4EC and no branch targets it; the byte is not an instruction start and its only flag in the recordings is the discarded read of the page-crossing branch at $D403
+    .byte $05
 ; data region $0FD4F2-$0FD558 (unused): never-run code of the same effect engine after the identified byte $D4F1: the rest of the dispatcher (BNE, LDA $0555, AND #$80, BNE, LDA $0555, AND #$7F, JSR JumpTableA $E1E9), its two words $D507 and $D75A at $D503, entry 0 $D507 (square 1 sweep tone from the tables $D55A/$D65A indexed by $054F / 2, scaled by $D53B: $4000 = $BF, $4001 = $7F, $4002/$4003; RTS $D53A) and $D53B (A / 4 times ($0550 & 3) + 1 into $0554, RTS $D559)
     .byte $D0,$F7,$AD,$55,$05,$29,$80,$D0,$F0,$AD,$55,$05,$29,$7F,$20,$E9
     .byte $E1,$07,$D5,$5A,$D7,$AD,$4F,$05,$4A,$AA,$BD,$5A,$D5,$38,$FD,$5B

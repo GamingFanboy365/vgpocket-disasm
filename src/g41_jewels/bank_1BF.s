@@ -574,6 +574,7 @@ LE41D:
     DEY                         ; E425
     BNE LE3FA                   ; E426
     RTS                         ; E428
+; data region $37E429-$37E4FA (unused): code: bank 1BF $E429-$E4FA, kernel library routines that Jewels never calls, decoding on instruction boundaries to the region at $37E4FB: $E429 splits the word $06/$07 into five decimal digits in $10-$14 (LDY #$00; divisor from the tables $E455 = $10,$E8,$64,$0A,$01 and $E45A = $27,$03,$00,$00,$00, i.e. 10000, 1000, 100, 10, 1; JSR Divide32by16 $E3E9; CPY #$05, RTS at $E454; the two 5-byte tables are read only by its LDA $E455,Y / LDA $E45A,Y); $E45F adds $0E/$0F to the word $0514 + 2 * $0502 (RTS $E475); $E476 inserts $00/$01 into the sorted 6-word table at $0516 (score table, RTS $E4DC); $E4DD-$E4FA is the start of the routine that the region at $37E4FB continues (adds $0545 to $0528). The last three are the same bytes as the uncalled Leap routines $E486, $E49D and $E504. No JSR/JMP operand, jump table word or lo/hi immediate pair for $E429, $E45F, $E476 or $E4DD in banks 1B8-1BF; the CPU-read flags on $E429 and $E4FA are discarded reads (after the RTS at $E428, end of the divide; the taken BNE at $E426 to $E3FA reads $E4FA)
     .byte $A0,$00,$A5,$06,$85,$00,$A5,$07,$85,$01,$A9,$00,$85,$02,$85,$03
     .byte $B9,$55,$E4,$85,$04,$B9,$5A,$E4,$85,$05,$98,$48,$20,$E9,$E3,$68
     .byte $A8,$A5,$00,$99,$10,$00,$C8,$C0,$05,$D0,$D7,$60,$10,$E8,$64,$0A
@@ -1101,6 +1102,7 @@ LECB6:
     TAX                         ; ECBF
     BNE LECB6                   ; ECC0
     RTS                         ; ECC2
+; data region $37ECC3-$37ECC3 (unused): code: bank 1BF $ECC3, the opcode of STA $04, first byte of the uncalled routine $ECC3-$ECDF (see $37ECC4); its only CPU-read flag is the discarded read after the RTS at $ECC2; no JSR/JMP operand, jump table word or lo/hi immediate pair for $ECC3 in banks 1B8-1BF
     .byte $85
 ; data region $37ECC4-$37ECDF (unused): code: the routine at $ECC3 (STA $04, times 4 into $04/$05, LDY #$00, JSR SetObjectSpeed $EC76, RTS); no JSR/JMP or pointer to $ECC3 in the module's banks
     .byte $04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18
@@ -1232,6 +1234,7 @@ LEDD2:
 EmptyHook:
 ; RTS only
     RTS                         ; EDE6
+; data region $37EDE7-$37EDFB (unused): code: bank 1BF $EDE7-$EDFB, a kernel object routine that Jewels never calls: LDA ObjYLo,X / STA $12 / LDA ObjYHi,X / STA $13 / LDA ObjXLo,X / STA $14 / LDA ObjXHi,X / STA $15 / RTS (the object's position copied to $12-$15), between the uncalled routine at $EDD3 (RTS $EDE6) and the decoded code at $EDFC; the same bytes as Fire Fight $EEBD and Sea Destroyer $EE18; no JSR/JMP operand, jump table word or lo/hi immediate pair for $EDE7 in banks 1B8-1BF, and no recording executes or reads it
     .byte $BD,$60,$08,$85,$12,$BD,$78,$08,$85,$13,$BD,$A8,$08,$85,$14,$BD
     .byte $C0,$08,$85,$15,$60
     STA $0F                     ; EDFC
@@ -1990,6 +1993,7 @@ DrawSpriteByIndex:
 LF7A1:
     JSR DrawObjectSprites       ; F7A1
     RTS                         ; F7A4
+; data region $37F7A5-$37F7A5 (unused): code: bank 1BF $F7A5, the opcode of JSR $F7B2, first byte of the uncalled palette routine $F7A5-$F7B1 (see $37F7A6); its only CPU-read flag is the discarded read after the RTS at $F7A4; no JSR/JMP operand, jump table word or lo/hi immediate pair for $F7A5 in banks 1B8-1BF
     .byte $20
 ; data region $37F7A6-$37F7D0 (unused): code: a routine at $F7A5 that calls $F7B2, $F7BA, $F7C2 and $F7CA, which copy four sprite palettes from ($04) (Y = $00/$10/$20/$30) to $0410 + 4 * n through $F7D2; no JSR/JMP or pointer to $F7A5 or the four helpers from outside it
     .byte $B2,$F7,$20,$BA,$F7,$20,$C2,$F7,$20,$CA,$F7,$60,$A0,$00,$A2,$00

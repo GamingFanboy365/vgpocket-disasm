@@ -655,6 +655,7 @@ B0BC_88C1:
     LDX SndScratch              ; 88C1
     LDY SndScratch+1            ; 88C3
     RTS                         ; 88C5
+; data region $1788C6-$1788C6 (unused): bank 0BC $88C6: first byte (STA opcode) of the sound driver's mute routine at $88C6 (STA $055D / CMP #$00 / BEQ $88D0 / JMP $87E3 / LDA $050B / BNE $88E1 / LDA $0507 / BEQ $88E1 / LDX #$00 / LDY #$00 / JSR $88EC / RTS; the rest is noted at $88C7); its only caller is the JSR $88C6 at $8930 in the sound driver's frame-divider entry $8912 (LDA $056A / BEQ / INC ... RTS, then at $8928 the mute check), which nothing calls: no JSR/JMP operand, branch from outside, pointer word or lo/hi immediate pair in banks 0B0-0BF gives $8912 or $8928 (the live driver enters at $8933, the instruction after that JSR), and none gives an address inside the routine; the read flag in the log is only the discarded read after the RTS at $88C5
     .byte $8D
 ; data region $1788C7-$1788E1 (unused): code: ApplySoundMute $88C6 of the sound driver (from its second byte; the same code as Leap $80F6-$8111): its only caller is the JSR at $8930 inside the never-run library entry $8912
     .byte $5D,$05,$C9,$00,$F0,$03,$4C,$E3,$87,$AD,$0B,$05,$D0,$0C,$AD,$07
@@ -682,7 +683,9 @@ B0BC_88FE:
     STA SQ1_HI,Y                ; 890C
     JMP ApuWriteDelay           ; 890F
 ; data region $178912-$178917 (unused): code: start of the sound driver's frame-divider entry $8912 (LDA $056A / BEQ / INC $0570 ...), the same code as the never-run library entry at $8142 in Fungi and Leap; no JSR/JMP operand or pointer for $8912 in banks 0B0-0BF
-    .byte $AD,$6A,$05,$F0,$11,$EE,$70
+    .byte $AD,$6A,$05,$F0,$11,$EE
+; data region $178918-$178918 (unused): bank 0BC $8918: low operand byte of INC $0570 at $8917 in the sound driver's frame-divider entry $8912 (LDA $056A / BEQ $8928 / INC $0570 / LDA $0570 / CMP $056A / BNE / LDA #$00 / STA $0570 / RTS, then the mute check and JSR $88C6 at $8930), which nothing reaches: no JSR/JMP operand or branch from outside gives an instruction address in $8912-$8932, and no pointer word or lo/hi immediate pair in banks 0B0-0BF gives its entry $8912 (the live driver enters at $8933); the read flag in the log is only the discarded read of the page-crossing BNE at $89F5; the bytes around it are noted at $8912 and $8919
+    .byte $70
 ; data region $178919-$17891F (unused): code: middle of the never-run sound driver entry $8912 (see $8912)
     .byte $05,$AD,$70,$05,$CD,$6A,$05,$D0,$06,$A9,$00,$8D,$70,$05,$60,$AD
     .byte $00,$05,$CD,$69,$05,$F0,$03,$20,$C6,$88

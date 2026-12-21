@@ -685,6 +685,7 @@ DrawNametablesLayout2:
     STA $00                     ; D7EE
     LDA #$2C                    ; D7F0
     STA $01                     ; D7F2
+; data region $37D7F4-$37D7F4 (code): bank 1BE $D7F4: the opcode of JSR $D808 at the end of DrawNametablesLayout2 $D7D9 (word 2 of the jump table at $D7A2, after JSR $E122 at $D79F), between the decoded code up to $D7F2 and the code region at $37D7F5; its CPU-read flag alone is the discarded read of the taken BNE at $D703 (page crossing)
     .byte $20
 ; data region $37D7F5-$37D7F7 (code): code reachable through the jump table at $D7A2 (layout 2, DrawNametablesLayout2): JSR $D808 / RTS, the end of the routine
     .byte $08,$D8,$60
@@ -1137,6 +1138,7 @@ LDADB:
     TAY                         ; DADE
     RTS                         ; DADF
 LDAE0:
+; data region $37DAE0-$37DAE0 (table): bank 1BE $DAE0: entry 0 ($03) of the 4-entry attribute mask table $DAE0 ($03,$0C,$30,$C0), read by AND $DAE0,Y at $D9EE (executed in recordings) with Y = 0-3 built from bit 6 and bit 1 of $04 + $17 ($D9D2-$D9EB: 0, 1, 2 or 3); its own CPU-read flag is the discarded read after the RTS at $DADF
     .byte $03,$0C,$30,$C0
 LDAE4:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
@@ -1631,6 +1633,7 @@ LDE72:
     CPX #$0B                    ; DE73
     BNE LDE48                   ; DE75
     RTS                         ; DE77
+; data region $37DE78-$37DE78 (unused): code: bank 1BE $DE78, the opcode of LDX #$00, first byte of the uncalled hit check $DE78-$DEB4 (see $37DE79); its only CPU-read flag is the discarded read after the RTS at $DE77; no JSR/JMP operand, jump table word or lo/hi immediate pair for $DE78 in banks 1B8-1BF
     .byte $A2
 ; data region $37DE79-$37DEB4 (unused): code: a hit check at $DE78 (LDX #$00: object 0 against objects 18-23, HitCenterOfX/HitCenterOfY/TestHitOverlap/RecordHit, partners into $0DD0), decoding cleanly to RTS at $DEB4; no JSR/JMP or pointer to $DE78 in the module's banks
     .byte $00,$BD,$B8,$0A,$29,$0F,$F0,$2E,$A9,$FF,$9D,$D0,$0D,$20,$3C,$DC

@@ -691,6 +691,7 @@ LoadStageNumber:
     STA Addr8000Bank            ; E54F
     JSR MapRom8000              ; E551
     RTS                         ; E554
+; data region $05E555-$05E555 (unused): bank 02F $E555: the opcode of STA $60, first byte of the library routine at $E555 that nothing calls (the next line holds the rest); no operand, word or immediate pair in banks 020-02F gives $E555. Its only read flag is the dummy read after the RTS at $E554
     .byte $85
 ; data region $05E556-$05E57B (unused): bank 02F $E556-$E57B: rest of a routine at $E555 that nothing calls (STA $60, copies the map position $91/$90 >> 4 and $93/$92 >> 4 to $62/$66 and $63/$67, JSR LoadMap with the $8000 bank saved, RTS)
     .byte $60,$A5,$91,$85,$62,$A5,$90,$4A,$4A,$4A,$4A,$85,$66,$A5,$93,$85
@@ -710,6 +711,7 @@ ScreenOff:
     AND #$EF                    ; E597
     STA PPUMASK_Shadow          ; E599
     RTS                         ; E59B
+; data region $05E59C-$05E59C (unused): bank 02F $E59C: the opcode of LDA $18, first byte of a 7-byte library routine that nothing calls (LDA PPUCTRL_Shadow / ORA #$20 / STA PPUCTRL_Shadow / RTS: 8x16 sprites, the counterpart of SetSprites8x8 at $E5A3); its other 6 bytes are counted as a copy of the same code in other games. No operand, word or immediate pair in banks 020-02F gives $E59C. Its only read flag is the dummy read after the RTS of ScreenOff at $E59B
     .byte $A5,$18,$09,$20,$85,$18,$60
 SetSprites8x8:
     LDA PPUCTRL_Shadow          ; E5A3
@@ -737,6 +739,7 @@ LE5C4:
     ORA #$80                    ; E5CF
     STA NMIFlag                 ; E5D1
     RTS                         ; E5D3
+; data region $05E5D4-$05E5D4 (unused): bank 02F $E5D4: the opcode of LDA #$00, first byte of the library routine at $E5D4 that nothing calls (the next line holds the rest); no operand, word or immediate pair in banks 020-02F gives $E5D4. Its only read flag is the dummy read after the RTS at $E5D3
     .byte $A9
 ; data region $05E5D5-$05E619 (unused): bank 02F $E5D5-$E619: rest of a library routine at $E5D4 that nothing calls (absolute value of $14/$15 to $00/$01 with the sign in $04/$05/$0F, $12/$13 to $06/$07, JSR $E63C with the bank saved, returns $02 + $80 + $59); $E63C is library code that never runs
     .byte $00,$85,$05,$85,$04,$A9,$00,$85,$0F,$A5,$15,$10,$0A,$A9,$FF,$85
@@ -1550,6 +1553,7 @@ LEBA7:
     TAY                         ; EBB0
     RTS                         ; EBB1
 LEBB2:
+; data region $05EBB2-$05EBB2 (table): bank 02F $EBB2: entry 0 ($03) of the 4-entry attribute mask table $EBB2 ($03 $0C $30 $C0), read by AND $EBB2,Y at $EABA with Y = ((($04 + ScreenOffset) AND $40) >> 5) + ((($04 + ScreenOffset) AND $02) >> 1), 0-3 (computed at $EA9E-$EAB7); entries 1-3 were read in recordings. Entry 0's only read flag is the dummy read after the RTS at $EBB1
     .byte $03,$0C,$30,$C0
 LEBB6:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
@@ -3338,6 +3342,7 @@ LFEEC:
     STA PPUMASK                 ; FF0F
     RTS                         ; FF12
 LFF13:
+; data region $05FF13-$05FF13 (table): bank 02F $FF13: the first of the six register values ($00 $00 $00 $00 $08 $00 at $FF13-$FF18) that ReturnToMenu ($FF19) pushes for its RAM stub: LDA $FF13,Y at $FF5B with Y = 0 (LDY #$00 at $FF19, Y unchanged up to there); the other five are read by LDA $FF14,Y-$FF18,Y at $FF5F-$FF6F. No recording ran ReturnToMenu
     .byte $00
 LFF14:
     .byte $00

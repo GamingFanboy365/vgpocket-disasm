@@ -242,6 +242,7 @@ SetStateMajor:
     STA MinorState              ; E1B9
     RTS                         ; E1BB
 NextStateMajor:
+; data region $03E1BC-$03E1BC (unused): bank 01F $E1BC: opcode of LDA $2D, the first instruction of the kernel routine NextStateMajor $E1BC whose remaining bytes start the unused region at $03E1BD; no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $E1BC (the engine only uses SetStateMajor $E1B5); its CPU-read flag alone is the discarded read after the RTS at $E1BB
     .byte $A5
 ; data region $03E1BD-$03E1E0 (unused): rest of NextStateMajor $E1BC, IncStateMajor $E1CA, SetStateMinor $E1D1, NextStateMinor $E1D4 and IncStateMinor $E1DE (kernel state routines; the engine only uses SetStateMajor $E1B5); none is called: no operand, data word or immediate lo/hi pair for it in banks 010-01F
     .byte $2D,$29,$F0,$18,$69,$10,$85,$2D,$A9,$00,$85,$2C,$60
@@ -737,6 +738,7 @@ SpawnPauseObjectPipelines:
     STA $01                     ; E579
     JSR SpawnPauseRecord        ; E57B
     RTS                         ; E57E
+; data region $03E57F-$03E57F (unused): bank 01F $E57F: an RTS ($60) between the RTS at $E57E that ends SpawnPauseObjectPipelines and the RTS stub SpawnPauseObjectBirdDroppings $E580: none of the ten words of the SpawnPauseObject jump table $E518 gives $E57F (they give $E52C, $E540, $E554, $E568-$E56B, $E580, $E581 and $E595) and no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $E57F; certain: never reached; inferred: one more per-sub-game RTS stub, like the three at $E568-$E56A
     .byte $60
 SpawnPauseObjectBirdDroppings:
 ; sub-game 7: RTS only
@@ -1260,6 +1262,7 @@ ClearObjectAccelX:
     STA ObjAccelXLo,X           ; E9E6
     STA ObjAccelXHi,X           ; E9E9
     RTS                         ; E9EC
+; data region $03E9ED-$03E9ED (unused): bank 01F $E9ED: opcode of JSR ClearObjectAccelY $E9D5, the first instruction of the routine $E9ED whose remaining bytes are the unused region at $03E9EE; no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $E9ED; its CPU-read flag alone is the discarded read after the RTS at $E9EC
     .byte $20
 ; data region $03E9EE-$03E9F3 (unused): routine at $E9ED that nothing calls: JSR ClearObjectAccelY twice, RTS; no operand, data word or immediate lo/hi pair for it in banks 010-01F
     .byte $D5,$E9,$20,$D5,$E9,$60
@@ -1275,6 +1278,7 @@ StopObjectX:
     STA ObjSpeedXLo,X           ; EA05
     STA ObjSpeedXHi,X           ; EA08
     RTS                         ; EA0B
+; data region $03EA0C-$03EA0C (unused): bank 01F $EA0C: opcode of JSR StopObjectY $E9F4, the first instruction of the routine $EA0C whose remaining bytes are the unused region at $03EA0D; no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $EA0C; its CPU-read flag alone is the discarded read after the RTS at $EA0B
     .byte $20
 ; data region $03EA0D-$03EA12 (unused): routine at $EA0C that nothing calls: JSR StopObjectY twice, RTS; no operand, data word or immediate lo/hi pair for it in banks 010-01F
     .byte $F4,$E9,$20,$F4,$E9,$60
@@ -1292,6 +1296,7 @@ UndoMoveObjectX:
     SBC ObjStepXLo,X            ; EA22
     STA ObjXLo,X                ; EA25
     RTS                         ; EA28
+; data region $03EA29-$03EA29 (unused): bank 01F $EA29: opcode of JSR UndoMoveObjectY $EA13, the first instruction of the routine $EA29 whose remaining bytes are the unused region at $03EA2A; no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $EA29; its CPU-read flag alone is the discarded read after the RTS at $EA28
     .byte $20
 ; data region $03EA2A-$03EA2F (unused): routine at $EA29 that nothing calls: JSR UndoMoveObjectY, JSR UndoMoveObjectX, RTS; no operand, data word or immediate lo/hi pair for it in banks 010-01F
     .byte $13,$EA,$20,$1E,$EA,$60
@@ -1329,6 +1334,7 @@ LEA63:
     CPX #$08                    ; EA67
     BNE LEA63                   ; EA69
     RTS                         ; EA6B
+; data region $03EA6C-$03EA6C (unused): bank 01F $EA6C: opcode of STA $04, the first instruction of the routine $EA6C (pointer = A * 4, then the speed setter $EA30) whose remaining bytes are the unused region at $03EA6D; no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $EA6C; its CPU-read flag alone is the discarded read after the RTS at $EA6B
     .byte $85
 ; data region $03EA6D-$03EA88 (unused): routine at $EA6C that nothing calls: pointer ($04) = A * 4 (with no table base added) and JSR $EA30 with Y = 0 (set object speed from ($04)); the same code as $EB05 in Egg Catcher; no operand, data word or immediate lo/hi pair for it in banks 010-01F
     .byte $04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18
@@ -1459,6 +1465,7 @@ CheckAnimLastTick:
     CMP ObjAnimTicks,X          ; EB69
 LEB6C:
     RTS                         ; EB6C
+; data region $03EB6D-$03EB6D (unused): bank 01F $EB6D: opcode of LDA $0488,X, the first instruction of the routine $EB6D (OR of the six speed bytes of object X) whose remaining bytes are the unused region at $03EB6E; no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $EB6D; its CPU-read flag alone is the discarded read after the RTS at $EB6C
     .byte $BD
 ; data region $03EB6E-$03EB7F (unused): routine at $EB6D that nothing calls: OR of the six speed bytes $0488-$04B0 of object X (is it moving), RTS; no operand, data word or immediate lo/hi pair for it in banks 010-01F
     .byte $88,$04,$1D,$90,$04,$1D,$98,$04,$1D,$A0,$04,$1D,$A8,$04,$1D,$B0
@@ -1562,6 +1569,7 @@ LEC2C:
     SBC #$00                    ; EC39
     STA HitCenterX+1            ; EC3B
     RTS                         ; EC3D
+; data region $03EC3E-$03EC3E (unused): bank 01F $EC3E: opcode of LDA $0460,X, the first instruction of the routine $EC3E (the object's point ahead) whose remaining bytes start the unused region at $03EC3F: its only callers are the JSR $EC3E at $EF4E, $EFE4 and $F0A3, all inside the kernel object-against-map collision code that nothing calls (unused regions at $03EEA5 and $03F079); its CPU-read flag alone is the discarded read after the RTS at $EC3D
     .byte $BD
 ; data region $03EC3F-$03EC56 (unused): routines $EC3E and $EC77 (the object's point ahead to the right and left, by the facing bit $0460 and the widths $0530/$0540), called only from the kernel object-against-map collision code (points ahead of the object at $EC3E/$EC77, GetObjectBottomPoint and GetCollisionAtPoint, the metatile class & 7 through JumpTableA, snap or stop the object): its entries $EEA4, $EEDA, $EEF7, $EF14, $EF31, $EFDD, $F02B, $F05E, $F078 and $F1B3-$F1DC have no caller (no operand, data word or immediate pair in banks 010-01F apart from their own jump tables); the same code as $EC3E-$F2AB in Egg Catcher
     .byte $60,$04,$29,$80,$C9,$80,$BD,$40,$05,$90,$03,$BD,$30,$05,$18,$7D
@@ -1858,6 +1866,7 @@ GetMapCollision:
     LDA ($04),Y                 ; EE9F
     STA $0E                     ; EEA1
     RTS                         ; EEA3
+; data region $03EEA4-$03EEA4 (unused): bank 01F $EEA4: opcode of LDA #$00, the first instruction of the entry $EEA4 of the kernel object-against-map collision code whose remaining bytes are the unused region at $03EEA5; no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $EEA4; its CPU-read flag alone is the discarded read after the RTS at $EEA3
     .byte $A9
 ; data region $03EEA5-$03F011 (unused): part of the kernel object-against-map collision code (points ahead of the object at $EC3E/$EC77, GetObjectBottomPoint and GetCollisionAtPoint, the metatile class & 7 through JumpTableA, snap or stop the object): its entries $EEA4, $EEDA, $EEF7, $EF14, $EF31, $EFDD, $F02B, $F05E, $F078 and $F1B3-$F1DC have no caller (no operand, data word or immediate pair in banks 010-01F apart from their own jump tables); the same code as $EC3E-$F2AB in Egg Catcher
     .byte $00,$20,$96,$EB,$20,$32,$ED,$A5,$0E,$29,$07,$20,$A0,$E1,$BD,$EE
@@ -1937,6 +1946,7 @@ LF05E:
     STA ObjFlags,X              ; F074
 LF077:
     RTS                         ; F077
+; data region $03F078-$03F078 (unused): bank 01F $F078: opcode of LDA $83, the first instruction of the entry $F078 of the kernel object-against-map collision code whose remaining bytes are the unused region at $03F079; no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $F078 (the byte pairs $78,$F0 at $F0F5 and $F143 are CMP #$78 / BEQ inside that code); its CPU-read flag alone is the discarded read after the RTS at $F077
     .byte $A5
 ; data region $03F079-$03F1EF (unused): part of the kernel object-against-map collision code (points ahead of the object at $EC3E/$EC77, GetObjectBottomPoint and GetCollisionAtPoint, the metatile class & 7 through JumpTableA, snap or stop the object): its entries $EEA4, $EEDA, $EEF7, $EF14, $EF31, $EFDD, $F02B, $F05E, $F078 and $F1B3-$F1DC have no caller (no operand, data word or immediate pair in banks 010-01F apart from their own jump tables); the same code as $EC3E-$F2AB in Egg Catcher
     .byte $83,$C9,$80,$D0,$1D,$20,$9C,$F0,$BD,$B8,$04,$29,$40,$F0,$13,$20
@@ -2530,6 +2540,7 @@ LF64F:
     CPX #$08                    ; F650
     BNE LF645                   ; F652
     RTS                         ; F654
+; data region $03F655-$03F655 (unused): bank 01F $F655: opcode of LDX #$00, the first instruction of the routine $F655 (old positions of the 8 objects) whose remaining bytes are the unused region at $03F656; no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $F655; its CPU-read flag alone is the discarded read after the RTS at $F654
     .byte $A2
 ; data region $03F656-$03F676 (unused): routine at $F655 that nothing calls: for the 8 objects with bit 6 of $04B8,X set and bit 7 of $04C8,X clear, copies $0420,X/$0438,X to $0448,X/$0450,X (old position); no operand, data word or immediate lo/hi pair for it in banks 010-01F
     .byte $00,$BD,$B8,$04,$29,$40,$F0,$13,$BD,$C8,$04,$29,$80,$D0,$0C,$BD
@@ -2664,6 +2675,7 @@ LF73A:
     LDA IrqPPUMASK              ; F75B
     STA PPUMASK                 ; F75D
     RTS                         ; F760
+; data region $03F761-$03F761 (unused): bank 01F $F761: an RTS ($60) between the RTS at $F760 that ends DefaultIRQHook $F738 and IRQHookMotorRally $F762: the SubGameIRQHooks words at $C25E-$C271 give $F738, $F762, $F81C and $F84E only, and no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $F761; a filler byte in front of the next hook, like $F81B and $F880-$F884
     .byte $60
 IRQHookMotorRally:
     LDY #$05                    ; F762
@@ -2802,6 +2814,7 @@ LF776:
     STA PPUSCROLL               ; F814
     STA PPUSCROLL               ; F817
     RTS                         ; F81A
+; data region $03F81B-$03F81B (unused): bank 01F $F81B: an RTS ($60) between the RTS at $F81A that ends IRQHookMotorRally and IRQHookAirWar $F81C (the SubGameIRQHooks word at $C264): no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $F81B; a filler byte in front of the next hook, like $F761 and $F880-$F884
     .byte $60
 IRQHookAirWar:
     LDA #$00                    ; F81C
@@ -2853,6 +2866,7 @@ LF85D:
     STA PPUSCROLL               ; F879
     STA PPUSCROLL               ; F87C
     RTS                         ; F87F
+; data region $03F880-$03F880 (unused): bank 01F $F880: first of the five $60 (RTS) filler bytes $F880-$F884 after the RTS at $F87F, the rest of which are the region at $03F881: no JSR/JMP operand or table word at a pointer position gives $F880 (the many byte pairs $80,$F8 in banks 015-017 are sprite offset data, and the #$80 / #$F8 immediates at $F585/$F589 and $AD43/$AD48 are unrelated values)
     .byte $60
 ; data region $03F881-$03F884 (other): $60 (RTS) filler bytes between routines (after the RTS at $F87F)
     .byte $60,$60,$60,$60
@@ -2985,6 +2999,7 @@ LF9A5:
     LDA #$00                    ; F9A5
     STA MMC3_IRQ_OFF,X          ; F9A7
     RTS                         ; F9AA
+; data region $03F9AB-$03F9AB (unused): bank 01F $F9AB: first of the five $60 (RTS) filler bytes $F9AB-$F9AF between the RTS at $F9AA and JumpTableY $F9B0, the rest of which are the region at $03F9AC: no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $F9AB (the byte pair $AB,$F9 at bank 01C $AA04 is inside the stream-command table words $AAF9, $AB06, $AAF9)
     .byte $60
 ; data region $03F9AC-$03F9AF (other): $60 (RTS) filler bytes between the routine ending with RTS at $F9AA and JumpTableY $F9B0
     .byte $60,$60,$60,$60
@@ -3073,6 +3088,7 @@ BeginShooterFrame:
     STA $0646                   ; FA44
     INC ShooterFrameCount       ; FA47
     RTS                         ; FA49
+; data region $03FA4A-$03FA4A (unused): bank 01F $FA4A: opcode of LDX #$00, the first instruction of the routine $FA4A (hide all 64 sprites, OAM DMA) whose remaining bytes are the unused region at $03FA4B; no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $FA4A; its CPU-read flag alone is the discarded read after the RTS at $FA49
     .byte $A2
 ; data region $03FA4B-$03FA5E (unused): routine at $FA4A that nothing calls: Y = $F8 in all 64 OAM buffer entries at $0200, then OAM DMA from page 2 ($4014); no operand, data word or immediate lo/hi pair for it in banks 010-01F
     .byte $00,$A9,$F8,$9D,$00,$02,$E8,$E8,$E8,$E8,$E0,$00,$D0,$F3,$A9,$02
@@ -3333,6 +3349,7 @@ LFBDB:
 LFBDD:
     LDA EngineSpeedOld,X        ; FBDD
     BPL LFBE7                   ; FBDF
+; data region $03FBE1-$03FBE1 (code): bank 01F $FBE1: opcode of AND #$0C, between BPL $FBE7 at $FBDF and the code region at $03FBE2 (its operand, then CMP #$04 / BEQ $FBD9): the fall-through taken for enemies with bit 7 of $B0,X set; its CPU-read flag alone is the discarded read of the taken branch at $FB38 (page crossing)
     .byte $29
 ; data region $03FBE2-$03FBE6 (code): AND #$0C, CMP #$04, BEQ $FBD9: the fall-through of BPL $FBE7 at $FBDF (taken for enemies with bit 7 of $B0,X set)
     .byte $0C,$C9,$04,$F0,$F2
@@ -3623,6 +3640,7 @@ LFDB6:
     STA ObjHitBy,X              ; FDB6
     RTS                         ; FDB9
 LFDBA:
+; data region $03FDBA-$03FDBA (unused): bank 01F $FDBA: opcode of LDA $D0, the first instruction of the mode-1 placement routine $FDBA of SpawnWaveEnemy whose remaining bytes are the unused region at $03FDBB: reached only through entry 1 (word at $FD93) of the table $FD91 (LDA $FD91,Y at $FD84 with Y = 2 * the formation record's byte 4), and no formation record has entry mode 1 (see $03FDBB); its CPU-read flag alone is the discarded read after the RTS at $FDB9
     .byte $A5
 ; data region $03FDBB-$03FDC9 (unused): bank 01F $FDBB-$FDC9: rest of the mode-1 placement routine $FDBA of SpawnWaveEnemy (LDA $D0 / ASL x3 / ADC #$08 / STA $04B0,X / LDA #$D4 / STA $04F0,X / RTS), reached only through entry 1 of the table $FD91: no formation record uses entry modes 1, 4 or 5: the 22 records passed to SpawnWaveFormation $FBB9 (bank 015 $B519-$B63E: modes 0, 2, 3; bank 016 $B2FE-$B3BE: mode 3; found from every JMP $FBB9 and its LDA/STA $E8/$E9 pair) have byte 4 = 0, 2 or 3
     .byte $D0,$0A,$0A,$0A,$69,$08,$9D,$B0,$04,$A9,$D4,$9D,$F0,$04,$60
@@ -3649,6 +3667,7 @@ LFDDB:
     STA ObjHitBy,X              ; FDE8
     RTS                         ; FDEB
 LFDEC:
+; data region $03FDEC-$03FDF3 (unused): bank 01F $FDEC-$FDF3: LDA $D0 / ASL x4 / ADC #$08, the start of the mode-4 placement routine $FDEC of SpawnWaveEnemy whose remaining bytes are the unused region at $03FDF4: reached only through entry 4 (word at $FD99) of the table $FD91 (LDA $FD91,Y at $FD84 with Y = 2 * the formation record's byte 4), and no formation record has entry mode 4 (see $03FDF4); the CPU-read flags on $FDEC and $FDF3 are discarded reads (after the RTS at $FDEB; the taken branch at $FD0C, page crossing)
     .byte $A5,$D0,$0A,$0A,$0A,$0A,$69,$08
 ; data region $03FDF4-$03FDFC (unused): bank 01F $FDF4-$FDFC: rest of the mode-4 placement routine $FDEC of SpawnWaveEnemy (LDA $D0 / ASL x4 / ADC #$08 / STA $04B0,X / LDA $E2 / STA $04F0,X / RTS), reached only through entry 4 of the table $FD91: no formation record uses entry modes 1, 4 or 5: the 22 records passed to SpawnWaveFormation $FBB9 (bank 015 $B519-$B63E: modes 0, 2, 3; bank 016 $B2FE-$B3BE: mode 3; found from every JMP $FBB9 and its LDA/STA $E8/$E9 pair) have byte 4 = 0, 2 or 3
     .byte $9D,$B0,$04,$A5,$E2,$9D,$F0,$04,$60
@@ -3707,6 +3726,7 @@ LFE56:
 LFE5F:
     INC ObjDataPtrLo,X          ; FE5F
     RTS                         ; FE62
+; data region $03FE63-$03FE63 (other): bank 01F $FE63: opcode of PHA, the first byte of a routine $FE63-$FE8A that nothing calls (A's high nibble to $D0, low nibble against the counter $0520,X, then DEC $0490,X and compare with $D0: an animation countdown); no JSR/JMP operand, table word or lo/hi immediate pair in banks 010-01F gives $FE63; as data it can be read: AirWarGetRandomOffset $ABF0 (bank 015) builds its pointer as low byte $D8 + $0642 (and $D8 + $0641), high byte $FE with the carry dropped, and reads LDA ($E0),Y at $ABFE/$AC0A, so with the random bytes $0641/$0642 (stirred each frame at $FA2A-$FA3C) any byte of page $FE can be fetched as a random offset, which accounts for the CPU-read flags on the rest of this routine although it never runs
     .byte $48,$4A,$4A,$4A,$4A,$85,$D0,$68,$29,$0F,$38,$FD,$20,$05,$D0,$14
     .byte $9D,$20,$05,$BD,$90,$04,$D0,$03,$A9,$01,$60,$DE,$90,$04,$BD,$90
     .byte $04,$C5,$D0,$60,$FE,$20,$05,$60
@@ -3766,6 +3786,7 @@ SubEnemySpeedY:
     DEC ObjHandlerLo,X          ; FED4
 LFED7:
     RTS                         ; FED7
+; data region $03FED8-$03FED8 (other): bank 01F $FED8: first byte ($00) of the note period table $FED8 (words $0000, $06AE, $064E, $05F3, ...), which no instruction addresses as a table; it is the base that AirWarGetRandomOffset $ABF0 (bank 015) uses for random numbers: LDA #$D8 / CLC / ADC $0642 (and $0641) into the pointer's low byte, LDA #$FE into its high byte, LDA ($E0),Y at $ABFE/$AC0A; the byte is read when the random byte is 0 and Y = 0, or when the low byte wraps; certain: the pointer arithmetic; inferred: that the table was meant as note periods (its values are the usual NES period list)
     .byte $00,$00,$AE,$06,$4E,$06,$F3,$05,$9E,$05,$4D,$05,$01,$05,$B9,$04
     .byte $75,$04,$35,$04,$F9,$03,$BF,$03,$8A,$03,$57,$03,$27,$03,$F9,$02
     .byte $CF,$02,$A6,$02,$80,$02,$5C,$02,$3A,$02,$1A,$02,$FC,$01,$DF,$01

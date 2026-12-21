@@ -133,6 +133,7 @@ B18C_80F1:
     RTS                         ; 80F5
 ApplySoundMute:
 ; sound driver, called when the mute request differs from the mute flag (CMP at $815B): A nonzero -> JMP $8013 (silence the APU); zero -> RestoreChannelVolume-style rewrite of channel 0 (JSR $811C, X = Y = 0) if channel 0 has a sound and channel 4 none; stores A in the channel register-offset byte, not in the mute flag
+; data region $3180F6-$31810C (unused): bank 18C $80F6-$810C: the start of the sound-driver routine ApplySoundMute, decoded by hand as code up to the RTS at $8111 (STA $055D / CMP #$00 / BEQ $8100 / JMP $8013 / LDA $050B / BNE $8111 / LDA $0507 / BEQ $8111 / LDX #$00 / LDY opcode; the next line holds its last 5 bytes). Its only caller is JSR $80F6 at $8160 inside the never-run library entry $8142 (no operand, word or immediate pair in banks 188-18F gives $8142); the word $80F6 occurs only as that operand. The read flags on $80F6 and $810C are dummy reads (byte after the RTS at $80F5; wrong-page read of the taken BNE $820C at $81F0)
     .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$0B,$05,$D0,$0C,$AD
     .byte $07,$05,$F0,$07,$A2,$00,$A0
 ; data region $31810D-$318111 (unused): code: end of ApplySoundMute ($80F6: LDY #0 operand, JSR $811C, RTS; the same as Fungi $810D-$8111); its only caller is the JSR at $8160 inside the never-run library entry $8142
@@ -288,7 +289,9 @@ B18C_821D:
     BCC B18C_8248               ; 823D
     STA SndTriLinear            ; 823F
 ; data region $318242-$318242 (code): code reachable from executed code but not decoded: BCC fall-through at $823D
-    .byte $8D,$08
+    .byte $8D
+; data region $318243-$318243 (code): bank 18C $8243: the low operand byte of STA $4008 at $8242 (LDA $0589 / SEC / SBC #$40 / BCC / STA $0589 / STA $4008 / JSR $8CAB / RTS), between the opcode and the rest that the lines before and after identify as the fall-through of the executed BCC at $823D. Its only read flag is the wrong-page dummy read of the taken BCS $8343 at $82C2
+    .byte $08
 ; data region $318244-$318247 (code): code reachable from executed code but not decoded: STA fall-through at $823F, reached by BCC fall-through at $823D
     .byte $40,$20,$AB,$8C
 B18C_8248:
@@ -1601,6 +1604,7 @@ B18C_8C81:
     LDX SndCurChannel           ; 8C81
     RTS                         ; 8C84
 B18C_8C85:
+; data region $318C85-$318C85 (code): bank 18C $8C85: the opcode of LDA #$30 at $8C85 (LDA #$30 / STA $400C / JSR $8CAB / RTS, the rest is the next line): entry 3, the noise channel, of the per-channel end-of-sound jump table $8DD5 (.word $8C85 at $8DDB), read by the code at $8C23 with X = channel * 2. Its only read flag is the dummy read after the RTS at $8C84
     .byte $A9
 ; data region $318C86-$318C8D (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $8C23
     .byte $30,$8D,$0C,$40,$20,$AB,$8C,$60
@@ -1670,6 +1674,7 @@ StartRequestedSound:
     LDA B18C_909C,Y             ; 8CF3
     JSR PlaySound               ; 8CF6
     RTS                         ; 8CF9
+; data region $318CFA-$318CFA (code): bank 18C $8CFA: the opcode of STA $05CB at $8CFA (STA $05CB / LDA #$3D / JSR $8D0C / LDA $05CB / JSR $8045 / TAY / LDA #$07 / RTS, the rest is the next line): the target of JMP $8CFA at $8532 in the drum-note routine, taken for a drum sound number below $37. Its only read flag is the dummy read after the RTS at $8CF9
     .byte $8D
 ; data region $318CFB-$318D0B (code): code reachable from executed code but not decoded: JMP at $8532, reached by BEQ at $88E4
     .byte $CB,$05,$A9,$3D,$20,$0C,$8D,$AD,$CB,$05,$20,$45,$80,$A8,$A9,$07
@@ -1765,6 +1770,7 @@ B18C_8DA7:
 B18C_8DBA:
     RTS                         ; 8DBA
 B18C_8DBB:
+; data region $318DBB-$318DBB (table): bank 18C $8DBB: entry 0 ($01) of the noise-note to sound number table read by LDA $8DBB,X at $8528, X = the high nibble of the noise-channel stream byte (0-$B; $C and $F return before the read); entries 1-$B are the next line. Its only read flag is the dummy read after the RTS at $8DBA
     .byte $01
 ; data region $318DBC-$318DC6 (table): noise-note to sound number table, 12 entries indexed by the note nibble (LDA $8DBB,X at $8528)
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B

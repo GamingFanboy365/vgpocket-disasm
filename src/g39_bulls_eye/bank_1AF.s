@@ -1,5 +1,5 @@
 ; Bulls-eye -- bank $1AF, file $35E000-$35FFFF, CPU $E000-$FFFF
-; code 5212 bytes, CPU data 87, graphics 4, untouched 5356
+; code 5309 bytes, CPU data 87, graphics 4, untouched 5356
 .segment "BANK_1AF"
 
 ; data region $35E000-$35E000 (unused): bank 1AF $E000: bank number byte $0E (twice the bank's place in the module, like $02 at 1A9:$A000, $06 at 1AB:$8000 and $0A at 1AD:$8000), before the zero bytes at $E001; no instruction operand reads $E000 (the $00 $E0 pairs in banks 1A9-1AF are inside the data table at $A511 and graphics)
@@ -1387,6 +1387,7 @@ LEB02:
     TAX                         ; EB0B
     BNE LEB02                   ; EB0C
     RTS                         ; EB0E
+; data region $35EB0F-$35EB0F (unused): bank 1AF $EB0F: the opcode of STA $04 that begins the routine at $EB0F (A * 4 into $04/$05, SetObjectSpeed), which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 1A8-1AF gives $EB0F. Its only read flag is the dummy read after the RTS at $EB0E
     .byte $85
 ; data region $35EB10-$35EB2B (unused): rest of the routine at $EB0F (A * 4 into $04/$05, LDY #0, JSR SetObjectSpeed, RTS) that nothing calls; the same as Target Shoot's $F1FF; no JSR/JMP operand, word or immediate pair for $EB0F in banks 1A9-1AF
     .byte $04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18
@@ -1509,6 +1510,7 @@ CheckAnimLastTick:
     CMP ObjAnimTicks,X          ; EC1B
 LEC1E:
     RTS                         ; EC1E
+; data region $35EC1F-$35EC1F (unused): bank 1AF $EC1F: the opcode of LDA $0910,X that begins the routine at $EC1F (OR of the six speed bytes of object X), the first routine of the never-run library block that the next line identifies; no operand, word or immediate pair in banks 1A8-1AF gives $EC1F. Its only read flag is the dummy read after the RTS at $EC1E
     .byte $BD
 ; data region $35EC20-$35EC31 (unused): rest of $EC1F (ORs the object's six speed bytes $0910-$0960; RTS), the first routine of the never-run library block $EC1F-$F2B5 (map probe and map collision routines, Target Shoot's $F30F-$F9A5 at +$6F0); nothing outside the block calls into it except EmptyRoutine $EC32 (no JSR/JMP operand or word for its routine starts elsewhere in banks 1A9-1AF; the words at $3524ED and $356DD9 are table and sound data)
     .byte $10,$09,$1D,$20,$09,$1D,$30,$09,$1D,$40,$09,$1D,$50,$09,$1D,$60
@@ -1516,6 +1518,7 @@ LEC1E:
 EmptyRoutine:
 ; a lone RTS; called just before the SpawnObject wrappers of the map records
     RTS                         ; EC32
+; data region $35EC33-$35EC47 (unused): bank 1AF $EC33-$EC47: a routine of the never-run library block $EC1F-$F2B5 (see the line for $EC20): LDA $0840,X / STA $12 / LDA $0850,X / STA $13 / LDA $0870,X / STA $14 / LDA $0880,X / STA $15 / RTS (the position of object X to the probe point $12-$15); it decodes as code from the byte after the RTS of EmptyRoutine at $EC32 to its own RTS at $EC47, the same routine as Egg Catcher's $EC29; no operand, word or immediate pair in banks 1A8-1AF gives $EC33
     .byte $BD,$40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$70,$08,$85,$14,$BD
     .byte $80,$08,$85,$15,$60
     STA $0F                     ; EC48
@@ -2035,15 +2038,65 @@ LF1F6:
 LF1FB:
     RTS                         ; F1FB
 ; data region $35F1FC-$35F219 (unused): start of $F1FC in the never-run block $EC1F-$F2B5 (by MapScrollFlags $80 bits 2-3 nudges MapSpeedY $7E towards keeping ObjYLo - $7E at $78), called only from $F15E
-    .byte $A5,$80,$29,$04,$F0,$13,$BD,$40,$08,$38,$E5,$7E,$C9,$78,$F0,$09
-    .byte $90,$07,$A5,$7E,$18,$69,$01,$85,$7E,$A5,$80,$29,$08,$F0,$11
+; library code that never runs (static decode, see tools/libcode.py)
+    LDA MapScrollFlags          ; F1FC
+    AND #$04                    ; F1FE
+    BEQ LF215                   ; F200
+    LDA EVTYPosiL,X             ; F202
+    SEC                         ; F205
+    SBC MapSpeedY               ; F206
+    CMP #$78                    ; F208
+    BEQ LF215                   ; F20A
+    BCC LF215                   ; F20C
+    LDA MapSpeedY               ; F20E
+    CLC                         ; F210
+    ADC #$01                    ; F211
+    STA MapSpeedY               ; F213
+LF215:
+    LDA MapScrollFlags          ; F215
+    AND #$08                    ; F217
+    BEQ LF22C                   ; F219
 ; data region $35F21B-$35F278 (unused): rest of $F1FC (the same for MapSpeedX $7F with ObjXLo and $80, RTS at $F25C) and the routine $F25D (JSR StopObjectX, then by $36 bit 0 sets the X speed to $00/$01/$00 and JSR $F10A), in the never-run block $EC1F-$F2B5 (Target Shoot's $F90B-$F969 area)
-    .byte $BD,$40,$08,$38,$E5,$7E,$C9,$78,$B0,$07,$A5,$7E,$38,$E9,$01,$85
-    .byte $7E,$A5,$80,$29,$04,$F0,$13,$BD,$70,$08,$38,$E5,$7F,$C9,$80,$F0
-    .byte $09,$90,$07,$A5,$7F,$18,$69,$01,$85,$7F,$A5,$80,$29,$02,$F0,$11
-    .byte $BD,$70,$08,$38,$E5,$7F,$C9,$80,$B0,$07,$A5,$7F,$38,$E9,$01,$85
-    .byte $7F,$60,$20,$92,$EA,$A5,$36,$29,$01,$F0,$12,$A9,$00,$9D,$40,$09
-    .byte $A9,$01,$9D,$50,$09,$A9,$00,$9D,$60,$09,$20,$0A,$F1,$60
+    LDA EVTYPosiL,X             ; F21B
+    SEC                         ; F21E
+    SBC MapSpeedY               ; F21F
+    CMP #$78                    ; F221
+    BCS LF22C                   ; F223
+    LDA MapSpeedY               ; F225
+    SEC                         ; F227
+    SBC #$01                    ; F228
+    STA MapSpeedY               ; F22A
+LF22C:
+    LDA MapScrollFlags          ; F22C
+    AND #$04                    ; F22E
+    BEQ LF245                   ; F230
+    LDA EVTXPosiL,X             ; F232
+    SEC                         ; F235
+    SBC MapSpeedX               ; F236
+    CMP #$80                    ; F238
+    BEQ LF245                   ; F23A
+    BCC LF245                   ; F23C
+    LDA MapSpeedX               ; F23E
+    CLC                         ; F240
+    ADC #$01                    ; F241
+    STA MapSpeedX               ; F243
+LF245:
+    LDA MapScrollFlags          ; F245
+    AND #$02                    ; F247
+    BEQ LF25C                   ; F249
+    LDA EVTXPosiL,X             ; F24B
+    SEC                         ; F24E
+    SBC MapSpeedX               ; F24F
+    CMP #$80                    ; F251
+    BCS LF25C                   ; F253
+    LDA MapSpeedX               ; F255
+    SEC                         ; F257
+    SBC #$01                    ; F258
+    STA MapSpeedX               ; F25A
+LF25C:
+    RTS                         ; F25C
+    .byte $20,$92,$EA,$A5,$36,$29,$01,$F0,$12,$A9,$00,$9D,$40,$09,$A9,$01
+    .byte $9D,$50,$09,$A9,$00,$9D,$60,$09,$20,$0A,$F1,$60
 ; library code that never runs (static decode, see tools/libcode.py)
     LDA ObjSpeedYLo,X           ; F279
     AND #$80                    ; F27C

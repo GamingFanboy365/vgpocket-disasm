@@ -802,6 +802,7 @@ LC640:
     TAY                         ; C643
     RTS                         ; C644
 LC645:
+; data region $3FC645-$3FC645 (table): bank 1FE $C645: entry 0 ($03) of the 4-entry attribute mask table ($03 $0C $30 $C0), read by AND $C645,Y at $C553 with Y = ((($04 + $17) AND $40) >> 5) + ((($04 + $17) AND $02) >> 1), 0-3 (computed at $C537-$C550); the rest of the table is counted as a copy of the same table in other games. No recording ran this copy of the routine (decoded statically)
     .byte $03,$0C,$30,$C0
 LC649:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0
@@ -1133,6 +1134,7 @@ LC89F:
     CPX #$09                    ; C8A0
     BNE LC875                   ; C8A2
     RTS                         ; C8A4
+; data region $3FC8A5-$3FC8DF (unused): bank 1FE $C8A5-$C8DF: the collision loop at $C8A5 that nothing calls, decoded by hand from the byte after the RTS at $C8A4 to the BNE opcode at $C8DF (its operand and RTS are the next line): LDX #$00 / LDA $09D0,X / AND #$0F / BEQ $C8DC / LDA #$FF / STA $0BE0,X / JSR $C669 / LDY #$0F / LDA $09D0,Y / AND #$0F / BEQ / LDA #$FF / STA $0BE0,Y / JSR $C6C0 / JSR $C717 / BCC / JSR $C77A / TYA / STA $0BE0,X / TXA / STA $0BE0,Y / INY / CPY #$10 / BNE / INX / CPX #$02 / BNE: objects 0-1 against object 15. No operand, word or immediate pair in banks 1F8-1FF gives $C8A5. The read flags on $C8A5 and $C8DF are dummy reads (byte after the RTS at $C8A4; wrong-page read of the taken BNE $C7DF at $C80C)
     .byte $A2,$00,$BD,$D0,$09,$29,$0F,$F0,$2E,$A9,$FF,$9D,$E0,$0B,$20,$69
     .byte $C6,$A0,$0F,$B9,$D0,$09,$29,$0F,$F0,$18,$A9,$FF,$99,$E0,$0B,$20
     .byte $C0,$C6,$20,$17,$C7,$90,$0B,$20,$7A,$C7,$98,$9D,$E0,$0B,$8A,$99

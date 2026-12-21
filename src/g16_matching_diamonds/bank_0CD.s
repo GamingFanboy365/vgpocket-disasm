@@ -500,6 +500,7 @@ B0CD_A432:
     JMP B0CD_A392               ; A449
 B0CD_A44C:
     RTS                         ; A44C
+; data region $19A44D-$19A456 (unused): bank 0CD $A44D-$A456: the first 10 bytes of the routine at $A44D (LDA #$0C / STA $30 / JSR $E18A / LDA #$09 / LDX $0628 / LDY $0627 / JSR $E496 / RTS), which maps bank $0C at $8000 (STA $30 / JSR $E18A) and draws sprite 9 at X $0628, Y $0627 (JSR $E496); nothing reaches it: it follows the RTS at $A44C, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 0C0-0CF gives $A44D or any of the 4 instruction addresses after it up to $A456; the read flags in the log are only the discarded read after the RTS at $A44C ($A44D) and the discarded read of the page-crossing BNE at $A4E5 ($A456); the bytes after it are noted at $A457
     .byte $A9,$0C,$85,$30,$20,$8A,$E1,$A9,$09,$AE
 ; data region $19A457-$19A45F (unused): bank 0CD $A457-$A45F: rest of a routine at $A44D that nothing calls (LDA #$0C / STA $30 / JSR MapRom8000 / LDA #$09 / LDX $0628 / LDY $0627 / JSR DrawSpriteAt / RTS: sprite 9 at $0628/$0627); no JSR/JMP, word or pair points to $A44D
     .byte $28,$06,$AC,$27,$06,$20,$96,$E4,$60
@@ -899,6 +900,7 @@ B0CD_A787:
     LDY DigitY                  ; A7FE
     JSR DrawSpriteAt            ; A801
     RTS                         ; A804
+; data region $19A805-$19A805 (unused): bank 0CD $A805: first byte (LDA opcode) of the routine at $A805 (LDA #$00 / STA $060D / LDA #$17 / STA $0615 / LDA #$61 / STA $0625 / LDA $0615 / STA $0649 / LDA #$04 / STA $0650 / LDA $0625 / STA $0651 / LDA #$01 / STA $0652 ...), which three times (counter $060D) queues a 1x1 screen block with $0649 = $17-$19 and $0651 = $61-$63; nothing reaches it: it follows the RTS at $A804, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 0C0-0CF gives $A805; the read flag in the log is only the discarded read after the RTS at $A804; the bytes after it are noted at $A806
     .byte $A9
 ; data region $19A806-$19A843 (unused): bank 0CD $A806-$A843: rest of a routine at $A805 that nothing calls: three times (counter $060D) queues a 1x1 screen block with QueueBlockPair ($C9EE): $0649 = $17, $18, $19, $0650 = 4, $0651 = $61, $62, $63, $0652-$0654 = 1; RTS at $A843
     .byte $00,$8D,$0D,$06,$A9,$17,$8D,$15,$06,$A9,$61,$8D,$25,$06,$AD,$15

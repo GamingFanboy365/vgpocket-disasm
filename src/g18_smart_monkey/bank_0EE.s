@@ -215,6 +215,7 @@ LC2C0:
     STA P2Lives                 ; C2C5
 LC2C8:
     RTS                         ; C2C8
+; data region $1DC2C9-$1DC2C9 (unused): bank 0EE $C2C9: first byte (LDA opcode) of the routine at $C2C9 (LDA #$55 / STA $0702 / LDA #$B0 / STA $0703 / LDA #$22 / STA $0706 / LDA #$00 / STA $060D / STA $0631), which sets the title cursor (X $55, Y $B0, sprite $22 into $0702/$0703/$0706), clears $060D/$0631 and runs on into the code at $C2E0; nothing reaches it: it follows the RTS at $C2C8, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 0E0-0EF gives $C2C9; the read flag in the log is only the discarded read after the RTS at $C2C8; the bytes after it are noted at $C2CA
     .byte $A9
 ; data region $1DC2CA-$1DC2DF (unused): bank 0EE $C2CA-$C2DF: the rest of a routine at $C2C9 (its first byte is marked read only by the dummy read after the RTS at $C2C8): title cursor X $55, Y $B0 and sprite $22 into $0702/$0703/$0706, $060D = $0631 = 0, then it runs into the decoded code at $C2E0; no JSR/JMP operand, word or immediate pair gives $C2C9, so the title cursor sprite stays 0
     .byte $55,$8D,$02,$07,$A9,$B0,$8D,$03,$07,$A9,$22,$8D,$06,$07,$A9,$00

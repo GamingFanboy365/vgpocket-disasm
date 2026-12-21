@@ -166,6 +166,7 @@ RunPlayerState:
     JSR JumpIndirect06          ; C134
     RTS                         ; C137
 LC138:
+; data region $0BC138-$0BC138 (table): bank 05E $C138: low byte of entry 0 ($C14A, a lone RTS) of the player state jump table $C138 (9 words to $C149), read by LDA $C138,Y at $C12A in RunPlayerState $C125 with Y = PlayerState * 2; a traced run of Earth'sstarfighter reads it there with Y = 0 (player state 0, every frame of normal play)
     .addr LC14A                 ; C138
     .addr LC14B                 ; C13A
     .addr LC166                 ; C13C
@@ -188,6 +189,7 @@ LC14B:
     STA PlayerState             ; C15F
     RTS                         ; C162
 LC163:
+; data region $0BC163-$0BC163 (table): bank 05E $C163: byte 0 of the 3-byte parameter block $C163-$C165 ($24) placed after the code of the routine at $C14B, which reads it with an absolute address: LDA $C163 at $C150, followed by STA PlayerMetasprite (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $24
 LC164:
     .byte $08
@@ -209,6 +211,7 @@ LC172:
     STA PlayerState             ; C181
     RTS                         ; C184
 LC185:
+; data region $0BC185-$0BC185 (table): bank 05E $C185: byte 0 of the 3-byte parameter block $C185-$C187 ($25) placed after the code of the routine at $C172, which reads it with an absolute address: LDA $C185 at $C172, followed by STA PlayerMetasprite (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $25
 LC186:
     .byte $08
@@ -230,6 +233,7 @@ LC194:
     STA PlayerState             ; C1A3
     RTS                         ; C1A6
 LC1A7:
+; data region $0BC1A7-$0BC1A7 (table): bank 05E $C1A7: byte 0 of the 3-byte parameter block $C1A7-$C1A9 ($26) placed after the code of the routine at $C194, which reads it with an absolute address: LDA $C1A7 at $C194, followed by STA PlayerMetasprite (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $26
 LC1A8:
     .byte $08
@@ -251,6 +255,7 @@ LC1B6:
     STA PlayerState             ; C1C5
     RTS                         ; C1C8
 LC1C9:
+; data region $0BC1C9-$0BC1C9 (table): bank 05E $C1C9: byte 0 of the 3-byte parameter block $C1C9-$C1CB ($27) placed after the code of the routine at $C1B6, which reads it with an absolute address: LDA $C1C9 at $C1B6, followed by STA PlayerMetasprite (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $27
 LC1CA:
     .byte $08
@@ -270,6 +275,7 @@ LC1D8:
     STA PlayerState             ; C1E1
     RTS                         ; C1E4
 LC1E5:
+; data region $0BC1E5-$0BC1E5 (table): bank 05E $C1E5: byte 0 of the 2-byte parameter block $C1E5-$C1E6 ($08) placed after the code of the routine at $C1D8, which reads it with an absolute address: LDA $C1E5 at $C1D8, followed by STA PlayerTimer (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $08
 LC1E6:
     .byte $06
@@ -306,6 +312,7 @@ LC229:
     STA PlayerMetasprite        ; C22B
     RTS                         ; C22E
 LC22F:
+; data region $0BC22F-$0BC22F (table): bank 05E $C22F: byte 0 of the 6-byte parameter block $C22F-$C234 ($07) placed after the code of the routine at $C1F3, which reads it with an absolute address: LDA $C22F at $C201, followed by STA PlayerState (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $07
 LC230:
     .byte $00
@@ -328,6 +335,7 @@ StartPlayerBlink:
     STA PlayerFlags             ; C246
     RTS                         ; C249
 LC24A:
+; data region $0BC24A-$0BC24A (table): bank 05E $C24A: byte 0 of the 2-byte parameter block $C24A-$C24B ($40) placed after the code of StartPlayerBlink $C235, which reads it with an absolute address: LDA $C24A at $C235, followed by STA PlayerTimer (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $40
 LC24B:
     .byte $08
@@ -365,6 +373,7 @@ LC287:
     STA PlayerMetasprite        ; C287
     RTS                         ; C28A
 LC28B:
+; data region $0BC28B-$0BC28B (table): bank 05E $C28B: the one-byte parameter at $C28B ($00) placed after the code of the routine at $C26C, which reads it with an absolute address: LDA $C28B at $C26C, followed by STA PlayerState (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $00
 LC28C:
     RTS                         ; C28C
@@ -793,6 +802,7 @@ StartObjectMoveTimer:
     STA FrameDelay              ; C585
     RTS                         ; C588
 LC589:
+; data region $0BC589-$0BC589 (table): bank 05E $C589: byte 0 of the 2-byte parameter block $C589-$C58A ($01) placed after the code of StartObjectMoveTimer $C570, which reads it with an absolute address: LDA $C589 at $C579, followed by STA ObjState,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $01
 LC58A:
     .byte $08
@@ -820,6 +830,7 @@ LC5B2:
     JSR MoveObject              ; C5BE
     RTS                         ; C5C1
 LC5C2:
+; data region $0BC5C2-$0BC5C2 (table): bank 05E $C5C2: byte 0 of the 4-byte parameter block $C5C2-$C5C5 ($00) placed after the code of MoveObjectThenTurn $C58B, which reads it with an absolute address: LDA $C5C2 at $C599, followed by STA ObjTimerLo,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $00
 LC5C3:
     .byte $01
@@ -845,6 +856,7 @@ LC5DB:
     JSR MoveObject              ; C5E7
     RTS                         ; C5EA
 LC5EB:
+; data region $0BC5EB-$0BC5EB (table): bank 05E $C5EB: the one-byte parameter at $C5EB ($03) placed after the code of MoveObjectThenState3 $C5C6, which reads it with an absolute address: LDA $C5EB at $C5D4, followed by STA ObjState,Y (the instruction is decoded but no recording runs it)
     .byte $03
 LC5EC:
 ; data region $0BC5EC-$0BC5EC (code): lone RTS: the state-3 handler (word at $C35A) and the target of the JMP $C5EC stubs
@@ -862,6 +874,7 @@ StartHitFlicker:
     STA ObjActive,Y             ; C605
     RTS                         ; C608
 LC609:
+; data region $0BC609-$0BC609 (table): bank 05E $C609: byte 0 of the 4-byte parameter block $C609-$C60C ($04) placed after the code of StartHitFlicker $C5ED, which reads it with an absolute address: LDA $C609 at $C5F0, followed by STA ObjTimerLo,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $04
 LC60A:
     .byte $00
@@ -884,6 +897,7 @@ LC625:
     JSR DecrementObjectTimer    ; C625
     RTS                         ; C628
 LC629:
+; data region $0BC629-$0BC629 (table): bank 05E $C629: byte 0 of the 2-byte parameter block $C629-$C62A ($00) placed after the code of EndHitFlicker $C60D, which reads it with an absolute address: LDA $C629 at $C618, followed by STA ObjState,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $00
 LC62A:
     .byte $01
@@ -898,6 +912,7 @@ WaitThenState5For10:
     STA ObjState,Y              ; C63D
     RTS                         ; C640
 LC641:
+; data region $0BC641-$0BC641 (table): bank 05E $C641: byte 0 of the 3-byte parameter block $C641-$C643 ($0A) placed after the code of WaitThenState5For10 $C62B, which reads it with an absolute address: LDA $C641 at $C62E, followed by STA ObjTimerLo,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $0A
 LC642:
     .byte $00
@@ -916,6 +931,7 @@ WaitThenState5For16:
     STA ObjState,Y              ; C657
     RTS                         ; C65A
 LC65B:
+; data region $0BC65B-$0BC65B (table): bank 05E $C65B: byte 0 of the 3-byte parameter block $C65B-$C65D ($10) placed after the code of WaitThenState5For16 $C645, which reads it with an absolute address: LDA $C65B at $C648, followed by STA ObjTimerLo,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $10
 LC65C:
     .byte $00
@@ -934,6 +950,7 @@ WaitThenState5For22:
     STA ObjState,Y              ; C671
     RTS                         ; C674
 LC675:
+; data region $0BC675-$0BC675 (table): bank 05E $C675: byte 0 of the 3-byte parameter block $C675-$C677 ($16) placed after the code of WaitThenState5For22 $C65F, which reads it with an absolute address: LDA $C675 at $C662, followed by STA ObjTimerLo,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $16
 LC676:
     .byte $00
@@ -954,6 +971,7 @@ StartObjectExplosion:
     STA ObjState,Y              ; C690
     RTS                         ; C693
 LC694:
+; data region $0BC694-$0BC694 (table): bank 05E $C694: byte 0 of the 3-byte parameter block $C694-$C696 ($24) placed after the code of StartObjectExplosion $C679, which reads it with an absolute address: LDA $C694 at $C681, followed by STA ObjFrame,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $24
 LC695:
     .byte $08
@@ -977,6 +995,7 @@ LC6A6:
     STA ObjState,Y              ; C6B5
     RTS                         ; C6B8
 LC6B9:
+; data region $0BC6B9-$0BC6B9 (table): bank 05E $C6B9: byte 0 of the 3-byte parameter block $C6B9-$C6BB ($25) placed after the code of the routine at $C6A6, which reads it with an absolute address: LDA $C6B9 at $C6A6, followed by STA ObjFrame,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $25
 LC6BA:
     .byte $08
@@ -1000,6 +1019,7 @@ LC6CB:
     STA ObjState,Y              ; C6DA
     RTS                         ; C6DD
 LC6DE:
+; data region $0BC6DE-$0BC6DE (table): bank 05E $C6DE: byte 0 of the 3-byte parameter block $C6DE-$C6E0 ($26) placed after the code of the routine at $C6CB, which reads it with an absolute address: LDA $C6DE at $C6CB, followed by STA ObjFrame,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $26
 LC6DF:
     .byte $08
@@ -1023,6 +1043,7 @@ LC6F0:
     STA ObjState,Y              ; C6FF
     RTS                         ; C702
 LC703:
+; data region $0BC703-$0BC703 (table): bank 05E $C703: byte 0 of the 3-byte parameter block $C703-$C705 ($27) placed after the code of the routine at $C6F0, which reads it with an absolute address: LDA $C703 at $C6F0, followed by STA ObjFrame,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $27
 LC704:
     .byte $08
@@ -1043,6 +1064,7 @@ LC715:
     JSR ReplaceWithItem         ; C71B
     RTS                         ; C71E
 LC71F:
+; data region $0BC71F-$0BC71F (table): bank 05E $C71F: the one-byte parameter at $C71F ($00) placed after the code of the routine at $C715, which reads it with an absolute address: LDA $C71F at $C715, followed by STA ObjActive,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $00
 LC720:
     JMP StartObjectMoveTimer    ; C720
@@ -1090,6 +1112,7 @@ StartObjectMoveTimer20:
     STA FrameDelay              ; C770
     RTS                         ; C773
 LC774:
+; data region $0BC774-$0BC774 (table): bank 05E $C774: byte 0 of the 4-byte parameter block $C774-$C777 ($20) placed after the code of StartObjectMoveTimer20 $C755, which reads it with an absolute address: LDA $C774 at $C758, followed by STA ObjTimerLo,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $20
 LC775:
     .byte $00
@@ -1121,6 +1144,7 @@ LC79F:
     JSR MoveObject              ; C7AB
     RTS                         ; C7AE
 LC7AF:
+; data region $0BC7AF-$0BC7AF (table): bank 05E $C7AF: byte 0 of the 4-byte parameter block $C7AF-$C7B2 ($20) placed after the code of MoveThenSetDirection00 $C778, which reads it with an absolute address: LDA $C7AF at $C786, followed by STA ObjTimerLo,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $20
 LC7B0:
     .byte $00
@@ -1152,6 +1176,7 @@ LC7DA:
     JSR MoveObject              ; C7E6
     RTS                         ; C7E9
 LC7EA:
+; data region $0BC7EA-$0BC7EA (table): bank 05E $C7EA: byte 0 of the 4-byte parameter block $C7EA-$C7ED ($00) placed after the code of MoveThenSetDirectionA0 $C7B3, which reads it with an absolute address: LDA $C7EA at $C7C1, followed by STA ObjTimerLo,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $00
 LC7EB:
     .byte $01
@@ -1208,6 +1233,7 @@ InitTurningObject:
     STA FrameDelay              ; C83D
     RTS                         ; C840
 LC841:
+; data region $0BC841-$0BC841 (table): bank 05E $C841: byte 0 of the 4-byte parameter block $C841-$C844 ($00) placed after the code of InitTurningObject $C822, which reads it with an absolute address: LDA $C841 at $C825, followed by STA ObjTimerLo,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $00
 LC842:
     .byte $00
@@ -1284,6 +1310,7 @@ LC8C2:
     JSR MoveObject              ; C8D7
     RTS                         ; C8DA
 LC8DB:
+; data region $0BC8DB-$0BC8DB (table): bank 05E $C8DB: byte 0 of the 3-byte parameter block $C8DB-$C8DD ($40) placed after the code of the routine at $C8A9, which reads it with an absolute address: LDA $C8DB at $C8AF, followed by STA ObjDirection,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $40
 LC8DC:
     .byte $10
@@ -1324,6 +1351,7 @@ LC912:
     JSR MoveObject              ; C927
     RTS                         ; C92A
 LC92B:
+; data region $0BC92B-$0BC92B (table): bank 05E $C92B: the one-byte parameter at $C92B ($01) placed after the code of the routine at $C90B, which reads it with an absolute address: LDA $C92B at $C90B, followed by STA ObjState,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $01
 JmpStartHitFlicker:
 ; JMP StartHitFlicker (state handler slot in the type tables at $C318)
@@ -1394,6 +1422,7 @@ LC977:
     JSR MoveObject              ; C986
     RTS                         ; C989
 LC98A:
+; data region $0BC98A-$0BC98A (unused): bank 05E $C98A: a lone RTS, the object type 6 handler for states 2 and 3 (words at $C3E4/$C3E6 of the type's state table $C3E0, fetched by LDA ($08),Y at $C305/$C30A with Y = ObjState * 2); no type 6 object gets state 2 or 3: every store to ObjState $0918,Y is one of: FreeObjectSlot $D1D9 (0), SpawnEnemy $D347 (the record's state byte), the object makers at $D402-$D4C2, $D9CC and $F080-$F29B (state 0, types $13-$1C), SetObjectExplodeState $D6BB-$D77C (4, 9 or $10 by type), MarkObjectHit $D797 (3, type $1D only) and the state handlers' own parameter bytes; the 51 type 6 records in the four rounds' spawn lists (round tables $D3B2, 32 pages of 16 rows each, banks 043 and 04A) have state 0, 4 or 6, type 6 is hit into state 9, and its handlers lead 0 -> 1 (StartObjectMoveTimer), 1 stays (the code at $C977 stores no state), 4 -> 5 -> 0 (hit flicker), 6 -> 5, 9 -> 10 -> 11 -> 12 -> 13; no JSR/JMP operand, branch, table word or lo/hi immediate pair in banks 040-05F gives $C98A apart from those two words; its CPU-read flag alone is the discarded read after the RTS at $C989
     .byte $60
 LC98B:
     JMP StartHitFlicker         ; C98B
@@ -1441,6 +1470,7 @@ LC9D4:
     JSR MoveObject              ; C9E0
     RTS                         ; C9E3
 LC9E4:
+; data region $0BC9E4-$0BC9E4 (table): bank 05E $C9E4: byte 0 of the 5-byte parameter block $C9E4-$C9E8 ($00) placed after the code of the routine at $C9A7, which reads it with an absolute address: LDA $C9E4 at $C9B5, followed by STA ObjTimerLo,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $00
 LC9E5:
     .byte $01
@@ -1477,6 +1507,7 @@ LC9FE:
     STA FrameDelay              ; CA13
     RTS                         ; CA16
 LCA17:
+; data region $0BCA17-$0BCA17 (table): bank 05E $CA17: byte 0 of the 2-byte parameter block $CA17-$CA18 ($0A) placed after the code of the routine at $C9FE, which reads it with an absolute address: LDA $CA17 at $CA07, followed by STA ObjState,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $0A
 LCA18:
     .byte $08
@@ -1505,6 +1536,7 @@ LCA46:
     JSR MoveObject              ; CA52
     RTS                         ; CA55
 LCA56:
+; data region $0BCA56-$0BCA56 (table): bank 05E $CA56: byte 0 of the 5-byte parameter block $CA56-$CA5A ($00) placed after the code of the routine at $CA19, which reads it with an absolute address: LDA $CA56 at $CA27, followed by STA ObjTimerLo,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $00
 LCA57:
     .byte $01
@@ -1568,6 +1600,7 @@ LCAF9:
     STA ObjState,Y              ; CB10
     RTS                         ; CB13
 LCB14:
+; data region $0BCB14-$0BCB14 (table): bank 05E $CB14: byte 0 of the 3-byte parameter block $CB14-$CB16 ($24) placed after the code of the routine at $CAF9, which reads it with an absolute address: LDA $CB14 at $CB01, followed by STA ObjFrame,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $24
 LCB15:
     .byte $08
@@ -1590,6 +1623,7 @@ LCB26:
     STA ObjState,Y              ; CB35
     RTS                         ; CB38
 LCB39:
+; data region $0BCB39-$0BCB39 (table): bank 05E $CB39: byte 0 of the 3-byte parameter block $CB39-$CB3B ($25) placed after the code of the routine at $CB26, which reads it with an absolute address: LDA $CB39 at $CB26, followed by STA ObjFrame,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $25
 LCB3A:
     .byte $08
@@ -1612,6 +1646,7 @@ LCB4B:
     STA ObjState,Y              ; CB5A
     RTS                         ; CB5D
 LCB5E:
+; data region $0BCB5E-$0BCB5E (table): bank 05E $CB5E: byte 0 of the 3-byte parameter block $CB5E-$CB60 ($26) placed after the code of the routine at $CB4B, which reads it with an absolute address: LDA $CB5E at $CB4B, followed by STA ObjFrame,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $26
 LCB5F:
     .byte $08
@@ -1634,6 +1669,7 @@ LCB70:
     STA ObjState,Y              ; CB7F
     RTS                         ; CB82
 LCB83:
+; data region $0BCB83-$0BCB83 (table): bank 05E $CB83: byte 0 of the 3-byte parameter block $CB83-$CB85 ($27) placed after the code of the routine at $CB70, which reads it with an absolute address: LDA $CB83 at $CB70, followed by STA ObjFrame,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $27
 LCB84:
     .byte $08
@@ -1653,6 +1689,7 @@ LCB95:
     JSR ReplaceWithItem         ; CB9B
     RTS                         ; CB9E
 LCB9F:
+; data region $0BCB9F-$0BCB9F (table): bank 05E $CB9F: the one-byte parameter at $CB9F ($00) placed after the code of the routine at $CB95, which reads it with an absolute address: LDA $CB9F at $CB95, followed by STA ObjActive,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $00
 LCBA0:
     JMP StartObjectMoveTimer    ; CBA0
@@ -1665,6 +1702,7 @@ LCBA3:
     JSR MoveObject              ; CBB2
     RTS                         ; CBB5
 LCBB6:
+; data region $0BCBB6-$0BCBB6 (unused): bank 05E $CBB6: a lone RTS, the object type 8 handler for states 2 and 3 (words at $C42A/$C42C of the type's state table $C426, fetched by LDA ($08),Y at $C305/$C30A with Y = ObjState * 2); no type 8 object gets state 2 or 3: every store to ObjState $0918,Y is one of: FreeObjectSlot $D1D9 (0), SpawnEnemy $D347 (the record's state byte), the object makers at $D402-$D4C2, $D9CC and $F080-$F29B (state 0, types $13-$1C), SetObjectExplodeState $D6BB-$D77C (4, 9 or $10 by type), MarkObjectHit $D797 (3, type $1D only) and the state handlers' own parameter bytes; the 21 type 8 records in the four rounds' spawn lists all have state 0, type 8 is hit into state 9, and its handlers lead 0 -> 1 (StartObjectMoveTimer), 1 stays (the code at $CBA3 stores no state), 9 -> 10 -> 11 -> 12 -> 13; no JSR/JMP operand, branch, table word or lo/hi immediate pair in banks 040-05F gives $CBB6 apart from those two words; its CPU-read flag alone is the discarded read after the RTS at $CBB5
     .byte $60
 LCBB7:
     .byte $4C,$ED,$C5
@@ -1847,6 +1885,7 @@ LCCAE:
     STA ObjState,Y              ; CCC5
     RTS                         ; CCC8
 LCCC9:
+; data region $0BCCC9-$0BCCC9 (table): bank 05E $CCC9: byte 0 of the 3-byte parameter block $CCC9-$CCCB ($24) placed after the code of the routine at $CCAE, which reads it with an absolute address: LDA $CCC9 at $CCB6, followed by STA ObjFrame,Y (the instruction runs in recordings)
     .byte $24
 LCCCA:
     .byte $08
@@ -1869,6 +1908,7 @@ LCCDB:
     STA ObjState,Y              ; CCEA
     RTS                         ; CCED
 LCCEE:
+; data region $0BCCEE-$0BCCEE (table): bank 05E $CCEE: byte 0 of the 3-byte parameter block $CCEE-$CCF0 ($25) placed after the code of the routine at $CCDB, which reads it with an absolute address: LDA $CCEE at $CCDB, followed by STA ObjFrame,Y (the instruction runs in recordings)
     .byte $25
 LCCEF:
     .byte $08
@@ -1891,6 +1931,7 @@ LCD00:
     STA ObjState,Y              ; CD0F
     RTS                         ; CD12
 LCD13:
+; data region $0BCD13-$0BCD13 (table): bank 05E $CD13: byte 0 of the 3-byte parameter block $CD13-$CD15 ($26) placed after the code of the routine at $CD00, which reads it with an absolute address: LDA $CD13 at $CD00, followed by STA ObjFrame,Y (the instruction runs in recordings)
     .byte $26
 LCD14:
     .byte $08
@@ -1913,6 +1954,7 @@ LCD25:
     STA ObjState,Y              ; CD34
     RTS                         ; CD37
 LCD38:
+; data region $0BCD38-$0BCD38 (table): bank 05E $CD38: byte 0 of the 3-byte parameter block $CD38-$CD3A ($27) placed after the code of the routine at $CD25, which reads it with an absolute address: LDA $CD38 at $CD25, followed by STA ObjFrame,Y (the instruction runs in recordings)
     .byte $27
 LCD39:
     .byte $08
@@ -1932,6 +1974,7 @@ LCD4A:
     JSR ReplaceWithItem         ; CD50
     RTS                         ; CD53
 LCD54:
+; data region $0BCD54-$0BCD54 (table): bank 05E $CD54: the one-byte parameter at $CD54 ($00) placed after the code of the routine at $CD4A, which reads it with an absolute address: LDA $CD54 at $CD4A, followed by STA ObjActive,Y (the instruction runs in recordings)
     .byte $00
 LCD55:
     JMP StartObjectMoveTimer    ; CD55
@@ -2132,6 +2175,7 @@ LCE97:
     JSR MoveObject              ; CEA6
     RTS                         ; CEA9
 LCEAA:
+; data region $0BCEAA-$0BCEAA (table): bank 05E $CEAA: byte 0 of the 4-byte parameter block $CEAA-$CEAD ($40) placed after the code of the routine at $CE70, which reads it with an absolute address: LDA $CEAA at $CE7E, followed by STA ObjTimerLo,Y (the instruction runs in recordings)
     .byte $40
 LCEAB:
     .byte $00
@@ -2163,6 +2207,7 @@ LCED5:
     JSR MoveObject              ; CEE4
     RTS                         ; CEE7
 LCEE8:
+; data region $0BCEE8-$0BCEE8 (table): bank 05E $CEE8: byte 0 of the 4-byte parameter block $CEE8-$CEEB ($40) placed after the code of the routine at $CEAE, which reads it with an absolute address: LDA $CEE8 at $CEBC, followed by STA ObjTimerLo,Y (the instruction runs in recordings)
     .byte $40
 LCEE9:
     .byte $00
@@ -2183,6 +2228,7 @@ LCEEC:
     JSR AddThousandPoints       ; CF06
     RTS                         ; CF09
 LCF0A:
+; data region $0BCF0A-$0BCF0A (table): bank 05E $CF0A: byte 0 of the 3-byte parameter block $CF0A-$CF0C ($2F) placed after the code of the routine at $CEEC, which reads it with an absolute address: LDA $CF0A at $CEF4, followed by STA ObjFrame,Y (the instruction runs in recordings)
     .byte $2F
 LCF0B:
     .byte $08
@@ -2205,6 +2251,7 @@ LCF1C:
     STA ObjState,Y              ; CF2B
     RTS                         ; CF2E
 LCF2F:
+; data region $0BCF2F-$0BCF2F (table): bank 05E $CF2F: byte 0 of the 3-byte parameter block $CF2F-$CF31 ($30) placed after the code of the routine at $CF1C, which reads it with an absolute address: LDA $CF2F at $CF1C, followed by STA ObjFrame,Y (the instruction runs in recordings)
     .byte $30
 LCF30:
     .byte $08
@@ -2227,6 +2274,7 @@ LCF41:
     STA ObjState,Y              ; CF50
     RTS                         ; CF53
 LCF54:
+; data region $0BCF54-$0BCF54 (table): bank 05E $CF54: byte 0 of the 3-byte parameter block $CF54-$CF56 ($31) placed after the code of the routine at $CF41, which reads it with an absolute address: LDA $CF54 at $CF41, followed by STA ObjFrame,Y (the instruction runs in recordings)
     .byte $31
 LCF55:
     .byte $08
@@ -2249,6 +2297,7 @@ LCF66:
     STA ObjState,Y              ; CF75
     RTS                         ; CF78
 LCF79:
+; data region $0BCF79-$0BCF79 (table): bank 05E $CF79: byte 0 of the 3-byte parameter block $CF79-$CF7B ($32) placed after the code of the routine at $CF66, which reads it with an absolute address: LDA $CF79 at $CF66, followed by STA ObjFrame,Y (the instruction runs in recordings)
     .byte $32
 LCF7A:
     .byte $08
@@ -2271,6 +2320,7 @@ LCF8B:
     STA ObjState,Y              ; CF9A
     RTS                         ; CF9D
 LCF9E:
+; data region $0BCF9E-$0BCF9E (table): bank 05E $CF9E: byte 0 of the 3-byte parameter block $CF9E-$CFA0 ($33) placed after the code of the routine at $CF8B, which reads it with an absolute address: LDA $CF9E at $CF8B, followed by STA ObjFrame,Y (the instruction runs in recordings)
     .byte $33
 LCF9F:
     .byte $08
@@ -2293,6 +2343,7 @@ LCFB0:
     STA ObjState,Y              ; CFBF
     RTS                         ; CFC2
 LCFC3:
+; data region $0BCFC3-$0BCFC3 (table): bank 05E $CFC3: byte 0 of the 3-byte parameter block $CFC3-$CFC5 ($34) placed after the code of the routine at $CFB0, which reads it with an absolute address: LDA $CFC3 at $CFB0, followed by STA ObjFrame,Y (the instruction runs in recordings)
     .byte $34
 LCFC4:
     .byte $08
@@ -2316,6 +2367,7 @@ LCFD5:
     STA RoundClearTimer+1       ; CFE7
     RTS                         ; CFEA
 LCFEB:
+; data region $0BCFEB-$0BCFEB (table): bank 05E $CFEB: byte 0 of the 3-byte parameter block $CFEB-$CFED ($01) placed after the code of the routine at $CFD5, which reads it with an absolute address: LDA $CFEB at $CFD8, followed by STA RoundClear (the instruction runs in recordings)
     .byte $01
 LCFEC:
     .byte $00
@@ -2820,6 +2872,7 @@ LD319:
     STA ObjShootable,Y          ; D3AE
     RTS                         ; D3B1
 LD3B2:
+; data region $0BD3B2-$0BD3B2 (table): bank 05E $D3B2: low byte of entry 0 ($8000) of the per-round spawn table pointers $D3B2 (4 words, then the 4 bank bytes at $D3BA), read by LDA $D3B2,Y at $D25E in the spawn code after UpdateEnemyFire with Y = Round * 2; a traced run of Earth'sstarfighter reads it there with Y = 0 (round 0)
     .addr B043_8000             ; D3B2
     .byte $01,$8D,$00,$80,$93,$8C
 LD3BA:
@@ -2876,6 +2929,7 @@ MakeItemKind1:
     STA ObjSize,Y               ; D420
     RTS                         ; D423
 LD424:
+; data region $0BD424-$0BD424 (table): bank 05E $D424: byte 0 of the 9-byte parameter block $D424-$D42C ($01) placed after the code of MakeItemKind1 $D3ED, which reads it with an absolute address: LDA $D424 at $D3ED, followed by STA ObjActive,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $01
 LD425:
     .byte $1C
@@ -2915,6 +2969,7 @@ MakeItemKind2:
     STA ObjSize,Y               ; D460
     RTS                         ; D463
 LD464:
+; data region $0BD464-$0BD464 (table): bank 05E $D464: byte 0 of the 9-byte parameter block $D464-$D46C ($01) placed after the code of MakeItemKind2 $D42D, which reads it with an absolute address: LDA $D464 at $D42D, followed by STA ObjActive,Y (the instruction runs in recordings)
     .byte $01
 LD465:
     .byte $1D
@@ -2954,6 +3009,7 @@ MakeItemKind3:
     STA ObjSize,Y               ; D4A0
     RTS                         ; D4A3
 LD4A4:
+; data region $0BD4A4-$0BD4A4 (table): bank 05E $D4A4: byte 0 of the 9-byte parameter block $D4A4-$D4AC ($01) placed after the code of MakeItemKind3 $D46D, which reads it with an absolute address: LDA $D4A4 at $D46D, followed by STA ObjActive,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $01
 LD4A5:
     .byte $1E
@@ -2993,6 +3049,7 @@ MakeItemKind4:
     STA ObjSize,Y               ; D4E0
     RTS                         ; D4E3
 LD4E4:
+; data region $0BD4E4-$0BD4E4 (table): bank 05E $D4E4: byte 0 of the 9-byte parameter block $D4E4-$D4EC ($01) placed after the code of MakeItemKind4 $D4AD, which reads it with an absolute address: LDA $D4E4 at $D4AD, followed by STA ObjActive,Y (the instruction runs in recordings)
     .byte $01
 LD4E5:
     .byte $1F
@@ -3031,6 +3088,7 @@ GetTurnDirectionPlus:
     STA TurnDirection           ; D505
     RTS                         ; D508
 LD509:
+; data region $0BD509-$0BD510 (table): bank 05E $D509-$D510: entries 0-7 ($44-$60 in steps of 4) of the 32-byte turn table $D509-$D528, read by LDA $D509,Y at $D502 in GetTurnDirectionPlus $D4FB (called from $C8C8) with Y = ObjDirection >> 3, 0-31; these eight are the entries for directions $00-$38; entries 8-24 carry real CPU-read flags, no recording turns an object that moves in one of the first eight directions; the CPU-read flag of $D509 alone is the discarded read after the RTS at $D508
     .byte $44,$48,$4C,$50,$54,$58,$5C,$60,$84,$88,$8C,$90,$94,$98,$9C,$A0
     .byte $C4,$C4,$CC,$D0,$D4,$D8,$DC,$E0,$04
 ; data region $0BD522-$0BD528 (table): turn table $D509 entries $19-$1F, read by LDA $D509,Y at $D502 (Y = ObjDirection/8, 0-31)
@@ -3678,6 +3736,7 @@ InitEnemyShot:
     STA ObjY,Y                  ; DA02
     RTS                         ; DA05
 LDA06:
+; data region $0BDA06-$0BDA06 (table): bank 05E $DA06: byte 0 of the 7-byte parameter block $DA06-$DA0C ($01) placed after the code of InitEnemyShot $D9BA, which reads it with an absolute address: LDA $DA06 at $D9BD, followed by STA ObjActive,Y (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $01
 LDA07:
     .byte $28
@@ -3836,6 +3895,7 @@ LDB27:
     JSR DestroyObject           ; DB27
     JSR AddEnemyScore           ; DB2A
     RTS                         ; DB2D
+; data region $0BDB2E-$0BDB2E (unused): bank 05E $DB2E: a lone RTS between the RTS at $DB2D that ends the destroy-and-score tail ($DB27 JSR DestroyObject / JSR AddEnemyScore / RTS) and the RTS at $DB2F that the BCS at $DB3F of the next routine branches back to; no JSR/JMP operand, branch, table word or lo/hi immediate pair in banks 040-05F gives $DB2E, so nothing runs it; its CPU-read flag alone is the discarded read after the RTS at $DB2D
     .byte $60
 LDB2F:
     RTS                         ; DB2F
@@ -3972,6 +4032,7 @@ DrawStatusBarFrame:
     JSR MapRoundBank            ; DC25
     RTS                         ; DC28
 LDC29:
+; data region $0BDC29-$0BDC29 (sprite): bank 05E $DC29: first byte (Y position $08) of the status bar sprite data $DC29-$DC4E (nine 4-byte Y/tile/attribute/X entries, one more byte $80 and the $FF end mark), read by LDA $DC29,Y at $DBF8 in InitStatusBarSprites $DBF6, which starts with LDY #$00 and copies to $0700 until the $FF; a traced run of Earth'sstarfighter reads it there with Y = 0
     .byte $08,$0F,$18,$00,$08,$0D,$18,$08,$08,$0F,$18,$18,$08,$0F,$18,$20
     .byte $08,$0F,$18,$28,$08,$0F,$18,$30,$08,$0F,$18,$38,$10,$0E,$18,$00
     .byte $10,$0F,$18,$08,$80,$FF
@@ -4063,6 +4124,7 @@ LDCD5:
     STA Player1OverTimer+1      ; DCEF
     RTS                         ; DCF2
 LDCF3:
+; data region $0BDCF3-$0BDCF3 (table): bank 05E $DCF3: byte 0 of the 2-byte parameter block $DCF3-$DCF4 ($00) placed after the code of the routine at $DCD5, which reads it with an absolute address: LDA $DCF3 at $DCE6, followed by STA Player1OverTimer (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $00
 LDCF4:
     .byte $01
@@ -4083,6 +4145,7 @@ LDD03:
     STA GameOverTimer+1         ; DD11
     RTS                         ; DD14
 LDD15:
+; data region $0BDD15-$0BDD15 (table): bank 05E $DD15: byte 0 of the 2-byte parameter block $DD15-$DD16 ($00) placed after the code of the routine at $DCC3 and the routine at $DD03, which reads it with an absolute address: LDA $DD15 at $DCC8, followed by STA GameOverTimer (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there); LDA $DD15 at $DD08, followed by STA GameOverTimer (the instruction runs in recordings; a traced run of Earth'sstarfighter reads the byte there)
     .byte $00
 LDD16:
     .byte $01
@@ -4421,6 +4484,7 @@ LoadSceneChrBanks:
     JSR MapSceneBank            ; DFA4
     JSR LoadChrBankList         ; DFA7
     RTS                         ; DFAA
+; data region $0BDFAB-$0BDFAB (unused): bank 05E $DFAB: first byte of the $00 fill that runs from the RTS at $DFAA (end of LoadSceneChrBanks $DF93) to the end of the bank (the other 84 bytes are the region at $0BDFAC); no instruction operand, table word or lo/hi immediate pair in banks 040-05F gives $DFAB; that it is assembler fill is inferred from the unbroken run of $00; its CPU-read flag alone is the discarded read after the RTS at $DFAA
     .byte $00
 ; data region $0BDFAC-$0BDFFF (other): 84 bytes of $00 fill to the end of bank 05E
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

@@ -736,6 +736,7 @@ BlackOutScreen:
     JSR ClearPaletteBuffer      ; E550
     JSR EndFrame                ; E553
     RTS                         ; E556
+; data region $25E557-$25E557 (unused): bank 12F $E557: first byte (LDA opcode) of the routine at $E557 (LDA $18 / ORA #$20 / STA $18 / RTS), which sets bit 5 of the PPUCTRL shadow $18 (8x16 sprites); nothing reaches it: it follows the RTS at $E556, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 128-12F gives $E557; the read flag in the log is only the discarded read after the RTS at $E556; the bytes after it are noted at $E558
     .byte $A5
 ; data region $25E558-$25E55D (unused): code: rest of LDA PPUCTRL_Shadow / ORA #$20 / STA / RTS at $E557 (8x16 sprites), the counterpart of SetSprites8x8 at $E55E; nothing calls it
     .byte $18,$09,$20,$85,$18,$60
@@ -744,6 +745,7 @@ SetSprites8x8:
     AND #$DF                    ; E560
     STA PPUCTRL_Shadow          ; E562
     RTS                         ; E564
+; data region $25E565-$25E565 (unused): bank 12F $E565: first byte (LDA opcode) of the routine at $E565 (LDA #$FE / STA $05CD / JSR $E57B / RTS), which requests "stop all sounds" (SndRequest $05CD = $FE) and ends the frame (JSR $E57B); nothing reaches it: it follows the RTS at $E564, and no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 128-12F gives $E565; the read flag in the log is only the discarded read after the RTS at $E564; the bytes after it are noted at $E566
     .byte $A9
 ; data region $25E566-$25E574 (unused): code: two wrappers, LDA #$FE / STA SndRequest ($05CD) / JSR EndFrame / RTS at $E565 (stop all sounds) and STA SndRequest / JSR EndFrame / RTS at $E56C (request sound A); no JSR/JMP or pointer to $E565 or $E56C in the module's banks
     .byte $FE,$8D,$CD,$05,$20,$7B,$E5,$60,$8D,$CD,$05,$20,$7B,$E5,$60
@@ -1618,6 +1620,7 @@ LEB6A:
     TAY                         ; EB73
     RTS                         ; EB74
 LEB75:
+; data region $25EB75-$25EB75 (unused): bank 12F $EB75: entry 0 ($03) of the 4-byte attribute mask table at $EB75 ($03, $0C, $30, $C0: the two-bit field of each quadrant of an attribute byte), read by AND $EB75,Y at $EA7D in the attribute part of the kernel's screen block routine $E9E3-$EB74 with Y = 0-3 (AND #$40 and five LSR give 0 or 2 in $0F at $EA66, AND #$02 / LSR / CLC / ADC $0F / TAY add 0 or 1 at $EA74): Y = 0 is the top-left quadrant; in this game the routine is never run: nothing reaches that routine: no JSR/JMP operand or branch from outside gives an instruction address in $E9E3-$EB74, and no pointer word or lo/hi immediate pair in banks 128-12F gives its entry $E9E3; no recording reads the table (no read flag on $EB75-$EB78); entries 1-3 at $EB76 are counted as copies of bytes that other games read
     .byte $03,$0C,$30,$C0
 LEB79:
     .byte $00,$01,$02,$03,$00,$04,$08,$0C,$00,$10,$20,$30,$00,$40,$80,$C0

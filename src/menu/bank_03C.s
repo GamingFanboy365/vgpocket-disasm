@@ -133,6 +133,7 @@ B03C_80F1:
     RTS                         ; 80F5
 ApplySoundMute:
 ; sound driver, called when the mute request differs from the mute flag (CMP at $815B): A nonzero -> JMP $8013 (silence the APU); zero -> RestoreChannelVolume-style rewrite of channel 0 (JSR $811C, X = Y = 0) if channel 0 has a sound and channel 4 none; stores A in the channel register-offset byte, not in the mute flag
+; data region $0780F6-$07810C (unused): code: bank 03C $80F6-$810C, the sound driver routine ApplySoundMute $80F6 up to the opcode of LDY #$00 (its end is the region at $07810D): STA $055D / CMP #$00 / BEQ $8100 / JMP $8013 / LDA $050B / BNE $8111 / LDA $0507 / BEQ $8111 / LDX #$00 / LDY #$00, the same bytes as Fungi's $80F6, where it runs; its only caller is the JSR $80F6 at $8160 in the uncalled driver entry $8142 (see $07810D), and the word $80F6 occurs nowhere else in the menu's banks; the indexed reads LDA $8001,Y / $8002,Y / $8101,Y / $8102,Y of the object drawer ($F458-$F469, $F6F9-$F70A) are made after MapRom8000 has put the object's sprite bank at $8000, not this bank, whose $8001 is driver code; the CPU-read flags on $80F6 and $810C are discarded reads (after the RTS at $80F5; the taken BNE at $81F0 to $820C reads $810C)
     .byte $8D,$5D,$05,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$0B,$05,$D0,$0C,$AD
     .byte $07,$05,$F0,$07,$A2,$00,$A0
 ; data region $07810D-$078111 (unused): code: the end of ApplySoundMute ($80F6), whose only caller is the JSR $80F6 at $815E in the entry at $8142, which nothing calls (word hits for $8142 only in graphics banks 000-00F)
@@ -262,7 +263,9 @@ B03C_821D:
     BCC B03C_8248               ; 823D
     STA SndTriLinear            ; 823F
 ; data region $078242-$078242 (code): code reachable from executed code but not decoded: BCC fall-through at $823D
-    .byte $8D,$08
+    .byte $8D
+; data region $078243-$078243 (code): bank 03C $8243: the low operand byte of STA $4008 at $8242 in the sound driver, between the code regions at $078242 and $078244 (the fall-through of BCC $8248 at $823D and STA $0589 at $823F); its CPU-read flag alone is the discarded read of the taken BCS at $82C2 to $8343 (page crossing)
+    .byte $08
 ; data region $078244-$078247 (code): code reachable from executed code but not decoded: STA fall-through at $823F, reached by BCC fall-through at $823D
     .byte $40,$20,$AB,$8C
 B03C_8248:
@@ -1572,6 +1575,7 @@ B03C_8C81:
     LDX SndCurChannel           ; 8C81
     RTS                         ; 8C84
 B03C_8C85:
+; data region $078C85-$078C85 (code): bank 03C $8C85: the opcode of LDA #$30 (then STA $400C / JSR $8CAB / RTS in the code region at $078C86), the channel 3 entry of the per-channel end-of-sound jump table $8DF6 (word $8C85 at $8DFC, read by LDA $8DF6,X at $8C26/$8C2C with X = channel * 2 and * 2 + 1, then JMP ($00F2) at $8C34); its CPU-read flag alone is the discarded read after the RTS at $8C84
     .byte $A9
 ; data region $078C86-$078C8D (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $8C23
     .byte $30,$8D,$0C,$40,$20,$AB,$8C,$60
@@ -1641,6 +1645,7 @@ StartSoundRequest:
     LDA B03C_90BD,Y             ; 8CF3
     JSR StartSound              ; 8CF6
     RTS                         ; 8CF9
+; data region $078CFA-$078CFA (code): bank 03C $8CFA: the opcode of STA $05CB, first byte of the routine in the code region at $078CFB; reached by JMP $8CFA at $8532 (after LDA $8DDC,X / LDX $0558 / CMP #$37 / BCS in the sound driver's command decoder); its CPU-read flag alone is the discarded read after the RTS at $8CF9
     .byte $8D
 ; data region $078CFB-$078D0B (code): code reachable from executed code but not decoded: JMP at $8532, reached by BEQ at $88E4
     .byte $CB,$05,$A9,$3D,$20,$0C,$8D,$AD,$CB,$05,$20,$45,$80,$A8,$A9,$07
@@ -1752,6 +1757,7 @@ B03C_8DC3:
 B03C_8DDB:
     RTS                         ; 8DDB
 B03C_8DDC:
+; data region $078DDC-$078DDC (table): bank 03C $8DDC: entry 0 ($01) of the noise-note to sound number table read by LDA $8DDC,X at $8528 with X = the high nibble of the stream byte (LDA ($F0),Y at $850D and four LSR A; $F returns after writing $4015 and $C returns, any other value indexes the table, so 0 is a valid index for a stream byte $00-$0F); the line at $078DDD covers entries 1-11; the byte's CPU-read flag alone is the discarded read after the RTS at $8DDB
     .byte $01
 ; data region $078DDD-$078DE7 (table): noise-note to sound number table, 12 entries indexed by the note nibble (LDA $8DDC,X at $8528)
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B

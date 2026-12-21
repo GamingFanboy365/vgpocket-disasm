@@ -83,6 +83,7 @@ B016_A083:
 B016_A0A0:
     RTS                         ; A0A0
 B016_A0A1:
+; data region $02C0A1-$02C0A1 (table): bank 016 $A0A1: low byte of word 0 ($A0A3) of the anim-set list $A0A1 of type 1 (type table word at $A003, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A0A2, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A0A0
     .addr B016_A0A3             ; A0A1
 B016_A0A3:
     .addr B016_A0A5             ; A0A3
@@ -94,6 +95,7 @@ B016_A0A7:
 B016_A0B1:
     RTS                         ; A0B1
 B016_A0B2:
+; data region $02C0B2-$02C0B2 (table): bank 016 $A0B2: low byte of word 0 ($A0B4) of the anim-set list $A0B2 of type 2 (type table word at $A005, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1); no recording sets up this type, and the line at $02C0B3 covers the high byte by the same pointer; its own CPU-read flag is the discarded read after the RTS at $A0B1
     .byte $B4
 ; data region $02C0B3-$02C0B3 (table): bank 016 $A0B3-$A0B3: word 0 ($A0B2) of the anim-set list $A0B2 of type 2 (bank 016): pointer $A0B4, read by EVTCVTFun $E702 at the list + (ObjAnimSet & $F0) / 8
     .byte $A0
@@ -135,6 +137,7 @@ B016_A0E9:
     JSR SetStateMajor           ; A0FA
     RTS                         ; A0FD
 B016_A0FE:
+; data region $02C0FE-$02C0FE (table): bank 016 $A0FE: low byte of word 0 ($A100) of the anim-set list $A0FE of type 4 (type table word at $A009, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A0FF, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A0FD
     .addr B016_A100             ; A0FE
 B016_A100:
     .addr B016_A102             ; A100
@@ -146,6 +149,7 @@ B016_A104:
 B016_A10D:
     RTS                         ; A10D
 B016_A10E:
+; data region $02C10E-$02C10E (table): bank 016 $A10E: low byte of word 0 ($A110) of the anim-set list $A10E of type 6 (type table word at $A00D, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A10F, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A10D
     .addr B016_A110             ; A10E
 B016_A110:
     .addr B016_A112             ; A110
@@ -157,6 +161,7 @@ B016_A114:
 B016_A11D:
     RTS                         ; A11D
 B016_A11E:
+; data region $02C11E-$02C11E (table): bank 016 $A11E: low byte of word 0 ($A120) of the anim-set list $A11E of type 5 (type table word at $A00B, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A11F, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A11D
     .addr B016_A120             ; A11E
 B016_A120:
     .addr B016_A122             ; A120
@@ -168,6 +173,7 @@ B016_A124:
 B016_A132:
     RTS                         ; A132
 B016_A133:
+; data region $02C133-$02C133 (table): bank 016 $A133: low byte of word 0 ($A135) of the anim-set list $A133 of type 8 (type table word at $A011, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A134, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A132
     .addr B016_A135             ; A133
 B016_A135:
     .addr B016_A137             ; A135
@@ -179,6 +185,7 @@ B016_A139:
 B016_A142:
     RTS                         ; A142
 B016_A143:
+; data region $02C143-$02C143 (table): bank 016 $A143: low byte of word 0 ($A145) of the anim-set list $A143 of type 7 (type table word at $A00F, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A144, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A142
     .addr B016_A145             ; A143
 B016_A145:
     .addr B016_A147             ; A145
@@ -190,6 +197,7 @@ B016_A149:
 B016_A152:
     RTS                         ; A152
 B016_A153:
+; data region $02C153-$02C153 (table): bank 016 $A153: low byte of word 0 ($A155) of the anim-set list $A153 of type 9 (type table word at $A013, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A154, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A152
     .addr B016_A155             ; A153
 B016_A155:
     .addr B016_A157             ; A155
@@ -305,6 +313,7 @@ B016_A204:
 B016_A21D:
     RTS                         ; A21D
 B016_A21E:
+; data region $02C21E-$02C21E (table): bank 016 $A21E: low byte of word 0 ($A220) of the anim-set list $A21E of type 10 (type table word at $A015, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A21F, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A21D
     .addr B016_A220             ; A21E
 B016_A220:
     .addr B016_A222             ; A220
@@ -528,6 +537,7 @@ B016_A3CF:
     BNE B016_A3CF               ; A3D8
     RTS                         ; A3DA
 B016_A3DB:
+; data region $02C3DB-$02C3DB (palette): bank 016 $A3DB: first byte ($0F) of the 16 Aero Engine sprite palette bytes $A3DB-$A3EA, read by LDA $A3DB,X at $A3C2 (X = 0-15, to PaletteCopy+16) and at $A3CF (X = 0-7, to the backup $0647) in AeroEngineInitPalettes; a traced run of Aero Engine reads it at both with X = 0
     .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$01,$21,$30,$0F,$06,$17,$38
 AeroEngineUpdateHitFlash:
 ; every 4 frames while $0661 is set: jump table on $0661
@@ -871,6 +881,7 @@ AeroEngineMoveShot:
     ADC ObjAnimSet,X            ; A61C
     STA ShotX,X                 ; A61F
     CLC                         ; A622
+; data region $02C623-$02C623 (code): bank 016 $A623: opcode of ADC #$07, between CLC at $A622 and the code region at $02C624 (its operand, then CMP #$0E / BCC $A657 / ...): straight-line code in AeroEngineMoveShot that no recording runs; its CPU-read flag alone is the discarded read of the taken branch at $A6F3 (page crossing)
     .byte $69
 ; data region $02C624-$02C635 (code): bank 016 $A624-$A635: ADC #$07 / CMP #$0E / BCC $A657 / LDA $0420,X / CLC / ADC $0440,X / STA $0420,X / JMP $A647: straight-line code in AeroEngineMoveShot after CLC at $A622, reached when the BMI tests at $A60B/$A60E are not taken
     .byte $07,$C9,$0E,$90,$2E,$BD,$20,$04,$18,$7D,$40,$04,$9D,$20,$04,$4C
@@ -1403,6 +1414,7 @@ B016_ABAF:
     JSR AeroEngineUpdateInvincibility; ABAF
     RTS                         ; ABB2
 B016_ABB3:
+; data region $02CBB3-$02CBB3 (table): bank 016 $ABB3: low byte of word 0 ($ABC3) of the four-word jump table $ABB3, read by LDA $ABB3,X at $AB7F (high byte by the LDA at $AB84, then JSR JmpE0) with X = (PadHeld1 AND 3) * 2, the left/right bits; a traced run of Aero Engine reads it there with X = 0
     .addr B016_ABC3             ; ABB3
     .addr B016_ABD9             ; ABB5
     .addr B016_ABE8             ; ABB7
@@ -1426,6 +1438,7 @@ B016_ABCE:
 B016_ABD0:
     RTS                         ; ABD0
 B016_ABD1:
+; data region $02CBD1-$02CBD2 (unused): bank 016 $ABD1-$ABD2: entries 0 and 1 ($01, $02) of the 8-byte step table $ABD1 ($01-$05, $04, $03, $02), read by ADC/SBC $ABD1,Y at $ABDC/$ABEB/$ABFA/$AC11 with Y = PlayerMoveSpeed $D2; the only store to $D2 in banks 010-01F is STA $D2 at $F9FA after LDA #$02, so Y is always 2 and only entry 2 ($ABD3) is read; the same table as Air War's $AA83
     .byte $01,$02,$03
 ; data region $02CBD4-$02CBD8 (table): bank 016 $ABD4-$ABD8: entries 3-7 of the 8-byte step table $ABD1 ($01-$05-$02), read by ADC/SBC $ABD1,Y at $ABDC/$ABEB/$ABFA/$AC11 with Y = PlayerMoveSpeed
     .byte $04,$05,$04,$03,$02
@@ -1480,6 +1493,7 @@ B016_AC1A:
 B016_AC24:
     RTS                         ; AC24
 B016_AC25:
+; data region $02CC25-$02CC25 (table): bank 016 $AC25: entry 0 (1 shot, power 0) of the three-byte shot-count table $AC25, read by LDA $AC25,Y at $AC2A and LDX $AC25,Y at $AC35 in AeroEngineFireShots with Y = ShotPower $D9, which is 0 from InitShooterPlayer (STX $D9 at $FA11) until the first INC $D9 at $B5A8, so every shot before a power-up reads entry 0; the index range is 0-2 (INC only while it is not 2)
     .byte $01
 ; data region $02CC26-$02CC27 (table): bank 016 $AC26-$AC27: entries 1-2 of the shot-count table $AC25 ($01-$03), read by LDA $AC25,Y at $AC2A in AeroEngineFireShots (and LDX $AC25,Y at $AC35) with Y = ShotPower
     .byte $02,$03
@@ -1639,6 +1653,7 @@ B016_AD33:
 B016_AD40:
     RTS                         ; AD40
 B016_AD41:
+; data region $02CD41-$02CD41 (table): bank 016 $AD41: low byte of entry 0 ($AD47, a lone RTS) of the three-word Aero Engine shot handler table $AD41, read by LDA $AD41,Y at $A5D0 in AeroEngineRunShot with Y = 2 * shot type; the high byte is the table line at $02CD42, read by the next LDA at $A5D5; not shown: that a shot of type 0 is ever run (entry 1 holds the same $AD47 and is the one recordings read)
     .byte $47
 B016_AD42:
 ; data region $02CD42-$02CD42 (table): bank 016 $AD42-$AD42: high byte of entry 0 ($AD47) of the shot handler table $AD41, read by LDA $AD41,Y / $AD42,Y at $A5D0/$A5D5 in AeroEngineRunShot with Y = 2 * shot type, then JMP ($00E0)
@@ -1649,6 +1664,7 @@ B016_AD42:
 B016_AD47:
     RTS                         ; AD47
 B016_AD48:
+; data region $02CD48-$02CD48 (table): bank 016 $AD48: low byte of entry 0 ($AD98, a lone RTS) of the Aero Engine enemy handler table $AD48 (40 entries), read by LDA $AD48,Y at $A6A0 in AeroEngineRunEnemy with Y = 2 * enemy type; the high byte is the table line at $02CD49, read by the next LDA at $A6A5; not shown: that an enemy of type 0 is ever run (no recording executes $AD98)
     .byte $98
 B016_AD49:
 ; data region $02CD49-$02CD49 (table): bank 016 $AD49-$AD49: high byte of entry 0 ($AD98) of the enemy handler table $AD48 (40 entries), read by LDA $AD48,Y / $AD49,Y at $A6A0/$A6A5 in AeroEngineRunEnemy with Y = 2 * enemy type, then JMP ($00E0)
@@ -1892,6 +1908,7 @@ B016_AF38:
 AeroEngineEnemyFly:
 ; phase 3: RTS
     RTS                         ; AF39
+; data region $02CF3A-$02CF3A (code): bank 016 $AF3A: opcode of JSR $DE9E, the first instruction of the enemy handler $AF3A (entry 8, word at $AD58, of the enemy handler table $AD48; AeroEngineRunEnemy jumps through it); the rest is the code region at $02CF3B; its CPU-read flag alone is the discarded read after the RTS at $AF39
     .byte $20
 ; data region $02CF3B-$02CFE3 (code): bank 016 $AF3B-$AFE3: enemy handlers $AF3A (entry 8 of the enemy handler table $AD48: JSR $DE9E / ... / JSR $DA9D / RTS) and $AF4E (entry 9: phases on $0570,X, bullets through FindFreeBulletSlots $FB7C, subroutine $AFC3), and the start of $AFDE (entry 10: LDA $0570,X / JSR JumpTableY), reached by JMP ($00E0) at $A6AA
     .byte $9E,$DE,$BD,$B0,$04,$10,$01,$60,$A9,$02,$20,$71,$DD,$A0,$02,$20
@@ -1934,6 +1951,7 @@ B016_B0A4:
 B016_B0A5:
     RTS                         ; B0A5
 B016_B0A6:
+; data region $02D0A6-$02D0A6 (table): bank 016 $B0A6: low byte of entry 0 ($B0CA) of the Aero Engine bullet handler table $B0A6, read by LDA $B0A6,Y at $A767 in AeroEngineRunBullet with Y = 2 * bullet type; the high byte is the table line at $02D0A7, read by the next LDA at $A76C; not shown: that a bullet of type 0 is ever run (no recording executes $B0CA)
     .byte $CA
 B016_B0A7:
 ; data region $02D0A7-$02D0A7 (table): bank 016 $B0A7-$B0A7: high byte of entry 0 of the bullet handler table $B0A6, read by LDA $B0A6,Y / $B0A7,Y at $A767/$A76C in AeroEngineRunBullet with Y = 2 * bullet type, then JMP ($00E0)
@@ -2087,8 +2105,10 @@ B016_B1E4:
 ; data region $02D1F1-$02D1F2 (unused): bank 016 $B1F1-$B1F2: two bytes $08 $08 between the JMP $B10F at $B1EE that ends the loop-end wave command and the uncalled routine $B1F3. Certain: nothing reads or runs them: no absolute operand, data word or lo/hi immediate pair in bank 016 or the fixed banks 01E/01F gives $B1F1/$B1F2 (no instruction of bank 016 loads the immediate $B1), no indexed operand of decoded code has its base in the 255 bytes below, the instruction before them is a JMP, and no recording touches them. Air War has the same two bytes at $B40C (bank 015) before its copy of the routine ($B40E). Inferred: constants that belonged to that uncalled routine, which asks for 8 free enemy slots (LDA #$08 / JSR $B267 at $B21B) and creates 8 enemies per mask bit (CPY #$08 at $B23D)
     .byte $08,$08
 ; data region $02D1F3-$02D1F4 (unused): bank 016 $B1F3-$B1F4: start of a routine $B1F3 that nothing in bank 016 calls or points to (LDA #$B2 / STA $E9 / LDA #$5A / STA $E8 / JSR AllocEnemyChrBank $FBC7 / ...): the same routine as the unused $B40E in Air War (bank 015); the JMP $B1F3 operands at $B1C6/$B1D5/$B1E4 are in bank 018 and jump within it, and no recording executes it
-    .byte $A9,$B2,$85,$E9,$A9,$5A,$85,$E8,$20,$C7,$FB,$90,$03,$4C,$45,$B2
-    .byte $A0,$01,$B1,$CD,$85,$E0,$C8,$B1
+    .byte $A9,$B2
+; data region $02D1F5-$02D1FF (unused): bank 016 $B1F5-$B1FF: STA $E9 / LDA #$5A / STA $E8 / JSR AllocEnemyChrBank $FBC7 / BCC $B203, the middle of the routine $B1F3 that nothing calls (its start is the unused region at $02D1F3, its end the one at $02D20B): no JSR/JMP operand, table word or lo/hi immediate pair in bank 016 or the fixed banks gives $B1F3-$B1FF (the byte pairs $FE,$B1 at $B172/$B186 are the operand end of JMP $FE8B followed by an LDA ($CD),Y opcode); the CPU-read flag on $B1F5 is the discarded read of the taken branch at $B108 (page crossing)
+    .byte $85,$E9,$A9,$5A,$85,$E8,$20,$C7,$FB,$90,$03,$4C,$45,$B2,$A0,$01
+    .byte $B1,$CD,$85,$E0,$C8,$B1
 ; data region $02D20B-$02D249 (unused): bank 016 $B20B-$B249: rest of the routine $B1F3 that nothing calls (see the line at $B1F3): mask loop over the 15 bits at ($CD)+1, JSR $B267, JSR $FD74, ORA $B24A,Y / LDA $B252,Y into $0490,X, ending LDA #$03 / JMP AdvanceWaveScript $FE8B at $B245-$B249
     .byte $CD,$85,$E1,$A9,$0F,$85,$D0,$46,$E1,$66,$E0,$B0,$03,$4C,$41,$B2
     .byte $A9,$08,$20,$67,$B2,$30,$03,$4C,$45,$B2,$A0,$00,$98,$48,$20,$74
@@ -2334,6 +2354,7 @@ AeroEngineGetEnemyBox:
     ADC #$04                    ; B488
     STA WorkHalfHeight          ; B48A
     RTS                         ; B48C
+; data region $02D48D-$02D48D (code): bank 016 $B48D: opcode of LDX #$0F, the first instruction of the subroutine $B48D (loop over the 16 enemy slots, JSR $B4E5 for each live one), called by JSR $B48D at $B14D and JMP $B48D at $B49A; the rest is the code region at $02D48E; its CPU-read flag alone is the discarded read after the RTS at $B48C
     .byte $A2
 ; data region $02D48E-$02D499 (code): bank 016 $B48E-$B499: subroutine $B48D called by JSR at $B14D (in code reached from handler $B14D, entry 41 of the Aero Engine wave-script command table $B291) (instructions decoded from that entry)
     .byte $0F,$B5,$B0,$10,$03,$20,$E5,$B4,$CA,$10,$F6,$60
@@ -2580,6 +2601,7 @@ B016_B676:
     JMP (WorkVecX)              ; B692
 B016_B695:
     RTS                         ; B695
+; data region $02D696-$02D696 (unused): bank 016 $B696: opcode $4C of the JMP $B702 whose operand is the unused region at $02D697: no JSR/JMP operand, table word or lo/hi immediate pair in bank 016 or the fixed banks gives $B696, and the RTS at $B695 ends the code before it
     .byte $4C
 ; data region $02D697-$02D698 (unused): bank 016 $B697-$B698: operand of JMP $B702 at $B696, after the RTS at $B695: no operand, data word or lo/hi immediate pair in bank 016 gives $B696, and no recording executes it
     .byte $02,$B7
@@ -2712,6 +2734,7 @@ B016_B7AB:
     DEY                         ; B7AB
     BPL B016_B761               ; B7AC
     RTS                         ; B7AE
+; data region $02D7AF-$02D7AF (unused): bank 016 $B7AF: opcode $4C of the JMP $B56E whose operand is the unused region at $02D7B0: no JSR/JMP operand, table word or lo/hi immediate pair in bank 016 or the fixed banks gives $B7AF, and the RTS at $B7AE ends the code before it; the same leftover as Air War's JMP $B7D8 at $B9F0
     .byte $4C
 ; data region $02D7B0-$02D7B1 (unused): bank 016 $B7B0-$B7B1: operand of JMP $B56E at $B7AF, after the RTS at $B7AE: no operand, data word or lo/hi immediate pair in bank 016 gives $B7AF, and no recording executes it
     .byte $6E,$B5
@@ -2789,6 +2812,7 @@ B016_B9EB:
     BNE B016_B9EB               ; B9F4
     RTS                         ; B9F6
 B016_B9F7:
+; data region $02D9F7-$02D9F7 (map): bank 016 $B9F7: first of the 192 status bar tile bytes $B9F7-$BAB6 that the loop at $B9D2-$B9DD writes to PPU $2C00 (LDA $B9F7,X at $B9D4, X = 0-$BF, STA PPUDATA); a traced run of Aero Engine reads it there with X = 0
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $01,$02,$03,$04,$04,$04,$05,$06,$07,$06,$08,$04,$04,$04,$09,$0A
@@ -3024,6 +3048,7 @@ B016_BC36:
     STA PPUDATA                 ; BC83
     RTS                         ; BC86
 B016_BC87:
+; data region $02DC87-$02DC87 (table): bank 016 $BC87: entry 0 (tile $17, digit 0) of the Aero Engine digit tile table $BC87, read by the fourteen LDA $BC87,X at $BBF3-$BC80 with X = a decimal digit of the status bar counters; a traced run of Aero Engine reads it at all of them with X = 0
     .byte $17,$18
 ; data region $02DC89-$02DC90 (table): bank 016 $BC89-$BC90: entries 2-9 of the digit tile table $BC87, read by LDA $BC87,X at $BC76/$BC80 and $BBF3-$BC80 with X = a decimal digit
     .byte $19,$1A,$1B,$1C,$2A,$2B,$2C,$2D

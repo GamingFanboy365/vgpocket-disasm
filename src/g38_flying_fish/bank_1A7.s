@@ -1240,6 +1240,7 @@ ClearObjectAccelX:
     STA ObjAccelXLo,X           ; EB84
     STA ObjAccelXHi,X           ; EB87
     RTS                         ; EB8A
+; data region $34EB8B-$34EB8B (unused): bank 1A7 $EB8B: opcode byte ($20) of JSR $EB73, the first instruction of the routine $EB8B-$EB91 that nothing calls (JSR $EB73, JSR $EB73, RTS), the rest of which is noted at $EB8C; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 1A0-1A7 gives $EB8B and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $EB8A
     .byte $20
 ; data region $34EB8C-$34EB91 (unused): code: the routine at $EB8B (JSR $EB73 / JSR $EB73 / RTS: ClearObjectAccelY twice, where ClearObjectAccelY and ClearObjectAccelX were likely meant); no JSR/JMP or pointer to $EB8B in the module's banks (the recorded read of $EB8B is the dummy read of the RTS at $EB8A)
     .byte $73,$EB,$20,$73,$EB,$60
@@ -1257,6 +1258,7 @@ ClearObjectVelX:
     STA ObjSpeedXLo,X           ; EBA3
     STA ObjSpeedXHi,X           ; EBA6
     RTS                         ; EBA9
+; data region $34EBAA-$34EBAA (unused): bank 1A7 $EBAA: opcode byte ($20) of JSR $EB92, the first instruction of the routine $EBAA-$EBB0 that nothing calls (JSR $EB92, JSR $EB92, RTS), the rest of which is noted at $EBAB; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 1A0-1A7 gives $EBAA and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $EBA9
     .byte $20
 ; data region $34EBAB-$34EBCD (unused): code: the routine at $EBAA (JSR ClearObjectVelY $EB92 twice / RTS), $EBB1 (ObjYLo minus ObjStepYLo $0BDB,X / RTS), $EBBC (ObjXLo minus ObjStepXLo $0C1A,X / RTS) and $EBC7 (JSR $EBB1 / JSR $EBBC / RTS); $EBAA and $EBC7 have no JSR/JMP or pointer, $EBB1 is called only from $EBC7 and $EBBC only from $EBC7 and the never-called object-against-map routines at $ED3F-$F3C1
     .byte $92,$EB,$20,$92,$EB,$60,$BD,$54,$08,$38,$FD,$DB,$0B,$9D,$54,$08
@@ -1308,6 +1310,7 @@ LEC0E:
     TAX                         ; EC17
     BNE LEC0E                   ; EC18
     RTS                         ; EC1A
+; data region $34EC1B-$34EC1B (unused): bank 1A7 $EC1B: opcode byte ($85) of STA $04, the first instruction of the routine $EC1B-$EC37 that nothing calls (STA $04, LDA #$00, STA $05, ASL $04, ROL $05, ASL $04, ROL $05, LDA $04, ... JSR $EBCE, RTS), the rest of which is noted at $EC1C; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 1A0-1A7 gives $EC1B and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $EC1A
     .byte $85
 ; data region $34EC1C-$34EC37 (unused): code: the routine at $EC1B (STA $04, $04/$05 = A * 4 with no table base added, LDY #$00 / JSR SetObjectSpeed / RTS); no JSR/JMP or pointer to $EC1B in the module's banks
     .byte $04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18
@@ -1417,6 +1420,7 @@ InitObject:
     LDA #$80                    ; ED10
     STA ObjConvert,X            ; ED12
     RTS                         ; ED15
+; data region $34ED16-$34ED16 (unused): bank 1A7 $ED16: opcode byte ($BD) of LDA $093B,X, the first instruction of the routine $ED16-$ED2A that nothing calls (LDA $093B,X, CLC, ADC #$01, CMP $0950,X, BNE $ED2A, LDA $0911,X, CLC, ADC #$01, CMP $0926,X, RTS), the rest of which is noted at $ED17; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 1A0-1A7 gives $ED16 and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $ED15
     .byte $BD
 ; data region $34ED17-$34ED3D (unused): code: the routines at $ED16 (Z set when ObjAnimFrame + 1 = ObjAnimFrames and ObjAnimTick + 1 = ObjAnimTicks, i.e. the last tick of the animation; RTS at $ED2A) and $ED2B (ORs the six speed bytes $0965-$09CE,X: Z set when the object stands still; RTS at $ED3D); no JSR/JMP or pointer to $ED16 or $ED2B in the module's banks (the recorded read of $ED16 is the dummy read of the RTS at $ED15)
     .byte $3B,$09,$18,$69,$01,$DD,$50,$09,$D0,$09,$BD,$11,$09,$18,$69,$01
@@ -1425,6 +1429,7 @@ InitObject:
 EmptyStub:
 ; evidence: lone RTS; called from 1A5 B03D
     RTS                         ; ED3E
+; data region $34ED3F-$34ED3F (unused): bank 1A7 $ED3F: opcode byte ($BD) of LDA $0854,X, the first instruction of the routine $ED3F-$ED53 that nothing calls (LDA $0854,X, STA $12, LDA $0869,X, STA $13, LDA $0893,X, STA $14, LDA $08A8,X, STA $15, RTS), the rest of which is noted at $ED40; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 1A0-1A7 gives $ED3F and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $ED3E
     .byte $BD
 ; data region $34ED40-$34EDBB (unused): code: the routines at $ED3F (object position into $12-$15), $ED54 (Y position plus the hitbox bottom or top by ObjFlags bit 7 into $12/$13, X into $14/$15) and $ED92 (Y position minus the other side), part of the object-against-map routines at $ED3F-$F3C1, which call one another (and $E1E9 JumpTableA, MapRom8000, $E49A, $EB9E, $EBBC) but have no JSR/JMP or pointer from outside them
     .byte $54,$08,$85,$12,$BD,$69,$08,$85,$13,$BD,$93,$08,$85,$14,$BD,$A8
@@ -1526,9 +1531,11 @@ EmptyStub:
     .byte $F0,$07,$90,$05,$A9,$00,$9D,$DB,$0B,$60,$BD,$1A,$0C,$C9,$80,$B0
     .byte $13,$A5,$80,$29,$01,$F0,$07,$BD,$93,$08,$C9,$80,$B0,$06,$A9,$00
     .byte $9D,$1A,$0C,$60,$BD,$1A,$0C,$C9,$80,$90,$14,$A5,$80,$29,$02,$F0
-    .byte $09,$BD,$93,$08,$C9,$80,$F0,$07,$90,$05,$A9,$00,$9D,$1A,$0C,$60
-    .byte $A5,$80,$29,$04,$F0,$13,$BD,$54,$08,$38,$E5,$7E,$C9,$78,$F0,$09
-    .byte $90,$07,$A5,$7E,$18,$69,$01,$85,$7E,$A5,$80,$29,$08,$F0,$11
+    .byte $09,$BD,$93,$08,$C9,$80,$F0,$07,$90,$05,$A9
+; data region $34F303-$34F326 (unused): bank 1A7 $F303-$F326: never-run kernel code between the notes at $F078 and $F327, part of the object-against-map routines $ED3F-$F3C1 that nothing outside them calls: the operand byte of LDA #$00 at $F302, STA $0C1A,X and the RTS at $F307 (end of routine $F2EC), then the start of routine $F308 (LDA $80, AND #$04, BEQ $F321, LDA $0854,X, SEC, SBC $7E, CMP #$78, BEQ $F321, BCC $F321, LDA $7E, CLC, ADC #$01, STA $7E, $F321 LDA $80, AND #$08, BEQ with its operand at $F326); every byte decodes in line with the code noted on both sides; $F308 is called only by JSR $F308 at $F26A inside the same never-run block (routine $F24A): no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 1A0-1A7 gives $F308 anywhere else and no branch targets it (the pair at $F26B is that JSR operand); no instruction in the range ran in the recordings: the two flags are discarded reads of page-crossing branches, $F303 from the branch at $F3E1 and $F326 from the branch at $F3D3
+    .byte $00,$9D,$1A,$0C,$60,$A5,$80,$29,$04,$F0,$13,$BD,$54,$08,$38,$E5
+    .byte $7E,$C9,$78,$F0,$09,$90,$07,$A5,$7E,$18,$69,$01,$85,$7E,$A5,$80
+    .byte $29,$08,$F0,$11
 ; data region $34F327-$34F3C1 (unused): code: the end of $F308 and the routines at $F369, $F385, $F39F and $F3AE (RTS at $F3C1, just before DrawObjects), part of the object-against-map routines at $ED3F-$F3C1, which call one another but have no JSR/JMP or pointer from outside them
     .byte $BD,$54,$08,$38,$E5,$7E,$C9,$78,$B0,$07,$A5,$7E,$38,$E9,$01,$85
     .byte $7E,$A5,$80,$29,$04,$F0,$13,$BD,$93,$08,$38,$E5,$7F,$C9,$80,$F0
@@ -2200,6 +2207,7 @@ LF8F1:
     CPX #$15                    ; F8F2
     BNE LF8DF                   ; F8F4
     RTS                         ; F8F6
+; data region $34F8F7-$34F8F7 (unused): bank 1A7 $F8F7: opcode byte ($A2) of LDX #$00, the first instruction of the routine $F8F7-$F918 that nothing calls (LDX #$00, LDA $09E3,X, AND #$40, BEQ $F913, LDA $0A0D,X, AND #$80, BNE $F913, LDA $0854,X, ... BNE $F8F9, RTS), the rest of which is noted at $F8F8; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 1A0-1A7 gives $F8F7 and no branch targets it (the 3 byte pairs $F7,$F8 in banks 1A1/1A3 are graphics fetched by the PPU or lie in banks that hold no code); its only flag in the recordings is the discarded read after the RTS at $F8F6
     .byte $A2
 ; data region $34F8F8-$34F918 (unused): code: the routine at $F8F7 (for the 21 object slots: when ObjConvert bit 6 is set and ObjMoveMask bit 7 clear, copy ObjYLo/ObjXLo to ObjDispY/ObjDispX; RTS at $F918), right after the object update loop; no JSR/JMP or pointer to $F8F7 in the code banks (the recorded read of $F8F7 is the dummy read of the RTS at $F8F6; word hits only in graphics banks 1A1 and 1A3)
     .byte $00,$BD,$E3,$09,$29,$40,$F0,$13,$BD,$0D,$0A,$29,$80,$D0,$0C,$BD

@@ -166,6 +166,7 @@ B1B3_A141:
     JSR StopObjectXY            ; A141
     RTS                         ; A144
 B1B3_A145:
+; data region $366145-$366145 (table): bank 1B3 $A145: first byte of the action record of action 1 of object type 0 (low byte of its handler word $A14F); it is reached through the word $A145 at $A011 and read by LDA ($04),Y at $E9A7 (Y = 0) in EVTCVTFun (bank 1B7) when such an object is converted; the bytes after it have real read flags, so this byte was read on the same pass; the read flag in the log is no evidence by itself, since the discarded read after the RTS at $A144 sets it too; the bytes after it are read in the recordings
     .addr B1B3_A14F             ; A145
     .byte $10,$02,$00,$00,$00,$00,$FF
 ; data region $36614E-$36614E (table): bank 1B3 $A14E: frame 1 ($FF) of the 2-frame list of type 0's action record $A145 (the paused mower), read by EVTActFun (LDA ($04),Y at $EA61/$EA8A, Y = ObjAnimFrame): type 0's action-0 handler $A023, standing with PauseState set, enters action 1 at $A04F-$A05B with EVTConvert bit 4 set (ORA #$90), so EVTCVTFun keeps the frame index (0 or 1) of the standing 2-frame animation of action 0 ($E9E0 skips the reset), then stores EVTConvert $40 ($E9FF) and the list animates on while the pause lasts; not reached in recorded play
@@ -190,6 +191,7 @@ B1B3_A14F:
 B1B3_A177:
     RTS                         ; A177
 B1B3_A178:
+; data region $366178-$366178 (table): bank 1B3 $A178: first byte of the table of object type 1 (low byte of its first word, the list for animation set 0); it is reached through the word $A178 at $A003 and read by LDA ($02),Y at $E975 (Y = 0) in EVTCVTFun (bank 1B7) when such an object is converted; the bytes after it have real read flags, so this byte was read on the same pass; the read flag in the log is no evidence by itself, since the discarded read after the RTS at $A177 sets it too; the bytes after it are read in the recordings
     .addr B1B3_A17A             ; A178
 B1B3_A17A:
     .addr B1B3_A17C             ; A17A
@@ -269,6 +271,7 @@ B1B3_A1E9:
 B1B3_A1F9:
     RTS                         ; A1F9
 B1B3_A1FA:
+; data region $3661FA-$3661FA (table): bank 1B3 $A1FA: first byte of the action record of action 1 of object type 1 (low byte of its handler word $A203); it is reached through the word $A1FA at $A17E and read by LDA ($04),Y at $E9A7 (Y = 0) in EVTCVTFun (bank 1B7) when such an object is converted; the bytes after it have real read flags, so this byte was read on the same pass; the read flag in the log is no evidence by itself, since the discarded read after the RTS at $A1F9 sets it too; the bytes after it are read in the recordings
     .addr B1B3_A203             ; A1FA
     .byte $10,$01,$00,$00,$00,$00,$FF
 B1B3_A203:
@@ -283,6 +286,7 @@ B1B3_A203:
 B1B3_A217:
     RTS                         ; A217
 B1B3_A218:
+; data region $366218-$366218 (table): bank 1B3 $A218: first byte of the table of object type 2 (low byte of its first word, the list for animation set 0); it is reached through the word $A218 at $A005 and read by LDA ($02),Y at $E975 (Y = 0) in EVTCVTFun (bank 1B7) when such an object is converted; the bytes after it have real read flags, so this byte was read on the same pass; the read flag in the log is no evidence by itself, since the discarded read after the RTS at $A217 sets it too; the bytes after it are read in the recordings
     .addr B1B3_A21A             ; A218
 B1B3_A21A:
     .addr B1B3_A21C             ; A21A
@@ -331,6 +335,7 @@ B1B3_A229:
 B1B3_A27D:
     RTS                         ; A27D
 B1B3_A27E:
+; data region $36627E-$36627E (table): bank 1B3 $A27E: first byte of the action record of action 1 of object type 2 (low byte of its handler word $A288); it is reached through the word $A27E at $A21E and read by LDA ($04),Y at $E9A7 (Y = 0) in EVTCVTFun (bank 1B7) when such an object is converted; the bytes after it have real read flags, so this byte was read on the same pass; the read flag in the log is no evidence by itself, since the discarded read after the RTS at $A27D sets it too; the bytes after it are read in the recordings
     .addr B1B3_A288             ; A27E
     .byte $10,$02,$00,$00,$00,$00,$09,$0A
 B1B3_A288:
@@ -357,6 +362,7 @@ B1B3_A29F:
     STA EVTConvert,X            ; A2B6
     RTS                         ; A2B9
 B1B3_A2BA:
+; data region $3662BA-$3662BA (table): bank 1B3 $A2BA: first byte of the table of object type 3 (low byte of its first word, the list for animation set 0); it is reached through the word $A2BA at $A007 and read by LDA ($02),Y at $E975 (Y = 0) in EVTCVTFun (bank 1B7) when such an object is converted; the bytes after it have real read flags, so this byte was read on the same pass; the read flag in the log is no evidence by itself, since the discarded read after the RTS at $A2B9 sets it too; the bytes after it are read in the recordings
     .addr B1B3_A2BC             ; A2BA
 B1B3_A2BC:
     .addr B1B3_A2BE             ; A2BC
@@ -394,6 +400,7 @@ B1B3_A2CB:
 B1B3_A2FD:
     RTS                         ; A2FD
 B1B3_A2FE:
+; data region $3662FE-$3662FE (table): bank 1B3 $A2FE: first byte of the action record of action 1 of object type 3 (low byte of its handler word $A308); it is reached through the word $A2FE at $A2C0 and read by LDA ($04),Y at $E9A7 (Y = 0) in EVTCVTFun (bank 1B7) when such an object is converted; the bytes after it have real read flags, so this byte was read on the same pass; the read flag in the log is no evidence by itself, since the discarded read after the RTS at $A2FD sets it too; the bytes after it are read in the recordings
     .addr B1B3_A308             ; A2FE
     .byte $10,$02,$00,$00,$00,$00,$FF,$08
 B1B3_A308:
@@ -425,6 +432,7 @@ B1B3_A338:
 B1B3_A347:
     RTS                         ; A347
 B1B3_A348:
+; data region $366348-$366348 (table): bank 1B3 $A348: first byte of the table of object type 4 (low byte of its first word, the list for animation set 0); it is reached through the word $A348 at $A009 and read by LDA ($02),Y at $E975 (Y = 0) in EVTCVTFun (bank 1B7) when such an object is converted; the bytes after it have real read flags, so this byte was read on the same pass; the read flag in the log is no evidence by itself, since the discarded read after the RTS at $A347 sets it too; the bytes after it are read in the recordings
     .addr B1B3_A34A             ; A348
 B1B3_A34A:
     .addr B1B3_A34C             ; A34A
@@ -1269,6 +1277,7 @@ DrawLives:
     JSR WaitNMI                 ; A9FC
     RTS                         ; A9FF
 B1B3_AA00:
+; data region $366A00-$366A00 (table): bank 1B3 $AA00: the first byte ($08) of entry 0 of the life display table at $AA00 (byte pairs indexed by Lives * 2), read by LDA $AA00,Y at $A9D9 in DrawLives ($A9D4) with Y = Lives * 2 (LDA $0582 / ASL A / TAY): Lives starts at 3 ($A5CB), EndClock takes one off ($A8D6) and DrawLives is called with Lives = 0 at $A678 (BEQ $A678 at $A662, before the game-over block), so Y = 0 reads this byte (the second byte $AA01, read on the same pass, has a real read flag); the read flag in the log is no evidence by itself, since the discarded read after the RTS at $A9FF sets it too; the bytes after it are read in the recordings
     .byte $08
 B1B3_AA01:
     .byte $A4,$08,$A0,$08,$9C,$08,$98

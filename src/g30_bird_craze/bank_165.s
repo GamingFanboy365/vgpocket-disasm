@@ -430,6 +430,7 @@ B165_8773:
     LDX SndScratch              ; 8773
     LDY SndScratch+1            ; 8775
     RTS                         ; 8777
+; data region $2CA778-$2CA778 (unused): bank 165 $8778: first byte (STA opcode) of the sound driver's mute routine at $8778 (STA $055D / CMP #$00 / BEQ $8782 / JMP $8695 / LDA $050B / BNE $8793 / LDA $0507 / BEQ $8793 / LDX #$00 / LDY #$00 / JSR $879E / RTS; the rest is noted at $8779); its only caller is the JSR $8778 at $87E2 in the sound driver's frame-divider entry $87C4 (LDA $056A / BEQ / INC ... RTS, then at $87DA the mute check), which nothing calls: no JSR/JMP operand, branch from outside, pointer word or lo/hi immediate pair in banks 160-167 gives $87C4 or $87DA (the live driver enters at $87E5, the instruction after that JSR), and none gives an address inside the routine; the read flag in the log is only the discarded read after the RTS at $8777
     .byte $8D
 ; data region $2CA779-$2CA793 (unused): code: ApplySoundMute (STA $055D / CMP #0 / BEQ / JMP $8695 / ... JSR RestoreMusicChannel $879E / RTS), the same code as ApplySoundMute in Fungi (file $0580F6); its only caller is the JSR $8778 at $87E2 in the uncalled entry at $87C4
     .byte $5D,$05,$C9,$00,$F0,$03,$4C,$95,$86,$AD,$0B,$05,$D0,$0C,$AD,$07
@@ -536,6 +537,7 @@ B165_886F:
     JMP (SndPtr)                ; 888B
 B165_888E:
     RTS                         ; 888E
+; data region $2CA88F-$2CA88F (code): bank 165 $888F: first byte (LDA opcode) of LDA $0591,X / STA $FC / LDA $0594,X / STA $FD / JSR $8EB4 / JMP $8857, the target of BEQ $888F at $8853 in the sound channel update: on the not-taken side of the BMI at $883A (LDA $05BB,X there; always taken in the recordings) the code LDA $0501,X / SEC / SBC $F2 / BEQ $888F branches here when the two are equal; the read flag in the log is only the discarded read after the RTS at $888E; the rest is noted at $8890
     .byte $BD
 ; data region $2CA890-$2CA89E (code): code reachable from executed code but not decoded: BEQ at $8853, reached by BMI fall-through at $883A
     .byte $91,$05,$85,$FC,$BD,$94,$05,$85,$FD,$20,$B4,$8E,$4C,$57,$88
@@ -2044,6 +2046,7 @@ B165_9429:
 B165_943C:
     RTS                         ; 943C
 B165_943D:
+; data region $2CB43D-$2CB43D (table): bank 165 $943D: entry 0 ($01, drum sound 1) of the noise-note to drum-sound table at $943D, read by LDA $943D,X at $8BAA in the noise-channel note routine $8B8F with X = the high nibble of the stream byte (four LSR at $8B91, TAX at $8BA4; nibble $F returns at $8B9E and $C at $8BA3, so X = 0-$B, $D or $E): a noise note with high nibble 0 reads this entry, and JMP $937C at $8BB4 starts that sound; the read flag in the log is no evidence by itself, since the discarded read after the RTS at $943C sets it too; entries 1-11 are noted at $943E
     .byte $01
 ; data region $2CB43E-$2CB448 (table): noise-note to sound number table, 12 entries indexed by the note nibble (LDA $943D,X at $8BAA)
     .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B

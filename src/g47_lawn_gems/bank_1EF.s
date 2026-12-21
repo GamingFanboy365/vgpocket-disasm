@@ -643,9 +643,11 @@ LE481:
     .byte $00,$00,$01,$01,$01,$01,$00,$00,$00,$00,$00,$01,$01,$01,$01,$01
     .byte $01,$00,$01,$01,$01,$01,$01,$00,$01,$00,$01,$00,$00,$01,$01,$00
     .byte $00,$00,$01,$01,$01,$01,$00,$00,$00,$00,$00,$00,$01,$01,$01,$01
-    .byte $01,$00,$01,$00,$01,$01,$01,$00,$01,$00,$01,$01,$00,$01,$01,$01
-    .byte $00,$00,$00,$01,$01,$01,$01,$00,$00,$00,$00,$00,$00,$01,$01,$01
-    .byte $01,$00,$01,$00,$01,$01,$00,$00,$01,$00,$01
+    .byte $01,$00,$01,$00,$01,$01,$01,$00
+; data region $3DE801-$3DE823 (unused): bank 1EF $E801-$E823: 35 bytes ($00/$01) inside the 16 rows of 32 bytes at $E679-$E878, noted on both sides ($E659 and $E824): read only through the word table $E659 by the unused routine $E5C5 (rows start at $E679 + 32 * k, so $E7F9 and $E819 here; no word in the table and no operand gives an address inside this range); no recording reads them: the two flags are discarded reads of page-crossing branches, $E801 from the branch at $E8F0 and $E823 from the branch at $E8F7
+    .byte $01,$00,$01,$01,$00,$01,$01,$01,$00,$00,$00,$01,$01,$01,$01,$00
+    .byte $00,$00,$00,$00,$00,$01,$01,$01,$01,$00,$01,$00,$01,$01,$00,$00
+    .byte $01,$00,$01
 ; data region $3DE824-$3DE878 (unused): bank 1EF: the rest of the rows of 0/1 at $E679-$E878 pointed to by the unused word table $E659 (see $3DE659)
     .byte $01,$00,$00,$01,$01,$00,$00,$00,$01,$01,$01,$01,$00,$00,$00,$00
     .byte $00,$00,$01,$01,$01,$01,$00,$01,$00,$01,$01,$00,$00,$01,$00,$00
@@ -1088,6 +1090,7 @@ StopObjectX:
     STA ObjSpeedXLo,X           ; EC78
     STA ObjSpeedXHi,X           ; EC7B
     RTS                         ; EC7E
+; data region $3DEC7F-$3DEC7F (unused): bank 1EF $EC7F: opcode byte ($20) of JSR $EC67, the first instruction of the routine $EC7F-$EC85 that nothing calls (JSR $EC67, JSR $EC67, RTS), the rest of which is noted at $EC80; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 1E8-1EF gives $EC7F and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $EC7E
     .byte $20
 ; data region $3DEC80-$3DEC90 (unused): bank 1EF: the rest of library routine $EC7F (JSR StopObjectY twice / RTS, its first byte identified) and routine $EC86 (EVTXPosiL - $0AF0,X / RTS), decoding cleanly; nothing calls $EC7F, and $EC86 is called only by the routine at $EC9C (JSR $EC86, JSR $EC91, RTS), which nothing calls (no JSR/JMP operand or word gives $EC9C) (Fun Moves $0FF:$EC90)
     .byte $67,$EC,$20,$67,$EC,$60,$BD,$40,$08,$38,$FD,$F0,$0A,$9D,$40,$08
@@ -1099,6 +1102,7 @@ UndoObjectMoveX:
     SBC ObjStepXLo,X            ; EC95
     STA EVTXPosiL,X             ; EC98
     RTS                         ; EC9B
+; data region $3DEC9C-$3DECA2 (unused): bank 1EF $EC9C-$ECA2: the whole library routine $EC9C (JSR $EC86 / JSR $EC91 / RTS: both position-step helpers in a row) that nothing calls; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 1E8-1EF gives $EC9C and no branch targets it (the byte pair $9C,$EC at $98E0 in bank 1EB is sound stream data read by the driver; the bytes $70,$08 at $EC92, which would be a BVS to it, are the operand of the decoded LDA $0870,X at $EC91; the byte pair $9C,$EC at file $3D3175 is in bank 1E9, graphics fetched by the PPU); no recording touches these bytes
     .byte $20,$86,$EC,$20,$91,$EC,$60
 SetObjectSpeed:
     LDA #$00                    ; ECA3
@@ -1144,6 +1148,7 @@ LECE3:
     TAX                         ; ECEC
     BNE LECE3                   ; ECED
     RTS                         ; ECEF
+; data region $3DECF0-$3DECF0 (unused): bank 1EF $ECF0: opcode byte ($85) of STA $04, the first instruction of the routine $ECF0-$ED0C that nothing calls (STA $04, LDA #$00, STA $05, ASL $04, ROL $05, ASL $04, ROL $05, LDA $04, ... JSR $ECA3, RTS), the rest of which is noted at $ECF1; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 1E8-1EF gives $ECF0 and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $ECEF
     .byte $85
 ; data region $3DECF1-$3DED0C (unused): bank 1EF: library routine $ECF0 (A * 4 into $04/$05, LDY #0, JSR SetObjectSpeed $ECA3, RTS; its first byte is identified as a copy); nothing calls it (Fun Moves $0FF:$ED01)
     .byte $04,$A9,$00,$85,$05,$06,$04,$26,$05,$06,$04,$26,$05,$A5,$04,$18
@@ -1277,6 +1282,7 @@ CheckAnimLastTick:
     CMP ObjAnimTicks,X          ; EDFC
 LEDFF:
     RTS                         ; EDFF
+; data region $3DEE00-$3DEE00 (unused): bank 1EF $EE00: opcode byte ($BD) of LDA $0910,X, the first instruction of the routine $EE00-$EE12 that nothing calls (LDA $0910,X, ORA $0920,X, ORA $0930,X, ORA $0940,X, ORA $0950,X, ORA $0960,X, RTS), the rest of which is noted at $EE01; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 1E8-1EF gives $EE00 and no branch targets it (the 16 byte pairs $00,$EE in banks 1E8/1E9/1EA/1EB are graphics fetched by the PPU or lie in banks that hold no code); its only flag in the recordings is the discarded read after the RTS at $EDFF
     .byte $BD
 ; data region $3DEE01-$3DEE12 (unused): bank 1EF: library routine $EE00 (OR of $0910-$0960,X / RTS, its first byte identified), the same bytes as $EE11 in Fun Moves; nothing calls it
     .byte $10,$09,$1D,$20,$09,$1D,$30,$09,$1D,$40,$09,$1D,$50,$09,$1D,$60
@@ -1284,6 +1290,7 @@ LEDFF:
 EmptyHook:
 ; RTS only; called before SpawnObject in the spawn helpers
     RTS                         ; EE13
+; data region $3DEE14-$3DEE14 (unused): bank 1EF $EE14: opcode byte ($BD) of LDA $0840,X, the first instruction of the routine $EE14-$EE28 that nothing calls (LDA $0840,X, STA $12, LDA $0850,X, STA $13, LDA $0870,X, STA $14, LDA $0880,X, STA $15, RTS), the rest of which is noted at $EE15; never-run code that decodes cleanly to its end; no JSR/JMP operand, pointer word or lo/hi immediate pair in banks 1E8-1EF gives $EE14 and no branch targets it; its only flag in the recordings is the discarded read after the RTS at $EE13
     .byte $BD
 ; data region $3DEE15-$3DEE28 (unused): bank 1EF: library routine $EE14 (copy $0840/$0850/$0870/$0880,X to $12-$15 / RTS, its first byte identified), decoding cleanly; nothing calls it
     .byte $40,$08,$85,$12,$BD,$50,$08,$85,$13,$BD,$70,$08,$85,$14,$BD,$80

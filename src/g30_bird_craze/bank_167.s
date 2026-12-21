@@ -1528,6 +1528,7 @@ LEB0D:
     TAY                         ; EB16
     RTS                         ; EB17
 LEB18:
+; data region $2CEB18-$2CEB18 (table): bank 167 $EB18: entry 0 ($03) of the 4-byte attribute mask table at $EB18 ($03, $0C, $30, $C0: the two-bit field of each quadrant of an attribute byte), read by AND $EB18,Y at $EA20 in the attribute part of the kernel's screen block routine $E986-$EB17 with Y = 0-3 (AND #$40 and five LSR give 0 or 2 in $0F at $EA09, AND #$02 / LSR / CLC / ADC $0F / TAY add 0 or 1 at $EA17): Y = 0 is the top-left quadrant; the routine runs in this game (JSR $E986 at 166:$C6F5 is executed in the recordings, and entries 1-3 at $EB19 have real read flags), so this entry is read by the same instruction whenever a copied cell is a top-left quadrant; the read flag in the log is no evidence by itself, since the discarded read after the RTS at $EB17 sets it too
     .byte $03,$0C,$30,$C0
 LEB1C:
     .byte $00,$01
@@ -1795,6 +1796,7 @@ LECBA:
     JSR GetMapScreenInfo        ; ED15
     STA MapScrollFlags          ; ED18
     RTS                         ; ED1A
+; data region $2CED1B-$2CED28 (unused): bank 167 $ED1B-$ED28: the first 14 bytes of the kernel map routine at $ED1B, a redraw of the whole map screen from the camera position: LDA $5E / STA $60 / LDA $62 / STA $64 / LDA $66 / STA $68 (camera row to draw row), LDA #$1E (30 tile rows), then the row loop $ED29-$ED62 (PHA, column position, JSR $EDAC, wait for the frame, next row, BNE $ED29 at $ED61) and RTS at $ED63; nothing calls it: no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 160-167 gives $ED1B, and the loop at $ED29 is entered only by its own BNE; no recording runs it (the loop is decoded statically)
     .byte $A5,$5E,$85,$60,$A5,$62,$85,$64,$A5,$66,$85,$68,$A9,$1E
 LED29:
     PHA                         ; ED29
@@ -3008,6 +3010,7 @@ LF5D8:
     JSR MapRom8000              ; F653
     TYA                         ; F656
     RTS                         ; F657
+; data region $2CF658-$2CF65A (unused): bank 167 $F658-$F65A: the first two instructions of the kernel map routine at $F658: LDA $30 / PHA (keep the bank mapped at $8000), then map bank $81 in and return in A the metatile number at the position $12-$15 from the screen table ($72); PLA at $F690 restores the bank, RTS at $F697; nothing calls it: no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 160-167 gives $F658; $F65B, where the static decode starts, is no entry of its own (the PLA at $F690 takes what this PHA pushes); no recording runs it
     .byte $A5,$30,$48
     LDA MapBank                 ; F65B
     STA Addr8000Bank            ; F65D
@@ -3045,6 +3048,7 @@ LF5D8:
     JSR MapRom8000              ; F693
     TYA                         ; F696
     RTS                         ; F697
+; data region $2CF698-$2CF69A (unused): bank 167 $F698-$F69A: the first two instructions of the kernel map routine at $F698: LDA $30 / PHA (keep the bank mapped at $8000), then map bank $81 in, take the screen's metatile at the position $12-$15 from the screen table ($72), multiply it by 5, add the metatile table pointer and return the byte for the quadrant in A; PLA at $F70F restores the bank, RTS at $F716; nothing calls it: no JSR/JMP operand, branch, pointer word or lo/hi immediate pair in banks 160-167 gives $F698; $F69B, where the static decode starts, is no entry of its own (the PLA at $F70F takes what this PHA pushes); no recording runs it
     .byte $A5,$30,$48
     LDA MapBank                 ; F69B
     STA Addr8000Bank            ; F69D

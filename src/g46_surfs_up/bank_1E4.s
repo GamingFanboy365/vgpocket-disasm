@@ -122,6 +122,7 @@ B1E4_A0DE:
     JSR StopObjectXY            ; A0E8
     RTS                         ; A0EB
 B1E4_A0EC:
+; data region $3C80EC-$3C80EC (table): bank 1E4 $A0EC: the low byte of the handler address ($A0F6) that starts the record of object type 0, action 1 (action table word at $A01F). EVTCVTFun reads record bytes 0-3 in a row by LDA ($04),Y at $E9A7, $E9AD, $E9B3 and $E9B9 with Y = 0-3 (handler low and high, ticks, frame count); recordings read bytes 1-3 ($A0ED-$A0EF), which that code reaches only after loading byte 0 through the same pointer, so $A0EC was read. Its own read flag is also the dummy read after the RTS at $A0EB
     .addr B1E4_A0F6             ; A0EC
     .byte $10,$02,$00,$00,$00,$00,$06,$06
 B1E4_A0F6:
@@ -158,6 +159,7 @@ B1E4_A128:
     STA EVTConvert,X            ; A134
     RTS                         ; A137
 B1E4_A138:
+; data region $3C8138-$3C8138 (table): bank 1E4 $A138: the low byte of the handler address ($A14D) that starts the record of object type 0, action 2 (action table word at $A021). EVTCVTFun reads record bytes 0-3 in a row by LDA ($04),Y at $E9A7, $E9AD, $E9B3 and $E9B9 with Y = 0-3 (handler low and high, ticks, frame count); recordings read bytes 1-3 ($A139-$A13B), which that code reaches only after loading byte 0 through the same pointer, so $A138 was read. Its own read flag is also the dummy read after the RTS at $A137
     .addr B1E4_A14D             ; A138
     .byte $10,$0C,$00,$00,$00,$00,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$0E
     .byte $0F,$0E
@@ -174,6 +176,7 @@ B1E4_A158:
     STA CrashDone               ; A15A
     RTS                         ; A15D
 B1E4_A15E:
+; data region $3C815E-$3C815E (table): bank 1E4 $A15E: the low byte of the handler address ($A174) that starts the record of object type 0, action 3 (action table word at $A023). EVTCVTFun reads record bytes 0-3 in a row by LDA ($04),Y at $E9A7, $E9AD, $E9B3 and $E9B9 with Y = 0-3 (handler low and high, ticks, frame count); recordings read bytes 1-3 ($A15F-$A161), which that code reaches only after loading byte 0 through the same pointer, so $A15E was read. Its own read flag is also the dummy read after the RTS at $A15D
     .addr B1E4_A174             ; A15E
     .byte $10,$0C,$00,$00,$00,$00,$FF,$FF
 ; data region $3C8168-$3C8171 (table): frame entries 2-11 ($FF) of the pause action record $A15E (count $0C at +3, ticks $10): read by EVTActFun ($EA61 LDA ($04),Y, Y = ObjAnimFrame, 0-11) as the animation steps; recorded play did not step past entry 1
@@ -195,6 +198,7 @@ B1E4_A174:
 B1E4_A190:
     RTS                         ; A190
 B1E4_A191:
+; data region $3C8191-$3C8191 (table): bank 1E4 $A191: the low byte of the first word ($A193, animation-set group 0) of object type 2's table, which the type table word at $A005 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A192 by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A192 only as the second byte of this word); recordings read $A192, so the load before it read $A191. Its own read flag is also the dummy read after the RTS at $A190
     .addr B1E4_A193             ; A191
 B1E4_A193:
     .addr B1E4_A195             ; A193
@@ -236,6 +240,7 @@ B1E4_A1BD:
 B1E4_A1E2:
     RTS                         ; A1E2
 B1E4_A1E3:
+; data region $3C81E3-$3C81E3 (table): bank 1E4 $A1E3: the low byte of the handler address ($A1ED) that starts the record of object type 2, action 1 (action table word at $A197); the next line holds the rest of the record. EVTCVTFun reads it by LDA ($04),Y at $E9A7 with Y = 0 (LDY #$00 at $E9A5) when an object of type 2 takes action 1. No recording did (record bytes 1-3, read right after it, have no read flag): the byte's read flag is the dummy read after the RTS at $A1E2
     .addr B1E4_A1ED             ; A1E3
     .byte $10,$02,$00,$00,$00,$00,$29,$2A
 B1E4_A1ED:
@@ -285,6 +290,7 @@ B1E4_A239:
 B1E4_A277:
     RTS                         ; A277
 B1E4_A278:
+; data region $3C8278-$3C8278 (table): bank 1E4 $A278: the low byte of the handler address ($A284) that starts the record of object type 3, action 1 (action table word at $A22E). EVTCVTFun reads record bytes 0-3 in a row by LDA ($04),Y at $E9A7, $E9AD, $E9B3 and $E9B9 with Y = 0-3 (handler low and high, ticks, frame count); recordings read bytes 1-3 ($A279-$A27B), which that code reaches only after loading byte 0 through the same pointer, so $A278 was read. Its own read flag is also the dummy read after the RTS at $A277
     .addr B1E4_A284             ; A278
     .byte $10,$04,$00,$00,$00,$00,$2B,$2C,$2D,$2E
 B1E4_A284:
@@ -308,6 +314,7 @@ B1E4_A296:
     STA EVTConvert,X            ; A2AA
     RTS                         ; A2AD
 B1E4_A2AE:
+; data region $3C82AE-$3C82AE (table): bank 1E4 $A2AE: the low byte of the first word ($A2B0, animation-set group 0) of object type 4's table, which the type table word at $A009 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A2AF by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A2AF only as the second byte of this word); recordings read $A2AF, so the load before it read $A2AE. Its own read flag is also the dummy read after the RTS at $A2AD
     .addr B1E4_A2B0             ; A2AE
 B1E4_A2B0:
     .addr B1E4_A2B2             ; A2B0
@@ -346,6 +353,7 @@ B1E4_A2BF:
 B1E4_A2FD:
     RTS                         ; A2FD
 B1E4_A2FE:
+; data region $3C82FE-$3C82FE (table): bank 1E4 $A2FE: the low byte of the handler address ($A30A) that starts the record of object type 4, action 1 (action table word at $A2B4). EVTCVTFun reads record bytes 0-3 in a row by LDA ($04),Y at $E9A7, $E9AD, $E9B3 and $E9B9 with Y = 0-3 (handler low and high, ticks, frame count); recordings read bytes 1-3 ($A2FF-$A301), which that code reaches only after loading byte 0 through the same pointer, so $A2FE was read. Its own read flag is also the dummy read after the RTS at $A2FD
     .addr B1E4_A30A             ; A2FE
     .byte $10,$04,$00,$00,$00,$00,$19,$1A,$1B,$1C
 B1E4_A30A:
@@ -371,6 +379,7 @@ B1E4_A321:
     STA EVTConvert,X            ; A335
     RTS                         ; A338
 B1E4_A339:
+; data region $3C8339-$3C8339 (table): bank 1E4 $A339: the low byte of the first word ($A33B, animation-set group 0) of object type 5's table, which the type table word at $A00B points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A33A by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A33A only as the second byte of this word); recordings read $A33A, so the load before it read $A339. Its own read flag is also the dummy read after the RTS at $A338
     .addr B1E4_A33B             ; A339
 B1E4_A33B:
     .addr B1E4_A33D             ; A33B
@@ -403,6 +412,7 @@ B1E4_A34A:
 B1E4_A37B:
     RTS                         ; A37B
 B1E4_A37C:
+; data region $3C837C-$3C837C (table): bank 1E4 $A37C: the low byte of the handler address ($A388) that starts the record of object type 5, action 1 (action table word at $A33F). EVTCVTFun reads record bytes 0-3 in a row by LDA ($04),Y at $E9A7, $E9AD, $E9B3 and $E9B9 with Y = 0-3 (handler low and high, ticks, frame count); recordings read bytes 1-3 ($A37D-$A37F), which that code reaches only after loading byte 0 through the same pointer, so $A37C was read. Its own read flag is also the dummy read after the RTS at $A37B
     .addr B1E4_A388             ; A37C
     .byte $10,$04,$00,$00,$00,$00,$1D,$1E,$1F,$20
 B1E4_A388:
@@ -428,6 +438,7 @@ B1E4_A39F:
     STA EVTConvert,X            ; A3B3
     RTS                         ; A3B6
 B1E4_A3B7:
+; data region $3C83B7-$3C83B7 (table): bank 1E4 $A3B7: the low byte of the first word ($A3B9, animation-set group 0) of object type 6's table, which the type table word at $A00D points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A3B8 by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A3B8 only as the second byte of this word); recordings read $A3B8, so the load before it read $A3B7. Its own read flag is also the dummy read after the RTS at $A3B6
     .addr B1E4_A3B9             ; A3B7
 B1E4_A3B9:
     .addr B1E4_A3BB             ; A3B9
@@ -460,6 +471,7 @@ B1E4_A3C8:
 B1E4_A3F9:
     RTS                         ; A3F9
 B1E4_A3FA:
+; data region $3C83FA-$3C83FA (table): bank 1E4 $A3FA: the low byte of the handler address ($A406) that starts the record of object type 6, action 1 (action table word at $A3BD). EVTCVTFun reads record bytes 0-3 in a row by LDA ($04),Y at $E9A7, $E9AD, $E9B3 and $E9B9 with Y = 0-3 (handler low and high, ticks, frame count); recordings read bytes 1-3 ($A3FB-$A3FD), which that code reaches only after loading byte 0 through the same pointer, so $A3FA was read. Its own read flag is also the dummy read after the RTS at $A3F9
     .addr B1E4_A406             ; A3FA
     .byte $10,$04,$00,$00,$00,$00,$11,$12,$13,$14
 B1E4_A406:
@@ -492,6 +504,7 @@ B1E4_A42F:
     STA EVTConvert,X            ; A443
     RTS                         ; A446
 B1E4_A447:
+; data region $3C8447-$3C8447 (table): bank 1E4 $A447: the low byte of the first word ($A449, animation-set group 0) of object type 1's table, which the type table word at $A003 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A448 by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A448 only as the second byte of this word); recordings read $A448, so the load before it read $A447. Its own read flag is also the dummy read after the RTS at $A446
     .addr B1E4_A449             ; A447
 B1E4_A449:
     .addr B1E4_A44B             ; A449
@@ -527,6 +540,7 @@ B1E4_A468:
 B1E4_A48D:
     RTS                         ; A48D
 B1E4_A48E:
+; data region $3C848E-$3C848E (table): bank 1E4 $A48E: the low byte of the handler address ($A497) that starts the record of object type 1, action 1 (action table word at $A44D). EVTCVTFun reads record bytes 0-3 in a row by LDA ($04),Y at $E9A7, $E9AD, $E9B3 and $E9B9 with Y = 0-3 (handler low and high, ticks, frame count); recordings read bytes 1-3 ($A48F-$A491), which that code reaches only after loading byte 0 through the same pointer, so $A48E was read. Its own read flag is also the dummy read after the RTS at $A48D
     .addr B1E4_A497             ; A48E
     .byte $10,$01,$00,$00,$00,$00,$21
 B1E4_A497:
@@ -569,6 +583,7 @@ B1E4_A4D4:
     STA EVTConvert,X            ; A4EB
     RTS                         ; A4EE
 B1E4_A4EF:
+; data region $3C84EF-$3C84EF (table): bank 1E4 $A4EF: the low byte of the first word ($A4F1, animation-set group 0) of object type 8's table, which the type table word at $A011 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A4F0 by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A4F0 only as the second byte of this word); recordings read $A4F0, so the load before it read $A4EF. Its own read flag is also the dummy read after the RTS at $A4EE
     .addr B1E4_A4F1             ; A4EF
 B1E4_A4F1:
     .addr B1E4_A4F3             ; A4F1
@@ -604,6 +619,7 @@ B1E4_A510:
 B1E4_A535:
     RTS                         ; A535
 B1E4_A536:
+; data region $3C8536-$3C8536 (table): bank 1E4 $A536: the low byte of the handler address ($A53F) that starts the record of object type 8, action 1 (action table word at $A4F5). EVTCVTFun reads record bytes 0-3 in a row by LDA ($04),Y at $E9A7, $E9AD, $E9B3 and $E9B9 with Y = 0-3 (handler low and high, ticks, frame count); recordings read bytes 1-3 ($A537-$A539), which that code reaches only after loading byte 0 through the same pointer, so $A536 was read. Its own read flag is also the dummy read after the RTS at $A535
     .addr B1E4_A53F             ; A536
     .byte $10,$01,$00,$00,$00,$00,$22
 B1E4_A53F:
@@ -646,6 +662,7 @@ B1E4_A57C:
     STA EVTConvert,X            ; A593
     RTS                         ; A596
 B1E4_A597:
+; data region $3C8597-$3C8597 (table): bank 1E4 $A597: the low byte of the first word ($A599, animation-set group 0) of object type 9's table, which the type table word at $A013 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A598 by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A598 only as the second byte of this word); recordings read $A598, so the load before it read $A597. Its own read flag is also the dummy read after the RTS at $A596
     .addr B1E4_A599             ; A597
 B1E4_A599:
     .addr B1E4_A59B             ; A599
@@ -675,6 +692,7 @@ B1E4_A5A8:
 B1E4_A5D0:
     RTS                         ; A5D0
 B1E4_A5D1:
+; data region $3C85D1-$3C85D1 (table): bank 1E4 $A5D1: the low byte of the handler address ($A5DB) that starts the record of object type 9, action 1 (action table word at $A59D). EVTCVTFun reads record bytes 0-3 in a row by LDA ($04),Y at $E9A7, $E9AD, $E9B3 and $E9B9 with Y = 0-3 (handler low and high, ticks, frame count); recordings read bytes 1-3 ($A5D2-$A5D4), which that code reaches only after loading byte 0 through the same pointer, so $A5D1 was read. Its own read flag is also the dummy read after the RTS at $A5D0
     .addr B1E4_A5DB             ; A5D1
     .byte $10,$02,$00,$00,$00,$00,$23,$24
 B1E4_A5DB:
@@ -698,6 +716,7 @@ B1E4_A5F2:
     STA EVTConvert,X            ; A601
     RTS                         ; A604
 B1E4_A605:
+; data region $3C8605-$3C8605 (table): bank 1E4 $A605: the low byte of the first word ($A607, animation-set group 0) of object type 7's table, which the type table word at $A00F points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A606 by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A606 only as the second byte of this word); recordings read $A606, so the load before it read $A605. Its own read flag is also the dummy read after the RTS at $A604
     .addr B1E4_A607             ; A605
 B1E4_A607:
     .addr B1E4_A609             ; A607
@@ -706,7 +725,9 @@ B1E4_A609:
     .addr B1E4_A648             ; A60B
 B1E4_A60D:
     .addr B1E4_A616             ; A60D
-    .byte $10,$01,$00,$00,$00,$00,$FF
+    .byte $10,$01,$00,$00,$00,$00
+; data region $3C8615-$3C8615 (table): bank 1E4 $A615: the one entry ($FF, no sprite) of the frame list at +8 of the record $A60D of object type 7, action 0 (handler $A616, ticks $10, frame count 1 at +3); EVTActFun reads the list by LDA ($04),Y at $EA61 with ($04) = the record + 8 and Y = ObjAnimFrame, which stays 0 for a 1-frame list. Recordings read the record's bytes 0-7, so an object of type 7 ran with this list. The byte's read flag is also the wrong-page dummy read of the taken BCC $A715 at $A6F0
+    .byte $FF
 B1E4_A616:
     INC Type7Timer              ; A616
     LDA Type7Timer              ; A619
@@ -730,6 +751,7 @@ B1E4_A616:
 B1E4_A647:
     RTS                         ; A647
 B1E4_A648:
+; data region $3C8648-$3C8648 (table): bank 1E4 $A648: the low byte of the handler address ($A654) that starts the record of object type 7, action 1 (action table word at $A60B). EVTCVTFun reads record bytes 0-3 in a row by LDA ($04),Y at $E9A7, $E9AD, $E9B3 and $E9B9 with Y = 0-3 (handler low and high, ticks, frame count); recordings read bytes 1-3 ($A649-$A64B), which that code reaches only after loading byte 0 through the same pointer, so $A648 was read. Its own read flag is also the dummy read after the RTS at $A647
     .addr B1E4_A654             ; A648
     .byte $10,$04,$00,$00,$00,$00,$15,$16,$17,$18
 B1E4_A654:
@@ -764,6 +786,7 @@ B1E4_A681:
     STA EVTConvert,X            ; A695
     RTS                         ; A698
 B1E4_A699:
+; data region $3C8699-$3C8699 (table): bank 1E4 $A699: the low byte of the first word ($A69B, animation-set group 0) of object type 10's table, which the type table word at $A015 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A69A by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A69A only as the second byte of this word); recordings read $A69A, so the load before it read $A699. Its own read flag is also the dummy read after the RTS at $A698
     .addr B1E4_A69B             ; A699
 B1E4_A69B:
     .addr B1E4_A69D             ; A69B
@@ -792,6 +815,7 @@ B1E4_A6B0:
 B1E4_A6CA:
     RTS                         ; A6CA
 B1E4_A6CB:
+; data region $3C86CB-$3C86CB (table): bank 1E4 $A6CB: the low byte of the first word ($A6CD, animation-set group 0) of object type 11's table, which the type table word at $A017 points to. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 and the high byte $A6CC by LDA ($02),Y at $E97A with Y = 1 of the same pointer ($02/$03 = the type's word + 2 * (ObjAnimSet >> 4), so it moves in steps of 2 and reaches $A6CC only as the second byte of this word); recordings read $A6CC, so the load before it read $A6CB. Its own read flag is also the dummy read after the RTS at $A6CA
     .addr B1E4_A6CD             ; A6CB
 B1E4_A6CD:
     .addr B1E4_A6CF             ; A6CD
@@ -828,6 +852,7 @@ B1E4_A6DC:
 B1E4_A715:
     RTS                         ; A715
 B1E4_A716:
+; data region $3C8716-$3C8716 (table): bank 1E4 $A716: the low byte of the handler address ($A722) that starts the record of object type 11, action 1 (action table word at $A6D1). EVTCVTFun reads record bytes 0-3 in a row by LDA ($04),Y at $E9A7, $E9AD, $E9B3 and $E9B9 with Y = 0-3 (handler low and high, ticks, frame count); recordings read bytes 1-3 ($A717-$A719), which that code reaches only after loading byte 0 through the same pointer, so $A716 was read. Its own read flag is also the dummy read after the RTS at $A715
     .addr B1E4_A722             ; A716
     .byte $10,$04,$00,$00,$00,$00,$25,$26
 ; data region $3C8720-$3C8721 (table): frame entries 2-3 ($27,$28) of the action record $A716 (count $04 at +3, ticks $10): read by EVTActFun ($EA61, Y = ObjAnimFrame 0-3) as the animation steps; recorded play did not step past entry 1 of this record
@@ -886,6 +911,7 @@ RandomFrom50ToEF:
     BCS RandomFrom50ToEF        ; A77D
     RTS                         ; A77F
 B1E4_A780:
+; data region $3C8780-$3C8780 (table): bank 1E4 $A780: the first byte ($10, the X position) of entry 0 of the 16 2-byte entries read by LDA $A780,Y at $A257 and LDA $A781,Y at $A25D with Y = 2 x (RandomSeed AND $0F) (AND #$0F / ASL A / TAY at $A253). Recordings read the second byte $A781, which only the load at $A25D with Y = 0 reaches (Y is even), so the load before it read $A780. Its own read flag is also the dummy read after the RTS at $A77F
     .byte $10
 B1E4_A781:
     .byte $10,$40,$20,$70,$30,$A0,$40,$D0,$50,$D0,$50
@@ -1233,6 +1259,7 @@ ResetRoundVars:
     STA Bonus200Touched         ; AA6B
     RTS                         ; AA6E
 B1E4_AA6F:
+; data region $3C8A6F-$3C8A6F (palette): bank 1E4 $AA6F: byte 0 ($02) of set 0 of the two 8-byte colour sets that CyclePalette copies to the palette buffer by LDA $AA6F,Y .. $AA76,Y at $AA94-$AABE with Y = 8 x PaletteCycleFlag $057A (ASL A three times / TAY at $AA90). Recordings read byte 1 of set 0 at $AA70, which only LDA $AA70,Y at $AA9A with Y = 0 reaches (Y is a multiple of 8), so the load before it read $AA6F. Its own read flag is also the dummy read after the RTS at $AA6E
     .byte $02
 B1E4_AA70:
     .byte $21
@@ -1303,6 +1330,7 @@ DrawLives:
     JSR WaitNMI                 ; AAED
     RTS                         ; AAF0
 B1E4_AAF1:
+; data region $3C8AF1-$3C8AF1 (table): bank 1E4 $AAF1: the first byte ($08) of entry 0 of the lives block source table (2 bytes per lives count), read by LDA $AAF1,Y at $AACA in DrawLives with Y = 2 x Lives $057B (ASL A / TAY at $AAC8). Recordings read the second byte $AAF2, which only LDA $AAF2,Y at $AACF with Y = 0 reaches (Y is even), so the load before it read $AAF1. Its own read flag is also the dummy read after the RTS at $AAF0
     .byte $08
 B1E4_AAF2:
     .byte $1E,$08,$14,$08,$0A,$08,$00
@@ -1361,6 +1389,7 @@ QueueDigitTile:
     JSR QueueScreenBlockX2      ; AB59
     RTS                         ; AB5C
 B1E4_AB5D:
+; data region $3C8B5D-$3C8B5D (table): bank 1E4 $AB5D: the low byte of entry 0 (digit 0) of the digit tile table (10 words), read by LDA $AB5D,Y at $AB47 in QueueDigitTile with Y = 2 x a score digit (ASL A / TAY before each of the four JSR $AB47 in DrawScore). Recordings read its high byte $AB5E, which only LDA $AB5E,Y at $AB4C with Y = 0 reaches (Y is even), so the load before it read $AB5D. Its own read flag is also the dummy read after the RTS at $AB5C
     .byte $80
 B1E4_AB5E:
     .byte $08
@@ -1478,6 +1507,7 @@ LoadDifficulty:
     STA Type11Interval          ; AC54
     RTS                         ; AC57
 B1E4_AC58:
+; data region $3C8C58-$3C8C58 (table): bank 1E4 $AC58: byte 0 ($FF, the type 2 spawn interval) of entry 0 of the 8-byte difficulty entries read by LDA $AC58,Y at $AC2D in LoadDifficulty with Y = 8 x Difficulty $058D (ASL A three times / TAY at $AC29). Recordings read byte 1 of entry 0 at $AC59, which only LDA $AC59,Y at $AC33 with Y = 0 reaches (Y is a multiple of 8), so the load before it read $AC58. Its own read flag is also the dummy read after the RTS at $AC57
     .byte $FF
 B1E4_AC59:
     .byte $A0
