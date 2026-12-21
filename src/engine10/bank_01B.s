@@ -28,10 +28,13 @@ B01B_A01B:
     .addr B01B_A0F1             ; A021
     .addr B01B_A147             ; A023
     .addr B01B_A1A0             ; A025
+; data region $036027-$036028 (table): bank 01B $A027-$A028: entry 6 ($A027) of the action table $A01B (type 0, ObjAnimSet high nibble 0, low nibble 0, bank 01B): pointer $A1F9 to action record 6, read by EVTCVTFun $E729 at the table + 2 * ObjAction
     .addr B01B_A1F9             ; A027
 B01B_A029:
     .addr B01B_A033             ; A029
-    .byte $10,$02,$00,$00,$00,$00,$02,$FF
+    .byte $10,$02,$00,$00,$00,$00
+; data region $036031-$036032 (table): bank 01B $A031-$A032: bytes of the action record $A029-$A032 (type 0, ObjAnimSet high nibble 0, low nibble 0, action 0, bank 01B): +0/+1 handler $A033 (EVTCVTFun $E734 to ObjHandlerLo/Hi), +2 ticks $10, +3 frame count 2 (ObjAnimTicks/ObjAnimFrames), +4..+7 speeds (SetObjectSpeed $EA30), +8.. 2 frame numbers $02,$FF (EVTActFun $E7EE reads them through ObjAnimList = record + 8)
+    .byte $02,$FF
 B01B_A033:
     LDA #$01                    ; A033
     STA ObjAction,X             ; A035
@@ -44,8 +47,12 @@ B01B_A043:
     .addr B01B_A05D             ; A043
     .byte $08,$06,$00,$00,$00,$00
 B01B_A04B:
-    .byte $02,$02,$02,$02,$02,$02,$16,$16,$17,$17,$18,$18,$16,$FF,$17,$FF
-    .byte $18,$FF
+    .byte $02,$02,$02,$02,$02,$02
+B01B_A051:
+; data region $036051-$03605C (table): bank 01B $A051-$A05C: Spin Ball animation frame lists $A051 and $A057 (6 frames each, the count 6 is byte +3 of the action record $A043): the action handler $A05D stores them in ObjAnimListLo/Hi for ball mode $060D = 1 (LDA #$51/#$A0 at $A078/$A07D) and $060D >= 2 ($A085/$A08A), next to the mode-0 list $A04B; EVTActFun reads them at $E7EE/$E817 indexed by ObjAnimFrame; mode $060D is set nonzero by the item code at $AA13/$ADA3 (no recording reaches it)
+    .byte $16,$16,$17,$17,$18,$18
+B01B_A057:
+    .byte $16,$FF,$17,$FF,$18,$FF
 B01B_A05D:
     LDA #$00                    ; A05D
     STA ObjHitClass,X           ; A05F
@@ -59,15 +66,15 @@ B01B_A05D:
 B01B_A074:
     CMP #$01                    ; A074
     BNE B01B_A085               ; A076
-    LDA #$51                    ; A078
+    LDA #<B01B_A051             ; A078
     STA ObjAnimListLo,X         ; A07A
-    LDA #$A0                    ; A07D
+    LDA #>B01B_A051             ; A07D
     STA ObjAnimListHi,X         ; A07F
     JMP B01B_A08F               ; A082
 B01B_A085:
-    LDA #$57                    ; A085
+    LDA #<B01B_A057             ; A085
     STA ObjAnimListLo,X         ; A087
-    LDA #$A0                    ; A08A
+    LDA #>B01B_A057             ; A08A
     STA ObjAnimListHi,X         ; A08C
 B01B_A08F:
     LDA #$00                    ; A08F
@@ -79,8 +86,12 @@ B01B_A09B:
     .addr B01B_A0B5             ; A09B
     .byte $08,$06,$00,$00,$00,$00
 B01B_A0A3:
-    .byte $00,$00,$00,$00,$00,$00,$16,$16,$17,$17,$18,$18,$16,$FF,$17,$FF
-    .byte $18,$FF
+    .byte $00,$00,$00,$00,$00,$00
+B01B_A0A9:
+; data region $0360A9-$0360B4 (table): bank 01B $A0A9-$A0B4: Spin Ball animation frame lists $A0A9 and $A0AF (6 frames each, the count 6 is byte +3 of the action record $A09B): the action handler $A0B5 stores them in ObjAnimListLo/Hi for ball mode $060D = 1 (LDA #$A9/#$A0 at $A0D0/$A0D5) and $060D >= 2 ($A0DD/$A0E2), next to the mode-0 list $A0A3; EVTActFun reads them at $E7EE/$E817 indexed by ObjAnimFrame; mode $060D is set nonzero by the item code at $AA13/$ADA3 (no recording reaches it)
+    .byte $16,$16,$17,$17,$18,$18
+B01B_A0AF:
+    .byte $16,$FF,$17,$FF,$18,$FF
 B01B_A0B5:
     LDA #$01                    ; A0B5
     STA ObjHitClass,X           ; A0B7
@@ -94,15 +105,15 @@ B01B_A0B5:
 B01B_A0CC:
     CMP #$01                    ; A0CC
     BNE B01B_A0DD               ; A0CE
-    LDA #$A9                    ; A0D0
+    LDA #<B01B_A0A9             ; A0D0
     STA ObjAnimListLo,X         ; A0D2
-    LDA #$A0                    ; A0D5
+    LDA #>B01B_A0A9             ; A0D5
     STA ObjAnimListHi,X         ; A0D7
     JMP B01B_A0E7               ; A0DA
 B01B_A0DD:
-    LDA #$AF                    ; A0DD
+    LDA #<B01B_A0AF             ; A0DD
     STA ObjAnimListLo,X         ; A0DF
-    LDA #$A0                    ; A0E2
+    LDA #>B01B_A0AF             ; A0E2
     STA ObjAnimListHi,X         ; A0E4
 B01B_A0E7:
     JSR SpinBallAccelUp         ; A0E7
@@ -113,8 +124,12 @@ B01B_A0F1:
     .addr B01B_A10B             ; A0F1
     .byte $08,$06,$00,$00,$00,$00
 B01B_A0F9:
-    .byte $01,$01,$01,$01,$01,$01,$16,$16,$17,$17,$18,$18,$16,$FF,$17,$FF
-    .byte $18,$FF
+    .byte $01,$01,$01,$01,$01,$01
+B01B_A0FF:
+; data region $0360FF-$03610A (table): bank 01B $A0FF-$A10A: Spin Ball animation frame lists $A0FF and $A105 (6 frames each, the count 6 is byte +3 of the action record $A0F1): the action handler $A10B stores them in ObjAnimListLo/Hi for ball mode $060D = 1 (LDA #$FF/#$A0 at $A126/$A12B) and $060D >= 2 ($A133/$A138), next to the mode-0 list $A0F9; EVTActFun reads them at $E7EE/$E817 indexed by ObjAnimFrame; mode $060D is set nonzero by the item code at $AA13/$ADA3 (no recording reaches it)
+    .byte $16,$16,$17,$17,$18,$18
+B01B_A105:
+    .byte $16,$FF,$17,$FF,$18,$FF
 B01B_A10B:
     LDA #$01                    ; A10B
     STA ObjHitClass,X           ; A10D
@@ -128,15 +143,15 @@ B01B_A10B:
 B01B_A122:
     CMP #$01                    ; A122
     BNE B01B_A133               ; A124
-    LDA #$FF                    ; A126
+    LDA #<B01B_A0FF             ; A126
     STA ObjAnimListLo,X         ; A128
-    LDA #$A0                    ; A12B
+    LDA #>B01B_A0FF             ; A12B
     STA ObjAnimListHi,X         ; A12D
     JMP B01B_A13D               ; A130
 B01B_A133:
-    LDA #$05                    ; A133
+    LDA #<B01B_A105             ; A133
     STA ObjAnimListLo,X         ; A135
-    LDA #$A1                    ; A138
+    LDA #>B01B_A105             ; A138
     STA ObjAnimListHi,X         ; A13A
 B01B_A13D:
     JSR SpinBallAccelDown       ; A13D
@@ -147,8 +162,12 @@ B01B_A147:
     .addr B01B_A161             ; A147
     .byte $08,$06,$00,$00,$00,$00
 B01B_A14F:
-    .byte $02,$02,$02,$02,$02,$02,$16,$16,$17,$17,$18,$18,$16,$FF,$17,$FF
-    .byte $18,$FF
+    .byte $02,$02,$02,$02,$02,$02
+B01B_A155:
+; data region $036155-$036160 (table): bank 01B $A155-$A160: Spin Ball animation frame lists $A155 and $A15B (6 frames each, the count 6 is byte +3 of the action record $A147): the action handler $A161 stores them in ObjAnimListLo/Hi for ball mode $060D = 1 (LDA #$55/#$A0 at $A17C/$A181) and $060D >= 2 ($A189/$A18E), next to the mode-0 list $A14F; EVTActFun reads them at $E7EE/$E817 indexed by ObjAnimFrame; mode $060D is set nonzero by the item code at $AA13/$ADA3 (no recording reaches it)
+    .byte $16,$16,$17,$17,$18,$18
+B01B_A15B:
+    .byte $16,$FF,$17,$FF,$18,$FF
 B01B_A161:
     LDA #$01                    ; A161
     STA ObjHitClass,X           ; A163
@@ -162,15 +181,15 @@ B01B_A161:
 B01B_A178:
     CMP #$01                    ; A178
     BNE B01B_A189               ; A17A
-    LDA #$55                    ; A17C
+    LDA #<B01B_A155             ; A17C
     STA ObjAnimListLo,X         ; A17E
-    LDA #$A1                    ; A181
+    LDA #>B01B_A155             ; A181
     STA ObjAnimListHi,X         ; A183
     JMP B01B_A193               ; A186
 B01B_A189:
-    LDA #$5B                    ; A189
+    LDA #<B01B_A15B             ; A189
     STA ObjAnimListLo,X         ; A18B
-    LDA #$A1                    ; A18E
+    LDA #>B01B_A15B             ; A18E
     STA ObjAnimListHi,X         ; A190
 B01B_A193:
     JSR SpinBallCheckScrollX    ; A193
@@ -182,8 +201,12 @@ B01B_A1A0:
     .addr B01B_A1BA             ; A1A0
     .byte $08,$06,$00,$00,$00,$00
 B01B_A1A8:
-    .byte $03,$03,$03,$03,$03,$03,$16,$16,$17,$17,$18,$18,$16,$FF,$17,$FF
-    .byte $18,$FF
+    .byte $03,$03,$03,$03,$03,$03
+B01B_A1AE:
+; data region $0361AE-$0361B9 (table): bank 01B $A1AE-$A1B9: Spin Ball animation frame lists $A1AE and $A1B4 (6 frames each, the count 6 is byte +3 of the action record $A1A0): the action handler $A1BA stores them in ObjAnimListLo/Hi for ball mode $060D = 1 (LDA #$AE/#$A0 at $A1D5/$A1DA) and $060D >= 2 ($A1E2/$A1E7), next to the mode-0 list $A1A8; EVTActFun reads them at $E7EE/$E817 indexed by ObjAnimFrame; mode $060D is set nonzero by the item code at $AA13/$ADA3 (no recording reaches it)
+    .byte $16,$16,$17,$17,$18,$18
+B01B_A1B4:
+    .byte $16,$FF,$17,$FF,$18,$FF
 B01B_A1BA:
     LDA #$01                    ; A1BA
     STA ObjHitClass,X           ; A1BC
@@ -197,15 +220,15 @@ B01B_A1BA:
 B01B_A1D1:
     CMP #$01                    ; A1D1
     BNE B01B_A1E2               ; A1D3
-    LDA #$AE                    ; A1D5
+    LDA #<B01B_A1AE             ; A1D5
     STA ObjAnimListLo,X         ; A1D7
-    LDA #$A1                    ; A1DA
+    LDA #>B01B_A1AE             ; A1DA
     STA ObjAnimListHi,X         ; A1DC
     JMP B01B_A1EC               ; A1DF
 B01B_A1E2:
-    LDA #$B4                    ; A1E2
+    LDA #<B01B_A1B4             ; A1E2
     STA ObjAnimListLo,X         ; A1E4
-    LDA #$A1                    ; A1E7
+    LDA #>B01B_A1B4             ; A1E7
     STA ObjAnimListHi,X         ; A1E9
 B01B_A1EC:
     JSR SpinBallCheckScrollX    ; A1EC
@@ -217,6 +240,7 @@ B01B_A1F9:
     .addr B01B_A205             ; A1F9
     .byte $10,$04,$00,$00,$00,$00,$22,$23,$24,$25
 B01B_A205:
+; data region $036205-$036215 (code): bank 01B $A205-$A215: handler $A205 of action record $A1F9 (type 0, ObjAnimSet high nibble 0, low nibble 0, action 6); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
     .byte $20,$58,$EB,$D0,$0B,$A9,$41,$20,$B5,$E1,$20,$92,$A8,$20,$A8,$E7
     .byte $60
 B01B_A216:
@@ -335,7 +359,10 @@ B01B_A2FA:
     LDA #$00                    ; A311
     STA $060A                   ; A313
     STA $060B                   ; A316
-    .byte $8D,$0C,$06
+; data region $036319-$036319 (code): bank 01B $A319-$A319: handler $A2AC of action record $A2A0 (type 2, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
+    .byte $8D,$0C
+; data region $03631B-$03631B (code): bank 01B $A31B-$A31B: handler $A2AC of action record $A2A0 (type 2, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
+    .byte $06
 B01B_A31C:
     RTS                         ; A31C
 B01B_A31D:
@@ -435,8 +462,10 @@ B01B_A3F7:
     LDA ObjHitBy,X              ; A3F7
     AND #$40                    ; A3FA
     BEQ B01B_A41A               ; A3FC
-    .byte $BD,$F0,$04,$29,$3F,$A8,$B9,$E8,$04,$29,$0F,$C9,$01,$D0,$0D,$A9
-    .byte $14,$8D,$CD,$07,$A9,$01,$8D,$11,$06,$20,$A8,$E7
+    .byte $BD,$F0,$04,$29,$3F,$A8,$B9
+; data region $036405-$036419 (code): bank 01B $A405-$A419: handler $A3F7 of action record $A3EB (type 4, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
+    .byte $E8,$04,$29,$0F,$C9,$01,$D0,$0D,$A9,$14,$8D,$CD,$07,$A9,$01,$8D
+    .byte $11,$06,$20,$A8,$E7
 B01B_A41A:
     RTS                         ; A41A
 B01B_A41B:
@@ -544,7 +573,9 @@ B01B_A4F1:
     .addr B01B_A51E             ; A4F3
     .addr B01B_A531             ; A4F5
     .addr B01B_A528             ; A4F7
+; data region $0364F9-$0364FA (table): bank 01B $A4F9-$A4FA: entry 4 ($A4F9) of the action table $A4F1 (type 8, ObjAnimSet high nibble 0, low nibble 0, bank 01B): pointer $A53A to action record 4, read by EVTCVTFun $E729 at the table + 2 * ObjAction
     .addr B01B_A53A             ; A4F9
+; data region $0364FB-$0364FC (table): bank 01B $A4FB-$A4FC: entry 5 ($A4FB) of the action table $A4F1 (type 8, ObjAnimSet high nibble 0, low nibble 0, bank 01B): pointer $A543 to action record 5, read by EVTCVTFun $E729 at the table + 2 * ObjAction
     .addr B01B_A543             ; A4FB
 B01B_A4FD:
     .addr B01B_A50B             ; A4FD
@@ -568,9 +599,11 @@ B01B_A531:
     .addr B01B_A50B             ; A531
     .byte $10,$01,$00,$00,$00,$00,$1F
 B01B_A53A:
+; data region $03653A-$036542 (table): bank 01B $A53A-$A542: bytes of the action record $A53A-$A542 (type 8, ObjAnimSet high nibble 0, low nibble 0, action 4, bank 01B): +0/+1 handler $A50B (EVTCVTFun $E734 to ObjHandlerLo/Hi), +2 ticks $10, +3 frame count 1 (ObjAnimTicks/ObjAnimFrames), +4..+7 speeds (SetObjectSpeed $EA30), +8.. 1 frame numbers $20 (EVTActFun $E7EE reads them through ObjAnimList = record + 8)
     .addr B01B_A50B             ; A53A
     .byte $10,$01,$00,$00,$00,$00,$20
 B01B_A543:
+; data region $036543-$03654B (table): bank 01B $A543-$A54B: bytes of the action record $A543-$A54B (type 8, ObjAnimSet high nibble 0, low nibble 0, action 5, bank 01B): +0/+1 handler $A50B (EVTCVTFun $E734 to ObjHandlerLo/Hi), +2 ticks $10, +3 frame count 1 (ObjAnimTicks/ObjAnimFrames), +4..+7 speeds (SetObjectSpeed $EA30), +8.. 1 frame numbers $21 (EVTActFun $E7EE reads them through ObjAnimList = record + 8)
     .addr B01B_A50B             ; A543
     .byte $10,$01,$00,$00,$00,$00,$21
 B01B_A54C:
@@ -1025,13 +1058,16 @@ B01B_A8ED:
 B01B_A8F3:
     .byte $89
 B01B_A8F4:
+; data region $0368F4-$036902 (table): bank 01B $A8F4-$A902: Spin Ball start positions, 4 bytes per level (X lo, X hi, Y lo, Y hi), levels 0-3 ($0601 counts 0-3: STA at $A92B, INC under CMP #$03 at $AA55-$AA5C): read by LDA $A8F3/$A8F4/$A8F5/$A8F6,X at $A5AA-$A5BC with X = 4 * $0601 (byte $A8F3 is read elsewhere; these are level 0 bytes 1-3 and levels 1-3)
     .byte $01
 B01B_A8F5:
     .byte $68
 B01B_A8F6:
     .byte $00,$D7,$01,$98,$00,$C9,$01,$C8,$00,$C9,$01,$38,$00
 B01B_A903:
-    .byte $03,$0C,$07,$0B,$0D,$0E,$0F,$05,$06,$09,$0A,$02,$08,$01,$2F
+    .byte $03,$0C,$07,$0B,$0D,$0E,$0F,$05,$06,$09,$0A,$02,$08,$01
+; data region $036911-$036911 (table): bank 01B $A911-$A911: track flags entry 14 ($2F: goal $2x, exits $0F) of the table $A903 indexed by metatile - 1 at $A701/$A70F/$A721 (CPY #$0F at $A6FD allows 0-14): metatile 15 is the goal tile (one in the second screen of each Spin Ball map: $B4A3 row 10, $B6A3 row 12, $B8A3 row 6, $BAA3 row 10); the goal branch $A752 is not executed in any recording
+    .byte $2F
 SpinBallMain:
     LDA MajorState              ; A912
     AND #$0F                    ; A914
@@ -1771,6 +1807,7 @@ B01B_AEB3:
     .addr B01B_AFA8             ; AEB5
     .addr B01B_B091             ; AEB7
     .addr B01B_B1A6             ; AEB9
+; data region $036EBB-$036EC2 (unused): bank 01B $AEBB-$AEC2: entries 4-7 of the place-list pointer table $AEB3 (repeats of entries 0-3: $AEC3, $AFA8, $B091, $B1A6): read at $ACF7/$ACFC and $AE0E/$AE13 with Y = 2 * $0601, and $0601 only takes 0-3 (STA #$00 at $A92B, INC only while below 3 at $AA55-$AA5C)
     .addr B01B_AEC3             ; AEBB
     .addr B01B_AFA8             ; AEBD
     .addr B01B_B091             ; AEBF
@@ -1790,7 +1827,9 @@ B01B_AEC3:
     .byte $00,$88,$00,$C8,$00,$A8,$00,$C8,$00,$08,$01,$C8,$00,$28,$01,$C8
     .byte $00,$98,$01,$C8,$00,$B8,$01,$C8,$00,$68,$00,$D8,$00,$88,$00,$D8
     .byte $00,$A8,$00,$D8,$00,$48,$01,$D8,$00,$68,$01,$D8,$00,$88,$01,$D8
-    .byte $00,$A8,$01,$D8,$00
+    .byte $00
+; data region $036FA4-$036FA7 (unused): bank 01B $AFA4-$AFA7: a 57th 4-byte place ($01A8, $00D8) after the 56 places of the level 0 place list $AEC3 (count byte $38): SpinBallPickItemPlace $ACF2 and SpinBallSpawnType4 $AE09 draw a random index below the count (AND #$3F, CMP ($00),Y, BCS retry) and read list + 1 + 4 * index, so this entry is never read
+    .byte $A8,$01,$D8,$00
 B01B_AFA8:
     .byte $39,$48,$00,$38,$00,$68,$00,$38,$00,$88,$00,$38,$00,$A8,$00,$38
     .byte $00,$C8,$00,$38,$00,$E8,$00,$38,$00,$A8,$01,$38,$00,$C8,$01,$38
@@ -1806,7 +1845,9 @@ B01B_AFA8:
     .byte $00,$68,$01,$98,$00,$D8,$01,$98,$00,$48,$00,$A8,$00,$F8,$00,$A8
     .byte $00,$68,$00,$B8,$00,$88,$00,$B8,$00,$A8,$00,$B8,$00,$C8,$00,$B8
     .byte $00,$E8,$00,$B8,$00,$08,$01,$B8,$00,$28,$01,$B8,$00,$F8,$00,$C8
-    .byte $00,$C8,$00,$D8,$00,$E8,$00,$D8,$00
+    .byte $00,$C8,$00,$D8,$00
+; data region $03708D-$037090 (unused): bank 01B $B08D-$B090: a 58th 4-byte place ($00E8, $00D8) after the 57 places of the level 1 place list $AFA8 (count byte $39): the random index is kept below the count (CMP ($00),Y / BCS at $AD0A and $AE21), so this entry is never read
+    .byte $E8,$00,$D8,$00
 B01B_B091:
     .byte $3C,$18,$00,$38,$00,$38,$00,$38,$00,$58,$00,$38,$00,$78,$00,$38
     .byte $00,$A8,$00,$38,$00,$C8,$00,$38,$00,$E8,$00,$38,$00,$08,$01,$38
@@ -1821,11 +1862,14 @@ B01B_B091:
     .byte $00,$A8,$00,$98,$00,$C8,$00,$98,$00,$58,$01,$98,$00,$78,$01,$98
     .byte $00,$98,$01,$98,$00,$B8,$01,$98,$00,$28,$00,$A8,$00,$48,$00,$A8
     .byte $00,$68,$00,$A8,$00,$88,$00,$A8,$00,$D8,$00,$A8,$00,$F8,$00,$A8
-    .byte $00,$18,$01,$A8,$00,$48,$01,$A8,$00,$A8,$01,$A8,$00,$D8,$00,$B8
-    .byte $00,$48,$01,$B8,$00,$A8,$01,$B8,$00,$D8,$00,$C8,$00,$08,$01,$C8
-    .byte $00,$48,$01,$C8,$00,$88,$01,$C8,$00,$A8,$01,$C8,$00,$C8,$01,$C8
-    .byte $00,$A8,$00,$D8,$00,$C8,$00,$D8,$00,$F8,$00,$D8,$00,$18,$01,$D8
-    .byte $00,$38,$01,$D8,$00
+    .byte $00,$18,$01,$A8,$00,$48,$01,$A8,$00,$A8,$01,$A8,$00
+; data region $03716E-$037181 (table): bank 01B $B16E-$B181: places 55-59 (4 bytes each: X lo, X hi, Y lo, Y hi) of the level 2 place list $B091 (count byte $3C = 60): read by SpinBallPickItemPlace $AD20-$AD2A and SpinBallSpawnType4 at list + 1 + 4 * random index (below the count)
+    .byte $D8,$00,$B8,$00,$48,$01,$B8,$00,$A8,$01,$B8,$00,$D8,$00,$C8,$00
+    .byte $08,$01,$C8,$00
+; data region $037182-$0371A5 (unused): bank 01B $B182-$B1A5: nine more 4-byte places after the 60 places of the level 2 place list $B091 (count byte $3C): the random index is kept below the count (CMP ($00),Y / BCS at $AD0A and $AE21), so these are never read
+    .byte $48,$01,$C8,$00,$88,$01,$C8,$00,$A8,$01,$C8,$00,$C8,$01,$C8,$00
+    .byte $A8,$00,$D8,$00,$C8,$00,$D8,$00,$F8,$00,$D8,$00,$18,$01,$D8,$00
+    .byte $38,$01,$D8,$00
 B01B_B1A6:
     .byte $3E,$38,$00,$38,$00,$58,$00,$38,$00,$78,$00,$38,$00,$98,$00,$38
     .byte $00,$C8,$00,$38,$00,$E8,$00,$38,$00,$08,$01,$38,$00,$28,$01,$38
@@ -1842,8 +1886,11 @@ B01B_B1A6:
     .byte $00,$B8,$00,$B8,$00,$08,$01,$B8,$00,$28,$01,$B8,$00,$68,$01,$B8
     .byte $00,$A8,$01,$B8,$00,$78,$00,$C8,$00,$98,$00,$C8,$00,$B8,$00,$C8
     .byte $00,$68,$01,$C8,$00,$98,$01,$C8,$00,$18,$00,$D8,$00,$38,$00,$D8
-    .byte $00,$58,$00,$D8,$00,$78,$00,$D8,$00,$48,$01,$D8,$00,$68,$01,$D8
-    .byte $00
+    .byte $00,$58,$00,$D8,$00
+; data region $03729B-$03729E (table): bank 01B $B29B-$B29E: place 61 (the last; X $0148, Y $00D8) of the level 3 place list $B1A6 (count byte $3E = 62): read by SpinBallPickItemPlace and SpinBallSpawnType4 at list + 1 + 4 * random index
+    .byte $78,$00,$D8,$00
+; data region $03729F-$0372A6 (unused): bank 01B $B29F-$B2A6: two more 4-byte places after the 62 places of the level 3 place list $B1A6 (count byte $3E): the random index is kept below the count (CMP ($00),Y / BCS at $AD0A and $AE21), so these are never read
+    .byte $48,$01,$D8,$00,$68,$01,$D8,$00
 B01B_B2A7:
     .byte $00,$00,$06,$00
 B01B_B2AB:
@@ -1908,15 +1955,66 @@ B01B_B3A3:
     .byte $1F,$00,$0A,$01,$01,$06,$10,$10,$0A,$01,$09,$13,$20,$10,$10,$0A
     .byte $10,$00,$10,$1F,$10,$0A,$01,$01,$01,$01,$0B,$11,$11,$10,$00,$21
     .byte $11,$10,$10,$11,$10,$10,$10,$10,$12,$10,$00,$00,$10,$1F,$00,$10
+; data region $037493-$0374A2 (unused): bank 01B $B493-$B4A2: metatile row 15 of map screen $B3A3 (screen 0 of map 14, screen table $B351): Spin Ball never scrolls vertically: SpinBallState1 sets CameraY, CamScreenRow and CamMetaRow to 0 ($A95D-$A97C) and SpinBallState3 only stores 0 in MapSpeedY ($AA2E), so the 15 rows 0-14 are drawn; the only other reader of the screens is GetMetatileAtPoint at the ball position ($A6F6), and rows 14 and 15 of this screen hold no track metatile (1-15) for the ball to roll on (it stops at $A736 on any other); no recording reads it
     .byte $00,$00,$10,$10,$00,$00,$00,$00,$00,$10,$10,$00,$00,$00,$1A,$00
 B01B_B4A3:
-    .incbin "baserom.bin", $0374A3, $07F0   ; 75% read by CPU
+    .byte $10,$00,$10,$10,$1F,$10,$19,$10,$10,$10,$10,$13,$10,$00,$00,$1F
+    .byte $00,$10,$00,$12,$10,$10,$00,$00,$10,$10,$12,$00,$10,$10,$1F,$00
+    .byte $10,$00,$10,$21,$00,$10,$00,$10,$00,$12,$10,$20,$00,$00,$19,$12
+    .byte $01,$01,$01,$01,$01,$01,$09,$1F,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $10,$21,$00,$10,$10,$12,$02,$10,$00,$10,$00,$12,$10,$1E,$10,$00
+    .byte $00,$10,$10,$13,$00,$10,$02,$12,$10,$00,$19,$10,$21,$11,$21,$1F
+    .byte $1A,$10,$00,$08,$01,$01,$07,$01,$01,$01,$09,$13,$00,$00,$10,$00
+    .byte $01,$01,$01,$06,$00,$1A,$02,$10,$00,$00,$02,$00,$00,$13,$10,$00
+    .byte $10,$1F,$00,$0A,$01,$01,$06,$22,$23,$21,$02,$13,$00,$14,$16,$00
+    .byte $00,$10,$13,$10,$10,$1F,$02,$24,$25,$00,$02,$10,$13,$26,$27,$13
+    .byte $01,$01,$01,$09,$00,$10,$02,$1F,$1F,$00,$0A,$01,$01,$0F,$28,$21
+    .byte $00,$1E,$00,$05,$01,$01,$04,$01,$01,$09,$11,$00,$00,$29,$2A,$00
+    .byte $01,$01,$01,$06,$1F,$00,$13,$00,$00,$0A,$01,$09,$21,$1B,$1D,$13
+    .byte $00,$13,$13,$0A,$01,$01,$01,$01,$01,$01,$01,$0B,$00,$13,$10,$1E
+    .byte $00,$11,$21,$10,$10,$10,$13,$10,$1F,$10,$13,$1A,$10,$00,$13,$10
+    .byte $10,$00,$10,$10,$1F,$10,$19,$10,$10,$10,$10,$13,$10,$00,$00,$1F
+    .byte $00,$00,$10,$10,$00,$00,$00,$00,$00,$10,$10,$00,$00,$00,$1A,$00
+    .byte $10,$10,$10,$00,$00,$00,$11,$10,$10,$10,$00,$12,$10,$10,$00,$00
+    .byte $10,$00,$10,$12,$10,$00,$00,$00,$00,$00,$00,$00,$00,$00,$1F,$00
+    .byte $00,$11,$10,$11,$08,$01,$01,$01,$01,$01,$01,$01,$01,$01,$09,$00
+    .byte $00,$08,$01,$01,$0B,$00,$00,$00,$00,$10,$19,$10,$11,$00,$02,$10
+    .byte $13,$02,$00,$00,$00,$13,$08,$01,$09,$11,$00,$00,$00,$13,$02,$1F
+    .byte $00,$02,$1F,$20,$00,$00,$02,$13,$02,$00,$1E,$08,$01,$01,$07,$01
+    .byte $1E,$02,$10,$10,$00,$1A,$02,$11,$02,$21,$10,$02,$10,$00,$02,$12
+    .byte $11,$0A,$01,$01,$03,$01,$07,$01,$0B,$00,$13,$0A,$01,$01,$06,$00
+    .byte $00,$13,$11,$00,$02,$00,$02,$10,$00,$20,$10,$00,$12,$12,$0A,$09
+    .byte $13,$00,$00,$19,$02,$10,$02,$00,$10,$10,$1F,$00,$10,$10,$10,$02
+    .byte $00,$1E,$00,$14,$0D,$16,$0A,$01,$01,$01,$01,$03,$01,$01,$01,$07
+    .byte $1F,$11,$10,$1C,$2B,$2C,$10,$10,$10,$1E,$13,$02,$00,$1F,$10,$02
+    .byte $10,$00,$12,$1B,$2D,$1D,$00,$13,$10,$00,$10,$0A,$01,$01,$01,$0B
+    .byte $10,$13,$10,$10,$00,$10,$12,$13,$00,$00,$13,$00,$1F,$10,$12,$10
+    .byte $10,$10,$10,$00,$00,$00,$11,$10,$10,$10,$00,$12,$10,$10,$00,$00
+    .byte $10,$00,$10,$10,$1F,$10,$19,$10,$10,$10,$10,$13,$10,$00,$00,$1F
+    .byte $00,$10,$00,$12,$10,$10,$00,$00,$10,$10,$12,$00,$10,$10,$1F,$00
+    .byte $10,$10,$10,$10,$1E,$10,$12,$10,$00,$12,$10,$1A,$00,$00,$19,$12
+    .byte $00,$12,$22,$23,$10,$10,$10,$10,$10,$08,$01,$01,$01,$01,$09,$00
+    .byte $10,$21,$24,$25,$12,$10,$00,$10,$00,$02,$00,$12,$10,$1E,$02,$00
+    .byte $00,$10,$10,$13,$00,$10,$00,$08,$01,$07,$01,$09,$21,$11,$02,$1F
+    .byte $01,$03,$01,$01,$09,$10,$00,$02,$00,$02,$10,$02,$00,$00,$02,$00
+    .byte $13,$0A,$09,$13,$02,$1A,$10,$02,$00,$0A,$01,$0B,$20,$00,$02,$00
+    .byte $19,$00,$02,$10,$02,$13,$00,$02,$00,$1F,$10,$10,$10,$12,$02,$19
+    .byte $00,$10,$02,$10,$0A,$01,$01,$0B,$11,$00,$08,$01,$01,$01,$0B,$00
+    .byte $10,$10,$02,$13,$00,$10,$10,$10,$00,$00,$02,$00,$00,$00,$10,$13
+    .byte $01,$01,$0B,$10,$19,$00,$10,$13,$10,$10,$02,$14,$26,$27,$16,$00
+    .byte $10,$10,$12,$00,$00,$00,$20,$10,$13,$10,$0A,$01,$0F,$28,$02,$21
+    .byte $10,$00,$10,$21,$10,$10,$10,$00,$00,$1F,$00,$1B,$29,$2A,$1D,$13
+    .byte $00,$11,$21,$10,$10,$00,$00,$12,$00,$00,$13,$00,$10,$10,$13,$10
+; data region $037793-$0377A2 (unused): bank 01B $B793-$B7A2: metatile row 15 of map screen $B6A3 (screen 1 of map 15, screen table $B36B): Spin Ball never scrolls vertically: SpinBallState1 sets CameraY, CamScreenRow and CamMetaRow to 0 ($A95D-$A97C) and SpinBallState3 only stores 0 in MapSpeedY ($AA2E), so the 15 rows 0-14 are drawn; the only other reader of the screens is GetMetatileAtPoint at the ball position ($A6F6), and rows 14 and 15 of this screen hold no track metatile (1-15) for the ball to roll on (it stops at $A736 on any other); no recording reads it
+    .incbin "baserom.bin", $037793, $0500   ; 72% read by CPU
 B01B_BC93:
     .byte $0E,$1D,$2D,$20,$0E,$01,$12,$3C,$0E,$09,$19,$39,$0E,$04,$15,$34
     .byte $0E,$1D,$2D,$20,$0E,$01,$12,$3C,$0E,$0C,$1C,$3C,$0E,$04,$15,$34
     .byte $0E,$1D,$2D,$20,$0E,$01,$12,$3C,$0E,$04,$14,$34,$0E,$09,$19,$39
     .byte $0E,$1D,$2D,$20,$0E,$01,$12,$3C,$0E,$06,$17,$38,$0E,$09,$19,$39
-    .byte $FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $FF
+; data region $037CD4-$037CD4 (unused): bank 01B $BCD4-$BCD4: second $FF after the $FF end mark of the object list $BCD3 shared by maps 14-17 (map records $C167-$C17F: +6/+7 = $BCD4, a word nothing reads): SpawnMapObjects $D121-$D127 returns at the first $FF, so this byte is never read
+    .byte $FF,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -1966,4 +2064,4 @@ B01B_BC93:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

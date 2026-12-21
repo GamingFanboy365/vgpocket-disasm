@@ -2922,9 +2922,11 @@ LD5CC:
     .byte $A6,$95,$85,$74,$64,$53,$44,$34,$24,$15,$06,$F7,$E9,$DA,$CC,$BE
     .byte $B1,$A3,$96,$88,$7B,$6F,$62,$56,$49,$3D,$31,$26,$1A,$0F,$03,$F8
     .byte $ED,$E3,$D8,$CE,$C3,$B9,$AF,$A5,$9B,$92,$88,$7F,$76,$6D,$64,$5B
-    .byte $52,$4A,$42,$39,$31,$29,$21,$19,$11,$0A,$02,$FB,$F4,$EC,$E5,$DE
-    .byte $D8,$D1,$CA,$C3,$BD,$B7,$B0,$AA,$A4,$9E,$98,$92,$8C,$87,$81,$7B
-    .byte $76,$71,$6B,$66,$61,$5C,$57,$52,$4D,$48,$43,$3F,$3A,$36,$31,$2D
+    .byte $52
+; data region $03D61D-$03D64B (unused): bank 01E $D61D-$D64B: entries $52-$80 of the engine tone period low-byte table $D5CB (read at $D587 as $D5CB,X and at $D58B as $D5CC,X): EngineToneSpeed $D583 indexes it with X = EngineSpeedOld / 2, where EngineSpeedOld is object 0 speed / 8 (UpdateEngineSpeed $D4B7, MotorRallyGetSpeedDigits $B485, RiverRacingGetSpeed $AD5C); the speeds are capped: Motor Rally clears the +2/256 acceleration once the speed high byte reaches $06D7 = 5 (MotorRallyInitBikeParams $B048, MotorRallyLimitSpeed $A26B), so at most $05.0x and X <= $50; River Racing stores $060D = 4 ($A71B) as its limit (RiverRacingLimitSpeed $A349); Bandit Racer stops accelerating at speed high byte $06D7 = $FC ($AA88/$AD02, BanditRacerLimitSpeed $A196), about -4, and the coast and brake code of all three stop at speed 0, so X never exceeds $50 (the recordings read the low-byte table exactly up to $D5CC + $50 = $D61C)
+    .byte $4A,$42,$39,$31,$29,$21,$19,$11,$0A,$02,$FB,$F4,$EC,$E5,$DE,$D8
+    .byte $D1,$CA,$C3,$BD,$B7,$B0,$AA,$A4,$9E,$98,$92,$8C,$87,$81,$7B,$76
+    .byte $71,$6B,$66,$61,$5C,$57,$52,$4D,$48,$43,$3F,$3A,$36,$31,$2D
 ; data region $03D64C-$03D6CA (unused): entries $81-$FF of the engine tone period low-byte table $D5CB: EngineToneSpeed reads $D5CB,X and $D5CC,X with X = EngineSpeedOld LSR A, at most $7F
     .byte $28,$24,$20,$1C,$18,$14,$10,$0C,$08,$04,$00,$FD,$F9,$F5,$F2,$EE
     .byte $EB,$E8,$E4,$E1,$DE,$DB,$D7,$D4,$D1,$CE,$CB,$C8,$C5,$C3,$C0,$BD
@@ -2941,8 +2943,10 @@ LD6CB:
     .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
     .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02
     .byte $02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$02,$01,$01,$01,$01
+    .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
+; data region $03D739-$03D74A (unused): bank 01E $D739-$D74A: entries $6E-$7F of the engine tone period high-byte table $D6CB (read at $D5A4 as $D6CB,X): EngineToneSpeed $D583 indexes it with X = EngineSpeedOld / 2, where EngineSpeedOld is object 0 speed / 8 (UpdateEngineSpeed $D4B7, MotorRallyGetSpeedDigits $B485, RiverRacingGetSpeed $AD5C); the speeds are capped: Motor Rally clears the +2/256 acceleration once the speed high byte reaches $06D7 = 5 (MotorRallyInitBikeParams $B048, MotorRallyLimitSpeed $A26B), so at most $05.0x and X <= $50; River Racing stores $060D = 4 ($A71B) as its limit (RiverRacingLimitSpeed $A349); Bandit Racer stops accelerating at speed high byte $06D7 = $FC ($AA88/$AD02, BanditRacerLimitSpeed $A196), about -4, and the coast and brake code of all three stop at speed 0, so X never exceeds $50 (the recordings read the low-byte table exactly up to $D5CC + $50 = $D61C); the recording marks on $D700-$D738 come from the page-crossing dummy reads of LDA $D7F1,X in EngineToneNear $D7CD (X = EngineNearDistance up to $47), which stop at $D738
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
-    .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01
+    .byte $01,$01
 ; data region $03D74B-$03D7CA (unused): entries $80-$FF of the engine tone period high-byte table $D6CB: EngineToneSpeed reads $D6CB,X with X = EngineSpeedOld LSR A, at most $7F
     .byte $01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$01,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

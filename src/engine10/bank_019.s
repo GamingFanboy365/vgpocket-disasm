@@ -150,8 +150,10 @@ B019_A123:
     JSR PipelinesCheckScrollRight; A131
 B019_A134:
     RTS                         ; A134
-    .byte $AD,$48,$06,$C9,$03,$B0,$0C,$18,$69,$01,$8D,$48,$06,$A9,$41,$20
-    .byte $B5,$E1,$60,$A9,$30,$20,$B5,$E1,$60
+    .byte $AD
+; data region $032136-$03214D (code): bank 019 $A136-$A14D: subroutine $A135 called by JSR at $A41B (in code reached from handler $A40C of action record $A400 (type 4, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004))) (instructions decoded from that entry)
+    .byte $48,$06,$C9,$03,$B0,$0C,$18,$69,$01,$8D,$48,$06,$A9,$41,$20,$B5
+    .byte $E1,$60,$A9,$30,$20,$B5,$E1,$60
 PipelinesResetActionOnFlag:
 ; $0649 nonzero: $0649 = 0 and action 0 (request bit set); $0649 is only ever cleared in this game (PipelinesResetTimer)
     LDA $0649                   ; A14E
@@ -216,7 +218,9 @@ PipelinesStopY:
     JSR StopObjectY             ; A1AD
     JSR ClearObjectAccelY       ; A1B0
     RTS                         ; A1B3
-    .byte $A9,$00,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04,$60
+    .byte $A9
+; data region $0321B5-$0321C3 (unused): bank 019 $A1B5-$A1C3: rest of the routine $A1B4 (LDA #$00 / STA $0408,X / LDA $04B8,X / AND #$8F / ORA #$80 / STA $04B8,X / RTS, the same as PipelinesSetAction $A164 with A = 0), which nothing calls: no operand, data word or lo/hi immediate pair in bank 019 gives $A1B4, and no recording executes it
+    .byte $00,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04,$60
 PipelinesCheckWallLeft:
 ; GetObjectLeftPoint/GetCollisionAtPoint, hole check, wall (type 1): stop and UndoMoveObjectX
     LDA #$00                    ; A1C4
@@ -285,15 +289,17 @@ B019_A233:
     LDA #$04                    ; A238
     STA $0646                   ; A23A
     RTS                         ; A23D
-    .byte $BD,$38,$04,$29,$0F,$C9,$0F,$B0,$14,$C9,$0B,$B0,$24,$C9,$07,$B0
-    .byte $2C,$BD,$38,$04,$29,$F0,$18,$69,$03,$9D,$38,$04,$60,$BD,$38,$04
-    .byte $29,$F0,$18,$69,$13,$9D,$38,$04,$BD,$40,$04,$69,$00,$9D,$40,$04
-    .byte $60,$BD,$38,$04,$29,$F0,$18,$69,$0B,$9D,$38,$04,$60,$BD,$38,$04
-    .byte $29,$F0,$18,$69,$0B,$9D,$38,$04,$60,$BD,$20,$04,$29,$0F,$C9,$0C
-    .byte $B0,$14,$C9,$08,$B0,$1C,$C9,$04,$B0,$24,$BD,$20,$04,$29,$F0,$18
-    .byte $69,$04,$9D,$20,$04,$60,$BD,$20,$04,$29,$F0,$18,$69,$0C,$9D,$20
-    .byte $04,$60,$BD,$20,$04,$29,$F0,$18,$69,$0C,$9D,$20,$04,$60,$BD,$20
-    .byte $04,$29,$F0,$18,$69,$04,$9D,$20,$04,$60
+    .byte $BD
+; data region $03223F-$0322C7 (unused): bank 019 $A23F-$A2C7: two routines that nothing calls, $A23E (LDA $0438,X / AND #$0F, then by the low nibble sets it to 3, $B, $B or $13 with carry into $0440,X: snaps the X position) and $A287 (the same on $0420,X with 4, $C, $C, 4: snaps the Y position), each ending in RTS; no operand, data word or lo/hi immediate pair in bank 019 gives $A23E, $A287 or their entry points, and no recording executes them
+    .byte $38,$04,$29,$0F,$C9,$0F,$B0,$14,$C9,$0B,$B0,$24,$C9,$07,$B0,$2C
+    .byte $BD,$38,$04,$29,$F0,$18,$69,$03,$9D,$38,$04,$60,$BD,$38,$04,$29
+    .byte $F0,$18,$69,$13,$9D,$38,$04,$BD,$40,$04,$69,$00,$9D,$40,$04,$60
+    .byte $BD,$38,$04,$29,$F0,$18,$69,$0B,$9D,$38,$04,$60,$BD,$38,$04,$29
+    .byte $F0,$18,$69,$0B,$9D,$38,$04,$60,$BD,$20,$04,$29,$0F,$C9,$0C,$B0
+    .byte $14,$C9,$08,$B0,$1C,$C9,$04,$B0,$24,$BD,$20,$04,$29,$F0,$18,$69
+    .byte $04,$9D,$20,$04,$60,$BD,$20,$04,$29,$F0,$18,$69,$0C,$9D,$20,$04
+    .byte $60,$BD,$20,$04,$29,$F0,$18,$69,$0C,$9D,$20,$04,$60,$BD,$20,$04
+    .byte $29,$F0,$18,$69,$04,$9D,$20,$04,$60
 PipelinesLimitSpeedLeft:
 ; X speed high byte $FE: ClearObjectAccelX
     LDA ObjSpeedXLo,X           ; A2C8
@@ -916,7 +922,9 @@ B019_A7EF:
     STA $0643                   ; A7FC
     RTS                         ; A7FF
 B019_A800:
-    .byte $A9,$02,$8D,$46,$06,$60
+    .byte $A9,$02,$8D,$46,$06
+; data region $032805-$032805 (code): bank 019 $A805-$A805: RTS ending LDA #$02 / STA $0646 at $A800, the target of BEQ $A800 at $A7F2 (timer $0642 at zero)
+    .byte $60
 PipelinesHideLostHearts:
 ; by lives $0641 moves heart sprites (Y bytes $0619/$061D/$0621) off screen ($D0)
     LDA $0641                   ; A806
@@ -1179,7 +1187,11 @@ B019_A9DF:
     .byte $40,$00,$20,$00,$00,$04,$B6,$00,$A7,$B2,$AB,$BA,$B6,$BC,$37,$AA
     .byte $4B,$AA,$4F,$B2
 B019_AA37:
-    .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F
+    .byte $0F
+; data region $032A38-$032A38 (map): bank 019 $AA38-$AA38: entry 1 ($0F) of the screen-info table $AA37 of maps $0A-$0D (header +16), read by GetMapScreenInfo $CE86 at row * width + column for the screen in column 1 of screen row 0
+    .byte $0F
+; data region $032A39-$032A3E (unused): bank 019 $AA39-$AA3E: entries 2-7 ($0F) of the screen-info table $AA37 of maps $0A-$0D (header +16, 4 screens high and 2 wide), indexed by GetMapScreenInfo $CE86 at row * 2 + column: these are screen rows 1-3, which Pipelines never reaches (Pipelines never scrolls vertically: its start state sets CameraY, CamScreenRow and CamMetaRow to 0 ($A59D-$A5B5) and it only ever stores 0 in MapSpeedY ($A690, $A6F9), so the map is drawn from screen row 0, metatile rows 0-14 (the column and edge builders BuildMapColumn $C94D and $CD96 take 15 rows from CamMetaRow))
+    .byte $0F,$0F,$0F,$0F,$0F,$0F
 B019_AA3F:
     .addr B019_AA4F             ; AA3F
     .addr B019_AB4F             ; AA41
@@ -1188,8 +1200,10 @@ B019_AA3F:
     .addr B019_AE4F             ; AA47
     .addr B019_AF4F             ; AA49
     .addr B019_B04F             ; AA4B
+; data region $032A4D-$032A4E (map): bank 019 $AA4D-$AA4E: entry 1 ($B14F) of the collision-screen table $AA4B of map $0D (header +18), read by GetMapCollision $EE56/$EE5B for points in screen column 1
     .addr B019_B14F             ; AA4D
 B019_AA4F:
+; data region $032A4F-$032A60 (map): bank 019 $AA4F-$AA60: cells (rows 0-1) of collision screen 0 ($AA4F, 16 rows of 16 bytes) of map $0A, screen column 0: GetMapCollision $EE6F reads the byte at (y AND $F0) + x / 16 of the probe point, scales it by 4 and reads the quadrant byte from the table $B24F (header +20); the collision-screen table $AA3F (header +18) points here
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$01,$02,$02,$02,$02,$02,$03,$02,$04,$00,$00,$00,$00,$00
     .byte $00,$00,$05,$06,$07,$07,$07,$07,$07,$08,$09,$00,$00,$01,$02,$02
@@ -1203,10 +1217,13 @@ B019_AA4F:
     .byte $00,$00,$0A,$09,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$05,$09,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$05,$0D,$02,$02,$02,$02,$02,$02,$03,$02,$02,$02,$02,$02
-    .byte $00,$00,$0E,$07,$07,$07,$07,$07,$07,$07,$07,$07,$07,$07,$0F,$07
+    .byte $00,$00,$0E,$07,$07,$07,$07,$07,$07,$07,$07,$07,$07,$07,$0F
+; data region $032B2E-$032B4E (map): bank 019 $AB2E-$AB4E: cells (rows 13-15) of collision screen 0 ($AA4F, 16 rows of 16 bytes) of map $0A, screen column 0: GetMapCollision $EE6F reads the byte at (y AND $F0) + x / 16 of the probe point, scales it by 4 and reads the quadrant byte from the table $B24F (header +20); the collision-screen table $AA3F (header +18) points here
+    .byte $07,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00
 B019_AB4F:
+; data region $032B4F-$032B6E (map): bank 019 $AB4F-$AB6E: cells (rows 0-1) of collision screen 1 ($AB4F, 16 rows of 16 bytes) of map $0A, screen column 1: GetMapCollision $EE6F reads the byte at (y AND $F0) + x / 16 of the probe point, scales it by 4 and reads the quadrant byte from the table $B24F (header +20); the collision-screen table $AA41 (header +18) points here
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $02,$03,$02,$02,$02,$02,$02,$04,$00,$00,$00,$00,$00,$00,$00,$00
@@ -1220,10 +1237,13 @@ B019_AB4F:
     .byte $05,$06,$07,$07,$07,$07,$07,$07,$07,$07,$07,$07,$10,$00,$00,$00
     .byte $05,$09,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $0C,$09,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $07,$10,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $07,$10
+; data region $032C21-$032C4E (map): bank 019 $AC21-$AC4E: cells (rows 13-15) of collision screen 1 ($AB4F, 16 rows of 16 bytes) of map $0A, screen column 1: GetMapCollision $EE6F reads the byte at (y AND $F0) + x / 16 of the probe point, scales it by 4 and reads the quadrant byte from the table $B24F (header +20); the collision-screen table $AA41 (header +18) points here
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 B019_AC4F:
+; data region $032C4F-$032C60 (map): bank 019 $AC4F-$AC60: cells (rows 0-1) of collision screen 2 ($AC4F, 16 rows of 16 bytes) of map $0B, screen column 0: GetMapCollision $EE6F reads the byte at (y AND $F0) + x / 16 of the probe point, scales it by 4 and reads the quadrant byte from the table $B24F (header +20); the collision-screen table $AA43 (header +18) points here
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$01,$02,$02,$02,$02,$02,$02,$02,$04,$00,$00,$00,$00,$00
     .byte $00,$00,$05,$06,$0F,$07,$07,$07,$07,$08,$09,$00,$00,$00,$01,$02
@@ -1235,12 +1255,15 @@ B019_AC4F:
     .byte $00,$00,$00,$00,$00,$05,$06,$07,$07,$07,$07,$07,$07,$07,$08,$06
     .byte $00,$00,$00,$00,$00,$0A,$09,$00,$00,$00,$00,$00,$00,$00,$0A,$09
     .byte $00,$01,$02,$02,$02,$0C,$09,$00,$00,$00,$00,$00,$00,$00,$05,$09
-    .byte $00,$05,$06,$07,$07,$07,$10,$00,$00,$00,$00,$00,$00,$00,$05,$09
-    .byte $00,$05,$0D,$02,$02,$02,$02,$02,$02,$02,$02,$02,$03,$02,$0C,$0D
-    .byte $00,$0E,$0F,$07,$07,$07,$07,$07,$07,$07,$07,$07,$07,$07,$07,$07
+    .byte $00,$05,$06,$07,$07,$07,$10
+; data region $032D06-$032D4E (map): bank 019 $AD06-$AD4E: cells (rows 11-15) of collision screen 2 ($AC4F, 16 rows of 16 bytes) of map $0B, screen column 0: GetMapCollision $EE6F reads the byte at (y AND $F0) + x / 16 of the probe point, scales it by 4 and reads the quadrant byte from the table $B24F (header +20); the collision-screen table $AA43 (header +18) points here
+    .byte $00,$00,$00,$00,$00,$00,$00,$05,$09,$00,$05,$0D,$02,$02,$02,$02
+    .byte $02,$02,$02,$02,$02,$03,$02,$0C,$0D,$00,$0E,$0F,$07,$07,$07,$07
+    .byte $07,$07,$07,$07,$07,$07,$07,$07,$07,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00
 B019_AD4F:
+; data region $032D4F-$032E00 (map): bank 019 $AD4F-$AE00: cells (rows 0-11) of collision screen 3 ($AD4F, 16 rows of 16 bytes) of map $0B, screen column 1: GetMapCollision $EE6F reads the byte at (y AND $F0) + x / 16 of the probe point, scales it by 4 and reads the quadrant byte from the table $B24F (header +20); the collision-screen table $AA45 (header +18) points here
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $02,$02,$02,$02,$03,$02,$04,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -1252,12 +1275,15 @@ B019_AD4F:
     .byte $07,$0F,$07,$07,$07,$08,$06,$07,$07,$07,$07,$08,$09,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$05,$09,$00,$00,$00,$00,$05,$0B,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$05,$09,$00,$00,$00,$00,$05,$09,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$05,$09,$00,$00,$00,$00,$05,$09,$00,$00,$00
-    .byte $02,$02,$02,$02,$02,$0C,$0D,$02,$03,$02,$02,$0C,$09,$00,$00,$00
-    .byte $07,$07,$07,$07,$0F,$07,$07,$07,$07,$07,$07,$07,$10,$00,$00,$00
+    .byte $00,$00,$00
+; data region $032E02-$032E4E (map): bank 019 $AE02-$AE4E: cells (rows 11-15) of collision screen 3 ($AD4F, 16 rows of 16 bytes) of map $0B, screen column 1: GetMapCollision $EE6F reads the byte at (y AND $F0) + x / 16 of the probe point, scales it by 4 and reads the quadrant byte from the table $B24F (header +20); the collision-screen table $AA45 (header +18) points here
+    .byte $00,$00,$05,$09,$00,$00,$00,$00,$05,$09,$00,$00,$00,$02,$02,$02
+    .byte $02,$02,$0C,$0D,$02,$03,$02,$02,$0C,$09,$00,$00,$00,$07,$07,$07
+    .byte $07,$0F,$07,$07,$07,$07,$07,$07,$07,$10,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 B019_AE4F:
+; data region $032E4F-$032E60 (map): bank 019 $AE4F-$AE60: cells (rows 0-1) of collision screen 4 ($AE4F, 16 rows of 16 bytes) of map $0C, screen column 0: GetMapCollision $EE6F reads the byte at (y AND $F0) + x / 16 of the probe point, scales it by 4 and reads the quadrant byte from the table $B24F (header +20); the collision-screen table $AA47 (header +18) points here
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$01,$02,$02,$02,$02,$02,$02,$04,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$05,$06,$07,$07,$11,$07,$08,$09,$00,$00,$01,$02,$02,$02
@@ -1269,12 +1295,15 @@ B019_AE4F:
     .byte $00,$00,$05,$09,$00,$05,$0D,$03,$0C,$0D,$02,$02,$0C,$0D,$02,$02
     .byte $00,$00,$05,$09,$00,$0E,$07,$07,$07,$07,$07,$11,$07,$07,$07,$08
     .byte $00,$00,$05,$09,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$05
-    .byte $00,$00,$0A,$09,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$05
-    .byte $00,$00,$05,$0D,$02,$02,$02,$02,$02,$02,$03,$02,$02,$02,$02,$0C
-    .byte $00,$00,$0E,$07,$07,$07,$07,$07,$07,$07,$07,$07,$07,$07,$0F,$07
+    .byte $00,$00,$0A
+; data region $032F02-$032F4E (map): bank 019 $AF02-$AF4E: cells (rows 11-15) of collision screen 4 ($AE4F, 16 rows of 16 bytes) of map $0C, screen column 0: GetMapCollision $EE6F reads the byte at (y AND $F0) + x / 16 of the probe point, scales it by 4 and reads the quadrant byte from the table $B24F (header +20); the collision-screen table $AA47 (header +18) points here
+    .byte $09,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$05,$00,$00,$05
+    .byte $0D,$02,$02,$02,$02,$02,$02,$03,$02,$02,$02,$02,$0C,$00,$00,$0E
+    .byte $07,$07,$07,$07,$07,$07,$07,$07,$07,$07,$07,$0F,$07,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 B019_AF4F:
+; data region $032F4F-$033004 (map): bank 019 $AF4F-$B004: cells (rows 0-11) of collision screen 5 ($AF4F, 16 rows of 16 bytes) of map $0C, screen column 1: GetMapCollision $EE6F reads the byte at (y AND $F0) + x / 16 of the probe point, scales it by 4 and reads the quadrant byte from the table $B24F (header +20); the collision-screen table $AA49 (header +18) points here
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $02,$03,$02,$04,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -1288,10 +1317,13 @@ B019_AF4F:
     .byte $0D,$02,$0C,$0D,$02,$02,$0C,$09,$00,$05,$0B,$00,$05,$09,$00,$00
     .byte $06,$07,$07,$07,$07,$0F,$07,$10,$00,$05,$09,$00,$05,$09,$00,$00
     .byte $09,$00,$00,$00,$00,$00,$00,$00,$00,$05,$0D,$02,$0C,$09,$00,$00
-    .byte $10,$00,$00,$00,$00,$00,$00,$00,$00,$0E,$07,$07,$11,$10,$00,$00
+    .byte $10,$00,$00,$00,$00,$00,$00,$00,$00,$0E,$07
+; data region $03302A-$03304E (map): bank 019 $B02A-$B04E: cells (rows 13-15) of collision screen 5 ($AF4F, 16 rows of 16 bytes) of map $0C, screen column 1: GetMapCollision $EE6F reads the byte at (y AND $F0) + x / 16 of the probe point, scales it by 4 and reads the quadrant byte from the table $B24F (header +20); the collision-screen table $AA49 (header +18) points here
+    .byte $07,$11,$10,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00
 B019_B04F:
+; data region $03304F-$033060 (map): bank 019 $B04F-$B060: cells (rows 0-1) of collision screen 6 ($B04F, 16 rows of 16 bytes) of map $0D, screen column 0: GetMapCollision $EE6F reads the byte at (y AND $F0) + x / 16 of the probe point, scales it by 4 and reads the quadrant byte from the table $B24F (header +20); the collision-screen table $AA4B (header +18) points here
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$01,$02,$02,$02,$02,$03,$02,$04,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$05,$06,$07,$07,$07,$07,$08,$09,$00,$00,$01,$02,$02,$02
@@ -1301,14 +1333,17 @@ B019_B04F:
     .byte $0E,$07,$08,$06,$07,$08,$09,$00,$0A,$09,$00,$00,$05,$09,$00,$00
     .byte $00,$00,$05,$09,$00,$05,$09,$00,$05,$09,$00,$00,$05,$09,$00,$00
     .byte $00,$00,$05,$09,$00,$05,$0D,$02,$0C,$0D,$02,$02,$0C,$0D,$02,$02
-    .byte $00,$00,$0A,$09,$00,$0E,$07,$07,$08,$06,$0F,$07,$07,$07,$07,$08
-    .byte $00,$00,$05,$09,$00,$00,$00,$00,$05,$09,$00,$00,$00,$00,$00,$05
-    .byte $00,$00,$05,$09,$00,$00,$00,$00,$05,$09,$00,$00,$00,$00,$00,$05
-    .byte $00,$00,$05,$0D,$02,$02,$02,$02,$0C,$0D,$02,$02,$02,$03,$02,$0C
-    .byte $00,$00,$0E,$07,$0F,$07,$07,$07,$07,$07,$07,$07,$07,$07,$07,$07
+    .byte $00,$00,$0A,$09,$00,$0E,$07,$07,$08,$06,$0F
+; data region $0330EA-$03314E (map): bank 019 $B0EA-$B14E: cells (rows 9-15) of collision screen 6 ($B04F, 16 rows of 16 bytes) of map $0D, screen column 0: GetMapCollision $EE6F reads the byte at (y AND $F0) + x / 16 of the probe point, scales it by 4 and reads the quadrant byte from the table $B24F (header +20); the collision-screen table $AA4B (header +18) points here
+    .byte $07,$07,$07,$07,$08,$00,$00,$05,$09,$00,$00,$00,$00,$05,$09,$00
+    .byte $00,$00,$00,$00,$05,$00,$00,$05,$09,$00,$00,$00,$00,$05,$09,$00
+    .byte $00,$00,$00,$00,$05,$00,$00,$05,$0D,$02,$02,$02,$02,$0C,$0D,$02
+    .byte $02,$02,$03,$02,$0C,$00,$00,$0E,$07,$0F,$07,$07,$07,$07,$07,$07
+    .byte $07,$07,$07,$07,$07,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00
 B019_B14F:
+; data region $03314F-$0331FF (map): bank 019 $B14F-$B1FF: cells (rows 0-11) of collision screen 7 ($B14F, 16 rows of 16 bytes) of map $0D, screen column 1: GetMapCollision $EE6F reads the byte at (y AND $F0) + x / 16 of the probe point, scales it by 4 and reads the quadrant byte from the table $B24F (header +20); the collision-screen table $AA4D (header +18) points here
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $02,$02,$02,$04,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -1355,6 +1390,7 @@ B019_B2AB:
     .byte $01,$00,$0A,$22,$23,$23,$23,$23,$23,$23,$24,$23,$23,$23,$25,$23
     .byte $02,$00,$26,$27,$27,$27,$27,$27,$27,$27,$27,$27,$27,$27,$28,$27
     .byte $00,$00,$03,$03,$00,$09,$00,$00,$00,$03,$00,$00,$02,$00,$00,$09
+; data region $03339B-$0333AA (unused): bank 019 $B39B-$B3AA: metatile row 15 of map screen 0 ($B2AB, screen-table entry 0 at $B29B: map $0A, screen row 0, column 0): Pipelines never scrolls vertically: its start state sets CameraY, CamScreenRow and CamMetaRow to 0 ($A59D-$A5B5) and it only ever stores 0 in MapSpeedY ($A690, $A6F9), so the map is drawn from screen row 0, metatile rows 0-14 (the column and edge builders BuildMapColumn $C94D and $CD96 take 15 rows from CamMetaRow); row 15 would be the 16th row, below the 240-line nametable, and no recording reads it
     .byte $00,$00,$00,$03,$00,$00,$00,$00,$00,$03,$00,$00,$00,$00,$00,$00
 B019_B3AB:
     .byte $03,$00,$03,$03,$00,$03,$00,$00,$00,$00,$00,$03,$00,$03,$00,$00
@@ -1372,6 +1408,7 @@ B019_B3AB:
     .byte $34,$33,$00,$03,$00,$02,$00,$02,$00,$00,$09,$00,$03,$09,$00,$02
     .byte $35,$36,$03,$00,$03,$00,$02,$01,$00,$02,$00,$03,$03,$00,$02,$00
     .byte $00,$02,$00,$03,$02,$00,$00,$02,$00,$02,$00,$09,$00,$02,$02,$00
+; data region $03349B-$0334AA (unused): bank 019 $B49B-$B4AA: metatile row 15 of map screen 1 ($B3AB, screen-table entry 1 at $B29D: map $0A, screen row 0, column 1): Pipelines never scrolls vertically: its start state sets CameraY, CamScreenRow and CamMetaRow to 0 ($A59D-$A5B5) and it only ever stores 0 in MapSpeedY ($A690, $A6F9), so the map is drawn from screen row 0, metatile rows 0-14 (the column and edge builders BuildMapColumn $C94D and $CD96 take 15 rows from CamMetaRow); row 15 would be the 16th row, below the 240-line nametable, and no recording reads it
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 B019_B4AB:
     .byte $01,$00,$02,$02,$00,$02,$00,$02,$00,$00,$02,$00,$00,$02,$00,$00
@@ -1389,8 +1426,10 @@ B019_B4AB:
     .byte $02,$12,$43,$2F,$2F,$3C,$2F,$2F,$2F,$2F,$2F,$2F,$1D,$2F,$38,$1C
     .byte $00,$44,$37,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0D,$0C,$0C,$0C
     .byte $03,$02,$00,$00,$02,$00,$03,$00,$02,$00,$03,$00,$09,$00,$02,$02
+; data region $03359B-$0335AA (unused): bank 019 $B59B-$B5AA: metatile row 15 of map screen 2 ($B4AB, screen-table entry 2 at $B29F: map $0B, screen row 0, column 0): Pipelines never scrolls vertically: its start state sets CameraY, CamScreenRow and CamMetaRow to 0 ($A59D-$A5B5) and it only ever stores 0 in MapSpeedY ($A690, $A6F9), so the map is drawn from screen row 0, metatile rows 0-14 (the column and edge builders BuildMapColumn $C94D and $CD96 take 15 rows from CamMetaRow); row 15 would be the 16th row, below the 240-line nametable, and no recording reads it
     .byte $03,$00,$00,$00,$00,$00,$03,$00,$00,$00,$03,$00,$00,$00,$02,$02
 B019_B5AB:
+; data region $0335AB-$0335FF (map): bank 019 $B5AB-$B5FF: metatile rows 0-5 of map screen 3 ($B5AB: map $0B, screen row 0, column 1, screen-table entry at $B2A1), read by GetMapMetatile $CA44 when BuildMapColumn draws the columns of this screen (rows 0-14)
     .byte $00,$02,$00,$03,$00,$02,$00,$00,$03,$00,$09,$00,$02,$00,$00,$00
     .byte $00,$03,$00,$02,$00,$03,$00,$00,$00,$00,$03,$00,$03,$00,$29,$2A
     .byte $06,$06,$06,$06,$1D,$06,$08,$02,$00,$00,$04,$02,$02,$09,$2B,$2C
@@ -1406,6 +1445,7 @@ B019_B5AB:
     .byte $2F,$2F,$2F,$2F,$2F,$3D,$3E,$2F,$1D,$2F,$2F,$49,$11,$00,$02,$10
     .byte $0C,$0C,$0C,$0C,$37,$0C,$0C,$0C,$0D,$0C,$0C,$0C,$32,$00,$03,$00
     .byte $00,$00,$03,$00,$03,$00,$09,$00,$03,$03,$00,$00,$03,$00,$00,$00
+; data region $03369B-$0336AA (unused): bank 019 $B69B-$B6AA: metatile row 15 of map screen 3 ($B5AB, screen-table entry 3 at $B2A1: map $0B, screen row 0, column 1): Pipelines never scrolls vertically: its start state sets CameraY, CamScreenRow and CamMetaRow to 0 ($A59D-$A5B5) and it only ever stores 0 in MapSpeedY ($A690, $A6F9), so the map is drawn from screen row 0, metatile rows 0-14 (the column and edge builders BuildMapColumn $C94D and $CD96 take 15 rows from CamMetaRow); row 15 would be the 16th row, below the 240-line nametable, and no recording reads it
     .byte $00,$00,$03,$00,$00,$00,$00,$00,$03,$00,$00,$00,$00,$00,$00,$00
 B019_B6AB:
     .byte $04,$00,$02,$00,$00,$00,$02,$02,$00,$00,$03,$00,$02,$01,$00,$00
@@ -1423,8 +1463,10 @@ B019_B6AB:
     .byte $01,$00,$0A,$22,$23,$23,$23,$23,$23,$23,$24,$23,$23,$23,$23,$34
     .byte $02,$00,$26,$27,$27,$27,$27,$27,$27,$27,$27,$27,$27,$27,$28,$35
     .byte $00,$02,$00,$03,$00,$02,$03,$00,$00,$03,$00,$01,$03,$00,$02,$00
+; data region $03379B-$0337AA (unused): bank 019 $B79B-$B7AA: metatile row 15 of map screen 4 ($B6AB, screen-table entry 4 at $B2A3: map $0C, screen row 0, column 0): Pipelines never scrolls vertically: its start state sets CameraY, CamScreenRow and CamMetaRow to 0 ($A59D-$A5B5) and it only ever stores 0 in MapSpeedY ($A690, $A6F9), so the map is drawn from screen row 0, metatile rows 0-14 (the column and edge builders BuildMapColumn $C94D and $CD96 take 15 rows from CamMetaRow); row 15 would be the 16th row, below the 240-line nametable, and no recording reads it
     .byte $00,$00,$00,$03,$00,$00,$00,$00,$00,$03,$00,$00,$00,$00,$02,$00
 B019_B7AB:
+; data region $0337AB-$0337FF (map): bank 019 $B7AB-$B7FF: metatile rows 0-5 of map screen 5 ($B7AB: map $0C, screen row 0, column 1, screen-table entry at $B2A5), read by GetMapMetatile $CA44 when BuildMapColumn draws the columns of this screen (rows 0-14)
     .byte $03,$00,$03,$03,$00,$03,$00,$00,$00,$00,$02,$03,$00,$03,$00,$00
     .byte $03,$02,$00,$10,$03,$00,$03,$00,$03,$00,$00,$00,$00,$03,$02,$10
     .byte $06,$1D,$06,$08,$00,$00,$00,$00,$00,$00,$03,$00,$04,$00,$02,$03
@@ -1440,6 +1482,7 @@ B019_B7AB:
     .byte $33,$00,$03,$00,$02,$00,$00,$09,$00,$12,$4E,$06,$30,$11,$02,$00
     .byte $36,$00,$00,$03,$00,$02,$02,$00,$03,$44,$0C,$0C,$4A,$32,$00,$00
     .byte $03,$01,$00,$00,$02,$00,$00,$02,$00,$03,$03,$00,$03,$00,$03,$00
+; data region $03389B-$0338AA (unused): bank 019 $B89B-$B8AA: metatile row 15 of map screen 5 ($B7AB, screen-table entry 5 at $B2A5: map $0C, screen row 0, column 1): Pipelines never scrolls vertically: its start state sets CameraY, CamScreenRow and CamMetaRow to 0 ($A59D-$A5B5) and it only ever stores 0 in MapSpeedY ($A690, $A6F9), so the map is drawn from screen row 0, metatile rows 0-14 (the column and edge builders BuildMapColumn $C94D and $CD96 take 15 rows from CamMetaRow); row 15 would be the 16th row, below the 240-line nametable, and no recording reads it
     .byte $00,$00,$00,$00,$02,$00,$00,$02,$00,$00,$00,$00,$00,$00,$00,$00
 B019_B8AB:
     .byte $00,$00,$02,$00,$00,$00,$00,$00,$00,$00,$09,$02,$4F,$00,$00,$00
@@ -1457,6 +1500,7 @@ B019_B8AB:
     .byte $00,$00,$0A,$22,$25,$23,$23,$23,$54,$55,$23,$23,$23,$24,$23,$34
     .byte $56,$02,$26,$27,$28,$35,$35,$35,$35,$35,$57,$35,$35,$35,$35,$35
     .byte $00,$03,$03,$03,$00,$56,$02,$00,$03,$03,$00,$00,$02,$00,$56,$03
+; data region $03399B-$0339AA (unused): bank 019 $B99B-$B9AA: metatile row 15 of map screen 6 ($B8AB, screen-table entry 6 at $B2A7: map $0D, screen row 0, column 0): Pipelines never scrolls vertically: its start state sets CameraY, CamScreenRow and CamMetaRow to 0 ($A59D-$A5B5) and it only ever stores 0 in MapSpeedY ($A690, $A6F9), so the map is drawn from screen row 0, metatile rows 0-14 (the column and edge builders BuildMapColumn $C94D and $CD96 take 15 rows from CamMetaRow); row 15 would be the 16th row, below the 240-line nametable, and no recording reads it
     .byte $00,$00,$00,$03,$00,$00,$02,$00,$00,$03,$00,$00,$02,$00,$03,$00
 B019_B9AB:
     .byte $00,$02,$00,$02,$00,$00,$02,$00,$00,$03,$00,$00,$03,$00,$00,$00
@@ -1504,13 +1548,17 @@ B019_B9AB:
     .byte $1A,$9E,$9F,$03,$A0,$2B,$4F,$A2,$03,$72,$A1,$A3,$A4,$03,$01,$00
     .byte $00,$00,$00,$54,$77,$58,$58,$03,$A5,$A6,$A9,$4F,$03,$A7,$A8,$AA
     .byte $AB,$03,$AC,$77,$72,$AF,$03,$AD,$AE,$B0,$B1,$03,$B2,$B3,$B4,$13
-    .byte $03,$0D,$0D,$3B,$13,$03,$B5,$68,$69,$6A,$03
+    .byte $03,$0D,$0D,$3B,$13,$03
+; data region $033C81-$033C85 (map): bank 019 $BC81-$BC85: metatile 94 (5 bytes: four tiles and the attribute) of the metatile table $BAAB of maps $0A-$0D (header +12), read by GetMapMetatile $CA44-$CA7E at $BAAB + 5 * number; map screen 7 ($B9AB) uses it in row 10
+    .byte $B5,$68,$69,$6A,$03
 B019_BC86:
     .byte $0E,$04,$14,$25,$0E,$1D,$12,$02,$0E,$32,$12,$22,$0E,$2D,$1D,$10
     .byte $0E,$04,$14,$25,$0E,$1D,$12,$02,$0E,$32,$12,$22,$0E,$13,$0C,$2C
     .byte $0E,$04,$14,$25,$0E,$1D,$12,$02,$0E,$32,$12,$22,$0E,$2D,$1D,$10
     .byte $0E,$04,$14,$25,$0E,$1D,$12,$02,$0E,$32,$12,$22,$0E,$13,$0C,$2C
-    .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $FF,$FF,$FF,$FF,$FF,$FF,$FF
+; data region $033CCD-$033CCD (unused): bank 019 $BCCD-$BCCD: second $FF after the empty object list $BCCC of map $0D (map record 13 at $C15F: +4/+5 = $BCCC; its +6/+7 word $BCCD, which nothing reads, points here): SpawnMapObjects $D121-$D127 returns at the first $FF, so this byte is never read; maps $0A-$0C end their lists $BCC6/$BCC8/$BCCA the same way
+    .byte $FF,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -1561,4 +1609,4 @@ B019_BC86:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00

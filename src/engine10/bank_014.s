@@ -20,13 +20,16 @@ B014_A013:
 B014_A015:
     .addr B014_A017             ; A015
 B014_A017:
+; data region $028017-$028018 (table): bank 014 $A017-$A018: entry 0 ($A017) of the action table $A017 (type 0, ObjAnimSet high nibble 0, low nibble 0, bank 014): pointer $A01D to action record 0, read by EVTCVTFun $E729 at the table + 2 * ObjAction
     .addr B014_A01D             ; A017
     .addr B014_A04E             ; A019
     .addr B014_A07B             ; A01B
 B014_A01D:
+; data region $02801D-$028026 (table): bank 014 $A01D-$A026: bytes of the action record $A01D-$A026 (type 0, ObjAnimSet high nibble 0, low nibble 0, action 0, bank 014): +0/+1 handler $A027 (EVTCVTFun $E734 to ObjHandlerLo/Hi), +2 ticks $10, +3 frame count 2 (ObjAnimTicks/ObjAnimFrames), +4..+7 speeds (SetObjectSpeed $EA30), +8.. 2 frame numbers $3F,$FF (EVTActFun $E7EE reads them through ObjAnimList = record + 8)
     .addr B014_A027             ; A01D
     .byte $10,$02,$00,$00,$00,$00,$3F,$FF
 B014_A027:
+; data region $028027-$02803D (code): bank 014 $A027-$A03D: handler $A027 of action record $A01D (type 0, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
     .byte $CE,$01,$06,$F0,$0D,$AD,$01,$06,$C9,$70,$B0,$1A,$A5,$34,$29,$80
     .byte $F0,$14,$A9,$01,$8D,$02,$06,$A9,$01,$9D,$08,$04,$BD,$B8,$04,$29
     .byte $8F,$09,$80,$9D,$B8,$04,$60
@@ -68,6 +71,7 @@ B014_A0A1:
     .addr B014_A0A3             ; A0A1
 B014_A0A3:
     .addr B014_A0A7             ; A0A3
+; data region $0280A5-$0280A6 (table): bank 014 $A0A5-$A0A6: entry 1 ($A0A5) of the action table $A0A3 (type 1, ObjAnimSet high nibble 0, low nibble 0, bank 014): pointer $A0C6 to action record 1, read by EVTCVTFun $E729 at the table + 2 * ObjAction
     .addr B014_A0C6             ; A0A5
 B014_A0A7:
     .addr B014_A0B0             ; A0A7
@@ -85,6 +89,7 @@ B014_A0C6:
     .addr B014_A0D1             ; A0C6
     .byte $10,$03,$00,$00,$00,$00,$45,$46,$47
 B014_A0D1:
+; data region $0280D1-$0280E2 (code): bank 014 $A0D1-$A0E2: handler $A0D1 of action record $A0C6 (type 1, ObjAnimSet high nibble 0, low nibble 0, action 1); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
     .byte $20,$58,$EB,$D0,$0C,$BD,$68,$05,$A8,$A9,$00,$99,$31,$06,$20,$A8
     .byte $E7,$60
 B014_A0E3:
@@ -249,6 +254,7 @@ B014_A222:
     .addr B014_A20F             ; A222
     .byte $10,$01,$00,$00,$00,$00,$4A
 B014_A22B:
+; data region $02822B-$028233 (table): bank 014 $A22B-$A233: bytes of the action record $A22B-$A233 (type 7, ObjAnimSet high nibble 0, low nibble 0, action 2, bank 014): +0/+1 handler $A20F (EVTCVTFun $E734 to ObjHandlerLo/Hi), +2 ticks $10, +3 frame count 1 (ObjAnimTicks/ObjAnimFrames), +4..+7 speeds (SetObjectSpeed $EA30), +8.. 1 frame numbers $49 (EVTActFun $E7EE reads them through ObjAnimList = record + 8)
     .addr B014_A20F             ; A22B
     .byte $10,$01,$00,$00,$00,$00,$49
 B014_A234:
@@ -822,6 +828,7 @@ RiverRacingMain:
     .word RiverRacingState2     ; A668
     .word RiverRacingState3     ; A66A
     .word RiverRacingState4     ; A66C
+; data region $02866E-$02866F (table): bank 014 $A66E-$A66F: entry 5 (RiverRacingState5) of the state jump table after JSR JumpTableA at $A661 in RiverRacingMain, indexed by MajorState AND $0F; SetStateMajor $45 at $A5FE and $AC84 (tries used up) selects it
     .word RiverRacingState5     ; A66E
 RiverRacingState0:
     LDA #$01                    ; A670
@@ -1713,7 +1720,9 @@ B014_AD93:
     .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F
     .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F
     .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F
-    .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F
+    .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F,$0F
+; data region $028DEC-$028DF2 (unused): bank 014 $ADEC-$ADF2: entries $59-$5F of the 96-byte screen-info table $AD93 shared by maps 4-7 (header +16), indexed by GetMapScreenInfo $CE86 with the screen column: a River Racing level ends when the player's screen $0440 equals the end screen of level $060E from the table $A659 ($50, $58, $58, $58; RiverRacingCheckLevelEnd $A5BC-$A5DA), so the camera never reaches screens past it; no recording reads these bytes
+    .byte $0F,$0F,$0F,$0F,$0F,$0F,$0F
 B014_ADF3:
 ; data region $028DF3-$028E94 (map): bank 014 $ADF3-$AE94: map 4 screen pointer table ($6E of header $AD7D), words for screens 0-$50 (level 0 end screen), read by GetMapMetatile ($CA36)
     .addr B014_B535             ; ADF3
@@ -1797,6 +1806,7 @@ B014_ADF3:
     .addr B014_B735             ; AE8F
     .addr B014_B435             ; AE91
     .addr B014_B435             ; AE93
+; data region $028E95-$028EB2 (unused): bank 014 $AE95-$AEB2: entries $51-$5F (words $B135-$B835) of the 96-entry screen table $ADF3 of map 4 (level 0, header $AD7D +10), indexed by GetMapMetatile $CA39 with 2 * screen column: a River Racing level ends when the player's screen $0440 equals the end screen of level $060E from the table $A659 ($50, $58, $58, $58; RiverRacingCheckLevelEnd $A5BC-$A5DA), so the camera never reaches screens past it; no recording reads these bytes
     .addr B014_B435             ; AE95
     .addr B014_B135             ; AE97
     .addr B014_B735             ; AE99
@@ -1826,9 +1836,11 @@ B014_ADF3:
     .byte $35,$B1,$35,$B4,$35,$B8,$35,$B3,$35,$B5,$35,$B4,$35,$B2,$35,$B4
     .byte $35,$B2,$35,$B5,$35,$B1,$35,$B6,$35,$B8,$35,$B6,$35,$B1,$35,$B3
     .byte $35,$B3,$35,$B2,$35,$B7,$35,$B5,$35,$B4,$35,$B3,$35,$B7,$35,$B7
-    .byte $35,$B6,$35,$B3,$35,$B2,$35,$B4,$35,$B6,$35,$B3,$35,$B8,$35,$B8
-    .byte $01,$60,$0F,$00,$00,$06,$00,$01,$E4,$00,$9F,$AF,$35,$B9,$A1,$BB
-    .byte $93,$AD,$F3,$AD,$F3,$AD
+    .byte $35,$B6
+; data region $028F7B-$028F88 (unused): bank 014 $AF7B-$AF88: entries $59-$5F of the 96-entry screen table $AEC9 of map 5 (level 1, header $AEB3 +10), indexed by GetMapMetatile $CA39 with 2 * screen column: a River Racing level ends when the player's screen $0440 equals the end screen of level $060E from the table $A659 ($50, $58, $58, $58; RiverRacingCheckLevelEnd $A5BC-$A5DA), so the camera never reaches screens past it; no recording reads these bytes
+    .byte $35,$B3,$35,$B2,$35,$B4,$35,$B6,$35,$B3,$35,$B8,$35,$B8,$01,$60
+    .byte $0F,$00,$00,$06,$00,$01,$E4,$00,$9F,$AF,$35,$B9,$A1,$BB,$93,$AD
+    .byte $F3,$AD,$F3,$AD
 ; data region $028F9F-$029050 (map): bank 014 $AF9F-$B050: map 6 screen pointer table ($6E of header $AF89), words for screens 0-$58 (level 2 end screen), GetMapMetatile ($CA36)
     .byte $35,$B2,$35,$B6,$35,$B5,$35,$B1,$35,$B2,$35,$B4,$35,$B8,$35,$B4
     .byte $35,$B5,$35,$B3,$35,$B8,$35,$B3,$35,$B6,$35,$B7,$35,$B4,$35,$B3
@@ -1841,9 +1853,11 @@ B014_ADF3:
     .byte $35,$B2,$35,$B6,$35,$B5,$35,$B1,$35,$B2,$35,$B4,$35,$B8,$35,$B4
     .byte $35,$B5,$35,$B3,$35,$B8,$35,$B3,$35,$B6,$35,$B7,$35,$B4,$35,$B3
     .byte $35,$B7,$35,$B2,$35,$B4,$35,$B7,$35,$B8,$35,$B8,$35,$B1,$35,$B5
-    .byte $35,$B4,$35,$B6,$35,$B1,$35,$B5,$35,$B2,$35,$B3,$35,$B6,$35,$B7
-    .byte $01,$60,$0F,$00,$00,$06,$00,$01,$E4,$00,$75,$B0,$35,$B9,$A1,$BB
-    .byte $93,$AD,$F3,$AD,$F3,$AD
+    .byte $35,$B4
+; data region $029051-$02905E (unused): bank 014 $B051-$B05E: entries $59-$5F of the 96-entry screen table $AF9F of map 6 (level 2, header $AF89 +10), indexed by GetMapMetatile $CA39 with 2 * screen column: a River Racing level ends when the player's screen $0440 equals the end screen of level $060E from the table $A659 ($50, $58, $58, $58; RiverRacingCheckLevelEnd $A5BC-$A5DA), so the camera never reaches screens past it; no recording reads these bytes
+    .byte $35,$B6,$35,$B1,$35,$B5,$35,$B2,$35,$B3,$35,$B6,$35,$B7,$01,$60
+    .byte $0F,$00,$00,$06,$00,$01,$E4,$00,$75,$B0,$35,$B9,$A1,$BB,$93,$AD
+    .byte $F3,$AD,$F3,$AD
 ; data region $029075-$029126 (map): bank 014 $B075-$B126: map 7 screen pointer table ($6E of header $B05F), words for screens 0-$58 (level 3 end screen), GetMapMetatile ($CA36)
     .byte $35,$B8,$35,$B1,$35,$B6,$35,$B7,$35,$B3,$35,$B7,$35,$B8,$35,$B3
     .byte $35,$B4,$35,$B7,$35,$B2,$35,$B8,$35,$B2,$35,$B4,$35,$B3,$35,$B6
@@ -1856,7 +1870,9 @@ B014_ADF3:
     .byte $35,$B8,$35,$B1,$35,$B6,$35,$B7,$35,$B3,$35,$B7,$35,$B8,$35,$B3
     .byte $35,$B4,$35,$B7,$35,$B2,$35,$B8,$35,$B2,$35,$B4,$35,$B3,$35,$B6
     .byte $35,$B7,$35,$B3,$35,$B5,$35,$B4,$35,$B6,$35,$B8,$35,$B2,$35,$B1
-    .byte $35,$B1,$35,$B5,$35,$B3,$35,$B3,$35,$B4,$35,$B5,$35,$B6,$35,$B5
+    .byte $35,$B1
+; data region $029127-$029134 (unused): bank 014 $B127-$B134: entries $59-$5F of the 96-entry screen table $B075 of map 7 (level 3, header $B05F +10), indexed by GetMapMetatile $CA39 with 2 * screen column: a River Racing level ends when the player's screen $0440 equals the end screen of level $060E from the table $A659 ($50, $58, $58, $58; RiverRacingCheckLevelEnd $A5BC-$A5DA), so the camera never reaches screens past it; no recording reads these bytes
+    .byte $35,$B5,$35,$B3,$35,$B3,$35,$B4,$35,$B5,$35,$B6,$35,$B5
 B014_B135:
     .byte $01,$02,$01,$02,$01,$02,$01,$02,$01,$02,$01,$02,$03,$04,$05,$00
     .byte $06,$07,$06,$07,$06,$07,$06,$07,$06,$07,$06,$07,$08,$09,$0A,$00
@@ -1873,6 +1889,7 @@ B014_B135:
     .byte $1F,$20,$21,$1F,$20,$21,$1C,$22,$22,$22,$22,$22,$22,$22,$22,$1E
     .byte $23,$24,$25,$23,$24,$25,$1C,$26,$26,$26,$26,$26,$26,$26,$26,$1E
     .byte $27,$28,$25,$27,$28,$25,$1C,$29,$29,$29,$29,$29,$29,$29,$29,$1E
+; data region $029225-$029234 (unused): bank 014 $B225-$B234: metatile row 15 of map screen $B135 of maps 4-7: River Racing shows only screen row 0, metatile rows 0-14 of maps 4-7 (1 screen high, bottom limit 15 rows in the headers): its start state sets CameraY, CamScreenRow and CamMetaRow to 0 ($A6A5-$A6BF) and it stores only 0 in MapSpeedY ($A79C), and the column builder BuildMapColumn $C94D reads 15 rows from CamMetaRow; row 15 would be the 16th row, below the 240-line nametable, and no recording reads it
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 B014_B235:
     .byte $0B,$0C,$0C,$0D,$00,$00,$00,$00,$00,$2A,$2B,$21,$2C,$2D,$21,$2E
@@ -1890,6 +1907,7 @@ B014_B235:
     .byte $52,$4D,$4D,$4D,$4D,$4D,$4D,$53,$54,$55,$56,$53,$54,$55,$56,$57
     .byte $52,$4B,$4C,$4D,$4B,$4C,$4D,$4E,$4F,$50,$51,$4E,$4F,$50,$51,$57
     .byte $52,$4D,$4D,$4D,$4D,$4D,$4D,$53,$54,$55,$56,$53,$54,$55,$56,$11
+; data region $029325-$029334 (unused): bank 014 $B325-$B334: metatile row 15 of map screen $B235 of maps 4-7: River Racing shows only screen row 0, metatile rows 0-14 of maps 4-7 (1 screen high, bottom limit 15 rows in the headers): its start state sets CameraY, CamScreenRow and CamMetaRow to 0 ($A6A5-$A6BF) and it stores only 0 in MapSpeedY ($A79C), and the column builder BuildMapColumn $C94D reads 15 rows from CamMetaRow; row 15 would be the 16th row, below the 240-line nametable, and no recording reads it
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 B014_B335:
     .byte $00,$0B,$0D,$58,$59,$59,$59,$59,$59,$59,$5A,$21,$00,$00,$00,$00
@@ -1924,6 +1942,7 @@ B014_B435:
     .byte $00,$00,$72,$35,$72,$35,$36,$52,$37,$38,$37,$38,$25,$00,$00,$00
     .byte $1A,$1B,$2A,$2B,$2A,$2B,$25,$52,$2C,$2D,$2C,$2D,$25,$1A,$1B,$00
     .byte $00,$00,$72,$35,$72,$35,$36,$52,$37,$38,$37,$38,$25,$00,$00,$00
+; data region $029525-$029534 (unused): bank 014 $B525-$B534: metatile row 15 of map screen $B435 of maps 4-7: River Racing shows only screen row 0, metatile rows 0-14 of maps 4-7 (1 screen high, bottom limit 15 rows in the headers): its start state sets CameraY, CamScreenRow and CamMetaRow to 0 ($A6A5-$A6BF) and it stores only 0 in MapSpeedY ($A79C), and the column builder BuildMapColumn $C94D reads 15 rows from CamMetaRow; row 15 would be the 16th row, below the 240-line nametable, and no recording reads it
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 B014_B535:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$1C,$29,$29,$1E
@@ -1941,6 +1960,7 @@ B014_B535:
     .byte $00,$00,$03,$04,$03,$04,$03,$77,$03,$04,$03,$04,$03,$77,$52,$57
     .byte $1A,$1B,$03,$04,$03,$04,$03,$77,$03,$04,$03,$04,$03,$77,$52,$57
     .byte $00,$00,$78,$79,$7A,$79,$7A,$7B,$78,$79,$7A,$79,$7A,$7B,$0F,$11
+; data region $029625-$029634 (unused): bank 014 $B625-$B634: metatile row 15 of map screen $B535 of maps 4-7: River Racing shows only screen row 0, metatile rows 0-14 of maps 4-7 (1 screen high, bottom limit 15 rows in the headers): its start state sets CameraY, CamScreenRow and CamMetaRow to 0 ($A6A5-$A6BF) and it stores only 0 in MapSpeedY ($A79C), and the column builder BuildMapColumn $C94D reads 15 rows from CamMetaRow; row 15 would be the 16th row, below the 240-line nametable, and no recording reads it
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 B014_B635:
     .byte $1C,$29,$29,$29,$29,$29,$1E,$1F,$20,$21,$1F,$20,$21,$1F,$20,$21
@@ -1958,6 +1978,7 @@ B014_B635:
     .byte $00,$06,$07,$06,$07,$52,$4D,$57,$1C,$26,$26,$26,$26,$26,$26,$1E
     .byte $00,$01,$02,$01,$02,$52,$4D,$57,$1C,$1D,$1D,$1D,$1D,$1D,$1D,$1E
     .byte $00,$06,$07,$06,$07,$0F,$10,$11,$1C,$26,$26,$26,$26,$26,$26,$1E
+; data region $029725-$029734 (unused): bank 014 $B725-$B734: metatile row 15 of map screen $B635 of maps 4-7: River Racing shows only screen row 0, metatile rows 0-14 of maps 4-7 (1 screen high, bottom limit 15 rows in the headers): its start state sets CameraY, CamScreenRow and CamMetaRow to 0 ($A6A5-$A6BF) and it stores only 0 in MapSpeedY ($A79C), and the column builder BuildMapColumn $C94D reads 15 rows from CamMetaRow; row 15 would be the 16th row, below the 240-line nametable, and no recording reads it
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 B014_B735:
     .byte $53,$54,$55,$56,$00,$53,$54,$55,$56,$4D,$03,$04,$03,$04,$03,$76
@@ -1975,6 +1996,7 @@ B014_B735:
     .byte $1C,$26,$26,$26,$26,$26,$26,$26,$26,$26,$1E,$52,$4B,$4C,$4B,$4C
     .byte $1C,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1D,$1E,$52,$4B,$4C,$4B,$4C
     .byte $1C,$26,$26,$26,$26,$26,$26,$26,$26,$26,$1E,$0F,$4B,$4C,$4B,$4C
+; data region $029825-$029834 (unused): bank 014 $B825-$B834: metatile row 15 of map screen $B735 of maps 4-7: River Racing shows only screen row 0, metatile rows 0-14 of maps 4-7 (1 screen high, bottom limit 15 rows in the headers): its start state sets CameraY, CamScreenRow and CamMetaRow to 0 ($A6A5-$A6BF) and it stores only 0 in MapSpeedY ($A79C), and the column builder BuildMapColumn $C94D reads 15 rows from CamMetaRow; row 15 would be the 16th row, below the 240-line nametable, and no recording reads it
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 B014_B835:
     .byte $0B,$0D,$4B,$4B,$0D,$1C,$1D,$26,$1D,$1E,$00,$1C,$1D,$26,$1D,$1E
@@ -2033,4 +2055,7 @@ B014_B835:
     .byte $0D,$0E,$02,$06,$0E,$0D,$0E,$02,$05,$05,$17,$18,$02,$05,$06,$18
     .byte $18,$02,$05,$05,$18,$18,$02,$06,$0E,$18,$19,$02
 B014_BBA1:
-    .incbin "baserom.bin", $029BA1, $045F   ; 2% drawn as graphics, 1% read by CPU
+    .byte $00,$21,$12,$03,$00,$2C,$2D,$0E,$00,$28,$17,$0E,$00,$29,$19,$0E
+    .byte $FF
+; data region $029BB2-$029BB2 (unused): bank 014 $BBB2-$BBB2: second $FF after the empty object list $BBB1 shared by maps 4-7 (map records 4-7 at $C117-$C12F: +4/+5 = $BBB1, +6/+7 = $BBB2, a word nothing reads): SpawnMapObjects $D121-$D127 returns at the first $FF, so this byte is never read
+    .incbin "baserom.bin", $029BB2, $044E   ; 2% drawn as graphics

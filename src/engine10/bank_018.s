@@ -130,7 +130,10 @@ ButterflyCatchState4:
     STA ObjRecord+9             ; A0FF
     LDA #$04                    ; A101
     STA ObjRecord+14            ; A103
-    .byte $A9,$3F,$20,$B2,$F4,$20,$FA,$B8,$4C,$18,$A1
+; data region $030105-$030105 (code): bank 018 $A105-$A105: LDA #$3F (first byte): straight-line code after STA ObjRecord+14 at $A103, reached when PadPressed1 is not $80 (BEQ $A110 at $A0F3 not taken)
+    .byte $A9,$3F
+; data region $030107-$03010F (code): bank 018 $A107-$A10F: JSR DrawSpriteByIndex $F4B2 (A = $3F) / JSR $B8FA / JMP $A118 (RTS): straight-line code after LDA #$3F at $A105 (the path where PadPressed1 is not $80)
+    .byte $20,$B2,$F4,$20,$FA,$B8,$4C,$18,$A1
 B018_A110:
     LDA #$30                    ; A110
     JSR SetStateMajor           ; A112
@@ -263,25 +266,37 @@ B018_A244:
 B018_A253:
     .byte $01,$02,$02,$03,$03,$03,$04,$04,$04,$04,$03,$03,$02,$02,$01
 B018_A262:
-    .byte $11,$12,$12,$13,$13,$13,$14,$14,$14,$14,$13,$13,$12,$12,$11
+    .byte $11,$12,$12,$13
+; data region $030266-$030270 (table): bank 018 $A266-$A270: steps 4-14 of the Butterfly Catch path table (15 steps: bit 4 = negative, low nibble = step), read by ButterflyCatchStepPath1 $A7DC/$A7E2 and ButterflyCatchSetFrame1 $A849/$A850 through (EngineSpeedOld),Y / (EngineNearDistance),Y ($B0/$B2) with Y = step $0633 (0-14); the pointer to $A262 is set by LDA #<$A262 at $A4CF in ButterflyCatchSetPath3
+    .byte $13,$13,$14,$14,$14,$14,$13,$13,$12,$12,$11
 B018_A271:
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00
+; data region $030275-$03027F (table): bank 018 $A275-$A27F: steps 4-14 of the Butterfly Catch path table (15 steps: bit 4 = negative, low nibble = step), read by ButterflyCatchStepPath1 $A7DC/$A7E2 and ButterflyCatchSetFrame1 $A849/$A850 through (EngineSpeedOld),Y / (EngineNearDistance),Y ($B0/$B2) with Y = step $0633 (0-14); the pointer to $A271 is set by LDA #<$A271 at $A4D7 in ButterflyCatchSetPath3
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 B018_A280:
     .byte $00,$01,$01,$02,$02,$02,$03,$03,$03,$03,$02,$02,$01,$01,$01
 B018_A28F:
     .byte $11,$12,$12,$13,$13,$13,$14,$14,$14,$14,$13,$13,$12,$12,$12
 B018_A29E:
-    .byte $01,$02,$02,$03,$03,$03,$04,$04,$04,$04,$03,$03,$02,$02,$01
+    .byte $01,$02,$02,$03,$03,$03,$04
+; data region $0302A5-$0302AC (table): bank 018 $A2A5-$A2AC: steps 7-14 of the Butterfly Catch path table (15 steps: bit 4 = negative, low nibble = step), read by ButterflyCatchStepPath1 $A7DC/$A7E2 and ButterflyCatchSetFrame1 $A849/$A850 through (EngineSpeedOld),Y / (EngineNearDistance),Y ($B0/$B2) with Y = step $0633 (0-14); the pointer to $A29E is set by LDA #<$A29E at $A4F5 in ButterflyCatchSetPath5
+    .byte $04,$04,$04,$03,$03,$02,$02,$01
 B018_A2AD:
-    .byte $01,$02,$02,$03,$03,$03,$04,$04,$04,$04,$03,$03,$02,$02,$01
+    .byte $01,$02,$02,$03,$03,$03,$04
+; data region $0302B4-$0302BB (table): bank 018 $A2B4-$A2BB: steps 7-14 of the Butterfly Catch path table (15 steps: bit 4 = negative, low nibble = step), read by ButterflyCatchStepPath1 $A7DC/$A7E2 and ButterflyCatchSetFrame1 $A849/$A850 through (EngineSpeedOld),Y / (EngineNearDistance),Y ($B0/$B2) with Y = step $0633 (0-14); the pointer to $A2AD is set by LDA #<$A2AD at $A4FD in ButterflyCatchSetPath5
+    .byte $04,$04,$04,$03,$03,$02,$02,$01
 B018_A2BC:
     .byte $11,$12,$12,$13,$13,$13,$14,$14,$14,$14,$13,$13,$12,$12,$11
 B018_A2CB:
     .byte $01,$02,$02,$03,$03,$03,$04,$04,$04,$04,$03,$03,$02,$02,$01
 B018_A2DA:
-    .byte $10,$11,$11,$12,$12,$12,$13,$13,$13,$13,$12,$12,$11,$11,$11
+    .byte $10,$11,$11,$12,$12,$12,$13,$13,$13,$13,$12,$12,$11,$11
+; data region $0302E8-$0302E8 (table): bank 018 $A2E8-$A2E8: step 14 of the Butterfly Catch path table (15 steps: bit 4 = negative, low nibble = step), read by ButterflyCatchStepPath1 $A7DC/$A7E2 and ButterflyCatchSetFrame1 $A849/$A850 through (EngineSpeedOld),Y / (EngineNearDistance),Y ($B0/$B2) with Y = step $0633 (0-14); the pointer to $A2DA is set by LDA #<$A2DA at $A51B in ButterflyCatchSetPath7
+    .byte $11
 B018_A2E9:
-    .byte $11,$12,$12,$13,$13,$13,$14,$14,$14,$14,$13,$13,$12,$12,$12
+    .byte $11,$12,$12,$13,$13,$13,$14,$14,$14,$14,$13,$13,$12,$12
+; data region $0302F7-$0302F7 (table): bank 018 $A2F7-$A2F7: step 14 of the Butterfly Catch path table (15 steps: bit 4 = negative, low nibble = step), read by ButterflyCatchStepPath1 $A7DC/$A7E2 and ButterflyCatchSetFrame1 $A849/$A850 through (EngineSpeedOld),Y / (EngineNearDistance),Y ($B0/$B2) with Y = step $0633 (0-14); the pointer to $A2E9 is set by LDA #<$A2E9 at $A523 in ButterflyCatchSetPath7
+    .byte $12
 B018_A2F8:
     .byte $01,$02,$03,$04,$03,$02,$01,$01,$11,$12,$13,$12,$11,$10,$10
 B018_A307:
@@ -311,9 +326,13 @@ B018_A3AC:
 B018_A3BB:
     .byte $11,$12,$13,$14,$13,$12,$11,$11,$01,$02,$03,$02,$01,$00,$00
 B018_A3CA:
-    .byte $10,$11,$12,$13,$14,$15,$15,$14,$13,$12,$11,$10,$10,$10,$10
+    .byte $10,$11,$12,$13,$14,$15,$15,$14,$13,$12,$11,$10,$10,$10
+; data region $0303D8-$0303D8 (table): bank 018 $A3D8-$A3D8: step 14 of the Butterfly Catch path table (15 steps: bit 4 = negative, low nibble = step), read by ButterflyCatchStepPath1 $A7DC/$A7E2 and ButterflyCatchSetFrame1 $A849/$A850 through (EngineSpeedOld),Y / (EngineNearDistance),Y ($B0/$B2) with Y = step $0633 (0-14); the pointer to $A3CA is set by LDA #<$A3CA at $A5B3 in ButterflyCatchSetPath15
+    .byte $10
 B018_A3D9:
-    .byte $11,$12,$13,$14,$13,$12,$11,$11,$01,$02,$03,$02,$01,$00,$00
+    .byte $11,$12,$13,$14,$13,$12,$11,$11,$01,$02,$03,$02,$01,$00
+; data region $0303E7-$0303E7 (table): bank 018 $A3E7-$A3E7: step 14 of the Butterfly Catch path table (15 steps: bit 4 = negative, low nibble = step), read by ButterflyCatchStepPath1 $A7DC/$A7E2 and ButterflyCatchSetFrame1 $A849/$A850 through (EngineSpeedOld),Y / (EngineNearDistance),Y ($B0/$B2) with Y = step $0633 (0-14); the pointer to $A3D9 is set by LDA #<$A3D9 at $A5BB in ButterflyCatchSetPath15
+    .byte $00
 ButterflyCatchSelectPath:
 ; by $B4 & $0F jumps to one of 16 entries that set the flight path step tables $B0/$B1 (X) and $B2/$B3 (Y)
     LDA SfxStreamPtr            ; A3E8
@@ -1771,7 +1790,10 @@ B018_AEF3:
     JMP B018_AF1C               ; AF0C
 B018_AF0F:
     LDA (EngineNearDistance),Y  ; AF0F
-    .byte $29,$0F,$18,$6D,$7E,$06,$B0,$9E,$8D,$7E,$06
+; data region $030F11-$030F11 (code): bank 018 $AF11-$AF11: AND #$0F (first byte) after LDA ($B2),Y at $AF0F (branch target B018_AF0F): straight-line code of the second path stepper
+    .byte $29,$0F
+; data region $030F13-$030F1B (code): bank 018 $AF13-$AF1B: CLC / ADC $067E / BCS $AEB7 / STA $067E: straight-line code after AND #$0F at $AF11, falling into $AF1C
+    .byte $18,$6D,$7E,$06,$B0,$9E,$8D,$7E,$06
 B018_AF1C:
     DEC $0684                   ; AF1C
     LDA $0684                   ; AF1F
@@ -3138,9 +3160,11 @@ B018_B9C9:
     INC $0616                   ; B9DB
 B018_B9DE:
     RTS                         ; B9DE
-    .byte $CE,$15,$06,$AD,$15,$06,$F0,$03,$4C,$07,$BA,$A9,$0A,$8D,$15,$06
-    .byte $AD,$69,$01,$8D,$12,$06,$AD,$6A,$01,$8D,$69,$01,$AD,$6B,$01,$8D
-    .byte $6A,$01,$AD,$12,$06,$8D,$6B,$01,$60
+    .byte $CE
+; data region $0319E0-$031A07 (unused): bank 018 $B9E0-$BA07: rest of a routine $B9DF that nothing calls: DEC $0615 / LDA $0615 / BEQ $B9EA / JMP $BA07 (RTS) / LDA #$0A / STA $0615 / then rotates the three palette bytes $0169-$016B through $0612 / RTS (like the palette cycling of $B9C9 above it); no operand, data word or lo/hi immediate pair in bank 018 gives $B9DF, and no recording executes it (the CDL read of $B9DF is the dummy read after RTS $B9DE)
+    .byte $15,$06,$AD,$15,$06,$F0,$03,$4C,$07,$BA,$A9,$0A,$8D,$15,$06,$AD
+    .byte $69,$01,$8D,$12,$06,$AD,$6A,$01,$8D,$69,$01,$AD,$6B,$01,$8D,$6A
+    .byte $01,$AD,$12,$06,$8D,$6B,$01,$60
 GoBallMain:
     LDA MajorState              ; BA08
     AND #$0F                    ; BA0A

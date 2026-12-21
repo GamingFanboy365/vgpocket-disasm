@@ -94,7 +94,17 @@ B016_A0A7:
 B016_A0B1:
     RTS                         ; A0B1
 B016_A0B2:
-    .byte $B4,$A0,$B6,$A0,$B8,$A0,$C1,$A0,$10,$01,$00,$00,$00,$00,$46,$60
+    .byte $B4
+; data region $02C0B3-$02C0B3 (table): bank 016 $A0B3-$A0B3: word 0 ($A0B2) of the anim-set list $A0B2 of type 2 (bank 016): pointer $A0B4, read by EVTCVTFun $E702 at the list + (ObjAnimSet & $F0) / 8
+    .byte $A0
+; data region $02C0B4-$02C0B5 (table): bank 016 $A0B4-$A0B5: word 0 ($A0B4) of the action-table list $A0B4 (type 2, ObjAnimSet high nibble 0, bank 016): pointer $A0B6 to an action table, read by EVTCVTFun $E712 at the list + 2 * (ObjAnimSet & $0F)
+    .byte $B6,$A0
+; data region $02C0B6-$02C0B7 (table): bank 016 $A0B6-$A0B7: entry 0 ($A0B6) of the action table $A0B6 (type 2, ObjAnimSet high nibble 0, low nibble 0, bank 016): pointer $A0B8 to action record 0, read by EVTCVTFun $E729 at the table + 2 * ObjAction
+    .byte $B8,$A0
+; data region $02C0B8-$02C0C0 (table): bank 016 $A0B8-$A0C0: bytes of the action record $A0B8-$A0C0 (type 2, ObjAnimSet high nibble 0, low nibble 0, action 0, bank 016): +0/+1 handler $A0C1 (EVTCVTFun $E734 to ObjHandlerLo/Hi), +2 ticks $10, +3 frame count 1 (ObjAnimTicks/ObjAnimFrames), +4..+7 speeds (SetObjectSpeed $EA30), +8.. 1 frame numbers $46 (EVTActFun $E7EE reads them through ObjAnimList = record + 8)
+    .byte $C1,$A0,$10,$01,$00,$00,$00,$00,$46
+; data region $02C0C1-$02C0C1 (code): bank 016 $A0C1-$A0C1: handler $A0C1 of action record $A0B8 (type 2, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
+    .byte $60
 B016_A0C2:
     .addr B016_A0C4             ; A0C2
 B016_A0C4:
@@ -531,10 +541,13 @@ B016_A3F2:
     RTS                         ; A3F7
 B016_A3F8:
     JSR JumpTableY              ; A3F8
+; data region $02C3FB-$02C3FC (unused): bank 016 $A3FB-$A3FC: entry 0 (AeroEngineHitFlashNone $A405) of the JumpTableY table after JSR JumpTableY at $A3F8, indexed by $0661: LDA $0661 / BNE $A3F8 / RTS at $A3F2-$A3F7 skips the jump when $0661 is 0
     .word AeroEngineHitFlashNone; A3FB
+; data region $02C3FD-$02C402 (table): bank 016 $A3FD-$A402: entries 1-3 (AeroEngineHitFlashRestore, AeroEngineHitFlashCycle twice) of the JumpTableY table after JSR JumpTableY at $A3F8, indexed by $0661 (set to 3 at $B70A, counted down by DEC $0661 at $A414)
     .word AeroEngineHitFlashRestore; A3FD
     .word AeroEngineHitFlashCycle; A3FF
     .word AeroEngineHitFlashCycle; A401
+; data region $02C403-$02C404 (unused): bank 016 $A403-$A404: entry 4 (AeroEngineHitFlashCycle) of the JumpTableY table after JSR JumpTableY at $A3F8: $0661 is only ever set to 3 ($B70A) and counted down, so it never holds 4
     .word AeroEngineHitFlashCycle; A403
 AeroEngineHitFlashNone:
 ; $0661 = 0: RTS
@@ -858,8 +871,10 @@ AeroEngineMoveShot:
     ADC ObjAnimSet,X            ; A61C
     STA ShotX,X                 ; A61F
     CLC                         ; A622
-    .byte $69,$07,$C9,$0E,$90,$2E,$BD,$20,$04,$18,$7D,$40,$04,$9D,$20,$04
-    .byte $4C,$47,$A6
+    .byte $69
+; data region $02C624-$02C635 (code): bank 016 $A624-$A635: ADC #$07 / CMP #$0E / BCC $A657 / LDA $0420,X / CLC / ADC $0440,X / STA $0420,X / JMP $A647: straight-line code in AeroEngineMoveShot after CLC at $A622, reached when the BMI tests at $A60B/$A60E are not taken
+    .byte $07,$C9,$0E,$90,$2E,$BD,$20,$04,$18,$7D,$40,$04,$9D,$20,$04,$4C
+    .byte $47,$A6
 B016_A636:
     LDA ShotX,X                 ; A636
     ADC ObjAnimSet,X            ; A639
@@ -1132,10 +1147,13 @@ AeroEngineDrawObjectFrame:
     LDA (WorkVecX),Y            ; A802
     STA HitCenterY+1            ; A804
     JMP DrawMetasprite          ; A806
+; data region $02C809-$02C818 (unused): bank 016 $A809-$A818: 16-byte table nothing reads: -4 to -32 in steps of 4, then -8 to -64 in steps of 8 (signed bytes), just before the attribute tables $A819/$A829 of AeroEngineDrawObjectFrame; the same 16 bytes stand before the same tables in Air War (bank 015 $A4F3); no operand, data word or lo/hi immediate pair in banks 010-01F gives an address in $A809-$A818, and no recording reads it
     .byte $FC,$F8,$F4,$F0,$EC,$E8,$E4,$E0,$F8,$F0,$E8,$E0,$D8,$D0,$C8,$C0
 B016_A819:
+; data region $02C819-$02C819 (table): bank 016 $A819-$A819: entry 0 of the attribute-bits table $A819, read by LDA $A819,X at $A7F3 in AeroEngineDrawObjectFrame with X = flags AND $0F
     .byte $00,$00,$00,$00,$40,$40,$40,$40,$80,$80,$80,$80,$C0,$C0,$C0,$C0
 B016_A829:
+; data region $02C829-$02C829 (table): bank 016 $A829-$A829: entry 0 of the attribute-bits table $A829, read by LDA $A829,X at $A7F8 in AeroEngineDrawObjectFrame with X = flags AND $0F
     .byte $00,$01,$02,$03,$00,$01,$02,$03,$00,$01,$02,$03,$00,$01,$02,$03
 B016_A839:
     .addr B016_A845             ; A839
@@ -1153,14 +1171,18 @@ B016_A845:
     .addr B016_A9A7             ; A84D
     .addr B016_A99A             ; A84F
     .addr B016_A98D             ; A851
+; data region $02C853-$02C85A (table): bank 016 $A853-$A85A: Aero Engine: words of the frame list $A845 (type 0 of the player type table $A839), each a sprite list pointer, read by AeroEngineDrawObjectFrame $A7F0 (LDA (WorkVecX),Y with Y = frame * 2, into $12/$13 for DrawMetasprite)
     .byte $8D,$A9,$8D,$A9,$8D,$A9,$8D,$A9
 B016_A85B:
+; data region $02C85B-$02C85C (table): bank 016 $A85B-$A85C: Aero Engine: words of the shot type table $A85B (AeroEngineDrawShot $A5F3), each the frame list of one type (entry 0), read with the type number * 2
     .addr B016_A85F             ; A85B
     .addr B016_A85F             ; A85D
 B016_A85F:
     .addr B016_A9B4             ; A85F
+; data region $02C861-$02C864 (table): bank 016 $A861-$A864: Aero Engine: words of the frame list $A85F (type 0 of the shot type table $A85B), each a sprite list pointer, read by AeroEngineDrawObjectFrame $A7F0 (LDA (WorkVecX),Y with Y = frame * 2, into $12/$13 for DrawMetasprite)
     .byte $B9,$A9,$BE,$A9
 B016_A865:
+; data region $02C865-$02C866 (table): bank 016 $A865-$A866: Aero Engine: words of the enemy type table $A865 (AeroEngineDrawEnemy $A6BC), each the frame list of one type (entry 0), read with the type number * 2
     .addr B016_A8B8             ; A865
     .addr B016_A8B8             ; A867
     .addr B016_A8B8             ; A869
@@ -1194,6 +1216,7 @@ B016_A865:
     .addr B016_A8B5             ; A8A1
     .addr B016_A8B5             ; A8A3
     .addr B016_A8F4             ; A8A5
+; data region $02C8A7-$02C8B4 (table): bank 016 $A8A7-$A8B4: Aero Engine: words of the enemy type table $A865 (AeroEngineDrawEnemy $A6BC), each the frame list of one type (entry 33-39), read with the type number * 2
     .addr B016_A8B5             ; A8A7
     .addr B016_A8B5             ; A8A9
     .addr B016_A8B5             ; A8AB
@@ -1202,7 +1225,10 @@ B016_A865:
     .addr B016_A8B5             ; A8B1
     .addr B016_A8FE             ; A8B3
 B016_A8B5:
-    .byte $B7,$A8,$80
+; data region $02C8B5-$02C8B6 (table): bank 016 $A8B5-$A8B6: Aero Engine: words of the frame list $A8B5 (type 11 of the enemy type table $A865), each a sprite list pointer, read by AeroEngineDrawObjectFrame $A7F0 (LDA (WorkVecX),Y with Y = frame * 2, into $12/$13 for DrawMetasprite)
+    .byte $B7,$A8
+; data region $02C8B7-$02C8B7 (sprite): bank 016 $A8B7-$A8B7: Aero Engine: sprite list $A8B7-$A8B7 (frame 0 of list $A8B5): only the $80 end byte (an empty list), read by DrawMetasprite $FA8E (LDA ($12),Y, CMP #$80)
+    .byte $80
 B016_A8B8:
     .addr B016_AA3F             ; A8B8
     .addr B016_AA48             ; A8BA
@@ -1230,10 +1256,12 @@ B016_A8D2:
     .addr B016_AB39             ; A8EE
     .addr B016_AB42             ; A8F0
 B016_A8F2:
+; data region $02C8F2-$02C8F3 (table): bank 016 $A8F2-$A8F3: Aero Engine: words of the frame list $A8F2 (type 10 of the enemy type table $A865), each a sprite list pointer, read by AeroEngineDrawObjectFrame $A7F0 (LDA (WorkVecX),Y with Y = frame * 2, into $12/$13 for DrawMetasprite)
     .byte $4B,$AB
 B016_A8F4:
     .byte $D2,$A9,$DB,$A9,$F4,$A9,$0D,$AA,$26,$AA
 B016_A8FE:
+; data region $02C8FE-$02C8FF (table): bank 016 $A8FE-$A8FF: Aero Engine: words of the frame list $A8FE (type 39 of the enemy type table $A865), each a sprite list pointer, read by AeroEngineDrawObjectFrame $A7F0 (LDA (WorkVecX),Y with Y = frame * 2, into $12/$13 for DrawMetasprite)
     .byte $22,$A9,$2B,$A9
 B016_A902:
     .addr B016_A8B5             ; A902
@@ -1247,13 +1275,20 @@ B016_A914:
 B016_A916:
     .byte $C3,$A9
 B016_A918:
+; data region $02C918-$02C919 (table): bank 016 $A918-$A919: Aero Engine: words of the frame list $A918 (type 3 of the bullet type table $A902), each a sprite list pointer, read by AeroEngineDrawObjectFrame $A7F0 (LDA (WorkVecX),Y with Y = frame * 2, into $12/$13 for DrawMetasprite)
     .byte $C8,$A9
 B016_A91A:
-    .byte $CD,$A9,$B4,$A9,$B9,$A9,$BE,$A9,$F8,$01,$00,$F8,$F8,$03,$00,$00
-    .byte $80,$F8,$05,$00,$EC,$F8,$07,$00,$F4,$F8,$09,$00,$FC,$F8,$0B,$00
-    .byte $04,$F8,$0D,$00,$0C,$80,$F8,$0F,$00,$E0,$F8,$11,$00,$E8,$F8,$13
-    .byte $00,$F0,$F8,$15,$00,$F8,$F8,$17,$00,$00,$F8,$19,$00,$08,$F8,$15
-    .byte $00,$10,$F8,$1B,$00,$18,$80
+; data region $02C91A-$02C91B (table): bank 016 $A91A-$A91B: Aero Engine: words of the frame list $A91A (type 4 of the bullet type table $A902), each a sprite list pointer, read by AeroEngineDrawObjectFrame $A7F0 (LDA (WorkVecX),Y with Y = frame * 2, into $12/$13 for DrawMetasprite)
+    .byte $CD,$A9
+; data region $02C91C-$02C921 (table): bank 016 $A91C-$A921: Aero Engine: words of the frame list $A91C (type 5 of the bullet type table $A902), each a sprite list pointer, read by AeroEngineDrawObjectFrame $A7F0 (LDA (WorkVecX),Y with Y = frame * 2, into $12/$13 for DrawMetasprite)
+    .byte $B4,$A9,$B9,$A9,$BE,$A9
+; data region $02C922-$02C92A (sprite): bank 016 $A922-$A92A: Aero Engine: sprite list $A922-$A92A (frame 0 of list $A8FE): 2 sprites of 4 bytes (Y offset, tile, attribute, X offset) and the $80 end byte, read by DrawMetasprite $FA8E (LDA ($12),Y, CMP #$80)
+    .byte $F8,$01,$00,$F8,$F8,$03,$00,$00,$80
+; data region $02C92B-$02C93F (sprite): bank 016 $A92B-$A93F: Aero Engine: sprite list $A92B-$A93F (frame 1 of list $A8FE): 5 sprites of 4 bytes (Y offset, tile, attribute, X offset) and the $80 end byte, read by DrawMetasprite $FA8E (LDA ($12),Y, CMP #$80)
+    .byte $F8,$05,$00,$EC,$F8,$07,$00,$F4,$F8,$09,$00,$FC,$F8,$0B,$00,$04
+    .byte $F8,$0D,$00,$0C,$80,$F8,$0F,$00,$E0,$F8,$11,$00,$E8,$F8,$13,$00
+    .byte $F0,$F8,$15,$00,$F8,$F8,$17,$00,$00,$F8,$19,$00,$08,$F8,$15,$00
+    .byte $10,$F8,$1B,$00,$18,$80
 B016_A961:
     .byte $F8,$1D,$00,$F4,$F8,$1F,$00,$FC,$F8,$1D,$40,$04,$80
 B016_A96E:
@@ -1323,9 +1358,11 @@ B016_AB30:
 B016_AB39:
     .byte $F8,$0B,$40,$F8,$F8,$09,$40,$00,$80
 B016_AB42:
-    .byte $F8,$07,$40,$F8,$F8,$05,$40,$00,$80,$F0,$25,$00,$F0,$F0,$27,$00
-    .byte $F8,$F0,$29,$00,$00,$F0,$2B,$00,$08,$00,$2D,$00,$F0,$00,$2F,$00
-    .byte $F8,$00,$31,$00,$00,$00,$2B,$80,$08,$80
+    .byte $F8,$07,$40,$F8,$F8,$05,$40,$00,$80
+; data region $02CB4B-$02CB6B (sprite): bank 016 $AB4B-$AB6B: Aero Engine: sprite list $AB4B-$AB6B (frame 0 of list $A8F2): 8 sprites of 4 bytes (Y offset, tile, attribute, X offset) and the $80 end byte, read by DrawMetasprite $FA8E (LDA ($12),Y, CMP #$80)
+    .byte $F0,$25,$00,$F0,$F0,$27,$00,$F8,$F0,$29,$00,$00,$F0,$2B,$00,$08
+    .byte $00,$2D,$00,$F0,$00,$2F,$00,$F8,$00,$31,$00,$00,$00,$2B,$80,$08
+    .byte $80
 B016_AB6C:
     .addr B016_AB70             ; AB6C
     .addr B016_ACE2             ; AB6E
@@ -1369,11 +1406,13 @@ B016_ABB3:
     .addr B016_ABC3             ; ABB3
     .addr B016_ABD9             ; ABB5
     .addr B016_ABE8             ; ABB7
+; data region $02CBB9-$02CBBA (table): bank 016 $ABB9-$ABBA: entry 3 ($ABC3, Left and Right both held) of the word table $ABB3, indexed by PadHeld1 AND 3 like the Air War table $AA4E (LDA $ABB3,X / $ABB4,X at $AB7F/$AB84, then JSR JmpE0)
     .addr B016_ABC3             ; ABB9
 B016_ABBB:
     .addr B016_B0A5             ; ABBB
     .addr B016_ABF7             ; ABBD
     .addr B016_AC0E             ; ABBF
+; data region $02CBC1-$02CBC2 (table): bank 016 $ABC1-$ABC2: entry 3 ($B0A5, Up and Down both held) of the word table $ABBB, indexed by PadHeld1 / 4 AND 3 like the Air War table $AA56 (LDA $ABBB,X / $ABBC,X at $AB94/$AB99, then JSR JmpE0)
     .addr B016_B0A5             ; ABC1
 B016_ABC3:
     LDA ShooterPlayerFrame      ; ABC3
@@ -1387,7 +1426,9 @@ B016_ABCE:
 B016_ABD0:
     RTS                         ; ABD0
 B016_ABD1:
-    .byte $01,$02,$03,$04,$05,$04,$03,$02
+    .byte $01,$02,$03
+; data region $02CBD4-$02CBD8 (table): bank 016 $ABD4-$ABD8: entries 3-7 of the 8-byte step table $ABD1 ($01-$05-$02), read by ADC/SBC $ABD1,Y at $ABDC/$ABEB/$ABFA/$AC11 with Y = PlayerMoveSpeed
+    .byte $04,$05,$04,$03,$02
 B016_ABD9:
     LDA ShooterPlayerX          ; ABD9
     SEC                         ; ABDB
@@ -1439,7 +1480,9 @@ B016_AC1A:
 B016_AC24:
     RTS                         ; AC24
 B016_AC25:
-    .byte $01,$02,$03
+    .byte $01
+; data region $02CC26-$02CC27 (table): bank 016 $AC26-$AC27: entries 1-2 of the shot-count table $AC25 ($01-$03), read by LDA $AC25,Y at $AC2A in AeroEngineFireShots (and LDX $AC25,Y at $AC35) with Y = ShotPower
+    .byte $02,$03
 AeroEngineFireShots:
 ; FindFreeShotSlots for 1-3 shots by power $D9 and starts each (type 1)
     LDY ShotPower               ; AC28
@@ -1482,6 +1525,7 @@ B016_AC68:
     STA WorkVecX+1              ; AC70
     RTS                         ; AC72
 B016_AC73:
+; data region $02CC73-$02CC7A (table): bank 016 $AC73-$AC7A: the two 4-byte tables $AC73 and $AC77, read by LDA $AC73,X / LDA $AC77,X at $AC68/$AC6D (shot speeds into WorkVecX)
     .byte $08,$08,$08,$08
 B016_AC77:
     .byte $00,$F8,$08,$00
@@ -1490,6 +1534,7 @@ AeroEngineSetShotStart:
     LDA ShotPower               ; AC7B
     JSR JumpTableY              ; AC7D
     .word AeroEngineShotStartSingle; AC80
+; data region $02CC82-$02CC85 (table): bank 016 $AC82-$AC85: entries 1-2 (AeroEngineShotStartDouble, AeroEngineShotStartSpread) of the JumpTableY table after JSR JumpTableY at $AC7D in AeroEngineSetShotStart, indexed by ShotPower (0-2; INC ShotPower at $B5A8 stops at 2)
     .word AeroEngineShotStartDouble; AC82
     .word AeroEngineShotStartSpread; AC84
 AeroEngineShotStartSingle:
@@ -1538,7 +1583,10 @@ AeroEngineShotStartSpread:
     STA ObjXFrac,Y              ; ACD2
     RTS                         ; ACD5
 B016_ACD6:
-    .byte $00,$00,$00,$00
+; data region $02CCD6-$02CCD6 (table): bank 016 $ACD6-$ACD6: entry 0 of the 4-byte frame table $ACD6, read by LDA $ACD6,X at $AC86 in AeroEngineShotStartSingle
+    .byte $00,$00
+; data region $02CCD8-$02CCE1 (table): bank 016 $ACD8-$ACE1: entries 2-3 of the frame table $ACD6 (LDA $ACD6,X at $AC86), the 4-byte table $ACDA (LDA $ACDA,X at $AC9C) and the 4-byte table $ACDE (LDA $ACDE,X at $ACC2)
+    .byte $00,$00
 B016_ACDA:
     .byte $00,$00,$00,$00
 B016_ACDE:
@@ -1593,14 +1641,17 @@ B016_AD40:
 B016_AD41:
     .byte $47
 B016_AD42:
+; data region $02CD42-$02CD42 (table): bank 016 $AD42-$AD42: high byte of entry 0 ($AD47) of the shot handler table $AD41, read by LDA $AD41,Y / $AD42,Y at $A5D0/$A5D5 in AeroEngineRunShot with Y = 2 * shot type, then JMP ($00E0)
     .byte $AD
     .addr B016_AD47             ; AD43
+; data region $02CD45-$02CD46 (table): bank 016 $AD45-$AD46: entry 2 ($AD47) of the shot handler table $AD41, read by LDA $AD41,Y / $AD42,Y at $A5D0/$A5D5 in AeroEngineRunShot
     .byte $47,$AD
 B016_AD47:
     RTS                         ; AD47
 B016_AD48:
     .byte $98
 B016_AD49:
+; data region $02CD49-$02CD49 (table): bank 016 $AD49-$AD49: high byte of entry 0 ($AD98) of the enemy handler table $AD48 (40 entries), read by LDA $AD48,Y / $AD49,Y at $A6A0/$A6A5 in AeroEngineRunEnemy with Y = 2 * enemy type, then JMP ($00E0)
     .byte $AD
     .addr AeroEngineAnimateEnemy; AD4A
     .byte $9F,$AD,$AF,$AD,$D2,$AD,$2A,$AE,$4B,$AE
@@ -1608,7 +1659,10 @@ B016_AD49:
     .byte $3A,$AF,$4E,$AF,$DE,$AF,$98,$AD,$98,$AD,$98,$AD,$98,$AD,$98,$AD
     .byte $98,$AD,$98,$AD,$98,$AD,$98,$AD,$98,$AD,$98,$AD,$98,$AD,$98,$AD
     .byte $98,$AD,$98,$AD,$98,$AD,$98,$AD,$98,$AD,$98,$AD,$98,$AD,$98,$AD
-    .byte $9B,$B0,$A5,$B0,$A5,$B0,$A5,$B0,$A5,$B0,$A5,$B0,$A5,$B0,$A5,$B0
+    .byte $9B,$B0
+; data region $02CD8A-$02CD97 (table): bank 016 $AD8A-$AD97: entries 33-39 ($B0A5) of the enemy handler table $AD48, read by LDA $AD48,Y / $AD49,Y at $A6A0/$A6A5 in AeroEngineRunEnemy
+    .byte $A5,$B0,$A5,$B0,$A5,$B0,$A5,$B0,$A5,$B0,$A5,$B0,$A5,$B0
+; data region $02CD98-$02CD98 (code): bank 016 $AD98-$AD98: RTS: the handler of enemy types 0 and 11-31 (their entries $AD98 in the enemy handler table $AD48, JMP ($00E0) at $A6AA)
     .byte $60
 AeroEngineAnimateEnemy:
 ; StepEnemyAnimation with $38 (3 frames, delay 8)
@@ -1838,17 +1892,22 @@ B016_AF38:
 AeroEngineEnemyFly:
 ; phase 3: RTS
     RTS                         ; AF39
-    .byte $20,$9E,$DE,$BD,$B0,$04,$10,$01,$60,$A9,$02,$20,$71,$DD,$A0,$02
-    .byte $20,$9D,$DA,$60,$BD,$70,$05,$C9,$01,$D0,$04,$20,$C3,$AF,$60,$BD
-    .byte $B0,$04,$C9,$80,$90,$01,$60,$A9,$00,$9D,$C0,$04,$9D,$D0,$04,$A9
-    .byte $02,$20,$71,$DD,$20,$9E,$DE,$A0,$04,$BD,$60,$05,$20,$E1,$D9,$FE
-    .byte $50,$05,$BD,$50,$05,$C9,$00,$D0,$03,$FE,$70,$05,$A5,$9F,$29,$3F
-    .byte $F0,$01,$60,$20,$7C,$FB,$10,$01,$60,$A9,$8F,$99,$80,$05,$A9,$04
-    .byte $99,$90,$05,$A9,$00,$99,$A0,$05,$A5,$E0,$99,$10,$06,$A5,$E1,$99
-    .byte $20,$06,$A5,$E2,$99,$D0,$05,$A5,$E3,$99,$E0,$05,$BD,$F0,$04,$99
-    .byte $C0,$05,$BD,$B0,$04,$99,$00,$06,$60,$BD,$F0,$04,$30,$0B,$A9,$00
-    .byte $9D,$00,$05,$A9,$FE,$9D,$10,$05,$60,$A9,$00,$9D,$00,$05,$A9,$02
-    .byte $9D,$10,$05,$60,$BD,$70,$05,$20,$B0,$F9,$EA,$AF,$FD,$AF,$66,$B0
+    .byte $20
+; data region $02CF3B-$02CFE3 (code): bank 016 $AF3B-$AFE3: enemy handlers $AF3A (entry 8 of the enemy handler table $AD48: JSR $DE9E / ... / JSR $DA9D / RTS) and $AF4E (entry 9: phases on $0570,X, bullets through FindFreeBulletSlots $FB7C, subroutine $AFC3), and the start of $AFDE (entry 10: LDA $0570,X / JSR JumpTableY), reached by JMP ($00E0) at $A6AA
+    .byte $9E,$DE,$BD,$B0,$04,$10,$01,$60,$A9,$02,$20,$71,$DD,$A0,$02,$20
+    .byte $9D,$DA,$60,$BD,$70,$05,$C9,$01,$D0,$04,$20,$C3,$AF,$60,$BD,$B0
+    .byte $04,$C9,$80,$90,$01,$60,$A9,$00,$9D,$C0,$04,$9D,$D0,$04,$A9,$02
+    .byte $20,$71,$DD,$20,$9E,$DE,$A0,$04,$BD,$60,$05,$20,$E1,$D9,$FE,$50
+    .byte $05,$BD,$50,$05,$C9,$00,$D0,$03,$FE,$70,$05,$A5,$9F,$29,$3F,$F0
+    .byte $01,$60,$20,$7C,$FB,$10,$01,$60,$A9,$8F,$99,$80,$05,$A9,$04,$99
+    .byte $90,$05,$A9,$00,$99,$A0,$05,$A5,$E0,$99,$10,$06,$A5,$E1,$99,$20
+    .byte $06,$A5,$E2,$99,$D0,$05,$A5,$E3,$99,$E0,$05,$BD,$F0,$04,$99,$C0
+    .byte $05,$BD,$B0,$04,$99,$00,$06,$60,$BD,$F0,$04,$30,$0B,$A9,$00,$9D
+    .byte $00,$05,$A9,$FE,$9D,$10,$05,$60,$A9,$00,$9D,$00,$05,$A9,$02,$9D
+    .byte $10,$05,$60,$BD,$70,$05,$20,$B0,$F9
+; data region $02CFE4-$02CFE9 (table): bank 016 $AFE4-$AFE9: entries 0-2 ($AFEA, $AFFD, $B066) of the JumpTableY table after JSR JumpTableY at $AFE1 in the enemy handler $AFDE, indexed by the phase $0570,X
+    .byte $EA,$AF,$FD,$AF,$66,$B0
+; data region $02CFEA-$02D062 (code): bank 016 $AFEA-$B062: phases $AFEA, $AFFD (with subroutine $B012: three bullets through $FB8D, Y offsets from the table $B063) of the enemy handler $AFDE, entries 0-1 of its JumpTableY table at $AFE4
     .byte $BD,$B0,$04,$C9,$C0,$B0,$0B,$FE,$70,$05,$A9,$00,$9D,$C0,$04,$9D
     .byte $D0,$04,$60,$FE,$50,$05,$BD,$50,$05,$D0,$09,$FE,$70,$05,$A9,$02
     .byte $9D,$10,$05,$60,$20,$12,$B0,$60,$A5,$9F,$29,$3F,$F0,$01,$60,$A9
@@ -1856,10 +1915,15 @@ AeroEngineEnemyFly:
     .byte $E1,$86,$D0,$A2,$03,$BC,$83,$06,$A5,$E0,$38,$E9,$10,$99,$00,$06
     .byte $A5,$E1,$18,$7D,$62,$B0,$99,$C0,$05,$A9,$8F,$99,$80,$05,$A9,$04
     .byte $99,$90,$05,$A9,$00,$99,$E0,$05,$99,$A0,$05,$99,$30,$06,$A9,$F5
-    .byte $99,$20,$06,$CA,$D0,$CF,$A6,$D0,$60,$0C,$00,$F4,$FE,$50,$05,$BD
-    .byte $50,$05,$D0,$0E,$A9,$01,$9D,$70,$05,$A9,$00,$9D,$00,$05,$9D,$10
-    .byte $05,$60,$BD,$F0,$04,$C9,$A8,$90,$0C,$BD,$10,$05,$49,$FF,$18,$69
-    .byte $01,$9D,$10,$05,$60,$BD,$F0,$04,$C9,$20,$B0,$03,$4C,$83,$B0,$60
+    .byte $99,$20,$06,$CA,$D0,$CF,$A6,$D0,$60
+; data region $02D063-$02D065 (table): bank 016 $B063-$B065: 3-byte table $B063 ($0C, $00, $F4), read by ADC $B062,X at $B03D with X = 3, 2, 1 (the bullet Y offsets of $B012)
+    .byte $0C,$00,$F4
+; data region $02D066-$02D099 (code): bank 016 $B066-$B099: phase $B066 of the enemy handler $AFDE (entry 2 of its JumpTableY table at $AFE4): INC $0550,X / ... / RTS at $B099
+    .byte $FE,$50,$05,$BD,$50,$05,$D0,$0E,$A9,$01,$9D,$70,$05,$A9,$00,$9D
+    .byte $00,$05,$9D,$10,$05,$60,$BD,$F0,$04,$C9,$A8,$90,$0C,$BD,$10,$05
+    .byte $49,$FF,$18,$69,$01,$9D,$10,$05,$60,$BD,$F0,$04,$C9,$20,$B0,$03
+    .byte $4C,$83,$B0,$60
+; data region $02D09A-$02D09A (unused): bank 016 $B09A-$B09A: RTS after the RTS at $B099 that ends phase $B066: no branch, operand, data word or lo/hi pair in bank 016 reaches $B09A
     .byte $60
     LDA #$58                    ; B09B
     JSR StepEnemyAnimation      ; B09D
@@ -1872,6 +1936,7 @@ B016_B0A5:
 B016_B0A6:
     .byte $CA
 B016_B0A7:
+; data region $02D0A7-$02D0A7 (table): bank 016 $B0A7-$B0A7: high byte of entry 0 of the bullet handler table $B0A6, read by LDA $B0A6,Y / $B0A7,Y at $A767/$A76C in AeroEngineRunBullet with Y = 2 * bullet type, then JMP ($00E0)
     .byte $B0,$C9,$B0,$C9,$B0,$C9,$B0,$C9,$B0,$C9,$B0,$C9,$B0,$C9,$B0,$B8
     .byte $B0
     INC $0630,X                 ; B0B8
@@ -1931,17 +1996,27 @@ AeroEngineRunWaveCommand:
     STA WorkVecX+1              ; B11E
     JMP (WorkVecX)              ; B120
 B016_B123:
+; data region $02D123-$02D13D (code): bank 016 $B123-$B13D: handler $B123, entry 37 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
     .byte $A9,$0F,$A2,$0F,$9D,$70,$01,$CA,$10,$FA,$A2,$20,$9D,$90,$01,$CA
     .byte $10,$FA,$A5,$98,$09,$20,$85,$98,$4C,$95,$FE
 B016_B13E:
-    .byte $60,$A9,$02,$4C,$8B,$FE
+; data region $02D13E-$02D13E (code): bank 016 $B13E-$B13E: handler $B13E, entry 38 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
+    .byte $60
+; data region $02D13F-$02D143 (unused): bank 016 $B13F-$B143: LDA #$02 / JMP AdvanceWaveScript after the RTS of wave command handler $B13E (entry $26): nothing jumps to $B13F (no operand, table entry or lo/hi pair in bank 016); the same two instructions form the next handler $B144
+    .byte $A9,$02,$4C,$8B,$FE
 B016_B144:
+; data region $02D144-$02D148 (code): bank 016 $B144-$B148: handler $B144, entry 39 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
     .byte $A9,$02,$4C,$8B,$FE
 B016_B149:
-    .byte $60,$4C,$95,$FE
+; data region $02D149-$02D149 (code): bank 016 $B149-$B149: handler $B149, entry 40 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
+    .byte $60
+; data region $02D14A-$02D14C (unused): bank 016 $B14A-$B14C: JMP StepWaveScript $FE95 after the RTS of wave command handler $B149 (entry $28): no operand, data word or lo/hi immediate pair in bank 016 gives $B14A, and no recording executes it
+    .byte $4C,$95,$FE
 B016_B14D:
+; data region $02D14D-$02D152 (code): bank 016 $B14D-$B152: handler $B14D, entry 41 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
     .byte $20,$8D,$B4,$4C,$95,$FE
 B016_B153:
+; data region $02D153-$02D15B (code): bank 016 $B153-$B15B: handler $B153, entry 42 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
     .byte $A5,$CF,$F0,$07,$A9,$00,$85,$CF,$4C,$95,$FE,$60
 B016_B15F:
     .byte $4C,$95,$FE,$4C,$95,$FE,$60
@@ -1953,6 +2028,7 @@ B016_B173:
     LDA #$02                    ; B178
     JMP AdvanceWaveScript       ; B17A
 B016_B17D:
+; data region $02D17D-$02D186 (code): bank 016 $B17D-$B186: handler $B17D, entry 34 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
     .byte $B1,$CD,$8D,$43,$06,$A9,$02,$4C,$8B,$FE
 B016_B187:
     LDA (WaveScriptPtr),Y       ; B187
@@ -1967,8 +2043,10 @@ B016_B194:
     LDA #$02                    ; B199
     JMP AdvanceWaveScript       ; B19B
 B016_B19E:
+; data region $02D19E-$02D1A3 (code): bank 016 $B19E-$B1A3: handler $B19E, entry 47 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
     .byte $A9,$01,$8D,$65,$06,$60
 B016_B1A4:
+; data region $02D1A4-$02D1A4 (code): bank 016 $B1A4-$B1A4: handler $B1A4, entry 36 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
     .byte $60
 B016_B1A5:
     LDX $066D                   ; B1A5
@@ -2006,16 +2084,22 @@ B016_B1E4:
     LDA $0657,X                 ; B1E9
     STA WaveScriptPtr+1         ; B1EC
     JMP AeroEngineRunWaveCommand; B1EE
-    .byte $08,$08,$A9,$B2,$85,$E9,$A9,$5A,$85,$E8,$20,$C7,$FB,$90,$03,$4C
-    .byte $45,$B2,$A0,$01,$B1,$CD,$85,$E0,$C8,$B1,$CD,$85,$E1,$A9,$0F,$85
-    .byte $D0,$46,$E1,$66,$E0,$B0,$03,$4C,$41,$B2,$A9,$08,$20,$67,$B2,$30
-    .byte $03,$4C,$45,$B2,$A0,$00,$98,$48,$20,$74,$FD,$68,$A8,$B5,$B0,$19
-    .byte $4A,$B2,$B5,$B0,$B9,$52,$B2,$9D,$90,$04,$E8,$C8,$C0,$08,$D0,$E6
-    .byte $C6,$D0,$10,$CD,$A9,$03,$4C,$8B,$FE,$00,$20,$20,$20,$20,$20,$20
-    .byte $20,$00,$10,$10,$10,$10,$10,$10,$10,$0B,$30,$00,$02,$00,$80,$15
-    .byte $00,$00,$02,$00,$05,$32,$85,$E4,$A9,$00,$85,$E6,$A9,$21,$38,$E5
-    .byte $E4,$85,$E7,$A6,$E6,$A4,$E4,$A9,$00,$15,$B0,$E8,$88,$D0,$FA,$0A
-    .byte $B0,$03,$A6,$E6,$60,$E6,$E6,$A5,$E6,$C5,$E7,$D0,$E6,$A9,$FF,$60
+    .byte $08,$08
+; data region $02D1F3-$02D1F4 (unused): bank 016 $B1F3-$B1F4: start of a routine $B1F3 that nothing in bank 016 calls or points to (LDA #$B2 / STA $E9 / LDA #$5A / STA $E8 / JSR AllocEnemyChrBank $FBC7 / ...): the same routine as the unused $B40E in Air War (bank 015); the JMP $B1F3 operands at $B1C6/$B1D5/$B1E4 are in bank 018 and jump within it, and no recording executes it
+    .byte $A9,$B2,$85,$E9,$A9,$5A,$85,$E8,$20,$C7,$FB,$90,$03,$4C,$45,$B2
+    .byte $A0,$01,$B1,$CD,$85,$E0,$C8,$B1
+; data region $02D20B-$02D249 (unused): bank 016 $B20B-$B249: rest of the routine $B1F3 that nothing calls (see the line at $B1F3): mask loop over the 15 bits at ($CD)+1, JSR $B267, JSR $FD74, ORA $B24A,Y / LDA $B252,Y into $0490,X, ending LDA #$03 / JMP AdvanceWaveScript $FE8B at $B245-$B249
+    .byte $CD,$85,$E1,$A9,$0F,$85,$D0,$46,$E1,$66,$E0,$B0,$03,$4C,$41,$B2
+    .byte $A9,$08,$20,$67,$B2,$30,$03,$4C,$45,$B2,$A0,$00,$98,$48,$20,$74
+    .byte $FD,$68,$A8,$B5,$B0,$19,$4A,$B2,$B5,$B0,$B9,$52,$B2,$9D,$90,$04
+    .byte $E8,$C8,$C0,$08,$D0,$E6,$C6,$D0,$10,$CD,$A9,$03,$4C,$8B,$FE
+; data region $02D24A-$02D266 (unused): bank 016 $B24A-$B266: data of the unused routine $B1F3: the 8-byte tables $B24A (ORA $B24A,Y at $B230) and $B252 (LDA $B252,Y at $B235) and the 13-byte formation record $B25A it puts in WorkX for AllocEnemyChrBank (LDA #$B2 / STA $E9 / LDA #$5A / STA $E8); the same bytes as $B465-$B481 in bank 015
+    .byte $00,$20,$20,$20,$20,$20,$20,$20,$00,$10,$10,$10,$10,$10,$10,$10
+    .byte $0B,$30,$00,$02,$00,$80,$15,$00,$00,$02,$00,$05,$32
+; data region $02D267-$02D290 (unused): bank 016 $B267-$B290: subroutine $B267 called only by JSR $B267 at $B21D inside the unused routine $B1F3 (the same code as $B482 in bank 015): it counts free enemy slots and returns LDA #$FF / RTS at $B28E when there are none
+    .byte $85,$E4,$A9,$00,$85,$E6,$A9,$21,$38,$E5,$E4,$85,$E7,$A6,$E6,$A4
+    .byte $E4,$A9,$00,$15,$B0,$E8,$88,$D0,$FA,$0A,$B0,$03,$A6,$E6,$60,$E6
+    .byte $E6,$A5,$E6,$C5,$E7,$D0,$E6,$A9,$FF,$60
 B016_B291:
     .addr B016_B2F3             ; B291
     .addr B016_B30B             ; B293
@@ -2123,15 +2207,22 @@ B016_B383:
 B016_B38E:
     .byte $03,$01,$21,$30,$03,$80,$07,$FE,$00,$60,$60,$02,$11
 B016_B39B:
-    .byte $A9,$B3,$85,$E9,$A9,$A6,$85,$E8,$4C,$B9,$FB,$03,$01,$21,$30,$03
-    .byte $80,$08,$FE,$00,$00,$60,$02,$11
+; data region $02D39B-$02D3A5 (code): bank 016 $B39B-$B3A5: handler $B39B, entry 7 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
+    .byte $A9,$B3,$85,$E9,$A9,$A6,$85,$E8,$4C,$B9,$FB
+; data region $02D3A6-$02D3B2 (table): bank 016 $B3A6-$B3B2: 13-byte enemy formation record $B3A6: handler $B39B (entry 7 of the Aero Engine wave-script command table $B291) sets WorkX/WorkY ($E8/$E9) to it (LDA #$B3 / STA $E9 / LDA #$A6 / STA $E8) and jumps to SpawnWaveFormation $FBB9, which reads it through (WorkX),Y (AllocEnemyChrBank $FC05, SetEnemyPalette0 $FCB1 / SetEnemyPalette1 $FC44, SpawnWaveEnemies)
+    .byte $03,$01,$21,$30,$03,$80,$08,$FE,$00,$00,$60,$02,$11
 B016_B3B3:
-    .byte $A9,$B3,$85,$E9,$A9,$BE,$85,$E8,$4C,$B9,$FB,$03,$01,$21,$30,$03
-    .byte $80,$09,$FE,$00,$00,$60,$02,$11
+; data region $02D3B3-$02D3BD (code): bank 016 $B3B3-$B3BD: handler $B3B3, entry 8 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
+    .byte $A9,$B3,$85,$E9,$A9,$BE,$85,$E8,$4C,$B9,$FB
+; data region $02D3BE-$02D3CA (table): bank 016 $B3BE-$B3CA: 13-byte enemy formation record $B3BE: handler $B3B3 (entry 8 of the Aero Engine wave-script command table $B291) sets WorkX/WorkY ($E8/$E9) to it (LDA #$B3 / STA $E9 / LDA #$BE / STA $E8) and jumps to SpawnWaveFormation $FBB9, which reads it through (WorkX),Y (AllocEnemyChrBank $FC05, SetEnemyPalette0 $FCB1 / SetEnemyPalette1 $FC44, SpawnWaveEnemies)
+    .byte $03,$01,$21,$30,$03,$80,$09,$FE,$00,$00,$60,$02,$11
 B016_B3CB:
+; data region $02D3CB-$02D3DA (code): bank 016 $B3CB-$B3DA: handler $B3CB, entry 9 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
     .byte $A9,$01,$8D,$5F,$06,$A9,$DB,$85,$E8,$A9,$B3,$85,$E9,$4C,$B9,$FB
+; data region $02D3DB-$02D3E7 (table): bank 016 $B3DB-$B3E7: 13-byte enemy formation record $B3DB: handler $B3CB (entry 9 of the Aero Engine wave-script command table $B291) sets WorkX/WorkY ($E8/$E9) to it (LDA #$DB / STA $E8 / LDA #$B3 / STA $E9) and jumps to SpawnWaveFormation $FBB9, which reads it through (WorkX),Y (AllocEnemyChrBank, InitEnemyFromRecord $FD32 with Y = 5-12, entry mode byte 4)
     .byte $03,$08,$18,$38,$03,$80,$0A,$FE,$00,$00,$00,$40,$13
 B016_B3E8:
+; data region $02D3E8-$02D3E8 (code): bank 016 $B3E8-$B3E8: handler $B3E8, entry 10 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
     .byte $60
 AeroEngineCheckCollisions:
 ; odd frames AeroEngineCheckShotHits, even frames AeroEngineCheckPlayerHitsEnemy and AeroEngineCheckBulletHitsPlayer
@@ -2242,8 +2333,11 @@ AeroEngineGetEnemyBox:
     ADC #$04                    ; B488
     STA WorkHalfHeight          ; B48A
     RTS                         ; B48C
-    .byte $A2,$0F,$B5,$B0,$10,$03,$20,$E5,$B4,$CA,$10,$F6,$60,$4C,$8D,$B4
-    .byte $A2,$0F,$B5,$B0,$10,$06,$20,$E5,$B4,$CA,$10,$F6,$60
+    .byte $A2
+; data region $02D48E-$02D499 (code): bank 016 $B48E-$B499: subroutine $B48D called by JSR at $B14D (in code reached from handler $B14D, entry 41 of the Aero Engine wave-script command table $B291) (instructions decoded from that entry)
+    .byte $0F,$B5,$B0,$10,$03,$20,$E5,$B4,$CA,$10,$F6,$60
+; data region $02D49A-$02D4A9 (unused): bank 016 $B49A-$B4A9: JMP $B48D at $B49A and a routine $B49D (LDX #$0F / LDA $B0,X / BPL $B4A9 / JSR $B4E5 / DEX / BPL $B49F / RTS) that nothing calls: no operand, data word or lo/hi immediate pair in bank 016 gives $B49A or $B49D, and no recording executes it (the same pair as $B704-$B713 in bank 015)
+    .byte $4C,$8D,$B4,$A2,$0F,$B5,$B0,$10,$06,$20,$E5,$B4,$CA,$10,$F6,$60
 AeroEngineRemoveShot:
 ; clears bit 7 of shot Y's $A0 flags
     LDA a:ObjRecord,Y           ; B4AA
@@ -2276,8 +2370,11 @@ B016_B4CA:
     LDA B016_B5AE+1,Y           ; B4DC
     STA WorkVecX+1              ; B4DF
     JMP (WorkVecX)              ; B4E1
+; data region $02D4E4-$02D4FB (code): bank 016 $B4E4-$B4FB: subroutine $B4E5 called by JSR at $B493 (in code reached from handler $B14D, entry 41 of the Aero Engine wave-script command table $B291) (instructions decoded from that entry)
     .byte $60,$BD,$30,$05,$30,$FA,$BD,$80,$04,$0A,$A8,$B9,$AE,$B5,$85,$E0
-    .byte $B9,$AF,$B5,$85,$E1,$6C,$E0,$00,$60,$60
+    .byte $B9,$AF,$B5,$85,$E1,$6C,$E0,$00
+; data region $02D4FC-$02D4FD (unused): bank 016 $B4FC-$B4FD: two RTS bytes after the JMP ($00E0) at $B4F9 that ends $B4E5: no branch, operand, data word or lo/hi pair in bank 016 reaches $B4FC/$B4FD
+    .byte $60,$60
 AeroEngineCheckPlayerHitsEnemy:
 ; player box against every live enemy: types >= $25 are pick-ups, others kill the player unless invincible
     LDA ShooterPlayerType       ; B4FE
@@ -2385,6 +2482,7 @@ B016_B5AB:
     STA PowerUpKind             ; B5AB
     RTS                         ; B5AD
 B016_B5AE:
+; data region $02D5AE-$02D5BB (table): bank 016 $B5AE-$B5BB: entries 0-6 of the word table $B5AE (47 entries, $B5AE-$B60B), read by LDA $B5AE,Y / $B5AF,Y at $B4EF/$B4F4 with Y = 2 * enemy type, then JMP ($00E0) at $B4F9
     .addr B016_B641             ; B5AE
     .addr B016_B641             ; B5B0
     .addr B016_B641             ; B5B2
@@ -2393,6 +2491,7 @@ B016_B5AE:
     .addr B016_B641             ; B5B8
     .addr B016_B641             ; B5BA
     .addr B016_B641             ; B5BC
+; data region $02D5BE-$02D60B (table): bank 016 $B5BE-$B60B: entries 8-46 of the word table $B5AE, read by LDA $B5AE,Y / $B5AF,Y at $B4EF/$B4F4 with Y = 2 * enemy type
     .addr B016_B641             ; B5BE
     .addr B016_B641             ; B5C0
     .addr B016_B635             ; B5C2
@@ -2435,7 +2534,9 @@ B016_B5AE:
 B016_B60C:
     .byte $A9,$20,$9D,$80,$04,$A9,$00,$9D,$70,$05,$A9,$8F,$95,$B0,$A9,$00
     .byte $9D,$90,$04,$9D,$D0,$04,$9D,$10,$05,$9D,$50,$05,$9D,$60,$05,$9D
-    .byte $30,$05,$9D,$20,$05,$9D,$60,$05,$60
+    .byte $30,$05,$9D,$20,$05
+; data region $02D631-$02D640 (code): bank 016 $B631-$B640: end of the handler $B60C (STA $0560,X / RTS) and the handler $B635 (LDA #$00 / STA $065F / LDA #$01 / STA $CF / JMP $B641), entries 46 and 10 of the word table $B5AE (JMP ($00E0) at $B4F9)
+    .byte $9D,$60,$05,$60
 B016_B635:
     .byte $A9,$00,$8D,$5F,$06,$A9,$01,$85,$CF,$4C,$41,$B6
 B016_B641:
@@ -2478,8 +2579,11 @@ B016_B676:
     JMP (WorkVecX)              ; B692
 B016_B695:
     RTS                         ; B695
-    .byte $4C,$02,$B7
+    .byte $4C
+; data region $02D697-$02D698 (unused): bank 016 $B697-$B698: operand of JMP $B702 at $B696, after the RTS at $B695: no operand, data word or lo/hi immediate pair in bank 016 gives $B696, and no recording executes it
+    .byte $02,$B7
 B016_B699:
+; data region $02D699-$02D6A8 (table): bank 016 $B699-$B6A8: the word table $B699 (8 entries: $B6A9 and $B0A5 alternating), read by LDA $B699,Y / $B69A,Y at $B688/$B68D with Y = ($0666 / 16 AND 7) * 2, then JMP ($00E0) at $B692
     .addr B016_B6A9             ; B699
     .addr B016_B0A5             ; B69B
     .addr B016_B6A9             ; B69D
@@ -2489,12 +2593,15 @@ B016_B699:
     .addr B016_B6A9             ; B6A5
     .addr B016_B0A5             ; B6A7
 B016_B6A9:
+; data region $02D6A9-$02D6F6 (code): bank 016 $B6A9-$B6F6: handler $B6A9, entries 0/2/4/6 of the word table $B699 (JMP ($00E0) at $B692): JSR $FBA8 / BPL $B6B2 / DEC $0666 / RTS / LDA #$27 / STA $0480,Y ... (spawns the type-$27 pick-up next to the enemy) / RTS at $B6F6
     .byte $20,$A8,$FB,$10,$04,$CE,$66,$06,$60,$A9,$27,$99,$80,$04,$A9,$00
     .byte $99,$90,$04,$A9,$14,$99,$40,$05,$A9,$02,$10,$01,$60,$85,$D0,$A9
     .byte $88,$05,$D0,$99,$B0,$00,$A9,$FF,$99,$D0,$04,$A9,$00,$99,$00,$05
     .byte $99,$C0,$04,$99,$10,$05,$99,$20,$05,$99,$30,$05,$BD,$F0,$04,$99
     .byte $F0,$04,$BD,$B0,$04,$99,$B0,$04,$A9,$00,$99,$50,$05,$60,$01,$00
-    .byte $01,$01,$00,$00,$00,$00,$60,$A9,$25,$60
+    .byte $01,$01,$00,$00,$00,$00
+; data region $02D6FF-$02D701 (unused): bank 016 $B6FF-$B701: RTS / LDA #$25 (then the RTS at $B702): a stray RTS and an uncalled routine $B700 returning $25; no branch, jump, data word or real immediate lo/hi pair in bank 016 or the fixed banks targets $B6FF or $B700 (the LDA #$00 / LDA #$B7 at $A31C/$A324 build other words), and the only nearby reference, JMP $B702 at $B696, is dead code after the RTS at $B695
+    .byte $60,$A9,$25,$60
 AeroEngineStartHitFlash:
 ; when $065F is set, $0661 = 3 (the store never ran in testing)
     LDA $065F                   ; B703
@@ -2603,11 +2710,18 @@ B016_B7AB:
     DEY                         ; B7AB
     BPL B016_B761               ; B7AC
     RTS                         ; B7AE
-    .byte $4C,$6E,$B5
+    .byte $4C
+; data region $02D7B0-$02D7B1 (unused): bank 016 $B7B0-$B7B1: operand of JMP $B56E at $B7AF, after the RTS at $B7AE: no operand, data word or lo/hi immediate pair in bank 016 gives $B7AF, and no recording executes it
+    .byte $6E,$B5
 B016_B7B2:
-    .byte $04,$04,$04,$04,$04,$04,$04,$04,$04
+; data region $02D7B2-$02D7B2 (table): bank 016 $B7B2-$B7B2: entry 0 of the bullet half-width table $B7B2 (9 entries), read by LDA $B7B2,X at $B76B with X = bullet type $0590,Y
+    .byte $04,$04,$04
+; data region $02D7B5-$02D7BB (table): bank 016 $B7B5-$B7BB: entries 3-8 of the bullet half-width table $B7B2 (LDA $B7B2,X at $B76B) and entry 0 of the half-height table $B7BB (LDA $B7BB,X at $B773), X = bullet type $0590,Y
+    .byte $04,$04,$04,$04,$04,$04
 B016_B7BB:
-    .byte $04,$04,$04,$04,$04,$04,$04,$04,$04
+    .byte $04,$04,$04
+; data region $02D7BE-$02D7C3 (table): bank 016 $B7BE-$B7C3: entries 3-8 of the bullet half-height table $B7BB, read by LDA $B7BB,X at $B773 with X = bullet type $0590,Y
+    .byte $04,$04,$04,$04,$04,$04
 B016_B7C4:
     .byte $30,$FE,$30,$04,$2C,$FF,$21,$0F,$23,$01,$23,$01,$23,$01,$2C,$08
     .byte $2E,$2D,$2C,$04,$00,$00,$10,$2D,$2C,$08,$2E,$2D,$2C,$04,$00,$20
@@ -2616,32 +2730,37 @@ B016_B7C4:
     .byte $2C,$08,$2E,$2D,$03,$20,$09,$2C,$10,$2E,$2D,$03,$20,$09,$2C,$08
     .byte $2E,$2D,$2C,$0C,$01,$10,$08,$2D,$2C,$08,$2E,$2D,$2C,$04,$04,$20
     .byte $08,$2D,$2C,$10,$2E,$2D,$05,$20,$00,$2C,$10,$2E,$2D,$05,$00,$08
-    .byte $2C,$10,$2E,$2D,$2C,$08,$06,$10,$40,$2D,$2C,$10,$2E,$2D,$07,$00
-    .byte $08,$2C,$10,$2E,$2D,$2C,$01,$08,$10,$08,$2D,$2C,$10,$2E,$2D,$09
-    .byte $80,$00,$2A,$2C,$10,$2E,$2D,$2C,$04,$00,$00,$10,$00,$10,$00,$2D
-    .byte $2C,$08,$2E,$2D,$2C,$04,$00,$00,$80,$2D,$2C,$08,$2E,$2D,$07,$00
-    .byte $08,$2C,$08,$2E,$2D,$07,$10,$20,$2C,$08,$2E,$2D,$2C,$0C,$01,$10
-    .byte $08,$2D,$2C,$08,$2E,$2D,$2C,$08,$06,$10,$40,$2D,$2C,$08,$2E,$2D
-    .byte $2C,$04,$04,$20,$08,$2D,$2C,$08,$2E,$2D,$05,$10,$10,$2C,$08,$06
-    .byte $10,$40,$2D,$2C,$08,$2E,$2D,$2C,$08,$2E,$2D,$2C,$06,$02,$10,$20
-    .byte $2D,$2C,$08,$2E,$2D,$2C,$01,$08,$10,$08,$2D,$2C,$08,$2E,$2D,$07
-    .byte $30,$C0,$2C,$08,$2E,$2D,$09,$80,$00,$2A,$2C,$10,$2E,$2D,$2C,$10
-    .byte $01,$10,$08,$2D,$2C,$04,$2E,$2D,$2C,$04,$00,$01,$00,$00,$00,$10
-    .byte $00,$00,$10,$00,$2D,$2C,$04,$2E,$2D,$07,$00,$08,$2C,$04,$2E,$2D
-    .byte $07,$10,$08,$2C,$04,$2E,$2D,$07,$30,$C0,$2C,$04,$2E,$2D,$2C,$10
-    .byte $01,$10,$08,$2D,$2C,$04,$2E,$2D,$2C,$08,$06,$10,$20,$2D,$2C,$04
-    .byte $2E,$2D,$2C,$04,$04,$20,$08,$2D,$2C,$04,$2E,$2D,$05,$10,$10,$2C
-    .byte $04,$2E,$2D,$2C,$06,$02,$10,$08,$2D,$2C,$04,$2E,$2D,$2C,$01,$08
-    .byte $10,$08,$2D,$2C,$04,$2E,$2D,$05,$30,$60,$2C,$04,$2E,$2D,$09,$80
-    .byte $00,$2A,$2C,$10,$2E,$2D,$2C,$10,$01,$10,$08,$2D,$2C,$04,$2E,$2D
-    .byte $2C,$04,$00,$01,$00,$00,$00,$10,$00,$00,$10,$00,$2D,$2C,$04,$2E
-    .byte $2D,$07,$00,$08,$2C,$04,$2E,$2D,$07,$08,$08,$2C,$04,$2E,$2D,$07
-    .byte $30,$60,$2C,$04,$2E,$2D,$2C,$10,$01,$10,$08,$2D,$2C,$04,$2E,$2D
-    .byte $09,$80,$00,$2A,$2C,$04,$2E,$2D,$2C,$08,$06,$10,$20,$2D,$2C,$04
-    .byte $2E,$2D,$2C,$04,$04,$20,$08,$2D,$2C,$04,$2E,$2D,$05,$10,$08,$2C
-    .byte $04,$2E,$2D,$2C,$06,$02,$10,$08,$2D,$2C,$04,$2E,$2D,$2C,$01,$08
-    .byte $10,$08,$2D,$2C,$04,$2E,$2D,$05,$30,$60,$2C,$04,$2E,$2D,$09,$80
-    .byte $00,$2A,$2D,$2F
+    .byte $2C,$10,$2E,$2D
+; data region $02D838-$02D8C7 (table): bank 016 $B838-$B8C7: commands of the Aero Engine wave script (start $B7C4, set at $A320-$A326), read through (WaveScriptPtr),Y by AeroEngineRunWaveCommand $B10F and the command handlers of the table $B291; walking the script from $B7C4 with each command's length (formation commands 3 bytes, $21-$23/$27/$30 2, loop start $2C 2, the rest 1) parses every byte to the closing $2F at $B9C7
+    .byte $2C,$08,$06,$10,$40,$2D,$2C,$10,$2E,$2D,$07,$00,$08,$2C,$10,$2E
+    .byte $2D,$2C,$01,$08,$10,$08,$2D,$2C,$10,$2E,$2D,$09,$80,$00,$2A,$2C
+    .byte $10,$2E,$2D,$2C,$04,$00,$00,$10,$00,$10,$00,$2D,$2C,$08,$2E,$2D
+    .byte $2C,$04,$00,$00,$80,$2D,$2C,$08,$2E,$2D,$07,$00,$08,$2C,$08,$2E
+    .byte $2D,$07,$10,$20,$2C,$08,$2E,$2D,$2C,$0C,$01,$10,$08,$2D,$2C,$08
+    .byte $2E,$2D,$2C,$08,$06,$10,$40,$2D,$2C,$08,$2E,$2D,$2C,$04,$04,$20
+    .byte $08,$2D,$2C,$08,$2E,$2D,$05,$10,$10,$2C,$08,$06,$10,$40,$2D,$2C
+    .byte $08,$2E,$2D,$2C,$08,$2E,$2D,$2C,$06,$02,$10,$20,$2D,$2C,$08,$2E
+    .byte $2D,$2C,$01,$08,$10,$08,$2D,$2C,$08,$2E,$2D,$07,$30,$C0,$2C,$08
+    .byte $2E,$2D,$09,$80,$00,$2A,$2C,$10,$2E,$2D,$2C,$10,$01,$10,$08,$2D
+    .byte $2C,$04,$2E,$2D,$2C,$04,$00,$01,$00,$00,$00,$10,$00,$00,$10,$00
+    .byte $2D,$2C,$04,$2E,$2D,$07,$00,$08,$2C,$04,$2E,$2D,$07
+; data region $02D8F5-$02D8FF (table): bank 016 $B8F5-$B8FF: commands of the Aero Engine wave script (start $B7C4, set at $A320-$A326), read through (WaveScriptPtr),Y by AeroEngineRunWaveCommand $B10F and the command handlers of the table $B291; walking the script from $B7C4 with each command's length (formation commands 3 bytes, $21-$23/$27/$30 2, loop start $2C 2, the rest 1) parses every byte to the closing $2F at $B9C7
+    .byte $10,$08,$2C,$04,$2E,$2D,$07,$30,$C0,$2C,$04,$2E,$2D,$2C,$10,$01
+    .byte $10,$08,$2D,$2C,$04,$2E,$2D,$2C,$08,$06,$10,$20,$2D,$2C,$04,$2E
+    .byte $2D,$2C,$04,$04,$20,$08,$2D,$2C,$04,$2E,$2D,$05,$10,$10,$2C,$04
+    .byte $2E,$2D,$2C,$06,$02,$10,$08,$2D,$2C,$04,$2E,$2D,$2C,$01,$08,$10
+    .byte $08,$2D,$2C,$04,$2E,$2D,$05,$30,$60,$2C,$04,$2E,$2D,$09,$80,$00
+    .byte $2A,$2C,$10,$2E,$2D,$2C,$10,$01,$10,$08,$2D,$2C,$04,$2E,$2D,$2C
+    .byte $04,$00,$01,$00,$00,$00,$10,$00,$00,$10,$00,$2D,$2C,$04,$2E,$2D
+    .byte $07,$00,$08,$2C,$04,$2E,$2D,$07,$08,$08,$2C,$04,$2E,$2D,$07,$30
+    .byte $60,$2C,$04,$2E,$2D,$2C,$10,$01,$10,$08,$2D,$2C,$04,$2E,$2D,$09
+    .byte $80,$00,$2A,$2C,$04,$2E,$2D,$2C,$08,$06,$10,$20,$2D,$2C,$04,$2E
+    .byte $2D,$2C,$04,$04,$20,$08,$2D,$2C,$04,$2E,$2D,$05,$10,$08,$2C,$04
+    .byte $2E,$2D,$2C,$06,$02,$10,$08,$2D,$2C,$04,$2E,$2D,$2C,$01,$08,$10
+    .byte $08,$2D
+; data region $02D9B7-$02D9C7 (table): bank 016 $B9B7-$B9C7: commands of the Aero Engine wave script (start $B7C4, set at $A320-$A326), read through (WaveScriptPtr),Y by AeroEngineRunWaveCommand $B10F and the command handlers of the table $B291; walking the script from $B7C4 with each command's length (formation commands 3 bytes, $21-$23/$27/$30 2, loop start $2C 2, the rest 1) parses every byte to the closing $2F at $B9C7
+    .byte $2C,$04,$2E,$2D,$05,$30,$60,$2C,$04,$2E,$2D,$09,$80,$00,$2A,$2D
+    .byte $2F
 AeroEngineDrawStatusBar:
 ; 192 tiles from $B9F7 to PPU $2C00 and 16 attribute bytes from $BAB7 to $2FC0
     LDA #$2C                    ; B9C8
@@ -2903,14 +3022,18 @@ B016_BC36:
     STA PPUDATA                 ; BC83
     RTS                         ; BC86
 B016_BC87:
-    .byte $17,$18,$19,$1A,$1B,$1C,$2A,$2B,$2C,$2D
+    .byte $17,$18
+; data region $02DC89-$02DC90 (table): bank 016 $BC89-$BC90: entries 2-9 of the digit tile table $BC87, read by LDA $BC87,X at $BC76/$BC80 and $BBF3-$BC80 with X = a decimal digit
+    .byte $19,$1A,$1B,$1C,$2A,$2B,$2C,$2D
 B016_BC91:
+; data region $02DC91-$02DC92 (table): bank 016 $BC91-$BC92: entry 0 (width, height) of the enemy size table $BC91, read by LDA $BC91,Y / $BC92,Y at $B47C/$B484 and $B521/$B53B with Y = 2 * enemy type
     .byte $08
 B016_BC92:
     .byte $08,$08,$08,$08,$08,$08,$08,$0C,$08,$0C,$08,$08,$08,$08,$08,$08
     .byte $08,$10,$10,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08
     .byte $08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08
     .byte $08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08
+; data region $02DCD2-$02DCE0 (table): bank 016 $BCD2-$BCE0: height of enemy type 32 and the pairs of types 33-39 in the enemy size table $BC91, read by LDA $BC91,Y / $BC92,Y at $B47C/$B484 with Y = 2 * enemy type
     .byte $08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$08,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

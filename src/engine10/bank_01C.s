@@ -131,7 +131,9 @@ B01C_A0F1:
     LDY SndScratch+1            ; A0F3
     RTS                         ; A0F5
     .byte $8D,$5D,$07,$C9,$00,$F0,$03,$4C,$13,$A0,$AD,$0B,$07,$D0,$0C,$AD
-    .byte $07,$07,$F0,$07,$A2,$00,$A0,$00,$20,$1C,$A1,$60
+    .byte $07,$07,$F0,$07,$A2,$00,$A0
+; data region $03810D-$038111 (unused): bank 01C $A10D-$A111: end of the routine $A0F6 (LDX #$00 / LDY #$00 / JSR $A11C / RTS, after STA $075D / CMP #$00 / BEQ / JMP SoundSilenceApu / LDA $070B / BNE / LDA $0707 / BEQ); its only caller is the JSR $A0F6 at $A160 inside the routine $A142, which nothing calls (see the next line)
+    .byte $00,$20,$1C,$A1,$60
 B01C_A112:
     LDA #$30                    ; A112
     STA SQ1_VOL,X               ; A114
@@ -154,6 +156,7 @@ B01C_A12E:
     ORA #$08                    ; A13A
     STA SQ1_HI,Y                ; A13C
     JMP SoundDelay              ; A13F
+; data region $038142-$038162 (unused): bank 01C $A142-$A162: routine $A142 that nothing calls: LDA $076A / BEQ $A158 / INC $0770 / LDA $0770 / CMP $076A / BNE $A158 / LDA #$00 / STA $0770 / RTS / $A158: LDA $0700 / CMP $0769 / BEQ $A163 / JSR $A0F6, falling into SoundUpdateChannels $A163 (a frame divider: it updates the channels only on every $076A-th call); UpdateSound $ACB6 calls SoundUpdateChannels $A163 directly, and no operand, lo/hi immediate pair or data word in bank 01C gives $A142; no recording executes it
     .byte $AD,$6A,$07,$F0,$11,$EE,$70,$07,$AD,$70,$07,$CD,$6A,$07,$D0,$06
     .byte $A9,$00,$8D,$70,$07,$60,$AD,$00,$07,$CD,$69,$07,$F0,$03,$20,$F6
     .byte $A0
@@ -270,6 +273,7 @@ B01C_A21D:
     SBC #$40                    ; A23B
     BCC B01C_A248               ; A23D
     STA SndTriLinear            ; A23F
+; data region $038242-$038247 (code): bank 01C $A242-$A247: STA TRI_LINEAR / JSR SoundDelay: straight-line code after STA SndTriLinear at $A23F, reached when the SBC #$40 at $A23B does not borrow (BCC $A248 at $A23D not taken)
     .byte $8D,$08,$40,$20,$AB,$AC
 B01C_A248:
     RTS                         ; A248
@@ -367,6 +371,7 @@ B01C_A2EC:
     STA SndVolEnvStep,X         ; A2EF
     JMP B01C_A259               ; A2F2
 B01C_A2F5:
+; data region $0382F5-$038304 (code): bank 01C $A2F5-$A304: routine $A2F5 (DEC $079B,X / BMI $A343 / DEC $075B,X / BMI $A305 / LDA $075B,X / JMP $A283): entry 1 of the channel-mode routine table $AD2D, read by LDA $AD2D,Y at $A1FE/$A204 with Y = $0713,X AND 6, then JMP ($00F2) at $A209
     .byte $DE,$9B,$07,$30,$49,$DE,$5B,$07,$30,$06,$BD,$5B,$07,$4C,$83,$A2
     .byte $FE,$5B,$07,$60
 B01C_A309:
@@ -668,6 +673,7 @@ B01C_A522:
     BMI B01C_A560               ; A526
     LDA B01C_AD1B,X             ; A528
     LDX SndCurChannel           ; A52B
+; data region $03852E-$038534 (code): bank 01C $A52E-$A534: CMP #$37 / BCS $A567 / JMP $ACFA: straight-line code in PlayDrumNote after LDA $AD1B,X at $A528 and LDX SndCurChannel at $A52B (the path for channel 3 flag bit 7 clear: drum sound from the table $AD1B)
     .byte $C9,$37,$B0,$35,$4C,$FA,$AC
 B01C_A535:
     LDA SndChanFlags,X          ; A535
@@ -1325,14 +1331,18 @@ B01C_A9DB:
     LDX SndCurChannel           ; A9ED
     JMP (SndPtr)                ; A9F0
 B01C_A9F3:
+; data region $0389F3-$0389F8 (table): bank 01C $A9F3-$A9F8: entries 0-2 ($AA07, $AA1E, $AA30) of the stream-command jump table $A9F3 (10 entries for command low nibbles 6-$F), read by LDA $A9F3,X at $A9E2/$A9E8 with X = (nibble - 6) * 2, then JMP ($00F2) at $A9F0
     .addr B01C_AA07             ; A9F3
     .addr B01C_AA1E             ; A9F5
     .addr B01C_AA30             ; A9F7
     .addr B01C_AA34             ; A9F9
     .addr B01C_AA66             ; A9FB
     .addr B01C_AA79             ; A9FD
-    .byte $C9,$AA,$F9,$AA,$06,$AB,$F9,$AA
+    .byte $C9
+; data region $038A00-$038A06 (table): bank 01C $AA00-$AA06: high byte of entry 6 and entries 7-9 ($AAF9, $AB06, $AAF9) of the stream-command jump table $A9F3, read by LDA $A9F3,X at $A9E2/$A9E8
+    .byte $AA,$F9,$AA,$06,$AB,$F9,$AA
 B01C_AA07:
+; data region $038A07-$038A33 (code): bank 01C $AA07-$AA33: handlers $AA07 (INY / LDA ($F0),Y / STA $070D,X / ... / INY / JMP $A4AC), $AA1E (INY / LDA ($F0),Y / STA SndVolEnvelope,X / ... / JMP $A4AC) and $AA30 (INY / JMP $A99C): entries 0-2 of the stream-command jump table $A9F3 (JMP ($00F2) at $A9F0)
     .byte $C8,$B1,$F0,$9D,$0D,$07,$BD,$72,$07,$10,$08,$BD,$0D,$07,$29,$0F
     .byte $9D,$0D,$07,$C8,$4C,$AC,$A4
 B01C_AA1E:
@@ -1379,6 +1389,7 @@ B01C_AA73:
     ORA #$80                    ; AA74
     JMP B01C_AA6C               ; AA76
 B01C_AA79:
+; data region $038A79-$038B14 (code): bank 01C $AA79-$AB14: handlers $AA79 (pitch envelope: SBC #$50 / STA SndPitchEnvelope,X ...), $AAC9, $AAF9 and $AB06 (STA $076A / STA $0770), each ending INY / JMP $A4AC: entries 5-9 of the stream-command jump table $A9F3 (JMP ($00F2) at $A9F0)
     .byte $C8,$B1,$F0,$F0,$3F,$38,$E9,$50,$9D,$B1,$07,$BD,$72,$07,$09,$10
     .byte $9D,$72,$07,$C8,$B1,$F0,$29,$F0,$4A,$4A,$4A,$4A,$C9,$00,$F0,$16
     .byte $85,$F2,$C6,$F2,$F0,$0D,$BD,$0D,$07,$18,$7D,$0D,$07,$C6,$F2,$D0
@@ -1575,7 +1586,9 @@ B01C_AC81:
     LDX SndCurChannel           ; AC81
     RTS                         ; AC84
 B01C_AC85:
-    .byte $A9,$30,$8D,$0C,$40,$20,$AB,$AC,$60
+    .byte $A9
+; data region $038C86-$038C8D (code): bank 01C $AC86-$AC8D: rest of the routine $AC85 (LDA #$30 / STA NOISE_VOL / JSR SoundDelay / RTS): entry 3 of the table $AD35, read by LDA $AD35,Y at $AC26/$AC2C
+    .byte $30,$8D,$0C,$40,$20,$AB,$AC,$60
 SoundSaveStreamPos:
 ; channel stream pointer $0725/$072B = ($F0) + Y + 1
     INY                         ; AC8E
@@ -1642,8 +1655,10 @@ SoundStartRequest:
     LDA B01C_AFFC,Y             ; ACF3
     JSR SoundPlay               ; ACF6
     RTS                         ; ACF9
-    .byte $8D,$CB,$07,$A9,$3D,$20,$0C,$AD,$AD,$CB,$07,$20,$45,$A0,$A8,$A9
-    .byte $07,$60
+    .byte $8D
+; data region $038CFB-$038D0B (code): bank 01C $ACFB-$AD0B: routine $ACFA (STA $07CB / LDA #$3D / JSR SelectSoundStubY $AD0C / LDA $07CB / JSR SoundPlay $A045 / TAY / LDA #$07 / RTS), reached by JMP $ACFA at $A532 in PlayDrumNote for drum sounds below $37
+    .byte $CB,$07,$A9,$3D,$20,$0C,$AD,$AD,$CB,$07,$20,$45,$A0,$A8,$A9,$07
+    .byte $60
 SelectSoundStubY:
 ; Y = $31 if A is $32 or $36, else $3D; A = 7; SoundUpdateChannel reloads A right after the call
     LDY #$31                    ; AD0C
@@ -1656,7 +1671,9 @@ B01C_AD18:
     LDA #$07                    ; AD18
     RTS                         ; AD1A
 B01C_AD1B:
-    .byte $01,$02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B
+    .byte $01
+; data region $038D1C-$038D26 (table): bank 01C $AD1C-$AD26: entries 1-11 of the drum sound table $AD1B ($02-$05, $3A, $3A, $37-$3B), read by LDA $AD1B,X at $A528 in PlayDrumNote with X = high nibble of the noise-stream byte
+    .byte $02,$03,$04,$05,$3A,$3A,$37,$38,$39,$3A,$3B
 B01C_AD27:
     .byte $00,$04,$08,$0C,$00,$0C
 B01C_AD2D:
@@ -1677,13 +1694,16 @@ B01C_AD41:
     .addr B01C_A9C4             ; AD45
     .addr RunFlowCommand        ; AD47
 B01C_AD49:
+; data region $038D49-$038D60 (table): bank 01C $AD49-$AD60: period table $AD49 (12 words, the lowest octave), read by LDA $AD49,X at $A71E/$A724
     .byte $5C,$0D,$9C,$0C,$E8,$0B,$3C,$0B,$9C,$0A,$02,$0A,$72,$09,$EC,$08
     .byte $6C,$08,$F2,$07,$80,$07,$14,$07
 B01C_AD61:
     .byte $AE,$06,$4E,$06,$F4,$05,$9E,$05,$4E,$05,$01,$05,$B9,$04,$76,$04
     .byte $36,$04,$F9,$03,$C0,$03,$8A,$03,$57,$03,$27,$03,$FA,$02,$CF,$02
+; data region $038D81-$038D90 (table): bank 01C $AD81-$AD90: last 16 bytes (8 period words) of the period table $AD61 ($AD61-$AD90), read by LDA $AD61,X at $A783/$A789
     .byte $A7,$02,$81,$02,$5D,$02,$3B,$02,$1B,$02,$FD,$01,$E0,$01,$C5,$01
 B01C_AD91:
+; data region $038D91-$038DA4 (sound): bank 01C $AD91-$ADA4: headers of the drum sounds $01-$05 (count $00, channel 5, stream $AFDF/$AFDF/$AFE5/$AFF2/$AFF2), entries 1-5 of the sound pointer table $B02C read by SoundPlay $A062-$A085; SoundPlay gets these numbers only from PlayDrumNote via $ACFA (table $AD1B entries 0-4), and no music stream plays its drums that way (running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) never executes $A52E)
     .byte $00,$05
     .addr B01C_AFDF             ; AD93
 B01C_AD95:
@@ -1699,6 +1719,7 @@ B01C_ADA1:
     .byte $00,$05
     .addr B01C_AFF2             ; ADA3
 B01C_ADA5:
+; data region $038DA5-$038DA8 (table): bank 01C $ADA5-$ADA8: entries 0-1 ($AE07, $AE0D) of the envelope pointer table $ADA5 (49 entries), read by SoundStepEnvelope $A24E/$A254 and the pitch-envelope code $A3E2/$A3E8 at $ADA5 + 2 * envelope number
     .addr B01C_AE07             ; ADA5
     .addr B01C_AE0D             ; ADA7
     .addr B01C_AE13             ; ADA9
@@ -1723,6 +1744,7 @@ B01C_ADA5:
     .addr B01C_AE89             ; ADCF
     .addr B01C_AE90             ; ADD1
     .addr B01C_AE96             ; ADD3
+; data region $038DD5-$038E06 (table): bank 01C $ADD5-$AE06: entries 24-48 ($AE9D-$AF60) of the envelope pointer table $ADA5, read by SoundStepEnvelope $A24E/$A254 and the pitch-envelope code $A3E2/$A3E8 at $ADA5 + 2 * envelope number
     .addr B01C_AE9D             ; ADD5
     .addr B01C_AEA3             ; ADD7
     .addr B01C_AEAC             ; ADD9
@@ -1749,104 +1771,154 @@ B01C_ADA5:
     .addr B01C_AF50             ; AE03
     .addr B01C_AF60             ; AE05
 B01C_AE07:
+; data region $038E07-$038E0C (unused): bank 01C $AE07-$AE0C: all of envelope 0 ($AE07-$AE0C, pointer entry 0 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $14,$25,$34,$30,$11,$FF
 B01C_AE0D:
+; data region $038E0D-$038E12 (unused): bank 01C $AE0D-$AE12: all of envelope 1 ($AE0D-$AE12, pointer entry 1 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $16,$25,$34,$30,$11,$FF
 B01C_AE13:
     .byte $15,$16,$15,$14,$13,$FF
 B01C_AE19:
+; data region $038E19-$038E1E (unused): bank 01C $AE19-$AE1E: all of envelope 3 ($AE19-$AE1E, pointer entry 3 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $14,$25,$34,$43,$52,$FF
 B01C_AE1F:
+; data region $038E1F-$038E25 (unused): bank 01C $AE1F-$AE25: all of envelope 4 ($AE1F-$AE25, pointer entry 4 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $18,$17,$16,$15,$14,$13,$FF
 B01C_AE26:
+; data region $038E26-$038E2B (unused): bank 01C $AE26-$AE2B: all of envelope 5 ($AE26-$AE2B, pointer entry 5 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $14,$25,$36,$35,$34,$FF
 B01C_AE2C:
+; data region $038E2C-$038E31 (unused): bank 01C $AE2C-$AE31: all of envelope 6 ($AE2C-$AE31, pointer entry 6 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $17,$28,$37,$30,$12,$FF
 B01C_AE32:
+; data region $038E32-$038E37 (unused): bank 01C $AE32-$AE37: all of envelope 7 ($AE32-$AE37, pointer entry 7 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $17,$16,$15,$14,$13,$FF
 B01C_AE38:
+; data region $038E38-$038E3E (unused): bank 01C $AE38-$AE3E: all of envelope 8 ($AE38-$AE3E, pointer entry 8 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $14,$15,$16,$15,$14,$13,$FF
 B01C_AE3F:
+; data region $038E3F-$038E42 (unused): bank 01C $AE3F-$AE42: all of envelope 9 ($AE3F-$AE42, pointer entry 9 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $16,$25,$34,$FF
 B01C_AE43:
+; data region $038E43-$038E48 (unused): bank 01C $AE43-$AE48: all of envelope 10 ($AE43-$AE48, pointer entry 10 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $16,$15,$34,$43,$52,$FF
 B01C_AE49:
+; data region $038E49-$038E4E (unused): bank 01C $AE49-$AE4E: all of envelope 11 ($AE49-$AE4E, pointer entry 11 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $14,$14,$34,$43,$52,$FF
 B01C_AE4F:
+; data region $038E4F-$038E58 (unused): bank 01C $AE4F-$AE58: all of envelope 12 ($AE4F-$AE58, pointer entry 12 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $17,$16,$25,$44,$63,$FB,$53,$52,$FE,$FF
 B01C_AE59:
+; data region $038E59-$038E5E (unused): bank 01C $AE59-$AE5E: all of envelope 13 ($AE59-$AE5E, pointer entry 13 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $16,$15,$34,$43,$52,$FF
 B01C_AE5F:
+; data region $038E5F-$038E64 (unused): bank 01C $AE5F-$AE64: all of envelope 14 ($AE5F-$AE64, pointer entry 14 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $1A,$24,$23,$12,$11,$FF
 B01C_AE65:
+; data region $038E65-$038E69 (unused): bank 01C $AE65-$AE69: all of envelope 15 ($AE65-$AE69, pointer entry 15 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $19,$25,$34,$43,$FF
 B01C_AE6A:
+; data region $038E6A-$038E70 (unused): bank 01C $AE6A-$AE70: all of envelope 16 ($AE6A-$AE70, pointer entry 16 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $1A,$16,$15,$44,$30,$11,$FF
 B01C_AE71:
+; data region $038E71-$038E77 (unused): bank 01C $AE71-$AE77: all of envelope 17 ($AE71-$AE77, pointer entry 17 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $1F,$17,$26,$35,$44,$53,$FF
 B01C_AE78:
+; data region $038E78-$038E7D (unused): bank 01C $AE78-$AE7D: all of envelope 18 ($AE78-$AE7D, pointer entry 18 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $16,$15,$24,$33,$43,$FF
 B01C_AE7E:
+; data region $038E7E-$038E82 (unused): bank 01C $AE7E-$AE82: all of envelope 19 ($AE7E-$AE82, pointer entry 19 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $17,$15,$14,$43,$FF
 B01C_AE83:
+; data region $038E83-$038E88 (unused): bank 01C $AE83-$AE88: all of envelope 20 ($AE83-$AE88, pointer entry 20 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $1B,$16,$25,$34,$43,$FF
 B01C_AE89:
+; data region $038E89-$038E8F (unused): bank 01C $AE89-$AE8F: all of envelope 21 ($AE89-$AE8F, pointer entry 21 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $1F,$18,$27,$36,$45,$54,$FF
 B01C_AE90:
+; data region $038E90-$038E95 (unused): bank 01C $AE90-$AE95: all of envelope 22 ($AE90-$AE95, pointer entry 22 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $19,$16,$25,$34,$43,$FF
 B01C_AE96:
     .byte $1B,$17,$26,$35,$44,$53,$FF
 B01C_AE9D:
+; data region $038E9D-$038EA2 (unused): bank 01C $AE9D-$AEA2: all of envelope 24 ($AE9D-$AEA2, pointer entry 24 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $16,$16,$15,$14,$13,$FF
 B01C_AEA3:
+; data region $038EA3-$038EAB (unused): bank 01C $AEA3-$AEAB: all of envelope 25 ($AEA3-$AEAB, pointer entry 25 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $1F,$19,$28,$37,$46,$55,$64,$73,$FF
 B01C_AEAC:
+; data region $038EAC-$038EB0 (unused): bank 01C $AEAC-$AEB0: all of envelope 26 ($AEAC-$AEB0, pointer entry 26 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $18,$35,$24,$13,$FF
 B01C_AEB1:
+; data region $038EB1-$038EB7 (unused): bank 01C $AEB1-$AEB7: all of envelope 27 ($AEB1-$AEB7, pointer entry 27 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $17,$16,$35,$34,$33,$12,$FF
 B01C_AEB8:
+; data region $038EB8-$038EBD (unused): bank 01C $AEB8-$AEBD: all of envelope 28 ($AEB8-$AEBD, pointer entry 28 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $15,$16,$15,$14,$13,$FF
 B01C_AEBE:
+; data region $038EBE-$038EC4 (unused): bank 01C $AEBE-$AEC4: all of envelope 29 ($AEBE-$AEC4, pointer entry 29 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $1B,$17,$26,$35,$44,$53,$FF
 B01C_AEC5:
+; data region $038EC5-$038ECA (unused): bank 01C $AEC5-$AECA: all of envelope 30 ($AEC5-$AECA, pointer entry 30 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $1A,$18,$17,$16,$15,$FF
 B01C_AECB:
+; data region $038ECB-$038ED0 (unused): bank 01C $AECB-$AED0: all of envelope 31 ($AECB-$AED0, pointer entry 31 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $18,$16,$25,$34,$43,$FF
 B01C_AED1:
+; data region $038ED1-$038ED9 (unused): bank 01C $AED1-$AED9: all of envelope 32 ($AED1-$AED9, pointer entry 32 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $1F,$17,$26,$35,$44,$33,$20,$12,$FF
 B01C_AEDA:
+; data region $038EDA-$038EE1 (unused): bank 01C $AEDA-$AEE1: all of envelope 33 ($AEDA-$AEE1, pointer entry 33 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $1B,$18,$26,$35,$44,$53,$62,$FF
 B01C_AEE2:
+; data region $038EE2-$038EE7 (unused): bank 01C $AEE2-$AEE7: all of envelope 34 ($AEE2-$AEE7, pointer entry 34 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $16,$15,$24,$33,$42,$FF
 B01C_AEE8:
+; data region $038EE8-$038EEC (unused): bank 01C $AEE8-$AEEC: all of envelope 35 ($AEE8-$AEEC, pointer entry 35 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $14,$25,$34,$43,$FF
 B01C_AEED:
+; data region $038EED-$038EF2 (unused): bank 01C $AEED-$AEF2: all of envelope 36 ($AEED-$AEF2, pointer entry 36 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $15,$27,$16,$15,$14,$FF
 B01C_AEF3:
+; data region $038EF3-$038EF9 (unused): bank 01C $AEF3-$AEF9: all of envelope 37 ($AEF3-$AEF9, pointer entry 37 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $1D,$29,$28,$37,$46,$55,$FF
 B01C_AEFA:
+; data region $038EFA-$038EFF (unused): bank 01C $AEFA-$AEFF: bytes $AEFA-$AEFF of envelope 38 ($AEFA-$AF00, pointer entry 38 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $1C,$18,$17,$16,$15,$14,$FF
 B01C_AF01:
-    .byte $14,$16,$15,$14,$13,$FF
+    .byte $14,$16,$15,$14,$13
+; data region $038F06-$038F06 (unused): bank 01C $AF06-$AF06: bytes $AF06-$AF06 of envelope 39 ($AF01-$AF06, pointer entry 39 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
+    .byte $FF
 B01C_AF07:
+; data region $038F07-$038F0B (unused): bank 01C $AF07-$AF0B: bytes $AF07-$AF0B of envelope 40 ($AF07-$AF0D, pointer entry 40 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $14,$14,$35,$44,$53,$42,$FF
 B01C_AF0E:
-    .byte $FB,$11,$12,$13,$12,$11,$10,$1F,$1E,$1D,$1E,$1F,$10,$FE,$FF
+    .byte $FB,$11,$12,$13,$12,$11,$10,$1F,$1E,$1D
+; data region $038F18-$038F1C (unused): bank 01C $AF18-$AF1C: bytes $AF18-$AF1C of envelope 41 ($AF0E-$AF1C, pointer entry 41 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
+    .byte $1E,$1F,$10,$FE,$FF
 B01C_AF1D:
+; data region $038F1D-$038F2B (unused): bank 01C $AF1D-$AF2B: all of envelope 42 ($AF1D-$AF2B, pointer entry 42 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $FB,$11,$12,$23,$12,$11,$20,$1F,$1E,$2D,$1E,$1F,$10,$FE,$FF
 B01C_AF2C:
+; data region $038F2C-$038F3A (unused): bank 01C $AF2C-$AF3A: all of envelope 43 ($AF2C-$AF3A, pointer entry 43 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $FB,$11,$12,$13,$12,$11,$10,$1F,$1E,$2D,$1E,$1F,$10,$FE,$FF
 B01C_AF3B:
+; data region $038F3B-$038F49 (unused): bank 01C $AF3B-$AF49: all of envelope 44 ($AF3B-$AF49, pointer entry 44 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $FB,$11,$12,$13,$12,$11,$20,$1F,$1E,$1D,$1E,$1F,$20,$FE,$FF
 B01C_AF4A:
+; data region $038F4A-$038F4E (unused): bank 01C $AF4A-$AF4E: all of envelope 45 ($AF4A-$AF4E, pointer entry 45 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $FB,$10,$17,$FE,$FF
 B01C_AF4F:
+; data region $038F4F-$038F4F (unused): bank 01C $AF4F-$AF4F: all of envelope 46 ($AF4F-$AF4F, pointer entry 46 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $FF
 B01C_AF50:
+; data region $038F50-$038F5F (unused): bank 01C $AF50-$AF5F: all of envelope 47 ($AF50-$AF5F, pointer entry 47 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $50,$FB,$11,$12,$13,$12,$11,$10,$1F,$1E,$1D,$1E,$1F,$10,$FE,$FF
 B01C_AF60:
+; data region $038F60-$038F6E (unused): bank 01C $AF60-$AF6E: all of envelope 48 ($AF60-$AF6E, pointer entry 48 of the table $ADA5), format read by SoundStepEnvelope $A259 (volume in the low nibble, hold time in the high nibble, $FB-$FE loop codes, $FF end); no sound selects it: envelope numbers come from the stream bytes after the $D command ($A98C) and the pitch command $AA79, and running the sounds $06-$13 and $28-$32 of the request table $AFFC (its other entries are the DMC sample $37, $33-$36 whose pointer entries fall inside the $32 header, and sounds $14-$25 with null pointers) and the drum sounds $01-$05 through the driver (tools/makensf.py build of bank 01C, 6000 frames each) reads only envelopes 2 and 23; no recording reads these bytes
     .byte $FB,$11,$12,$14,$12,$11,$10,$1F,$1E,$2D,$1E,$1F,$10,$FE,$FF
 B01C_AF6F:
+; data region $038F6F-$038F7C (table): bank 01C $AF6F-$AF7C: entries 0-3 (and the first two bytes of entry 3) of the DMC sample table $AF6F (4 bytes each: DMC_FREQ, DMC_RAW, DMC_START, DMC_LEN), read by PlayDmcSample $A578-$A58A with X = 4 * (sound - $35), or 4 * (drum nibble + kit offset) from $A560
     .byte $0F
 B01C_AF70:
     .byte $00
@@ -1868,9 +1940,12 @@ B01C_AFF2:
     .byte $01,$EE,$86,$34,$33,$24,$13,$12,$12,$FF
 B01C_AFFC:
     .byte $28,$29,$2A,$2B,$2C,$2D,$2E,$2F,$30,$31,$32,$33,$34,$35,$36,$37
-    .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11,$12,$13,$14,$15
-    .byte $16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21,$22,$23,$24,$25
+    .byte $06,$07,$08,$09,$0A,$0B,$0C,$0D,$0E,$0F,$10,$11
+; data region $039018-$03902B (table): bank 01C $B018-$B02B: entries 28-47 (sounds $1A-$25) of the request table $AFFC (48 entries), read by LDA $AFFC,Y at $ACF3 in SoundStartRequest with Y = request $07CD
+    .byte $12,$13,$14,$15,$16,$17,$18,$19,$1A,$1B,$1C,$1D,$1E,$1F,$20,$21
+    .byte $22,$23,$24,$25
 B01C_B02C:
+; data region $03902C-$039037 (table): bank 01C $B02C-$B037: entries 0-5 of the sound pointer table $B02C ($0000 for sound 0, then the drum-sound headers $AD91-$ADA1), read by LDA $B02C,Y at $A062/$A068 in SoundPlay with Y = 2 * sound
     .byte $00,$00
     .addr B01C_AD91             ; B02E
     .addr B01C_AD95             ; B030
@@ -1904,8 +1979,10 @@ B01C_B02C:
     .addr B01C_B1ED             ; B08A
     .addr B01C_B524             ; B08C
     .addr B01C_B346             ; B08E
+; data region $039090-$039091 (table): bank 01C $B090-$B091: entry $32 ($B092) of the sound pointer table $B02C, read by LDA $B02C,Y at $A062/$A068 in SoundPlay when sound $32 (request 10 of the table $AFFC) starts
     .addr B01C_B092             ; B090
 B01C_B092:
+; data region $039092-$03909B (sound): bank 01C $B092-$B09B: header of sound $32 (count 2, then channel 0 $B09C, channel 1 $B12E, channel 2 $B1A3), read by SoundPlay $A06F-$A08D when sound $32 (request 10 of the table $AFFC) starts
     .byte $02,$00
     .addr B01C_B09C             ; B094
     .byte $01
@@ -1913,18 +1990,23 @@ B01C_B092:
     .byte $02
     .addr B01C_B1A3             ; B09A
 B01C_B09C:
+; data region $03909C-$0390FF (sound): bank 01C $B09C-$B0FF: square-1 stream data of sound $32 (request 10 of the table $AFFC; header $B092), read by the driver while that sound plays (stream reader $A4AC; checked by running the sound through the driver: tools/makensf.py build, 6000 frames)
     .byte $E9,$30,$EA,$03,$D6,$B1,$17,$72,$E4,$90,$B0,$E3,$00,$20,$41,$41
     .byte $E4,$90,$B0,$E3,$00,$20,$43,$40,$E4,$90,$E3,$00,$E4,$90,$B0,$90
     .byte $E3,$00,$E4,$90,$E3,$50,$E4,$90,$E3,$20,$E4,$90,$E3,$00,$E4,$90
     .byte $E3,$20,$E4,$90,$E3,$40,$E2,$40,$40,$20,$E3,$40,$E2,$00,$E3,$40
     .byte $B0,$40,$E2,$40,$E3,$40,$E2,$20,$01,$E3,$B1,$9F,$E4,$90,$E3,$90
     .byte $90,$70,$50,$51,$20,$E4,$B0,$E3,$70,$70,$40,$40,$41,$E4,$B0,$E3
-    .byte $90,$90,$40,$90,$E2,$00,$E3,$90,$40,$90,$90,$90,$40,$90,$E2,$00
-    .byte $E3,$90,$40,$90,$20,$20,$E4,$90,$E3,$20,$50,$20,$E4,$90,$E3,$20
-    .byte $40,$40,$E4,$B0,$E3,$40,$E4,$B0,$E3,$40,$70,$B0,$9F,$FE,$FF
+    .byte $90,$90,$40,$90,$E2
+; data region $039101-$03912C (sound): bank 01C $B101-$B12C: stream data of sound $32 (request 10 of the table $AFFC; header $B092 via the pointer table $B02C), read by the driver while that sound plays (SoundPlay $A045, stream reader $A4AC; checked by running the sound through the driver: tools/makensf.py build, 6000 frames)
+    .byte $00,$E3,$90,$40,$90,$90,$90,$40,$90,$E2,$00,$E3,$90,$40,$90,$20
+    .byte $20,$E4,$90,$E3,$20,$50,$20,$E4,$90,$E3,$20,$40,$40,$E4,$B0,$E3
+    .byte $40,$E4,$B0,$E3,$40,$70,$B0,$9F,$FE,$FF
     .addr B01C_B09C             ; B12B
+; data region $03912D-$03912D (unused): bank 01C $B12D-$B12D: the $FD (call/return) byte after the loop jump $FE $FF $B09C at $B129 that ends this stream: RunFlowCommand $AB24 jumps to the address when the count byte is $FF, so the driver never reads past it; no pointer or recording reaches it
     .byte $FD
 B01C_B12E:
+; data region $03912E-$0391A1 (sound): bank 01C $B12E-$B1A1: stream data of sound $32 (request 10 of the table $AFFC; header $B092 via the pointer table $B02C), read by the driver while that sound plays (SoundPlay $A045, stream reader $A4AC; checked by running the sound through the driver: tools/makensf.py build, 6000 frames)
     .byte $EA,$03,$D6,$B1,$17,$72,$E4,$91,$E3,$41,$01,$41,$E4,$91,$E3,$41
     .byte $01,$41,$91,$01,$41,$01,$91,$51,$E4,$91,$E3,$51,$E4,$41,$41,$B1
     .byte $B1,$41,$41,$E3,$41,$41,$E4,$40,$E3,$40,$40,$20,$E4,$40,$E3,$00
@@ -1934,14 +2016,17 @@ B01C_B12E:
     .byte $00,$40,$90,$E2,$00,$E4,$90,$E3,$00,$40,$90,$00,$40,$90,$E2,$00
     .byte $FE,$FF
     .addr B01C_B12E             ; B1A0
+; data region $0391A2-$0391A2 (unused): bank 01C $B1A2-$B1A2: the $FD (call/return) byte after the loop jump $FE $FF $B12E at $B19E that ends this stream: RunFlowCommand $AB24 jumps to the address when the count byte is $FF, so the driver never reads past it; no pointer or recording reaches it
     .byte $FD
 B01C_B1A3:
+; data region $0391A3-$0391EB (sound): bank 01C $B1A3-$B1EB: stream data of sound $32 (request 10 of the table $AFFC; header $B092 via the pointer table $B02C), read by the driver while that sound plays (SoundPlay $A045, stream reader $A4AC; checked by running the sound through the driver: tools/makensf.py build, 6000 frames)
     .byte $EA,$03,$D6,$02,$E4,$91,$C1,$41,$C1,$41,$C1,$41,$41,$01,$C1,$41
     .byte $C1,$21,$C1,$51,$51,$41,$C1,$41,$C1,$41,$C1,$C1,$41,$41,$C1,$41
     .byte $C1,$41,$C1,$C1,$71,$41,$C1,$21,$C1,$41,$C1,$71,$71,$41,$C1,$91
     .byte $C1,$41,$C1,$91,$C1,$21,$C1,$C1,$21,$41,$C1,$C1,$41,$01,$C1,$41
     .byte $C1,$91,$C1,$41,$C1,$FE,$FF
     .addr B01C_B1A3             ; B1EA
+; data region $0391EC-$0391EC (unused): bank 01C $B1EC-$B1EC: the $FD (call/return) byte after the loop jump $FE $FF $B1A3 at $B1E8 that ends this stream: RunFlowCommand $AB24 jumps to the address when the count byte is $FF, so the driver never reads past it; no pointer or recording reaches it
     .byte $FD
 B01C_B1ED:
     .byte $02,$00
@@ -1963,6 +2048,7 @@ B01C_B1F7:
     .byte $20,$50,$70,$20,$50,$70,$B0,$70,$B0,$E2,$20,$50,$41,$21,$0B,$FE
     .byte $FF
     .addr B01C_B1F7             ; B298
+; data region $03929A-$03929A (unused): bank 01C $B29A-$B29A: the $FD (call/return) byte after the loop jump $FE $FF $B1F7 at $B296 that ends this stream: RunFlowCommand $AB24 jumps to the address when the count byte is $FF, so the driver never reads past it; no pointer or recording reaches it
     .byte $FD
 B01C_B29B:
     .byte $EA,$04,$D6,$B1,$17,$72,$E3,$01,$41,$E4,$21,$01,$21,$41,$71,$41
@@ -1972,6 +2058,7 @@ B01C_B29B:
     .byte $91,$51,$91,$21,$71,$51,$71,$21,$71,$51,$71,$01,$41,$71,$E2,$01
     .byte $E3,$71,$41,$03,$FE,$FF
     .addr B01C_B29B             ; B2F1
+; data region $0392F3-$0392F3 (unused): bank 01C $B2F3-$B2F3: the $FD (call/return) byte after the loop jump $FE $FF $B29B at $B2EF that ends this stream: RunFlowCommand $AB24 jumps to the address when the count byte is $FF, so the driver never reads past it; no pointer or recording reaches it
     .byte $FD
 B01C_B2F4:
     .byte $EA,$04,$D6,$02,$E4,$01,$C1,$C1,$21,$C1,$21,$C1,$21,$41,$C1,$C1
@@ -1980,6 +2067,7 @@ B01C_B2F4:
     .byte $C1,$21,$C1,$21,$C1,$01,$01,$C1,$41,$01,$01,$C1,$51,$21,$21,$21
     .byte $C1,$21,$21,$21,$C1,$01,$C1,$01,$01,$01,$C1,$01,$01,$FE,$FF
     .addr B01C_B2F4             ; B343
+; data region $039345-$039345 (unused): bank 01C $B345-$B345: the $FD (call/return) byte after the loop jump $FE $FF $B2F4 at $B341 that ends this stream: RunFlowCommand $AB24 jumps to the address when the count byte is $FF, so the driver never reads past it; no pointer or recording reaches it
     .byte $FD
 B01C_B346:
     .byte $02,$00
@@ -1999,6 +2087,7 @@ B01C_B350:
     .byte $23,$E4,$9F,$43,$B3,$E3,$43,$B3,$E4,$43,$93,$E3,$43,$93,$E4,$23
     .byte $93,$E3,$23,$93,$B3,$83,$43,$23,$E4,$9F,$FE,$FF
     .addr B01C_B350             ; B3DC
+; data region $0393DE-$0393DE (unused): bank 01C $B3DE-$B3DE: the $FD (call/return) byte after the loop jump $FE $FF $B350 at $B3DA that ends this stream: RunFlowCommand $AB24 jumps to the address when the count byte is $FF, so the driver never reads past it; no pointer or recording reaches it
     .byte $FD
 B01C_B3DF:
     .byte $EA,$03,$D6,$B1,$17,$72,$E4,$90,$B0,$E3,$00,$20,$41,$41,$01,$41
@@ -2015,6 +2104,7 @@ B01C_B3DF:
     .byte $41,$41,$E4,$B1,$71,$90,$E3,$00,$40,$90,$00,$40,$90,$E2,$00,$E3
     .byte $40,$90,$E2,$00,$40,$93,$FE,$FF
     .addr B01C_B3DF             ; B4A7
+; data region $0394A9-$0394A9 (unused): bank 01C $B4A9-$B4A9: the $FD (call/return) byte after the loop jump $FE $FF $B3DF at $B4A5 that ends this stream: RunFlowCommand $AB24 jumps to the address when the count byte is $FF, so the driver never reads past it; no pointer or recording reaches it
     .byte $FD
 B01C_B4AA:
     .byte $EA,$03,$D6,$02,$E4,$41,$C1,$91,$C1,$41,$C1,$41,$C1,$21,$C1,$41
@@ -2026,6 +2116,7 @@ B01C_B4AA:
     .byte $C1,$21,$21,$C1,$21,$41,$C1,$41,$C1,$41,$41,$C1,$41,$41,$C1,$91
     .byte $41,$41,$C1,$91,$41,$FE,$FF
     .addr B01C_B4AA             ; B521
+; data region $039523-$039523 (unused): bank 01C $B523-$B523: the $FD (call/return) byte after the loop jump $FE $FF $B4AA at $B51F that ends this stream: RunFlowCommand $AB24 jumps to the address when the count byte is $FF, so the driver never reads past it; no pointer or recording reaches it
     .byte $FD
 B01C_B524:
     .byte $02,$00
@@ -2047,6 +2138,7 @@ B01C_B52E:
     .byte $41,$41,$B1,$41,$90,$E3,$00,$41,$E4,$90,$E3,$00,$91,$40,$40,$B0
     .byte $B0,$B0,$B0,$80,$40,$9F,$FE,$FF
     .addr B01C_B52E             ; B5D6
+; data region $0395D8-$0395D8 (unused): bank 01C $B5D8-$B5D8: the $FD (call/return) byte after the loop jump $FE $FF $B52E at $B5D4 that ends this stream: RunFlowCommand $AB24 jumps to the address when the count byte is $FF, so the driver never reads past it; no pointer or recording reaches it
     .byte $FD
 B01C_B5D9:
     .byte $EA,$03,$D6,$B1,$17,$72,$E4,$91,$E3,$41,$01,$41,$E4,$91,$E3,$41
@@ -2060,6 +2152,7 @@ B01C_B5D9:
     .byte $71,$B1,$E2,$41,$E4,$91,$E3,$01,$41,$91,$E2,$01,$41,$91,$E1,$01
     .byte $FE,$FF
     .addr B01C_B5D9             ; B66B
+; data region $03966D-$03966D (unused): bank 01C $B66D-$B66D: the $FD (call/return) byte after the loop jump $FE $FF $B5D9 at $B669 that ends this stream: RunFlowCommand $AB24 jumps to the address when the count byte is $FF, so the driver never reads past it; no pointer or recording reaches it
     .byte $FD
 B01C_B66E:
     .byte $EA,$03,$D6,$02,$E4,$41,$C1,$41,$41,$41,$C1,$41,$41,$41,$C1,$41
@@ -2070,6 +2163,7 @@ B01C_B66E:
     .byte $C1,$91,$C1,$41,$C1,$41,$41,$C1,$41,$41,$41,$C1,$41,$91,$91,$C1
     .byte $41,$91,$91,$C1,$41,$FE,$FF
     .addr B01C_B66E             ; B6D5
+; data region $0396D7-$0396D7 (unused): bank 01C $B6D7-$B6D7: the $FD (call/return) byte after the loop jump $FE $FF $B66E at $B6D3 that ends this stream: RunFlowCommand $AB24 jumps to the address when the count byte is $FF, so the driver never reads past it; no pointer or recording reaches it
     .byte $FD
 B01C_B6D8:
     .byte $02,$00
@@ -2086,6 +2180,7 @@ B01C_B6E2:
     .byte $B3,$E3,$07,$41,$01,$41,$01,$51,$23,$E4,$B1,$E3,$51,$21,$51,$21
     .byte $91,$73,$51,$E4,$72,$70,$B2,$B0,$E3,$21,$23,$21,$0F,$FE,$FF
     .addr B01C_B6E2             ; B741
+; data region $039743-$039743 (unused): bank 01C $B743-$B743: the $FD (call/return) byte after the loop jump $FE $FF $B6E2 at $B73F that ends this stream: RunFlowCommand $AB24 jumps to the address when the count byte is $FF, so the driver never reads past it; no pointer or recording reaches it
     .byte $FD
 B01C_B744:
     .byte $EA,$03,$D5,$B1,$17,$72,$E3,$01,$41,$71,$01,$01,$21,$41,$51,$01
@@ -2097,6 +2192,7 @@ B01C_B744:
     .byte $B1,$E3,$21,$E4,$71,$B1,$E3,$21,$71,$01,$71,$41,$71,$01,$71,$41
     .byte $71,$FE,$FF
     .addr B01C_B744             ; B7B7
+; data region $0397B9-$0397B9 (unused): bank 01C $B7B9-$B7B9: the $FD (call/return) byte after the loop jump $FE $FF $B744 at $B7B5 that ends this stream: RunFlowCommand $AB24 jumps to the address when the count byte is $FF, so the driver never reads past it; no pointer or recording reaches it
     .byte $FD
 B01C_B7BA:
     .byte $EA,$03,$D5,$02,$E4,$01,$C1,$C1,$01,$01,$C1,$41,$C1,$01,$C1,$51
@@ -2107,6 +2203,7 @@ B01C_B7BA:
     .byte $C1,$21,$C1,$51,$C1,$21,$C1,$71,$C1,$21,$C1,$21,$21,$01,$C1,$C1
     .byte $01,$01,$C1,$01,$01,$FE,$FF
     .addr B01C_B7BA             ; B821
+; data region $039823-$039823 (unused): bank 01C $B823-$B823: the $FD (call/return) byte after the loop jump $FE $FF $B7BA at $B81F that ends this stream: RunFlowCommand $AB24 jumps to the address when the count byte is $FF, so the driver never reads past it; no pointer or recording reaches it
     .byte $FD
 B01C_B824:
     .byte $00,$04
@@ -2121,28 +2218,33 @@ B01C_B832:
     .byte $FF
 B01C_B843:
     .byte $00,$04
+; data region $039845-$039846 (sound): bank 01C $B845-$B846: stream data of sound $06 (request 16 of the table $AFFC; header $B843 via the pointer table $B02C), read by the driver while that sound plays (SoundPlay $A045, stream reader $A4AC; checked by running the sound through the driver: tools/makensf.py build, 6000 frames)
     .addr B01C_B847             ; B845
 B01C_B847:
     .byte $01,$70,$88,$B0,$64,$B0,$15,$B0,$59,$B0,$11,$FB,$B0,$50,$FE,$04
     .byte $FB,$B0,$15,$FE,$03,$FB,$B0,$64,$FE,$04,$FF
 B01C_B862:
+; data region $039862-$03986B (sound): bank 01C $B862-$B86B: stream data of sound $13 (request 29 of the table $AFFC; header $B862 via the pointer table $B02C), read by the driver while that sound plays (SoundPlay $A045, stream reader $A4AC; checked by running the sound through the driver: tools/makensf.py build, 6000 frames)
     .byte $00,$04
     .addr B01C_B866             ; B864
 B01C_B866:
     .byte $0F,$A0,$C0,$F0,$EF,$FF
 B01C_B86C:
+; data region $03986C-$03986F (sound): bank 01C $B86C-$B86F: stream data of sound $12 (request 28 of the table $AFFC; header $B86C via the pointer table $B02C), read by the driver while that sound plays (SoundPlay $A045, stream reader $A4AC; checked by running the sound through the driver: tools/makensf.py build, 6000 frames)
     .byte $00,$05
     .addr B01C_B870             ; B86E
 B01C_B870:
     .byte $09,$4E,$6E,$9E,$CE,$EE,$EE,$DE,$CE,$BE,$AE,$9E,$8E,$7E,$7E,$6E
     .byte $5E,$4E,$3E,$2E,$2E,$2E,$0E,$FF
 B01C_B888:
+; data region $039888-$03988B (sound): bank 01C $B888-$B88B: stream data of sound $0B (request 21 of the table $AFFC; header $B888 via the pointer table $B02C), read by the driver while that sound plays (SoundPlay $A045, stream reader $A4AC; checked by running the sound through the driver: tools/makensf.py build, 6000 frames)
     .byte $00,$05
     .addr B01C_B88C             ; B88A
 B01C_B88C:
     .byte $08,$43,$63,$93,$C3,$E3,$E3,$D3,$C3,$B3,$A3,$93,$83,$73,$73,$63
     .byte $53,$43,$33,$23,$23,$23,$03,$FF
 B01C_B8A4:
+; data region $0398A4-$0398AA (sound): bank 01C $B8A4-$B8AA: stream data of sound $0C (request 22 of the table $AFFC; header $B8A4 via the pointer table $B02C), read by the driver while that sound plays (SoundPlay $A045, stream reader $A4AC; checked by running the sound through the driver: tools/makensf.py build, 6000 frames)
     .byte $01,$04
     .addr B01C_B8AB             ; B8A6
     .byte $05
@@ -2154,6 +2256,7 @@ B01C_B8BC:
     .byte $01,$AC,$00,$03,$32,$FF
 B01C_B8C2:
     .byte $01,$04
+; data region $0398C4-$0398DA (sound): bank 01C $B8C4-$B8DA: stream data of sound $0D (request 23 of the table $AFFC; header $B8C2 via the pointer table $B02C), read by the driver while that sound plays (SoundPlay $A045, stream reader $A4AC; checked by running the sound through the driver: tools/makensf.py build, 6000 frames)
     .addr B01C_B8C9             ; B8C4
     .byte $05
     .addr B01C_B8D5             ; B8C7
@@ -2162,17 +2265,20 @@ B01C_B8C9:
 B01C_B8D5:
     .byte $01,$AC,$00,$03,$32,$FF
 B01C_B8DB:
+; data region $0398DB-$0398F0 (sound): bank 01C $B8DB-$B8F0: stream data of sound $0E (request 24 of the table $AFFC; header $B8DB via the pointer table $B02C), read by the driver while that sound plays (SoundPlay $A045, stream reader $A4AC; checked by running the sound through the driver: tools/makensf.py build, 6000 frames)
     .byte $00,$05
     .addr B01C_B8DF             ; B8DD
 B01C_B8DF:
     .byte $01,$EC,$ED,$ED,$7C,$EE,$EE,$EF,$EE,$BB,$BF,$BD,$BC,$EF,$EF,$EE
     .byte $EF,$FF
 B01C_B8F1:
+; data region $0398F1-$0398F8 (sound): bank 01C $B8F1-$B8F8: stream data of sound $0F (request 25 of the table $AFFC; header $B8F1 via the pointer table $B02C), read by the driver while that sound plays (SoundPlay $A045, stream reader $A4AC; checked by running the sound through the driver: tools/makensf.py build, 6000 frames)
     .byte $00,$05
     .addr B01C_B8F5             ; B8F3
 B01C_B8F5:
     .byte $02,$8E,$7E,$FF
 B01C_B8F9:
+; data region $0398F9-$0398FC (sound): bank 01C $B8F9-$B8FC: stream data of sound $10 (request 26 of the table $AFFC; header $B8F9 via the pointer table $B02C), read by the driver while that sound plays (SoundPlay $A045, stream reader $A4AC; checked by running the sound through the driver: tools/makensf.py build, 6000 frames)
     .byte $00,$04
     .addr B01C_B8FD             ; B8FB
 B01C_B8FD:
@@ -2217,6 +2323,7 @@ B01C_B9EA:
 B01C_B9F4:
     .byte $FF
 B01C_B9F5:
+; data region $0399F5-$039AE1 (unused): bank 01C $B9F5-$BAE1: a complete square-1 stream for music $28/$2A that the header never starts: the header $B9EA lists channel 0 at $B9F4, which holds only $FF (stream byte with low nibble $F: RunFlowCommand $AB9A ends the channel at once), and these bytes follow it: notes and commands (E9 30 EA 03 D5 ...) ending with the loop jump $FE $FF $B9F5 at $BADD (RunFlowCommand $AB24: count $FF jumps to the address) back to their own start, and the $FD end byte at $BAE1; no pointer to $B9F5 other than that loop jump, and no recording reads it
     .byte $E9,$30,$EA,$03,$D5,$70,$02,$12,$E5,$92,$E4,$90,$E3,$01,$E4,$91
     .byte $E5,$91,$E4,$91,$91,$C1,$E5,$92,$E4,$90,$E3,$01,$E4,$91,$91,$C1
     .byte $C1,$41,$E5,$92,$E4,$90,$E3,$01,$E4,$91,$E5,$91,$E4,$91,$E3,$01
@@ -2253,6 +2360,7 @@ B01C_BAE2:
     .byte $91,$A1,$B1,$E3,$01,$E4,$92,$90,$E3,$01,$E4,$91,$E3,$90,$71,$50
     .byte $70,$51,$40,$FE,$FF
     .addr B01C_BAE2             ; BBE7
+; data region $039BE9-$039BE9 (unused): bank 01C $BBE9-$BBE9: the $FD (call/return) byte after the loop jump $FE $FF $BAE2 at $BBE5 that ends this stream: RunFlowCommand $AB24 jumps to the address when the count byte is $FF, so the driver never reads past it; no pointer or recording reaches it
     .byte $FD
 B01C_BBEA:
     .byte $EA,$03,$D5,$02,$E3,$41,$41,$41,$41,$41,$C1,$01,$C1,$41,$41,$41
@@ -2267,6 +2375,7 @@ B01C_BBEA:
     .byte $C1,$41,$C1,$41,$C1,$21,$21,$41,$41,$51,$51,$71,$71,$91,$C1,$91
     .byte $C1,$91,$C1,$C1,$41,$FE,$FF
     .addr B01C_BBEA             ; BC91
+; data region $039C93-$039C93 (unused): bank 01C $BC93-$BC93: the $FD (call/return) byte after the loop jump $FE $FF $BBEA at $BC8F that ends this stream: RunFlowCommand $AB24 jumps to the address when the count byte is $FF, so the driver never reads past it; no pointer or recording reaches it
     .byte $FD
 B01C_BC94:
     .byte $02,$00
@@ -2278,6 +2387,7 @@ B01C_BC94:
 B01C_BC9E:
     .byte $FF
 B01C_BC9F:
+; data region $039C9F-$039CDA (unused): bank 01C $BC9F-$BCDA: start ($BC9F-$BCDA) of a complete square-1 stream for music $29 that the header never starts: the header $BC94 lists channel 0 at $BC9E, which holds only $FF (RunFlowCommand $AB9A ends the channel at once), and the stream that follows runs to the loop jump $FE $FF $BC9F at $BD8B back to its own start (the bytes $BCDB-$BD8C are identified elsewhere); no pointer to $BC9F other than that loop jump, and no recording reads it
     .byte $E9,$30,$EA,$03,$D4,$70,$02,$12,$E3,$41,$93,$E2,$03,$E3,$B3,$91
     .byte $83,$43,$C3,$C3,$41,$93,$E2,$03,$E3,$B3,$91,$81,$41,$C3,$C1,$E4
     .byte $91,$C1,$41,$91,$E3,$23,$53,$93,$91,$83,$43,$C3,$C3,$E4,$91,$E3
@@ -2293,6 +2403,7 @@ B01C_BC9F:
     .byte $41,$C1,$C1,$71,$41,$C1,$41,$C1,$41,$C1,$C1,$71,$91,$91,$91,$C1
     .byte $91,$91,$C1,$91,$91,$C1,$91,$C1,$91,$C1,$91,$91,$41,$C1,$91,$C1
     .byte $41,$C1,$C1,$91,$41,$C1,$41,$C1,$C1,$41,$C1,$91,$FE,$FF
+; data region $039D8D-$039D8F (unused): bank 01C $BD8D-$BD8F: address word $BC9F of the loop jump $FE $FF at $BD8B and the $FD end byte at $BD8F, ending the square-1 stream of music $29 at $BC9F that the header $BC94 never starts (channel 0 points to the lone $FF at $BC9E)
     .addr B01C_BC9F             ; BD8D
     .byte $FD
 B01C_BD90:
@@ -2313,6 +2424,7 @@ B01C_BD90:
     .byte $C1,$91,$91,$C1,$91,$C1,$91,$C1,$91,$91,$41,$C1,$91,$C1,$41,$C1
     .byte $C1,$91,$41,$C1,$41,$C1,$C1,$41,$C1,$91,$FE,$FF
     .addr B01C_BD90             ; BE8C
+; data region $039E8E-$039E8E (unused): bank 01C $BE8E-$BE8E: the $FD (call/return) byte after the loop jump $FE $FF $BD90 at $BE8A that ends this stream: RunFlowCommand $AB24 jumps to the address when the count byte is $FF, so the driver never reads past it; no pointer or recording reaches it
     .byte $FD
 B01C_BE8F:
     .byte $EA,$03,$D4,$02,$E3,$41,$C1,$41,$C1,$C1,$41,$C1,$41,$41,$C1,$41
@@ -2332,6 +2444,7 @@ B01C_BE8F:
     .byte $C1,$91,$C1,$C1,$91,$41,$C1,$41,$C1,$C1,$91,$C1,$41,$41,$C1,$41
     .byte $C1,$41,$41,$41,$41,$FE,$FF
     .addr B01C_BE8F             ; BF86
+; data region $039F88-$039F88 (unused): bank 01C $BF88-$BF88: the $FD (call/return) byte after the loop jump $FE $FF $BE8F at $BF84 that ends this stream: RunFlowCommand $AB24 jumps to the address when the count byte is $FF, so the driver never reads past it; no pointer or recording reaches it
     .byte $FD,$00,$00,$00,$00,$00,$00,$A0,$00,$D8,$78,$A2,$FF,$9A,$A9,$00
     .byte $8D,$00,$20,$8D,$01,$20,$8D,$05,$20,$8D,$05,$20,$8D,$03,$41,$A9
     .byte $00,$8D,$15,$40,$A9,$C0,$8D,$17,$40,$AD,$02,$20,$30,$FB,$AD,$02

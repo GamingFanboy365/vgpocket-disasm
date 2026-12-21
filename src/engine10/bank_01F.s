@@ -3599,6 +3599,7 @@ LFD91:
     .addr LFDBA                 ; FD93
     .addr LFDCA                 ; FD95
     .addr LFDDB                 ; FD97
+; data region $03FD99-$03FD9D (unused): bank 01F $FD99-$FD9D: entries 4 ($FDEC) and 5 ($FD9D) of the entry-mode table $FD91 that SpawnWaveEnemy $FD84/$FD89 indexes by byte 4 of the enemy record, and the bare RTS $FD9D of mode 5: no formation record uses entry modes 1, 4 or 5: the 22 records passed to SpawnWaveFormation $FBB9 (bank 015 $B519-$B63E: modes 0, 2, 3; bank 016 $B2FE-$B3BE: mode 3; found from every JMP $FBB9 and its LDA/STA $E8/$E9 pair) have byte 4 = 0, 2 or 3
     .addr LFDEC                 ; FD99
     .addr LFD9D                 ; FD9B
 LFD9D:
@@ -3622,7 +3623,9 @@ LFDB6:
     STA ObjHitBy,X              ; FDB6
     RTS                         ; FDB9
 LFDBA:
-    .byte $A5,$D0,$0A,$0A,$0A,$69,$08,$9D,$B0,$04,$A9,$D4,$9D,$F0,$04,$60
+    .byte $A5
+; data region $03FDBB-$03FDC9 (unused): bank 01F $FDBB-$FDC9: rest of the mode-1 placement routine $FDBA of SpawnWaveEnemy (LDA $D0 / ASL x3 / ADC #$08 / STA $04B0,X / LDA #$D4 / STA $04F0,X / RTS), reached only through entry 1 of the table $FD91: no formation record uses entry modes 1, 4 or 5: the 22 records passed to SpawnWaveFormation $FBB9 (bank 015 $B519-$B63E: modes 0, 2, 3; bank 016 $B2FE-$B3BE: mode 3; found from every JMP $FBB9 and its LDA/STA $E8/$E9 pair) have byte 4 = 0, 2 or 3
+    .byte $D0,$0A,$0A,$0A,$69,$08,$9D,$B0,$04,$A9,$D4,$9D,$F0,$04,$60
 LFDCA:
     LDA #$08                    ; FDCA
     STA ObjSpeedXHi,X           ; FDCC
@@ -3646,8 +3649,9 @@ LFDDB:
     STA ObjHitBy,X              ; FDE8
     RTS                         ; FDEB
 LFDEC:
-    .byte $A5,$D0,$0A,$0A,$0A,$0A,$69,$08,$9D,$B0,$04,$A5,$E2,$9D,$F0,$04
-    .byte $60
+    .byte $A5,$D0,$0A,$0A,$0A,$0A,$69,$08
+; data region $03FDF4-$03FDFC (unused): bank 01F $FDF4-$FDFC: rest of the mode-4 placement routine $FDEC of SpawnWaveEnemy (LDA $D0 / ASL x4 / ADC #$08 / STA $04B0,X / LDA $E2 / STA $04F0,X / RTS), reached only through entry 4 of the table $FD91: no formation record uses entry modes 1, 4 or 5: the 22 records passed to SpawnWaveFormation $FBB9 (bank 015 $B519-$B63E: modes 0, 2, 3; bank 016 $B2FE-$B3BE: mode 3; found from every JMP $FBB9 and its LDA/STA $E8/$E9 pair) have byte 4 = 0, 2 or 3
+    .byte $9D,$B0,$04,$A5,$E2,$9D,$F0,$04,$60
 SetBulletVelocity:
 ; $E0-$E3 into bullet Y's X speed $0610/$0620 and Y speed $05D0/$05E0
     LDA WorkVecX                ; FDFD

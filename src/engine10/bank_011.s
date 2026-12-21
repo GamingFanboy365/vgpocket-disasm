@@ -15,8 +15,11 @@ Bank011 = *                  ; bank start, for the .assert lines below
     .addr B011_AA34             ; A00D
     .addr B011_AA6C             ; A00F
     .addr B011_AB08             ; A011
+; data region $022013-$022014 (table): bank 011 $A013-$A014: entry 9 ($A013) of bank 011's object type table SubGameObjectTypes $A001: pointer $AB40 to type 9's anim-set list, read by EVTCVTFun $E6D7 (LDA SubGameObjectTypes,Y with Y = 2 * ObjType)
     .addr B011_AB40             ; A013
+; data region $022015-$022016 (table): bank 011 $A015-$A016: entry 10 ($A015) of bank 011's object type table SubGameObjectTypes $A001: pointer $AB72 to type 10's anim-set list, read by EVTCVTFun $E6D7 (LDA SubGameObjectTypes,Y with Y = 2 * ObjType)
     .addr TvTiltBoyCursorType   ; A015
+; data region $022017-$022018 (table): bank 011 $A017-$A018: entry 11 ($A017) of bank 011's object type table SubGameObjectTypes $A001: pointer $AC4D to type 11's anim-set list, read by EVTCVTFun $E6D7 (LDA SubGameObjectTypes,Y with Y = 2 * ObjType)
     .addr TvTiltBoyControlMarkerType; A017
 B011_A019:
     .addr B011_A01B             ; A019
@@ -258,10 +261,14 @@ BanditRacerHitLeftEdge:
     LDA $0E                     ; A1FF
     AND #$07                    ; A201
     JSR JumpTableA              ; A203
+; data region $022206-$022207 (table): bank 011 $A206-$A207: entry 0 ($A210) of the jump table after JSR JumpTableA $E1A0 at $A203 (in code reached from handler $A057 of action record $A04E (type 0, ObjAnimSet high nibble 0, low nibble 0, action 1); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)))
     .word BanditRacerLeftEdge0  ; A206
+; data region $022208-$022209 (table): bank 011 $A208-$A209: entry 1 ($A211) of the jump table after JSR JumpTableA $E1A0 at $A203 (in code reached from handler $A057 of action record $A04E (type 0, ObjAnimSet high nibble 0, low nibble 0, action 1); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)))
     .word BanditRacerLeftEdge1  ; A208
     .word BanditRacerLeftEdge2  ; A20A
+; data region $02220C-$02220D (table): bank 011 $A20C-$A20D: entry 3 ($A223) of the jump table after JSR JumpTableA $E1A0 at $A203 (in code reached from handler $A057 of action record $A04E (type 0, ObjAnimSet high nibble 0, low nibble 0, action 1); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)))
     .word BanditRacerLeftEdge3  ; A20C
+; data region $02220E-$02220F (table): bank 011 $A20E-$A20F: entry 4 ($A240) of the jump table after JSR JumpTableA $E1A0 at $A203 (in code reached from handler $A057 of action record $A04E (type 0, ObjAnimSet high nibble 0, low nibble 0, action 1); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)))
     .word BanditRacerLeftEdge4  ; A20E
 BanditRacerLeftEdge0:
 ; jump-table entry: nothing
@@ -319,10 +326,14 @@ BanditRacerHitRightEdge:
     LDA $0E                     ; A263
     AND #$07                    ; A265
     JSR JumpTableA              ; A267
+; data region $02226A-$02226B (table): bank 011 $A26A-$A26B: entry 0 ($A274) of the jump table after JSR JumpTableA $E1A0 at $A267 (in code reached from handler $A057 of action record $A04E (type 0, ObjAnimSet high nibble 0, low nibble 0, action 1); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)))
     .word BanditRacerRightEdge0 ; A26A
+; data region $02226C-$02226D (table): bank 011 $A26C-$A26D: entry 1 ($A275) of the jump table after JSR JumpTableA $E1A0 at $A267 (in code reached from handler $A057 of action record $A04E (type 0, ObjAnimSet high nibble 0, low nibble 0, action 1); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)))
     .word BanditRacerRightEdge1 ; A26C
     .word BanditRacerRightEdge2 ; A26E
+; data region $022270-$022271 (table): bank 011 $A270-$A271: entry 3 ($A287) of the jump table after JSR JumpTableA $E1A0 at $A267 (in code reached from handler $A057 of action record $A04E (type 0, ObjAnimSet high nibble 0, low nibble 0, action 1); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)))
     .word BanditRacerRightEdge3 ; A270
+; data region $022272-$022273 (table): bank 011 $A272-$A273: entry 4 ($A2AC) of the jump table after JSR JumpTableA $E1A0 at $A267 (in code reached from handler $A057 of action record $A04E (type 0, ObjAnimSet high nibble 0, low nibble 0, action 1); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)))
     .word BanditRacerRightEdge4 ; A272
 BanditRacerRightEdge0:
 ; jump-table entry: nothing
@@ -380,10 +391,15 @@ BanditRacerHitCentreEdge:
     LDA $0E                     ; A2C7
     AND #$07                    ; A2C9
     JSR JumpTableA              ; A2CB
+; data region $0222CE-$0222CF (table): bank 011 $A2CE-$A2CF: entry 0 ($A2D8) of the jump table after JSR JumpTableA $E1A0 at $A2CB (in code reached from handler $A057 of action record $A04E (type 0, ObjAnimSet high nibble 0, low nibble 0, action 1); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)))
     .word BanditRacerCentreEdge0; A2CE
+; data region $0222D0-$0222D1 (table): bank 011 $A2D0-$A2D1: entry 1 ($A2D9) of the jump table after JSR JumpTableA $E1A0 at $A2CB (in code reached from handler $A057 of action record $A04E (type 0, ObjAnimSet high nibble 0, low nibble 0, action 1); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)))
     .word BanditRacerCentreEdge1; A2D0
+; data region $0222D2-$0222D3 (table): bank 011 $A2D2-$A2D3: entry 2 ($A2DA) of the jump table after JSR JumpTableA $E1A0 at $A2CB (in code reached from handler $A057 of action record $A04E (type 0, ObjAnimSet high nibble 0, low nibble 0, action 1); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)))
     .word BanditRacerCentreEdge2; A2D2
+; data region $0222D4-$0222D5 (table): bank 011 $A2D4-$A2D5: entry 3 ($A2E3) of the jump table after JSR JumpTableA $E1A0 at $A2CB (in code reached from handler $A057 of action record $A04E (type 0, ObjAnimSet high nibble 0, low nibble 0, action 1); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)))
     .word BanditRacerCentreEdge3; A2D4
+; data region $0222D6-$0222D7 (table): bank 011 $A2D6-$A2D7: entry 4 ($A2F0) of the jump table after JSR JumpTableA $E1A0 at $A2CB (in code reached from handler $A057 of action record $A04E (type 0, ObjAnimSet high nibble 0, low nibble 0, action 1); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)))
     .word BanditRacerCentreEdge4; A2D6
 BanditRacerCentreEdge0:
 ; jump-table entry: nothing
@@ -560,29 +576,39 @@ B011_A41A:
     .addr B011_A42A             ; A41A
     .byte $10,$08,$00,$00,$00,$00,$00,$FF,$00,$FF,$00,$FF,$00,$FF
 B011_A42A:
+; data region $02242A-$022444 (code): bank 011 $A42A-$A444: handler $A42A of action record $A41A (type 0, ObjAnimSet high nibble 0, low nibble 0, action 4); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
     .byte $20,$58,$EB,$D0,$15,$BD,$38,$04,$8D,$01,$06,$A9,$05,$9D,$08,$04
     .byte $BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04,$60
 B011_A445:
+; data region $022445-$02244D (table): bank 011 $A445-$A44D: bytes of the action record $A445-$A44D (type 0, ObjAnimSet high nibble 0, low nibble 0, action 5, bank 011): +0/+1 handler $A44E (EVTCVTFun $E734 to ObjHandlerLo/Hi), +2 ticks $10, +3 frame count 1 (ObjAnimTicks/ObjAnimFrames), +4..+7 speeds (SetObjectSpeed $EA30), +8.. 1 frame numbers $FF (EVTActFun $E7EE reads them through ObjAnimList = record + 8)
     .addr B011_A44E             ; A445
     .byte $10,$01,$00,$00,$00,$00,$FF
 B011_A44E:
+; data region $02244E-$02246B (code): bank 011 $A44E-$A46B: handler $A44E of action record $A445 (type 0, ObjAnimSet high nibble 0, low nibble 0, action 5); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
     .byte $A9,$08,$9D,$38,$05,$9D,$48,$05,$A9,$10,$9D,$30,$05,$9D,$40,$05
-    .byte $8A,$45,$24,$29,$01,$D0,$06,$20,$6C,$A4,$20,$AA,$A4,$60,$BD,$38
-    .byte $04,$C9,$02,$90,$0C,$C9,$FD,$B0,$1C,$AD,$02,$06,$CD,$03,$06,$F0
-    .byte $14,$AD,$03,$06,$18,$69,$02,$8D,$03,$06,$AD,$01,$06,$18,$6D,$03
-    .byte $06,$9D,$38,$04,$60,$AD,$02,$06,$18,$69,$02,$8D,$02,$06,$9D,$38
-    .byte $04,$AD,$01,$06,$38,$ED,$03,$06,$9D,$38,$04,$60,$20,$F1,$EC,$20
-    .byte $32,$ED,$A5,$0E,$29,$80,$D0,$18,$20,$C1,$EB,$20,$32,$ED,$A5,$0E
-    .byte $29,$80,$D0,$0C,$20,$B4,$EC,$20,$32,$ED,$A5,$0E,$29,$80,$F0,$09
-    .byte $A5,$0E,$29,$07,$C9,$01,$D0,$47,$60,$20,$13,$EC,$20,$32,$ED,$A5
-    .byte $0E,$29,$80,$D0,$3A,$A5,$0E,$29,$07,$F0,$34,$20,$81,$EB,$20,$32
-    .byte $ED,$A5,$0E,$29,$80,$D0,$28,$A5,$0E,$29,$07,$F0,$22,$20,$EC,$EB
-    .byte $20,$32,$ED,$A5,$0E,$29,$80,$D0,$16,$A5,$0E,$29,$07,$F0,$10,$A9
-    .byte $00,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04,$60,$60
+    .byte $8A,$45,$24,$29,$01,$D0,$06,$20,$6C,$A4,$20,$AA,$A4,$60
+; data region $02246C-$0224A9 (code): bank 011 $A46C-$A4A9: subroutine $A46C called by JSR at $A465 (in code reached from handler $A44E of action record $A445 (type 0, ObjAnimSet high nibble 0, low nibble 0, action 5); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004))) (instructions decoded from that entry)
+    .byte $BD,$38,$04,$C9,$02,$90,$0C,$C9,$FD,$B0,$1C,$AD,$02,$06,$CD,$03
+    .byte $06,$F0,$14,$AD,$03,$06,$18,$69,$02,$8D,$03,$06,$AD,$01,$06,$18
+    .byte $6D,$03,$06,$9D,$38,$04,$60,$AD,$02,$06,$18,$69,$02,$8D,$02,$06
+    .byte $9D,$38,$04,$AD,$01,$06,$38,$ED,$03,$06,$9D,$38,$04,$60,$20,$F1
+    .byte $EC,$20,$32,$ED,$A5,$0E,$29,$80,$D0,$18,$20,$C1,$EB,$20,$32,$ED
+    .byte $A5,$0E,$29,$80,$D0,$0C,$20,$B4,$EC,$20,$32,$ED,$A5,$0E,$29,$80
+    .byte $F0
+; data region $0224CD-$0224D6 (code): bank 011 $A4CD-$A4D6: subroutine $A4AA called by JSR at $A468 (in code reached from handler $A44E of action record $A445 (type 0, ObjAnimSet high nibble 0, low nibble 0, action 5); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004))) (instructions decoded from that entry)
+    .byte $09,$A5,$0E,$29,$07,$C9,$01,$D0,$47,$60,$20,$13,$EC,$20,$32,$ED
+    .byte $A5,$0E,$29,$80,$D0,$3A,$A5,$0E,$29,$07,$F0,$34,$20,$81,$EB,$20
+    .byte $32,$ED,$A5,$0E,$29,$80,$D0,$28,$A5,$0E,$29,$07,$F0,$22,$20,$EC
+    .byte $EB,$20,$32,$ED,$A5,$0E,$29,$80,$D0,$16,$A5,$0E,$29,$07,$F0,$10
+    .byte $A9,$00,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04,$60
+; data region $02251D-$02251D (code): bank 011 $A51D-$A51D: subroutine $A4AA called by JSR at $A468 (in code reached from handler $A44E of action record $A445 (type 0, ObjAnimSet high nibble 0, low nibble 0, action 5); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004))) (instructions decoded from that entry)
+    .byte $60
 B011_A51E:
+; data region $02251E-$022526 (table): bank 011 $A51E-$A526: bytes of the action record $A51E-$A526 (type 0, ObjAnimSet high nibble 0, low nibble 0, action 6, bank 011): +0/+1 handler $A527 (EVTCVTFun $E734 to ObjHandlerLo/Hi), +2 ticks $10, +3 frame count 1 (ObjAnimTicks/ObjAnimFrames), +4..+7 speeds (SetObjectSpeed $EA30), +8.. 1 frame numbers $00 (EVTActFun $E7EE reads them through ObjAnimList = record + 8)
     .addr B011_A527             ; A51E
     .byte $10,$01,$00,$00,$00,$00,$00
 B011_A527:
+; data region $022527-$022536 (code): bank 011 $A527-$A536: handler $A527 of action record $A51E (type 0, ObjAnimSet high nibble 0, low nibble 0, action 6); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
     .byte $A9,$00,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04,$60
 B011_A537:
     .addr B011_A547             ; A537
@@ -662,15 +688,18 @@ B011_A5DD:
 B011_A5DF:
     .addr B011_A5E1             ; A5DF
 B011_A5E1:
+; data region $0225E1-$0225E2 (table): bank 011 $A5E1-$A5E2: entry 0 ($A5E1) of the action table $A5E1 (type 1, ObjAnimSet high nibble 0, low nibble 0, bank 011): pointer $A5EB to action record 0, read by EVTCVTFun $E729 at the table + 2 * ObjAction
     .addr B011_A5EB             ; A5E1
     .addr B011_A5F5             ; A5E3
     .addr B011_A6BE             ; A5E5
     .addr B011_A702             ; A5E7
     .addr B011_A746             ; A5E9
 B011_A5EB:
+; data region $0225EB-$0225F3 (table): bank 011 $A5EB-$A5F3: bytes of the action record $A5EB-$A5F3 (type 1, ObjAnimSet high nibble 0, low nibble 0, action 0, bank 011): +0/+1 handler $A5F4 (EVTCVTFun $E734 to ObjHandlerLo/Hi), +2 ticks $10, +3 frame count 1 (ObjAnimTicks/ObjAnimFrames), +4..+7 speeds (SetObjectSpeed $EA30), +8.. 1 frame numbers $01 (EVTActFun $E7EE reads them through ObjAnimList = record + 8)
     .addr B011_A5F4             ; A5EB
     .byte $10,$01,$00,$00,$00,$00,$01
 B011_A5F4:
+; data region $0225F4-$0225F4 (code): bank 011 $A5F4-$A5F4: handler $A5F4 of action record $A5EB (type 1, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
     .byte $60
 B011_A5F5:
     .addr B011_A5FE             ; A5F5
@@ -770,14 +799,17 @@ B011_A6BE:
     .addr B011_A6C7             ; A6BE
     .byte $10,$01,$00,$FF,$80,$00,$01
 B011_A6C7:
+; data region $0226C7-$0226E6 (code): bank 011 $A6C7-$A6E6: handler $A6C7 of action record $A6BE (type 1, ObjAnimSet high nibble 0, low nibble 0, action 2); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
     .byte $20,$E1,$D4,$20,$81,$EB,$20,$32,$ED,$A5,$0E,$29,$07,$C9,$02,$D0
     .byte $0F,$A9,$01,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04
     .byte $A5,$0E,$29,$07,$C9,$04,$D0,$0F,$A9,$03,$9D,$08,$04,$BD,$B8,$04
     .byte $29,$8F,$09,$80,$9D,$B8,$04,$20,$7F,$A6,$60
 B011_A702:
+; data region $022702-$02270A (table): bank 011 $A702-$A70A: bytes of the action record $A702-$A70A (type 1, ObjAnimSet high nibble 0, low nibble 0, action 3, bank 011): +0/+1 handler $A70B (EVTCVTFun $E734 to ObjHandlerLo/Hi), +2 ticks $10, +3 frame count 1 (ObjAnimTicks/ObjAnimFrames), +4..+7 speeds (SetObjectSpeed $EA30), +8.. 1 frame numbers $01 (EVTActFun $E7EE reads them through ObjAnimList = record + 8)
     .addr B011_A70B             ; A702
     .byte $10,$01,$00,$FF,$80,$FF,$01
 B011_A70B:
+; data region $02270B-$022745 (code): bank 011 $A70B-$A745: handler $A70B of action record $A702 (type 1, ObjAnimSet high nibble 0, low nibble 0, action 3); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
     .byte $20,$E1,$D4,$20,$81,$EB,$20,$32,$ED,$A5,$0E,$29,$07,$C9,$02,$D0
     .byte $0F,$A9,$01,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04
     .byte $A5,$0E,$29,$07,$C9,$03,$D0,$0F,$A9,$02,$9D,$08,$04,$BD,$B8,$04
@@ -908,7 +940,9 @@ B011_A832:
     RTS                         ; A83A
 B011_A83B:
     .addr B011_A844             ; A83B
-    .byte $10,$01,$00,$00,$00,$00,$FF
+    .byte $10,$01,$00,$00,$00,$00
+; data region $022843-$022843 (table): bank 011 $A843-$A843: bytes of the action record $A83B-$A843 (type 3, ObjAnimSet high nibble 0, low nibble 0, action 1, bank 011): +0/+1 handler $A844 (EVTCVTFun $E734 to ObjHandlerLo/Hi), +2 ticks $10, +3 frame count 1 (ObjAnimTicks/ObjAnimFrames), +4..+7 speeds (SetObjectSpeed $EA30), +8.. 1 frame numbers $FF (EVTActFun $E7EE reads them through ObjAnimList = record + 8)
+    .byte $FF
 B011_A844:
     JSR ClearObject             ; A844
     RTS                         ; A847
@@ -997,7 +1031,9 @@ B011_A8E3:
     RTS                         ; A8E3
 B011_A8E4:
     .addr B011_A8ED             ; A8E4
-    .byte $10,$01,$00,$00,$00,$00,$FF
+    .byte $10,$01,$00,$00,$00,$00
+; data region $0228EC-$0228EC (table): bank 011 $A8EC-$A8EC: bytes of the action record $A8E4-$A8EC (type 4, ObjAnimSet high nibble 0, low nibble 0, action 1, bank 011): +0/+1 handler $A8ED (EVTCVTFun $E734 to ObjHandlerLo/Hi), +2 ticks $10, +3 frame count 1 (ObjAnimTicks/ObjAnimFrames), +4..+7 speeds (SetObjectSpeed $EA30), +8.. 1 frame numbers $FF (EVTActFun $E7EE reads them through ObjAnimList = record + 8)
+    .byte $FF
 B011_A8ED:
     JSR ClearObject             ; A8ED
     RTS                         ; A8F0
@@ -1006,15 +1042,18 @@ B011_A8F1:
 B011_A8F3:
     .addr B011_A8F5             ; A8F3
 B011_A8F5:
+; data region $0228F5-$0228F6 (table): bank 011 $A8F5-$A8F6: entry 0 ($A8F5) of the action table $A8F5 (type 5, ObjAnimSet high nibble 0, low nibble 0, bank 011): pointer $A8FF to action record 0, read by EVTCVTFun $E729 at the table + 2 * ObjAction
     .addr B011_A8FF             ; A8F5
     .addr B011_A909             ; A8F7
     .addr B011_A993             ; A8F9
     .addr B011_A9D7             ; A8FB
     .addr B011_AA1B             ; A8FD
 B011_A8FF:
+; data region $0228FF-$022907 (table): bank 011 $A8FF-$A907: bytes of the action record $A8FF-$A907 (type 5, ObjAnimSet high nibble 0, low nibble 0, action 0, bank 011): +0/+1 handler $A908 (EVTCVTFun $E734 to ObjHandlerLo/Hi), +2 ticks $10, +3 frame count 1 (ObjAnimTicks/ObjAnimFrames), +4..+7 speeds (SetObjectSpeed $EA30), +8.. 1 frame numbers $05 (EVTActFun $E7EE reads them through ObjAnimList = record + 8)
     .addr B011_A908             ; A8FF
     .byte $10,$01,$00,$00,$00,$00,$05
 B011_A908:
+; data region $022908-$022908 (code): bank 011 $A908-$A908: handler $A908 of action record $A8FF (type 5, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
     .byte $60
 B011_A909:
     .addr B011_A912             ; A909
@@ -1084,14 +1123,17 @@ B011_A993:
     .addr B011_A99C             ; A993
     .byte $10,$01,$00,$FF,$80,$00,$05
 B011_A99C:
+; data region $02299C-$0229BB (code): bank 011 $A99C-$A9BB: handler $A99C of action record $A993 (type 5, ObjAnimSet high nibble 0, low nibble 0, action 2); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
     .byte $20,$E1,$D4,$20,$81,$EB,$20,$32,$ED,$A5,$0E,$29,$07,$C9,$02,$D0
     .byte $0F,$A9,$01,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04
     .byte $A5,$0E,$29,$07,$C9,$04,$D0,$0F,$A9,$03,$9D,$08,$04,$BD,$B8,$04
     .byte $29,$8F,$09,$80,$9D,$B8,$04,$20,$7F,$A6,$60
 B011_A9D7:
+; data region $0229D7-$0229DF (table): bank 011 $A9D7-$A9DF: bytes of the action record $A9D7-$A9DF (type 5, ObjAnimSet high nibble 0, low nibble 0, action 3, bank 011): +0/+1 handler $A9E0 (EVTCVTFun $E734 to ObjHandlerLo/Hi), +2 ticks $10, +3 frame count 1 (ObjAnimTicks/ObjAnimFrames), +4..+7 speeds (SetObjectSpeed $EA30), +8.. 1 frame numbers $05 (EVTActFun $E7EE reads them through ObjAnimList = record + 8)
     .addr B011_A9E0             ; A9D7
     .byte $10,$01,$00,$FF,$80,$FF,$05
 B011_A9E0:
+; data region $0229E0-$022A1A (code): bank 011 $A9E0-$AA1A: handler $A9E0 of action record $A9D7 (type 5, ObjAnimSet high nibble 0, low nibble 0, action 3); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
     .byte $20,$E1,$D4,$20,$81,$EB,$20,$32,$ED,$A5,$0E,$29,$07,$C9,$02,$D0
     .byte $0F,$A9,$01,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04
     .byte $A5,$0E,$29,$07,$C9,$03,$D0,$0F,$A9,$02,$9D,$08,$04,$BD,$B8,$04
@@ -1106,10 +1148,21 @@ B011_AA2B:
 B011_AA33:
     RTS                         ; AA33
 B011_AA34:
-    .byte $36,$AA,$38,$AA,$3A,$AA,$46,$AA,$60,$04,$00,$00,$00,$00,$07,$07
-    .byte $07,$07,$20,$58,$EB,$D0,$0D,$8A,$48,$20,$61,$EA,$A9,$01,$8D,$06
-    .byte $06,$68,$AA,$60,$BD,$C8,$04,$09,$80,$9D,$C8,$04,$A9,$A0,$9D,$48
-    .byte $04,$A9,$50,$9D,$50,$04,$60,$60
+    .byte $36
+; data region $022A35-$022A35 (table): bank 011 $AA35-$AA35: word 0 ($AA34) of the anim-set list $AA34 of type 6 (bank 011): pointer $AA36, read by EVTCVTFun $E702 at the list + (ObjAnimSet & $F0) / 8
+    .byte $AA
+; data region $022A36-$022A37 (table): bank 011 $AA36-$AA37: word 0 ($AA36) of the action-table list $AA36 (type 6, ObjAnimSet high nibble 0, bank 011): pointer $AA38 to an action table, read by EVTCVTFun $E712 at the list + 2 * (ObjAnimSet & $0F)
+    .byte $38,$AA
+; data region $022A38-$022A39 (table): bank 011 $AA38-$AA39: entry 0 ($AA38) of the action table $AA38 (type 6, ObjAnimSet high nibble 0, low nibble 0, bank 011): pointer $AA3A to action record 0, read by EVTCVTFun $E729 at the table + 2 * ObjAction
+    .byte $3A,$AA
+; data region $022A3A-$022A45 (table): bank 011 $AA3A-$AA45: bytes of the action record $AA3A-$AA45 (type 6, ObjAnimSet high nibble 0, low nibble 0, action 0, bank 011): +0/+1 handler $AA46 (EVTCVTFun $E734 to ObjHandlerLo/Hi), +2 ticks $60, +3 frame count 4 (ObjAnimTicks/ObjAnimFrames), +4..+7 speeds (SetObjectSpeed $EA30), +8.. 4 frame numbers $07,$07,$07,$07 (EVTActFun $E7EE reads them through ObjAnimList = record + 8)
+    .byte $46,$AA,$60,$04,$00,$00,$00,$00,$07,$07,$07,$07
+; data region $022A46-$022A6A (code): bank 011 $AA46-$AA6A: handler $AA46 of action record $AA3A (type 6, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
+    .byte $20,$58,$EB,$D0,$0D,$8A,$48,$20,$61,$EA,$A9,$01,$8D,$06,$06,$68
+    .byte $AA,$60,$BD,$C8,$04,$09,$80,$9D,$C8,$04,$A9,$A0,$9D,$48,$04,$A9
+    .byte $50,$9D,$50,$04,$60
+; data region $022A6B-$022A6B (unused): bank 011 $AA6B-$AA6B: a second RTS directly after the RTS at $AA6A that ends the action handler $AA46 (Bandit Racer object type at $AA34, action record $AA3A): no branch, jump or data word in bank 011 or the fixed banks targets $AA6B
+    .byte $60
 B011_AA6C:
     .addr B011_AA6E             ; AA6C
 B011_AA6E:
@@ -1155,9 +1208,13 @@ BanditRacerPlaceCountdown:
     LDA $0604                   ; AAC1
     JSR JumpTableA              ; AAC4
     .word BanditRacerCountdownPosStage0; AAC7
+; data region $022AC9-$022ACA (table): bank 011 $AAC9-$AACA: entry 1 ($AADC) of the jump table after JSR JumpTableA $E1A0 at $AAC4 (in code reached from handler $AA7E of action record $AA72 (type 7, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)))
     .word BanditRacerCountdownPosStage1; AAC9
+; data region $022ACB-$022ACC (table): bank 011 $AACB-$AACC: entry 2 ($AAE7) of the jump table after JSR JumpTableA $E1A0 at $AAC4 (in code reached from handler $AA7E of action record $AA72 (type 7, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)))
     .word BanditRacerCountdownPosStage2; AACB
+; data region $022ACD-$022ACE (table): bank 011 $AACD-$AACE: entry 3 ($AAF2) of the jump table after JSR JumpTableA $E1A0 at $AAC4 (in code reached from handler $AA7E of action record $AA72 (type 7, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)))
     .word BanditRacerCountdownPosStage3; AACD
+; data region $022ACF-$022AD0 (table): bank 011 $AACF-$AAD0: entry 4 ($AAFD) of the jump table after JSR JumpTableA $E1A0 at $AAC4 (in code reached from handler $AA7E of action record $AA72 (type 7, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)))
     .word BanditRacerCountdownPosStage4; AACF
 BanditRacerCountdownPosStage0:
 ; jump-table entry: screen Y $40, X $50
@@ -1225,12 +1282,16 @@ B011_AB2C:
     RTS                         ; AB3E
     .byte $60
 B011_AB40:
+; data region $022B40-$022B41 (table): bank 011 $AB40-$AB41: word 0 ($AB40) of the anim-set list $AB40 of type 9 (bank 011): pointer $AB42, read by EVTCVTFun $E702 at the list + (ObjAnimSet & $F0) / 8
     .addr B011_AB42             ; AB40
 B011_AB42:
+; data region $022B42-$022B43 (table): bank 011 $AB42-$AB43: word 0 ($AB42) of the action-table list $AB42 (type 9, ObjAnimSet high nibble 0, bank 011): pointer $AB44 to an action table, read by EVTCVTFun $E712 at the list + 2 * (ObjAnimSet & $0F)
     .addr B011_AB44             ; AB42
 B011_AB44:
+; data region $022B44-$022B45 (table): bank 011 $AB44-$AB45: entry 0 ($AB44) of the action table $AB44 (type 9, ObjAnimSet high nibble 0, low nibble 0, bank 011): pointer $AB46 to action record 0, read by EVTCVTFun $E729 at the table + 2 * ObjAction
     .addr B011_AB46             ; AB44
 B011_AB46:
+; data region $022B46-$022B4E (table): bank 011 $AB46-$AB4E: bytes of the action record $AB46-$AB4E (type 9, ObjAnimSet high nibble 0, low nibble 0, action 0, bank 011): +0/+1 handler $AB4F (EVTCVTFun $E734 to ObjHandlerLo/Hi), +2 ticks $80, +3 frame count 1 (ObjAnimTicks/ObjAnimFrames), +4..+7 speeds (SetObjectSpeed $EA30), +8.. 1 frame numbers $0C (EVTActFun $E7EE reads them through ObjAnimList = record + 8)
     .addr B011_AB4F             ; AB46
     .byte $80,$01,$00,$00,$00,$00,$0C
 B011_AB4F:
@@ -1515,7 +1576,9 @@ B011_AE38:
 B011_AE39:
     .byte $50
 B011_AE3A:
-    .byte $00,$00,$00,$00
+    .byte $00
+; data region $022E3B-$022E3D (unused): bank 011 $AE3B-$AE3D: bytes +13..+15 (0) of Bandit Racer stage record 0 ($AE2E, 16 bytes per stage): BanditRacerLoadStageStart $ADE4 reads only +0..+12 ($AE2E..$AE3A,Y with Y = 16 * stage)
+    .byte $00,$00,$00
 ; data region $022E3E-$022E6D (table): bank 011 $AE3E-$AE6D: stage records 1-3 of BanditRacerLoadStageStart ($ADE4), 16 bytes each, indexed by stage $0604 (0-3)
     .byte $00,$1D,$00,$00,$1D,$00,$00,$00,$01,$88,$1D,$50,$00,$00,$00,$00
     .byte $00,$1D,$00,$00,$1D,$00,$00,$00,$02,$88,$1D,$50,$00,$00,$00,$00
@@ -1525,6 +1588,7 @@ BanditRacerCheckStageEnd:
     LDA $0604                   ; AE6E
     JSR JumpTableA              ; AE71
     .word BanditRacerCheckStage0End; AE74
+; data region $022E76-$022E7D (table): bank 011 $AE76-$AE7D: entries 1-4 (BanditRacerCheckStage1End-4End) of the jump table after JSR JumpTableA at $AE71 in BanditRacerCheckStageEnd, indexed by stage $0604; the stage-end checks set $0604 to 1-4 ($AE90, $AEB3, $AED6, $AEF9)
     .word BanditRacerCheckStage1End; AE76
     .word BanditRacerCheckStage2End; AE78
     .word BanditRacerCheckStage3End; AE7A
@@ -1710,7 +1774,9 @@ BanditRacerNextStage:
 ; jump table on stage $0604 (already advanced)
     LDA $0604                   ; AFBE
     JSR JumpTableA              ; AFC1
+; data region $022FC4-$022FC5 (unused): bank 011 $AFC4-$AFC5: entry 0 (BanditRacerNextStage0) of the jump table after JSR JumpTableA at $AFC1 in BanditRacerNextStage, indexed by stage $0604: it runs only in BanditRacerState3, and the five ways into that state (SetStateMajor $43 at $AE95, $AEB8, $AEDB, $AEFE, $AF21) first store $0604 = 1-5, so entry 0 is never read
     .word BanditRacerNextStage0 ; AFC4
+; data region $022FC6-$022FCF (table): bank 011 $AFC6-$AFCF: entries 1-5 (BanditRacerStartStage1-3, BanditRacerRestartAfterStage3/4) of the jump table after JSR JumpTableA at $AFC1 in BanditRacerNextStage, indexed by stage $0604 = 1-5 (set at $AE90, $AEB3, $AED6, $AEF9, $AF1C before SetStateMajor $43)
     .word BanditRacerStartStage1; AFC6
     .word BanditRacerStartStage2; AFC8
     .word BanditRacerStartStage3; AFCA
@@ -2348,6 +2414,7 @@ BirdDroppingsRunState:
     .word BirdDroppingsState1   ; B549
     .word BirdDroppingsState2   ; B54B
     .word BirdDroppingsState3   ; B54D
+; data region $02354F-$023550 (unused): bank 011 $B54F-$B550: entry 4 (BirdDroppingsState4 $B614, a bare RTS) of the state jump table after JSR JumpTableA at $B544 (A = MajorState & $0F): Bird Droppings only sets MajorState $30, $41, $42, $43 ($B4F8, $B537, $B569, $B5A4, $B8B4) and the fixed banks only $30 and $40 ($C1E9, $C207), so state 4 never runs
     .word BirdDroppingsState4   ; B54F
 BirdDroppingsState0:
     LDA #$A8                    ; B551
@@ -2704,10 +2771,14 @@ B011_B7F7:
     CMP #$0A                    ; B806
     BCC B011_B815               ; B808
     INC $066F                   ; B80A
-    .byte $A9,$00,$8D,$70,$06,$4C,$16,$B8
+    .byte $A9
+; data region $02380E-$023814 (code): bank 011 $B80E-$B814: operand of LDA #$00 at $B80D, then STA $0670 / JMP $B816: BirdDroppingsCheckEggCaught after INC $066F at $B80A, when the egg count $0670 reaches 10 (CMP #$0A / BCC at $B806)
+    .byte $00,$8D,$70,$06,$4C,$16,$B8
 B011_B815:
     RTS                         ; B815
-    .byte $A9,$01,$8D,$73,$06,$A9,$43,$20,$B5,$E1,$60
+    .byte $A9
+; data region $023817-$023820 (code): bank 011 $B817-$B820: rest of LDA #$01 / STA $0673 / LDA #$43 / JSR SetStateMajor / RTS at $B816, the target of JMP $B816 at $B812 (BirdDroppingsCheckEggCaught: at 10 eggs $0673 = 1 and state $43)
+    .byte $01,$8D,$73,$06,$A9,$43,$20,$B5,$E1,$60
 B011_B821:
     RTS                         ; B821
 B011_B822:

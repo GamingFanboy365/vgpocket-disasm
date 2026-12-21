@@ -39,6 +39,7 @@ Bank01A = *                  ; bank start, for the .assert lines below
     .byte $5B,$85,$8B,$85,$BF,$85,$F7,$85,$2F,$86,$67,$86
     .addr B01A_869F             ; 804D
 B01A_804F:
+; data region $03404F-$034060 (sprite): bytes +$00-+$11 of the header of sprite frame 0 of bank 01A (pointer $804F at $8001 in SpriteFrames $8001; record decodes as CHR word $0700, palette pointers $86C7/$0000/$0000/$0000, 4 pieces, ending at $8073): CHR word (+0/+1, SetObjectChrBanks $F308), palette pointers (+2..+9, SetObjectPalettes $F354) and hit boxes (+$0A..+$11, SetObjectHitbox $F2D6), read by DrawObject $F29F when ObjHitClass bit 7 is set (frame change, EVTActFun $E812)
     .byte $00,$07
     .addr B01A_86C7             ; 8051
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$05,$08,$08,$08,$08
@@ -46,6 +47,7 @@ B01A_804F:
     .byte $B6,$04,$F8,$F8,$00,$00,$F8,$00,$01,$00,$00,$F8,$02,$00,$00,$00
     .byte $03,$00
 B01A_8073:
+; data region $034073-$034084 (sprite): bytes +$00-+$11 of the header of sprite frame 1 of bank 01A (pointer $8073 at $8003 in SpriteFrames $8001; record decodes as CHR word $0700, palette pointers $86C7/$0000/$0000/$0000, 4 pieces, ending at $8097): CHR word (+0/+1, SetObjectChrBanks $F308), palette pointers (+2..+9, SetObjectPalettes $F354) and hit boxes (+$0A..+$11, SetObjectHitbox $F2D6), read by DrawObject $F29F when ObjHitClass bit 7 is set (frame change, EVTActFun $E812)
     .byte $00,$07
     .addr B01A_86C7             ; 8075
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$05,$08,$08,$08,$08
@@ -58,6 +60,7 @@ B01A_8097:
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$05,$08,$08,$08,$08,$B6,$04
     .byte $F8,$F8,$08,$00,$F8,$00,$09,$00,$00,$F8,$0A,$00,$00,$00,$0B,$00
 B01A_80BB:
+; data region $0340BB-$0340CC (sprite): bytes +$00-+$11 of the header of sprite frame 3 of bank 01A (pointer $80BB at $8007 in SpriteFrames $8001; record decodes as CHR word $0700, palette pointers $86C7/$0000/$0000/$0000, 4 pieces, ending at $80DF): CHR word (+0/+1, SetObjectChrBanks $F308), palette pointers (+2..+9, SetObjectPalettes $F354) and hit boxes (+$0A..+$11, SetObjectHitbox $F2D6), read by DrawObject $F29F when ObjHitClass bit 7 is set (frame change, EVTActFun $E812)
     .byte $00,$07
     .addr B01A_86C7             ; 80BD
     .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$05,$08,$08,$08,$08
@@ -156,34 +159,46 @@ B01A_8343:
     .byte $08,$08,$08,$08,$08,$08,$08,$08,$B6,$04,$F8,$F8,$53,$03,$F8,$00
     .byte $54,$03,$00,$F8,$55,$03,$00,$00,$56,$03
 B01A_8367:
+; data region $034367-$034378 (sprite): bytes +$00-+$11 of the header of sprite frame 22 of bank 01A (pointer $8367 at $802D in SpriteFrames $8001; record decodes as CHR word $0700, palette pointers $0000/$0000/$0000/$86D3, 9 pieces, ending at $839F): CHR word (+0/+1, SetObjectChrBanks $F308), palette pointers (+2..+9, SetObjectPalettes $F354) and hit boxes (+$0A..+$11, SetObjectHitbox $F2D6), read by DrawObject $F29F when ObjHitClass bit 7 is set (frame change, EVTActFun $E812)
     .byte $00,$07,$00,$00,$00,$00,$00,$00
     .addr B01A_86D3             ; 836F
     .byte $05,$05,$04,$04,$0C,$0C,$0C,$0C
 ; data region $034379-$034379 (unused): byte +$12 of sprite frame 22 (pointer $8367 in the frame table $8001 of bank 01A): no code reads +$12 of a frame record (DrawObject reads +0..+$11 through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, DrawSpriteRecord starts at +$13; SpriteFrames is read only at $F2A4 and $F4B4)
-    .byte $B6,$09,$F4,$F4,$57,$03,$F4,$FC,$58,$03,$F4,$04,$59,$03,$FC,$F4
-    .byte $5A,$03,$FC,$FC,$5B,$03,$FC,$04,$5C,$03,$04,$F4,$5D,$03,$04,$FC
-    .byte $5E,$03,$04,$04,$5F,$03
+    .byte $B6
+; data region $03437A-$03439E (sprite): bytes +$13-+$37 (piece count at +$13, then 4 bytes per piece: Y, X, tile, attribute) of sprite frame 22 of bank 01A (pointer $8367 at $802D in SpriteFrames $8001; record decodes as CHR word $0700, palette pointers $0000/$0000/$0000/$86D3, 9 pieces, ending at $839F), read by DrawSpriteRecord $F399 (LDA ($04),Y from Y = $13 for the count)
+    .byte $09,$F4,$F4,$57,$03,$F4,$FC,$58,$03,$F4,$04,$59,$03,$FC,$F4,$5A
+    .byte $03,$FC,$FC,$5B,$03,$FC,$04,$5C,$03,$04,$F4,$5D,$03,$04,$FC,$5E
+    .byte $03,$04,$04,$5F,$03
 B01A_839F:
+; data region $03439F-$0343B0 (sprite): bytes +$00-+$11 of the header of sprite frame 23 of bank 01A (pointer $839F at $802F in SpriteFrames $8001; record decodes as CHR word $0700, palette pointers $0000/$0000/$0000/$86D3, 9 pieces, ending at $83D7): CHR word (+0/+1, SetObjectChrBanks $F308), palette pointers (+2..+9, SetObjectPalettes $F354) and hit boxes (+$0A..+$11, SetObjectHitbox $F2D6), read by DrawObject $F29F when ObjHitClass bit 7 is set (frame change, EVTActFun $E812)
     .byte $00,$07,$00,$00,$00,$00,$00,$00
     .addr B01A_86D3             ; 83A7
     .byte $05,$05,$04,$04,$0C,$0C,$0C,$0C
 ; data region $0343B1-$0343B1 (unused): byte +$12 of sprite frame 23 (pointer $839F in the frame table $8001 of bank 01A): no code reads +$12 of a frame record (DrawObject reads +0..+$11 through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, DrawSpriteRecord starts at +$13; SpriteFrames is read only at $F2A4 and $F4B4)
-    .byte $B6,$09,$F4,$F4,$60,$03,$F4,$FC,$61,$03,$F4,$04,$62,$03,$FC,$F4
-    .byte $63,$03,$FC,$FC,$64,$03,$FC,$04,$65,$03,$04,$F4,$66,$03,$04,$FC
-    .byte $67,$03,$04,$04,$68,$03
+    .byte $B6
+; data region $0343B2-$0343D6 (sprite): bytes +$13-+$37 (piece count at +$13, then 4 bytes per piece: Y, X, tile, attribute) of sprite frame 23 of bank 01A (pointer $839F at $802F in SpriteFrames $8001; record decodes as CHR word $0700, palette pointers $0000/$0000/$0000/$86D3, 9 pieces, ending at $83D7), read by DrawSpriteRecord $F399 (LDA ($04),Y from Y = $13 for the count)
+    .byte $09,$F4,$F4,$60,$03,$F4,$FC,$61,$03,$F4,$04,$62,$03,$FC,$F4,$63
+    .byte $03,$FC,$FC,$64,$03,$FC,$04,$65,$03,$04,$F4,$66,$03,$04,$FC,$67
+    .byte $03,$04,$04,$68,$03
 B01A_83D7:
+; data region $0343D7-$0343E8 (sprite): bytes +$00-+$11 of the header of sprite frame 24 of bank 01A (pointer $83D7 at $8031 in SpriteFrames $8001; record decodes as CHR word $0700, palette pointers $0000/$0000/$0000/$86D3, 9 pieces, ending at $840F): CHR word (+0/+1, SetObjectChrBanks $F308), palette pointers (+2..+9, SetObjectPalettes $F354) and hit boxes (+$0A..+$11, SetObjectHitbox $F2D6), read by DrawObject $F29F when ObjHitClass bit 7 is set (frame change, EVTActFun $E812)
     .byte $00,$07,$00,$00,$00,$00,$00,$00
     .addr B01A_86D3             ; 83DF
     .byte $05,$05,$04,$04,$0C,$0C,$0C,$0C
 ; data region $0343E9-$0343E9 (unused): byte +$12 of sprite frame 24 (pointer $83D7 in the frame table $8001 of bank 01A): no code reads +$12 of a frame record (DrawObject reads +0..+$11 through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, DrawSpriteRecord starts at +$13; SpriteFrames is read only at $F2A4 and $F4B4)
-    .byte $B6,$09,$F4,$F4,$69,$03,$F4,$FC,$6A,$03,$F4,$04,$62,$03,$FC,$F4
-    .byte $6B,$03,$FC,$FC,$6C,$03,$FC,$04,$65,$03,$04,$F4,$6D,$03,$04,$FC
-    .byte $6E,$03,$04,$04,$68,$03
+    .byte $B6
+; data region $0343EA-$0343FF (sprite): bytes +$13-+$28 (piece count at +$13, then 4 bytes per piece: Y, X, tile, attribute) of sprite frame 24 of bank 01A (pointer $83D7 at $8031 in SpriteFrames $8001; record decodes as CHR word $0700, palette pointers $0000/$0000/$0000/$86D3, 9 pieces, ending at $840F), read by DrawSpriteRecord $F399 (LDA ($04),Y from Y = $13 for the count)
+    .byte $09,$F4,$F4,$69,$03,$F4,$FC,$6A,$03,$F4,$04,$62,$03,$FC,$F4,$6B
+    .byte $03,$FC,$FC,$6C,$03,$FC,$04,$65,$03,$04,$F4,$6D,$03,$04,$FC,$6E
+    .byte $03,$04,$04,$68,$03
 B01A_840F:
     .byte $00,$07
     .addr B01A_86C7             ; 8411
     .byte $00,$00,$00,$00,$00,$00,$10,$04,$10,$04,$10,$04,$10,$04,$B6,$04
-    .byte $F0,$FC,$6F,$00,$F8,$FC,$70,$00,$00,$FC,$71,$00,$08,$FC,$72,$00
+    .byte $F0,$FC,$6F,$00
+; data region $034427-$034432 (sprite): bytes +$18-+$23 (piece count at +$13, then 4 bytes per piece: Y, X, tile, attribute) of sprite frame 25 of bank 01A (pointer $840F at $8033 in SpriteFrames $8001; record decodes as CHR word $0700, palette pointers $86C7/$0000/$0000/$0000, 4 pieces, ending at $8433), read by DrawSpriteRecord $F399 (LDA ($04),Y from Y = $13 for the count)
+    .byte $F8,$FC,$70,$00,$00,$FC,$71,$00,$08,$FC,$72,$00
+; data region $034433-$034489 (unused): bank 01A $8433-$8489: a sprite frame record that no table entry points to ($8433-$846E: CHR word $0700, palette pointer $86CF as palette 2, hit boxes $08,$14 x4, 10 pieces of tiles $73-$7C) and bytes +0..+$1A of a second one ($846F-$84A6: palettes $86C7/$86CF, 9 pieces, ending where frame 28 starts at $84A7), placed where frames 26 and 27 would be; SpriteFrames entries 26/27 ($8035/$8037) hold $0690/$06C0, frames that Spin Ball builds in RAM (CopyMemory $2C bytes $B2C3 -> $0690, bank 01B); no pointer word in bank 01A, no operand and no immediate lo/hi pair names $8433-$84A6 (the pairs at $2A170/$2C493 are screen positions for AirWarPutSprite)
     .byte $00,$07,$00,$00,$00,$00,$CF,$86,$00,$00,$08,$14,$08,$14,$08,$14
     .byte $08,$14,$B6,$0A,$F8,$EC,$73,$02,$F8,$F4,$74,$02,$F8,$FC,$75,$02
     .byte $F8,$04,$76,$02,$F8,$0C,$77,$02,$00,$EC,$78,$02,$00,$F4,$79,$02
@@ -197,11 +212,15 @@ B01A_84A7:
     .addr B01A_86C7             ; 84A9
     .byte $00,$00,$00,$00,$00,$00,$04,$14,$04,$14,$04,$14,$04,$14,$B6,$05
     .byte $FC,$EC,$81,$00,$FC,$F4,$82,$00,$FC,$FC,$83,$00,$FC,$04,$84,$00
-    .byte $FC,$0C,$85,$00,$00,$07,$C7,$86,$00,$00,$00,$00,$00,$00,$04,$10
-    .byte $04,$10,$04,$10,$04,$10
+    .byte $FC,$0C,$85,$00
+; data region $0344CF-$0344E0 (sprite): bytes +$00-+$11 of the header of sprite frame 29 of bank 01A (pointer $84CF at $803B in SpriteFrames $8001; record decodes as CHR word $0700, palette pointers $86C7/$0000/$0000/$0000, 4 pieces, ending at $84F3): CHR word (+0/+1, SetObjectChrBanks $F308), palette pointers (+2..+9, SetObjectPalettes $F354) and hit boxes (+$0A..+$11, SetObjectHitbox $F2D6), read by DrawObject $F29F when ObjHitClass bit 7 is set (frame change, EVTActFun $E812)
+    .byte $00,$07,$C7,$86,$00,$00,$00,$00,$00,$00,$04,$10,$04,$10,$04,$10
+    .byte $04,$10
 ; data region $0344E1-$0344E1 (unused): byte +$12 of sprite frame 29 (pointer $84CF in the frame table $8001 of bank 01A): no code reads +$12 of a frame record (DrawObject reads +0..+$11 through SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, DrawSpriteRecord starts at +$13; SpriteFrames is read only at $F2A4 and $F4B4)
-    .byte $B6,$04,$FC,$F0,$86,$00,$FC,$F8,$83,$00,$FC,$00,$87,$00,$FC,$08
-    .byte $87,$00
+    .byte $B6
+; data region $0344E2-$0344F2 (sprite): bytes +$13-+$23 (piece count at +$13, then 4 bytes per piece: Y, X, tile, attribute) of sprite frame 29 of bank 01A (pointer $84CF at $803B in SpriteFrames $8001; record decodes as CHR word $0700, palette pointers $86C7/$0000/$0000/$0000, 4 pieces, ending at $84F3), read by DrawSpriteRecord $F399 (LDA ($04),Y from Y = $13 for the count)
+    .byte $04,$FC,$F0,$86,$00,$FC,$F8,$83,$00,$FC,$00,$87,$00,$FC,$08,$87
+    .byte $00
 B01A_84F3:
     .byte $00,$07
     .addr B01A_86C7             ; 84F5
@@ -242,10 +261,14 @@ B01A_869F:
     .byte $FC,$EC,$86,$00,$FC,$F4,$83,$00,$FC,$FC,$B5,$00,$FC,$04,$87,$00
     .byte $FC,$0C,$82,$00
 B01A_86C7:
+; data region $0346C7-$0346C7 (unused): byte +0 (colour 0) of sprite palette $86C7 of bank 01A named by the palette pointers of frame 0 (+$02), frame 1 (+$02), frame 2 (+$02), frame 3 (+$02) and 16 more: SetObjectPalettes $F354 starts at byte 1 (LDY #$01 before LDA ($00),Y) and no other code or pointer reads this byte
     .byte $0E,$06,$16,$28
 B01A_86CB:
+; data region $0346CB-$0346CB (unused): byte +0 (colour 0) of sprite palette $86CB of bank 01A named by the palette pointers of frame 4 (+$04), frame 5 (+$04), frame 9 (+$04), frame 10 (+$04) and 1 more: SetObjectPalettes $F354 starts at byte 1 (LDY #$01 before LDA ($00),Y) and no other code or pointer reads this byte
     .byte $0E,$18,$28,$20
 B01A_86CF:
+; data region $0346CF-$0346CF (unused): byte +0 (colour 0) of sprite palette $86CF of bank 01A named by the palette pointers of frame 12 (+$06), frame 13 (+$06), frame 14 (+$06), frame 15 (+$06) and 2 more: SetObjectPalettes $F354 starts at byte 1 (LDY #$01 before LDA ($00),Y) and no other code or pointer reads this byte
     .byte $0E,$11,$21,$38
 B01A_86D3:
+; data region $0346D3-$0346D3 (unused): byte +0 (colour 0) of sprite palette $86D3 of bank 01A named by the palette pointers of frame 18 (+$08), frame 19 (+$08), frame 20 (+$08), frame 21 (+$08) and 3 more: SetObjectPalettes $F354 starts at byte 1 (LDY #$01 before LDA ($00),Y) and no other code or pointer reads this byte
     .incbin "baserom.bin", $0346D3, $192D   ; 0% read by CPU
