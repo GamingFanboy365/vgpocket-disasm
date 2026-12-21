@@ -69,20 +69,42 @@ def chr_regions(rom, flags):
                 out.append((t, t + 32))
     return out
 
-def chr_bank_rest(flags):
+def _entropy(b):
+    n = len(b)
+    if not n: return 0.0
+    c = np.bincount(np.frombuffer(bytes(b), np.uint8), minlength=256)
+    c = c[c > 0] / n
+    return float(-(c * np.log2(c)).sum())
+
+# Every 256-byte window of the ROM that the PPU fetched in full has at most
+# 6.97 bits of entropy per byte; packed or random data has 7.5 or more.
+NOISE_ENTROPY = 7.0
+# A bank counts as a graphics bank only if the PPU fetched at least one tile (16
+# bytes) of it; Egg Catcher's bank $182, the leftover kernel source, had 4 fetched.
+MIN_FETCHED = 16
+
+def chr_bank_rest(flags, rom=None):
     """[(start, end)] of the bytes nobody fetched or read inside 8 KB banks that
-    hold only graphics (the PPU fetched from the bank and the CPU never read or ran
-    any of it). They are tiles of that bank that were never displayed, but do not
-    look like pictures (so chr_regions leaves them out)."""
+    hold only graphics (the PPU fetched at least MIN_FETCHED bytes of the bank and
+    the CPU never read or ran any of it). They are tiles of that bank that were
+    never displayed, but do not look like pictures (so chr_regions leaves them out).
+    With rom, bytes in 256-byte windows that look like noise (entropy above
+    NOISE_ENTROPY bits per byte, more than any displayed graphics) are left out:
+    where they sit says nothing about what they are."""
     out = []
     for b in range(0, len(flags), 0x2000):
         f = flags[b:b + 0x2000]
-        if not (f & 8).any() or (f & 7).any(): continue
+        if (f & 7).any() or int(((f & 8) != 0).sum()) < MIN_FETCHED: continue
+        noisy = bytearray(0x2000)
+        if rom is not None:
+            for w in range(0, 0x2000, 0x100):
+                if _entropy(rom[b + w:b + w + 0x100]) > NOISE_ENTROPY:
+                    for k in range(w, w + 0x100): noisy[k] = 1
         i = 0
         while i < 0x2000:
-            if f[i]: i += 1; continue
+            if f[i] or noisy[i]: i += 1; continue
             j = i
-            while j < 0x2000 and not f[j]: j += 1
+            while j < 0x2000 and not f[j] and not noisy[j]: j += 1
             out.append((b + i, b + j)); i = j
     return out
 

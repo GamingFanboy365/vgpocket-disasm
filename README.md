@@ -15,11 +15,11 @@ The ROM itself is **not** included. You need your own dump.
 ## Progress
 
 <!-- progress:start -->
-**Overall: 99.9%** `####################`
+**Overall: 99.8%** `####################`
 
 | Measure | Progress | Detail |
 |---|---|---|
-| ROM bytes identified (50% weight) | 99.8% `####################` | code 660 KB (224 KB of it decoded but not seen running), data 395 KB (plus 1 KB of stage screens and palettes found from the stage tables, 252 KB of data regions traced in the code, see `data/regions/`), CHR 1088 KB (plus 249 KB of graphics never displayed, see `unseen.py`, and 42 KB of other never-fetched tiles in banks that hold only graphics), copies of identified code 33 KB and data 58 KB elsewhere in the ROM (see `copies.py`), library code that never runs 19 KB (static decode, see `libcode.py`), padding 1273 KB, leftovers 22 KB of 4096 KB |
+| ROM bytes identified (50% weight) | 99.7% `####################` | code 660 KB (224 KB of it decoded but not seen running), data 395 KB (plus 1 KB of stage screens and palettes found from the stage tables, 252 KB of data regions traced in the code, see `data/regions/`), CHR 1088 KB (plus 249 KB of graphics never displayed, see `unseen.py`, and 36 KB of other never-fetched tiles in banks that hold only graphics), copies of identified code 33 KB and data 58 KB elsewhere in the ROM (see `copies.py`), library code that never runs 19 KB (static decode, see `libcode.py`), padding 1273 KB, leftovers 22 KB of 4096 KB |
 | Routines named (25% weight) | 100.0% `####################` | 9856 named, 0 automatic (plus 24646 branch and long-branch `JMP` targets inside routines, not counted) |
 | Games with wiki articles (25% weight) | 100.0% `####################` | 51 of 51 |
 | RAM addresses named (not in the overall figure) | 98.3% `####################` | 18241 named, 314 still numbers (distinct addresses per module that instructions use, scratch bytes $00-$0F not counted; see `data/ram/`) |
@@ -33,7 +33,10 @@ packed data never reach), and that sit in an 8 KB bank where the PPU fetched oth
 the CPU read nothing. They are counted as identified graphics; many are the candidates listed
 under "Graphics not seen in testing" in the game articles. The other bytes nobody fetched in
 those graphics-only banks (tiles that do not look like pictures, such as sparse or noisy ones)
-are counted separately as "other never-fetched tiles".
+are counted separately as "other never-fetched tiles", except where they look like noise: a
+256-byte window with more than 7 bits of entropy per byte (no window of displayed graphics
+reaches 7.0) is left unknown, since where it sits says nothing about what it is. A bank counts as
+a graphics bank only if the PPU fetched at least one whole tile (16 bytes) of it.
 
 ## Building
 

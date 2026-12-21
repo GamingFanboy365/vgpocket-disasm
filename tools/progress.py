@@ -114,7 +114,7 @@ def rom_measure(want_map=False):
         for a, b in unseen.chr_regions(bytes(rom), fl):
             for k in range(a, b):
                 if not known[k]: known[k] = 1; unseen_chr += 1
-        for a, b in unseen.chr_bank_rest(fl):
+        for a, b in unseen.chr_bank_rest(fl, bytes(rom)):
             for k in range(a, b):
                 if not known[k]: known[k] = 1; chr_rest += 1
     except Exception as e:

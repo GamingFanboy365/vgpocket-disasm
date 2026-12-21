@@ -379,6 +379,13 @@ Found while tracing the last unidentified bytes. Each item was checked for reade
   $094, a 256-byte map screen of 16 x 16 metatile numbers sits at $8AEB, $100 before the first
   screen that the screen pointer table $8AAB (32 words) lists. No word for $8AEB is in Leap's banks.
   It uses only metatiles 0-17, which no listed screen uses ($95EB-$9644 of the metatile table).
+* **Random-looking blocks in graphics banks.** Fire Fight's banks $071-$072 hold four blocks of
+  about 1 KB each ($0E3400-$0E37BF, $0E3C00-$0E3FBF, $0E4400-$0E47BF, $0E4C00-$0E4FFF), Sea
+  Destroyer's bank $1D0 holds $3A1E00-$3A1FBF, and Egg Catcher's bank $182 holds $305A00-$305FFF
+  after the kernel source and its zeros. No recording fetched or read them and nothing refers to
+  them. Like Sea Destroyer's 7 KB block below they look random (7.5-7.9 bits of entropy per byte,
+  more than any displayed graphics), so they are not counted as graphics even though Fire Fight's
+  and Sea Destroyer's sit among tiles. What they are is not known.
 * **Sea Destroyer: 7 KB of unidentified bytes.** Bank $1D2 is the game's screen bank. Its first
   1 KB ($3A4000-$3A43FF) is the stage 0 screen, which the CPU reads when the stage loads. The other
   seven 1 KB slots, where screens 1-7 would be, hold $3A4400-$3A5FFF: 7,168 bytes that no recording
