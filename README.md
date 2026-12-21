@@ -101,6 +101,7 @@ files must not be committed or shared. How the driver works and which sounds eac
 | `vgpocket.py` | The menu's game tables: names, categories, launch parameters, ROM windows. |
 | `m6502.py` | 6502 opcode table and decoder. |
 | `furb_cdl_patch.py` | Patches the furb_cli emulator to record a code/data log (`--cdl FILE`). |
+| `extract_assets.py` | Extracts stage screens, palettes, tile sheets, sprite frames and music (NSF, optional WAV) from your own `baserom.bin` into `build/assets/` (optionally a zip). See [Extracting assets](#extracting-assets-from-your-rom). |
 | `wiki2md.py` | Writes the Markdown copies of the wiki articles to `docs/wiki/` (links between articles, images from `wiki/images/`, tables, footnotes) with an index. `--check` exits 1 if `docs/wiki/` is out of date; `--check-links` checks every link, image, anchor and footnote. |
 | `tvtiltboy.py` | Builds a stand-alone NES (MMC3) ROM of the shared engine's unused TV TILT BOY menu and its ten games from your own dump (see [TV TILT BOY](#tv-tilt-boy)). |
 | `playgame.py` | Drives the emulator into a game, plays it with scripted random input, saves screenshots and a log. |
@@ -235,6 +236,42 @@ Known limits:
   not found; their words stay `.byte` data.
 * Banks with no label after their start (graphics, data read only through run-time
   pointers) and banks with no padding cannot be tested this way.
+
+## Extracting assets from your ROM
+
+```bash
+python3 tools/extract_assets.py --wav --zip
+```
+
+`tools/extract_assets.py [MODULE ...] [--what palettes,stages,tiles,sprites,music] [--wav] [--zip]`
+decodes the graphics and music straight from your own `baserom.bin` (which must have the SHA-1
+above), the way the game code reads them; no emulator is used. Output goes to
+`build/assets/<module>/`, with an `index.json` of ROM offsets per module and an `index.html`
+overview; `--zip` packs everything into `build/vgpocket_assets.zip`. A full run takes about
+two and a half minutes.
+
+- **Stage screens** (119 stage records of 40 games, the menu and the shared engine, including
+  stages no game loads) with their attributes, CHR banks and palettes. Compared with the
+  emulator, 113 match exactly apart from cells the game redraws at run time; Flying Fish and
+  Rainbows scroll bands of the screen mid-frame, so the extracted screen is the unscrolled one.
+- **Palettes** as swatches and NES colour numbers. Colours use the RGB table of the emulator the
+  project uses, so the PNGs compare pixel for pixel with its screenshots. No game uses the VT09's
+  12-bit colour mode; its 4bpp and extended background and sprite modes are decoded.
+- **Tile sheets** for every CHR page a stage or sprite frame uses.
+- **Sprite frames** (2,510), assembled piece by piece as the games' DrawObject routine does it
+  (offsets, flips, palettes, 8x8 or 8x16 pieces), including frames no object shows. Checked
+  pixel for pixel against the emulator in 39 games. Where the shared engine's frame banks are
+  used by sub-games with different sprite sizes, both sizes are written.
+- **Music**: one NSF per program (as `tools/makensf.py`) and, with `--wav`, each track rendered
+  to a WAV by running the game's sound driver into a simple 2A03 model. The WAVs follow the
+  music closely but are not sample-exact; the NSF is the faithful version.
+
+Not extracted yet: scrolling maps; Earth'sstarfighter's graphics (its sprite records take their
+graphics and palette from each round's lists); sprites of Air War, Aero Engine and the menu,
+which draw them with their own routines.
+
+The script refuses to write anywhere in the repository except `build/`, which is gitignored.
+Its output is the games' copyrighted data: do not commit or share it.
 
 ## TV TILT BOY
 
