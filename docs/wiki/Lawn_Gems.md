@@ -93,10 +93,13 @@ The game's stage table has 2 entries. Each picture shows one entry, drawn by mak
 
 ## Technical
 
+![The unused second PAUSE object, shown after the clock ran out in a patched copy of the ROM. The game stays on this screen.](../../wiki/images/Lawn_Gems_unused_pause.png)\
+*The unused second **PAUSE** object, shown after the clock ran out in a patched copy of the ROM. The game stays on this screen.*
+
 Program `g47_lawn_gems`, ROM $3D0000-$3DFFFF; built on the [JungleTac kernel](JungleTac_kernel.md).
 
 - A free-scroll routine at $C11D, which would scroll the map with the d-pad, and two hit-test loops of the kernel's collision library ($C841 and $C8A5) are never called.
-- **A second PAUSE object.** The game-over object (type 9, bank $1EE) has a second action record ($CBEB) that shows the **PAUSE** lettering (sprite frame $54) at a fixed place in the middle of the screen. The object is always created with its first action, the **GAME OVER** lettering (frame $53), and nothing switches it to the second. The pause the game has is a separate object (type 8) with the same frame. Read from the code; the frames were drawn from the ROM data.
+- **A second PAUSE object.** The game-over object (type 9, bank $1EE) has a second action record ($CBEB) that shows the **PAUSE** lettering (sprite frame $54) at a fixed place in the middle of the screen. The object is always created with its first action, the **GAME OVER** lettering (frame $53), and nothing switches it to the second. The pause the game has is a separate object (type 8) with the same frame, which rises to Y $48. Forced in a copy of the ROM (the action byte at $3DB920 set to 1), the second PAUSE object appears when the clock runs out, lower on the screen than the real pause lettering (X $80, Y $70), and hangs the game, because nothing ends it.
 - The title animation's table ($D09E, bank $1EE) is read from its third entry on: the step counter starts at 1 and is stepped before the first read, so the first two entries are never used. Seen in the emulator.
 
 *Categories: VG Pocket 50-in-1, Action games*

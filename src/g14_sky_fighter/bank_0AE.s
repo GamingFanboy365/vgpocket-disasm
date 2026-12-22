@@ -2697,8 +2697,10 @@ LDF4D:
     .byte $63,$63,$63
 LDF75:
     .byte $25
-; data region $15DF76-$15DF77 (unused): the two sprite numbers after $DF75 ($26, $27): LDA $DF75 at $CDFA reads only the first; no operand, word or immediate pair gives $DF76/$DF77
-    .byte $26,$27
+; data region $15DF76-$15DF76 (unused): the sprite number after $DF75 ($26, a second frame of the large white plane, tiles $150F40-$150F7F): LDA $DF75 at $CDFA reads only the first of the three; no operand, word or immediate pair gives $DF76
+    .byte $26
+; data region $15DF77-$15DF77 (table): sprite number $27, the VICTORY lettering: read by LDA $DF77 (bytes AD 77 DF at file $15AFF6, bank 0AD $AFF6) in FinishStage ($AF99), which draws it in the middle of the screen after the fourth large enemy is destroyed; not reached in the recordings, read in a run with the damage to the player patched out
+    .byte $27
 LDF78:
     .byte $24
 ; data region $15DF79-$15DF81 (unused): nine more copies of the pause sprite number $24 after $DF78: LDA $DF78 at $A1E3 reads only the first; no operand gives $DF79-$DF81

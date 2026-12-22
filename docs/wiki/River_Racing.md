@@ -49,6 +49,6 @@ The recordings never displayed 608 bytes of this game's pictures.
 
 Runs in the [shared engine](Shared_engine.md) as sub-game 2 (module `engine10`, ROM $020000-$03FFFF).
 
-- The game's music (request 2, the same song as [Bandit Racer](Bandit_Racer.md)'s) has a square-1 part that never plays: the song header points that channel at an end byte just before the part ($B9F4, bank $01C), so the music is heard on square 2 and the triangle only. See [shared engine](Shared_engine.md). Read from the code; not checked in the emulator.
+- The game's music (request 2, the same song as [Bandit Racer](Bandit_Racer.md)'s) has a square-1 part that never plays: the song header points that channel at an end byte just before the part ($B9F4, bank $01C), so the music is heard on square 2 and the triangle only. See [shared engine](Shared_engine.md). Checked in the emulator in [Bandit Racer](Bandit_Racer.md), which plays the same song: the driver reads the end byte and nothing of the part after it.
 
 *Categories: VG Pocket 50-in-1, Wits games*

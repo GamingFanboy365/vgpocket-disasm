@@ -2343,7 +2343,7 @@ B1D5_9952:
 ; data region $3AB9FB-$3AB9FB (unused): $FD byte after the closing $FE $FF $9952 jump of the song's channel 2 stream: the driver jumps before reaching it (the same $FD follows the other two streams, $9849 and $9951)
     .byte $FD
 B1D5_99FC:
-; data region $3AB9FC-$3ABA2B (sound): sound headers and stream data at $99FC read by the driver (StartSound $8671, pointer table $96F8) for sound $06 $07 $08 (request $10 $11 $12): traced by starting each sound of the pointer table in the 6502 of tools/musiclist.py (up to 4000 frames)
+; data region $3AB9FC-$3ABA2B (unused): sound headers and stream data at $99FC that the driver (StartSound $8671, pointer table $96F8) would read for sound $06 $07 $08 (request $10 $11 $12): traced by starting each sound of the pointer table in the 6502 of tools/musiclist.py (up to 4000 frames). No code in the game stores these requests: the only requests issued in play are $16 and $18 (sounds $0C and $0E; in the emulator StartSound got nothing else in 12,000 frames), so these sounds are never played
     .byte $00,$04
     .addr B1D5_9A00             ; 99FE
 B1D5_9A00:
@@ -2365,14 +2365,14 @@ B1D5_9A2D:
     .byte $50,$43,$50,$15,$30,$43,$30,$15,$10,$43,$10,$15,$FF
 B1D5_9A6A:
     .byte $00,$04
-; data region $3ABA6C-$3ABA6C (sound): sound headers and stream data at $9A6C read by the driver (StartSound $8671, pointer table $96F8) for sound $09 (request $13): traced by starting each sound of the pointer table in the 6502 of tools/musiclist.py (up to 4000 frames)
+; data region $3ABA6C-$3ABA6C (unused): sound headers and stream data at $9A6C that the driver (StartSound $8671, pointer table $96F8) would read for sound $09 (request $13): traced by starting each sound of the pointer table in the 6502 of tools/musiclist.py (up to 4000 frames). No code in the game stores these requests: the only requests issued in play are $16 and $18 (sounds $0C and $0E; in the emulator StartSound got nothing else in 12,000 frames), so these sounds are never played
     .addr B1D5_9A6E             ; 9A6C
 B1D5_9A6E:
     .byte $01,$70,$88,$B0,$64,$B0,$15,$B0,$59,$B0,$11,$FB,$B0,$50,$FE,$04
     .byte $FB,$B0,$15,$FE,$03,$FB,$B0,$64,$FE,$04,$FF
 B1D5_9A89:
     .byte $00,$04
-; data region $3ABA8B-$3ABA96 (sound): sound headers and stream data at $9A8B read by the driver (StartSound $8671, pointer table $96F8) for sound $0A $0B (request $14 $15): traced by starting each sound of the pointer table in the 6502 of tools/musiclist.py (up to 4000 frames)
+; data region $3ABA8B-$3ABA96 (unused): sound headers and stream data at $9A8B that the driver (StartSound $8671, pointer table $96F8) would read for sound $0A $0B (request $14 $15): traced by starting each sound of the pointer table in the 6502 of tools/musiclist.py (up to 4000 frames). No code in the game stores these requests: the only requests issued in play are $16 and $18 (sounds $0C and $0E; in the emulator StartSound got nothing else in 12,000 frames), so these sounds are never played
     .addr B1D5_9A8D             ; 9A8B
 B1D5_9A8D:
     .byte $0F,$A0,$C0,$F0,$EF,$FF
@@ -2390,7 +2390,7 @@ B1D5_9AB3:
     .byte $EB,$02,$DB,$CD,$BC,$AB,$9B,$BB,$7B,$6B,$03,$5B,$4B,$3C,$2C,$1B
     .byte $FF
 B1D5_9AD4:
-; data region $3ABAD4-$3ABAD9 (sound): sound headers and stream data at $9AD4 read by the driver (StartSound $8671, pointer table $96F8) for sound $0D (request $17): traced by starting each sound of the pointer table in the 6502 of tools/musiclist.py (up to 4000 frames)
+; data region $3ABAD4-$3ABAD9 (unused): sound headers and stream data at $9AD4 that the driver (StartSound $8671, pointer table $96F8) would read for sound $0D (request $17): traced by starting each sound of the pointer table in the 6502 of tools/musiclist.py (up to 4000 frames). No code in the game stores these requests: the only requests issued in play are $16 and $18 (sounds $0C and $0E; in the emulator StartSound got nothing else in 12,000 frames), so these sounds are never played
     .byte $01,$04
     .addr B1D5_9ADB             ; 9AD6
     .byte $05
@@ -2410,7 +2410,7 @@ B1D5_9AF9:
 B1D5_9B05:
     .byte $01,$AC,$00,$03,$32,$FF
 B1D5_9B0B:
-; data region $3ABB0B-$3ABB28 (sound): sound headers and stream data at $9B0B read by the driver (StartSound $8671, pointer table $96F8) for sound $0F $10 (request $19 $1A): traced by starting each sound of the pointer table in the 6502 of tools/musiclist.py (up to 4000 frames)
+; data region $3ABB0B-$3ABB28 (unused): sound headers and stream data at $9B0B that the driver (StartSound $8671, pointer table $96F8) would read for sound $0F $10 (request $19 $1A): traced by starting each sound of the pointer table in the 6502 of tools/musiclist.py (up to 4000 frames). No code in the game stores these requests: the only requests issued in play are $16 and $18 (sounds $0C and $0E; in the emulator StartSound got nothing else in 12,000 frames), so these sounds are never played
     .byte $00,$05
     .addr B1D5_9B0F             ; 9B0D
 B1D5_9B0F:

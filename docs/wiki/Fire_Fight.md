@@ -104,7 +104,10 @@ So the title screen was cut by pointing state 0 past it. Changing the first tabl
 
 ### Guest figures
 
-At the end of a stage the guests walk to the ambulance as objects of type $15, which are always created with action 0 ($B7A1, bank $063), so every guest is drawn with the same two walking frames ($6F/$70). The type's action table ($AB02) has four more actions with the same handler and timing and the frame pairs $71/$72, $73/$74, $75/$76 and $77/$78, which show other figures; no code gives a guest any of them. Read from the code; not checked in the emulator.
+![The walk to the ambulance with the spawn action set to 0 (top, the guest the game shows) and to 1 to 4 in copies of the ROM: a figure with a large bare head, one in a brimmed cap, one drawn mostly in the skin colour and a thin one all in green.](../../wiki/images/Fire_Fight_guest_figures.png)\
+*The walk to the ambulance with the spawn action set to 0 (top, the guest the game shows) and to 1 to 4 in copies of the ROM: a figure with a large bare head, one in a brimmed cap, one drawn mostly in the skin colour and a thin one all in green.*
+
+At the end of a stage the guests walk to the ambulance as objects of type $15, which are always created with action 0 ($B7A1, bank $063), so every guest is drawn with the same two walking frames ($6F/$70). The type's action table ($AB02) has four more actions with the same handler and timing and the frame pairs $71/$72, $73/$74, $75/$76 and $77/$78, which show other figures; no code gives a guest any of them. With the spawn action changed in a copy of the ROM (the byte at $0C77A2 set to 1-4), the guests walk to the ambulance as each of the four other figures and are counted the same way.
 
 ## Graphics not seen in testing
 

@@ -91,6 +91,8 @@ The game's stage table has 4 entries. Each picture shows one entry, drawn by mak
 Program `g19_fun_moves`, ROM $1E0000-$1FFFFF. Built on the [JungleTac kernel](JungleTac_kernel.md).
 
 - A free-scroll routine at $C239, which would scroll the map with the d-pad, is never called.
+- **The character never cheers.** The character beside the board has cheering frames for the time a match flashes, but the routine that draws the flash ($A2E2, bank $0FC) returns to the object loop with the X register changed, so the loop skips the character's slot until the flash is over. The sad frames for the end of the game are never shown either, because the game removes every object in the same step that ends it. Seen in the emulator: the character kept its two standing frames through a double match (see [Graphics not seen in testing](#graphics-not-seen-in-testing)).
+- **No pause.** The kernel's pause routine ($E8E7), the only code that creates the **PAUSE** panel object, is never called; Start does nothing during play.
 - Four hit-test loops of the kernel's collision library ($D622, $D654, $D686 and $D6B8) are linked in without a caller. The loop at $D654 starts its index at 15 and stops when it reaches 15 again after `INY`, so it would run through all 256 values if it were ever called.
 - **A new record replaces the one below it.** At game over `EnterScoreInRecordTable` ($B98C, bank $0FC) writes the score over the first lower record of the eight at $0654 without moving the lower ones down: with the starting table, a score of 43690 gives 50000, 43690, 30000 … 5000, and the 40000 record is lost. The new record's LEVEL column gets the COUNT value instead of the level. Checked in the emulator, with the score set by patching a copy of the ROM.
 

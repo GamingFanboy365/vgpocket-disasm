@@ -1605,7 +1605,7 @@ IgnoreContactType11:
 ; CLC
     CLC                         ; AC6E
     RTS                         ; AC6F
-; data region $12EC70-$12ECEC (unused): code: eleven routines $AC70-$ACEC that nothing calls (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F): $AC70 increments $0570, $AC7A increments $0577 and $057B, $AC8D compares the X of the touched object with this one into $0572, $ACA1 clears $0572, $ACA7 sets $0573/$0574 = $01E0, $ACB2 decrements $0570 down to 0, $ACC3 clears $0570, and $ACC9/$ACD5/$ACE1 call ClearLayerIncrement ($ADDD), set the hundreds increment $058E to 1/3/5 and call AddToLayerCount ($ACED): bonuses of 100, 300 and 500 layers; each ends in RTS
+; data region $12EC70-$12ECEC (unused): code: nine routines $AC70-$ACEC that nothing calls (no JSR/JMP operand, pointer or immediate pair for it in banks 090-09F): $AC70 increments $0570, $AC7A takes 1 from $0577 and $057B (SBC #$01), $AC8D compares the X of the touched object with this one into $0572, $ACA1 (the second exit of $AC8D, not a routine of its own) clears $0572, $ACA7 sets $0573/$0574 = $01E0, $ACB2 decrements $0570 down to 0, $ACC3 clears $0570, and $ACC9/$ACD5/$ACE1 call ClearLayerIncrement ($ADDD), set the hundreds increment $058E to 1/3/5 and call AddToLayerCount ($ACED): bonuses of 100, 300 and 500 layers; each ends in RTS
     .byte $AD,$70,$05,$18,$69,$01,$8D,$70,$05,$60,$AD,$77,$05,$38,$E9,$01
     .byte $8D,$77,$05,$AD,$7B,$05,$38,$E9,$01,$8D,$7B,$05,$60,$BD,$E0,$09
     .byte $29,$3F,$A8,$BD,$70,$08,$D9,$70,$08,$B0,$06,$A9,$01,$8D,$72,$05

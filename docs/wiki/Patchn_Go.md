@@ -52,7 +52,17 @@ To see it, change the `JSR $C306` at file offset $2DC209 (bytes `20 06 C3`) to `
 
 ### An eleventh grid layout
 
-The game picks the garden's layout from ten 20-byte records through a table of ten pointers ($D5D9, bank $16E). Just before the first record, at $D5ED, is an eleventh layout in the same format that no pointer leads to. It was not loaded in the emulator.
+![The eleventh layout at the start of a game, with the pointer table pointed at it in a copy of the ROM.](../../wiki/images/Patchn_Go_unused_layout_11.png)\
+*The eleventh layout at the start of a game, with the pointer table pointed at it in a copy of the ROM.*
+
+The game picks the garden's layout from ten 20-byte records through a table of ten pointers ($D5D9, bank $16E). Just before the first record, at $D5ED, is an eleventh layout in the same format that no pointer leads to. The eleventh layout loads and plays when the pointer table is pointed at it ($2DD5D9 = `ED D5 ED D5` in a copy of the ROM); its third row is a straight path across the board.
+
+### A stage sign
+
+![STAGE 1 drawn by the unused routine at $D29D, called from the play loop in a patched copy of the ROM.](../../wiki/images/Patchn_Go_unused_stage_sign.png)\
+***STAGE 1** drawn by the unused routine at $D29D, called from the play loop in a patched copy of the ROM.*
+
+A routine at $D29D (bank $16E) that nothing calls counts $0830 up to $18 and draws sprite frames $33 and $34 at the middle of the screen. Called from the play loop in a patched copy of the ROM, it shows **STAGE 1** for the first 24 frames of a level. The digit is always the first of the five in its list ($D77B), so it would read **STAGE 1** on every level. The unpatched game shows no such sign.
 
 ## Graphics not seen in testing
 

@@ -68,6 +68,7 @@ File:Wake_the_Baby_stage_1.png|Stage 1
 
 == Technical ==
 Program <code>g23_wake_the_baby</code>, ROM $250000-$25FFFF; built on the [[JungleTac kernel]].
+* '''VICTORY can never be shown.''' After each level <code>AdvanceLevel</code> adds one to the level number and shows the '''VICTORY''' box (<code>ShowAllLevelsDone</code>, $C2DA) only when the number is then 22 or more (<code>CMP #$16</code> at $C2D0). The game stops after its 21st level, when the number is 21, so the test never passes and the game goes back to the instruction screen without a word. The test is apparently one too high. Checked in the emulator (see [[#Graphics not seen in testing|Graphics not seen in testing]]).
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

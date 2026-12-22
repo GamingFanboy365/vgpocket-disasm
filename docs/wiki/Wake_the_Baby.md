@@ -86,4 +86,6 @@ The game's stage table has 2 entries. Each picture shows one entry, drawn by mak
 
 Program `g23_wake_the_baby`, ROM $250000-$25FFFF; built on the [JungleTac kernel](JungleTac_kernel.md).
 
+- **VICTORY can never be shown.** After each level `AdvanceLevel` adds one to the level number and shows the **VICTORY** box (`ShowAllLevelsDone`, $C2DA) only when the number is then 22 or more (`CMP #$16` at $C2D0). The game stops after its 21st level, when the number is 21, so the test never passes and the game goes back to the instruction screen without a word. The test is apparently one too high. Checked in the emulator (see [Graphics not seen in testing](#graphics-not-seen-in-testing)).
+
 *Categories: VG Pocket 50-in-1, Wits games*

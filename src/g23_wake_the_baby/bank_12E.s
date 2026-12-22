@@ -240,7 +240,7 @@ DrawPauseBanner:
 LC2BF:
     RTS                         ; C2BF
 AdvanceLevel:
-; level $0802 + 1, sound $15, state 4; state 5 after level $16
+; level $0802 + 1, sound $15, state 4; state 5 (ShowAllLevelsDone) only when the level is then $16 or more (CMP #$16 at $C2D0), which cannot happen: PlayLevels stops at $15, so VICTORY is never shown
     INC Level                   ; C2C0
     LDA #$04                    ; C2C3
     STA PlayState               ; C2C5

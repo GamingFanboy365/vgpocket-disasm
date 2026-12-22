@@ -51,10 +51,13 @@ The recordings never displayed 1,088 bytes of this game's pictures.
 
 ## Technical
 
+![The same drop with the pick-up type changed to $25 (left: nothing is drawn where the pick-up is) and as the game makes it, type $27 (right: the blue S disc).](../../wiki/images/Air_War_pickup_type_25.png)\
+*The same drop with the pick-up type changed to $25 (left: nothing is drawn where the pick-up is) and as the game makes it, type $27 (right: the blue **S** disc).*
+
 Runs in the [shared engine](Shared_engine.md) as sub-game 3 (module `engine10`, ROM $020000-$03FFFF). It is one of the three sub-games with their own NMI and IRQ handlers (see [shared engine](Shared_engine.md)).
 
-- An 8-byte table at $B8E5 and an uncalled `LDA #$25` after the pick-up drop code are left from an earlier drop routine: $25 is the lowest pick-up type the collection code allows for, but only type $27 is ever created. [Aero Engine](Aero_Engine.md) has the same leftovers at $B6F7.
+- An 8-byte table at $B8E5 and an uncalled `LDA #$25` after the pick-up drop code are left from an earlier drop routine: $25 is the lowest pick-up type the collection code allows for, but only type $27 is ever created. [Aero Engine](Aero_Engine.md) has the same leftovers at $B6F7. Types $22 to $26 share an empty sprite frame and a handler that does nothing. A pick-up of type $25 or $26, forced in a copy of the ROM by changing the dropped type ($02B92E; $02D6B3 in Aero Engine), is invisible but is collected like the normal one: flying over the spot gives the same power-up.
 - **Random numbers read from program code.** While the player's plane explodes, objects are created at random offsets from it. `AirWarGetRandomOffset` ($ABF0, bank $015) reads each offset from $FE00 plus the low byte of $D8 plus a random byte, plus the number of the free object slot. $FED8 in the fixed bank is a table of note periods that nothing else uses, but the random byte takes the read anywhere in $FE00-$FF0E, mostly program code of the engine, whose bytes then serve as the random numbers. Harmless, since any byte will do. Checked in the emulator: in 3,200 frames of random play the two loads read 246 different addresses from $FE09 to $FF0D.
-- The plane's movement step comes from an 8-entry table (1, 2, 3, 4, 5, 4, 3, 2 at $AA83, bank $015), but its index $D2 is only ever set to 2 ($F9FA), so the step is always 3 and the other seven entries are never read. [Aero Engine](Aero_Engine.md) has the same table at $ABD1 (bank $016).
+- The plane's movement step comes from an 8-entry table (1, 2, 3, 4, 5, 4, 3, 2 at $AA83, bank $015), but its index $D2 is only ever set to 2 ($F9FA), and the code adds one more through the carry, so the plane always moves 4 pixels a frame and the other seven entries are never read. [Aero Engine](Aero_Engine.md) has the same table at $ABD1 (bank $016). Checked in the emulator: 12,000 frames of each game read only that entry, and with $D2 poked to 0-7 the plane moves 2, 3, 4, 5, 6, 5, 4 and 3 pixels a frame.
 
 *Categories: VG Pocket 50-in-1, Shooting games*

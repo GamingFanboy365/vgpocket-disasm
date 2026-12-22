@@ -77,6 +77,9 @@ that (`deint(data, 16)`) and writes the decoded text to `build/leftovers/` (not 
 | $322800-$323FFF | Target Shoot | 16-byte interleave | Listing from a Sunplus C compiler with debug records, e.g. `.stabs "WORD:t30=9",128,0,0,0`. |
 | $132000-$133FFF | Leap | 16-byte interleave | Not text but x86 machine code: after de-interleaving, the 8 KB holds 77 function prologues (`55 8B EC`, push bp / mov bp,sp). Nothing in Leap maps this bank. |
 | $0E3400-$0E37FF, $0E3C00-$0E3FFF, $0E4400-$0E47FF, $0E4C00-$0E4FFF | Fire Fight | 16-byte interleave | Not text: four pieces of one RealMedia (.rm) movie file with RV40 video, in the unused second half of four 2 KB sprite banks. After de-interleaving, a RealMedia data packet header (stream 1) stands at $0E36C9, $0E3C98, $0E4748 and $0E4C30, with timestamps of 541.041, 541.125, 541.125 and 541.208 seconds: about nine minutes into the film. The pieces lie at their natural distances (the hidden middle part of one picture needs exactly the 1,370 bytes between two of them), so the tiles were written over one continuous buffer. |
+| $0E0400-$0E07FF, $0E1600-$0E17FF, $0E2C00-$0E2FFF | Fire Fight | 16-byte interleave | 6502 assembler source for tile data, in the unused part of three 2 KB sprite banks: lines of `DFB` with the 32 bytes of one tile and its tile number as a comment, e.g. `DFB $FF,$FF,$7F,$3F,` ... `;BD`, with CR LF line ends. The comments run `;BC`-`;C2`, `;DE`-`;E0` and `;116`-`;11C`. The tile data that the text gives was searched for in the ROM and is not there. |
+| $300400-$3007FF, $300E00-$300FFF | Egg Catcher | 16-byte interleave | In the unused parts of the sprite bank: the end of a linker's bank list (`Bank005: Begin=0A000 End=0BC9A.`, the fields separated by tabs; the entries for banks 4 to 7 of a program are there, the first and last cut off), then the command line of a conversion tool, `D:\JT5SDK\PROJECTS\CATCHT~1\HEX2BIN.EXE` with the arguments `MOTO.HEX`, `MOTO.BIN`, `01` and `2000` after it, each ended by a zero byte, and a table of records named `CON_0156` to `CON_016B` (the name before them is cut to `ON_0155`); the second area holds `CON_019C` to `CON_01AB`. The bank ends in the list are not those of Egg Catcher's own banks. `tools/leftovers.py` does not find these areas (too few printable bytes). |
+| $384200-$3847FF | Paint | 16-byte interleave | Not text but x86 machine code, in the unused rest of the first sprite page: after de-interleaving, the 1.5 KB holds 13 function prologues (`55 8B EC`) and 13 `5D CB` (pop bp / retf) endings; no `INT 21h` call and no text. |
 | $305A00-$305FFF | Egg Catcher | 16-byte interleave | Not text: a piece of an MP3 file (MPEG-1 Layer III, 128 kbit/s, 44.1 kHz, joint stereo). After de-interleaving, three frame headers (`FF FB 93 64`) stand 418 bytes apart, the frame length that header gives; an MP3 decoder accepts the piece. It is about a tenth of a second of sound. |
 
 The Sunplus u'nSP is a 16-bit microcontroller family unrelated to the 6502 in the VG Pocket.
@@ -86,7 +89,9 @@ The 16-byte interleave is the layout of 4bpp tiles on the 16-bit video bus ($201
 [hardware.md](hardware.md)): in each 32-byte tile the even bytes are bit planes 0-1 and the odd
 bytes are planes 2-3. This suggests the leftovers are memory contents that the image-building
 tools handled as if they were tile data. The movie and music pieces show what else was open on
-that computer.
+that computer. The Fire Fight, Egg Catcher ($300400, $300E00) and Paint pieces lie inside sprite
+banks, in tile positions that no sprite uses; the last 64 bytes of a 2 KB bank can still be
+fetched by the PPU (as the tiles of empty sprite slots) although they hold leftover text.
 
 ### The kernel source
 
@@ -223,10 +228,11 @@ was traced to its loader:
 The other unread records are later levels (the stage viewer shows other play areas): Fire Fight
 2-10, Quick Shot 2-3, Get it Right 1 (a second board), Paddle Ball 1-7 (other backgrounds) and Paint
 1-12 (the maze in other colours).
-Sky Fighter's single record is its play area, which play does show: the game draws its stages from
+Sky Fighter's single record ($C003, bank $0AE) is not one of these: the game draws its stages from
 maps with `LoadMap`, and its stage loader (`LoadStage`, $E662, the only caller of
 `DrawStageNametables`) is called only from the routine at $E4A8, which nothing calls, so the stage
-record is never read.
+record is never read. Its screen pointer leads to $154000-$1543FF, which is not the play area but a
+screen layout that fits no tile set in the ROM (see "Graphics that nothing draws" below).
 Road Race's **PAUSE** sign (sprite frame 59, record $8761 in bank $0BC, tiles $1A-$27 at file
 $172340-$1724FA) was never drawn in a recording either, but the game uses it: the play loop calls
 `CheckPauseButton` ($CC71, bank $0BE) every frame, and Start pauses the game unless the car is
@@ -238,6 +244,11 @@ Read from the code; not checked in the emulator.
 
 Found while tracing the last unidentified bytes. Each item was checked for readers: no `JSR`,
 `JMP`, jump-table entry or pointer reaches it, and no recording touches it.
+For sound data the read flags of the merged recordings are not evidence either way: some of those
+recordings were made by writing the sound request byte directly, to start every sound in turn, so
+streams that no game code requests carry read flags. Whether a game plays a sound is taken from
+its code (which requests it stores) and, where a bullet says so, from a run of the unpatched game
+in which the driver's `StartSound` was watched.
 
 * **Shared engine: stages 0-2 and the TV TILT BOY menu.** The stage records 0-2 (bank $1E, $C00F-$C062, with palettes at
   $C01B, $C037 and $C053) and their screens (bank $1D, $8000-$8BFF) are never loaded. The stage
@@ -261,6 +272,8 @@ Found while tracing the last unidentified bytes. Each item was checked for reade
   (FAST RUNNER for sub-game 0, Rally RACER for 1); this is inferred from its values only. No tilt input
   exists: the engine reads only the serial pads (`$4016/$4017` bit 0), every sub-game reads the
   same pad-1 bytes, and nothing reads bit 4 of `$90` (StateMajor4 keeps it with `AND #$1F`).
+  The two frames are apparently bank $10's own: frames $32 and $33 of its sprite table are a long
+  box outline and a small arrow (tiles at $00BA80-$00BAFF) that no game of the engine draws.
   ([wiki article](../wiki/Shared_engine.wiki))
 * **Paddle Ball and Rainbows: a shared map neither uses.** File $1A2000-$1A2DF9 (Paddle Ball) and
   $3E2000-$3E2DF9 (Rainbows) are byte for byte the same 3,578 bytes. Neither game ever maps that
@@ -288,13 +301,21 @@ Found while tracing the last unidentified bytes. Each item was checked for reade
   $9220, used by sounds 40 and 41, $9465, $970F and $995B) begin channel 0 with the end byte `$FF`,
   so the square-1 stream that follows in each ($922B, $9470, $971A, $9966, each looping to its own
   start) is never played; see the next item.
-* **Sea Destroyer: an unplayed music stream.** For sounds $28-$2C the square-1 channel header points
-  at $975C, which holds the end byte `$FF`; the stream that follows ($975D-$9849, which loops back to
-  $975D with `FE FF 5D 97`) is never played. Sounds $06-$10 and $28-$2B are in the pointer table but
-  never requested. Quick Shot (above) and Sub Hunter (header $9925, bank $1FB, stream $9930-$99F6)
-  have the same layout: a lone `$FF` between the song header and its first stream, and the channel-0
-  pointer aimed at that `$FF` instead of the stream after it. Read from the code; not checked in the
-  emulator.
+* **Sea Destroyer: a song that is never played, and its square-1 part.** For sounds $28-$2C the
+  square-1 channel header points at $975C, which holds the end byte `$FF`; the stream that follows
+  ($975D-$9849, which loops back to $975D with `FE FF 5D 97`) is never played. It is the same
+  square-1 part as the shared engine's (next item). The game never plays the song at all: its only
+  request, `LDA #$04` at $C5AD, is in major state 3, which is never entered (`StateMajor2` sets
+  state $40). Requests $16 and $18 (sounds $0C and $0E) are the only ones issued in play; effects
+  $06-$0B, $0D, $0F and $10 and songs $28-$2B have no request. Quick Shot (above) and Sub Hunter
+  (header $9925, bank $1FB, stream $9930-$99F6) have the same layout: a lone `$FF` between the
+  song header and its first stream, and the channel-0 pointer aimed at that `$FF` instead of the
+  stream after it. Checked in the emulator: in 12,000 frames of play the driver's `StartSound`
+  ($8671) got only $0C and $0E, plus $28 once at start-up, because the RAM clear leaves the request
+  byte at 0; the game's stop request ends that on the next frame. No byte of $975D-$9849 was read.
+  With `StateMajor2` patched to enter state $30 ($3AC508 = $30) the song plays on square 2 and
+  the triangle; with the header pointer also moved to $975D ($3AB754 = `5D 97`) the square-1 part
+  plays too and loops with the others every 1,600 frames.
 * **Shared engine: the square-1 part of three sub-games' music.** The engine's sound bank ($01C)
   has the same layout in two songs: the headers of song $28 ($B9EA, also the pointer of $2A) and
   song $29 ($BC94) point channel 0 (square 1) at a lone `$FF` ($B9F4, $BC9E), which ends the channel
@@ -304,8 +325,11 @@ Found while tracing the last unidentified bytes. Each item was checked for reade
   and 1 (Motor Rally), so these three games' music plays on square 2 and the triangle only; the
   engine's other songs ($2B-$32) start their square-1 part normally. Running each of the bank's
   sounds through the driver (tools/makensf.py) also showed that they use only volume envelopes 2
-  and 23 of the 49 in the envelope table ($ADA5) and never start the drum sounds $01-$05. Read
-  from the code; not checked in the emulator.
+  and 23 of the 49 in the envelope table ($ADA5) and never start the drum sounds $01-$05.
+  Checked in the emulator: in Bandit Racer and Motor Rally the CPU reads the `$FF` and no byte
+  of the stream after it; with the header pointers moved one byte on ($0399EC = `F5 B9`,
+  $039C96 = `9F BC`) the square-1 parts play and loop with the other channels (every 1,600
+  frames in song $28, 1,920 in song $29).
 * **Air War: a ninth map screen with its own metatiles.** The screen table of Air War's map (map 8,
   bank $010, $93B3, 32 entries) lists only the eight screens $93F3-$9AF3. A ninth 256-byte screen
   follows them at $9BF3 (file $021BF3-$021CF2), and no word in the bank points to it. Only its top
@@ -320,15 +344,22 @@ Found while tracing the last unidentified bytes. Each item was checked for reade
   call of `DrawSpriteAt`, which gets every other frame number from immediates and tables, and
   the kernel's `DrawObjects` ($F77A), which could draw any frame, has no caller. Frame 2 is the
   score box with five 0 digits; the game draws the score digit by digit. Frame 19 is **START** in
-  large green italic letters, the START tiles that the area-select screen never shows. Drawn with
-  tools/extract_assets.py; not checked in the emulator.
+  large green italic letters, the START tiles that the area-select screen never shows.
+  Checked in the emulator by giving the area-select cursor these frame numbers ($29C181 = $02 or
+  $13): both draw as described. (The **VICTORY** lettering, frame $18, is used: it is drawn at
+  $C2C9 after the third area, and appeared with the `CMP #$03` at $C2A8 changed to 0 in a copy of
+  the ROM.)
 * **Fire Fight: four guest figures that never walk.** At the end of a stage the rescued guests walk
   to the ambulance as objects of type $15, which `SpawnType15` ($B7A1, bank $063) always creates
   with action 0 (record $AB0C, frames $6F/$70). The type's action table ($AB02) has four more
   records ($AB1A, $AB28, $AB36 and $AB44, file $0C6B1A-$0C6B51) with the same handler and timing and
   the frame pairs $71/$72, $73/$74, $75/$76 and $77/$78, which show other figures; no code gives a
-  type $15 object another action, so every guest walks as the same figure. Read from the code; not
-  checked in the emulator.
+  type $15 object another action, so every guest walks as the same figure. The eight frames use 15
+  tiles at $0E5080-$0E525F that are never displayed (picture
+  `wiki/images/Fire_Fight_unused_guests.png`). Checked in the emulator: with the action byte at
+  $0C77A2 set to 1-4 the guests walk and are counted as before, as four other figures (one with a
+  large bare head, one in a brimmed cap, one drawn mostly in the skin colour and a thin one all in
+  green with long hair or a hood).
 * **Quick Shot: two frame headers never loaded.** The waving flag (object type 4, spawned by
   `SpawnObjectType4` $AC9C, bank $081) steps through frames 2, 3 and 4. A frame's header (CHR
   address, palettes, hit box) is loaded only when the object's sprite attribute has bit 3 clear or
@@ -336,10 +367,19 @@ Found while tracing the last unidentified bytes. Each item was checked for reade
   bit, so the flag keeps frame 2's header and the headers of frames 3 and 4 ($8087-$8099 and
   $80AB-$80BD, bank $080, file $100087 and $1000AB) are never read. They give the same CHR bank
   (`SetObjectChrBanks` shifts the address right 6 times: 0 for all three), palette ($8197) and hit
-  box as frame 2's, so nothing on screen changes. Read from the code; not checked in the emulator.
-* **Drop and Stock: a title screen.** The title routine at $C16B has no caller (start-up goes
-  straight to `RunGame`), so its tables ($D78C-$D868) are never read. Songs $28, $2A and $2C are
-  never requested, and $29 only by that title routine.
+  box as frame 2's, so nothing on screen changes. Checked in the emulator: the two headers are
+  never read while the flag waves; with the flag's attribute bit 3 cleared ($102CE1 = $02) they
+  are loaded on every step and the picture is the same in every frame compared.
+* **Drop and Stock: a title screen that reads ZONE / DANGER.** The title routine at $C16C (bank
+  $18E; $C16B is the `RTS` before it) has no caller: start-up goes straight to `RunGame`, so its
+  tables ($D78C-$D868) are never read. Songs $28, $2A and $2C are never requested, and $29 only by
+  that title routine. Run in the emulator with a copy of the ROM that calls it in place of the game
+  (file $31C165: `20 F7 C2` changed to `20 6C C1`): on a background of dark crate outlines DANGER
+  (sprite $4D) slides in from the right and ZONE ($4E) from the left above it, `DrawTitleStepBlock`
+  ($C272) draws an orange swoosh around the two words from the blocks on stage 0's second screen
+  (217 tiles, $310180-$311F9F), a sparkle ($4F) runs along it and START ($50) blinks below (picture
+  `wiki/images/Drop_and_Stock_unused_title.png`). None of these tiles is displayed by the game as it
+  is.
 * **Matching Diamonds: an 18th board.** 329 bytes after the 17 boards that the pointer table at
   $D5D1 lists ($19DEB7-$19DFFF) have no pointer to them. The first 132 ($19DEB7-$19DF3A, the size
   of every board, 12 x 11 cells) are an 18th board: the board of level 17 ($DE33) with 19 cells
@@ -378,12 +418,17 @@ Found while tracing the last unidentified bytes. Each item was checked for reade
   ($C366), $10 ($C407, $C4D0) and $FE (stop, $C3EE, $F89D). The same three songs, with
   only their stream pointers changed, are in Leap's (file $12B464) and Free Throws' ($27B464) sound
   banks. A one-channel sound header at $9518 that the pointer table skips (its entry 6 is $9522)
-  holds the same bytes as Get it Right's sound 6 stream. Read from the code; not played in the
-  emulator.
+  holds the same bytes as Get it Right's sound 6 stream. Played through the driver they loop
+  every 576, 768 and 896 frames (9.6, 12.8 and 14.9 s), each on square 1, square 2 and the
+  triangle. Checked in the emulator: the menu starts only sounds $28 and $06; with the start-up
+  request at $07C367 changed to 1, 2 or 3 the song plays instead of the jingle. (Song $2B's
+  header and the start of its streams carry read flags in the merged recordings; those come from
+  runs that wrote the request byte directly, not from the menu.)
 * **Leap: italic digits and an unlisted map screen.** Bank $09D ($13A800-$13ACFF) holds the
   digits 0-9 as italic 16 x 16 sprites (2 x 2 tiles each). Entries 45-54 of Leap's sprite frame
-  table (bank $096, $8001) are frame records that draw them, but no recording ever showed them,
-  and which object (if any) uses those frames has not been traced. In bank
+  table (bank $096, $8001) are frame records that draw them, but no object's frame list holds
+  those numbers, and the counters of the status bar are written with background tiles, so nothing
+  draws them (picture `wiki/images/Leap_unused_sprites.png`). In bank
   $094, a 256-byte map screen of 16 x 16 metatile numbers sits at $8AEB, $100 before the first
   screen that the screen pointer table $8AAB (32 words) lists. No word for $8AEB is in Leap's banks.
   It uses only metatiles 0-17, which no listed screen uses ($95EB-$9644 of the metatile table).
@@ -424,29 +469,40 @@ Found while tracing the last unidentified bytes. Each item was checked for reade
 * **Target Shoot: tables of eight read with an index of 0-6.** `TrySpawnRandomObject` ($AE89) takes
   `RandomSeed` mod 7 twice ($AEA0, $AEB6) and uses the results to index the 8-byte type table
   $B04F, the 8-byte hit-class table $B057 and the 8-word start-record table $B05F. The eighth
-  entry of each, and the eighth 19-byte start record ($B0F4-$B106) it points to, is never read. Read from the code; not checked in the emulator.
+  entry of each, and the eighth 19-byte start record ($B0F4-$B106) it points to, is never read.
+  The eighth entries are type 4 (the blue disc) and a fourth start on the left, at X $1A, Y $9C.
+  Checked in the emulator: 9,000 frames of play never read them; with both indexes forced to 7
+  every target is a blue disc thrown from that start.
 * **Patch'n Go: an eleventh grid layout.** The layout pointer table at $D5D9 (bank $16E) has ten
   words, for the 20-byte grid layouts $D601-$D6C8. Just before them, at $D5ED, is an eleventh
   layout in the same format (tile types 1-9 with the empty square at index 7, like all ten used
-  layouts) that no pointer or immediate pair leads to. Read from the code; not checked in the emulator.
+  layouts) that no pointer or immediate pair leads to. Checked in the emulator: with the table's
+  first two words pointed at $D5ED ($2DD5D9 = `ED D5 ED D5`) the game loads and plays it; its
+  third row is five straight horizontal pieces.
 * **Egg Catcher: spare palettes.** Bank $184 holds seven 16-byte sprite palette blocks in the
   format of those around them that no frame header points to ($817B, $818B, $839F, $83BF, $857F,
   $858F, $8727); most hold only the black colour $0E.
 * **Grow and Mow and Paint: sound effects never played.** Both games request only $00 and $12,
   which their request tables turn into sound $28 (the music) and sound $08 (besides $FE, stop all).
-  Grow and Mow's effects $06, $07, $09 and $0D-$0F (bank $1B5, $95FF-$96D3) have headers and
-  streams but are never played, and so are Paint's effects $06, $07, $09 and $0A (bank $1C3, headers
-  $912A, $916B, $918D and $92F3). Read from the code; not checked in the emulator.
+  Grow and Mow's other twelve effects, $06, $07 and $09-$12 (bank $1B5, headers $95FF-$972D), have
+  headers and streams but are never played, and so are Paint's effects $06, $07, $09 and $0A (bank
+  $1C3, headers $912A, $916B, $918D and $92F3). Checked in the emulator: in 15,000 frames of play
+  each game's `StartSound` got only $28 and $08. (Some of these effects carry read flags in the
+  merged recordings; those come from runs that wrote the request byte directly.)
 * **Earth'sstarfighter: intros for a fifth round.** The round-intro jump tables ($E2D4 for player
   1, $E3A0 for player 2, bank $05F) have five entries, but the round only steps 0, 1, 2, 3 and back
   to 0 (table $DE26), and the round data tables have four entries, so entry 4 ($E36A, $E436) is never
   taken. Those two handlers are the only code that uses metasprite $4E (`LDA #$4E` at $E382 and
-  $E44E). Metasprites $48 and $49 ($8981-$89AB, bank $040) are listed in the metasprite table but
-  no code or spawn list gives an object those frames. Read from the code; not checked in the
-  emulator.
+  $E44E), the **ROUND 5** line. Checked in the emulator: with entry 0 of each table pointed at the
+  fifth handler ($0BE2D4 = `6A E3`, $0BE3A0 = `36 E4`) the round starts with **ROUND 5** and
+  **PLAYER 1** or **PLAYER 2**. (Metasprites $48 and $49, once listed here as unused, are the
+  brown and the white **PAUSE** lettering: `DrawPauseMessage`, $E17D, draws metasprite $48 +
+  `PauseBlink` while the game is paused with Start. No recording had paused a round.)
 * **Fungi: letter-like tiles.** Bank $022 begins with 12 two-colour 4bpp tiles ($044006-$04417F)
   that form letter-like shapes, followed by $00 to the end of the bank. The bytes occur nowhere
-  else in the ROM, and no recording fetched or read anything in the bank.
+  else in the ROM, and no recording fetched or read anything in the bank. They are in the brown
+  serif font of the unused background lettering (PASS, VICTORY, FAIL, GAMEOVER; see "Graphics
+  that nothing draws" below).
 * **The bank-number byte.** In most games the first byte of each switchable bank, and of the fixed
   bank, holds that bank's place in the game's ROM area (counted in 8 KB or 4 KB steps, e.g. $04 at
   the start of Leap's bank $092, $0E at $E000 in Egg Catcher), and nothing reads it. Some banks
@@ -472,20 +528,28 @@ Found while tracing the last unidentified bytes. Each item was checked for reade
   (1 0 1 1 0 0 0 0; $B8E5 in bank $015, $B6F7 in bank $016) and an uncalled `LDA #$25` after their
   pick-up drop code, and two constant bytes (8, 8) before an uncalled routine that would create
   eight enemies at once. $25 is the lowest pick-up type the collection code allows for
-  (`SBC #$25` at $B7C8), but the drop code only ever creates type $27.
+  (`SBC #$25` at $B7C8), but the drop code only ever creates type $27. Types $22-$26 share an
+  empty sprite frame and a handler that is a lone `RTS`. Checked in the emulator by changing the
+  dropped type ($02B92E in Air War, $02D6B3 in Aero Engine) to $25 or $26: the pick-up is
+  invisible, and flying over it gives the same power-up as type $27 (sound $10, shot power + 1).
 * **Air War and Aero Engine: a speed table with one live entry.** The player's plane moves by a step
   taken from an 8-byte table (1, 2, 3, 4, 5, 4, 3, 2; $AA83 in bank $015, $ABD1 in bank $016) with
-  `PlayerMoveSpeed` (`$D2`) as the index. The only store to `$D2` in the engine is `LDA #$02 / STA
-  $D2` at $F9FA, when the player is set up, so the step is always 3 and the other seven entries are
-  never read. Read from the code; no recording read them.
+  `PlayerMoveSpeed` (`$D2`) as the index; the code adds one more through the carry (`SEC / ADC`,
+  `CLC / SBC`). The only store to `$D2` in the engine is `LDA #$02 / STA $D2` at $F9FA, when the
+  player is set up, so the plane always moves 4 pixels a frame and the other seven entries are
+  never read. Checked in the emulator: 12,000 frames of each game read only entry 2, and with
+  `$D2` poked to 0-7 the plane moves 2, 3, 4, 5, 6, 5, 4 and 3 pixels a frame.
 * **Lawn Gems: a second PAUSE object.** The game-over object (type 9, bank $1EE) has two action
   records. `SpawnType9` ($B915) always creates it with action 0 ($CBAE, frame $53, the **GAME OVER**
   lettering), from the player's handler ($A16D) and when the clock reaches 0 ($BB08). Action 1
   ($CBEB, file $3DCBEB-$3DCBFF) shows frame $54, the **PAUSE** lettering, and its handler ($CBF4)
   holds the object at X $80, Y $70; no code gives a type 9 object action 1. The pause that the game
-  does have is a separate object (type 8, record $CC12, the same frame at X $84, Y $78). Object type
+  does have is a separate object (type 8, record $CC12, the same frame, created at X $84, Y $78 and
+  risen to Y $48 three frames later). Object type
   1 also has a third action record ($A67C, bank $1ED: one frame, number $FF, and a handler that is a
-  lone `RTS`) that no code selects. Read from the code; the two frames were drawn with
+  lone `RTS`) that no code selects. Checked in the emulator: with the action byte at $3DB920 set
+  to 1, **PAUSE** appears at X $80, Y $70 when the clock runs out and the game stays on that
+  screen, because the handler never ends the object. The two frames were also drawn with
   tools/extract_assets.py.
 * **Tables whose first entries are never read.** Several tables are indexed by a counter that starts
   at 1, so entry 0 is dead: Quick Shot's backdrop colour and stage number per level ($B9B9 and
@@ -498,11 +562,205 @@ Found while tracing the last unidentified bytes. Each item was checked for reade
   word per step) is read from entry 2 on: the step counter is set to 1 and stepped before the first
   read (seen in the emulator: the title object read entries 2-31, then the title restarted). Road
   Ace's sprite number table $D578 (bank $1CE) has seven entries that are each read with a constant
-  index; entries 1 and 2 are never asked for. Read from the code except where noted.
+  index; entries 1 and 2 are never asked for. Checked in the emulator: in runs of 2,500 to 9,000
+  frames each table was read from its first live entry on and the dead entries were not read (a
+  read flag on a table's first byte comes from the `RTS` before it, whose discarded read lands
+  there). Two were not reached: Chuck Holes' $BC01, whose reader only runs when the player touches
+  one kind of object, and Jewels' fall-delay table, which needs a level-up; for that one the
+  earlier recordings show entries 2-9 read and entry 1 not.
 * **Paint and Rainbows: two small tables with no reader.** Paint has 20 bytes at $BE92 (bank $1C1),
   the ten pairs 9/0, 8/1 ... 0/9, between `QueueGameOverBlock` and `FillScoreDigits`. Rainbows has
   ten bytes at $C6D1 (bank $1F6) holding $30-$39, the ASCII codes of the digits 0-9. No operand,
-  word or immediate pair in either game's banks refers to them. Read from the code.
+  word or immediate pair in either game's banks refers to them. Checked in the emulator: 15,000
+  frames of Paint and 9,000 of Rainbows read neither table (the first byte of each is touched
+  only by the discarded read of the `RTS` before it).
+
+### Graphics that nothing draws
+
+The tiles that were never displayed in any recording were sorted, game by game, into those the game
+uses but the recordings did not reach and those that no code draws. Each game's article in `wiki/`
+has the full list under "Graphics not seen in testing"; the pictures named here are in
+`wiki/images/`. The notable unused ones follow. Unless a bullet says it was seen in the emulator, it
+is read from the code and the tables: no frame list, block copy, table or draw call holds the frame
+or tile, and no recording fetched it.
+
+* **Shared engine: graphics of the TV TILT BOY front end.** The tile sets of stages 0-2 (the FAST
+  RUNNER title, the Rally RACER title and the menu; 8,736 bytes of $0004C0-$002F7F were never
+  displayed) belong to the stages that are never loaded (see "Data that nothing reads"), and so do
+  the menu's cursor arrow and box marker, frames $33 and $32 of bank $10's sprite table
+  ($00BA80-$00BAFF).
+* **Motor Rally: ten motorbike frames and four signs.** Frames 5-11 and 13-15 of bank $10's sprite
+  table ($0091A0-$00A75F, with loose tiles between them) show the bike leaning further to each side
+  and a second upright set; the bike's animation lists (bank $13) use only frames 0-4 and 12. Four
+  turn-warning signs with left and right arrows (frames 43-46, $00B680-$00B77F) are in no animation
+  list, and a second set of digits and dashboard letters in the road picture's tile set
+  ($003BA0-$003CFF) is on no screen (pictures `Motor_Rally_unused_bike.png` and
+  `Motor_Rally_unused_signs.png`).
+* **Bird Droppings: LOST.** Sprite frame $55 ($00E4A0-$00E51F) is the word LOST. The game's code
+  draws frames $53, $54 (WIN), $56 (GAME OVER) and $61 by number, and never $55 (picture
+  `Bird_Droppings_unused_lost.png`).
+* **Go Ball: an orange box.** Object type 2 of Go Ball's object table (bank $16; frame 70, tiles
+  $00E880-$00E8BF) is never created: every spawn of the game uses types 0, 1 and 3-10 (picture
+  `Go_Ball_unused_box.png`).
+* **Spin Ball: a green ring and two labels.** Frames 22-24 of bank $1A's sprite table
+  ($00F580-$00F6EF), a green ring in three sizes, are in no animation list. The message object (type
+  8) has actions 4 and 5, with the labels PLAYER 1 and PLAYERS 2 (frames 32 and 33), but its four
+  spawns use actions 0-3 (pictures `Spin_Ball_unused_sprites.png` and
+  `Spin_Ball_unused_labels.png`).
+* **Fun Moves: a pause panel and poses that are never shown.** A pink panel reading PAUSE above an A
+  button and EXIT ($1F3000-$1F35BF, with a second copy of its tiles at $1F2AC0-$1F2FFF that is on no
+  sprite) belongs to the pause object, which only the uncalled `HandlePause` ($E8E7) creates. The
+  three characters beside the board have cheering and sad poses that a bug and the game-over
+  clean-up keep from ever showing (see "Fun Moves: the character never cheers" below), and waving
+  frames (53, 57, 62, 63, 65, 66, 70, 72 and 73) that are in no animation (pictures
+  `Fun_Moves_unused_pause.png` and `Fun_Moves_unused_poses.png`).
+* **Smash Ball: five coloured shapes and opponents holding a ball.** Five coloured shapes are stored
+  twice, as background blocks on the second screen ($241240-$24133F, $241480-$24153F), which no
+  block copy reads, and as sprite frames 76-80 ($247980-$247B3F), which are in none of the frame
+  tables ($DC72-$DCEB). Each of the four opponents has two frames holding a ball (896 bytes between
+  $246100 and $2473FF); they are only in the table groups at $DCDF-$DCE6, which `DrawOpponent` never
+  indexes (pictures `Smash_Ball_unused_shapes.png` and `Smash_Ball_unused_poses.png`).
+* **Fungi: PASS, VICTORY, FAIL and GAMEOVER as background lettering.** The stage's second screen,
+  from which the game copies its maze blocks, also holds these four words in a brown serif font
+  ($041B80-$041E3F and $041EC0-$041FBF). No block copy has a source that far down the screen; the
+  game shows PASS and VICTORY as blue sprites instead (picture `Fungi_unused_words.png`).
+* **Fire Fight: flames.** Sprite frames $12-$16 (tiles $0E14C0, $0E1520 and $0E1560-$0E15FF), a
+  small flame and a ground fire that grows in three steps, are used only by object type $18 (entry
+  24 of the type table, $AC77), and every store to the spawn type in the game is a constant from $00
+  to $17 (picture `Fire_Fight_unused_flames.png`).
+* **Sky Fighter: a title screen layout without its tiles.** $154000-$1543FF, where the never-read
+  stage record points, is not tile data but a screen layout: 32 x 30 tile numbers and 64 zero
+  attribute bytes. It has small three-tile shapes scattered over it, a large picture in the upper
+  middle and two blocks side by side below it, like a name of two words. No tile set in the ROM fits
+  it, and the game has no title screen. The layout lies in the middle of the tiles of explosion
+  frame $62, overwriting 32 of its 36 tiles; the explosion's frame list skips that frame ($5F, $60,
+  $61, $63). Two more sprites are unused: a blue shot (frame $1F, $150B00), whose number is in no
+  table, and a second frame of the large white plane (frame $26, $150F40-$150F7F), whose number is
+  stored at $DF76 and never read.
+* **Drop and Stock: lettering and sprites never drawn.** PAUSE in white outlined letters (sprite
+  $13; the pause loop at $C4B8 draws nothing), NEXT ($49) and LEVEL ($4A) in orange, a crate with a
+  question mark ($12), the digits 0-9 as sprites ($00-$09; entries 7-16 of the table at $D6E5, which
+  is read with an index of 0-6 only, for the letters of READY and GO), two poses of the boy ($18/$31
+  in no table, $22/$35 only in entries 4-7 of $D736, which are never read) and the hamburger (see
+  "Drop and Stock: an item that never appears" below). Picture `Drop_and_Stock_unused_sprites.png`.
+* **Matching Diamonds: unused pieces on the block screen.** Stage 1's second screen, from which the
+  board blocks are copied, also holds a block for cell value 10 (an ice block with an up arrow; no
+  board holds a 10, and the lift that looks like it is a sprite), a row of orange digits 0-9 (only
+  the uncalled routine at $A805 copies from it) and a third MENU label. Stage 3's second screen
+  holds large background digits 0-9 that nothing copies: the tally is drawn with sprites. The sprite
+  of the ice block as a piece in the hand (frame 10) cannot occur, because `PickUpTile` refuses that
+  cell value. The words PRESS and START are sprites that are prepared but never drawn (see below).
+  Pictures `Matching_Diamonds_unused_blocks.png` and `Matching_Diamonds_unused_press_start.png`.
+* **Pool Pro: tall digits.** Sprite frames $CE-$D7 (bank $10B; tiles $2111C0-$21141F) are black 8 x
+  16 digits 1-9 and 0. No table or immediate in the game gives these numbers (picture
+  `Pool_Pro_unused_digits.png`).
+* **Dragon's Tail: a sprite "STAGE:" and a seventh wall block.** Object type 4 (frame 6, tiles
+  $330200-$33029F) is spawned only by the routine at $D051, which has no caller. Wall block type 6
+  (on stage 1's second screen) is in no stage's wall list ($D186, types 0-5). Picture
+  `Dragons_Tail_unused_stage_sprite.png`.
+* **Get it Right: a VICTORY that is never shown, and unused sprites.** Each of the two board sets
+  (stage 0 for levels 0-12, stage 1 for levels 13-19) has its own row of lettering. VICTORY is
+  copied from the set that is loaded after level 19, so the first set's VICTORY ($2298C0-$229BBF) is
+  never displayed. Sprite frames 15 (a heart) and 16-18 (three dots) are drawn by no call (picture
+  `Get_it_Right_unused_sprites.png`).
+* **Earth'sstarfighter: an off-screen half of the title with "ac.2003".** The title loads two
+  screens ($082007 to PPU $2000 and $082407 to $2400), but `TitleRun` never changes the scroll, so
+  the second is never shown. It is the same picture with other tile numbers, apparently an earlier
+  numbering, and comes out scrambled under the present tile set, except for tiles $40-$4F and
+  $56/$57 of the title set ($08C000-$08C1FF, $08C2C0-$08C2FF), which only it uses: the fence and the
+  palm with `ac.2003` written over them, apparently the end of a maker's name and the year (picture
+  `Earthsstarfighter_unused_title_mark.png`).
+* **Earth'sstarfighter: pale letters PLAYER 1 GAMEOVR.** 17 sprite tiles at $0AEF80-$0AF19F, in the
+  lettering of the status bar and just before its digits. None of the 79 metasprites (bank $040,
+  table $8000) uses them, and the status bar code (`BuildStatusBarDigits`) only writes tiles $0D-$19
+  of that page (picture `Earthsstarfighter_unused_lettering.png`). Of the message font's digits only
+  the 5 is unused; it belongs to the ROUND 5 intro above.
+* **Bounce: the end lettering reads VICTROY.** 29 background tiles ($2B4700-$2B499F and
+  $2B4C20-$2B4D5F) form the 6 x 2 block that `DrawAllLevelsBlock` copies after level 10. The game
+  cannot get past level 5 (see "Bounce: the game cannot get past level 5" below), so the misspelt
+  word is never seen (picture `Bounce_unused_victroy.png`).
+* **Globs: most of the sprite sheet.** The game draws sprites in three places: the moving ball
+  (frame (colour - 1) x 4, at $C45D), GAME OVER (frame $22, at $C256) and the LEVEL banner with its
+  number (frames $25 and $27-$2A, at $DA61-$DAD9). Never drawn: frames 1-3 of each ball colour, a
+  grey ball (frames 20-23; the list of ball colours never grows past the fifth, and there is no grey
+  tile for a ball stuck to the cluster), PAUSE (35), PASS (36), small digits (24-33) and the large
+  digits 0 and 5-9 (38, 43-47). Picture `Globs_unused_sprites.png`.
+* **Paint: second poses of the maze pictures.** The block source screen ($38A400) holds each maze
+  picture twice (a rabbit, a spotted creature, a cat, a spider and a squiggle). The only block
+  sources in the code are $0954, $0958, $095C, $0964 and $0A00, so the second poses (34 tiles at
+  $388F40-$38945F) are never copied (picture `Paint_unused_pictures.png`).
+* **Road Ace: OVER, PAUSE and one car frame.** Entries 1 and 2 of the message sprite table $D578
+  (frames 12, OVER, and 27, PAUSE) are never indexed, and car frame 8 (entry 8 of $D58D) is never
+  computed: the ramp uses entries 3-7 and the flight 7 minus a quotient (picture
+  `Road_Ace_unused_sprites.png`).
+* **Road Works: PAUSE and an EXIT sign as sprites.** Frame 14 is drawn only by `BlinkPauseSprite`
+  while the pause flag is set, which nothing sets (see "Road Works: a pause on Select that was cut"
+  below); frame 15, an EXIT board, is in no draw call (picture `Road_Works_unused_sprites.png`).
+* **Sub Hunter: a third obstacle, and animations cut one frame short.** The obstacle code ($BDF8)
+  copies the 2 x 2 block at $0A30 or $0A2C of the block screen, the island or the rock; the third
+  picture next to them ($0A34, a dark swirl) is never used. The splash and the explosion of object
+  type 7 each list six frames with a frame count of five, so their last frames (4 and 10) are never
+  shown. The frame count is read from the code, not checked in the emulator; the read flags on those
+  frame records are not evidence, because code bytes after them carry such flags too. Picture
+  `Sub_Hunter_unused_obstacle.png`.
+* **Chuck Holes: PASS, GAME OVER and END as sprites.** 34 tiles at $285800-$285C3F in the lettering
+  of READY and PAUSE. The frame table (38 frames) has no frame made of them; the game shows all
+  three messages as background boxes (picture `Chuck_Holes_unused_lettering.png`).
+* **Ricochet: three faces and unused sprite frames.** 48 background tiles at $2A30A0-$2A379F (three
+  pink bricks with angry faces, each with a smiling red ball on top) are on a screen from which the
+  game copies only the rows with its lettering. Sprite frames 24-36 are a ring in three sizes, four
+  item boxes that are not in the item table, the pink brick and the red ball in three frames each
+  and START; only the uncalled routine at $B2CF draws the last seven (see "Small routines with no
+  caller"). Pictures `Ricochet_unused_faces.png` and `Ricochet_unused_sprites.png`.
+* **Sky Mission: six cell blocks and a second digit set.** Cell types 5, 6, 8, 9, 11 and 12 (8 tiles
+  at $3B1860-$3B189F and $3B1940-$3B19FF) are in no level layout: the layouts ($B305) use types 1-4
+  and 7. Sprite digits (frames 9-18) and a sparkle (frame 68) are in no list (pictures
+  `Sky_Mission_unused_blocks.png` and `Sky_Mission_unused_digits.png`).
+* **Lawn Gems: five item pictures.** 2 x 2 blocks in the cell picture (a glove, two plates and two
+  bombs; 17 tiles at $3D34E0-$3D3D9F) match no block source, and sprite frames 5-8, 16, 18-20, 22,
+  23, 58-62, 64 and 66 are in no list (pictures `Lawn_Gems_unused_items.png` and
+  `Lawn_Gems_unused_sprites.png`).
+* **Leap: red frog frames.** The frog has a red copy of each of its sixteen frames for the blink
+  after a hit; frames 16, 18, 20, 22, 24 and 30 of them are in no action list (picture
+  `Leap_unused_sprites.png`, with the orange digits listed under "Data that nothing reads").
+* **Rainbows, Road Race: lettering.** Rainbows has ROLE, an X and a digit set (frames 43, 36 and
+  48-57) that no code draws (picture `Rainbows_unused_lettering.png`); Road Race has START and a
+  pale DANGER (frames 52 and 40; picture `Road_Race_unused_lettering.png`).
+* **Go Bang, Patch'n Go, Smart Monkey: more lettering and figures.** Go Bang has CONTINUE, PAUSE,
+  TIME, YOU, YES and NO buttons and sprite versions of EASY, HARD and the two stones
+  (`Go_Bang_unused_lettering.png`; the routine that would draw EASY or HARD is under "Small routines
+  with no caller"). Patch'n Go has EXIT, RETRY, STAGE, digits and extra figures
+  (`Patchn_Go_unused_lettering.png`, `Patchn_Go_unused_figures.png`). Smart Monkey has blue foxes, a
+  digit set, a dark green monkey and a blue ball (`Smart_Monkey_unused_blue_foxes.png`,
+  `Smart_Monkey_unused_sprites.png`).
+* **Leftover copies of tiles at the ends of tile sets.** A large part of the never-displayed tiles
+  are byte-for-byte copies of tiles that are displayed from another place, in no screen, metatile or
+  frame of their own set: apparently what was in the build buffer before a screen's own tiles were
+  put over its start. Fire Fight has 28,608 such bytes after the packed tile sets of ten banks (the
+  tile sets once taken for those of further stages) and Quick Shot 15,168 in five; Sky Fighter has
+  4,320 in its first stage's two banks. Space Shooter has the title tiles in its play set
+  ($2924C0-$293FFF, 6,976 bytes), Dragon's Tail 9,504 bytes ($3351E0-$335EFF, $336420-$337EFF),
+  Matching Diamonds 9,824 ($1869A0-$187F9F, $18D980-$18DFDF, $18F400-$18FF9F), Pool Pro 6,368
+  ($206CC0-$207B7F, $20B740-$20BFFF, $20DD60-$20DFFF, $20FD60-$20FFFF) and Get it Right 6,144
+  ($22B520-$22BE5F, $2347A0-$235FFF). The boot menu's test screen, category screen and game list
+  sets end with 6,624 bytes of title-picture tiles ($062A40-$063FDF, $067AC0-$067FFF, $069FE0). Fun
+  Moves has a second copy of the selection screen's tiles in the SCORE set ($1EAEE0-$1EBFDF, 4,352
+  bytes) and Smash Ball 5,088 bytes of the match set in the bracket set ($2425E0-$243BDF). In the
+  shared engine, copies of Motor Rally sprite tiles stand in the sprite pages of River Racing
+  ($00CA00), Butterfly Catch ($00DA00) and Go Ball ($00EE00), and copies of Aero Engine background
+  tiles after Bird Droppings' set ($005C00). Smaller runs: Go Bang 140 tiles ($2E2E00-$2E3FFF), Road
+  Race 100, Patch'n Go 97, Sky Mission 96 ($3B2B00-$3B39FF), Paddle Ball 66, Surf's Up 25, Grow and
+  Mow 12 and Leap 8.
+* **Not pictures, and a limit of the fetch log.** Some bytes counted with the never-displayed
+  graphics are not tiles: the leftover text and code in Fire Fight, Egg Catcher and Paint (see
+  "Leftover files"), Sky Fighter's screen layout at $154000, and single bank-number bytes at the
+  start of otherwise empty banks (boot menu $070000; Fungi $046000, $054000 and $056000; a lone $EA
+  at Earth'sstarfighter's $08E000, $0AA000 and $0B2000). The other way round, the fetch flag is also
+  set for the two tiles the PPU reads past the right edge of each line, which with a scroll of 0 are
+  columns 0-1 of the neighbouring screen. In games that keep their block source screen there, a few
+  tiles that no code copies therefore count as displayed (seen in Paint, where the left half of the
+  second spider and squiggle is flagged, and in the off-screen half of Earth'sstarfighter's title).
+  They were not searched for.
 
 ## Code that never runs, and bugs
 
@@ -535,18 +793,23 @@ address anywhere in the game's ROM window.
 * **Sound driver: a store that cannot run.** In the shared sound driver (e.g. Pool Pro bank $10C,
   $8550-$855F) the `BNE` at $8557 is reached either from the `BNE` at $8550 or after `LDA #$0F`,
   so the zero flag is always clear and it always branches; the following `LDA #$1B / STA $0584`
-  never runs. The same bytes are in every copy of the driver.
-  Every copy also has a latent overlap in its "echo" (a stream command that makes a square channel
-  keep its last four periods): `RecordPeriodHistory` (e.g. Ricochet $8EDA, bank $154) stores the
-  low bytes at offset $C1 of the driver's RAM block and the high bytes at offset $C9, with channel
-  1's entries at index 4-7 (`ORA #$04`). The high bytes have room for two bytes only, so channel 0's
-  entries 2-3 land on $CB-$CC (the drum code's save byte) and channel 1's on $CD-$D0, the first of
-  which is the sound request byte (`STA $05C9,Y` with Y = 4 is `$05CD` in Ricochet). A square-2 note
-  with the echo on would leave its period's high byte there, and on the next frame the driver would
-  start that request (0-7, music). No sound in the ROM turns the echo on: running every track of all
-  43 programs through the driver (tools/makensf.py) never cleared the echo's off bit on channel 0
-  or 1 and never left anything but $FF in the request byte, and `RecordPeriodHistory` ran in no
-  recording. Read from the code; not checked in the emulator.
+  never runs. The same bytes are in every copy of the driver. The code handles the noise channel's
+  `$E0-$EF` commands, which ran in no recording. Checked in the emulator by giving Bandit
+  Racer's song a noise channel made of the sixteen commands: the handler ran sixteen times, the
+  `BNE` fifteen times and the store never.
+  Every copy also has a latent overlap in its "echo" (a stream command, `$EC`, that makes a square
+  channel keep its last four periods): `RecordPeriodHistory` (e.g. Ricochet $8EDA, bank $154) stores
+  the low bytes at offset $C1 of the driver's RAM block and the high bytes at offset $C9, with
+  channel 1's entries at index 4-7 (`ORA #$04`). The high bytes have room for two bytes only, so
+  channel 0's entries 2-3 land on $CB-$CC (the drum code's save byte) and channel 1's on $CD-$D0,
+  the first of which is the sound request byte (`STA $05C9,Y` with Y = 4 is `$05CD` in Ricochet). A
+  square-2 note with the echo on leaves its period's high byte there, and on the next frame the
+  driver starts that request (0-7, music). No sound in the ROM turns the echo on: running every
+  track of all 43 programs through the driver (tools/makensf.py) never cleared the echo's off bit
+  on channel 0 or 1 and never left anything but $FF in the request byte, and `RecordPeriodHistory`
+  ran in no recording. Checked in the emulator by putting `EC 01` in front of the square-2 part of
+  Bandit Racer's song: on the song's first frame the request byte became $03, and on the next
+  frame the driver started song $2B, Air War's, in its place.
 
 * **Spawn wrappers with an empty slot range.** `SpawnObject` searches the object table from slot
   `$06` with `INX / CPX $07`, so it needs `$07` > `$06`. Some wrappers set both to the same value
@@ -564,13 +827,16 @@ address anywhere in the game's ROM window.
   (`ReadBankedWordTableSigned`, $E5A2). Target Shoot's fixed bank (bank $197) has a routine at $FCE1
   that would load four palette blocks through `CopyPaletteBlock`, and the whole of its map probe and
   map collision code ($F30F-$F9A5) is never reached. No `JSR`, `JMP`, word or immediate pair in the
-  games' banks leads to any of them. Read from the code; not checked in the emulator.
+  games' banks leads to any of them. Checked in the emulator: runs of 6,000 to 12,000 frames of
+  each game executed no byte of any of them (Fire Fight's copy only in the earlier recordings).
 * **`RTS` bytes that nothing reaches.** Some routines are followed by a spare `RTS`: Leap's bank
   $097 has eight directly after another `RTS` ($A0C4, $A0F6, $A195, $AF77, $B092, $B0E9, $B1A2 and
   $B957), Lawn Gems two ($A08E, $AC93), Sub Hunter three ($A109, $A996, $B048), and the boot menu's
   game list drawer ends in three `RTS` in a row ($C77D-$C77F). Sub Hunter also has an `RTS` after
   nine of its `JMP` instructions (e.g. $A805, $AB33, $B412), and the kernel has one after each of
-  its three indirect jumps (e.g. Lawn Gems $EA15, $FA0E and $FA9B). Read from the code.
+  its three indirect jumps (e.g. Lawn Gems $EA15, $FA0E and $FA9B). Checked in the emulator: none
+  of them is ever executed. Those directly after another `RTS` do show up as read, because the
+  CPU reads and discards the byte after every `RTS`.
 
 ### Boot menu
 
@@ -617,7 +883,13 @@ address anywhere in the game's ROM window.
   `Add5000ToScore` ($A12A, from $B58C) and `Subtract100FromScore` ($A178, from $DC24) directly.
   Near the pause code, a routine at $B11C that nothing calls would, when the clock shows less than
   0:05, step the level number (`AdvanceLevel`, $A471) and set the flags that redraw the field and
-  the score. Read from the code; not checked in the emulator.
+  the score. Checked in the emulator with copies of the ROM patched to call one dispatcher when
+  Select is pressed: with `$06B6` = 0 the score on screen went from 5000 to 5100, 5500, 6000 and
+  10000 for the four adding dispatchers, and with `$06B6` = 1 the same amounts went into
+  `$06A7-$06AC`, which nothing draws. The take-1 routine ($A15D) falls into
+  `Subtract100FromScore` when the two lowest digits are 0 without setting them to 9, so 5000 less
+  1 gave 4900. No instruction of the dispatchers, the player 2 routines or $B11C ran in the
+  recordings.
 * **Road Works: map-object spawner never called.** `$D4E6` (bank $17E), which reads the 16-byte
   object records of the map like Quick Shot's `SpawnMapObjects`, has no reference, so the record
   handlers at $D5B8-$D5F5 cannot run either.
@@ -765,17 +1037,19 @@ address anywhere in the game's ROM window.
   (9,984) it clears that byte, takes 1 from the low byte and adds 1 to `$0630` ($C7FD-$C807). So
   the score in hundreds never exceeds 99, level 5's target of 120 (12,000 points) is never met,
   and levels 6-10 and the end sequence after level 10 (`PlayAllLevelsSequence`, $C3AA) cannot be
-  reached; this is why the VICTORY lettering is never seen. The wrap also takes away 9,985 points
+  reached; this is why the end lettering, which reads VICTROY, is never seen. The wrap also takes away 9,985 points
   and adds 10,000 on the display, so the score shown is 15 too high from then on. Checked in the
   emulator with a copy of the ROM patched to start at level 4 with 9,980 points: level 5 began at
   once, the next paddle return showed 10010, and the game stayed at level 5.
-* **Road Race: a 500-point wreck can lose points.** When a wrecked car is removed,
+* **Road Race: a 500-point wreck can be worth as little as 100.** When a wrecked car is removed,
   `UpdateWreckedObjects` (bank $0BE) adds the slot's value from $CD26 to the hundreds digit
   `$0750` ($C9AE-$C9B5): 5 (500 points) for slots 0, 1, 18 and 19, 1 for the others.
   `CarryScoreDigits` ($C9CA) then sets any digit of 10 or more to 0 instead of taking 10 from it,
   before adding 1 to the next digit. With a hundreds digit of 6 to 9, a 500-point wreck therefore
-  loses 100 to 400 points (700 + 500 gives 1000, not 1200). The top digit `$0753` is never
-  carried. Read from the code; not reproduced in the emulator.
+  adds only 400 to 100 points (700 + 500 gives 1000, not 1200); the score itself never goes down.
+  The top digit `$0753` is never carried. Checked in the emulator with the hundreds digit and a
+  wreck set up in a save state: 600, 700, 800 and 900 each became 1000 when a wreck in slot 0, 1
+  or 18 was removed, while 200 became 700.
 * **Paint: the second creature can hang the game.** `TryNextEnemy2Direction` ($B0DC, bank $1C1)
   steps through the direction list at `$05EC` with no end check. `TryEnemy2MoveUp` ($A53F) tests
   whatever column the previous test left in `$05A4`, and enemy 1's cell counts as blocked, so with
@@ -802,51 +1076,82 @@ address anywhere in the game's ROM window.
   $155), `LDA $0600 / CMP #$09 / BCS $AEFA` skips straight to the end for level index 9 and up. The
   four instructions after the `JMP $AEFA` at $AEED (`LDA #$01 / STA $06EE / LDA #$01 / STA $06D8`,
   $AEF0-$AEF9), which would set the game-complete flag and end the level, are reached by no branch,
-  jump or word; the `BCS` apparently should have gone to $AEF0. Read from the code; not checked in
-  the emulator.
+  jump or word; the `BCS` apparently should have gone to $AEF0. Checked in the emulator with the
+  item placed above the paddle in a save state: caught at level index 8 it starts the last level,
+  and at index 9 it just disappears and play goes on. In a copy with the `BCS` pointed at $AEF0
+  the catch at index 9 ended the game, but on a black screen: the VICTORY lettering is drawn only
+  from level index 10 (`RunGameCompleteText`, $D863), and these instructions leave the index at 9.
 * **Road Works: the kernel's object engine never runs.** Road Works links the kernel's object
   library with its tables moved to $6000-$61FF ($E4B0-$EFE0: slot set-up, movement, animation,
   speed helpers, hitbox points, map collision and camera follow) and the per-frame loops that would
   drive it ($F4A2-$F53B). No `JSR`, `JMP` or pointer from outside this code reaches any of it, and no
   instruction in $E4B0-$EFE0 ran in the recordings; the game moves its objects with its own code.
   Bank $17E also holds six pair-collision loops for the same tables ($D74C-$D8B7) and two map-buffer
-  routines ($CE9E, $CF12) that nothing calls. Read from the code; not checked in the emulator.
-* **Quick Shot: object type 9.** Entry 9 of the object type table ($A001, bank $081) names a
-  complete record ($A1FB) and handler ($A20A): when hit by a player shot it removes both, plays
-  sound $11, lowers `$0588` and calls a counter routine ($A91E). The only code that spawns type 9 is
-  `$B4C4`, which spawns it near the top of the screen (Y $20) on a timer and which nothing calls, so
-  the handler and $A91E never run. Read from the code; not checked in the emulator.
+  routines ($CE9E, $CF12) that nothing calls. Read from the code; in the recordings, and in a
+  further 20,000 frames of random play, no instruction in any of these ranges ran.
+* **Quick Shot: a bonus saucer that never comes.** Entry 9 of the object type table ($A001, bank
+  $081) names a complete record ($A1FB) and handler ($A20A): a one-frame object that moves right
+  about a pixel a frame and is freed at the right edge. When a player shot hits it, it removes
+  both, plays sound $11, lowers `$0588` and calls $A91E, which adds a life (`INC $05A2`, redrawn
+  by $B573). The only code that spawns type 9 is `$B4C4`: it counts frames in `$059D` and
+  `$059E`, and each time `$059E` reaches `$059F`, which `InitLevelVariables` sets to $0C (about
+  13 seconds), it spawns the object at the left edge near the top of the screen (X 0, Y $20).
+  Nothing calls `$B4C4`, so the handler and $A91E never run, and the object's picture, a yellow
+  flying saucer (sprite frame 1, four tiles at $104080-$1040FF), is never displayed. Checked in
+  the emulator with a copy of the ROM patched to call `$B4C4` once a frame: a small saucer crossed
+  the top of the screen in about 250 frames, twice in the first minute, and shooting it raised the
+  lives from 3 to 4 (pictures `wiki/images/Quick_Shot_unused_saucer.png` and
+  `Quick_Shot_saucer_in_play.png`).
 * **Fungi: a title loop after an `RTS`.** The start-up at $CB50 calls `TitleScreenStub` ($CB5A,
   bank $02E), which is a lone `RTS`. The bytes after it ($CB5B-$CB83) are a complete title loop:
   request song 0, load stage 0, switch the screen on, then each frame call $A2E6 (bank $02D), which
-  on a timer queues one of two 6 x 2 tile blocks in turn (apparently a blinking prompt), until Start
-  is pressed. Nothing points to $CB5B, so it never runs, and $A2E6 is called only from it. Read from the code; not forced in the
-  emulator.
-* **Leap: game routines with no caller.** Bank $097 holds routines that nothing calls: $AE51 loses
-  a heart and either respawns the frog or ends the game; $AE7E counts calls in `$0599` and every
-  third time plays sound $11, adds a heart (`INC $0592`) and queues three tiles through $B7E4; five
-  routines at $B982-$BB5C fill the spawn record with object types 0-4 and spawn them; a timer at
-  $B70F and a counter at $B7B2; and eleven small routines at $AC70-$ACEC. Entries 1-4 of the map
-  number table $B7D9 are never read either, because its index `$0571` is only ever 0. Read from the code; not checked in the emulator.
+  every 24 frames copies a 12 x 2 tile block to row 20 of the screen from row 16 or row 20 of the
+  stage in turn (a blinking prompt), until Start is pressed. Nothing points to $CB5B, so it never
+  runs, and $A2E6 is called only from it. Checked in the emulator with the `RTS` changed to `NOP`
+  in a copy of the ROM: the game opens on stage 0 without its maze (bricks, the clock and the
+  SCORE and LEVEL labels) and waits for Start, and $A2E6 runs every frame, but nothing blinks,
+  because both rows are plain bricks on this stage. The loop was written for a title picture that
+  the game no longer has.
+* **Leap: game routines with no caller.** Bank $097 holds routines that nothing calls: $AE51 takes
+  one heart and either respawns the frog or ends the game; $AE7E counts calls in `$0599`, shows
+  the count as a three-tile meter through $B7E4 and every third time plays sound $11 and adds a
+  heart (`INC $0592`); five routines at $B982-$BB5C fill the spawn record with object types 0-4
+  and spawn them; a timer at $B70F and a counter at $B7B2; and nine small routines at
+  $AC70-$ACEC, three of which add 100, 300 and 500 to the layer count. Entries 1-4 of the map
+  number table $B7D9 are never read either, because its index `$0571` is only ever 0. Checked in
+  the emulator with copies of the ROM patched to call one routine when Select is pressed during
+  play: the third call of $AE7E gave a fifth heart, and its meter tiles landed at PPU $2089, which
+  in this game is part of the scrolling tower, so stray "2" tiles appeared among the platforms;
+  $B982 put a second frog on the screen, and $BA40, $BA9F and $BAFE one more platform each (a
+  green one, a grey one and a spiked one); $AE51 took one heart per call (a normal hit takes
+  three) and, called in mid-play, broke up the picture. The meter routine is also in Free Throws
+  ($A948).
 * **Globs: ring 4 is never redrawn.** `RotateRingsFromPad` ($D577, bank $136) rotates ring 4 (the
   40 slots at `$0B80`) with `RotateRing4Left`/`Right`, which set its redraw flag `$0741`, and
   `CopyRingsToGrid` copies it into the cell grid. But `UpdatePlay` calls only `DrawRing0Step` to
   `DrawRing3Step` ($C1E3-$C1EC); ring 4's draw routines ($D965, and $D981 called only from it)
-  have no caller. If ring 4 holds balls, rotating it would change the grid without changing the
-  screen; not checked in the emulator. A block after `JMP $C702` at $C6DD in `MatchOrStickBall`
-  ($C6E0-$C6FE, with the routines $C76E, $C780, $CAC0 and $CAE6 that only it calls) is reached by
-  nothing.
+  have no caller. In play this stays hidden: a ball that reaches ring 4 sticks on a game-over
+  cell and ends the game in the same frame, before the rings turn again. Checked in the emulator
+  with a ball put into ring 4 in a save state and Left held: the ball was never drawn,
+  `RotateRing4Left` moved it five cells round the grid (one step about every 110 frames), and
+  when it reached a game-over cell the game ended with nothing to be seen at the rim. A block
+  after `JMP $C702` at $C6DD in `MatchOrStickBall` ($C6E0-$C6FE, with the routines $C76E, $C780,
+  $CAC0 and $CAE6 that only it calls) is reached by nothing.
 * **Free Throws: a meter and a sound-effect engine with no caller.** The routine at $A948 (bank
   $13B) would draw a three-step meter (one of four 3-tile rows, picked by `$0599`) at PPU $2089;
   nothing calls it. A small sound-effect engine that writes the square-1 registers directly
   (from $D967, like the shared engine's `PlaySfx`/`UpdateSfx` with its variables at $0550-$056B)
-  never runs either. Read from the code; not checked in the emulator.
+  never runs either. Checked in the emulator with copies of the ROM patched to call them during
+  play: the meter routine changed three tiles in the crowd above the court, one more per step
+  (its tile numbers, $00 and $13, are not meter tiles in this game; Leap has the same routine),
+  and the engine played its effects 1 to 6 through `$4000-$4003` (two short runs of notes and
+  four swept tones).
 * **Shared engine: three sound effects never played.** `PlaySfx` ($D839, bank $01E) is called
   only with effects 1, 3, 4 and 5. Effect 6 is started only by the routine at $D55E and effect 1
   also by $D522, neither of which is called, and effects 2 ($D8F9) and 7 ($D930) by nothing. Read
   from the code; not played in the emulator.
 * **Shared engine: more routines that never run.** The wave-enemy spawner of Air War and Aero
-  Engine (`SpawnWaveEnemy`, $FD84, bank $01F) places each enemy by one of six entry modes from the
+  Engine (`SpawnWaveEnemy`, $FD74, bank $01F) places each enemy by one of six entry modes from the
   table at $FD91, but the 22 formation records of the two games (bank $015 $B519-$B63E, bank $016
   $B2FE-$B3BE) use only modes 0, 2 and 3, so the placement code of modes 1 ($FDBA) and 4 ($FDEC)
   never runs (mode 5 is a bare `RTS`). Pipelines (bank $019) has three routines with no reference:
@@ -855,8 +1160,12 @@ address anywhere in the game's ROM window.
   Butterfly Catch (bank $018) has a palette-cycling routine at $B9DF, like the one at $B9C9 before
   it, that nothing calls. In bank $01E a routine at $DAB8, which would store a direction's velocity
   at speed 8 straight into an object's speed bytes, has no reference; its twin
-  `GetDirectionVelocitySpeed8` ($DA70) is reached only for speed 8, which no recording used. Read
-  from the code; not checked in the emulator.
+  `GetDirectionVelocitySpeed8` ($DA70) is reached only for speed 8, which no recording used.
+  Checked in the emulator for the two entry modes, with the mode byte of Air War's mode-0
+  formations changed in copies of the ROM: with mode 1 (X in steps of 8, Y $D4, the bottom of the
+  screen) the first waves never came into view, and with mode 4 (Y taken from `$E2`) they came
+  down as with mode 0. The other routines are read from the code; none of their instructions ran
+  in the recordings.
 * **Chuck Holes: level-grid slots.** Each level grid is stored in a 240-byte slot, but the copy
   into RAM takes only $E8 bytes, so the last 8 bytes of every slot are never read.
 * **Shared library code with no caller.** Several games carry the kernel's trig-like tables
@@ -892,7 +1201,10 @@ address anywhere in the game's ROM window.
   scales a vector by two such entries ($E77D in Paint, table $C5BE). In Flying Fish ($EC1B,
   $E77D), Bull's Eye ($EB0F, $E671), Egg Catcher ($EB05) and the shared engine ($EA6C) the `CLC`
   is followed by no `ADC` of a table address (`ASL / ROL` twice, then `LDA $04 / CLC / STA $04`),
-  so the pointer would be 4 × the number, in zero page. None of these copies is called. Read from the code; not checked in the emulator.
+  so the pointer would be 4 × the number, in zero page. None of these copies is called. Checked
+  in the emulator by calling Egg Catcher's copy with A = 5 in a patched copy of the ROM: the
+  pointer became $0014 and the object's four speed bytes were taken from RAM `$14-$17`. No
+  instruction of any copy ran in the recordings.
 * **Duplicated banks.** Sky Mission $3B6C00-$3B79F3 (bank $1DB) is a byte-for-byte copy of
   $3BAC00-$3BB9F3 (bank $1DD), and Jewels $376000-$37717D (bank $1BB) is a copy of
   $374000-$37517D (bank $1BA). No recording reads the copies.
@@ -920,21 +1232,28 @@ address anywhere in the game's ROM window.
   subtracts 9 instead of 10 (`SBC #$09` at $D3EA), so the bonus also comes out 10,000 too high on
   screen whenever that digit carries. Checked in the emulator with the score set to 90000: a time
   bonus of 13200 gave a total of 113200.
-* **Globs: the match counter runs off its digit table.** `DrawCounterTens` ($C8CA, bank $136) takes
-  the tens digit's tile from an 11-entry table with `MatchTens` as the index, and nothing limits
-  that value or ends the game on it. From the 110th match of one game the tile would come from the
-  unused random list that follows the table. Read from the code; no recording got that far.
+* **Globs: the match counter runs off its digit table.** `DrawCounterTens` ($C8C6, bank $136) takes
+  the tens digit's tile from an 11-entry table ($D46C: the digits 0 to 9 and 0 again) with
+  `MatchTens` as the index, and nothing limits that value or ends the game on it. At 100 matches
+  the counter starts again at 00, and from the 110th match of one game the tile comes from the
+  unused random list that follows the table ($D477). Checked in the emulator with `MatchTens` set
+  in a save state and the next match scored in play: the tens digit was 0 at 100, a blank tile
+  at 110 and 120 ($06, $0A) and a green ball at 130 ($02). No recording got that far in play.
 * **Pool Pro: the collision angle table is read past the end of a row.** The table at $D21E (bank
   $10E) has rows of 9 bytes for distances 0-8, but the positions it is looked up with are taken at
   the end of the movement pass, when each ball may have moved one more step, so a distance of 9
   occurs. Column 9 of a row is column 0 of the next row, which is always 0. Seen in the emulator
   (lookups 0/9, 1/9 and 2/9 in long runs of random play). The lookups by speed can go further
   past the row, since speeds reach about 10.
-* **Drop and Stock: the tallest stack runs off the tables.** Read from the code, not confirmed in
-  the emulator: when the player stands on a stack of 9 crates and presses A empty-handed, the row
-  number for the cell lookup (`GetCellAtPixel`, $D64B, bank $18E) underflows to 15 and reads past
-  the 11-entry row table into the crate X table; and a crate thrown onto a 9-crate column is
-  written outside the 81-cell grid.
+* **Drop and Stock: the tallest stack runs off the tables.** When the player stands on a stack of
+  9 crates and presses A empty-handed, the row number for the cell lookup (`GetCellAtPixel`,
+  $D64B, bank $18E) underflows to 15 and reads past the 11-entry row table ($D70F) into the crate
+  X table; and a crate thrown onto a 9-crate column is written outside the 81-cell grid
+  (`$0A00-$0A50`). Checked in the emulator with a staircase of crates set up in a save state
+  (columns of 0 and 9 down to 2 crates; a full bottom row would be cleared): on the 9-crate
+  column, A took its row from $D71E and picked up the top crate of the 2-crate column seven
+  columns away. A crate thrown onto a 9-crate column was stored at `$0A53` (`STA $0A00,Y` at
+  $D15E) and vanished: it is not drawn, and nothing read that byte afterwards.
 * **Bandit Racer: the status panel is copied with twice its length.** `BanditRacerDrawTileRect`
   ($B062, engine bank $011) copies rows of tiles to a nametable; it takes the row length less one in
   `$07` and the number of rows in `$06`. `BanditRacerDrawStatusPanel` ($B0D2) asks for 6 rows with
@@ -961,7 +1280,10 @@ address anywhere in the game's ROM window.
   compared with a 50th pair at $B88F/$B890. Those bytes begin a second cell table that nothing
   refers to (49 pairs at $B88F-$B8F0: the same grid moved 16 pixels down and right). A placed
   submarine always stands on a cell, so the search ends before that: the recordings that reached the
-  battle never read $B88F or $B890. Read from the code; not forced in the emulator.
+  battle never read $B88F or $B890. Checked in the emulator with the four positions set in a save
+  state before the battle: with every submarine on a cell neither byte was read; with one moved a
+  pixel off its cell, the compare at $AAA6 read $B890 with index 49, nothing matched, and the
+  routine returned at $AB2F without marking that submarine or the ones after it on the board.
 * **Rainbows: the sparkle reads one byte past its table.** The sparkle animation ($C53C, bank $1F6)
   adds 1 to its step every 5 frames and loads the sprite number from the 4-byte table at $C581 ($19,
   $1A, $1B, $1C) with the new step, 1-4, as the index ($C554). At step 4 the load takes the byte
@@ -975,28 +1297,78 @@ address anywhere in the game's ROM window.
   map-object spawner, the only other source of a type, cannot run, because it needs the map scroll
   flag `$87` = $80, which only the uncalled free-scroll routine sets, and the game never loads a
   map. A copy of `SpawnGameOverObject` ($AA1E) that would create type $17 instead of $18 ($A9C2) and
-  a set-up routine at $ADF6 are not called either. Read from the code; not checked in the emulator.
+  a set-up routine at $ADF6 are not called either. Checked in the emulator with a copy of the ROM
+  in which the pause sign's spawn creates type $16 instead ($AD43): Start then put an object with
+  sprite frame 8, a small slanted dark-blue shell, at the ship's position; it never moved, its
+  handler at $A3DF ran once a frame, and it stayed until all objects were cleared.
 * **Earth'sstarfighter: states no object reaches, and a routine block with no caller.** The state
   tables of object types 6 and 8 ($C3E0 and $C426, bank $05E) have entries that are never used:
   states 2, 3, 7 and 8 of type 6 (two lone `RTS`, $C98A and $C994) and states 2-8 of type 8
   (handlers $CBB6-$CBC0). The spawn lists of the four rounds create type 6 with state 0, 4 or 6 and
   type 8 with state 0, a hit sets state 9, and the handlers only step 0 to 1, 4 to 5 to 0, 6 to 5
-  and 9 to 13. The first entry of the demo's input table ($E52C, bank $05F) is skipped, because the
-  index is stepped before the first read. The fixed bank holds a block of seven routines that
+  and 9 to 13. The first entry of the demo's input table ($E52C, bank $05F) is skipped, because
+  the index is stepped before the first read (seen in a trace of the demo: the first reads use
+  index 2; the read flag on $E52C in the recordings is the discarded read after the `RTS` in
+  front of the table). The fixed bank holds a block of seven routines that
   nothing calls ($FD5F-$FE7B: one writes $0F to `$4034`, sets the PPU address to $3F01 and writes
   $03 to `$4014`; a 24-bit add; number formatting), and an entry in front of `DrawMetasprite`
   ($FACE, which would first subtract `$50-$53` from the position) that no call uses. Read from the
-  code; not checked in the emulator.
+  code; in the recordings the table words of these states were never read and no instruction of
+  these handlers or routines ran.
+* **Fun Moves: the character never cheers.** The character beside the board (object type 6, handler
+  $A47B, bank $0FC) picks its cheering frames only while a match flashes (play phase 1). But the
+  handler of the pieces (type 3, $A2E2) returns to the object loop with X changed by
+  `DrawMatchFrame`, to twice the match index, so the loop goes on from another slot and skips the
+  character's slot until the flash is over. The sad frames for the end of the game are never shown
+  either: `ShowGameOver` ($B92E) clears all objects in the same step that sets the game-over phase.
+  Seen in the emulator with a trace of the object loop: the character kept its two standing frames
+  through a double match. The kernel's pause routine (`HandlePause`, $E8E7) has no caller, so Start
+  does nothing during play and the PAUSE panel is never seen.
+* **Matching Diamonds: PRESS START is prepared but never drawn.** `ShowTitleScreen` ($C251, bank
+  $0CE) stores sprite $30 with the position ($68, $D8) and then sprite $31 with ($98, $D8) in the
+  cursor's variables (`$0600/$0603/$0605`) on every frame of the visible half of a 60-frame blink
+  ($C29E-$C2B9), but never calls `DrawCursor` ($C90F) or `DrawSpriteAt`. The two sprites, PRESS and
+  START (16 tiles at $191200-$1913FF), never appear, and the title has no text. With the two calls
+  put in, in a copy of the ROM (30 bytes at file $19C29E), PRESS START shows at the bottom of the
+  title (`wiki/images/Matching_Diamonds_unused_press_start.png`).
+* **Drop and Stock: an item that never appears.** `UpdateItemAppear` ($D16E, bank $18E) picks the
+  item from a random number 0-15 ($D192): 0-4 give type 1 (the shoes, sprite $43), and both other
+  ranges give type 3 (`LDA #$03` at $D19E and at $D1AE; the spinning disc, sprites $44-$47). Type 2,
+  the hamburger (sprite $48, tiles $316D40-$316DBF), is drawn by `DrawItem` ($D1C0, its branch at
+  $D20B) and handled when it is collected, but nothing sets it. One of the two `LDA #$03` was
+  probably meant to be `LDA #$02`. Read from the code.
+* **Wake the Baby: VICTORY can never be shown.** After a level `AdvanceLevel` (bank $12E) adds 1 to
+  the level number and shows the VICTORY box (`ShowAllLevelsDone`, $C2DA; sprite frame 7, tiles
+  $254AC0-$254C9F) only if the number is then $16 or more (`CMP #$16` at $C2D0). The game stops
+  after its 21st level, when the number is $15, so the test never passes and the game returns to the
+  instruction screen without a word; the test is apparently one too high. Checked in the emulator: a
+  run started at the last level with the level counted as solved went straight back to the
+  instructions, and the box appeared only when the level number was set one too high
+  (`wiki/images/Wake_the_Baby_unused_victory.png`).
+* **Egg Catcher: one explosion frame is skipped.** The explosion's frame list ($B3A4, bank $185) is
+  19, 20, 21, 22, 23, 22, 25, 26. Frame 24 (the fireball with a large dark hole, tiles
+  $301460-$30151F) is in no list; the second 22 is apparently a slip for it, so the fireball closes
+  up again for a moment before it fades (`wiki/images/Egg_Catcher_unused_explosion.png`). Read from
+  the data.
 * **Small routines with no caller.** No `JSR`, `JMP`, branch, word or immediate pair leads to any of
-  these; read from the code, not run in the emulator. Ricochet $B2CF (bank $155) steps a three-frame
+  these, and none ran in the recordings. Ricochet $B2CF (bank $155) steps a three-frame
   animation every 8 frames and draws two sprites from the tables $B41B and $B41E ($1E-$20 and
   $21-$23) at Y $C0, moving left, and sprite $24 at ($80, $70) once `$06D2` is 1; its variables
-  `$06D0-$06D4` are otherwise only cleared. Paddle Ball $C621 (bank $0DE) loads stage 0 and waits in
-  a frame loop for the A button; on the press it draws an 8 x 2 tile block and returns. It is the
-  only caller of the kernel's screen block routine ($E986) in that game. Matching Diamonds $A44D
-  (bank $0CD) draws sprite 9 at `$0628`/`$0627`, and $A805 queues three 1 x 1 screen blocks. Patch'n
-  Go $D29D (bank $16E) counts `$0830` up to $18 and draws sprite frames $33 and $34 at ($78, $77)
-  and ($98, $77). Go Bang $CD02 (bank $176) draws sprite 2 at Y $20 or sprite 3 at Y $40, X $E4,
-  chosen by the difficulty `$0884`. Sky Mission $AEE3 (bank $1DD) loads a stage's word from the
-  table $B305, as the used code at $A2A0 does. Paint has two stubs, `JSR $B7F7 / RTS`, after the
-  velocity routines of its two creatures ($A43D and $A653, bank $1C1).
+  `$06D0-$06D4` are otherwise only cleared. Called once a frame in a patched copy of the ROM, it
+  walks the pink brick and the red ball across the bottom of the screen and then shows the word
+  START: an opening for each level, made of the sprite frames the game otherwise never draws.
+  Paddle Ball $C621 (bank $0DE) loads stage 0 and waits in a frame loop for the A button; on the
+  press it draws an 8 x 2 tile block and returns. It is the only caller of the kernel's screen
+  block routine ($E986) in that game, and the start-up calls the lone `RTS` after it instead
+  ($C683); called in its place it shows the empty playfield until A is pressed. A second wait
+  loop in front of it ($C5DA) has no caller either. Matching Diamonds $A44D (bank $0CD) draws
+  sprite 9 at `$0628`/`$0627`, and $A805 queues three 1 x 1 screen blocks, which blank three
+  cells of the board. Patch'n Go $D29D (bank $16E) counts `$0830` up to $18 and draws sprite
+  frames $33 and $34 at ($78, $77) and ($98, $77): patched in, the words STAGE 1 stand in the
+  middle of the screen for the first 24 frames of a level. Go Bang $CD02 (bank $176) draws
+  sprite 2 at Y $20 or sprite 3 at Y $40, X $E4, chosen by the difficulty `$0884`: the words
+  EASY and HARD as sprites, beside the label the game draws in the background. Sky Mission $AEE3
+  (bank $1DD) loads a stage's word from the table $B305, as the used code at $A2A0 does. Paint
+  has two stubs, `JSR $B7F7 / RTS`, after the velocity routines of its two creatures ($A43D and
+  $A653, bank $1C1). The first five were run in the emulator; the last two are read from the
+  code.

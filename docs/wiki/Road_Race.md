@@ -68,8 +68,8 @@ The game's stage table has 2 entries. Each picture shows one entry, drawn by mak
 
 ## Technical
 
-- **Big wrecks can lose points.** Wrecking a 500-point car adds 5 to the hundreds digit, but the carry routine ($C9CA, bank $0BE) sets a digit of 10 or more to 0 instead of taking 10 from it, so with 600-900 in the hundreds the wreck loses 100-400 points. Read from the code, not reproduced in play.
-
 Program `g15_road_race`, ROM $160000-$17FFFF. Built on the [JungleTac kernel](JungleTac_kernel.md).
+
+- **A 500-point wreck can be worth as little as 100.** Wrecking a 500-point car adds 5 to the hundreds digit, but the carry routine ($C9CA, bank $0BE) sets a digit of 10 or more to 0 instead of taking 10 from it. A 500-point wreck removed while the hundreds digit of the score is 6 to 9 therefore only rounds the score up to the next thousand: it is worth 400 to 100 points, and the score itself never goes down. Checked in the emulator with the hundreds digit and a wreck set up in a save state: 600, 700, 800 and 900 each became 1000, while 200 became 700.
 
 *Categories: VG Pocket 50-in-1, Racing games*

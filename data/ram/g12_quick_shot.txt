@@ -122,10 +122,10 @@
 0599 TargetX ; X of the creature or barrier tested
 059A TargetY ; Y of the creature or barrier tested
 059B OverlapFlag ; 1 when CheckOverlapX (and CheckOverlapY) find an overlap; CheckNearBarrierColumn the same
-059C LevelUnused059C ; cleared by InitLevelVariables only, never read
-059D LevelUnused059D ; cleared by InitLevelVariables only, never read
-059E LevelUnused059E ; cleared by InitLevelVariables only, never read
-059F LevelUnused059F ; cleared by InitLevelVariables only, never read
+059C SaucerActive ; bonus saucer (object type 9): 1 while it is out, set by its spawn routine $B4C4 and cleared by its handler $A20A when it is shot; $B4C4 has no caller, so the game only ever clears it (InitLevelVariables)
+059D SaucerFrameCount ; bonus saucer: frame count, stepped to $40 by $B538 (called only from the uncalled $B4C4), then cleared with SaucerTickCount + 1; otherwise only cleared by InitLevelVariables
+059E SaucerTickCount ; bonus saucer: number of 65-frame ticks; $B4C4 spawns the saucer when it reaches SaucerInterval; otherwise only cleared by InitLevelVariables
+059F SaucerInterval ; bonus saucer: ticks between two saucers, set to $0C by InitLevelVariables ($ABDF/$ABE1; 12 x 65 = 780 frames); read only by the uncalled $B4C4. Seen working in the emulator with $B4C4 patched in
 05A0 HitObjectSlot ; RunPlayer: slot X of the player saved (STX) while the object that hit it is cleared, then reloaded for ClearObject
 05A1 HitFound ; 1 when a shot or drop has hit (CheckShotHitsCreature, CheckDropHitsBarrier); stops the loops
 05A2 LivesOnes ; lives ones digit: InitGameVariables 3, LoseLife decimal - 1, DrawLives

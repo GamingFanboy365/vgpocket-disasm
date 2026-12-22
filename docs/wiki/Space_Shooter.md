@@ -70,6 +70,10 @@ The game's stage table has 2 entries. Each picture shows one entry, drawn by mak
 
 Program `g27_space_shooter`, ROM $290000-$29FFFF; built on the [JungleTac kernel](JungleTac_kernel.md).
 
+![The unused START (sprite frame 19) drawn in place of the area-select cursor in a patched copy of the ROM.](../../wiki/images/Space_Shooter_unused_start_in_place.png)\
+*The unused **START** (sprite frame 19) drawn in place of the area-select cursor in a patched copy of the ROM.*
+
 - The kernel's trig-like tables (bank $14E, $D048-$D58A) are linked into the game, but nothing calls the code that uses them.
+- Sprite frames 2 and 19 (the score in one piece and **START**, see [Graphics not seen in testing](#graphics-not-seen-in-testing)) are drawn by no code. Both frames draw correctly when the area-select cursor is given their numbers in a patched copy of the ROM ($29C181 = $02 or $13).
 
 *Categories: VG Pocket 50-in-1, Shooting games*

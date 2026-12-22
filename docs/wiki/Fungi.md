@@ -70,10 +70,13 @@ The game's stage table has 1 entry. Each picture shows one entry, drawn by makin
 
 ## Technical
 
+![The unused title loop, forced to run in a copy of the ROM: stage 0 without its maze, waiting for Start.](../../wiki/images/Fungi_unused_title_loop.png)\
+*The unused title loop, forced to run in a copy of the ROM: stage 0 without its maze, waiting for Start.*
+
 Program `g11_fungi`, ROM $040000-$05FFFF; built on the [JungleTac kernel](JungleTac_kernel.md).
 
 - **Level count.** The level number ($06D0) runs from 0 to 14, so the game has 15 levels. Each has its own list of maze cells, a cell count and a start position for the player (tables at $C11A-$C174, bank $02E). When a level is finished the number goes up by 1; when it reaches 15 the code calls $A29B instead of starting another level ($CC03-$CC16). Levels after the first were not seen in the emulator.
-- **A title loop that never runs.** The start-up calls `TitleScreenStub` ($CB5A, bank $02E), which is a single `RTS`. The bytes after it are a complete title loop: it plays song 0, loads stage 0 and then, each frame, calls a routine at $A2E6 that alternately draws one of two 6 x 2 tile blocks (apparently a blinking prompt) until Start is pressed. Nothing jumps past the `RTS`, so none of it runs. Read from the code; not forced in the emulator.
+- **A title loop that never runs.** The start-up calls `TitleScreenStub` ($CB5A, bank $02E), which is a single `RTS`. The bytes after it are a complete title loop: it plays song 0, loads stage 0 and then, each frame, calls a routine at $A2E6 that every 24 frames copies one of two 12 x 2 tile blocks to row 20 of the screen (apparently a blinking prompt) until Start is pressed. Nothing jumps past the `RTS`, so none of it runs. Forced to run by changing the `RTS` to `NOP` in a copy of the ROM, it shows only the empty brick field with the clock and the **SCORE** and **LEVEL** labels and waits for Start; nothing blinks, because both blocks are plain bricks on this stage. The title picture it was written for is not in the game.
 - Bank $022 holds 12 two-colour tiles of letter-like shapes ($044006-$04417F) and is otherwise empty; nothing in the recordings fetched or read it.
 
 *Categories: VG Pocket 50-in-1, Wits games*

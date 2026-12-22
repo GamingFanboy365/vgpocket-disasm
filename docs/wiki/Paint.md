@@ -107,7 +107,7 @@ The game's stage table has 13 entries. Each picture shows one entry, drawn by ma
 Program `g42_paint`, ROM $380000-$38FFFF; built on the [JungleTac kernel](JungleTac_kernel.md).
 
 - A free-scroll routine at $D0F4, which would scroll the map with the d-pad, is never called.
-- **Sound effects never played.** The game only requests the music (sound $28) and sound $08, so its effects $06, $07, $09 and $0A are never heard. Read from the code; not checked in the emulator.
+- **Sound effects never played.** The game's code only requests the music (sound $28) and sound $08, so its effects $06, $07, $09 and $0A are never heard. Checked in the emulator: in five runs of 9,000 to 15,000 frames the driver was only ever given the music and sound $08.
 - All 13 stage records use nametable layout 1, so the kernel's drawing code for layouts 0, 2 and 3 never runs.
 
 *Categories: VG Pocket 50-in-1, Wits games*

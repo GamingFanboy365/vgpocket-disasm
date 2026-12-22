@@ -60,7 +60,15 @@ Random play never cleared level 1. The **PASS** screen and levels 2-10 were reac
 
 ### Probable title screen
 
-The tiles at $2A4500-$2A4FFF hold **START** in large letters, in two versions, together with picture tiles (rounded shapes and hill-like shapes), and the tiles at $2A2EA0-$2A37FF hold parts of large cartoon faces with eyes, smiles and frowning eyebrows. None of these was displayed in any run. The game starts directly in level 1 when chosen from the menu and starts a new game straight after **GAME OVER**, so a title screen with a **START** prompt is apparently never shown on the VG Pocket.
+![The unused opening: the red ball and the pink brick moving along the bottom of the screen, drawn by the routine at $B2CF in a patched copy of the ROM.](../../wiki/images/Ricochet_unused_opening.png)\
+*The unused opening: the red ball and the pink brick moving along the bottom of the screen, drawn by the routine at $B2CF in a patched copy of the ROM.*
+
+![The same routine then shows START in the middle of the screen.](../../wiki/images/Ricochet_unused_start_sign.png)\
+*The same routine then shows **START** in the middle of the screen.*
+
+The tiles at $2A4500-$2A4FFF hold **START** and other sprites the game never draws, and the tiles at $2A30A0-$2A379F hold three pink bricks with angry faces, each with a smiling red ball on top (see [Graphics not seen in testing](#graphics-not-seen-in-testing)). None of these was displayed in any run of the unpatched game. The game starts directly in level 1 when chosen from the menu and starts a new game straight after **GAME OVER**.
+
+The **START** sign, the brick and the ball belong to an unused opening for each level: a routine at $B2CF that nothing calls walks the pink brick and the red ball across the bottom of the screen and then shows **START**. It was seen by calling the routine once a frame in a patched copy of the ROM. The faces are on a screen that is never shown and that no code copies from; they are apparently left from a title screen.
 
 ### Eleventh brick layout
 
@@ -69,7 +77,7 @@ The tiles at $2A4500-$2A4FFF hold **START** in large letters, in two versions, t
 
 The game has eleven brick layouts, but only ten are played: when the tenth level is cleared the game ends as completed, and the eleventh layout is never loaded. It is a wall of blue bricks with pink bricks along the top and the right-hand side. It can be seen by changing the game's starting level to the eleventh entry in a copy of the ROM (file offset $2ACC14, $00 to $0A).
 
-The "next level" item has code for the end of the game that never runs: for the last level it branches past four instructions ($AEF0-$AEF9, bank $155) that would set the game-complete flag and end the level, and nothing else reaches them. Each layout is also stored in 224 bytes of which only 208 are copied, so the last 16 bytes of each are never read; in levels 7 and 8 they hold one more row of the pattern. Read from the code; not checked in the emulator.
+The "next level" item has code for the end of the game that never runs: for the last level it branches past four instructions ($AEF0-$AEF9, bank $155) that would set the game-complete flag and end the level, and nothing else reaches them. Each layout is also stored in 224 bytes of which only 208 are copied, so the last 16 bytes of each are never read; in levels 7 and 8 they hold one more row of the pattern. Checked in the emulator with the item placed above the paddle in a save state: on the last level the "next level" item does nothing when caught, and play goes on. The unread rows are read from the data.
 
 ## Graphics not seen in testing
 
@@ -109,6 +117,6 @@ Program `g28_ricochet`, ROM $2A0000-$2AFFFF; built on the [JungleTac kernel](Jun
 - Several items share the same code: there are four copies of "lose a ball", three of "one more ball" and two each of "strong ball" and "wider paddle".
 - The kernel's trig-like tables ($E000-$E529) are linked into the game, but nothing calls the code that uses them.
 - Two 10-byte tables of brick counts per level ($CAD3 and $CADD, bank $156) are never read: the game scans the grid to see whether a level is cleared (`CheckBricksLeft`, $D812), and it still counts broken bricks in $0677 without using the count. A 16-byte table at $D3EB has no reader either.
-- A routine at $B2CF (bank $155) that nothing calls would step a three-frame animation, draw two sprites moving left low on the screen (sprites $1E-$20 and $21-$23, Y $C0) and show sprite $24 in the middle of the screen once a flag ($06D2) is set. Its variables are otherwise only cleared. Read from the code; not run in the emulator.
+- A routine at $B2CF (bank $155) that nothing calls would step a three-frame animation, draw two sprites moving left low on the screen (sprites $1E-$20 and $21-$23, Y $C0) and show sprite $24 in the middle of the screen once a flag ($06D2) is set. Its variables are otherwise only cleared. Called once a frame in a patched copy of the ROM, it walks the pink brick and the red ball across the bottom of the screen and then shows **START** (see [Probable title screen](#probable-title-screen)).
 
 *Categories: VG Pocket 50-in-1, Wits games*

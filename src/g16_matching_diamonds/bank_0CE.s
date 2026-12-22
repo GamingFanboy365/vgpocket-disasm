@@ -75,7 +75,7 @@ ReturnToTitleScreen:
 ; data region $19C250-$19C250 (unused): bank 0CE $C250: RTS after JMP RunGame at $C24D; no branch or jump reaches it
     .byte $60
 ShowTitleScreen:
-; stage 2, sound 1; blinks two sprites $30/$31 once a second ($3C frames) until A is pressed
+; stage 2, sound 1; until A is pressed, for half of each $3C frames stores sprites $30/$31 (PRESS, START) and their positions in the cursor variables, but never calls DrawCursor or DrawSpriteAt, so nothing is drawn
     LDA #$00                    ; C251
     STA StageStartScrollY       ; C253
     LDA #$00                    ; C255

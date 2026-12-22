@@ -62,7 +62,9 @@ File:Go_Bang_stage_1.png|Stage 1
 </gallery>
 
 == Technical ==
+[[File:Go_Bang_unused_sprite_labels.png|thumb|The unused routine at $CD02 called in patched copies of the ROM: '''EASY''' (left) and '''HARD''' (right) drawn as sprites beside the board.]]
 Program <code>g32_go_bang</code>, ROM $2E0000-$2EFFFF; built on the [[JungleTac kernel]].
+* '''A sprite label for the level.''' A routine at $CD02 (bank $176) that nothing calls draws '''EASY''' or '''HARD''' as a sprite at the right of the board (sprite 2 at Y $20 or sprite 3 at Y $40, X $E4), chosen by the difficulty. The game now writes the word into the background there. Seen by calling the routine in patched copies of the ROM.
 * '''Five songs with no pointer, and a silent menu.''' The sound pointer table ($977E, bank $175) ends after sound $27. The bytes after it are five complete three-channel songs (headers $97CE, $9936, $9A59, $9B6F and $9D5C) that no pointer leads to; the same songs are in other games' sound banks. The difficulty screen asks for request $01, which leads to sound $29, whose pointer would be read from the first of these headers, so the driver finds no valid sound and the screen is silent.
 
 [[Category:VG Pocket 50-in-1]]

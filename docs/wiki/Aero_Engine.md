@@ -56,6 +56,8 @@ The game was only played from a changed copy of the ROM, and 832 bytes of its pi
 
 The engine keeps the sub-game number in RAM $90 and looks up per-game NMI and IRQ handlers in two ten-entry tables (CPU $C25E and $C272). Sub-game 4 has its own pair, $F84E and $F930. Most other sub-games share a default pair, so the hidden game was given its own interrupt code, apparently for screen effects during scrolling.
 
+Like [Air War](Air_War.md), the game has collection code for pick-up types $25 to $27 but only ever drops type $27 ($B6F7, bank $016), and an eight-entry speed table ($ABD1) of which one entry is read, so the ship always moves 4 pixels a frame. Both were checked in the emulator: a pick-up forced to type $25 in a copy of the ROM ($02D6B3) is invisible and gives the normal power-up, and the other table entries work when the index is poked.
+
 *Categories: VG Pocket 50-in-1, Unused content, Shooting games*
 
 ## References

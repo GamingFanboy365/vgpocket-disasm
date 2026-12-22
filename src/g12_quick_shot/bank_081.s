@@ -1032,7 +1032,7 @@ AddScoreAndDraw:
     RTS                         ; A91D
 ; data region $10291E-$10291E (unused): bank 081 $A91E: the opcode of JSR $A925 that begins the routine at $A91E (JSR $A925 / JSR $B573 / RTS), which the next line identifies: its only caller is JSR $A91E at $A251 in the handler $A20A of object type 9, a type spawned only by the uncalled routine $B4C4, so the handler never runs. No other operand or pointer in banks 080-08F gives $A91E (the byte pair $1E $A9 at $E000 of bank 08F is the bank's first byte and the opcode of the never-run LDA #$FF at $E001, not a pointer). Its only read flag is the dummy read after the RTS at $A91D
     .byte $20
-; data region $10291F-$10293C (unused): code: routine $A91E (from its second byte): JSR $A925 (counter $05A2 wraps at 10 into $05A3) and JSR $B573; its only caller is the JSR $A91E in the type-9 object handler $A20A, which never runs (no other JSR/JMP operand, pointer or immediate pair for $A91E/$A925 in banks 080-08F)
+; data region $10291F-$10293C (unused): code: routine $A91E (from its second byte), which adds a life: JSR $A925 (the lives counter $05A2, LivesOnes, wraps at 10 into $05A3) and JSR $B573, which redraws it (seen in the emulator with $B4C4 patched in: shooting the saucer raised the lives from 3 to 4); its only caller is the JSR $A91E in the type-9 object handler $A20A, which never runs (no other JSR/JMP operand, pointer or immediate pair for $A91E/$A925 in banks 080-08F)
     .byte $25,$A9,$20,$73,$B5,$60,$EE,$A2,$05,$AD,$A2,$05,$C9,$0A,$B0,$01
     .byte $60,$AD,$A2,$05,$38,$E9,$0A,$8D,$A2,$05,$EE,$A3,$05,$60
 SpawnPlayerDeathObject:
@@ -1316,10 +1316,10 @@ InitLevelVariables:
     STA FormationXFrac          ; AB9F
     STA FormationY              ; ABA2
     STA FormationX              ; ABA5
-    STA LevelUnused059C         ; ABA8
+    STA SaucerActive            ; ABA8
     STA FireTick                ; ABAB
-    STA LevelUnused059E         ; ABAE
-    STA LevelUnused059D         ; ABB1
+    STA SaucerTickCount         ; ABAE
+    STA SaucerFrameCount        ; ABB1
     STA MoveDownFlag            ; ABB4
     STA PassCount               ; ABB7
     STA ShotType                ; ABBA
@@ -1337,7 +1337,7 @@ InitLevelVariables:
     JSR InitBarriers            ; ABD9
     JSR PutAllCreaturesInFormation; ABDC
     LDA #$0C                    ; ABDF
-    STA LevelUnused059F         ; ABE1
+    STA SaucerInterval          ; ABE1
     LDA #$08                    ; ABE4
     STA FireInterval            ; ABE6
     JSR SetFormationSpeed       ; ABE9

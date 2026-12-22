@@ -55,7 +55,7 @@
 12E C2A7 PlayStateExit ; state 4: BlackOutScreen and return to PlayLevels
 12E C29E PlayStateAllDone ; state 5: ShowAllLevelsDone
 12E C2AB DrawPauseBanner ; sprite 2 at $80/$80; Start returns to state 0
-12E C2C0 AdvanceLevel ; level $0802 + 1, sound $15, state 4; state 5 after level $16
+12E C2C0 AdvanceLevel ; level $0802 + 1, sound $15, state 4; state 5 (ShowAllLevelsDone) only when the level is then $16 or more (CMP #$16 at $C2D0), which cannot happen: PlayLevels stops at $15, so VICTORY is never shown
 12E C2DA ShowAllLevelsDone ; sprite 7 at $80/$80; A sets state 4; goes on into ShowTimeUp
 12E C2EE ShowTimeUp ; sprite 4 at $80/$80 and the baby's portrait tiles (table $AD2D by baby $0803); A sets state 4
 12E C320 LoadLevel ; copies the level's 64-cell piece map to $08A0 and occupancy map to $0860 (pointer tables at $A56B/$A001 by level), resets the counters, cursor $50/$50, banner time $A1, time left 20

@@ -37,7 +37,8 @@ A panel to the right of the field:
 * '''NEXT''': '''15''' throughout testing, apparently the number still needed to reach the next level.
 
 == Unused content ==
-* '''A title screen.''' The ROM holds a large picture of crates with big dark lettering across it (tiles from $310020 to about $311BA0), and, among the sprites, the word '''START''' in grey between two arrow heads, '''◄ START ►''' (tiles at $317940-$317ABF). None of these tiles was displayed in any run. The game starts directly with '''GO''' when chosen from the menu and goes straight back to play after '''GAME OVER'''. The code has a title routine at $C16B, but nothing calls it: start-up goes straight to the game, so the routine and its tables ($D78C-$D868) are never used. The tiles above are probably its graphics; the routine was not run in the emulator.
+* '''A title screen.''' The ROM holds the pieces of a title picture (217 tiles in $310180-$311F9F) and, among the sprites, the words '''DANGER''' and '''ZONE''' in large orange letters, a sparkle and a small '''START''' (69 tiles in $316F80-$317ADF). None of these tiles was displayed in any run of the unpatched game, which starts directly with '''GO''' when chosen from the menu and goes straight back to play after '''GAME OVER'''. The code has a title routine at $C16C, but nothing calls it: start-up goes straight to the game, so the routine and its tables ($D78C-$D868) are never used. The routine was run in the emulator with a copy of the ROM that calls it in place of the game (file offset $31C165: <code>20 F7 C2</code> changed to <code>20 6C C1</code>). On a background of dark crate outlines, '''DANGER''' slides in from the right and '''ZONE''' from the left above it, an orange swoosh is drawn around the two words, a sparkle runs along it and '''START''' blinks below (see the picture under [[#Graphics not seen in testing|Graphics not seen in testing]]). The lettering reads '''ZONE''' over '''DANGER''', not the name the menu gives the game.
+* '''An item that never appears.''' The code that draws an item and the code that collects it handle three item types, but the code that makes one appear (<code>UpdateItemAppear</code>, $D16E, bank $18E) picks from a random number 0-15 at $D192 and gives the shoes (type 1) for 0-4 and the disc (type 3) for both other ranges: <code>LDA #$03</code> stands at $D19E and at $D1AE. Nothing sets type 2, the hamburger; one of the two was probably meant to be <code>LDA #$02</code>. Read from the code.
 * '''Songs.''' Songs $28, $2A and $2C are never requested by any code, and song $29 only by the uncalled title routine, so none of the four is heard.
 
 == Graphics not seen in testing ==
@@ -67,9 +68,11 @@ File:Drop_and_Stock_stage_1.png|Stage 1
 </gallery>
 
 == Technical ==
+[[File:Drop_and_Stock_9_crates_before.png|thumb|A column of nine crates, set up in a save state, with the boy on top.]]
+[[File:Drop_and_Stock_9_crates_after.png|thumb|After pressing A: the crate he lifts was taken from the two-crate column at the right, which has a gap now.]]
 Program <code>g35_drop_and_stock</code>, ROM $310000-$31FFFF; built on the [[JungleTac kernel]].
 * <code>CheckThrownCrateHitsItem</code> ($D244, bank $18E) has a loop with the wrong registers: it starts with <code>LDA #$00</code> where <code>LDX #$00</code> is needed, indexes <code>$0AE0,X</code> with an X it never sets, and ends with <code>INX / CMP #$02</code>, comparing A instead of X. This code was not seen running.
-* Read from the code, not confirmed in the emulator: on a stack of 9 crates, pressing A empty-handed makes the cell lookup (<code>GetCellAtPixel</code>, $D64B) use row 15 of an 11-entry row table, and a crate thrown onto a 9-crate column is written outside the 81-cell grid.
+* '''The tallest stack runs off the tables.''' On a stack of 9 crates, pressing A empty-handed makes the cell lookup (<code>GetCellAtPixel</code>, $D64B) use row 15 of an 11-entry row table, and a crate thrown onto a 9-crate column is written outside the 81-cell grid. Checked in the emulator with a staircase of crates set up in a save state (the stack has to reach the top of the screen first): on a column of nine crates, the highest possible, A picks up a crate from a different column, and a crate thrown onto such a column disappears.
 
 [[Category:VG Pocket 50-in-1]]
 [[Category:Wits games]]

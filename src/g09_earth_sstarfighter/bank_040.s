@@ -303,7 +303,7 @@ B040_8932:
     .byte $F4,$FC,$0F,$02,$FC,$FC,$10,$02,$04,$04,$11,$02,$F4,$04,$12,$02
     .byte $FC,$04,$13,$02,$04,$80
 B040_8981:
-; data region $080981-$0809AA (unused): metasprite records $48/$49, pointed to only by MetaspriteTable entries $48/$49: no code makes frame $48/$49 (immediates written to object frames are $29,$35,$37-$3B,$4A-$4D (+$4E round 4); spawn-list frames are 3-27,43,61,65 and animation +-1 / flash +2 keep them <=$44; code-made frames $1C-$28,$20-$23; player 0-2,$36,$45-$47)
+; data region $080981-$0809AA (sprite): metasprite records $48/$49, the two blink states of the PAUSE message: DrawPauseMessage ($E17D, bank 05F) toggles PauseBlink ($0644) and draws metasprite PauseBlink + $48 (ADC #$48 at $E194) at X $80, Y $70 while PauseGame ($E12D) holds the game after Start. No recording paused a round, so the records were never read there; seen in the emulator with Start pressed in round 1 (the blinking PAUSE, and the S tile $0AEEC0 that only these two records use is fetched). An earlier note here called them unused
     .byte $FC,$24,$11,$EC,$FC,$1E,$11,$F4,$FC,$35,$15,$FC,$FC,$36,$15,$04
     .byte $FC,$20,$11,$0C,$80
 B040_8996:

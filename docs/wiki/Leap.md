@@ -66,13 +66,19 @@ The game's stage table has 1 entry. Each picture shows one entry, drawn by makin
 
 ## Technical
 
+![The unused meter routine ($AE7E) called in a patched copy of the ROM: its tiles land in the scrolling tower as stray 2 digits (lower left).](../../wiki/images/Leap_unused_meter.png)\
+*The unused meter routine ($AE7E) called in a patched copy of the ROM: its tiles land in the scrolling tower as stray **2** digits (lower left).*
+
+![One of the unused spawn routines ($B982) called in a patched copy of the ROM: it puts more frogs on the screen.](../../wiki/images/Leap_unused_spawn_frogs.png)\
+*One of the unused spawn routines ($B982) called in a patched copy of the ROM: it puts more frogs on the screen.*
+
 Program `g13_leap`, ROM $120000-$13FFFF; built on the [JungleTac kernel](JungleTac_kernel.md).
 
 - Bank $99 (file $132000-$133FFF) is never mapped by the game. It holds a leftover piece of x86 machine code from a PC: after the two interleaved byte streams are put back together, the 8 KB contains 77 function starts (`55 8B EC`, push bp / mov bp,sp). See [Leftover development files](Leftover_development_files.md).
 - The A button is ignored during play: every frame, before the frog is moved, the play state clears A from the pad bits it reads. The frog's code still has actions for A and for A with Down, but they can never happen.
 - A free-scroll routine at $C499, which would scroll the map with the d-pad, is never called.
-- **Italic digits.** Bank $09D ($13A800-$13ACFF) holds the digits 0-9 as italic 16 x 16 sprites. Entries 45-54 of the game's sprite frame table draw them, but they were never seen in play, and which object (if any) uses those frames has not been traced.
+- **Italic digits.** Bank $09D ($13A800-$13ACFF) holds the digits 0-9 as italic 16 x 16 sprites. Entries 45-54 of the game's sprite frame table draw them, but no object's frame list holds those numbers, and the counters in the status bar are written with background tiles, so they are never shown.
 - **An unlisted map screen.** In bank $094 a map screen sits at $8AEB, just before the first of the screens that the screen pointer table ($8AAB) lists; no pointer leads to it. It is built only from metatiles 0-17, which no listed screen uses.
-- **Routines with no caller.** Bank $097 holds routines that nothing calls, among them one that takes away a heart and respawns the frog or ends the game ($AE51), one that every third call plays sound $11 and adds a heart ($AE7E), and five that spawn objects of types 0-4 ($B982-$BB5C). As in most games built on the same template, the kernel state "major 3" is never entered: only its own first state sets it.
+- **Routines with no caller.** Bank $097 holds routines that nothing calls, among them one that takes away a heart and respawns the frog or ends the game ($AE51), one that every third call plays sound $11 and adds a heart ($AE7E), five that spawn objects of types 0-4 ($B982-$BB5C), and nine small ones at $AC70-$ACEC, three of which would add 100, 300 or 500 layers as a bonus. Checked in the emulator with copies of the ROM patched to call one routine when Select is pressed: $AE51 took a single heart (a normal hit takes three), the third call of $AE7E gave a fifth heart, apparently a reward for every third pick-up of something that is no longer in the game, and the spawn routines put a second frog and extra platforms on the screen. As in most games built on the same template, the kernel state "major 3" is never entered: only its own first state sets it.
 
 *Categories: VG Pocket 50-in-1, Action games*

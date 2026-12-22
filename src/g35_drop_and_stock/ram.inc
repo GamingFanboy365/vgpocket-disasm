@@ -187,7 +187,7 @@ RowFlashTimer = $0858       ; FlashAndClearBottomRow: INC per frame, picks the f
 ItemAppearTimer = $085A     ; UpdateThrownCrates $30 when a crate lands after SecondsSinceItem reached $78; UpdateItemAppear draws the sparkle and DEC; at 0 the item appears
 ItemAppearX = $085B         ; X of the appearing item (the thrown crate's X)
 ItemAppearY = $085C         ; Y of the appearing item (ColumnTopY of the column)
-ItemType = $085D            ; item on the field: 1 or 3 (random); 0 = none; CheckPlayerCollectsItem and CheckThrownCrateHitsItem clear it
+ItemType = $085D            ; item on the field: 1 (shoes) or 3 (disc), random; 0 = none; type 2 (the hamburger) is drawn and collected by the code but never set (UpdateItemAppear loads 3 on both of its other branches, $D19E and $D1AE); CheckPlayerCollectsItem and CheckThrownCrateHitsItem clear it
 ItemSprite = $085E          ; DrawItem: sprite number ($43, $48, or animated from a table)
 ItemX = $085F               ; item X (from ItemAppearX)
 ItemY = $0860               ; item Y (from ItemAppearY), +$10 when the bottom row is cleared
@@ -240,7 +240,7 @@ RowFullCount = $096D        ; CheckBottomRowFull: INC while the bottom row is fu
 HurtTimer = $096E           ; CheckFallingCrateHitsPlayer $30 when a falling crate hits the player, DEC each frame (hurt pose, no input); ShowGameOver counts it up to $80; RunGame ends the game while it is 1
 ItemFlashTimer = $096F      ; UpdateItemPaletteFlash: $10 frames between palette swaps while the speed item is active (RunGame $10)
 SpeedStepToggle = $0971     ; with the speed item MovePlayerRight takes an extra step every 2nd frame: DEC, reset to 2
-StackGrid = $0A00           ; 9 x 9 cells, 1 = crate (row r at 9 * r, bottom row $48-$50): StartRandomDrop, CheckFallingCrateLanded, UpdateThrownCrates set cells, picking up clears one, SettlePlayerAndStack drops crates down, CheckBottomRowFull clears and shifts rows (81 bytes, to $0A50)
+StackGrid = $0A00           ; 9 x 9 cells, 1 = crate (row r at 9 * r; the bottom row is cells $00-$08, which CheckBottomRowFull sums, and the top row $48-$50): StartRandomDrop, CheckFallingCrateLanded, UpdateThrownCrates set cells, picking up clears one, SettlePlayerAndStack drops crates down, CheckBottomRowFull clears and shifts rows (81 bytes, to $0A50)
 StackCellDrawn = $0A70      ; per StackGrid cell: 1 while the crate tile is on screen; UpdateStackCellGraphics compares it with StackGrid and calls DrawStackCell/EraseStackCell (81 bytes, to $0AC0)
 ThrownActive = $0AE0        ; thrown crates (2, one per facing): 1 while flying (UpdatePlayerSprite), cleared on landing or hitting a falling crate; MovePlayerRight does not walk while one flies (2 bytes, to $0AE1)
 ThrownX = $0AE2             ; thrown crate X: PlayerX at launch, UpdateThrownCrates adds the side's step, then centres it on a column (2 bytes, to $0AE3)

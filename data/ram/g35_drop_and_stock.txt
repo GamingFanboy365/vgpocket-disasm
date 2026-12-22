@@ -161,7 +161,7 @@
 0906 PlayerY ; player Y (feet): MovePlayerRight adds PlayerSpeedY and stops on ColumnTopY, +$10 when the bottom row is cleared; InitGameVariables $CF
 0904 PlayerSprite ; sprite number of the player for DrawSpriteAt (UpdatePlayer, DrawPlayerSprites): pose tables by facing, carrying, walking, jumping, hurt
 0907-090F ColumnTopY ; per column (9): Y of the top of the crate stack, ComputeStackHeights $CF - $10 per crate; read by MovePlayerRight, CheckFallingCrateLanded, UpdateThrownCrates, SettlePlayerAndStack
-0A00-0A50 StackGrid ; 9 x 9 cells, 1 = crate (row r at 9 * r, bottom row $48-$50): StartRandomDrop, CheckFallingCrateLanded, UpdateThrownCrates set cells, picking up clears one, SettlePlayerAndStack drops crates down, CheckBottomRowFull clears and shifts rows
+0A00-0A50 StackGrid ; 9 x 9 cells, 1 = crate (row r at 9 * r; the bottom row is cells $00-$08, which CheckBottomRowFull sums, and the top row $48-$50): StartRandomDrop, CheckFallingCrateLanded, UpdateThrownCrates set cells, picking up clears one, SettlePlayerAndStack drops crates down, CheckBottomRowFull clears and shifts rows
 0A70-0AC0 StackCellDrawn ; per StackGrid cell: 1 while the crate tile is on screen; UpdateStackCellGraphics compares it with StackGrid and calls DrawStackCell/EraseStackCell
 0917-0928 CrateX ; falling crates (18, two per column): X, set by InitGameVariables from a table; CheckFallingCrateHitsPlayer, PushPlayerFromFallingCrates, CheckThrownCrateHitsFallingCrate read it
 0929-093A CrateY ; falling crates: Y, $26 at the top (InitGameVariables, after landing or being hit); MoveFallingCrates adds FallSpeed + carry
@@ -219,7 +219,7 @@
 085A ItemAppearTimer ; UpdateThrownCrates $30 when a crate lands after SecondsSinceItem reached $78; UpdateItemAppear draws the sparkle and DEC; at 0 the item appears
 085B ItemAppearX ; X of the appearing item (the thrown crate's X)
 085C ItemAppearY ; Y of the appearing item (ColumnTopY of the column)
-085D ItemType ; item on the field: 1 or 3 (random); 0 = none; CheckPlayerCollectsItem and CheckThrownCrateHitsItem clear it
+085D ItemType ; item on the field: 1 (shoes) or 3 (disc), random; 0 = none; type 2 (the hamburger) is drawn and collected by the code but never set (UpdateItemAppear loads 3 on both of its other branches, $D19E and $D1AE); CheckPlayerCollectsItem and CheckThrownCrateHitsItem clear it
 085E ItemSprite ; DrawItem: sprite number ($43, $48, or animated from a table)
 085F ItemX ; item X (from ItemAppearX)
 0860 ItemY ; item Y (from ItemAppearY), +$10 when the bottom row is cleared

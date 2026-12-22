@@ -54,6 +54,6 @@ Program `g25_free_throws`, ROM $270000-$27FFFF; built on the [JungleTac kernel](
 - **Sounds that are never heard.** The sound headers 1-5 exist, but the sound request table only leads to sounds $06 and up, so they cannot be requested. The songs $29-$2C have valid headers but no code requests them; they play when a request is patched in.
 - A free-scroll routine at $C48F, which would scroll the map with the d-pad, is never called.
 - File $272A00-$272DDC holds a leftover piece of the MS-DOS extended error message table, $272400-$2729FF the dialog texts of a DOS debugger and $2731A7-$273FFF pieces of an x86 DOS program (see [Leftover development files](Leftover_development_files.md)).
-- A routine that would draw a three-step meter at the top of the screen ($A948, bank $13B) and a small sound-effect engine that writes the square-wave registers directly ($D967 on) are never called.
+- A routine that would draw a three-step meter near the top of the screen ($A948, bank $13B) and a small sound-effect engine that writes the square-wave registers directly ($D967 on) are never called. Called in patched copies of the ROM, the meter routine changes three tiles in the crowd above the court (its tile numbers are not meter tiles in this game; [Leap](Leap.md) has the same routine), and the second sound-effect player holds six effects of its own, two short runs of notes and four swept tones.
 
 *Categories: VG Pocket 50-in-1, Sports games*

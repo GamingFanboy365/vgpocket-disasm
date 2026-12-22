@@ -88,7 +88,7 @@ The game's stage table has 2 entries. Each picture shows one entry, drawn by mak
 Program `g40_grow_and_mow`, ROM $360000-$36FFFF; built on the [JungleTac kernel](JungleTac_kernel.md).
 
 - A free-scroll routine at $D11C, which would scroll the map with the d-pad, is never called.
-- **Sound effects never played.** The game only requests the music (sound $28) and sound $08, so the sound effects $06, $07, $09 and $0D-$0F, which have complete headers and streams, are never heard. Read from the code; not checked in the emulator.
+- **Sound effects never played.** The game's code only requests the music (sound $28) and sound $08, so its other twelve effects ($06, $07 and $09-$12), which have complete headers and streams, are never heard. Checked in the emulator: in 15,000 frames of play the driver was only ever given the music and sound $08.
 
 *Categories: VG Pocket 50-in-1, Wits games*
 

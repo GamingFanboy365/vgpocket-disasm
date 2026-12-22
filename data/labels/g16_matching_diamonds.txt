@@ -1,7 +1,7 @@
 ; Matching Diamonds. The board is 12 rows of 11 cells at $06E0-$0763 (cell = row*11 + column;
 ; 0 empty, 1-9 picture tiles, $0B wall); the cursor sprite is $0600 ($25 = empty cursor) at X $0603, Y $0605.
 0CE C239 RunGame ; title screen then levels, forever (JMP to itself)
-0CE C251 ShowTitleScreen ; stage 2, sound 1; blinks two sprites $30/$31 once a second ($3C frames) until A is pressed
+0CE C251 ShowTitleScreen ; stage 2, sound 1; until A is pressed, for half of each $3C frames stores sprites $30/$31 (PRESS, START) and their positions in the cursor variables, but never calls DrawCursor or DrawSpriteAt, so nothing is drawn
 0CE C2F5 PlayLevel ; level $068A: stage 1, InitLevelState, flying "LEVEL" letters until $0683 = 4, LoadBoard, then the frame loop until restart ($0694) or quit ($0695); next level after level end, ending screen after level $10
 0CE C4D7 InitLevelState ; cursor $25 at ($80,$C0), clears the move/match flags, bonus digits $0667=1, intro letter positions $0679-$067D = $FF
 0CE C58E LoadBoard ; copies the $84 cells of level $068A (pointer table $D5D1) to $06E0 and draws every non-empty cell

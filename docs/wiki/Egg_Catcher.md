@@ -73,7 +73,7 @@ Unused:
 
 - **One step of the explosion** (six tiles at $301460-$30151F): the fireball with a large dark hole, between the frame with a small hole and the hollow ring. The explosion's list of eight frames has the full fireball a second time in this place (frames 19, 20, 21, 22, 23, 22, 25, 26), apparently a slip for 24, so the fireball closes up again for a moment before it fades.
 
-Not pictures: 23 of the tiles counted are pieces of files left in the ROM by the computer it was built on (see [Leftover development files](Leftover_development_files.md)): 16 lie in the kernel source text at $304000-$3057FF, and 7 in two stretches of the sprite bank ($300400-$3007BF and $300E00-$300FFF) that hold a list of bank addresses from the build and the name of a conversion program.
+Not pictures: 23 of the tiles counted are pieces of files left in the ROM by the computer it was built on (see [Leftover development files](Leftover_development_files.md)): 16 lie in the kernel source text at $304000-$3057FF, and 7 in two stretches of the sprite bank ($300400-$3007FF and $300E00-$300FFF) that hold a list of bank addresses from the build and the name of a conversion program.
 
 ## Stages
 
@@ -88,7 +88,8 @@ The game's stage table has 1 entry. Each picture shows one entry, drawn by makin
 Program `g34_egg_catcher`, ROM $300000-$30FFFF; built on the [JungleTac kernel](JungleTac_kernel.md).
 
 - The **Level** / **READY** message at the start of a level is object type 6, spawned by `SpawnStartMessage`. Its record has a second action ($30B434-$30B44C) that is never used, because the action number `$0580` is always 0 when the message is spawned.
-- Unused ROM space in this program holds pieces of the kernel's source code and, after them, a piece of an MP3 file; see [Leftover development files](Leftover_development_files.md).
+- Unused ROM space in this program holds pieces of the kernel's source code and, after them, a piece of an MP3 file. Two unused stretches of the sprite bank ($300400-$3007FF and $300E00-$300FFF) hold a list of bank addresses from a build and the command line of a conversion program. See [Leftover development files](Leftover_development_files.md).
+- **One explosion frame is skipped.** The explosion's frame list ($B3A4, bank $185) is 19, 20, 21, 22, 23, 22, 25, 26. Frame 24 is in no list; the second 22 is apparently a slip for it (see [Graphics not seen in testing](#graphics-not-seen-in-testing)). Read from the data.
 - A free-scroll routine at $C88E, which would scroll the map with the d-pad, is never called.
 - Bank $184 holds seven 16-byte sprite palettes that no frame points to ($817B, $818B, $839F, $83BF, $857F, $858F, $8727); most hold only black.
 - The library's score-add ($E596) and sorted high-score insert ($E5AD) routines are linked in but never called.

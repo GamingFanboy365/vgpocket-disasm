@@ -68,6 +68,9 @@ The game's stage table has 8 entries. Each picture shows one entry, drawn by mak
 
 ## Technical
 
+![The unused wait loop ($C621) called in place of the empty start-up routine: the playfield stays empty until A is pressed.](../../wiki/images/Paddle_Ball_unused_wait_screen.png)\
+*The unused wait loop ($C621) called in place of the empty start-up routine: the playfield stays empty until A is pressed.*
+
 Program `g17_paddle_ball`, ROM $1A0000-$1BFFFF. Built on the [JungleTac kernel](JungleTac_kernel.md).
 
 ### Data that nothing reads
@@ -76,6 +79,6 @@ Program `g17_paddle_ball`, ROM $1A0000-$1BFFFF. Built on the [JungleTac kernel](
 - **A map shared with Rainbows.** File $1A2000-$1A2DF9 is byte for byte the same as $3E2000-$3E2DF9 in [Rainbows](Rainbows.md) (3,578 bytes). Neither game ever maps that bank, and it is not one of their stage-screen banks. It is a complete scrolling map in the kernel's map format (ten screens side by side, 163 metatiles and a palette); the routine that would load it ($E4BB) is never called.
 - **Library tables.** The kernel's trig-like tables at $DA86-$DFE8 are linked into the game, but nothing calls the code that uses them.
 - **The game crashes after 19 completed games.** After the eighth task, `ShowTaskBanner` ($D886) starts the next game with JSR `GameMain` ($D8B6) and never returns, so each completed game leaves 6 bytes on the stack. Every level start copies attribute bytes to $0140-$017F in the stack page (`DrawNametable`); when the 20th game starts the copy overwrites a return address, the program runs into BRK and the screen stays black. Checked in the emulator with a copy of the ROM patched so that each task ends after one ball and always counts as done.
-- **A screen loop with no caller.** A routine at $C621 (bank $0DE) loads stage 0 and waits in a frame loop for the A button; on the press it draws an 8 x 2 tile block and returns. Nothing calls it, and it is the only caller of the kernel's screen block routine ($E986) in this game. Read from the code; not run in the emulator.
+- **A screen loop with no caller.** A routine at $C621 (bank $0DE) loads stage 0 and waits in a frame loop for the A button; on the press it draws an 8 x 2 tile block and returns. Nothing calls it, and it is the only caller of the kernel's screen block routine ($E986) in this game. The start-up calls the lone `RTS` after it instead ($C683). A second wait loop in front of it ($C5DA) has no caller either. Called in place of the `RTS` in a patched copy of the ROM, the routine holds the empty playfield on screen until A is pressed, and the game then starts.
 
 *Categories: VG Pocket 50-in-1, Wits games*

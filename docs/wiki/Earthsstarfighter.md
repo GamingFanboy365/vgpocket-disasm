@@ -98,11 +98,17 @@ Not pictures: three of the tiles counted ($08E000, $0AA000 and $0B2000) are each
 
 ## Technical
 
+![The unused intro for a fifth round, shown by pointing the round 1 entry of the intro table at the fifth handler in a copy of the ROM.](../../wiki/images/Earthsstarfighter_round_5_intro.png)\
+*The unused intro for a fifth round, shown by pointing the round 1 entry of the intro table at the fifth handler in a copy of the ROM.*
+
+![The game paused with Start: the blinking PAUSE is metasprites $48 and $49.](../../wiki/images/Earthsstarfighter_pause.png)\
+*The game paused with Start: the blinking **PAUSE** is metasprites $48 and $49.*
+
 Program `g09_earth_sstarfighter`, ROM $080000-$0BFFFF. Unlike the other stand-alone games it is not built on the [JungleTac kernel](JungleTac_kernel.md): it has its own start-up code and main loop and keeps its variables in work RAM at $6000-$7FFF. Searching it for the kernel's routines finds only two: the routine that returns to the menu and a wait for the start of vertical blank. The title, the SELECT menu and the top-score table are "scenes" run by one routine (`RunScene`, $DE3E) from tables of four entries; entry 2 has the title's routines and is never selected.
 
 - The sound headers 1-5 exist, but the sound request table only leads to sounds $06 and up, so they cannot be requested.
-- **Intros for a fifth round.** The round-intro jump tables for both players ($E2D4 and $E3A0, bank $05F) have five entries, but the round only steps through 0-3 and back to 0, so the fifth pair of handlers ($E36A, $E436) never runs. They are the only code that uses metasprite $4E. Metasprites $48 and $49 (bank $040) are listed in the metasprite table but no object is ever given them. Read from the code; not checked in the emulator.
-- **States no object reaches.** The state tables of object types 6 and 8 ($C3E0 and $C426, bank $05E) have entries for states 2, 3, 7 and 8 (type 6) and 2-8 (type 8). The spawn lists create these objects in state 0, 4 or 6, a hit sets state 9, and the handlers only step 0 to 1, 4 to 5 to 0, 6 to 5 and 9 to 13, so those entries are never used. Read from the code.
+- **Intros for a fifth round.** The round-intro jump tables for both players ($E2D4 and $E3A0, bank $05F) have five entries, but the round only steps through 0-3 and back to 0, so the fifth pair of handlers ($E36A, $E436) never runs. They are the only code that uses metasprite $4E. The fifth pair of handlers draws **ROUND 5** with **PLAYER 1** or **PLAYER 2**; it was seen by redirecting the round 1 entry of each table in a copy of the ROM ($0BE2D4 = `6A E3`, $0BE3A0 = `36 E4`). Metasprites $48 and $49 (bank $040) are not unused, as this article once said: they are the brown and white **PAUSE** lettering that blinks while the game is paused with Start (`DrawPauseMessage`, $E17D). No recording had paused a round.
+- **States no object reaches.** The state tables of object types 6 and 8 ($C3E0 and $C426, bank $05E) have entries for states 2, 3, 7 and 8 (type 6) and 2-8 (type 8). The spawn lists create these objects in state 0, 4 or 6, a hit sets state 9, and the handlers only step 0 to 1, 4 to 5 to 0, 6 to 5 and 9 to 13, so those entries are never used. Read from the code; in the recordings the table words of these states were never read.
 - A block of seven routines in the fixed bank ($FD5F-$FE7B, among them a 24-bit add, number formatting and one that writes to `$4034` and `$4014` with the PPU address at $3F01) has no caller, and an entry in front of the metasprite routine ($FACE) is never used. Read from the code.
 
 *Categories: VG Pocket 50-in-1, Shooting games*

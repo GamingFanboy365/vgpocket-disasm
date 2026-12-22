@@ -54,12 +54,13 @@ File:Target_Shoot_stage_0.png|Stage 0
 </gallery>
 
 == Technical ==
+[[File:Target_Shoot_eighth_entry.png|thumb|Both random indexes forced to the unused eighth entry: every target is a blue disc thrown from a fourth start on the left.]]
 Program <code>g36_target_shoot</code>, ROM $320000-$32FFFF; built on the [[JungleTac kernel]].
 * A hit check at $DB18 (slot 0 against slots 20-23) has no reference in the game's banks.
 * <code>TrySpawnRandomObject</code> ($AE89) divides the counter $0573 by 40 and then compares the remainder with zero-page $00 (<code>CMP $00</code>), the work byte the division leaves behind, rather than with 0 (<code>CMP #$00</code>).
 * A free-scroll routine at $D3C3, which would scroll the map with the d-pad, is never called.
 * File $322800-$323FFF holds a leftover listing from a Sunplus C compiler (see [[Leftover development files]]).
-* '''Tables of eight read with an index of 0-6.''' <code>TrySpawnRandomObject</code> picks a type, a hit class and a start record with <code>RandomSeed</code> mod 7, but the three tables ($B04F, $B057 and the start-record pointers $B05F) have eight entries each, so the eighth entry of each and the eighth start record ($B0F4) are never used.
+* '''Tables of eight read with an index of 0-6.''' <code>TrySpawnRandomObject</code> picks a type, a hit class and a start record with <code>RandomSeed</code> mod 7, but the three tables ($B04F, $B057 and the start-record pointers $B05F) have eight entries each, so the eighth entry of each and the eighth start record ($B0F4) are never used. The unused eighth entry is a blue disc (type 4) thrown from a fourth start on the left (X $1A, Y $9C). In 9,000 frames of play in the emulator it was never read; it works when both indexes are forced to 7 in a copy of the ROM.
 
 == References ==
 <references/>

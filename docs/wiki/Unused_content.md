@@ -19,15 +19,17 @@ No other unused game exists as a separate program: every part of the ROM belongs
 - **[Fire Fight](Fire_Fight.md)**: a complete title screen reading "FIRE FIGHTER", cut by pointing the game's first state past it. A one-byte patch restores it.
 - **[Dragon's Tail](Dragons_Tail.md)**: a complete title screen reading "DRAGON FIRE / PRESS START", the game's name on the *25 Games* unit. No code ever enters the kernel state that draws it, and the step that should wait for Start is empty. A one-byte patch shows it.
 - **[Patch'n Go](Patchn_Go.md)**: a complete title screen reading "BUY DRUG" with a blinking START, kept as stage 2 of the stage table. The routine that loads it ($D504) is never called or referred to anywhere in the game. A three-byte patch shows it.
-- **[Drop and Stock](Drop_and_Stock.md)**: a title routine ($C16B) that nothing calls, with its tables. A crate title picture and a "◄ START ►" sprite that were never displayed are probably its graphics.
+- **[Drop and Stock](Drop_and_Stock.md)**: a title routine ($C16C) that nothing calls, with its tables and graphics. Called in place of the game in a patched copy of the ROM, it slides in the words **DANGER** and **ZONE**, draws an orange swoosh around them and blinks **START**.
 - **[Boot menu](Boot_menu.md)**: a 51st game name, "Seaworld", that no pointer leads to. Later VG Pocket models, the VG Pocket Mini and VG Pocket Max, use the name Sea World for a puzzle game that is not in the 50-in-1.
 - **[Smart Monkey](Smart_Monkey.md)**: a title screen with the two monkeys and a **1PLAYER** / **2PLAYERS** choice, kept as stage 1. The routine that shows it ($C2C9) is never called, so the game's two-player mode, which the main loop still checks for, can't be reached. A three-byte patch shows it.
 
-### Probable
+- **[Ricochet](Ricochet.md)**: an opening for each level that nothing calls: the pink brick and the red ball cross the bottom of the screen and **START** appears. Three brick faces stored beside the game's lettering are never copied to the screen.
+- **[Sky Fighter](Sky_Fighter.md)**: the layout of a title screen whose tiles are not in the ROM.
+- **[Earth'sstarfighter](Earthsstarfighter.md)**: a second half of the title picture that is loaded but never scrolled to, with `ac.2003` written over the fence.
 
-These are graphics that were never displayed in testing, in games that start straight into play. The code has not yet been checked to rule out that they appear somewhere:
+### Graphics that nothing draws
 
-- **[Ricochet](Ricochet.md)**: large START lettering and cartoon-face picture tiles.
+The tiles never displayed in testing have been sorted, game by game, into those the game uses and those no code draws; each game's article lists them under "Graphics not seen in testing". Among the unused ones: ten more motorbike frames and four turn signs in [Motor Rally](Motor_Rally.md), a **LOST** message in [Bird Droppings](Bird_Droppings.md), a pause panel and cheering and sad poses in [Fun Moves](Fun_Moves.md), a hamburger item in [Drop and Stock](Drop_and_Stock.md), **PRESS START** in [Matching Diamonds](Matching_Diamonds.md), the bonus saucer of [Quick Shot](Quick_Shot.md), flames in [Fire Fight](Fire_Fight.md), a **VICTORY** box in [Wake the Baby](Wake_the_Baby.md) that a wrong level test keeps from showing, and end lettering spelt **VICTROY** in [Bounce](Bounce.md). A large part of the rest are plain copies of other screens' tiles left at the ends of tile sets.
 
 ### Data that nothing reads
 
@@ -43,27 +45,28 @@ Each of these was checked for readers: no jump, call, jump-table entry or pointe
 - **[Sky Mission](Sky_Mission.md)**: an interrupt handler that is installed but never switched on, and music requests 0-2 that are never issued.
 - **[Chuck Holes](Chuck_Holes.md)**: a song whose header lists three channels but whose count allows two, so the third channel never plays.
 - **[Quick Shot](Quick_Shot.md)**: a song header that no pointer refers to, and sound data after end markers in sounds 40 and 42-44.
-- **[Sea Destroyer](Sea_Destroyer.md)**: a music stream that is never played, because the header for sounds $28-$2C points at the end byte just before it. [Quick Shot](Quick_Shot.md), [Sub Hunter](Sub_Hunter.md) and the [shared engine](Shared_engine.md) (the music of [Bandit Racer](Bandit_Racer.md), [River Racing](River_Racing.md) and [Motor Rally](Motor_Rally.md), whose square-1 part never plays) have songs laid out the same way. Sea Destroyer also has 7 KB of random-looking bytes that nothing reaches and that are not identified.
+- **[Sea Destroyer](Sea_Destroyer.md)**: a song that the game never plays (its only request is in a start-up state that is never entered), and whose square-1 part would not play anyway, because the header for sounds $28-$2C points at the end byte just before it. [Quick Shot](Quick_Shot.md), [Sub Hunter](Sub_Hunter.md) and the [shared engine](Shared_engine.md) (the music of [Bandit Racer](Bandit_Racer.md), [River Racing](River_Racing.md) and [Motor Rally](Motor_Rally.md), whose square-1 part never plays) have songs laid out the same way. Sea Destroyer also has 7 KB of random-looking bytes that nothing reaches and that are not identified.
 - **[Drop and Stock](Drop_and_Stock.md)**: songs $28, $2A and $2C are never requested, and $29 only by the uncalled title routine.
 - **[Matching Diamonds](Matching_Diamonds.md)**: an 18th level board after the 17 that are used, with no pointer to it: the last board with fewer pieces.
 - **[Jewels](Jewels.md)**: a spare copy of its background tiles in bank $1BB that no code selects, and START lettering that is never shown.
 - **[Leap](Leap.md)**: italic digits 0-9 in a bank that is never used, and a map screen that the screen table does not list.
 - **[Patch'n Go](Patchn_Go.md)**: an eleventh garden layout with no pointer to it.
 - **[Target Shoot](Target_Shoot.md)**: three tables of eight entries read with an index of 0-6, so each eighth entry is unused.
-- **[Earth'sstarfighter](Earthsstarfighter.md)**: round-intro handlers for a fifth round that does not exist, and two unused metasprites.
-- **[Grow and Mow](Grow_and_Mow.md)** and **[Paint](Paint.md)**: sound effects with complete data that are never requested.
+- **[Earth'sstarfighter](Earthsstarfighter.md)**: round-intro handlers for a fifth round that does not exist; redirected to in a copy of the ROM, they show **ROUND 5**.
+- **[Grow and Mow](Grow_and_Mow.md)** and **[Paint](Paint.md)**: sound effects with complete data that are never requested (twelve in Grow and Mow, four in Paint).
 - **[Fungi](Fungi.md)**: a bank holding only 12 letter-like tiles, never used.
 - **[Air War](Air_War.md)**: a ninth map screen that the screen table does not list, with eleven metatiles of its own: the status bar's LF, plane, SC and digit pieces.
 - **[Space Shooter](Space_Shooter.md)**: two sprite frames that are never drawn, a START sign and a score box.
-- **[Fire Fight](Fire_Fight.md)**: four more walking figures for the guests, never chosen because every guest is created with the first.
+- **[Fire Fight](Fire_Fight.md)**: four more walking figures for the guests, never chosen because every guest is created with the first. With the spawn action changed in a copy of the ROM they walk and are counted like the normal guest.
 - **[Quick Shot](Quick_Shot.md)**: the headers of two flag frames are never loaded; they match the header that is used.
 - **[Egg Catcher](Egg_Catcher.md)**: a second action of the level-start message object that is never chosen, and seven spare sprite palettes.
-- **[Lawn Gems](Lawn_Gems.md)**: a second action of the game-over object that shows the PAUSE lettering, never chosen.
+- **[Lawn Gems](Lawn_Gems.md)**: a second action of the game-over object that shows the PAUSE lettering, never chosen. Forced, it hangs the game.
+- **[Air War](Air_War.md)** and **[Aero Engine](Aero_Engine.md)**: pick-up types $25 and $26, which the collection code allows for but nothing drops; forced, they are invisible and give the normal power-up.
 - The first byte of most banks holds the bank's own number and is never read; a few banks hold nothing else (for example [Bull's Eye](Bulls-eye.md) bank $1AD).
 
 ## Leftover files
 
-- **[Leftover development files](Leftover_development_files.md)**: source code of the [JungleTac kernel](JungleTac_kernel.md) and of a music and palette data file, Sunplus u'nSP assembler and C compiler listings, the MS-DOS error message table, the dialog texts of a DOS debugger pieces of x86 machine code (in [Leap](Leap.md) and [Free Throws](Free_Throws.md)), pieces of a RealMedia movie file (in [Fire Fight](Fire_Fight.md)) and of an MP3 (in [Egg Catcher](Egg_Catcher.md)), left in unused ROM space.
+- **[Leftover development files](Leftover_development_files.md)**: source code of the [JungleTac kernel](JungleTac_kernel.md) and of a music and palette data file, Sunplus u'nSP assembler and C compiler listings, the MS-DOS error message table, the dialog texts of a DOS debugger, pieces of x86 machine code (in [Leap](Leap.md), [Free Throws](Free_Throws.md) and [Paint](Paint.md)), assembler source for tile data (in [Fire Fight](Fire_Fight.md)), a linker's bank list and the command line of a conversion tool (in [Egg Catcher](Egg_Catcher.md)), pieces of a RealMedia movie file (in Fire Fight) and of an MP3 (in Egg Catcher), left in unused ROM space.
 
 ## Unused code
 
@@ -95,16 +98,19 @@ The disassembly marks as data every byte that was not seen running in the emulat
 - [Chuck Holes](Chuck_Holes.md): the last 8 bytes of every level-grid slot are never read.
 - [Drop and Stock](Drop_and_Stock.md): a loop that checks a thrown crate against the items uses the wrong registers.
 - [Flying Fish](Flying_Fish.md), [Target Shoot](Target_Shoot.md) and [Get it Right](Get_it_Right.md) have hit checks or title code with no caller.
-- [Fun Moves](Fun_Moves.md): a new record replaces the record below it instead of pushing the lower ones down.
+- [Drop and Stock](Drop_and_Stock.md): of its three items only two can appear, because two branches of the choice both give the disc; on a stack of nine crates the pick-up and throw code runs off its tables.
+- [Egg Catcher](Egg_Catcher.md): the explosion's frame list repeats one frame where the unused sixth frame belongs.
+- [Fun Moves](Fun_Moves.md): a new record replaces the record below it instead of pushing the lower ones down. The character beside the board never shows its cheering frames, because the object loop skips its slot while a match flashes.
 - [Fungi](Fungi.md): a complete title loop that sits behind a lone `RTS` and never runs.
-- [Globs](Globs.md): one of the neighbour cells is never checked, and the outermost ring of cells is never redrawn when it turns.
+- [Globs](Globs.md): one of the neighbour cells is never checked, and the outermost ring of cells is never redrawn when it turns. The match counter reads 00 again at 100 and takes its tens digit from other data from 110 on.
 - [Leap](Leap.md): the A button is ignored, and routines that would add or take away a heart and spawn objects have no caller.
-- [Matching Diamonds](Matching_Diamonds.md): Start does nothing, and the intro letter routine throws a result away. The game hangs after 27 returns to the title, because each one leaves 2 bytes on the stack.
+- [Matching Diamonds](Matching_Diamonds.md): Start does nothing, and the intro letter routine throws a result away. The title prepares a **PRESS START** sign but never draws it. The game hangs after 27 returns to the title, because each one leaves 2 bytes on the stack.
 - [Motor Rally](Motor_Rally.md): the steering routine rewrites Left as Right.
 - [Paddle Ball](Paddle_Ball.md): the game crashes after 19 completed games, because each one leaves 6 bytes on the stack.
 - [Patch'n Go](Patchn_Go.md): a store into ROM slows the walker's animation, and the time bonus carries wrongly.
 - [Pipelines](Pipelines.md): the code for diagonal pad presses can never run.
-- [Quick Shot](Quick_Shot.md) has an object type (9) that only a routine with no caller spawns.
+- [Quick Shot](Quick_Shot.md) has a bonus saucer (object type 9), worth an extra life when shot, that only a routine with no caller launches.
+- [Road Race](Road_Race.md): a 500-point wreck is worth only 100 to 400 points while the hundreds digit of the score is 6 to 9, because the carry clears the digit.
 - [Ricochet](Ricochet.md) has an eleventh brick layout that is never loaded, a dead game-complete branch in its "next level" item, and several items share identical code.
 - [Road Ace](Road_Ace.md): the jump code reads the first byte of a routine as data.
 - [Road Works](Road_Works.md) has a pause on Select whose code is never called, a two-player score library that nothing calls, and a map-object spawner with no caller. The kernel's whole object engine is linked in but never runs.
@@ -115,6 +121,8 @@ The disassembly marks as data every byte that was not seen running in the emulat
 - [Smart Monkey](Smart_Monkey.md): a display timer is given the wrong value, and the second shot can never hit the rising object.
 - [Rainbows](Rainbows.md): the sparkle animation reads one byte past its table.
 - [Sea Destroyer](Sea_Destroyer.md) has an object type that nothing creates.
+- [Wake the Baby](Wake_the_Baby.md): the **VICTORY** box can never be shown, because the test for the last level is one too high.
+- [Go Bang](Go_Bang.md), [Paddle Ball](Paddle_Ball.md) and [Patch'n Go](Patchn_Go.md) have small uncalled routines that would draw the level word as a sprite, hold the empty playfield until A is pressed, and show **STAGE 1** at the start of a level.
 - [Sub Hunter](Sub_Hunter.md): random cells 16-31 are never chosen, and the search for a submarine's cell can look one entry past the table.
 - [Target Shoot](Target_Shoot.md): a spawn test compares with the wrong byte.
 
@@ -127,6 +135,6 @@ Some stage records were never read in random play, but the game does use them:
 - [Patch'n Go](Patchn_Go.md): the STAGE CLEAR tally (stage 1).
 - Later levels and other play areas, by record number: [Fire Fight](Fire_Fight.md) 2-10, [Quick Shot](Quick_Shot.md) 2-3, [Get it Right](Get_it_Right.md) 1 (a second board), [Paddle Ball](Paddle_Ball.md) 1-7 (other backgrounds) and [Paint](Paint.md) 1-12 (the maze in other colours).
 - [Road Race](Road_Race.md)'s PAUSE sign, a sprite rather than a stage record, was never drawn in testing either, but Start pauses the game and shows it.
-- [Sky Fighter](Sky_Fighter.md)'s single record is its play area, which play does show; the game draws its stages from maps, and its stage loader is never called.
+- [Sky Fighter](Sky_Fighter.md)'s single stage record is not one of these: the game draws its stages from maps, its stage loader is never called, and the record points at a screen layout that fits no tile set in the ROM.
 
 *Categories: VG Pocket 50-in-1, Unused content*
