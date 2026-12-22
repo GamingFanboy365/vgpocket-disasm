@@ -49,7 +49,15 @@ Random play never scored enough to leave level 0. Levels 1-4 were tried by makin
 
 ## Graphics not seen in testing
 
-- **Wipe-out.** Two copies of a grey figure crouching or tumbling, each next to a separate long board trailing spray (tiles at $3C7800). They apparently show a surfer falling off the board.
+About 1.3 KB of the game's tiles were never displayed in testing.
+
+Used, but not reached in testing:
+
+- **A rival surfer** (17 sprite tiles at $3C7800-$3C7B1F, two frames): a figure in orange crouching on a yellow board that trails spray. It comes up from the bottom of the screen, but only once the score has reached 50, and then only about a minute into a life; random play never scored that much. With the score limit and the waiting time lowered in a copy of the ROM, it appeared in the emulator. (This article used to describe it as a surfer falling off the board.)
+
+Unused:
+
+- **Leftover copies** (25 tiles at $3C4700-$3C47DF, $3C4EA0-$3C4FFF, $3C5740-$3C57FF and $3C5F20-$3C5FDF). The last tiles of four of the sprite pages are exact copies of tiles at the start of the page after them, which are the ones the game displays. No sprite frame uses the copies.
 
 ## Notes
 

@@ -61,12 +61,25 @@ The tiles of the title (from $332020 to about $333F00, **PRESS START** at about 
 
 ## Graphics not seen in testing
 
-*This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.*
-Random play never cleared stage 1, so these are candidates, not proven unused:
+![STAGE: as a sprite, which the game never draws](../../wiki/images/Dragons_Tail_unused_stage_sprite.png)\
+***STAGE:** as a sprite, which the game never draws*
 
-- **VICTORY.** The word **VICTORY** in grey letters, next to the **GAME OVER** lettering (tiles at $331180), apparently for a cleared stage or a finished game.
-- **Other walls.** Among the stage tiles, next to the studded wall blocks that were seen, there are brick-pattern tiles and plain square blocks (tiles from about $334C80), apparently for the walls or obstacles of later stages.
-- **Second tile set.** A second copy of the stage tiles, with the frame, the **STAGE** lettering, the digits and the wall blocks, from about $336000.
+12,000 bytes of the game's tiles were never displayed in testing, which never cleared stage 1. The game's tables and code show which of them it uses. (The tiles of the title screen are described under [Unused content](#unused-content).)
+
+Used, but not reached in testing:
+
+- **pass.** The green letters **p**, **a** and **s** (13 tiles at $330060-$3301FF). When a stage is cleared they bounce in one after the other and spell **pass**.
+- **VICTORY.** The word **VICTORY** in blue letters (16 tiles at $331180-$33137F), shown after stage 20.
+- **Other walls.** Green bricks, pink bricks, pink studded blocks and orange blocks (10 tiles in $334CA0-$334E5F). The stage table lists the wall types of each of the 20 stages; these four types first occur in stages 5 to 20.
+- **Digits.** Digits of the stage number and of the flame counter in the status bar (16 tiles in $334EE0-$3351DF) and of the **STAGE: 01** screen (14 tiles in $336220-$33641F), for numbers that did not come up.
+
+All of these except the flame counter digits were shown in the emulator with a copy of the ROM in which every stage is cleared at once (file offset $33CF36 changed from `02` to `00`, and the two bytes at $33C572 to `1E D0`): **pass** appears, the next stage is drawn with its walls, and after stage 20 **VICTORY**.
+
+Unused:
+
+- **STAGE: as a sprite.** The lettering **STAGE:** in white (5 tiles at $330200-$33029F). Only the routine at $D051 creates the object that shows it, and nothing calls that routine. The **STAGE: 01** screen that the game shows is a background picture.
+- **A seventh wall block.** A dark red and pink block with a pyramid pattern (4 tiles at $334D60-$334D9F and $334E60-$334E9F), stored next to the six wall blocks. No stage's wall list uses it.
+- **Leftover copies.** The tile set of the play screen ends with a copy of the lower part of the title picture and its **PRESS START** ($3351E0-$335EFF, the same bytes as $3331E0-$333EFF). The tile set of the **STAGE: 01** screen holds a copy of the play tiles ($336420-$3371DF, the same as $334420-$3351DF) and the same piece of the title once more ($3371E0-$337EFF). No screen uses these copies; together they are 297 tiles, 9,504 bytes.
 
 ## Notes
 

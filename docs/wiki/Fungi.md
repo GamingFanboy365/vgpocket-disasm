@@ -39,11 +39,22 @@ At the right of the maze, a separate box shows **LEVEL** in orange with the leve
 
 ## Graphics not seen in testing
 
-*This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.*
-Random play never finished level 1, so these are candidates for later levels, not proven unused:
+![PASS, VICTORY, FAIL and GAMEOVER as background lettering. The game shows these words with sprites in another font.](../../wiki/images/Fungi_unused_words.png)\
+*PASS, VICTORY, FAIL and GAMEOVER as background lettering. The game shows these words with sprites in another font.*
 
-- More small sprites in the style of the maze objects, including other mushrooms, plants, bowl-like shapes and creatures with legs (tiles at $040400, $040BC0, $041100, $041880 and $041B80).
-- Two rows of grey lettering in a font not seen on screen (in the run starting at $041EC0).
+The recordings never finished level 1, so 6,496 bytes of pictures were never displayed. The game uses 5,408 of them in later levels; 1,088 bytes are left over.
+
+**Used, not reached in the recordings** (4,128 of these bytes were shown in the emulator by starting levels 3, 4, 5, 6, 9 and 15 in a changed copy of the ROM):
+
+- **Maze objects of later levels** ($040340-$0409FF in pieces, 1,440 bytes): the blocks of the cell types that level 1 does not have, such as the gate, the key, the skull block and the bombs (first in level 3) with their lit and exploding frames.
+- **Plant animations** ($040BC0-$041AFF in pieces, 2,688 bytes): the creeper growing from one cell to the next and closing on the player, drawn in four directions.
+- **Sprites** ($0484A0-$048CDF in pieces, 1,280 bytes): the level-number digits 2 to 9, the score digits 8 and 9, the bomb, apple and skull block while they are pushed, and the words **PASS** (level done) and **VICTORY** (all 15 levels done).
+
+**Unused:**
+
+- **Background lettering** ($041B80-$041E3F and $041EC0-$041FBF, 960 bytes; more of its letters are at $044000-$04417F): the words **PASS**, **VICTORY**, **FAIL** and **GAMEOVER** in a brown serif font, laid out on the stage's second screen, which holds the blocks the game copies into the maze. No routine copies these four words: the game shows them as blue sprites instead.
+- One plant tile at $0414A0 (32 bytes) beside the animation frames, which no routine copies.
+- Three tiles at $046000, $054000 and $056000 (96 bytes) are not pictures: each is the number byte at the start of an otherwise empty bank.
 
 ## Notes
 

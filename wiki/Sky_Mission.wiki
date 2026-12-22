@@ -34,14 +34,18 @@ A black panel with a green frame at the bottom of the screen:
 * '''SCORE:''' and the score in five digits.
 
 == Graphics not seen in testing ==
-''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
-Random play never finished stage 1, so these are candidates for later stages or other events, not proven unused. Tile offsets are approximate.
-* '''Town scenery.''' Two sets of grey background tiles showing a street of houses, with roofs, walls, windows and fences (tiles at $3B1000-$3B1BFF and $3B3000-$3B3BFF). Stage 1 shows only trees and grass, so other stages apparently take place over a town.
-* '''VICTORY.''' Large letters spelling '''VICTORY''' (tiles at about $3B5C40), apparently shown when the game is won.
-* '''Large digits.''' A set of large digits 0-9 (tiles at $3B4280), next to the '''GAME''', '''OVER''' and '''PAUSE''' lettering; apparently for a stage number on a stage-start screen.
-* '''Small animal.''' A small grey figure with long ears in several poses (tiles at $3B4640), apparently an animal or enemy.
-* '''Balloon burst.''' A series of round shapes that break up and fade out (tiles at $3B4880), apparently a balloon bursting.
-* '''Other figures.''' Pieces of several larger grey figures (tiles at $3B5260 and $3B5800), apparently further characters or enemies; they could not be put together with certainty.
+[[File:Sky_Mission_unused_blocks.png|thumb|Six building blocks that no stage layout uses]]
+[[File:Sky_Mission_unused_digits.png|thumb|The large digits and the sparkle, sprite frames the game never draws]]
+About 4.4 KB of the game's tiles were never displayed in testing. The town and the other scenery once listed here are the backdrops of stages 4 to 10, and they have been displayed since.
+
+Used, but not reached in testing:
+* '''VICTORY''' in large yellow-and-brown letters (sprite frame 69; 12 tiles at $3B5C40-$3B5DFF). It is shown in the middle of the screen when stage 10 is cleared, until A or Start is pressed. It appeared in the emulator when the game was started at stage 10 with the stage-clear test forced.
+
+Unused:
+* '''Six building blocks.''' Two brick posts, two brick ledges and the two halves of a yellow roof (8 tiles at $3B1860-$3B189F and $3B1940-$3B19FF). The game builds each stage from a grid of cells, and a row of thirteen blocks holds the picture for each kind of cell. The ten stage layouts use only five of them: the brick wall, the two halves of the red frame, one post and one ledge.
+* '''A second copy of the scenery.''' 96 tiles at $3B2B00-$3B39FF, in the tile set of the title screen, are the same as tiles of the play screen: the backdrops of stages 4 to 10 and the six blocks above. The title screen uses none of them.
+* '''Large digits.''' White digits 0 to 9 (frames 9 to 18; tiles at $3B4280-$3B44FF). They follow the shot in the game's table of sprite numbers ($B267), but the code only reads the first two entries of that table. The stage number, the energy and the score are all written with background tiles.
+* '''A sparkle.''' Three small brown stars (frame 68; tiles at $3B5BC0-$3B5C3F). No table or routine has this frame.
 
 == Notes ==
 * The pause screen reads '''GAME PAUSE''' rather than just '''PAUSE'''.

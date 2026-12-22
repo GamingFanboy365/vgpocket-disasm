@@ -40,6 +40,20 @@ The piece bar below the field shows each road piece with the number left.
 * '''Reset''' is written in mixed case, '''EXIT''' in capitals.
 * The game is in the Action category of the boot menu although it plays as a puzzle.
 
+== Graphics not seen in testing ==
+About 0.7 KB of the game's tiles were never displayed in testing.
+
+[[File:Road_Works_unused_sprites.png|thumb|Unused sprites: PAUSE and an EXIT sign]]
+
+Used, but not reached in testing:
+* '''Two corner pieces carried by the cursor''' (sprite frames 2 and 3; four tiles at $2F40E0-$2F419F). A road piece picked from the bar is drawn as a sprite until it is put down. Random play never picked the third and fourth pieces of the bar.
+* '''The van seen from above''' (frames 9 and 10; two tiles at $2F42C0-$2F42FF), for driving down and up the finished road. In testing the van only drove sideways.
+
+Unused:
+* '''PAUSE''' in brown letters (frame 14). The code would blink it in the middle of the screen while the game is paused, but the pause can never be switched on (see Technical).
+* '''An EXIT sign''' (frame 15): white letters on a brown board. No code draws it; the '''EXIT''' button on the screen is part of the background.
+These two take up 15 tiles at $2F4500-$2F46DF.
+
 == Stages ==
 The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
 <gallery>

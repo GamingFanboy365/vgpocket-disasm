@@ -37,11 +37,21 @@ A pink strip at the top of the screen:
 
 ## Graphics not seen in testing
 
-*This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.*
-Random play never cleared level 1, so these are candidates, not proven unused:
+About 2.1 KB of the game's tiles were never displayed in testing. Random play never cleared level 1 and rarely kept the ball in play long enough for an item to appear, which accounts for a little over half of them; the rest is the end-of-game lettering, which no player can reach.
 
-- **VICTORY.** The word **VICTORY** in the same lettering as **LEVEL**, **FAIL** and **PAUSE** (tiles around $2B4700-$2B4DFF), apparently for the end of the game. The code shows it belongs after level 10, which the game cannot reach (see Technical).
-- **Round pictures.** Four round 16×16 pictures in several colours stored as sprite tiles after a set of digit sprites (tiles from about $2B8AC0), apparently other balls or items.
+![The end-of-game lettering, which reads VICTROY](../../wiki/images/Bounce_unused_victroy.png)\
+*The end-of-game lettering, which reads VICTROY*
+
+Used, but not reached in testing:
+
+- **PASS** in the yellow lettering of **LEVEL**, **FAIL** and **PAUSE** (14 tiles at $2B1F20-$2B1F9F, $2B4040-$2B40DF and $2B43A0-$2B445F). The game copies it to the middle of the field when a level's score is reached.
+- **Four items** (16 sprite tiles at $2B8B80-$2B8D7F): four round 16×16 pictures in different colours. An item appears on the field after the ball has been in play for about four seconds, and which of the five kinds it is is picked at random. Testing only ever saw the first kind. With the waiting time shortened in a copy of the ROM, all four of the others appeared in the emulator.
+- **The score digits 3, 5, 7 and 9** (six sprite tiles at $2B89C0-$2B8AFF). The score goes up in steps of 20, so odd digits only appear from the hundreds place up, and testing never got that far.
+
+Unused:
+
+- **VICTROY** (29 tiles at $2B4700-$2B499F and $2B4C20-$2B4D5F): the end-of-game lettering, in the same yellow letters. It is spelled this way in the ROM. The code copies it to the field after level 10, but the game cannot get past level 5 (see Technical), so it can never be shown.
+- **One plain white tile** ($2B4DC0), which is in no screen.
 
 ## Stages
 

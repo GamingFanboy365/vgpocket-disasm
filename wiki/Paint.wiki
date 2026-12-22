@@ -52,10 +52,17 @@ File:Paint_victory_end.png|VICTORY with the time counted down to 0000
 </gallery>
 
 == Graphics not seen in testing ==
-''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
-Random play never finished a round, so these were listed as candidates:
-* Large grey lettering '''PASS''', stored next to the '''GAME OVER''' lettering (tiles at about $389480). A small '''PASS''' in white and yellow italic letters was later seen after a round (see [[#Later rounds|Later rounds]]); whether it is drawn from these tiles was not checked.
-* Another word in the same lettering, first read as possibly '''VICTORY''' (tiles at about $389820). It is '''VICTORY''': these tiles are the ones displayed after round 30 (see [[#Later rounds|Later rounds]]).
+About 1.2 KB of the game's tiles were never displayed in testing. The '''PASS''' and '''VICTORY''' lettering once listed here has been displayed since, after a round and after round 30.
+
+[[File:Paint_unused_pictures.png|thumb|The stored pictures: each animal is there twice, in two poses, but the game only ever shows one of each]]
+
+Used, but not reached in testing:
+* '''The digit 0 of the small white sprite digits''' (two tiles at $3859E0-$385A1F). The same ten digits show the lives and the bonus for catching a creature, which starts at '''0001'''. Testing never caught a creature and never showed the lives at 0.
+
+Unused:
+* '''A second pose of each picture in the maze''' (34 tiles at $388F40-$38945F). The screen the game copies '''PASS''', '''GAME OVER''' and '''VICTORY''' from also holds the maze's pictures, each of them twice: the blue rabbit, the blue spotted creature, the orange cat, the spider and the blue squiggle, the second time in a slightly different pose. They were apparently meant to make the pictures move. The maze itself already contains one of each pair, and the only blocks the code ever copies from this screen are the painted and unpainted path pieces and the three messages, so the other poses are never shown.
+
+Not pictures: two of the tiles counted ($384660 and $384760) lie in a 1.5 KB stretch of a sprite page ($384200-$3847FF) that holds no graphics at all but leftover PC machine code (see [[Leftover development files]]).
 
 == Stages ==
 The game's stage table has 13 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.

@@ -47,11 +47,17 @@ File:Fun_Moves_game_over.png|Game over
 * Under it: '''SCORE''' (five digits), '''LEVEL''' ('''01'''), '''COUNT''' ('''00''') and '''TOTAL''' ('''30''').
 
 == Graphics not seen in testing ==
-''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
-* '''Fruit and flower pieces''': tiles at $1E2F60 (28 tiles) hold the pieces of the fruit and flower sets, such as an apple, cherries, a banana and flowers. These sets were never chosen in the random recordings; choosing '''FRUITS''' or '''FLOWERS''' on the selection screen shows them (see [[#Screens|Screens]]).
-* '''Piece rows''': four rows of leaf- or petal-shaped pieces drawn at several stages, from $1F4800 (152 tiles) with smaller runs after it. They are next to a row of the figure pieces that was shown, and are apparently the same animation for the other piece sets.
-* '''Second selection labels''': tiles at $1EAE40 (142 tiles) are a second copy of the '''FIGURES''', '''FRUITS''' and '''FLOWERS''' buttons and faces, stored next to the score-table lettering.
-* '''Large picture''': 348 tiles at $1F0A40 that look like parts of a large decorated drawing, apparently a full-screen picture such as a level-complete or ending screen.
+[[File:Fun_Moves_unused_pause.png|thumb|The pause panel, which the game never shows.]]
+[[File:Fun_Moves_unused_poses.png|thumb|Poses of the three characters that are never shown: cheering, sitting sad and waving.]]
+The recordings never displayed 14,144 bytes of this game's pictures. Sorting them by what the program does with them gives 768 bytes that the game uses and 13,376 bytes that it cannot show.
+* '''Flower pieces changing places''' ($1F5800-$1F5AFF, 768 bytes): the six pieces of the flowers set as drawn while two of them swap. '''Used.''' Choosing '''FLOWERS''' and swapping pieces shows them (checked in the emulator).
+* '''Pause panel''' ($1F3000-$1F35BF, 1,472 bytes): a pink panel reading '''PAUSE''' above an A button and '''EXIT'''. '''Unused.''' The object that draws it is created only by a pause routine at $E8E7 that nothing calls; in the emulator, Start does nothing during play. A second copy of the same tiles follows the character poses ($1F2AC0-$1F2FFF, 1,344 bytes) and is on no sprite at all.
+* '''Poses of the character beside the board''' ($1F0A40-$1F2A7F, 5,184 bytes in pieces). Each of the three characters has a cheering pair of frames, a sad pair (the boy sitting down) and extra waving frames. '''Unused''', for three reasons:
+** The cheering frames are chosen only while a match flashes. During the flash the routine that draws the match leaves the object loop at the wrong slot, so the character's own routine is skipped until the flash is over. In the emulator the character kept its two standing frames through a double match.
+** The sad frames are chosen when the game is over, but the game removes every object in the same step that ends it, so the character is gone before it could change. The lists for the two girls also name one of the boy's frames.
+** The waving frames (frames 53, 57, 62, 63, 65, 66, 70, 72 and 73 of the sprite table) are in no animation.
+* '''Copies of sprite tiles''' (992 bytes in small runs between $1F0F40 and $1F27FF): the same bytes as tiles used elsewhere on the sheet, on no sprite. '''Unused.'''
+* '''Second copy of the selection screen''' ($1EAEE0-$1EBFDF, 4,352 bytes): the '''FIGURES''', '''FRUITS''' and '''FLOWERS''' buttons and the three faces, byte for byte as in the selection screen's own set, stored after the SCORE table's lettering. The SCORE screens use none of them. '''Unused.''' One more tile at $1E7FE0 (32 bytes) is the last tile of the selection screen's set and is on no screen.
 
 == Notes ==
 * The game is listed as '''Fun Moves''' in the menu; the title screen shows no name.

@@ -53,12 +53,16 @@ File:Chuck_Holes_level_9.png|Level 9
 </gallery>
 
 == Graphics not seen in testing ==
-''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
-Random play never finished level 1, so these were listed as candidates for later levels, not proven unused; the later levels shown above bring keys, chests and more creatures, so some of them are apparently used there. They are stored as 8×16 sprite tiles from $284000:
-* '''Keys.''' Two frames of a key (tiles at $284100).
-* '''Treasure chests as sprites.''' A closed and an open chest (tiles at $2841C0 and $284400). The level shows a chest as part of the background, but the sprite chests were never displayed, so a chest is apparently opened at some point.
-* '''Other objects and creatures.''' Two mushroom-like figures and a crystal with sparkles (tiles at $284C00); a crawling creature in three frames, a small standing figure in two frames, another sparkling crystal, a round ball and an egg-shaped object (tiles at $285000-$2854FF).
-* '''Text.''' '''PAUSE''' (tiles at $284900), and '''PASS''', '''GAME OVER''' and '''END''' as sprites (tiles at $285800). '''PASS''' and '''END''' also exist as framed background banners like the '''GAME OVER''' box (tiles around $28A400-$28ADFF). '''PASS''' apparently marks a finished level and '''END''' the end of the game. No pause screen appeared in random play; a later run that pressed Start showed one (see [[#Screens|Screens]]).
+[[File:Chuck_Holes_unused_lettering.png|thumb|PASS, GAME OVER and END as sprites, which the game never draws]]
+About 2.1 KB of the game's tiles were never displayed in testing. The keys, chests and creatures once listed here belong to later levels and have been displayed since.
+
+Used, but not reached in testing:
+* '''PASS''' and '''END''' in framed boxes like the '''GAME OVER''' box (background tiles at $28AA00-$28AADF and $28AD80-$28AE5F). The game copies '''PASS''' to the middle of the screen when a level is finished, and '''END''' after the last level (level 10). No run finished a level.
+* '''A puff and a spark''' (sprite frames 22, 23, 34 and 35; tiles in $284D00-$284DDF and $285280-$28535F), the two frames a creature shows when a falling crystal, ball or nut hits it: one pair for the flying insect, one for the green creatures.
+* '''A rolling red ball''' and '''a rolling brown nut''' (frames 36 and 37; tiles at $285380-$28547F). The red ball and the nut lie in the level as background blocks and turn into these sprites when they start to fall; only the blue crystal was seen falling.
+
+Unused:
+* '''PASS, GAME OVER and END as sprites''' in the red lettering of '''READY''' and '''PAUSE''' (34 tiles at $285800-$285C3F). The sprite frame table has no frame made of them. The game shows all three messages as background boxes instead.
 
 == Stages ==
 The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.

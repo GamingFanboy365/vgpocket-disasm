@@ -29,9 +29,17 @@ At the top right, over the sky:
 * Below it, a two-digit number in a red-bordered white box. During play it went up and down (00, 04, 01, 00, 06, 02); what it counts was not determined.
 
 == Graphics not seen in testing ==
-''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
-* '''END''': the word '''END''' in two styles of large serif letters, around $1A48E0, next to the '''Task''' and '''Pause''' lettering. It apparently belongs to an ending or game-over screen that was not reached.
-* '''Other backgrounds''': about 1,900 tiles of scenery that was never shown, from $1AA020 (251 tiles) to $1B6BE0 (157 tiles), including a run of 669 tiles at $1B0BE0. They include clouds, ground, leaves and more bottles and jars of other shapes, in the same layout as the background that was shown. Apparently they are the backgrounds for other tasks.
+About 3.2 KB of the game's tiles were never displayed in testing. The backgrounds of the other levels, once listed here, have been displayed since.
+
+Used, but not reached in testing (the game's sprite tables show where each belongs; all of them appeared in the emulator in a run in which every level was counted as passed):
+* '''Blue and orange balls''' (sprite frames 8 to 10 and 16 to 18; four tiles at $1A4080-$1A40BF and $1A4100-$1A413F). The first level only lets out red, pink and green balls; later levels add the other two colours.
+* '''Level numbers 2 to 8''' (frames 36 to 42; tiles at $1A45E0-$1A46BF), shown next to '''LEVEL''' before each level.
+* '''A second paddle''' tilted left and right (frames 44 and 45; tiles at $1A46E0-$1A485F), for the levels whose pipes have two junctions.
+* '''END''' in large purple letters (frame 47; tiles at $1A48E0-$1A4A5F), shown after the eighth level before the game starts again.
+* '''The digit 6''' (frame 54; one tile at $1A50E0). The number after '''Task''' is the number of balls that must be caught out of 20: 17 on most levels, 16 on the third, fourth and fifth.
+
+Unused:
+* '''Leftover background tiles.''' 66 tiles at the end of five of the eight background tile sets ($1ABBA0-$1ABF7F, $1ADF60-$1ADF7F, $1B1D00-$1B1F7F, $1B3F40-$1B3F7F and $1B7E00-$1B7F7F). Every one is a copy of a tile that another level's background does use, and no screen of its own set uses it. The run through all eight levels displayed none of them.
 
 == Notes ==
 * All three recordings show '''Task 17''' from the start, not a low number. Whether the game always starts there, or the task can be chosen, was not seen.

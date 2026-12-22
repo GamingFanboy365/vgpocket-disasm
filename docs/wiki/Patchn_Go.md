@@ -56,13 +56,25 @@ The game picks the garden's layout from ten 20-byte records through a table of t
 
 ## Graphics not seen in testing
 
-*This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.*
-Random play never finished a stage, so these are candidates, not proven unused:
+![Lettering no code draws: STAGE with the digits 1 to 5, EXIT, RETRY and two signs](../../wiki/images/Patchn_Go_unused_lettering.png)\
+*Lettering no code draws: STAGE with the digits 1 to 5, EXIT, RETRY and two signs*
 
-- **Stage-end text.** Large lettering for an end-of-stage tally (tiles at $2D2020-$2D2FFF): **STAGE CLEAR**, **TIME**, **100**, **BONUS**, **EXIT** and **NEXT STAGE**. Stage 1 in the [Stages](#stages) section draws this screen. The code loads that stage in the routine at $D2CE, which the play code calls (at $D1EF) when a check on $0808 fails, apparently at the end of a stage, so the screen is used; random play just never got that far.
-- **More text.** Words in a second lettering style, among them **STAGE**, **VICTORY** and apparently **EXIT**, with digits (tiles at $2D2C00-$2D33FF and $2D9000-$2D9BFF).
-- **Other garden tiles.** A further set of hedge and path tiles, some with checked borders (tiles at $2D3400-$2D3FFF), apparently for another stage.
-- **Small sprites.** Small figures, some with raised arms, and mushroom-shaped figures (tiles around $2D8800-$2D8FFF).
+![Figure frames no code draws: the blue figure facing the player, and walking frames of the two people who only ever stand](../../wiki/images/Patchn_Go_unused_figures.png)\
+*Figure frames no code draws: the blue figure facing the player, and walking frames of the two people who only ever stand*
+
+About 6.5 KB of the game's tiles were never displayed in testing. The game's own tables and code show which of them it uses. (The **STAGE CLEAR** lettering once listed here is used and has been seen since: see stage 1 under [Stages](#stages).)
+
+Used, but not reached in testing:
+
+- **GAME OVER.** The two words in large orange letters (sprite frames 45 and 46; tiles at $2D8F40-$2D913F). The routine at $D9DA draws them, with the clock and the score, when the clock reaches 000. No run played until the time ran out.
+- **VICTORY.** The word in the same orange letters (frame 58; tiles at $2D9920-$2D9B1F). The routine at $DABB draws it with the score when the walker reaches the gate in the last layout.
+- **Two standing people.** A person with green hair in a grey coat and a person in white (frames 27 and 31; four tiles in $2D8B40-$2D8CFF). The game draws them standing on the garden until the walker passes their tile. Only part of each was ever fetched in testing.
+
+Unused:
+
+- **A second and third copy of garden tiles.** 83 tiles at $2D3200-$2D3D7F, in the tile set of the **STAGE CLEAR** screen, and 14 tiles at $2D5B40-$2D5D7F, in the tile set of the unused title screen. They show hedges, paths and pieces of the status bar, and every one is the same, byte for byte, as a tile of the garden's own set at $2D1000-$2D1FFF. Neither screen uses them.
+- **STAGE 1 to 5, EXIT and RETRY.** The word **STAGE** and the digits 1 to 5 in blue letters, **EXIT** and **RETRY** in larger blue letters, and a small × and = sign (frames 47 to 56; tiles at $2D9140-$2D97BF). **EXIT** appears in no table. The others are listed only in two short tables of frame numbers ($D764 and $D77B) that the game never reads past their first entry, and that entry is read only by a routine nothing calls ($D29D). The **STAGE CLEAR** screen has its own **EXIT** and **NEXT STAGE** in the background.
+- **More figure frames.** The blue figure facing the player, once with arms down and once with arms raised (frames 22 and 23; tiles at $2D8900-$2D8A3F), and six walking frames of the two people above (frames 26, 28 to 30, 32 and 33; tiles in $2D8AE0-$2D8DDF). The tables of walking frames ($D734-$D763) do not list them, and no other code draws them: the two people never walk.
 
 ## Stages
 

@@ -46,11 +46,19 @@ File:Get_it_Right_victory.png|VICTORY (patched ROM)
 </gallery>
 
 == Graphics not seen in testing ==
-''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
-Random play never solved a board, so these are candidates, not proven unused:
-* '''Other boards and backgrounds.''' Further copies of the status bar, the board frame and the cracked stone background (tiles from $222020 to about $224000 and from $225320 to about $226800), apparently for later rounds.
-* '''A large outlined font.''' Letters in a large outlined style (from about $2279A0), apparently for messages such as the end of a round.
-* '''More serif letters.''' Many more letters in the same large serif style as '''PAUSE''' (from $229520), apparently for other messages.
+[[File:Get_it_Right_unused_sprites.png|thumb|Sprites the game never draws: a heart and three dots]]
+8,192 bytes of the game's tiles were never displayed in testing. The game's tables and code show which of them it uses.
+
+The game keeps its boards and its lettering as blocks on spare screens, in two sets with their own tiles: the first for boards 1 to 13, the second for boards 14 to 20. Each set has its own '''GAME OVER''', '''FAIL''', '''PAUSE''', '''PASS''' and '''VICTORY'''.
+
+Used, but not reached in testing:
+* '''FAIL, PAUSE and GAME OVER of the second set''' (29 tiles in $227AA0-$227BDF and $22AD80-$22B0FF), for a clock that runs out, a pause or a last life lost on boards 14 to 20. They were shown in the emulator with a copy of the ROM that loads the second set from the first board on (file offset $23C834 changed from <code>0D</code> to <code>00</code>).
+* '''One tile of a flame.''' The top left tile of the large red flame ($238960), which holds only five pixels. The flames are drawn in place of the pieces when they flash; the rest of this flame was displayed.
+
+Unused:
+* '''VICTORY of the first set''' (24 tiles at $2298C0-$229BBF). '''VICTORY''' comes only after board 20, when the second set is loaded, so the first set's copy can never be shown. The second set holds the word twice: the one the game shows, and a leftover at the place it has in the first set ($22B8C0-$22BBBF).
+* '''A heart and three dots.''' A red heart as a sprite (4 tiles at $2390E0-$23915F) and three small dots (3 tiles at $239160-$2391BF). No call draws them: the hearts of the status bar are background blocks, and the dot that runs ahead of a moving piece is the next sprite after these.
+* '''Leftover copies.''' Copies of displayed tiles that no screen uses: in the second set ($22B520-$22BE5F, with the second '''VICTORY''') and in the tile set of the title ($2347A0-$235FFF, copies of tiles of the two board sets). With a plain white filler tile beside the lettering of the first set ($225E60) and two stray tiles ($227FC0-$227FFF) they are 195 tiles, 6,240 bytes.
 
 == Stages ==
 The game's stage table has 3 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.

@@ -45,10 +45,20 @@ A line of white text at the top of the play area:
 * A small shooter icon and the lives left (e.g. '''×03''').
 
 == Graphics not seen in testing ==
-''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
-Random play never cleared a level, so these are candidates, not proven unused:
-* Several further copies of the game's tile set, each with the status-bar font, the '''START''' / '''SCORE''' / '''EXIT''' letters and a different set of small icons: round fruit-like objects, bowls, shield shapes, a clock-like face, a triangle and a square (tiles at $10B1A0, $10F0C0 and $112C20). They apparently provide other creatures or items for later levels.
-* The word '''VICTORY''' in large serif letters (around $114D20), apparently shown when a level is cleared.
+[[File:Quick_Shot_unused_saucer.png|thumb|The unused flying saucer (sprite frame 1).]]
+The recorded runs never displayed 593 of the game's picture tiles (18,976 bytes). Each group was traced to the stage screens, sprite frames and code that could draw it.
+
+The game draws creatures, items and barriers by copying small blocks of tiles from the second screen of the current stage. Levels 1 to 3 use stage 1, levels 4 to 6 stage 2 and levels 7 to 9 stage 3 (table at $B9CC). Random play never cleared level 1.
+
+'''Used, but not reached in the recordings''' (115 tiles, 3,680 bytes):
+* '''Blocks of stages 2 and 3''' (42 tiles at $10E800-$10F0DF and 41 at $1112E0-$111B9F): the clock item, the white ring that a creature turns into when it is hit, the three frames of the burst, and the damaged states of the barriers of levels 4 to 6 and 7 to 9. Starting the game at level 6 and at level 7 (the level number loaded at $A9FE, file offset $1029FF, changed from 1) and playing at random drew all of them except the two clocks.
+* '''Blocks of stage 1''' (10 tiles): the clock item ($10A840, $10A860, $10AA80, $10AAA0) and six tiles of the undamaged tree-stump barrier ($10AEC0, $10B040, $10B060, $10B1A0-$10B1FF). The clock is item kind 8, which starts a freeze timer (<code>CollectFreezeItem</code>); a shot creature leaves it for one random value in 32 (table at $AF96). The undamaged barrier is drawn from this block only when the barrier item (kind 6, <code>RepairBarriers</code>) brings a damaged barrier back to full.
+* '''VICTORY''' in large pink letters (20 tiles at $114D60-$11501F, in the second screen of stage 5). <code>DrawFinalText</code> ($BE17) draws it on the blue screen after level 9 is cleared ($B9FF), not after every level. With the first entry of the text table pointed at that routine (file offset $103CFE: <code>04 BD</code> changed to <code>17 BE</code>), the word appeared in place of the points table.
+* '''Two sprites''' (2 tiles at $104280-$1042BF): frame 6, the second kind of player shot, used after the shot-type item (kind 7) is collected, and frame 7, the drop of the yellow creatures. The level 6 and level 7 runs drew frame 7.
+
+'''Unused''' (478 tiles, 15,296 bytes):
+* '''A yellow flying saucer''' (4 tiles at $104080-$1040FF, sprite frame 1). Only object type 9 uses it, and the routine that creates that object ($B4C4) is never called (see [[#Technical|Technical]]).
+* '''Left-overs after each stage's tile set''' (474 tiles). Each stage has an 8 KB bank of background tiles, and its own tiles fill the start of it. The rest of the bank was not cleared: every tile there is an exact copy of the tile at the same place in an earlier bank, such as pieces of the title picture, the '''START''' / '''SCORE''' / '''EXIT''' letters and the icons of earlier stages. No stage screen holds any of these tile numbers, and the game changes the background only by copying blocks from the current stage's screens, so nothing can draw them. The ranges are $10B200-$10BE5F (stage 1, 94 tiles), $10F0E0-$10FE5F (stage 2, 103), $111BA0-$111E5F (stage 3, 22), $112CC0-$113E5F (stage 4, 141) and $115020-$115E5F (stage 5, 114).
 
 == Notes ==
 * The pause message is in lower case ('''pause''') and in a serif font that is not used anywhere else on screen.

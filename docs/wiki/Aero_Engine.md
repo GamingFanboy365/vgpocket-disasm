@@ -43,6 +43,15 @@ No documentation explains why the game is not on the menu. The ROM suggests some
 - **The engine was carried over whole.** The shared engine's start-up code is the cartridge (MMC3) build of the [JungleTac kernel](JungleTac_kernel.md), so the block of ten games appears to have been ported as a unit from an older product. Removing one game from it would have meant rebuilding and retesting the block; leaving it in and not listing it was simpler.
 - **A possible technical reason, with no evidence for it.** Aero Engine is one of only three games in the engine with its own interrupt handlers, probably for scrolling or split-screen effects, which might have behaved differently on the VG Pocket's LCD. It ran without visible problems in the emulator.
 
+## Graphics not seen in testing
+
+The game was only played from a changed copy of the ROM, and 832 bytes of its pictures were never displayed.
+
+- **Score digits 3, 4, 8 and 9** ($0131A0-$0131BF and $0132C0-$0132DF, 64 bytes). **Used**: they belong to the font of the status bar, whose other digits were seen.
+- **Background tiles** ($013C80-$013F6F in pieces, 240 bytes): tiles that the game's map places further on. **Used**: 208 of these bytes were shown in a longer emulator run.
+- **Second copy of the GAME OVER letters** ($01EB00-$01EBDF, 224 bytes): the same bytes as the letters the game draws from $01E0E0. **Unused.** One blank tile at $013F70 (16 bytes) is also unused.
+- **Sprite tiles** ($01E420-$01E4BF and $01EE40-$01EEFF in pieces, 288 bytes): small shots and pieces of an explosion. **Not determined**, for the same reason as in [Air War](Air_War.md): the tile page of each enemy is chosen when it appears.
+
 ## Technical
 
 The engine keeps the sub-game number in RAM $90 and looks up per-game NMI and IRQ handlers in two ten-entry tables (CPU $C25E and $C272). Sub-game 4 has its own pair, $F84E and $F930. Most other sub-games share a default pair, so the hidden game was given its own interrupt code, apparently for screen effects during scrolling.

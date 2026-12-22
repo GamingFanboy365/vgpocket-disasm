@@ -41,6 +41,13 @@ When the player leaves the title screen, the menu writes the bytes 00 55 AA FF t
 
 On a cold start, if A and B are held, the menu runs the [hardware test mode](Hardware_test_mode.md) instead of showing the title screen. It shows a version number, a RAM test result that always reads FAIL and two controller pictures; holding A and Down then leads to a full-screen colour test. Both screens were seen in the emulator.
 
+## Graphics not seen in testing
+
+The recordings never displayed 6,656 bytes of the menu's own pictures. None of them is used.
+
+- **Copies of the title picture** ($062A40-$063FDF, $067AC0-$067FFF and $069FE0-$069FFF, 6,624 bytes). The tile sets of the test screen, the category screen and the game list were each made from a copy of the title screen's set by replacing its first tiles: 82 for the test screen, 214 for the category screen and 255 for the game list. The tiles after those are still the pieces of the **VG Pocket 50 games** picture, byte for byte as in the title's set ($060000), and the three screens use none of them. **Unused.**
+- One tile at $070000 (32 bytes) is not a picture: it is the number byte at the start of an otherwise empty bank.
+
 ## Unused content
 
 - **A 51st game name, "Seaworld".** The menu stores its game names one after another in launch order, and a table of 50 pointers ($C96D) leads to each. Between "Road Race" (game 15) and "Matching Diamonds" (game 16) the list holds one more name, **Seaworld** (file $07CA84), that no pointer leads to, and no game of that name is in the ROM. Later VG Pocket models, the VG Pocket Mini and VG Pocket Max, use the name Sea World in their menus for a puzzle game in which hexagonal groups of seals and fish are rotated until the seals match a picture; that game is not in the 50-in-1, so the menu kept its name but not the game.

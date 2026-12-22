@@ -37,9 +37,18 @@ A column to the right of the board:
 * '''WIN''', '''LOSE''' and '''DEUCE''': the number of rounds won, lost and drawn, in two digits.
 
 == Graphics not seen in testing ==
-No round was won, so these are candidates, not proven unused:
-* '''YES buttons.''' Two grey oval buttons reading '''YES''', in different shades, and two more oval buttons whose lettering could not be read clearly (tiles at $2E87C0, next to the '''LOSE''' lettering and digits). They are apparently for a yes/no question, for example whether to play again; no such question was seen.
-* '''Menu picture tiles.''' A large block of tiles in the style of the menu picture, with stones on a board in perspective (tiles at $2E2E00).
+[[File:Go_Bang_unused_lettering.png|thumb|Sprites the game has but never draws: CONTINUE, PAUSE, TIME, YOU, the YES and NO buttons, EASY and HARD as sprites, and the two stones as sprites]]
+About 7 KB of the game's tiles were never displayed in testing. The game's own tables and code show which of them it uses.
+
+Used, but not reached in testing:
+* '''Stones on the edge of the board.''' Sixteen tiles of stones drawn over the outer lines and corners of the board (in $2E2800-$2E2B7F). The game copies a stone to the screen as a block of 2 by 2 tiles and takes a different block for each kind of point: the middle, the four edges and the four corners, for each colour (tables at $CFEA and $D0CA). In testing no stone was placed on some of the edge and corner points.
+* '''WIN and DEUCE.''' The words '''WIN''' and '''DEUCE''' in the purple lettering of '''LOSE''' and '''OVER''' (tiles in $2E8600-$2E887F). '''WIN''' is drawn at the end of a round when the row of five is the player's (the routine at $CCE1), and '''DEUCE''' when the board is nearly full with no winner ($CDA3). No round was won or drawn in testing.
+
+Unused:
+* '''A second copy of the menu picture's board.''' 140 tiles at $2E2E00-$2E3FFF, in the tile set of the play screen. Every one is the same, byte for byte, as a tile of the lower part of the menu picture (the board in perspective with its stones). The menu draws its own copy from another part of the ROM, and neither screen of the play stage uses these tiles.
+* '''YES and NO buttons.''' Four oval buttons: '''YES''' and '''NO''', each in blue and in red (sprite frames 23 to 26; tiles at $2E8880-$2E8BBF). They are apparently for a question after a round, with the chosen answer shown in red. No code draws these frames: after a round the game clears the board and starts the next one without asking.
+* '''CONTINUE, PAUSE, TIME and YOU.''' Four more words in the purple lettering (frames 22, 31, 19 and 32). The words share letter tiles with '''WIN''' and '''DEUCE'''; the letters only they use are at $2E86C0-$2E873F and $2E9140-$2E91DF. No code draws these frames. The '''TIME''' on the screen is part of the background, and '''YOU''' is apparently left from a '''YOU WIN''' or '''YOU LOSE''' message.
+* '''Sprite versions of the stones and the level.''' A white and a black stone, the words '''EASY''' and '''HARD''' in orange letters, and a small red cross, all as sprites (frames 0 to 4; tiles in $2E8000-$2E835F). The game draws stones and the level word as background tiles instead. A routine at $CD02 would draw '''EASY''' or '''HARD''' as a sprite beside the board, but nothing calls it.
 
 == Notes ==
 * '''DEUCE''' is apparently used to mean a drawn round.

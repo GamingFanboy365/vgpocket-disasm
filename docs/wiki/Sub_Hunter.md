@@ -62,13 +62,19 @@ The game has five levels. After each of levels 1-4 **MISSION PASS** is shown and
 
 ## Graphics not seen in testing
 
-*This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.*
-Since random play never left the placing phase, these were listed as candidates for the shooting phase and the end of a level. A later run reached the battle and the end of every level (see [Gameplay](#gameplay) and [Later levels](#later-levels)), and most of them were then seen:
+About 0.4 KB of the game's tiles were never displayed in testing. The result banners, turn signs, splashes and submarine pieces once listed here have all been displayed since the battle was played through.
 
-- **Result banners.** The words **MISSION**, **COMPLETE**, **PASS** and **GAME OVER** in grey letters on grey bars (tiles from $3F4A60 to about $3F5100). In the game they appeared in white letters on dark bars: **MISSION PASS** after levels 1-4, **MISSION COMPLETE** after level 5 and **GAME OVER** when the player loses.
-- **Splashes and explosions.** White water splashes and grey-and-white bursts (tiles at $3F4000-$3F42FF), and small flame and barrel-like markers (tiles at about $3F48C0), apparently for misses and hits on the boards. In the battle a hit showed a flame and a miss a ring marker; the splashes and bursts were not picked out in the pictures.
-- **Turn signs.** A dim version of **PLAYER** and a bright version of **COM** (tiles at about $3F3A40). They are shown on the computer's turn.
-- **Submarine pieces.** Further grey pieces of submarines (tiles at about $3F3000-$3F3800), apparently damaged or revealed submarines. Sunk submarines were seen drawn dark olive; whether they use these tiles was not checked.
+![The three obstacle pictures; the game only ever places the island and the rock](../../wiki/images/Sub_Hunter_unused_obstacle.png)\
+*The three obstacle pictures; the game only ever places the island and the rock*
+
+Used, but not reached in testing:
+
+- **Four tiles of the smallest submarine** ($3F2EC0, $3F2FA0, $3F2FE0 and $3F30E0). They belong to pictures that only come up in particular cases: the two-square submarine placed upright, the same submarine upright with its first square hit, and the lying one with only its first square hit.
+
+Unused:
+
+- **A third obstacle** (three tiles at $3F38E0 and $3F39C0-$3F39FF): a dark blue swirl, apparently a whirlpool, stored next to the palm island and the orange rock. The code that scatters obstacles over the computer's board only ever picks the island or the rock.
+- **The last frame of the splash and of the explosion** (five sprite tiles at $3F4080 and $3F4200-$3F427F): the widest ring and the last burst. Both animations list six frames, but their length is given as five, and the object is removed at the end of the fifth.
 
 ## Notes
 

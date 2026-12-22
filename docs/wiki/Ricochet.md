@@ -73,11 +73,26 @@ The "next level" item has code for the end of the game that never runs: for the 
 
 ## Graphics not seen in testing
 
-*This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.*
-Random play never cleared level 1, so these are candidates, not proven unused:
+![The three faces stored below the lettering; nothing copies them to the screen](../../wiki/images/Ricochet_unused_faces.png)\
+*The three faces stored below the lettering; nothing copies them to the screen*
 
-- **End-of-level text.** **PASS** and **VICTORY** in the same large lettering as **LOST** and **GAME OVER** (tiles in $2A2000-$2A2FFF), and the digits 2 to 9 in the **LEVEL** lettering (tiles at $2A2B40). All of these were later seen on the level-cleared and game-complete screens (see [Later levels](#later-levels)).
-- **More falling items.** Further small icons in square frames like the **+1** box (tiles around $2A4000-$2A44FF), apparently other items released by bricks.
+![Sprite frames the game never draws: START, the pink brick and the red ball in three frames each, a ball that grows into a ring, four item boxes and an orange ball](../../wiki/images/Ricochet_unused_sprites.png)\
+*Sprite frames the game never draws: START, the pink brick and the red ball in three frames each, a ball that grows into a ring, four item boxes and an orange ball*
+
+About 4.5 KB of the game's tiles were never displayed in testing. The game's tables and code show which of them it uses. (**PASS**, **VICTORY** and the level digits 2 to 9, once listed here, are used and have been seen since: see [Later levels](#later-levels).)
+
+Used, but not reached in testing:
+
+- **Falling items.** Four item boxes (sprite frames 14, 17, 20 and 22; tiles in $2A4120-$2A44DF). Which item a brick releases is a random number from 0 to 15, and a table at $D405 gives the box for each number; these four are in it.
+- **The strong ball.** A blue ball (frame 12; one tile at $2A40C0), drawn in place of the grey one while the strong-ball item is active.
+
+Unused:
+
+- **Three faces.** Three pink bricks with angry faces, each with a smiling red ball on top (48 tiles at $2A30A0-$2A379F). They are stored on the screen from which the game copies its lettering (**LOST**, **PASS**, **GAME OVER**, **VICTORY** and **LEVEL**), below the words. The game copies only the rows with the words, and that screen itself is never shown.
+- **START, the brick and the ball.** **START** in the blue and green lettering (frame 36), the pink brick seen from three sides (frames 30 to 32) and the red ball in three frames, one with sparkles (frames 33 to 35); tiles at $2A46E0-$2A4E7F. Only the routine at $B2CF uses them, and nothing calls it (see [Technical](#technical)): it would move the brick and the ball along the bottom of the screen and show **START** in the middle. Together with the faces they are apparently what is left of a [title screen](#probable-title-screen).
+- **A ring.** A small white ball that grows into a ring in three frames (24 to 26; tiles at $2A4500-$2A455F). No code draws them.
+- **Four more item boxes.** Boxes with a red bottle, an orange cross, a green leaf and a rocket (frames 15 and 27 to 29; tiles at $2A41A0-$2A421F and $2A4560-$2A46DF). They are not in the item table.
+- **An orange ball** (frame 11; one tile at $2A40A0). The table of ball pictures has it as its second entry, but the ball kind is only ever 0 (grey) or 2 (blue).
 
 ## Stages
 

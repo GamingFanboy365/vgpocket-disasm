@@ -35,6 +35,11 @@ The status display is a small block of numbers drawn over the upper bank, near t
 == Notes ==
 * The game is in the Wits category although it is a boat game.
 
+== Graphics not seen in testing ==
+The recordings never displayed 608 bytes of this game's pictures.
+* '''GAME OVER''' ($00C760-$00C81F in pieces, 96 bytes): the letters that only this message has. '''Used''': the message object is created with this animation at $A84F, a part of the program the recordings did not reach.
+* '''Leftover sprite tiles''' ($00CA00-$00CBFF, 512 bytes): the same bytes as part of [[Motor Rally]]'s sprite sheet ($008A00), on none of this game's sprites. '''Unused.'''
+
 == Technical ==
 Runs in the [[shared engine]] as sub-game 2 (module <code>engine10</code>, ROM $020000-$03FFFF).
 * The game's music (request 2, the same song as [[Bandit Racer]]'s) has a square-1 part that never plays: the song header points that channel at an end byte just before the part ($B9F4, bank $01C), so the music is heard on square 2 and the triangle only. See [[shared engine]]. Read from the code; not checked in the emulator.

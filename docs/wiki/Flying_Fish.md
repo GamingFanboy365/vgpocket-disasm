@@ -39,11 +39,14 @@ A white panel with a green and yellow leafy border at the bottom of the screen:
 
 ## Graphics not seen in testing
 
-*This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.*
-No run lost all its lives, so these are candidates, not proven unused:
+About 1.5 KB of the game's tiles were never displayed in testing. All of them are lettering on the screen the game copies its messages from, and the code copies every one of them, so nothing here is unused.
 
-- Large grey lettering in the same style as **READY** and **PAUSE**, stored next to them, which apparently reads **GAME OVER** (tiles at $340600 to $3407FF).
-- White outline pieces, apparently parts of large outlined lettering or digits (tiles at $347300).
+Used, but not reached in testing:
+
+- **FAIL** (six tiles at $346D20-$346DFF), copied to the middle of the screen when the time runs out with too few fish caught. It appeared in the emulator in a longer run made for this check.
+- **PASS** (eight tiles at $346E20-$346F1F), shown when the time runs out with enough fish caught.
+- **The level numbers 2 to 7** (12 tiles at $347100-$34727F). **Level 1** to **Level 7** are stored as seven separate labels, and the one for the current level is shown at the start of each round.
+- **VICTORY** in large red letters (20 tiles at $347300-$34757F), shown when the seventh level has been passed.
 
 ## Stages
 

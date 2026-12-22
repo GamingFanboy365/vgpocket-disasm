@@ -58,11 +58,22 @@ File:Earthsstarfighter_round4.png|Round 4
 </gallery>
 
 == Graphics not seen in testing ==
-Random play only reached the first round, so these were listed as candidates for later rounds; much of the scenery below (fences, crates, the metal base) appears in rounds 2-4 (see above):
-* Background tiles that do not match the jungle river, including what look like hut roofs, rocks and other scenery (tiles at $09A520) and pipe-like or metal structures with more foliage (tiles at $0A12E0 and $0A1C80).
-* (The large digits 0-9 at $091AC0, once listed here, are the font of the top-score table, which the first recordings never opened.)
-* Large insect-like sprites, bigger than any enemy seen, apparently bosses or large enemies (tiles at $0AC600 and $0AD5A0).
-* The digits '''3''', '''4''' and '''5''' of the brown message font (around $0AEF20), apparently for later round numbers such as '''ROUND 3'''.
+About 1.4 KB of the game's tiles were never displayed in testing. The scenery and the large insects once listed here belong to rounds 2 to 4 and their bosses, and have been displayed since those rounds were played.
+
+[[File:Earthsstarfighter_unused_title_mark.png|thumb|The lower right of the title's off-screen half, with '''ac.2003''' written over the fence]]
+[[File:Earthsstarfighter_unused_lettering.png|thumb|The unused pale letters]]
+[[File:Earthsstarfighter_unused_round5.png|thumb|The message for a fifth round]]
+
+Used, but not reached in testing:
+* '''Parts of the large green digits 3, 6 and 9''' of the top-score table (six tiles at $0919A0-$0919DF, $091AC0-$091B1F and $091C20). The table draws each score from a list of four tiles per digit ($F891), and no score in testing had these digits.
+* '''The S of PAUSE''' ($0AEEC0). Start during a round shows a blinking '''PAUSE''' in the brown message lettering; the other four letters are shared with other messages. Testing never paused a round. With Start pressed in round 1 in the emulator, the tile was displayed.
+
+Unused:
+* '''A second half of the title screen''' (17 tiles at $08C000-$08C1FF and $08C2C0-$08C2FF). The title loads two screens side by side but never scrolls, so the right-hand one is never shown. It is apparently the same picture stored with an earlier numbering of the tiles, so most of it comes out scrambled with the present tile set. What still fits are the tiles that only this screen uses: they show the rope fence and a palm trunk with '''ac.2003''' written over them in small black letters, apparently the end of the maker's name and the year. The tiles that would hold the start of the line now hold parts of the present picture. Two more tiles are a spare copy of the grass.
+* '''The 5 of ROUND 5''' ($0AEF60). The game has four rounds; the message '''ROUND 5''' exists as a sprite picture, but the only code that draws it belongs to a fifth round that is never started.
+* '''Pale letters spelling PLAYER 1 GAMEOVR''' (17 tiles at $0AEF80-$0AF19F): the letters P, L, A, Y, E, R, 1, G, A, M, E, O, V and R in the pale lettering of the status bar, stored just before its digits. None of the game's 79 sprite pictures uses them and the status bar code never selects them. The game shows '''PLAYER 1 GAME OVER''' in the brown message lettering instead.
+
+Not pictures: three of the tiles counted ($08E000, $0AA000 and $0B2000) are each a single stray byte in an otherwise empty tile, at the start of a bank.
 
 == Notes ==
 * The menu name '''Earth'sstarfighter''' runs two words together with no space.

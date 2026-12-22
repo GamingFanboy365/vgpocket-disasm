@@ -43,13 +43,20 @@ A recorded play-through (without any change to the game) went through all four s
 
 ## Graphics not seen in testing
 
-Random play reached only Scene 1, so these were listed as candidates; the later scenes above show much of this scenery.
+![START and the pale DANGER, sprite frames the game never draws](../../wiki/images/Road_Race_unused_lettering.png)\
+*START and the pale DANGER, sprite frames the game never draws*
 
-- **Two more sets of roadside scenery**: tiles at $16BEC0 (206 tiles) and $16E900 (173 tiles), with smaller runs between them. They are laid out like the Scene 1 town scenery that was shown, but with different buildings and ground. Apparently they are the scenery for later scenes.
-- **Shaded picture tiles**: tiles at $168020, $1683A0 and $169460, dithered grey and white shapes in the same part of the ROM as the title picture. They could not be pieced together from the tile sheet. They may be a second full-screen picture.
-- **Vehicle parts**: a few white and red sprite tiles among the car sprites, around $170500.
-- **PAUSE sign**: sprite frame 59 (tiles at $172340). The game does use it: pressing Start during play pauses the game (except while the car is crashing), and the sign blinks above the road until Start is pressed again. No recording paused the game. Read from the code (`CheckPauseButton`, $CC71); not checked in the emulator.
-- **Score numbers**: small digits around $171180 that apparently read **5000**, **10** and **0**, perhaps points shown when something is hit or collected.
+About 4 KB of the game's tiles were never displayed in testing. The roadside scenery of scenes 2 to 4 and the **PAUSE** sign, once listed here, have been displayed since.
+
+Used, but not reached in testing:
+
+- **Orange digits 5, 6, 8 and 9** (sprite frames 46, 47, 49 and 50; tiles at $1718C0-$17193F and $171980-$1719FF). The orange digits show the scene number and the number of cars left on the screen before each scene. The game has four scenes, so these four digits only appear when the player has that many cars left; extra cars can be collected without limit.
+
+Unused:
+
+- **Leftover scenery tiles.** 100 tiles at the end of the tile sets of scenes 2, 3 and 4 ($16BE80-$16BFDF, $16DB60-$16DFDF and $16F8E0-$16FFDF). Every one is a copy of a tile of an earlier scene, and no block of the scene's own map uses it. Apparently each tile set was started from the one before, and what was not replaced stayed.
+- **START** in blue-and-brown letters (frame 52; tiles at $171B80-$171CFF). The game draws **GAME** (frame 51) and **OVER** (frame 53), which stand on either side of it in the frame table, but no code draws this frame.
+- **A pale DANGER** (frame 40; five tiles in $171640-$17175F). The warning is the red **DANGER** (frame 39), blinked on and off; the pale one, apparently its second blink frame, is never drawn.
 
 ## Stages
 

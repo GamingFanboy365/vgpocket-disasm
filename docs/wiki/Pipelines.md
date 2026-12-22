@@ -37,6 +37,13 @@ In the top left corner, over the starfield:
 - The timer starts at **2:60**, not 3:00, and then counts 2:59, 2:58 and so on.
 - **GAMEOVER** is written as one word.
 
+## Graphics not seen in testing
+
+The recordings never displayed 576 bytes of this game's pictures.
+
+- **Pipe tiles** ($014960-$01497F and $014A60-$014B5F, 256 bytes): large bends and joints that the maps of the later levels place. **Used**, not reached.
+- **Ten small tile pairs** ($014C40-$014FDF in pieces, 320 bytes) in the pipe tile set that none of the four level maps places. **Not determined**: no use was found, but the code was not searched for every way of drawing them.
+
 ## Technical
 
 Runs in the [shared engine](Shared_engine.md) as sub-game 6 (module `engine10`, ROM $020000-$03FFFF).

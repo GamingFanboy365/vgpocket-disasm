@@ -53,6 +53,23 @@ When the distance reaches 0, **FINISHED** blinks in red letters over the sky, th
 |---|---|---|
 | All three lights green, after the game started again at course 1 |  |  |
 
+## Graphics not seen in testing
+
+![Ten frames of the player's motorbike that no animation uses: leaning hard to the right and to the left, and a second upright set.](../../wiki/images/Motor_Rally_unused_bike.png)\
+*Ten frames of the player's motorbike that no animation uses: leaning hard to the right and to the left, and a second upright set.*
+
+![Turn-warning signs that are never placed beside the road.](../../wiki/images/Motor_Rally_unused_signs.png)\
+*Turn-warning signs that are never placed beside the road.*
+
+The recordings never displayed 5,504 bytes of this game's pictures, and the program uses none of them.
+
+- **Motorbike frames** ($0091A0-$00A75F, 4,512 bytes): frames 5-11 and 13-15 of the sprite table, the bike leaning in three steps to each side and four more upright frames. **Unused.** The bike's animations name only frames 0-4 and 12 (upright, and one slight lean each way), and the bike's routines only step through those lists.
+- **Turn signs** ($00B680-$00B77F, 256 bytes): frames 43-46, white signs with a red arrow bending left or right. **Unused**: no object type has them in its animation. The objects the game creates are the rival bikes, the lamp posts, the barriers, the starting lights and the messages.
+- **A second set of digits** ($003BA0-$003C5F and $003CC0-$003CFF, 256 bytes): 0-9, **KM**, **/H**, a colon and a bar symbol in a plain outlined font, stored in the tile set of the road picture. **Unused**: the dashboard has its own digits in its own tile set, no screen of the game holds these, and none was displayed in any run.
+- **Loose sprite tiles** ($008B80-$008FDF, $00AFA0-$00AFDF and $00B780-$00B7FF, 480 bytes): tiles at the ends of the sprite pages that are on no sprite, most of them the same bytes as tiles a little further on. **Unused.**
+
+Copies of some of this game's sprite tiles also sit unused in the sprite pages of [River Racing](River_Racing.md), [Butterfly Catch](Butterfly_Catch.md) and [Go Ball](Go_Ball.md).
+
 ## Technical
 
 Runs in the [shared engine](Shared_engine.md) as sub-game 1 (module `engine10`, ROM $020000-$03FFFF). It is one of the three sub-games with their own NMI and IRQ handlers (see [shared engine](Shared_engine.md)).

@@ -39,13 +39,21 @@ A yellow-green control panel below the table:
 
 ## Graphics not seen in testing
 
-*This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.*
-Random play never finished a rack or reached a second cup, so these are candidates, not proven unused:
+![The tall digits that no code draws](../../wiki/images/Pool_Pro_unused_digits.png)\
+*The tall digits that no code draws*
 
-- **Result texts.** Letters for **POCKET** and **ED IN A ROW** (around $20C340-$20C560), apparently "POCKETED IN A ROW"; the letters N, U, M, B, R, S, Q, C and E arranged as **NUMBRSQUNCE** (around $20D1A0), apparently the distinct letters of "NUMBER SEQUENCE"; **TOTAL** (around $20D6C0); and a few letters beginning **VICT** (around $20FB60).
-- **Ball numbers up to 15.** A set of ball numbers **1** to **15** (around $20DB80); only nine balls were seen in any rack, so the numbers 10 to 15 apparently belong to a larger rack.
-- **Large player pictures.** Large black-and-white drawings of people with cues (tiles from about $20E300 to $20FA00), larger than the player picture in the status bar.
-- **Second copies of the cup screen.** Two further copies of the cup selection tiles (sheet rows 17-23 and 26-29, from about $204400 and $206800), apparently for other states of that screen.
+12,096 bytes of the game's tiles were never displayed in testing, which never finished a rack. The game's tables and code show which of them it uses. (The result texts and the large pictures once listed here have been displayed since: they belong to the tally, game over and victory screens.)
+
+Used, but not reached in testing:
+
+- **Lit cup panels.** On the cup selection screen only **CITY CUP** is lit at first. The lit versions of the **WORLD CUP**, **INTERCONTINENTAL CUP** and **NATIONAL CUP** panels (129 tiles in $204480-$205B7F) are kept on the second half of that screen, and the game copies one more of them over the dark panels for each cup won. They were shown in the emulator with a copy of the ROM that takes three cups as won (`LDA #$03` in place of the four reads of the cup number at file offsets $21A1ED, $21A1FC, $21A259 and $21A2B6).
+- **Balls 11 to 15.** The numbered balls **11** to **15** (5 tiles at $210340-$2103DF) and the numbers 12 to 15 in the tally's list of pocketed balls (4 tiles at $20DCE0-$20DD5F). The racks of the four cups have 6, 9, 10 and 15 balls; only the last one, the World Cup, has these.
+- **Other frames and digits.** Five of the rolling frames of the green ball (5 tiles in $210AE0-$210BBF), the small digits 7, 8 and 9 of the shot counter and shot clock (3 tiles at $210DC0-$210E1F) and the lower halves of the tally digits 2, 3, 4, 5, 7 and 9 (5 tiles at $20DAE0-$20DB7F).
+
+Unused:
+
+- **Tall digits.** Black digits 1 to 9 and 0, twice as tall as the small ones (sprites $CE-$D7; 19 tiles at $2111C0-$21141F). No table and no instruction of the game gives these sprite numbers.
+- **Leftover copies.** Several tile sets hold copies of another screen's tiles that no screen uses: tiles of the cup selection screen in the tile set of the table ($206CC0-$207B7F), and the lower part of the game over picture ($209740-$209FFF) at the end of the tile sets of the title ($20B740-$20BFFF), the tally ($20DD60-$20DFFF) and the victory picture ($20FD60-$20FFFF). With nine single stray tiles of the same kind they are 208 tiles, 6,656 bytes.
 
 ## Stages
 

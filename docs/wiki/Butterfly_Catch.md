@@ -43,6 +43,14 @@ While **READY** is shown at the start of the game, each press of Select raises t
 
 - The catch message reads **YOU GET IT**, apparently meant as "you got it".
 
+## Graphics not seen in testing
+
+The recordings never displayed 992 bytes of this game's pictures.
+
+- **Flight frames of the other creatures** ($00CD00-$00CFDF in pieces, 480 bytes): parts of the eight frames (four directions, two wing positions) of the bee, the beetle, the dragonfly and the red bug, which are the second to fifth creatures. **Used**: each creature's routine picks its frame by the direction it flies in; these directions and creatures were not seen.
+- **Digits 6 and 7** ($00D7E0-$00D7FF, 32 bytes) of the counter font. **Used**, not reached.
+- **Leftover sprite tiles** ($00DA00-$00DBDF, 480 bytes): tiles with the shapes of [Motor Rally](Motor_Rally.md)'s sprite sheet, on none of this game's sprites. **Unused.**
+
 ## Technical
 
 Runs in the [shared engine](Shared_engine.md) as sub-game 5 (module `engine10`, ROM $020000-$03FFFF).

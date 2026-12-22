@@ -64,6 +64,33 @@ The disassembly's tool `tools/tvtiltboy.py` rebuilds the front end as a stand-al
 
 No tilt input exists in the ROM. The engine reads only the serial pads ($4016/$4017, bit 0), and every sub-game, in either column, reads the same pad-1 bytes. Bit 4 of $90, the control choice, survives the start of a game (the engine clears $90 with AND #$1F), but nothing reads it.
 
+## Graphics not seen in testing
+
+The engine keeps the tiles of all its games in the first 128 KB of the ROM ($000000-$01FFFF), as 1 KB pages of plain two-bit tiles. The recordings never displayed 21,344 bytes of them. Of these, 8,928 bytes belong to the unused front end or to no game:
+
+- **FAST RUNNER** ($0004C0-$000FDF in pieces, 2,464 bytes): the letters and the car of stage 0. **Unused**, like the stage. The last 416 bytes ($000E00-$000FDF) are past the end of the stage's set and hold copies of [Motor Rally](Motor_Rally.md) sprite tiles.
+- **Rally RACER** ($001000-$001FDF in pieces, 3,328 bytes): the letters and the car of stage 1. **Unused.**
+- **TV TILT BOY menu** ($002000-$002F7F in pieces, 2,944 bytes): the heading, the two pictures, the game names and the control boxes of stage 2. **Unused.**
+- **The menu's cursor** ($00BA80-$00BAFF, 128 bytes): frames $32 and $33 of bank $10's sprite table, a long box outline and a small arrow. **Unused.** No game of the engine draws these two frames, which fits the cursor and the control marker having taken them from this bank.
+- **Loose tiles** ($00BFA0-$00BFDF, 64 bytes) in a sprite page that no game maps. **Unused.**
+
+The other tiles of the three stage sets count as displayed although the stages are never loaded: in short emulator runs every game of the engine fetched a few tiles from the first pages, and [Bandit Racer](Bandit_Racer.md) and [Aero Engine](Aero_Engine.md) several hundred bytes of them.
+
+The other 12,416 bytes are in the pages of the ten games and are described in their articles:
+
+| Game | Used, not reached | Unused | Not determined |
+|---|---|---|---|
+| [Bandit Racer](Bandit_Racer.md) | 768 | 0 | 288 |
+| [Motor Rally](Motor_Rally.md) | 0 | 5,504 | 0 |
+| [River Racing](River_Racing.md) | 96 | 512 | 0 |
+| [Air War](Air_War.md) | 160 | 0 | 928 |
+| [Aero Engine](Aero_Engine.md) | 304 | 240 | 288 |
+| [Butterfly Catch](Butterfly_Catch.md) | 512 | 480 | 0 |
+| [Pipelines](Pipelines.md) | 256 | 0 | 320 |
+| [Bird Droppings](Bird_Droppings.md) | 64 | 704 | 0 |
+| [Go Ball](Go_Ball.md) | 0 | 480 | 0 |
+| [Spin Ball](Spin_Ball.md) | 112 | 400 | 0 |
+
 ## Unused code and bugs
 
 - Next to `StopObjectY`/`StopObjectX` and `ClearObjectAccelY`/`ClearObjectAccelX`, the engine has two three-instruction routines that call the Y routine twice (`JSR …Y / JSR …Y / RTS`) where both axes were apparently meant. Neither is called ($E9ED and $EA0C).

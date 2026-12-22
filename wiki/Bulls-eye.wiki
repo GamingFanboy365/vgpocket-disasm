@@ -68,10 +68,10 @@ File:Bulls-eye_level_2_ready.png|Level 2 and READY after PASS
 </gallery>
 
 == Graphics not seen in testing ==
-''This list comes from random play.''
-No random run reached the qualifying score, so these were candidates:
-* Large grey lettering '''NICE''' (tiles at $354260), apparently shown after a good shot. A small '''NICE''' speech bubble was later seen after a hit in the centre of the target (see [[#Gameplay|Gameplay]]); whether these large tiles are used was not checked.
-* Lettering '''PASS''' (tiles at $355800), stored next to a word '''FAIL''' in the same style whose tiles were displayed in testing. It was later seen after a qualifying try, in red letters with a dark outline (see [[#Later levels|Later levels]]); the grey colour listed before came from the tile viewer's palette.
+Only five tiles (160 bytes) of the game's graphics were never displayed in testing. The large '''NICE''' and '''PASS''' lettering once listed here has been displayed since.
+
+Used, but not reached in testing:
+* '''The digits 3, 4, 6, 7 and 9 of the white digits on green''' (five tiles at $359160-$35923F). The game has a second set of digits, drawn on the green of the field, that it uses only for the best score of the three tries, shown on the field with '''SCORE''' after the last try. No best score in testing had one of these digits in it.
 
 == Stages ==
 The game's stage table has 1 entry. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.

@@ -62,12 +62,22 @@ File:Matching_Diamonds_level_17.png|Level 17, the last level
 </gallery>
 
 == Graphics not seen in testing ==
-''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
-Random play never finished a level. The ending text below was later seen on the ending screen (see [[#Screens|Screens]]); the other items are probably also used by the level-end and ending screens.
-* '''Ending text''': two copies of a picture with text that is partly readable in the tile sheet: "...thank you for playing..." and "...all the missions...". Tiles at $184680 (124 tiles) and $1869A0 (99 tiles) and $187C00 (108 tiles), with smaller runs nearby.
-* '''Large picture''': grey picture tiles at the start of the ROM window ($180060, 68 tiles, and the runs that follow up to $181CA0), apparently another full-screen drawing.
-* '''Fancy lettering''': words in a large rounded font, including '''Level''' and '''Bonus''', at $18C500 and $18CB80 (157 tiles), apparently for a level-complete or bonus screen.
-* '''PRESS START''': the words '''PRESS START''' in two styles, among the tiles at $191000. The title screen was shown in several recorded frames and never showed this text, so it may be unused, but it may also blink or appear only after a delay.
+[[File:Matching_Diamonds_unused_press_start.png|thumb|'''PRESS START''' on the title screen, shown by adding the two missing drawing calls]]
+[[File:Matching_Diamonds_unused_blocks.png|thumb|Unused pieces stored beside the board blocks: a block with an arrow, a row of digits and a third '''MENU''' label]]
+12,864 bytes of the game's tiles were never displayed in testing. The game's tables and code show which of them it uses. (The ending text, the large picture and the rounded lettering once listed here have been displayed since: they belong to the ending and the level-complete screen.)
+
+Used, but not reached in testing:
+* '''Pieces in the hand.''' A piece that is picked up is drawn as a sprite under the cursor. The sprites of three kinds of piece were not seen (board values 1, 5 and 9; 12 tiles at $190000, $190200 and $190400).
+* '''Tally digits.''' The large digits 1 to 4 and 6 to 8 of the level-complete tally (24 tiles in $190740-$190ADF). The tallies that were seen had only 0, 5 and 9 in them.
+
+Unused:
+* '''PRESS START.''' The words '''PRESS''' and '''START''' in blue letters, as two sprites (16 tiles at $191200-$1913FF). The title routine at $C251 prepares them once a second: it puts the two sprite numbers and their positions (Y $D8, X $68 and $98) into the variables of the cursor, the second over the first, but it never calls the routine that draws the cursor. Nothing appears, and the title has no text. In a copy of the ROM with the two drawing calls put in (30 bytes at file offset $19C29E), '''PRESS START''' appears at the bottom of the title picture.
+* '''A block with an arrow.''' A blue ice block with a black up arrow (4 tiles at $186200-$18627F), stored among the board blocks as the block for cell value 10. No board holds a 10: the 17 boards and the unused 18th use the values 0 to 9 and 11, and the game never writes one. The lift of some levels, which looks much the same, is drawn as a sprite.
+* '''A row of digits.''' Orange digits 0 to 9 (10 tiles in $186300-$18645F), stored beside the board blocks. The numbers of the status bar are sprites. Only the routine at $A805 copies three of these digits to the screen, and nothing calls it.
+* '''A third MENU label.''' '''MENU''' in yellow letters on plain red (9 tiles in $1865C0-$1866FF), beside the normal and the highlighted '''RETRY''' and '''MENU''' buttons. The button code copies only those.
+* '''The ice block in the hand.''' The sprite of an ice block as a picked-up piece (4 tiles at $190500-$19057F). Ice blocks cannot be picked up.
+* '''Background digits of the level-complete screen.''' The second half of that screen holds a row of large digits 0 to 9 (tiles in $18D540-$18D97F). Nothing copies from it; the tally is drawn with sprite digits. Only 8 of these tiles count as never displayed (parts of 4, 8 and 9): the others were drawn as board blocks when the stage pictures were made by forcing this stage in place of the play stage.
+* '''Leftover copies.''' Three tile sets end with copies of another screen's tiles that no screen uses: the ending text in the tile set of the play screen ($1869A0-$187F9F, the same bytes as $1849A0-$185F9F), title tiles in the set of the level-complete screen ($18D980-$18DFDF, the same as $18B980-$18BFDF) and ending tiles in the set of the title ($18F400-$18FF9F, the same as $185400-$185F9F). With eight single stray tiles of the same kind they are 315 tiles, 10,080 bytes.
 
 == Notes ==
 * The game is called '''Matching Diamonds''' in the menu, but its pictures are Christmas objects.

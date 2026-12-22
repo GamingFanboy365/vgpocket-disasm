@@ -55,10 +55,18 @@ File:Lawn_Gems_level_5.png|Level 5
 </gallery>
 
 == Graphics not seen in testing ==
-''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
-Random play never finished level 1, so these are candidates for later levels or events, not proven unused.
-* '''EXIT sign.''' A small sign reading '''EXIT''' (tiles at $3D5640), apparently shown when a level can be left, for example after all gems are collected. It did not appear in the pictures of levels 2-5 either.
-* '''Other scenery.''' A block of grey map tiles with rounded rock-like and plant-like shapes (tiles from $3D4780 to about $3D5400), not used in level 1's lawn, apparently scenery for later levels.
+[[File:Lawn_Gems_unused_items.png|thumb|Lawn items no level places: a red glove, two round plates and two bombs]]
+[[File:Lawn_Gems_unused_sprites.png|thumb|Sprite frames no object shows: bombs, a chest, piles of gold, skulls, a box, a small gem, the blue car seen from the side and the spider facing two more ways]]
+About 4.5 KB of the game's tiles were never displayed in testing. The object tables and the level code show which of them the game uses.
+
+Used, but not reached in testing:
+* '''Bursts and flames.''' Twenty frames of yellow and orange flames (sprite frames 36-39 and 42-57; tiles at $3D4780-$3D51DF). When the blue car or the spider is hit by a pushed boulder, both burst (frames 46, 47, 52 and 53), and a flame runs out to the four neighbouring cells and mows them (object type 6, one set of four frames for each direction). Random play never hit an enemy with a boulder. The article once took these tiles for grey scenery.
+* '''EXIT sign.''' A small sign reading '''EXIT''' on two posts (frames 71 to 73; tiles at $3D5640-$3D56DF and $3D5780-$3D57FF). The game puts it on a mowed cell when the last gem has been taken (the routine at $BE29, object type 7). No run collected every gem.
+
+Unused:
+* '''Five lawn items.''' Blocks of 2 by 2 background tiles in the picture the game copies its lawn cells from (second screen of stage 1; tiles in $3D34E0-$3D3D9F): a red glove, two round plates with an orange and a red centre, and two black bombs. The level code copies its cells (stone, brick, box, boulder, gems and mowed grass) from eleven fixed places in that picture, and none of them is one of these five blocks.
+* '''Item sprites.''' Two bombs with a fuse, a chest, two piles of gold coins, two skulls, a small box and a small gem (frames 58 to 62, 64, 66, 23 and 5; tiles at $3D51E0-$3D545F, $3D4600-$3D467F and $3D4240-$3D42BF). No object's frame list has them. One skull (frame 65) is used: it is in the mower's second frame list.
+* '''More views of the enemies.''' The blue car seen from the side (frames 16 and 22; tiles at $3D4500-$3D457F), and the spider facing down and facing left (frames 6 to 8 and 18 to 20; tiles at $3D42C0-$3D43FF). The car's frame lists hold only frames 4 and 10, in which it points up and down, and the spider's only frames 0 to 2 and 12 to 14.
 
 == Stages ==
 The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.

@@ -30,6 +30,12 @@ Above the board, on the black background:
 * One small blue marble per remaining marble (three at the start).
 * A small clock icon above the timer, written as minutes and seconds (e.g. '''01:03''').
 
+== Graphics not seen in testing ==
+[[File:Go_Ball_unused_box.png|thumb|An orange box that belongs to an object the game never creates.]]
+The recordings never displayed 480 bytes of this game's pictures, and the program uses none of them.
+* '''Orange box''' ($00E880-$00E8BF, 64 bytes): a square with a round emblem, the only frame of object type 2. '''Unused''': every place that creates an object in this game asks for one of the types 0, 1 and 3 to 10, never for type 2.
+* '''Leftover sprite tiles''' ($00EE00-$00EFDF in pieces, 416 bytes): the same bytes as part of [[Motor Rally]]'s sprite sheet ($00AE00), on none of this game's sprites. '''Unused.'''
+
 == Technical ==
 Runs in the [[shared engine]] as sub-game 8 (module <code>engine10</code>, ROM $020000-$03FFFF).
 

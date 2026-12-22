@@ -36,13 +36,20 @@ A dark red strip with striped borders at the bottom of the screen:
 
 ## Graphics not seen in testing
 
-The ROM holds a large outlined font with whole words and digits. Some of it was never displayed in any run; since no round was cleared and no game was lost, these are candidates, not proven unused:
+![ROLE, an X and the digits in the large font, sprite frames the game never draws](../../wiki/images/Rainbows_unused_lettering.png)\
+*ROLE, an X and the digits in the large font, sprite frames the game never draws*
 
-- **Level numbers.** Large digits **2** to **5** next to **LEVEL** and **1** (tiles at $3E5080), apparently for **LEVEL2** to **LEVEL5**, which would make five levels.
-- **PAUSE** (tiles at $3E5480) and **GAMEOVER** in the same font, apparently the pause and game-over messages.
-- **PASS** (tiles at about $3E57C0), apparently shown when a round is cleared.
-- **VICTORY** (tiles at about $3E5D40), apparently shown after the last level.
-- A set of large digits 0-9 (tiles at $3E5AC0), apparently for a score or bonus display.
+About 2.5 KB of the game's tiles were never displayed in testing. All of them are words and digits in the large outlined font; the game's code shows which it uses.
+
+Used, but not reached in testing:
+
+- **Level numbers 2 to 5** (sprite frames 32 to 35; tiles at $3E5080-$3E517F), drawn next to **LEVEL** before each round: the game has five levels.
+- **PASS**, **GAMEOVER** and **VICTORY** (frames 42, 41 and 58; tiles in $3E55C0-$3E58BF and $3E5D40-$3E5E9F). At the end of a round the game shows one of four words: **PASS** when enough stars were caught, **FAIL** when not (the only one seen), **GAMEOVER** when no life is left, and **VICTORY** when the fifth level is passed.
+- **PAUSE** (frame 40; tiles at $3E5480-$3E55BF), shown while the game is paused with Start.
+
+Unused:
+
+- **ROLE** (frame 43; tiles in $3E58C0-$3E597F), **X** (frame 36; tiles at $3E5180-$3E51BF) and **the digits 0 to 9** (frames 48 to 57; tiles at $3E5AC0-$3E5D3F). No code draws these frames. The status bar has its own **ROLE** and its own digits, made of background tiles.
 
 ## Notes
 

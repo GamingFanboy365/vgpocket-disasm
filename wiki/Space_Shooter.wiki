@@ -39,12 +39,16 @@ There is no separate bar; the left-hand panel shows:
 * At the bottom, one small green ship for each reserve ship (two at the start).
 
 == Graphics not seen in testing ==
-''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
-Random play never finished an area, so these are candidates, not proven unused:
-* '''VICTORY.''' The word '''VICTORY''' in large letters inside a bordered box (tiles at $2948E0-$294A5F), apparently shown when an area or the whole game is finished.
-* '''START.''' '''START''' in large italic letters (tiles at $294320-$2944DF). The area selection screen shows no '''START''' text. The code confirms that it is unused: sprite frame 19 of the frame table ($8243, bank $14D) draws it, and no call of the game's sprite routine draws frame 19. Frame 2 ($809B), the score box with five 0 digits, is never drawn either; the game draws the score digit by digit. Read from the code; not checked in the emulator.
-* '''Score digits.''' The digits 1 to 8 in the score font (tiles at $2941A0); only 0 was needed, since no points were scored.
-* '''Second copy of the title tiles.''' The tiles at $2924C0-$293FFF (218 tiles) are a byte-for-byte copy of the title-screen tiles at $2904C0-$291FFF and were never displayed. The 38 tiles just before them ($292000-$2924BF) differ from the first set and were displayed, so the title apparently uses both blocks but always reads the shared part from the first copy.
+[[File:Space_Shooter_unused_start.png|thumb|Two sprite frames the game never draws: START and the score as five zeros in one piece]]
+8,000 bytes of the game's tiles were never displayed in testing, which never finished an area. The game's tables and code show which of them it uses.
+
+Used, but not reached in testing:
+* '''VICTORY.''' The word '''VICTORY''' in large letters inside a bordered box (sprite frame $18; 12 tiles at $2948E0-$294A5F). The game draws it in the middle of the screen when the area counter reaches 3, that is after the third area; A then returns to the area selection. It was shown in the emulator with a copy of the ROM in which the byte at file offset $29C2A9 is changed from <code>03</code> to <code>00</code>, so that the game takes the first area for the end.
+* '''Score digits.''' The digits 2 to 8 of the score (7 tiles at $2941C0-$29429F). The score is drawn digit by digit, and only 0 and 1 came up in testing. The 9 has no tile of its own: it is the 6 turned upside down.
+
+Unused:
+* '''START.''' '''START''' in large green italic letters (sprite frame 19; 13 tiles at $294340-$2944FF). No call of the game's sprite routine draws frame 19, and the area selection screen shows no such text. Frame 2, the score as five 0 digits in one piece, is never drawn either: the game draws the score digit by digit. Its only tile is the 0 digit, which was displayed.
+* '''Second copy of the title tiles.''' The tiles at $2924C0-$293FFF (218 tiles, 6,976 bytes) are a byte-for-byte copy of the title tiles at $2904C0-$291FFF. They lie in the tile set of the play screen, behind the 38 tiles that the play screen uses ($292000-$2924BF). The screens of the play stage and the block tables of the three areas use no tile number that high, so the copy is never displayed; the title uses the first copy.
 
 == Stages ==
 The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.

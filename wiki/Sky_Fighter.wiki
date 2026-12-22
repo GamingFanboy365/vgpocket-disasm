@@ -33,10 +33,25 @@ There is no separate status bar; two numbers are drawn over the play area:
 * At the bottom right, a small striped red and yellow '''E''' and a two-digit number (e.g. '''49'''). The number went down and up again during play (49, then 03 just before a game over, later 58, 69 and 27), so it apparently shows the fighter's energy.
 
 == Graphics not seen in testing ==
-Random play only saw the opening jungle, so these are candidates for later parts of the game, not proven unused:
-* Grey background tiles of angular, metallic-looking structures (tiles at $1400C0 and $140640).
-* Pale, almost white terrain tiles unlike the jungle (tiles at $1422C0 to $143B40).
-* White and grey sprite tiles that do not match any enemy seen, possibly larger enemies (tiles at $150240 to $152B40, the largest run at $152B40).
+The recorded runs never displayed 445 of the game's picture tiles (14,240 bytes). Each group was traced to the maps, the sprite number tables and the code that could draw it.
+
+The game has four stages: jungle, sea with islands, and two over a desert that share one map. Each map scrolls to its top, where a large enemy appears. The recordings saw the first large enemy but never destroyed it, and they stopped before the top of the later maps.
+
+'''Used, but not reached in the recordings''' (280 tiles, 8,960 bytes). All of these were drawn in a run with every kind of damage to the player's fighter patched out, which played the four stages through:
+* '''The top of the later maps''' (30 tiles): 27 at $1428E0-$14335F in the top screen of the second stage's map, and $140480, $1404C0 and $140520 in the top screen of the desert map.
+* '''The large enemies of stages 2 to 4''' (86 tiles at $152680-$15323F, sprite frames $5C to $5E): a blue and orange aircraft, a grey-green aircraft with red and blue parts, and a blue block-shaped machine.
+* '''The large explosion''' (137 tiles at $153260-$153FBF and $154440-$1548BF, frames $5F, $60, $61 and $63), shown when a large enemy is destroyed.
+* '''VICTORY''' in red letters (16 tiles at $150F80-$15117F, frame $27). <code>FinishStage</code> ($AF99) draws it in the middle of the screen after the fourth large enemy is destroyed, and waits for A; the game then starts again at the first stage.
+* '''Item boxes''' marked '''F''' and '''P''' (8 tiles at $151600-$1516FF, frames $34 and $35): the energy item and the weapon item, which fall down the screen.
+* '''Small sprites''' (3 tiles): an orange shot that a large enemy aims at the player ($150AC0, frame $1E), and two small red flashes shown while a large enemy's stream of shots starts ($152180 and $1521C0, frames $59 and $5A).
+
+'''Unused''' (142 tiles, 4,544 bytes):
+* '''Left-over background tiles''' (135 tiles). The first stage's map uses 158 tiles at the start of its bank; 66 other tiles in the bank ($1487C0 and $1494A0-$149F9F) are used by no square of the map. All but three are exact copies of tiles that other stages display, most of them second-stage tiles at the same place in their bank; the three others ($149540, $1499E0, $149C00) belong to map squares that appear nowhere on the map. A second bank that only the first stage maps ($14C020-$14CA5F, 68 tiles) holds copies of second-stage tiles too, and no map square selects it. One more copy is at $1427C0, in the second stage's bank.
+* '''A blue shot''' (1 tile at $150B00, frame $1F). It follows the orange shot in the sprite list, but no table holds its number.
+* '''A second frame of the large white plane''' (2 tiles at $150F40-$150F7F, frame $26). Its number is stored at $DF76, next to the frame in use ($25), and nothing reads it.
+* '''The rest of a fourth explosion frame''' (4 tiles at $153FC0-$153FFF and $154400-$15443F, frame $62). The explosion uses frames $5F, $60, $61 and $63 and skips this one, because most of its tiles are overwritten (see below).
+
+'''Not pictures''' (23 tiles, 736 bytes). The area $154000-$1543FF does not hold tiles. It is a screen layout of 32 by 30 tile numbers, and the game's one stage record, which is never read (see [[#Technical|Technical]]), points at it. The layout has small shapes of three tiles scattered over it, a large picture in the upper middle, and below it two blocks side by side, about 11 and 15 tiles wide and three to four rows high, like a name of two words: apparently a title screen. The game has no title screen, and no tile set in the ROM fits the layout. It lies in the middle of the tiles of explosion frame $62, which is why that frame is broken.
 
 == Stages ==
 The game's stage table has 1 entry. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.

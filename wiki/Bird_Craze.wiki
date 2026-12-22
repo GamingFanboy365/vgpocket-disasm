@@ -40,9 +40,10 @@ A dark red strip with a striped border near the bottom of the screen:
 * '''TIME:''' and two digits (from '''60''').
 
 == Graphics not seen in testing ==
-''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
-Random play never cleared level 1 or lost all lives, so these are candidates, not proven unused:
-* '''Text for the end of a level and of the game.''' '''GAME OVER''', '''PASS''' and '''VICTORY''' in the same large lettering as '''FAIL''' and '''PAUSE''', and the digits 2 to 5 for the level number (tiles at $2C8C00-$2C97FF; the longest never-displayed run starts at $2C8E20). '''PASS''' apparently marks a cleared level, and the digits suggest at least five levels.
+Only ten tiles (320 bytes) of the game's graphics were never displayed in testing. '''GAME OVER''', '''PASS''' and the level digits 2 to 5 once listed here have been displayed since.
+
+Used, but not reached in testing:
+* '''VICTORY''' in the large lettering of '''FAIL''' and '''PAUSE''' (sprite frame 36; ten tiles at $2C9560-$2C96BF). It takes the place of '''PASS''' when the fifth and last level is passed. It appeared in the emulator in a copy of the ROM with the number of birds needed set to 0 on every level.
 
 == Notes ==
 * The label '''ROLE''' is used for what is apparently the target number of birds.

@@ -38,6 +38,13 @@ The status display is a small block of numbers drawn over the upper bank, near t
 
 - The game is in the Wits category although it is a boat game.
 
+## Graphics not seen in testing
+
+The recordings never displayed 608 bytes of this game's pictures.
+
+- **GAME OVER** ($00C760-$00C81F in pieces, 96 bytes): the letters that only this message has. **Used**: the message object is created with this animation at $A84F, a part of the program the recordings did not reach.
+- **Leftover sprite tiles** ($00CA00-$00CBFF, 512 bytes): the same bytes as part of [Motor Rally](Motor_Rally.md)'s sprite sheet ($008A00), on none of this game's sprites. **Unused.**
+
 ## Technical
 
 Runs in the [shared engine](Shared_engine.md) as sub-game 2 (module `engine10`, ROM $020000-$03FFFF).

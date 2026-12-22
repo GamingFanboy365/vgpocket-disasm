@@ -29,6 +29,13 @@ Two slanted purple panels across the top of the screen:
 * '''Eggs''' with a two-digit count of eggs caught (from 00).
 * '''Lives''' with a two-digit count, starting at 10.
 
+== Graphics not seen in testing ==
+[[File:Bird_Droppings_unused_lost.png|thumb|LOST, a message no code draws.]]
+The recordings never displayed 768 bytes of this game's pictures.
+* '''WIN''' ($00E460-$00E49F, 64 bytes): the message drawn when ten eggs have been caught ($BB56). '''Used''', not reached in the recordings.
+* '''LOST''' ($00E4A0-$00E4BF and $00E500-$00E51F, 64 bytes): sprite $55 of the table, between WIN ($54) and GAME OVER ($56). '''Unused''': the game draws READY, WIN and GAME OVER by number and never asks for $55.
+* '''Leftover background tiles''' ($005C00-$005F7F in pieces, 640 bytes): rock and cloud texture after the end of the game's own tile set, most of it the same bytes as [[Aero Engine]]'s background tiles. '''Unused''': the screen uses none of these tile numbers.
+
 == Technical ==
 Runs in the [[shared engine]] as sub-game 7 (module <code>engine10</code>, ROM $020000-$03FFFF).
 

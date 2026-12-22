@@ -67,11 +67,20 @@ The choice is still read by the game. The main loop at $C139 compares $0703 with
 To see the title, change the <code>JSR $E9E7</code> (SetSprites8x16) at file offset $1DC145 (bytes <code>20 E7 E9</code>) to <code>JSR $C2C9</code> (<code>20 C9 C2</code>). The title then appears whenever a game begins; pressing A starts play, which looked normal in testing.
 
 == Graphics not seen in testing ==
-''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
-Most of these belong to the unused title screen described above.
-* '''Large picture''': about 100 tiles of picture graphics at $1D3000 (99 tiles), with more at $1D1540 and $1D3CE0. They look like parts of a large drawing, apparently a title or ending picture.
-* '''Player-count text''': tiles at $1D6000 (131 tiles) include another picture and lettering that apparently reads '''1 PLAYER''' and '''2 PLAYERS'''. Together with '''PL 1''' in the status bar, this suggests a two-player mode chosen on a title screen that random play skipped.
-* '''More sprites''': runs at $1C54C0 and $1C5C80 (162 tiles) hold further character poses and large and small digits.
+[[File:Smart_Monkey_unused_blue_foxes.png|thumb|Fox frames no code draws: a light blue fox floating under a balloon and walking, and blue and purple foxes looking out of a hole]]
+[[File:Smart_Monkey_unused_sprites.png|thumb|More frames no code draws: orange digits, the dark green monkey of the title screen, and a blue ball that bursts]]
+About 5 KB of sprite tiles were never displayed in testing, also not in the runs that started at levels 2 to 10. Every sprite the game draws gets its frame number from a fixed number in the code, which some routines then count up to a fixed limit, so the frames the game can show are known: 0-5, 7, 8, 12-33, 38-47, 50-53, 58, 59, 72 and 81-87 of the 88 frames in the table. (The title picture and the '''1PLAYER''' and '''2PLAYERS''' lettering once listed here belong to the [[#Unused content|unused title screen]].)
+
+Used, but not reached in testing:
+* '''400 and 800.''' The 4 of the '''400''' score sign and the 8 of the '''800''' sign (two tiles at $1C5C80 and $1C6980; frames 47 and 72). The signs '''100''' and '''200''' were seen; the same code ($A1BD) picks '''400''' for the third hit of a run and '''800''' for every hit after it.
+
+Unused:
+* '''A light blue fox under a balloon.''' Eight frames (73 to 80; 54 tiles at $1C69C0-$1C70BF) that repeat the purple fox's balloon frames 12 to 19 in light blue: floating, the balloon bursting and the fox falling. The foxes that float down are always drawn with frames 12 to 21 and 38 to 41. The light blue fox of the later levels only walks along the top branch (frames 58, 59, 81 and 82).
+* '''More fox frames.''' A light blue fox walking in two more styles (frames 36, 37, 48 and 49), and a light blue and a purple fox looking out of a hole with their mouths shut and open (frames 54 to 57). Tiles in $1C56C0-$1C589F, $1C5CC0-$1C5DFF and $1C6020-$1C63DF.
+* '''Orange digits.''' The digits 1 to 9 and 0 as sprites (frames 60 to 69; tiles at $1C6600-$1C687F). The score and the fox count are drawn with background tiles.
+* '''The dark green monkey.''' Four frames of the dark green monkey with the long tail from the title screen (frames 34, 35, 70 and 71; tiles in $1C55C0-$1C56BF and $1C6880-$1C697F), and a small head of it (frame 6; $1C43C0-$1C443F). Frame 34 is the cursor of the unused title screen; nothing draws the others. The monkey was apparently the second player's.
+* '''A blue ball.''' A blue ball that bursts in three frames (9 to 11; tiles at $1C4540-$1C46BF), like the green ball the game uses (frames 24 to 26).
+* '''Three background tiles''' at $1D27C0-$1D27FF and $1D2FC0, in the tile pages of the unused title screen. They are copies of tiles of the playfield, and the title screen does not use them.
 
 == Stages ==
 The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.

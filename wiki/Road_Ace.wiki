@@ -35,6 +35,16 @@ A dark blue panel at the bottom of the screen:
 * '''SPD:''' and a long bar that fills with coloured blocks. Three small red markers stand above the bar.
 * '''SCORE:''' and two numbers separated by a slash, in orange: the jumps won and the jumps made, apparently.
 
+== Graphics not seen in testing ==
+About 0.8 KB of the game's tiles were never displayed in testing, and none of them can be: the code never asks for these pictures.
+
+[[File:Road_Ace_unused_sprites.png|thumb|Unused sprites: the car at its steepest angle, OVER and PAUSE]]
+
+Unused:
+* '''OVER''' and '''PAUSE''' in the orange lettering of '''GAME''' and '''START''' (sprite frames 12 and 27; 18 tiles at $398900-$3989FF and $398D80-$398EBF). The list of message sprites holds '''GAME''', '''OVER''', '''PAUSE''', '''You''', '''START''', '''win''' and '''lose''', but the code only ever takes the first and the last four. The game has no end and no pause.
+* '''The car at its steepest angle''' (frame 8; five tiles at $3985C0-$39865F). The car has six frames tilted further and further nose up; the ramp and the flight use the first five, and the steepest one is never chosen.
+* '''One background tile''' ($393FA0), an exact copy of a tile that is displayed.
+
 == Stages ==
 The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
 <gallery>

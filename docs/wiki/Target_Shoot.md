@@ -40,9 +40,14 @@ The clock is on a small sign in the field, to the right of the shooter.
 
 ## Graphics not seen in testing
 
-The qualifying score was never reached, so this is a candidate, not proven unused:
+About 1 KB of the game's tiles were never displayed in testing. Both groups are shown for passing a level, and random play never reached the qualifying score.
 
-- **VICTORY.** Large white letters reading **VICTORY** (the letters I to Y in tiles from $325BC0, with the V just before), apparently shown when a round is won.
+Used, but not reached in testing:
+
+- **PASS** in orange outlined letters (sprite frame 15; ten tiles at $329000-$32913F). It blinks in the middle of the screen after a level whose qualifying score was reached, before the next level starts.
+- **VICTORY** in large white letters (20 background tiles at $325BC0-$325E3F). The game copies it to the middle of the screen when the last of its nine levels is passed.
+
+Both appeared in the emulator in a copy of the ROM with every qualifying score set to 0 and the clock shortened.
 
 ## Notes
 

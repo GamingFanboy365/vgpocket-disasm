@@ -40,10 +40,21 @@ A black strip at the bottom of the screen:
 
 ## Graphics not seen in testing
 
-*This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.*
+![Sprite frames no object shows: six red frames of the frog and a set of orange digits](../../wiki/images/Leap_unused_sprites.png)\
+*Sprite frames no object shows: six red frames of the frog and a set of orange digits*
 
-- More frog poses in the same style as the in-game frog (around $138400), apparently further animation frames.
-- Grey stone textures and a set of large outlined digits 0-9 (in the run starting at $1398C0).
+About 2.6 KB of the game's tiles were never displayed in testing. The object tables and the status bar code show which of them the game uses.
+
+Used, but not reached in testing:
+
+- **A stone slab turning over.** Three frames of a grey stone slab seen at different angles, with moss on its underside (sprite frames 40 to 42; 54 tiles at $1398C0-$139F7F). When the frog lands on a stone slab, the slab plays a six-frame animation (frames 40 to 44, then the flat slab again) and does not carry the frog while it plays. None of the first recordings landed on one; three of four longer runs made for this check did, and showed the animation.
+- **Status bar digits 5, 7 and 8** (three tiles at $1202C0-$1202DF and $120300-$12033F). The **LAYER** and **RECORD** counters are written with these digits; the counters never showed them in testing.
+
+Unused:
+
+- **Six red frames of the frog** (frames 16, 18, 20, 22, 24 and 30; 16 tiles in $138480-$1389FF). The frog has a red copy of each of its sixteen frames, and blinks red after it is hurt: the hurt animations alternate a normal frame with a red one. Only ten of the red frames are in those lists; these six are in none.
+- **Orange digits.** Slanted orange digits 0 to 9 on black (frames 45 to 54, tiles at $13A800-$13ACFF; nothing in their part of the ROM was ever displayed, so they are not in the count above). No object's frame list has them, and the counters in the status bar are written with background tiles.
+- **Eight leftover tiles** in no sprite frame: four at $138780-$1387FF and four at $139F80-$139FFF. Each is a copy of a tile a little further on in the ROM.
 
 ## Stages
 

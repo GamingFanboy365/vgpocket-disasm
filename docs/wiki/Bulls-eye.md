@@ -78,11 +78,11 @@ A later run reached the qualifying score of level 1 with inputs only; nothing in
 
 ## Graphics not seen in testing
 
-*This list comes from random play.*
-No random run reached the qualifying score, so these were candidates:
+Only five tiles (160 bytes) of the game's graphics were never displayed in testing. The large **NICE** and **PASS** lettering once listed here has been displayed since.
 
-- Large grey lettering **NICE** (tiles at $354260), apparently shown after a good shot. A small **NICE** speech bubble was later seen after a hit in the centre of the target (see [Gameplay](#gameplay)); whether these large tiles are used was not checked.
-- Lettering **PASS** (tiles at $355800), stored next to a word **FAIL** in the same style whose tiles were displayed in testing. It was later seen after a qualifying try, in red letters with a dark outline (see [Later levels](#later-levels)); the grey colour listed before came from the tile viewer's palette.
+Used, but not reached in testing:
+
+- **The digits 3, 4, 6, 7 and 9 of the white digits on green** (five tiles at $359160-$35923F). The game has a second set of digits, drawn on the green of the field, that it uses only for the best score of the three tries, shown on the field with **SCORE** after the last try. No best score in testing had one of these digits in it.
 
 ## Stages
 

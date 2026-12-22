@@ -39,6 +39,15 @@ A single row at the bottom of the screen, with green labels and white numbers:
 
 - Fuel running out is reported as **TIME OVER**, not as running out of fuel.
 
+## Graphics not seen in testing
+
+The recordings never displayed 1,056 bytes of this game's pictures (the [shared engine](Shared_engine.md) stores its tiles for all ten games in the first 128 KB of the ROM).
+
+- **PAUSE** ($008660-$0086DF, 128 bytes): the pause message. **Used**: Start during a race shows it (seen in the emulator).
+- **FINISHED** ($008240-$00831F, 192 bytes): the message object the game creates at the end of a race ($AF53). **Used**, not reached in the recordings.
+- **Track tiles** ($0105A0-$0107DF, 448 bytes): pieces of the road and roadside that only the maps of the three later tracks place. **Used**, not reached.
+- **Nine small tile pairs** ($010A20-$010F3F in pieces, 288 bytes) in the track tile set that none of the four track maps places. **Not determined**: no use was found, but the code was not searched for every way of drawing them.
+
 ## Technical
 
 Runs in the [shared engine](Shared_engine.md) as sub-game 0 (module `engine10`, ROM $020000-$03FFFF).

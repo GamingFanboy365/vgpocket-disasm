@@ -39,11 +39,27 @@ A strip at the top of the screen, over a picture of the stadium crowd:
 
 ## Graphics not seen in testing
 
-*This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.*
-Random play never won a match, so these are candidates, not proven unused:
+![Five coloured shapes stored as sprites and as background tiles, used by nothing.](../../wiki/images/Smash_Ball_unused_shapes.png)\
+*Five coloured shapes stored as sprites and as background tiles, used by nothing.*
 
-- **Further opponents.** Sprites of animal characters in several play poses (from $246400, sheet rows 25-29), apparently the later opponents in the bracket, who were only seen as small figures on the bracket screen.
-- **Copies of the status bar and scoreboard tiles.** Grey copies of the stadium strip, the digits and the message font (tiles from $240E20 to about $243A00).
+![Each opponent holding a ball: two frames per animal that the game never selects.](../../wiki/images/Smash_Ball_unused_poses.png)\
+*Each opponent holding a ball: two frames per animal that the game never selects.*
+
+The recordings never won a set, so 14,144 bytes of pictures were never displayed. Of these the game uses 7,328 bytes and cannot show 6,816.
+
+**Used, not reached in the recordings** (most of it was shown in the emulator, in a copy of the ROM changed so that every ball starts on the opponent's side and the player wins each set at once):
+
+- **The later opponents** ($246400-$24757F, 3,840 bytes): the fox, the pig and the bear in all their play poses. They are the opponents of rounds 2, 3 and 4.
+- **End-of-set poses** ($244C00-$244FFF and $245F80-$24607F, 1,248 bytes): the rabbit cheering after a set it wins, and the monkey after a set it loses.
+- **VICTORY** ($247D80-$247F3F, 384 bytes): the word shown over the table after the last round.
+- **Mountain skyline** ($240D60-$24103F, 672 bytes): the strip above the table in rounds 2 and 4, in place of the stadium crowd.
+- **Messages and bonus count** ($241140-$241BDF in pieces, 1,184 bytes): the scoreboard card for a set won by the player, the letters of **You win !** and **Draw Game !**, the large digits and the line "ball × count × 500" of the bonus paid after a won set, and one piece of a ball lying at the near edge. **Draw Game !** and the ball piece were not reached in the emulator either.
+
+**Unused:**
+
+- **Five coloured shapes** (sprites at $247980-$247B3F, 384 bytes; the same shapes as background tiles at $241240-$24133F and $241480-$24153F, 448 bytes): an orange bar, a red corner, a green arch, a teal corner and a blue U. The sprite frames (76-80) are in none of the game's sprite tables, and no routine copies the background cells that hold them.
+- **Opponents holding a ball** ($246100-$2461FF, $246780-$2467FF, $246D80-$246E7F and $247300-$2473FF, 896 bytes): two frames for each of the four opponents. They are listed only in two groups of the opponent frame table ($DCDF-$DCE6) that the drawing routine never indexes.
+- **Copies in the bracket screen's set** ($2425E0-$243BDF, 5,088 bytes): the bracket screen's tile set is a copy of the match set with its first 46 tiles replaced. The rest (stadium strip, digits, message letters) is the same bytes as the match set $2000 below, and the bracket screen uses none of it.
 
 ## Notes
 

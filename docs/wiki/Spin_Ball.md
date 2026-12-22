@@ -39,6 +39,21 @@ A small block at the top centre of the screen:
 
 The layout of star, clock and flag icons is the same as in [River Racing](River_Racing.md).
 
+## Graphics not seen in testing
+
+![A green ring in three frames, in no animation.](../../wiki/images/Spin_Ball_unused_sprites.png)\
+*A green ring in three frames, in no animation.*
+
+![Labels for a choice of one or two players that the game does not offer.](../../wiki/images/Spin_Ball_unused_labels.png)\
+*Labels for a choice of one or two players that the game does not offer.*
+
+The recordings never displayed 512 bytes of this game's pictures.
+
+- **Green ring** ($00F580-$00F6EF, 368 bytes): frames 22-24 of the sprite table, a ring that turns or opens in three steps. **Unused**: no object's animation names these frames (the clock before them uses 18-21, the door after them 25).
+- **PLAYER 1 and PLAYERS 2** ($00F8E0-$00F8FF, 32 bytes, the tiles these two labels do not share with other messages): frames 32 and 33, the fifth and sixth animations of the message object. **Unused**: the game creates that object with the first four only (READY, PASS, GAME OVER and TIME OVER). The game is for one player.
+- **Part of the door** ($00F6F0-$00F71F, 48 bytes): three tiles of the **DOOR** sprite. **Used**: the door object is created during play; these tiles of it were not drawn in the recordings.
+- **Table tiles** ($0156E0-$0156FF and $015720-$01573F, 64 bytes) that the game's four table maps place. **Used**, not reached.
+
 ## Technical
 
 Runs in the [shared engine](Shared_engine.md) as sub-game 9 (module `engine10`, ROM $020000-$03FFFF).

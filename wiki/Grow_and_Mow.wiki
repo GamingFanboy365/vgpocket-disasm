@@ -51,10 +51,14 @@ File:Grow_and_Mow_level_9.png|Stage 9
 </gallery>
 
 == Graphics not seen in testing ==
-''This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.''
-No run lost all its lives or finished the last stage, so these are candidates, not proven unused:
-* Large grey lettering '''GAME OVER''' in the same style as '''FALL''' and '''PAUSE''' (tiles at about $363560).
-* Another word in the same lettering, apparently '''VICTORY''' (tiles at about $363C40).
+About 1.9 KB of the game's tiles were never displayed in testing. The game's code shows which of them it uses.
+
+Used, but not reached in testing:
+* '''GAME OVER''', '''PASS''' and '''VICTORY''' in the orange lettering of '''FALL''' (32 background tiles in $3635A0-$363EFF; the other letters are shared with '''FALL'''). All four words are stored on the screen the game copies its lawn pieces from, and the game copies the one it needs to the middle of the lawn: '''PASS''' when a level is finished, '''GAME OVER''' when the clock runs out with no lives left, and '''VICTORY''' after level 10. Only '''FALL''' was seen.
+
+Unused:
+* '''Second frames of the flying grass''' (sprite frames 13, 15, 17 and 19; 16 tiles at $369100-$3691FF and $369300-$3693FF). The tufts of cut grass thrown up by the mower have two frames for each direction, but the tufts are taken away again after five frames, before the 16 frames that the first one lasts are over, so the second is never shown.
+* '''Twelve leftover tiles''': six at $363F20-$363FDF, copies of tiles of the title picture, in no screen; and six at $368740-$3687FF, copies of tiles of the '''PAUSE''' lettering, in no sprite frame.
 
 == Notes ==
 * '''FALL''' is apparently a misspelling of "FAIL".

@@ -108,11 +108,26 @@ At the end of a stage the guests walk to the ambulance as objects of type $15, w
 
 ## Graphics not seen in testing
 
-*This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.*
-Random play never finished stage 1, so these are candidates for later stages, not proven unused:
+![The unused flame frames ($12 to $16).](../../wiki/images/Fire_Fight_unused_flames.png)\
+*The unused flame frames ($12 to $16).*
 
-- **Graphics for further stages.** The ROM holds a series of tile sets, each with its own scenery tiles and a copy of the status-bar font, labelled **S-02** up to **S-09** (tiles from $0CF300 to about $0DFFFF). Their scenery differs from the stage 1 building; the later stages, seen by starting the game at them, do take place at other buildings (see [Later stages](#later-stages)).
-- **End-of-stage text.** Grey letters G, U, E, S, T, B, O, N and X with the digits 0-9 (tiles at $0E5000), apparently for a guest and bonus count at the end of a stage, and more large letters next to the **STAGE** and **GAME OVER** lettering (tiles at $0E5280 and $0E5900). The guest bonus count (**GUEST**, **BONUS**, **23×100**) was later seen in white letters at the end of stage 10, and **VICTORY** in large letters after it (see [End of stage 10](#end-of-stage-10)); whether the large letters at $0E5280 and $0E5900 are those of **VICTORY** was not checked.
+![The four unused guest figures, two walking frames each ($71 to $78).](../../wiki/images/Fire_Fight_unused_guests.png)\
+*The four unused guest figures, two walking frames each ($71 to $78).*
+
+The recorded runs never displayed 1,006 of the game's picture tiles (32,192 bytes). Each group was traced to the stage screens, sprite frames and code that could draw it.
+
+**Used, but not reached in the recordings** (29 tiles, 928 bytes):
+
+- **Status-bar digits** (21 tiles). The top row of each stage's second screen holds the digits 0 to 9, and the score and lives counters copy them from there (`QueueDigitBlock`). A digit that never came up in a stage was never fetched: 6, 7 and 9 in stage 1 ($0CBB80, $0CBBA0, $0CBBE0), 7 and 9 in stage 2 ($0CF8C0, $0CF900), 6, 8 and 9 in stage 3 ($0D0B80, $0D0BC0, $0D0BE0), 6, 7 and 9 in stage 4 ($0D3420, $0D3440, $0D3480), 7, 8 and 9 in stage 5 ($0D5000-$0D505F), 8 in stage 6 ($0D6E80), 6 in stage 8 ($0DAA80), 6 and 7 in stage 9 ($0DCDA0, $0DCDC0) and 6, 7 and 8 in stage 10 ($0DEA40-$0DEA9F).
+- **A dark cloud and raindrops** (8 tiles at $0E1D40-$0E1E3F, sprite frames $24 to $26). They are objects of types $0F and $10, which are created when the item of type $0D is caught (`CheckType0DHit`, $B3BC). A window leaves that item for one random value in 128 ($B232), and no recording got one. With every window item turned into this one (file offset $0C7215: `20 C8 E0` changed to `4C 59 B2`), ordinary random play drew all eight tiles, and a dark cloud came in at the top right of the screen.
+
+**Unused** (916 tiles, 29,312 bytes):
+
+- **Left-overs after each stage's tile set** (894 tiles). Each stage has an 8 KB bank of background tiles. The stage's own tiles fill the start of the bank, and its two screens use every one of them. The rest of the bank was not cleared: every tile there is an exact copy of the tile at the same place in an earlier bank. These are pieces of earlier buildings, figures from the windows and status-bar lettering such as **S-02** and **×31456789**. No stage screen holds any of these tile numbers, and the game changes the background only by copying blocks from the current stage's two screens, so nothing can draw them. The ranges are $0CBF00-$0CBFBF (stage 1, 6 tiles), $0CFC20-$0CFFBF (stage 2, 29), $0D0F00-$0D1FBF (stage 3, 133), $0D37A0-$0D3FBF (stage 4, 65), $0D5360-$0D5FBF (stage 5, 99), $0D71C0-$0D7FBF (stage 6, 112), $0D95A0-$0D9FBF (stage 7, 81), $0DADE0-$0DBFBF (stage 8, 143), $0DD100-$0DDFBF (stage 9, 118) and $0DF240-$0DFFBF (stage 10, 108).
+- **Flames** (7 tiles at $0E14C0, $0E1520 and $0E1560-$0E15FF, sprite frames $12 to $16): a small flame in two frames, and a fire on the ground that grows in three steps. Only object type $18 uses them, and no code creates an object of that type: every type the game spawns is a fixed number from 0 to $17.
+- **Guest figures** (15 tiles at $0E5080-$0E525F, sprite frames $71 to $78): the four other guests described under [Guest figures](#guest-figures).
+
+**Not pictures** (61 tiles, 1,952 bytes). The areas $0E0400-$0E07FF, $0E1600-$0E17FF and $0E2C00-$0E2FFF, in the unused part of three sprite banks, hold text, not graphics. It is a piece of assembler source for tile data, stored in the same way as the movie pieces near it (see [Leftover development files](Leftover_development_files.md)): lines such as `DFB $FF,$FF,$7F,$3F,...;BD`, each with the 32 bytes of one tile and its number. The tiles that the text describes are not in the ROM.
 
 ## Stages
 

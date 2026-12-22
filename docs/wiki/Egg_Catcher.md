@@ -58,6 +58,23 @@ Random play never finished level 1. The pictures below were made in the emulator
 
 - The label **ROLE** is apparently a misspelling; it apparently gives the number of eggs needed (see [Status bar](#status-bar)).
 
+## Graphics not seen in testing
+
+About 1 KB of the game's tiles were never displayed in testing. Most of that is not graphics at all.
+
+![Four steps of the explosion; the third one shown here is never used](../../wiki/images/Egg_Catcher_unused_explosion.png)\
+*Four steps of the explosion; the third one shown here is never used*
+
+Used, but not reached in testing:
+
+- **The digit 7** of the white sprite digits (two tiles at $3009C0-$3009FF). The digits show the number of eggs caught at the end of a round, and no count in testing had a 7 in it.
+
+Unused:
+
+- **One step of the explosion** (six tiles at $301460-$30151F): the fireball with a large dark hole, between the frame with a small hole and the hollow ring. The explosion's list of eight frames has the full fireball a second time in this place (frames 19, 20, 21, 22, 23, 22, 25, 26), apparently a slip for 24, so the fireball closes up again for a moment before it fades.
+
+Not pictures: 23 of the tiles counted are pieces of files left in the ROM by the computer it was built on (see [Leftover development files](Leftover_development_files.md)): 16 lie in the kernel source text at $304000-$3057FF, and 7 in two stretches of the sprite bank ($300400-$3007BF and $300E00-$300FFF) that hold a list of bank addresses from the build and the name of a conversion program.
+
 ## Stages
 
 The game's stage table has 1 entry. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (`tools/stageview.py`); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.

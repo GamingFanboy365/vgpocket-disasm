@@ -35,10 +35,23 @@ There is no separate status bar. A small black box at the top of the brick wall 
 
 ## Graphics not seen in testing
 
-*This list comes from random play. The pictures in the Stages section were made later by forcing each stage, and they draw some of these graphics, so not everything listed here is left out of the game.*
+About 1.2 KB of the game's tiles were never displayed in testing. The game draws sprites in only three places: the moving ball, **GAME OVER**, and the **LEVEL** banner with its number. Everything else in its sprite sheet is left over.
 
-- **Pause text.** The letters P, U and S in the same style as **GAME OVER** (tiles at $2643A0) were never displayed. Together with the A and E of **GAME** they spell **PAUSE**, so they apparently belong to an ordinary pause message that was not reached in the recordings.
-- **More ball tiles.** A row of small round ball tiles (from $2640A0), apparently further ball colours or animation frames.
+![Unused sprites: the grey ball, PAUSE, PASS, a set of small digits and the large digits the banner never needs](../../wiki/images/Globs_unused_sprites.png)\
+*Unused sprites: the grey ball, PAUSE, PASS, a set of small digits and the large digits the banner never needs*
+
+Used, but not reached in testing:
+
+- **Magenta and orange balls** (sprite tiles at $2640C0 and $264100, and the matching background tiles for balls stuck to the cluster at $2638E0-$26391F). The game picks each new ball from a list that grows with the level: red and green on level 1, blue from level 2, magenta from level 3 and orange from level 4. Testing never got past level 2. With the list length of level 4 set from the start in a copy of the ROM, both colours appeared in the emulator, flying in and sticking to the cluster.
+- **The large digits 3 and 4** (four tiles at $264580-$2645FF), for the banners **LEVEL 3** and **LEVEL 4** (at 30 and 60 on the counter).
+
+Unused:
+
+- **A grey ball** (two tiles at $264140-$26417F). It would be the sixth colour, but the list of balls never grows past the fifth, and there is no grey tile for a ball stuck to the cluster.
+- **A second tile for each ball colour** (five tiles between $264020 and $26413F). Each colour has four sprite frames made from two tiles, apparently a spinning ball, but the game always draws the first frame.
+- **PAUSE** and **PASS** in the white lettering of **GAME OVER** (three tiles at $2643A0-$2643FF; the other letters are shared). A pauses the game, but no message is drawn, and no code draws **PASS**.
+- **Small red digits 0 to 9** (ten tiles at $264180-$2642BF). The counter at the top is made of background tiles, not these.
+- **The large digits 0 and 5 to 9** (nine tiles at $2644C0 and $264600-$26473F), in the style of the level number. Only 1 to 4 are ever drawn.
 
 ## Stages
 

@@ -42,6 +42,13 @@ A black bar at the bottom of the screen:
 
 Air War's scrolling ground is map 8 of the engine (bank $010). Its screen table at $93B3 has 32 entries, but they name only eight screens ($93F3-$9AF3). A ninth 256-byte screen follows them at $9BF3 (file $021BF3), and nothing points to it. Only its top row is filled, with metatiles 138-148, which no listed screen uses. Drawn with the map's own tiles and palette, the row reads **LF**, four small planes, **SC** and the digits 0-9: the parts of the status bar, laid out as map metatiles. In play the status bar is drawn from a separate block of 96 tiles ($BCFF, bank $015). The screen was drawn from the ROM data, not loaded in the emulator.
 
+## Graphics not seen in testing
+
+The recordings never displayed 1,088 bytes of this game's pictures.
+
+- **Background tiles** ($012D60-$012DFF, 160 bytes): tiles that the game's map places further on than the recordings got. **Used**, not reached.
+- **Sprite tiles** ($01C4C0-$01CDFF in pieces, 928 bytes): curved blades, shield shapes, four small jets seen from above, two biplanes and some shots. **Not determined.** The game chooses the tile page of each enemy when it appears, and every one of these tile positions is named by some sprite list, so they may belong to enemies of later waves or to nothing.
+
 ## Technical
 
 Runs in the [shared engine](Shared_engine.md) as sub-game 3 (module `engine10`, ROM $020000-$03FFFF). It is one of the three sub-games with their own NMI and IRQ handlers (see [shared engine](Shared_engine.md)).

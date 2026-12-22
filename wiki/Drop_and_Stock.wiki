@@ -41,10 +41,23 @@ A panel to the right of the field:
 * '''Songs.''' Songs $28, $2A and $2C are never requested by any code, and song $29 only by the uncalled title routine, so none of the four is heard.
 
 == Graphics not seen in testing ==
-Random play never finished level 1, so these are candidates, not proven unused:
-* '''Bonus items.''' A spinning disc in several frames and a hamburger, apparently items to collect (tiles at $316C00-$316D7F).
-* '''Level text.''' Large letters N, E, X, T, L and V, apparently for a "next level" message (tiles from $316D80).
-* '''Fonts.''' A set of grey digits 0-9 and other small grey symbols (tiles near $313E40 and $3144C0).
+[[File:Drop_and_Stock_unused_title.png|thumb|The unused title, shown by making the game call its title routine]]
+[[File:Drop_and_Stock_unused_sprites.png|thumb|Sprites the game never draws: PAUSE, NEXT, LEVEL, a crate with a question mark, the hamburger, two poses of the boy and a set of digits]]
+12,192 bytes of the game's tiles were never displayed in testing, which never finished level 1. The game's tables and code show which of them it uses.
+
+Used, but not reached in testing:
+* '''Two items.''' A pair of blue shoes and a disc that spins in four frames (14 tiles at $316B80-$316D3F). An item can appear where a thrown crate lands, once enough time has passed since the last one; which of the two it is, is random.
+* '''A throwing pose.''' The boy with a crate over his head, the first frame of the throw (9 tiles in $315E60-$315FBF).
+* '''The happy face.''' The portrait with a happy face (9 tiles at $313E40-$313F5F), shown after a row of crates has been cleared, and the pink block with which the bottom row blinks before it is cleared (4 tiles at $3138A0 and $313920).
+
+Unused:
+* '''The title.''' Most of these tiles belong to the title screen that the game never shows (see [[#Unused content|Unused content]]): the pieces of its picture (217 tiles in $310180-$311F9F), which the title routine copies to the screen step by step, and four sprites, the words '''DANGER''' and '''ZONE''' in large orange letters, a sparkle and a small '''START''' (69 tiles in $316F80-$317ADF). The routine at $C16C was run in the emulator with a copy of the ROM that calls it in place of the game (the three bytes at file offset $31C165 changed from <code>20 F7 C2</code> to <code>20 6C C1</code>). On a background of dark crate outlines, with a row of crates along the bottom, '''DANGER''' slides in from the right and '''ZONE''' from the left above it; an orange swoosh is then drawn around the two words, a sparkle runs along it, and '''START''' blinks below. (The sparkle is what looks like arrow heads beside '''START''' in the tile sheet.)
+* '''PAUSE, NEXT and LEVEL.''' '''PAUSE''' in white outlined letters and '''NEXT''' and '''LEVEL''' in orange letters (26 tiles in $314540-$31473F and $316DC0-$316EFF; the E and V of '''LEVEL''' are those of '''GAME OVER'''). No call draws them: the game's pause loop draws nothing, and there is no message between levels.
+* '''A hamburger.''' A third item picture (4 tiles at $316D40-$316DBF). The code that draws an item and the code that collects it handle three item types, but the code that makes an item appear only ever chooses the shoes (type 1) or the disc (type 3): two of its three branches, at $D19E and $D1AE, both set type 3, and nothing sets type 2, the hamburger.
+* '''A crate with a question mark''' (4 tiles at $3144C0-$31453F). No call draws it.
+* '''Sprite digits.''' The white digits 0 to 9 as sprites (10 tiles in $314000-$31425F). They are in the table from which the letters of '''READY''' and '''GO''' are taken, but only those seven entries are ever read.
+* '''Two poses of the boy.''' One standing and one running (11 tiles in $314AA0-$314B7F and $315160-$31523F). The first is in no table; the second is only in table entries that are never read.
+* '''Small leftovers.''' The top right corner of the worried portrait on the screen that holds the portrait blocks (2 tiles, $313AC0 and $313B80; the game copies only the lower rows of that portrait) and two stray tiles at $313F60-$313F9F, copies of two title tiles.
 
 == Stages ==
 The game's stage table has 2 entries. Each picture shows one entry, drawn by making the game load that entry whatever stage it asks for (<code>tools/stageview.py</code>); an entry can be a title or a picture as well as a level. The objects and status bar come from the game's own start-up code, so they need not match the real stage.
