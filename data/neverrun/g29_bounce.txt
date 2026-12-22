@@ -1,0 +1,93 @@
+; Bounce: verdicts on decoded code that no recording ran (see README.md)
+2BA7BE 2BA7C1 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BA8FC 2BA903 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BA92C 2BA950 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BA957 2BA95F dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BA97F 2BA98F dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BA9B1 2BA9BA dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BA9F3 2BA9F5 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BAA22 2BAA30 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BAA36 2BAA7B dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BAAAC 2BAAB4 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BAAC0 2BAACC dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BAAD1 2BAAFB dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BAB11 2BAB14 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BAB1E 2BAB23 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BAB2C 2BAC18 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BAC4B 2BAD0A dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BAD8F 2BAD99 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BAD9D 2BADA1 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BADAB 2BADAC dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BAE26 2BAE28 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BAE39 2BAE3A dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BAE3D 2BAE6B dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BAE79 2BAE81 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BAE82 2BAE9E dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BAF2A 2BAF2D dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BAF34 2BAF40 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BAF58 2BAF60 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BAFA4 2BAFEA dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BAFF1 2BB002 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BB003 2BB016 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BB03C 2BB050 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BB07F 2BB083 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BB0F2 2BB0FE dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BB103 2BB107 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BB123 2BB128 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BB179 2BB1A6 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BB1AF 2BB1BC dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BB1C0 2BB1D0 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BB1E5 2BB287 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BB2F8 2BB2FB dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BB31B 2BB326 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BB340 2BB38B dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BB3F7 2BB400 dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BB410 2BB41D dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BB46C 2BB47E dead ; read: sound driver: no song or effect of Bounce uses this command or note type
+2BB49E 2BB4B5 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+2BB4B5 2BB4B8 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+2BB4B8 2BB4D2 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+2BB4D7 2BB4E1 reachable ; read: counts how long the power button is held down (up to 255 frames)
+2BB50F 2BB52C reachable ; read: three minutes without a button press, the unit switches itself off
+2BC38A 2BC390 dead ; read: runs at level 7 and above, but level 5 cannot be passed (its target is 12,000 points and the score wraps at 9,985)
+2BC3A5 2BC3B0 dead ; read: end of the game after level 10, but level 5 cannot be passed
+2BC4BA 2BC4E7 dead ; read: the end sequence (VICTROY) after level 10, called only from the dead code at $C3A5
+2BC84F 2BC85C reachable ; read: Bounce: the ball reaches the left paddle from behind while it flies down
+2BC8A7 2BC8B4 reachable ; read: Bounce: the ball is lost behind the paddle on this side while flying up
+2BC974 2BC981 reachable ; read: Bounce: the ball passes the bottom or top paddle
+2BCAFF 2BCB03 dead ; read: high-byte compare of the division by 100; the remainder stays below 200, so its high byte is always 0
+2BCBE5 2BCBEF undetermined ; read: Bounce: sixth digit of the score, needs 100,000 points; whether a game can last that long was not checked
+2BCCD9 2BCCDC reachable ; read: Bounce: a ball that had passed one of the other paddles comes back into the field
+2BCF34 2BCF3E dead ; read: Bounce: tens digit of the level number; the game cannot get past level 5
+2BCF58 2BCF65 dead ; read: tens digit of the level, only for level 10, and level 5 cannot be passed
+2BD12A 2BD15E dead ; read: draws the end lettering, called only from the dead end sequence at $C4BA
+2BD45A 2BD4C8 dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0
+2BD4C8 2BD4F4 dead ; read: code that Bounce would copy to $0100 to go back to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0
+2BE53A 2BE56E dead ; read: nothing in Bounce calls, jumps to or points to this code (CopyMemory)
+2BE5D0 2BE5FE dead ; read: nothing in Bounce calls, jumps to or points to this code
+2BE619 2BE622 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+2BE65F 2BE67B dead ; read: nothing in Bounce calls, jumps to or points to this code (SetStateMajor)
+2BE6E5 2BE6F0 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+2BE721 2BE7C4 dead ; read: NmiVramBurst: needs the other side of the test at $E71F (LDA $87 / AND #$10), and $87 only ever holds $0
+2BE7CB 2BE7FA dead ; read: NmiVramBurstColumn: needs the other side of the test at $E7C9 (LDA $87 / AND #$20), and $87 only ever holds $0
+2BE7FA 2BE869 dead ; read: map column upload in the vertical blank: needs bit 5 of $87, which is only ever 0 in Bounce
+2BE869 2BE8CF dead ; read: nothing in Bounce calls, jumps to or points to this code (GetScrolledTileAddress)
+2BE8E7 2BE965 dead ; read: nothing in Bounce calls, jumps to or points to this code (Multiply8x8)
+2BE989 2BE991 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+2BE9B3 2BE9D1 dead ; read: nothing in Bounce calls, jumps to or points to this code
+2BE9E7 2BE9F5 dead ; read: nothing in Bounce calls, jumps to or points to this code (SetSprites8x16)
+2BEA51 2BEA5B dead ; read: table index of 128 or more: the pointer table at $C001 has at most 1 entries
+2BEAC7 2BEAE3 dead ; read: background bank correction for $2010 bit 4 off: the stage or map record always sets that bit
+2BEBD1 2BEC1F dead ; read: Bounce: nametable layouts 0 to 2; the stage record uses layout 3
+2BEEF8 2BEEFB dead ; read: next attribute row of a screen block: every block Bounce copies this way is two tiles in that direction
+2BEF2A 2BF102 dead ; read: nothing in Bounce calls, jumps to or points to this code (LoadMap)
+2BF110 2BF381 dead ; read: nothing in Bounce calls, jumps to or points to this code
+2BF46A 2BF9A8 dead ; read: nothing in Bounce calls, jumps to or points to this code
+2BF9C8 2BFAAC dead ; read: nothing in Bounce calls, jumps to or points to this code (DrawObjects)
+2BFACA 2BFAD5 dead ; read: SetSpriteChrBanks: needs the other side of the test at $FAC8 (LDA $24 / AND #$08), and $24 only ever holds $0, $4, $16, $40, $44, $56
+2BFB0B 2BFBC3 dead ; read: nothing in Bounce calls, jumps to or points to this code (SetObjectPalettes)
+2BFC01 2BFC06 undetermined ; read: hides a sprite tile that wraps round the side of the screen; whether a sprite comes close enough to the edge was not settled
+2BFCE7 2BFCF1 dead ; read: table index of 128 or more: the pointer table at $8001 has at most 43 entries
+2BFE5C 2BFE68 dead ; read: follows the call of the game's main routine, which never returns
+2BFF08 2BFF1B dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+2BFF1C 2BFF45 dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on

@@ -1,0 +1,111 @@
+; Target Shoot: verdicts on decoded code that no recording ran (see README.md)
+32A48A 32A48B reachable ; forced: Target Shoot: a digit 2 of the round score or level number is on the screen
+32A494 32A495 reachable ; forced: Target Shoot: a digit 3 of the round score or level number is on the screen
+32A4A8 32A4A9 reachable ; forced: Target Shoot: a digit 5 of the round score or level number is on the screen
+32A4B2 32A4B3 reachable ; read: Target Shoot: a digit 6 of the round score or level number is on the screen
+32A4BC 32A4BD reachable ; read: Target Shoot: a digit 7 of the round score or level number is on the screen
+32A4C6 32A4C7 reachable ; forced: Target Shoot: a digit 8 of the round score or level number is on the screen
+32A4D0 32A4D1 reachable ; read: Target Shoot: a digit 9 of the round score or level number is on the screen
+32A540 32A555 reachable ; forced: Target Shoot: the ninth and last level is passed and the closing screen is started
+32A555 32A55E reachable ; read: Target Shoot: the ninth and last level is passed and the closing screen is started
+32A8C8 32A8CE reachable ; forced: the third try passes 1,000 points (first try played with the try number set to 3)
+32A95C 32A973 reachable ; forced: the first or the third try is the best of the three (scores set in play)
+32A988 32A9AC reachable ; forced: the first try is the best of the three, with or without the qualifying score (scores set in play)
+32A9BD 32AA3A reachable ; forced: the qualifying score is reached; the best try is added to the total and the next level starts (scores set in play)
+32AA3A 32AA40 dead ; read: total of 100,000 points or more; nine levels with at most 9,900 points each give less
+32AA40 32AA69 reachable ; forced: the qualifying score is reached and the next level starts (scores set in play)
+32AAD9 32AB10 reachable ; forced: Target Shoot: the first round was the best one, its score is counted
+32AB47 32AB7E reachable ; forced: Target Shoot: the third round was the best one, its score is counted
+32AB7E 32ABBE reachable ; read: Target Shoot: the ninth and last level is passed and the closing screen is drawn
+32AC80 32AC81 reachable ; forced: Target Shoot: state $45, an empty wait state between rounds
+32AC82 32AC8C reachable ; forced: the last level (9) is passed: VICTORY stays until Start returns to the menu (level number and shot scores set in play)
+32AE43 32AE44 reachable ; read: Target Shoot: the clock stands at 0:00
+32B442 32B49C reachable ; forced: Target Shoot: the best round reaches the required score, the next level starts
+32C04C 32C04F dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C18A 32C191 dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C1BA 32C1DE dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C1E5 32C1ED dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C20D 32C21D dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C23F 32C248 dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C281 32C283 dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C2C4 32C2F5 dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C33A 32C342 dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C34E 32C35A dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C35F 32C389 dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C3AC 32C3B1 dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C3BA 32C4A6 dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C4D9 32C510 dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C511 32C598 dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C61D 32C627 dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C62B 32C62F dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C639 32C63A dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C6B4 32C6B6 dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C6C7 32C6C8 dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C6CB 32C6D1 dead ; read: sound driver, triangle volume of $80 or more; none of the game's 6 sounds has it (all played in full in a 6502 interpreter)
+32C710 32C72C dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C7B8 32C7BB dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C7C2 32C7CE dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C7E6 32C7EE dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C832 32C878 dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C87F 32C890 dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C891 32C8A4 dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C8CA 32C8DE dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32C90D 32C911 dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32CA07 32CA34 dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32CA4E 32CA5E dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32CA73 32CB15 dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32CB86 32CB89 dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32CBA9 32CBB4 dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32CBCE 32CC19 dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32CC85 32CC8E dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32CC9E 32CCAB dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32CCFA 32CD0C dead ; read: sound driver: no song or effect of Target Shoot uses this command or note type
+32CD2C 32CD43 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+32CD43 32CD46 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+32CD46 32CD60 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+32CD65 32CD6F reachable ; read: counts how long the power button is held down (up to 255 frames)
+32CD9D 32CDBA reachable ; read: three minutes without a button press, the unit switches itself off
+32D3C3 32D3F8 dead ; read: nothing in Target Shoot calls, jumps to or points to this code
+32D441 32D447 dead ; read: StateMajor3: entry of the jump table at $D40B for an index that never comes up
+32D464 32D466 dead ; read: StateMajor5: entry of the jump table at $D40B for an index that never comes up
+32D498 32D4A2 dead ; read: table index of 128 or more: the pointer table at $D335 has at most 1 entries
+32D50E 32D52A dead ; read: background bank correction for $2010 bit 4 off: the stage or map record always sets that bit
+32D618 32D628 dead ; read: nametable layout 0: no stage record of the game uses it
+32D647 32D676 dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+32D7BC 32D946 reachable ; read: Target Shoot: attribute upload for the closing screen block; called from the object that ends the last level ($AB7E, left as data in the listing)
+32D946 32D949 dead ; read: Target Shoot: next row of a screen block; the only caller asks for a block two tiles high, so the loop ends after one pass
+32D949 32D94E reachable ; read: Target Shoot: attribute upload for the closing screen block; called from the object that ends the last level ($AB7E, left as data in the listing)
+32DA81 32DA82 undetermined ; read: hit test of two objects 256 or more pixels apart, one of them off the screen; whether that is ever tested was not settled
+32DA96 32DAA1 dead ; read: takes hit points from an object: every object is created with $FF, which means none
+32DAA8 32DAB3 dead ; read: takes hit points from an object: every object is created with $FF, which means none
+32DAB4 32DAE6 dead ; read: hit test between object 0 and slot 26; nothing calls or points to it
+32DAEF 32DB12 dead ; read: Target Shoot: hit test of object 0 against objects 1-19; everything spawned in slot 0 has hit class 0
+32DB18 32DB4A dead ; read: hit test between object 0 and slots 20-23; nothing calls or points to it
+32DB7C 32DBAE dead ; read: hit test between slots 1-19 and 20-23; nothing calls or points to it
+32E866 32E894 dead ; read: nothing in Target Shoot calls, jumps to or points to this code (UploadPaletteAlt)
+32E8AF 32E8B8 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+32E8FC 32E911 dead ; read: nothing in Target Shoot calls, jumps to or points to this code (NextStateMajor)
+32E97D 32E988 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+32E9B9 32EA5C dead ; read: NmiVramBurst: needs the other side of the test at $E9B7 (LDA $87 / AND #$10), and $87 only ever holds $0
+32EA63 32EB01 dead ; read: UploadColumnFromStack: needs the other side of the test at $EA61 (LDA $87 / AND #$20), and $87 only ever holds $0
+32EB01 32EB41 dead ; read: UploadColumnFromStack: called and jumped to only from code that cannot run
+32EB83 32EB8B dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+32EB91 32EC14 dead ; read: nothing in Target Shoot calls, jumps to or points to this code (Multiply8x8)
+32EC34 32EC38 dead ; read: division step for a remainder of 256 or more: every divisor the game uses is below 128
+32EE4C 32EE4D dead ; read: early return of EVTCVTFun when a slot has no action change pending; its only caller already tests the same bit
+32EE65 32EE6F dead ; read: table index of 128 or more: the pointer table at $A001 has at most 22 entries
+32EEA4 32EEAB dead ; read: action number of 128 or more: no object type has that many actions
+32F021 32F036 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+32F04A 32F09A dead ; read: acceleration taken from an object flag bit ($10) that no object record or code of this game sets
+32F0DE 32F0F3 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+32F107 32F157 dead ; read: acceleration taken from an object flag bit ($08) that no object record or code of this game sets
+32F1DC 32F1E1 dead ; read: negative speed: no action record this game uses has one
+32F27B 32F27F undetermined ; read: no free object slot in the range asked for; whether every slot of a range is ever taken was not settled
+32FA2B 32FA35 dead ; read: table index of 128 or more: the pointer table at $E001 has at most 33 entries
+32FAAC 32FAB0 dead ; read: SetSpriteChrBanks: needs the other side of the test at $FAAA (LDA $24 / AND #$08), and $24 only ever holds $0, $4, $16, $40, $44, $56
+32FAB0 32FAB7 dead ; read: sprite bank correction for $2010 bit 3 off: Target Shoot sets that bit at the start and never clears it
+32FBEA 32FBEF undetermined ; read: hides a sprite tile that wraps round the side of the screen; whether a sprite comes close enough to the edge was not settled
+32FCD3 32FCDD dead ; read: table index of 128 or more: the pointer table at $E001 has at most 33 entries
+32FD0E 32FD74 dead ; read: nothing in Target Shoot calls, jumps to or points to this code (CopyPaletteBlock)
+32FF97 32FFAA dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+32FFAB 32FFD4 dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on

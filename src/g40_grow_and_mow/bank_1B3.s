@@ -1,5 +1,5 @@
 ; Grow and Mow -- bank $1B3, file $366000-$367FFF, CPU $A000-$BFFF
-; code 2775 bytes, CPU data 1276, graphics 0, untouched 4510
+; code 2848 bytes, CPU data 1216, graphics 0, untouched 4240
 .segment "BANK_1B3"
 
 ; data region $366000-$366000 (unused): bank 1B3 $A000: bank ID byte, the bank's offset in the module in 4 KB units ($06; bank 1B5 holds $0A at $8000, 1B7 $0E at $E000); nothing reads it; the object type table follows at $A001
@@ -1283,16 +1283,45 @@ B1B3_AA01:
     .byte $A4,$08,$A0,$08,$9C,$08,$98
 DrawGameOverBlock:
 ; QueueScreenBlockX2 14x2 from stage-screen offset $0C00, then WaitNMI; shown when the clock runs out with no lives left
-    .byte $A9,$00,$85,$04,$A9,$0C,$85,$05,$A9,$D2,$85,$02,$A9,$03,$85,$03
-    .byte $A9,$0E,$85,$06,$A9,$02,$85,$07,$20,$10,$D5,$A5,$3E,$29,$7F,$85
-    .byte $3E,$20,$94,$E0
+    LDA #$00                    ; AA08
+    STA $04                     ; AA0A
+    LDA #$0C                    ; AA0C
+    STA $05                     ; AA0E
+    LDA #$D2                    ; AA10
+    STA $02                     ; AA12
+    LDA #$03                    ; AA14
+    STA $03                     ; AA16
+    LDA #$0E                    ; AA18
+    STA $06                     ; AA1A
+    LDA #$02                    ; AA1C
+    STA $07                     ; AA1E
+    JSR QueueScreenBlockX2      ; AA20
+    LDA NMIFlag                 ; AA23
+    AND #$7F                    ; AA25
+    STA NMIFlag                 ; AA27
+    JSR WaitNMI                 ; AA29
 ; data region $366A2C-$366A2D (code): bank 1B3 $AA2C-$AA2D: the RTS that ends DrawGameOverBlock ($AA08, JSR at $A67B when the clock runs out with no lives) and the first byte (LDA #$80) of DrawEndingBlock ($AA2D, JSR at $A655 after the last level); neither ran in the recordings; the bytes around them are marked read 6 of every 8 bytes, as data
-    .byte $60
+    RTS                         ; AA2C
 DrawEndingBlock:
 ; QueueScreenBlockX2 11x2 from stage-screen offset $0D80, then WaitNMI; shown after level 10
-    .byte $A9,$80,$85,$04,$A9,$0D,$85,$05,$A9,$D4,$85,$02,$A9,$03,$85,$03
-    .byte $A9,$0B,$85,$06,$A9,$02,$85,$07,$20,$10,$D5,$A5,$3E,$29,$7F,$85
-    .byte $3E,$20,$94,$E0,$60
+    LDA #$80                    ; AA2D
+    STA $04                     ; AA2F
+    LDA #$0D                    ; AA31
+    STA $05                     ; AA33
+    LDA #$D4                    ; AA35
+    STA $02                     ; AA37
+    LDA #$03                    ; AA39
+    STA $03                     ; AA3B
+    LDA #$0B                    ; AA3D
+    STA $06                     ; AA3F
+    LDA #$02                    ; AA41
+    STA $07                     ; AA43
+    JSR QueueScreenBlockX2      ; AA45
+    LDA NMIFlag                 ; AA48
+    AND #$7F                    ; AA4A
+    STA NMIFlag                 ; AA4C
+    JSR WaitNMI                 ; AA4E
+    .byte $60
 B1B3_AA52:
     .addr B1B3_AA66             ; AA52
     .addr B1B3_AA66             ; AA54

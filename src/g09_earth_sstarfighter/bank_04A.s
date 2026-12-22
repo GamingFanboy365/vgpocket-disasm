@@ -1,5 +1,5 @@
 ; Earth'sstarfighter -- bank $04A, file $094000-$095FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 4945, graphics 2845, untouched 2872
+; code 0 bytes, CPU data 4945, graphics 2847, untouched 2872
 .segment "BANK_04A"
 
     .addr B04A_8040             ; 8000

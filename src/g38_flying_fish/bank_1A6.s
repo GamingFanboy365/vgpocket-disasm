@@ -1,5 +1,5 @@
 ; Flying Fish -- bank $1A6, file $34C000-$34DFFF, CPU $C000-$DFFF
-; code 4610 bytes, CPU data 2234, graphics 0, untouched 4349
+; code 4623 bytes, CPU data 2234, graphics 0, untouched 4349
 .segment "BANK_1A6"
 
     .incbin "baserom.bin", $34C000, $0800   ; 100% read by CPU
@@ -2256,7 +2256,7 @@ LD8D5:
 LD8E5:
     RTS                         ; D8E5
 SpawnMapListObjects:
-; evidence: same start as SpawnMapListObjects in other modules (only when $87 = $80; body never logged as run)
+; evidence: same start as SpawnMapListObjects in other modules (only when $87 = $80; the body is dead code)
     LDA MapScrollRequest        ; D8E6
     CMP #$80                    ; D8E8
     BNE LD8E5                   ; D8EA
@@ -2407,9 +2407,12 @@ SpawnMapObjectSlot20:
     STA SpawnHitClass           ; DA00
     LDA #$42                    ; DA03
 ; data region $34DA05-$34DA05 (code): bank 1A6 $DA05: opcode byte ($85) of STA $04 at $DA05, the instruction after the decoded LDA #$42 at $DA03, which falls into it; the rest of this code is noted at $DA06 (reachable from executed code, not run in the recordings); its only flag in the recordings is the discarded read of the page-crossing branch at $DAF2
-    .byte $85
-; data region $34DA06-$34DA11 (code): code reachable from executed code but not decoded: LDA fall-through at $DA03, reached by BNE fall-through at $D8EA
-    .byte $04,$A9,$0D,$85,$05,$20,$3E,$ED,$20,$74,$EC,$60
+    STA $04                     ; DA05
+    LDA #$0D                    ; DA07
+    STA $05                     ; DA09
+    JSR EmptyStub               ; DA0B
+    JSR SpawnObjectSlot20       ; DA0E
+    RTS                         ; DA11
 SpawnMapObjectSlot17:
 ; kind 3 of SpawnMapObject: keeps the low nibble of $0D4A, record at $0D42, SpawnObjectSlot17
     LDA SpawnHitClass           ; DA12

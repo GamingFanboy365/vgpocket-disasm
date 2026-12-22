@@ -1,5 +1,5 @@
 ; Surfs Up -- bank $1E0, file $3C0000-$3C1FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 1, graphics 3748, untouched 4443
+; code 0 bytes, CPU data 1, graphics 3752, untouched 4439
 .segment "BANK_1E0"
 
 ; data region $3C0000-$3C001F (chr): tiles never displayed in graphics bank 1E0: the PPU fetched other tiles of this bank, and the only CPU access to it is the read of $9000 by the main loop's LDA $9000 at $F931 while the bank was mapped at $8000

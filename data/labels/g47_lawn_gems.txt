@@ -10,7 +10,7 @@
 1EE C910 StartLevel0 ; StateMajor4 table entry 0 ($05E5 & 7): counters $05D1-$05D5, SpawnPlayer at $0C06/$0C08, spawns type 3, state $20
 1EE C95E StartLevel1 ; StateMajor4 table entry 1, as StartLevel0 with other counters and player position
 1EE C9AC StartLevel2 ; StateMajor4 table entry 2
-1EE C9FA StartLevel3 ; StateMajor4 table entry 3 (its second half was never run in testing)
+1EE C9FA StartLevel3 ; StateMajor4 table entry 3
 1EE CA48 StartLevel4 ; StateMajor4 table entry 4
 1EE CA96 RestartAfterLastLevel ; StateMajor4 table entry 5: SetStateMajor 0
 1EE CA9C CheckPlayerBButton ; from the player handler: B held once $05DD >= $1E: sound $15, $05C8 = 2, player action 1 (the action that ends in the game-over path when $05C8 = 2)

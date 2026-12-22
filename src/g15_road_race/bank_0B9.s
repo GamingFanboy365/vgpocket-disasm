@@ -1,5 +1,5 @@
 ; Road Race -- bank $0B9, file $172000-$173FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 6414, graphics 832, untouched 946
+; code 0 bytes, CPU data 6414, graphics 1280, untouched 498
 .segment "BANK_0B9"
 
     .byte $00,$00,$00,$00,$00,$3C,$18,$3E,$0C,$3E,$0C,$1E,$0C,$1F,$06,$1F
@@ -55,7 +55,7 @@
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 ; data region $172340-$1724FA (chr): sprite tiles $1A-$27 of the sprite CHR page at file $172000 (VT09 16-colour tiles, 32 bytes each; tiles $00-$19 are fetched in the recordings): drawn as 8x16 pairs (tiles $1B..$27 odd) by the frame record $8761 (entry 59 of the frame table $8001, the PAUSE sign), which CheckPauseButton draws with LDA #$3B / JSR DrawSpriteAt at $CC83 when Start is pressed during play; no recording paused the game; the rest of the last tile ($1724FB-$17257F) is zero and counted as padding
-    .incbin "baserom.bin", $172340, $1BD5   ; 90% read by CPU
+    .incbin "baserom.bin", $172340, $1BD5   ; 6% drawn as graphics, 90% read by CPU
 ; data region $173F15-$173F16 (unused): two $FF bytes at $9F15: the empty lists that only the unread words at +4..+7 of the map record $C125 point at (see that record)
     .byte $FF,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

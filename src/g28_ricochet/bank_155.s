@@ -1,5 +1,5 @@
 ; Ricochet -- bank $155, file $2AA000-$2ABFFF, CPU $A000-$BFFF
-; code 5116 bytes, CPU data 22, graphics 0, untouched 3473
+; code 5119 bytes, CPU data 41, graphics 0, untouched 3137
 .segment "BANK_155"
 
 ; data region $2AA000-$2AA000 (unused): bank 155 $A000: bank number byte $05 (the value RunGame stores in AddrA000Bank for this bank, LDA #$05 at $CAEB; MapRomA000 writes it unchanged), like $04 at 154:$8000; no instruction operand reads $A000 (the $00 $A0 byte pairs in banks 154-157 are inside other instructions)
@@ -1766,7 +1766,7 @@ ItemWidenPaddle2:
     CLC                         ; B017
     ADC #$04                    ; B018
 ; data region $2AB01A-$2AB01C (code): bank 155 $B01A-$B01D: reached from the fall-through of ADC $B018
-    .byte $8D,$15,$06
+    STA PaddleHalfWidth         ; B01A
 B155_B01D:
     JMP B155_B032               ; B01D
 ItemLoseBall4:

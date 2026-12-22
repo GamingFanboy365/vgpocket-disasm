@@ -1,5 +1,5 @@
 ; Road Race -- bank $0BD, file $17A000-$17BFFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 3501, graphics 144, untouched 4594
+; code 0 bytes, CPU data 3505, graphics 144, untouched 4590
 .segment "BANK_0BD"
 
 ; data region $17A000-$17A000 (unused): bank 0BD $8000: bank number byte $0D (the bank's index in the module, as $0C at the start of bank 0BC); never read in the recordings and no instruction has it as operand

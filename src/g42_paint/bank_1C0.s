@@ -1,5 +1,5 @@
 ; Paint -- bank $1C0, file $380000-$381FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 1181, graphics 64, untouched 6947
+; code 0 bytes, CPU data 1242, graphics 64, untouched 6886
 .segment "BANK_1C0"
 
 ; data region $380000-$380000 (unused): bank 1C0 $8000: bank ID byte, the bank's offset in the module in 4 KB units ($00; bank 1C1 holds $02 at $A000, 1C3 $06 at $8000, 1C6 $0C at $C000, 1C7 $0E at $E000); nothing reads it; the sprite frame table follows at $8001

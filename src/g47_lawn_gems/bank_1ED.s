@@ -1,5 +1,5 @@
 ; Lawn Gems -- bank $1ED, file $3DA000-$3DBFFF, CPU $A000-$BFFF
-; code 7119 bytes, CPU data 551, graphics 0, untouched 1182
+; code 7269 bytes, CPU data 579, graphics 0, untouched 511
 .segment "BANK_1ED"
 
 ; data region $3DA000-$3DA000 (unused): bank 1ED $A000: bank ID byte, the bank's offset in the module in 4 KB units ($0A; bank 1EE holds $0C and 1EF $0E, as Fun Moves' $0FC-$0FF hold $18-$1E); nothing reads it; the object type table follows at $A001
@@ -826,7 +826,7 @@ B1ED_A686:
     .byte $60
 B1ED_A690:
 ; data region $3DA690-$3DA690 (code): bank 1ED: handler $A690 of action record $A686 (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $A690-$A690)
-    .byte $60
+    RTS                         ; A690
 B1ED_A691:
     .addr B1ED_A69A             ; A691
     .byte $03,$01,$00,$00,$00,$00
@@ -1091,16 +1091,30 @@ B1ED_A8AA:
     .byte $03,$04,$00,$00,$00,$00,$03,$09,$0F,$15
 B1ED_A8B6:
 ; data region $3DA8B6-$3DA8D3 (code): bank 1ED: handler $A8B6 of action record $A8AA (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $A8B6-$A8D3)
-    .byte $EE,$76,$05,$AD,$76,$05,$C9,$09,$B0,$10,$A9,$00,$9D,$10,$09,$A9
-    .byte $02,$9D,$20,$09,$A9,$00,$9D,$30,$09,$60,$20,$D1,$AA,$60
+    INC PushFallTimerB          ; A8B6
+    LDA PushFallTimerB          ; A8B9
+    CMP #$09                    ; A8BC
+    BCS B1ED_A8D0               ; A8BE
+    LDA #$00                    ; A8C0
+    STA ObjSpeedYFrac,X         ; A8C2
+    LDA #$02                    ; A8C5
+    STA ObjSpeedYLo,X           ; A8C7
+    LDA #$00                    ; A8CA
+    STA ObjSpeedYHi,X           ; A8CC
+    RTS                         ; A8CF
+B1ED_A8D0:
+    JSR B1ED_AAD1               ; A8D0
+    RTS                         ; A8D3
 B1ED_A8D4:
 ; data region $3DA8D4-$3DA8DC (table): bank 1ED: bytes +0-+8 of action record $A8D4 (entry 3 of the action table at $A7F6): handler word, ticks, frame count 1, speeds (+4-+7, SetObjectSpeed), 1 frame number (+8, EVTActFun); read when EVTCVTFun sets up that action
     .addr B1ED_A8DD             ; A8D4
     .byte $08,$01,$00,$00,$00,$00,$FF
 B1ED_A8DD:
 ; data region $3DA8DD-$3DA8E0 (code): bank 1ED: handler $A8DD of action record $A8D4 (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $A8DD-$A8E0)
-    .byte $20,$16,$EA,$60
+    JSR ClearObject             ; A8DD
+    RTS                         ; A8E0
 B1ED_A8E1:
+; data region $3DA8E1-$3DA8E1 (table): first byte of a data block right after an RTS: the word at file $3DA007 points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr B1ED_A8E3             ; A8E1
 B1ED_A8E3:
     .addr B1ED_A8E5             ; A8E3
@@ -1137,7 +1151,12 @@ B1ED_A916:
     TAY                         ; A923
     LDA B1ED_B3AC,Y             ; A924
 ; data region $3DA927-$3DA934 (code): bank 1ED: the rest of the routine at $A916 after the decoded LDA $B3AC,Y at $A924, which falls into it: CMP $05C4 / BNE $A8F6 / LDA $B3AB,Y / CMP $05C5 / BNE $A8F6 / RTS
-    .byte $CD,$C4,$05,$D0,$CA,$B9,$AB,$B3,$CD,$C5,$05,$D0,$C2,$60
+    CMP PushedBlockX            ; A927
+    BNE FindCellAtXY05C4        ; A92A
+    LDA B1ED_B3AB,Y             ; A92C
+    CMP PushedBlockY            ; A92F
+    BNE FindCellAtXY05C4        ; A932
+    RTS                         ; A934
 FindType4AtPosition:
 ; $05C6 = index of the type-4 list entry at Y $05C3, X $05C2 ($05E7 when there is none)
     LDA #$FF                    ; A935
@@ -1336,16 +1355,46 @@ B1ED_AAA2:
     STA BlockListY,Y            ; AACA
     JSR ClearObject             ; AACD
     RTS                         ; AAD0
+B1ED_AAD1:
 ; data region $3DAAD1-$3DAAD1 (code): bank 1ED $AAD1: opcode byte of LDA $0574, the first instruction of the routine $AAD1 (LDA $0574, CLC, ADC #$0E, STA $0574, CMP #$8D, BCS $AAFE, ...; the rest is noted at $AAD2), called by JSR $AAD1 at $A8D0 in the handler $A8B6 of the action-2 record $A8AA of object type 2 (the pair $D1,$AA at $A8D1 is that operand); the handler did not run in the recordings, and its only flag in the recordings is the discarded read after the RTS at $AAD0
-    .byte $AD
-; data region $3DAAD2-$3DAADE (code): bank 1ED: routine $AAD1, called by JSR $AAD1 at $A8D0 in the handler $A8B6 of action record $A8AA; decodes cleanly to RTS at $AAFD (its middle bytes are identified as table gaps)
-    .byte $74,$05,$18,$69,$0E,$8D,$74,$05,$C9,$8D,$B0,$20,$AD,$74,$05,$A8
-    .byte $B9,$6D,$06,$C9,$02,$D0,$15,$A9,$00,$8D,$76,$05,$A9,$02,$9D,$10
-    .byte $08,$BD,$70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60,$A9,$16,$8D,$DF
-; data region $3DAB02-$3DAB27 (code): bank 1ED: the rest of routine $AAD1 (branch target $AAFE: sound request $16, cell $0574 - 14 becomes type 4, JSR $A9D2, JSR $EA16, RTS at $AB27)
-    .byte $0C,$AD,$74,$05,$38,$E9,$0E,$8D,$74,$05,$A8,$A9,$04,$99,$6D,$06
-    .byte $20,$D2,$A9,$AC,$78,$05,$BD,$70,$08,$99,$E8,$05,$BD,$40,$08,$99
-    .byte $FE,$05,$20,$16,$EA,$60
+    LDA PushDropCellB           ; AAD1
+    CLC                         ; AAD4
+    ADC #$0E                    ; AAD5
+    STA PushDropCellB           ; AAD7
+    CMP #$8D                    ; AADA
+    BCS B1ED_AAFE               ; AADC
+    LDA PushDropCellB           ; AADE
+    TAY                         ; AAE1
+    LDA CellTypes,Y             ; AAE2
+    CMP #$02                    ; AAE5
+    BNE B1ED_AAFE               ; AAE7
+    LDA #$00                    ; AAE9
+    STA PushFallTimerB          ; AAEB
+    LDA #$02                    ; AAEE
+    STA EVTAction,X             ; AAF0
+    LDA EVTConvert,X            ; AAF3
+    AND #$8F                    ; AAF6
+    ORA #$80                    ; AAF8
+    STA EVTConvert,X            ; AAFA
+    RTS                         ; AAFD
+B1ED_AAFE:
+    LDA #$16                    ; AAFE
+    STA SndRequest              ; AB00
+    LDA PushDropCellB           ; AB03
+    SEC                         ; AB06
+    SBC #$0E                    ; AB07
+    STA PushDropCellB           ; AB09
+    TAY                         ; AB0C
+    LDA #$04                    ; AB0D
+    STA CellTypes,Y             ; AB0F
+    JSR DrawType4BlockAtObject_2; AB12
+    LDY PushListIndexB          ; AB15
+    LDA EVTXPosiL,X             ; AB18
+    STA BlockListX,Y            ; AB1B
+    LDA EVTYPosiL,X             ; AB1E
+    STA BlockListY,Y            ; AB21
+    JSR ClearObject             ; AB24
+    RTS                         ; AB27
 CheckSecondType4Above:
 ; cell $05B7 - 28: if type 4 and the cell above it is type 4 too, $05C8 = 2; else that cell becomes type 2 ($0622) and FindType4TwoAbovePlayer
     LDA BlockAboveCell          ; AB28
@@ -2851,7 +2900,12 @@ SpawnType2AheadOfObject:
 SpawnType6Slots2to8:
 ; type 6, hit class 4 (SpawnFromRecordSlots2to8); code in a data region, called by MowCellBelow and the other MowCell routines
 ; data region $3DB8E1-$3DB8EE (code): code that decoded code at $D2CC (bank 1ED) branches, falls or calls into; not decoded by disasm.py; bank 1ED is the only bank of the module placed at $A000-$BFFF
-    .byte $A9,$06,$8D,$02,$0C,$A9,$04,$8D,$0A,$0C,$20,$36,$B9,$60
+    LDA #$06                    ; B8E1
+    STA SpawnType               ; B8E3
+    LDA #$04                    ; B8E6
+    STA SpawnHitClass           ; B8E8
+    JSR SpawnFromRecordSlots2to8; B8EB
+    RTS                         ; B8EE
 SpawnType7Slots2to8:
 ; type 7, hit class 5
     LDA #$07                    ; B8EF

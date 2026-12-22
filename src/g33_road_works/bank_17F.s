@@ -1,5 +1,5 @@
 ; Road Works -- bank $17F, file $2FE000-$2FFFFF, CPU $E000-$FFFF
-; code 2859 bytes, CPU data 20, graphics 0, untouched 6882
+; code 2970 bytes, CPU data 20, graphics 0, untouched 6882
 .segment "BANK_17F"
 
 ; data region $2FE000-$2FE000 (unused): bank 17F $E000: bank number byte $07 (Road Works numbers its banks 0-7); nothing reads the byte
@@ -405,13 +405,62 @@ UploadMapColumn:
     PLA                         ; E2F4
     STA PPUDATA                 ; E2F5
     PLA                         ; E2F8
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$A6,$39,$9A,$60
+    STA PPUDATA                 ; E2F9
+    PLA                         ; E2FC
+    STA PPUDATA                 ; E2FD
+    PLA                         ; E300
+    STA PPUDATA                 ; E301
+    PLA                         ; E304
+    STA PPUDATA                 ; E305
+    PLA                         ; E308
+    STA PPUDATA                 ; E309
+    PLA                         ; E30C
+    STA PPUDATA                 ; E30D
+    PLA                         ; E310
+    STA PPUDATA                 ; E311
+    PLA                         ; E314
+    STA PPUDATA                 ; E315
+    PLA                         ; E318
+    STA PPUDATA                 ; E319
+    PLA                         ; E31C
+    STA PPUDATA                 ; E31D
+    PLA                         ; E320
+    STA PPUDATA                 ; E321
+    PLA                         ; E324
+    STA PPUDATA                 ; E325
+    PLA                         ; E328
+    STA PPUDATA                 ; E329
+    PLA                         ; E32C
+    STA PPUDATA                 ; E32D
+    PLA                         ; E330
+    STA PPUDATA                 ; E331
+    PLA                         ; E334
+    STA PPUDATA                 ; E335
+    PLA                         ; E338
+    STA PPUDATA                 ; E339
+    PLA                         ; E33C
+    STA PPUDATA                 ; E33D
+    PLA                         ; E340
+    STA PPUDATA                 ; E341
+    PLA                         ; E344
+    STA PPUDATA                 ; E345
+    PLA                         ; E348
+    STA PPUDATA                 ; E349
+    PLA                         ; E34C
+    STA PPUDATA                 ; E34D
+    PLA                         ; E350
+    STA PPUDATA                 ; E351
+    PLA                         ; E354
+    STA PPUDATA                 ; E355
+    PLA                         ; E358
+    STA PPUDATA                 ; E359
+    PLA                         ; E35C
+    STA PPUDATA                 ; E35D
+    PLA                         ; E360
+    STA PPUDATA                 ; E361
+    LDX NmiSavedSP              ; E364
+    TXS                         ; E366
+    RTS                         ; E367
 GetScrolledTileAddress:
 ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
 ; library code that never runs (static decode, see tools/libcode.py)

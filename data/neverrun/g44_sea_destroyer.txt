@@ -1,0 +1,117 @@
+; Sea Destroyer: verdicts on decoded code that no recording ran (see README.md)
+3A817B 3A817C undetermined ; read: Sea Destroyer: the ship is touched by an object of a hit class that has no handler; the classes of all enemies were not listed
+3A884D 3A8853 reachable ; read: Sea Destroyer: the tens or hundreds digit of the score passes 9
+3AA678 3AA67B dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AA73E 3AA76E dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AA7B6 3AA7BD dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AA7DA 3AA875 dead ; read: envelope code of the square and triangle music channels: only sounds $0C and $0E are ever requested, and both use only channel 4 (the noise effect channel); no live code requests the song or another effect
+3AA8AD 3AA8AF dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AA8DC 3AA921 dead ; read: volume envelope steps of music channels: only sounds $0C and $0E are ever requested, and both use only channel 4 (the noise effect channel); no live code requests the song or another effect
+3AA921 3AA935 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AA93C 3AA94D dead ; read: sound driver: used only by song $04, requested only in a start-up state that is never entered
+3AA94D 3AA979 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AA979 3AA97A dead ; read: sound driver: used only by song $04, requested only in a start-up state that is never entered
+3AA97A 3AA986 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AA9B3 3AAAD2 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AAB05 3AABC4 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AAC3C 3AAC49 dead ; read: sound driver: used only by sounds that no code of Sea Destroyer requests
+3AAC49 3AAC53 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AAC57 3AAC5B dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AAC65 3AAC66 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AACB1 3AACB7 dead ; read: sound driver: used only by sounds that no code of Sea Destroyer requests
+3AACE0 3AACE2 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AACF3 3AACF4 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AACF7 3AAD25 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AAD33 3AAD3B dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AAD3C 3AAD58 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AADE4 3AADE7 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AADEE 3AADFA dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AAE12 3AAE1A dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AAE2A 3AAE31 dead ; read: period write of a square channel: only sounds $0C and $0E are ever requested, and both use only channel 4 (the noise effect channel); no live code requests the song or another effect
+3AAE5E 3AAEA4 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AAEAB 3AAEBC dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AAEBD 3AAED0 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AAEE5 3AAEE8 dead ; read: sound driver: used only by song $04, requested only in a start-up state that is never entered
+3AAEF6 3AAF0A dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AAF39 3AAF3D dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AAF5D 3AAF60 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AAF60 3AAF8A dead ; read: sound driver: used only by song $04, requested only in a start-up state that is never entered
+3AAFAC 3AAFB8 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AAFBD 3AAFC1 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AAFDD 3AAFE2 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AB033 3AB060 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AB076 3AB077 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AB078 3AB092 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AB09F 3AB141 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AB157 3AB16D dead ; read: sound driver: used only by song $04, requested only in a start-up state that is never entered
+3AB173 3AB176 dead ; read: sound driver: used only by song $04, requested only in a start-up state that is never entered
+3AB1B2 3AB1B5 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AB1D5 3AB1E0 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AB1FA 3AB245 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AB274 3AB284 dead ; read: sound driver: used only by song $04, requested only in a start-up state that is never entered
+3AB2A7 3AB2AD dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AB2B1 3AB2BA dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AB2CA 3AB2D7 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AB326 3AB338 dead ; read: sound driver: no song or effect of Sea Destroyer uses this command or note type
+3AB358 3AB36F reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+3AB36F 3AB372 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+3AB372 3AB38C reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+3AB391 3AB39B reachable ; read: counts how long the power button is held down (up to 255 frames)
+3AB3C9 3AB3E6 reachable ; read: three minutes without a button press, the unit switches itself off
+3AC48F 3AC4C4 dead ; read: nothing in Sea Destroyer calls, jumps to or points to this code
+3AC50D 3AC514 dead ; read: StateMajor3: entry of the jump table at $C4D7 for an index that never comes up
+3AC518 3AC5B4 dead ; read: State30 and State31: only State30 itself sets a state $3x (StateMajor2 goes straight to $40), so major state 3 is never entered
+3AC5BF 3AC5C1 dead ; read: StateMajor5: entry of the jump table at $C4D7 for an index that never comes up
+3AC5F3 3AC5FD dead ; read: table index of 128 or more: the pointer table at $C401 has at most 1 entries
+3AC669 3AC685 dead ; read: background bank correction for $2010 bit 4 off: the stage or map record always sets that bit
+3AC783 3AC7D1 dead ; read: nametable layouts 1 to 3: every stage record of the game uses layout 0
+3AC917 3ACAA9 dead ; read: nothing in Sea Destroyer calls, jumps to or points to this code (QueueScreenBlockX2_2)
+3ACACD 3ACCA7 dead ; read: nothing in Sea Destroyer calls, jumps to or points to this code (LoadMap)
+3ACCB5 3ACD38 dead ; read: LoadMap: called and jumped to only from code that cannot run
+3ACD38 3ACF26 dead ; read: LoadMap: needs the other side of the test at $D013 (LDA $87 / CMP #$00), and $87 only ever holds $0
+3AD015 3AD071 dead ; read: UpdateMapScroll: needs the other side of the test at $D013 (LDA $87 / CMP #$00), and $87 only ever holds $0
+3AD072 3AD555 dead ; read: ApplyMapScroll: needs the other side of the test at $D013 (LDA $87 / CMP #$00), and $87 only ever holds $0
+3AD57C 3AD66C dead ; read: SpawnMapObjects: needs the other side of the test at $D57A (LDA $87 / CMP #$80), and $87 only ever holds $0
+3AD674 3AD6B9 dead ; read: spawners of map objects: they need the map scroll flag $87 = $80, which only the uncalled free-scroll routine sets
+3AD7C8 3AD7C9 undetermined ; read: hit test of two objects 256 or more pixels apart, one of them off the screen; whether that is ever tested was not settled
+3AD7DD 3AD7E8 dead ; read: takes hit points from an object: every object is created with $FF, which means none
+3AD7EF 3AD7FA dead ; read: takes hit points from an object: every object is created with $FF, which means none
+3AD82D 3AD891 dead ; read: two hit-test loops of the kernel library; no JSR, JMP, word or immediate pair leads to them
+3AD8C3 3AD8F5 dead ; read: a hit-test loop of the kernel library; no JSR, JMP, word or immediate pair leads to it
+3AD985 3AD997 dead ; read: nothing in Sea Destroyer calls, jumps to or points to this code
+3AE039 3AE06D dead ; read: nothing in Sea Destroyer calls, jumps to or points to this code (CopyMemory)
+3AE0A6 3AE0B1 dead ; read: nothing in Sea Destroyer calls, jumps to or points to this code (WaitVBlankEnd)
+3AE0CF 3AE0FD dead ; read: nothing in Sea Destroyer calls, jumps to or points to this code
+3AE118 3AE121 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+3AE165 3AE17A dead ; read: nothing in Sea Destroyer calls, jumps to or points to this code (NextStateMajor)
+3AE1E6 3AE1F1 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+3AE222 3AE2C5 dead ; read: NmiVramBurst: needs the other side of the test at $E220 (LDA $87 / AND #$10), and $87 only ever holds $0
+3AE2CC 3AE2FB dead ; read: NmiVramBurstColumn: needs the other side of the test at $E2CA (LDA $87 / AND #$20), and $87 only ever holds $0
+3AE366 3AE36A dead ; read: map row and column upload in the vertical blank: needs bits 4 or 5 of $87, which is only ever 0 in Sea Destroyer
+3AE36A 3AE3D0 dead ; read: nothing in Sea Destroyer calls, jumps to or points to this code (GetScrolledTileAddress)
+3AE3EC 3AE3F4 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+3AE3FA 3AE410 dead ; read: Multiply8x8: needs the other side of the test at $D013 (LDA $87 / CMP #$00), and $87 only ever holds $0
+3AE42D 3AE431 dead ; read: division step for a remainder of 256 or more: every divisor the game uses is below 128
+3AE450 3AE47C dead ; read: nothing in Sea Destroyer calls, jumps to or points to this code
+3AE924 3AE93D dead ; read: routine after the pause code (screen fade or pause): nothing in Sea Destroyer calls it
+3AE93D 3AE93E dead ; read: early return of EVTCVTFun when a slot has no action change pending; its only caller already tests the same bit
+3AE956 3AE960 dead ; read: table index of 128 or more: the pointer table at $A001 has at most 38 entries
+3AE995 3AE99C dead ; read: action number of 128 or more: no object type has that many actions
+3AEB12 3AEB27 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+3AEB3B 3AEB8B dead ; read: acceleration taken from an object flag bit ($10) that no object record or code of this game sets
+3AEBCF 3AEBE4 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+3AEBF8 3AEC54 dead ; read: acceleration taken from an object flag bit ($08) that no object record or code of this game sets
+3AEC73 3AEC7F dead ; read: nothing in Sea Destroyer calls, jumps to or points to this code
+3AEE2D 3AEE96 dead ; read: nothing in Sea Destroyer calls, jumps to or points to this code (SetProbeAtVerticalEdge)
+3AEEBC 3AEEBD dead ; read: nothing in Sea Destroyer calls, jumps to or points to this code
+3AEEE8 3AEF5E dead ; read: nothing in Sea Destroyer calls, jumps to or points to this code (SetProbeAtCornerAhead)
+3AEFDC 3AF15D dead ; read: map probe of the kernel library: called only from the object-to-ground code after it, which nothing calls
+3AF167 3AF288 dead ; read: align-to-ground handlers of the kernel library: their jump table belongs to the routine at $F14E, which nothing calls
+3AF520 3AF52A dead ; read: table index of 128 or more: the pointer table at $8001 has at most 38 entries
+3AF5A1 3AF5A5 dead ; read: SetObjectChrBanks: needs the other side of the test at $F59F (LDA $24 / AND #$08), and $24 only ever holds $0, $4, $16, $40, $44, $56
+3AF7BA 3AF7D6 dead ; read: nothing in Sea Destroyer calls, jumps to or points to this code (DrawSpriteByIndex)
+3AF803 3AF869 dead ; read: nothing in Sea Destroyer calls, jumps to or points to this code (CopyPaletteBlock)
+3AF9D0 3AF9F2 dead ; read: nothing in Sea Destroyer calls, jumps to or points to this code (AllEVTDispFun)
+3AFA92 3AFAA5 dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+3AFAA6 3AFACF dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on
+3AFAD5 3AFB43 dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0

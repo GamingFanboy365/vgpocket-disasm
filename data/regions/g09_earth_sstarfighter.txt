@@ -95,10 +95,6 @@
 0BE383 0BE38D unused ; tail of the round-4 intro handler LE36A (LDA #$4E / STA $40 / JSR $FAEE / JSR $EDAB...): reached only through the round 4 entries of LE2D4/LE3A0, which are never read (Round is 0-3)
 0BE3A2 0BE3A8 table ; LE3A0 entries 1-3 (player 2 intro handlers for rounds 1-3), read by LDA $E3A0,Y at $E392
 0BE3A8 0BE3AA unused ; LE3A0 entry 4 (round 4): Round is 0-3
-0BE3E6 0BE3F0 code ; player 2 round-1 intro handler tail (DrawRoundIntroMessage $E2A7 -> LE2BD by CurrentPlayer -> LE38D -> LE3A0)
-0BE409 0BE40B code ; player 2 round-2 intro handler (reached through LE3A0)
-0BE40C 0BE413 code ; player 2 round-2 intro handler tail: JSR $FAEE / JSR $EDAB / RTS
-0BE42C 0BE436 code ; player 2 round-3 intro handler tail (reached through LE3A0)
 0BE44F 0BE459 unused ; tail of the player 2 round-4 intro handler (LDA #$4E ...): round 4 is never reached
 0BE52D 0BE52E unused ; timer byte of demo input entry 0: DemoInputIndex is set to 0 at $E06B and raised by 2 at $E500 before the first LDA $E52D,Y at $E505, so entry 0's timer is skipped
 0BE626 0BE62C table ; last entries ($00/$F0 x3) of the demo input table read by $E505 as the demo goes on (the table has no end mark; the demo ends on a timer)
@@ -197,7 +193,6 @@
 0BE2BD 0BE2BE table ; bank 05F $E2BD: low byte of entry 0 ($E2C1, player 1) of the two-word jump table $E2BD, read by LDA $E2BD,Y at $E2AF in DrawRoundIntroMessage $E2A7 with Y = (CurrentPlayer - 1) * 2; a traced run of Earth'sstarfighter reads it there with Y = 0
 0BE2D4 0BE2D5 table ; bank 05F $E2D4: low byte of entry 0 ($E2DE, round 0) of the player 1 round-intro jump table $E2D4, read by LDA $E2D4,Y at $E2C6 with Y = Round * 2; a traced run of Earth'sstarfighter reads it there with Y = 0
 0BE3A0 0BE3A1 table ; bank 05F $E3A0: low byte of entry 0 ($E3AA, round 0) of the player 2 round-intro jump table $E3A0 (entries 1-3 are the table line at $0BE3A2), read by LDA $E3A0,Y at $E392 with Y = Round * 2; a traced run of Earth'sstarfighter reads it there with Y = 0 (a two-player game)
-0BE40B 0BE40C code ; bank 05F $E40B: operand of STA $40 at $E40A in the player 2 round-2 intro handler $E3F0-$E412 (entry 2 of the jump table $E3A0, read at $E392/$E397 with Y = Round * 2); the bytes before and after it are the code regions at $0BE409 and $0BE40C (LDA #$4C / STA $40 / JSR $FAEE / JSR $EDAB / RTS); no recording has player 2 start round 2; its CPU-read flag alone is the discarded wrong-page read of the taken BNE at $E4FB (target $E50B)
 0BE52C 0BE52D unused ; bank 05F $E52C: input byte ($01) of entry 0 of the demo input table $E52C (2-byte input/timer entries), read only by LDA $E52C,Y at $E517 with Y = DemoInputIndex; the index and DemoInputTimer are both cleared at $E06B/$E06E, so the first call takes the timer-zero path at $E4FD, which adds 2 to the index (INY / INY / STY at $E500-$E502) before any read, and the index never goes down (its only stores are $E06B and $E502), so Y is 2 or more at $E517; the timer byte of the same entry is the unused region at $0BE52D; its CPU-read flag alone is the discarded read after the RTS at $E52B
 0BE6DC 0BE6DD unused ; bank 05F $E6DC: first byte of the $00 fill between the RTS at $E6DB and $E700 (the other 35 bytes are the region at $0BE6DD); no instruction operand, table word or lo/hi immediate pair in banks 040-05F gives $E6DC; that it is assembler fill is inferred from the unbroken run of $00; its CPU-read flag alone is the discarded read after the RTS at $E6DB
 0BECE7 0BECE8 table ; bank 05F $ECE7: low byte of entry 0 ($2000) of the 15-word name table row address table $ECE7-$ED04 ($2000-$2380 in steps of $40), read by LDA $ECE7,X at $ED0E with X = (MapRow >> 4) * 2, the result stored to RowTilePpuAddr; a traced run of Earth'sstarfighter reads it there with X = 0
@@ -220,3 +215,9 @@
 08E000 08E001 unused ; bank 047: a lone $EA at the start of a bank that is otherwise $00; no pointer, operand or recording refers to it. Not a picture, although tools/unseen.py counts the tile it starts as never-displayed graphics
 0AA000 0AA001 unused ; bank 055: a lone $EA at the start of a bank that is otherwise $00, as at $08E000; nothing refers to it. Not a picture
 0B2000 0B2001 unused ; bank 059: a lone $EA at the start of a bank that is otherwise $00, as at $08E000; nothing refers to it. Not a picture
+0BE3CD 0BE3F0 code ; bank 05F $E3CD: player 2 round intro handler for Round 1 (entry 1 of the jump table $E3A0, read at $E392/$E397 with Y = Round * 2): JSR $C083, the ship and message data, LDA #$4B / STA $40 / JSR $FAEE / JSR $EDAB / RTS
+0BE3F0 0BE413 code ; bank 05F $E3F0: the same handler for Round 2 (entry 2 of $E3A0), with LDA #$4C / STA $40
+0BE413 0BE436 code ; bank 05F $E413: the same handler for Round 3 (entry 3 of $E3A0), with LDA #$4D / STA $40
+0BCDB8 0BCDC1 code ; bank 05E $CDB8: JMP $CCF1 / JMP $CD16 / JMP $CD3B stubs: type $12 state 6-8 handlers (words at $C522-$C526), the rest of the hit animation that starts at the stubs $CDB2 and $CDB5
+0BCDC7 0BCDCD code ; bank 05E $CDC7: JMP $C5C6 / JMP $C5EC stubs: type $13 state 2-3 handlers (words at $C52C-$C52E)
+08303A 08303B table ; first byte of a data block right after an RTS: the word at file $08343B points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS

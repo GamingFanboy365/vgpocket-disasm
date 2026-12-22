@@ -1,5 +1,5 @@
 ; Dragon's Tail -- bank $19E, file $33C000-$33DFFF, CPU $C000-$DFFF
-; code 4645 bytes, CPU data 1069, graphics 0, untouched 3757
+; code 4668 bytes, CPU data 1371, graphics 0, untouched 2938
 .segment "BANK_19E"
 
 ; data region $33C000-$33C000 (unused): bank number byte: $0C, the first byte of program bank 19E (like $08 at 19C:$8000 and $0E at 19F:$E000); no instruction operand, word or immediate pair in banks 19C-19F reads $C000
@@ -1837,6 +1837,7 @@ SpawnStageClearObject:
     JSR SpawnObjectSlot0        ; D182
     RTS                         ; D185
 LD186:
+; data region $33D186-$33D186 (table): first byte of a data block right after an RTS: the base of the table that the instruction at file $33CCF8 reads; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr LD1AE                 ; D186
 ; data region $33D188-$33D1AD (table): bank 19E: wall-block list pointer table $D186 read by LoadWallBlocks ($CCF8) with stage $05B4 * 2; stages 0-19 (CheckStageClear $D046: CMP #$14 wraps to 0)
     .addr LD1AF                 ; D188
@@ -2470,10 +2471,17 @@ DrawNametablesLayout2:
     STA ScreenOffset            ; DBEA
     LDA #$00                    ; DBEC
     STA $00                     ; DBEE
-    .byte $A9
-; data region $33DBF1-$33DC06 (code): bank 19E $DBF1-$DC07: reached from the fall-through of STA $DBEE
-    .byte $20,$85,$01,$20,$17,$DC,$A9,$01,$85,$17,$A9,$00,$85,$00,$A9,$2C
-    .byte $85,$01,$20,$17,$DC,$60
+    LDA #$20                    ; DBF0
+    STA $01                     ; DBF2
+    JSR DrawNametable           ; DBF4
+    LDA #$01                    ; DBF7
+    STA ScreenOffset            ; DBF9
+    LDA #$00                    ; DBFB
+    STA $00                     ; DBFD
+    LDA #$2C                    ; DBFF
+    STA $01                     ; DC01
+    JSR DrawNametable           ; DC03
+    RTS                         ; DC06
 DrawNametablesLayout3:
     LDA #$00                    ; DC07
     STA ScreenOffset            ; DC09

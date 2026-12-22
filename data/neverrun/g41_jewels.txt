@@ -1,0 +1,112 @@
+; Jewels: verdicts on decoded code that no recording ran (see README.md)
+378A4B 378A4E dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+378B11 378B1B dead ; read: used only when an effect cuts into song $04, and only a start-up state that is never entered requests $04
+378B89 378B90 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+378BB9 378BDD dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+378BE4 378BEC dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+378C0C 378C1C dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+378C3E 378C47 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+378C80 378C82 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+378CAF 378CBD dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+378CC3 378D08 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+378D39 378D41 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+378D4D 378D59 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+378D5E 378D88 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+378DAB 378DB0 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+378DB9 378EA5 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+378ED8 378F0F dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+378F28 378F29 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+378F34 378F97 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+378FAD 378FB5 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+37901C 379026 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+37902A 37902E dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+379038 379039 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+379084 37908A dead ; read: sound driver: used only by song $04, requested only in a start-up state that is never entered
+3790B3 3790B5 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+3790C6 3790C7 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+3790CA 3790F8 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+379106 37910E dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+37910F 37912B dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+3791B7 3791BA dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+3791C1 3791CD dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+3791E5 3791ED dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+379231 379277 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+37927E 37928F dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+379290 3792A3 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+3792B8 3792BB dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+3792C9 3792DD dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+37930C 379310 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+379342 37934F dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+37937F 37938B dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+379390 379394 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+3793B0 3793B5 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+379406 379433 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+37943C 379449 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+37944D 37945D dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+379472 379523 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+379549 379593 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+37959C 379618 dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+379684 37968D dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+37969D 3796AA dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+3796F9 37970B dead ; read: sound driver: no song or effect of Jewels uses this command or note type
+37972B 379742 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+379742 379745 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+379745 37975F reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+379764 37976E reachable ; read: counts how long the power button is held down (up to 255 frames)
+37979C 3797B9 reachable ; read: three minutes without a button press, the unit switches itself off
+37A899 37A89D dead ; read: Jewels: a falling piece drawn at row 0; a piece starts at row 1 and only moves down
+37D4C6 37D4FB dead ; read: nothing in Jewels calls, jumps to or points to this code
+37D544 37D54B dead ; read: StateMajor3: entry of the jump table at $D50E for an index that never comes up
+37D54F 37D5EB dead ; read: start state of a scrolling demo (state $30/$31), a leftover of the shared kernel: nothing sets state $30
+37D5F6 37D5F8 dead ; read: StateMajor5: entry of the jump table at $D50E for an index that never comes up
+37D62A 37D634 dead ; read: table index of 128 or more: the pointer table at $D3AA has at most 2 entries
+37D6A0 37D6BC dead ; read: background bank correction for $2010 bit 4 off: the stage or map record always sets that bit
+37D7AA 37D7BA dead ; read: nametable layout 0: no stage record of the game uses it
+37D7D9 37D7F4 dead ; read: DrawNametablesLayout2: entry of the jump table at $D7A2 for an index that never comes up
+37D7F4 37D7F8 dead ; read: Jewels: nametable layout that no stage record of the game uses
+37D7F8 37D808 dead ; read: nametable layout 0: no stage record of the game uses it
+37DAD8 37DADB dead ; read: next attribute row of a screen block: every block Jewels copies this way is two tiles in that direction
+37DB0B 37DBEF dead ; read: SpawnMapListObjects: needs the other side of the test at $DB09 (LDA $87 / CMP #$80), and $87 only ever holds $0
+37DBF7 37DC3C dead ; read: SpawnMapEntrySlots1to10: needs the other side of the test at $DB09 (LDA $87 / CMP #$80), and $87 only ever holds $0
+37DC3C 37DD0E dead ; read: SpawnMapEntrySlots1to10: needs the other side of the test at $DDB7 (LDA $0AB8,X / AND #$0F), and $0AB8,X only ever holds $0, $80
+37DD18 37DDB0 dead ; read: end of the box overlap test, RecordHit and an uncalled loop; every object of the game is made with hit class 0, so no hit test starts
+37DDB9 37DDDC dead ; read: inner loop of a hit test between objects; every object of the game has hit class 0
+37DDEB 37DE0E dead ; read: inner loop of a hit test between objects; every object of the game has hit class 0
+37DE14 37DE46 dead ; read: nothing in Jewels calls, jumps to or points to this code
+37DE4F 37DE72 dead ; read: inner loop of a hit test between objects; every object of the game has hit class 0
+37DEBE 37DEC6 dead ; read: ClearHitFlags: needs the other side of the test at $DEBC (LDA $0AD0,X / AND #$40), and $0AD0,X only ever holds $0
+37DED2 37DF40 dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0
+37E0A8 37E0D6 dead ; read: nothing in Jewels calls, jumps to or points to this code (UploadPaletteAlt)
+37E0F1 37E0FA dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+37E13E 37E153 dead ; read: nothing in Jewels calls, jumps to or points to this code (NextStateMajor)
+37E1BF 37E1CA reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+37E1FB 37E29E dead ; read: NmiVramBurst: needs the other side of the test at $E1F9 (LDA $87 / AND #$10), and $87 only ever holds $0
+37E2A5 37E343 dead ; read: UploadMapColumn: needs the other side of the test at $E2A3 (LDA $87 / AND #$20), and $87 only ever holds $0
+37E343 37E383 dead ; read: UploadMapColumn: called and jumped to only from code that cannot run
+37E3D3 37E3E9 dead ; read: nothing in Jewels calls, jumps to or points to this code (Multiply8x8)
+37E408 37E40A reachable ; forced: score of 102,400 points or more (score set to 110,000 in play); the division that prints it takes this branch
+37E8D4 37E8F7 dead ; read: nothing in Jewels calls, jumps to or points to this code
+37E910 37E911 dead ; read: early return of EVTCVTFun when a slot has no action change pending; its only caller already tests the same bit
+37E929 37E933 dead ; read: table index of 128 or more: the pointer table at $A001 has at most 10 entries
+37E968 37E96F dead ; read: action number of 128 or more: no object type has that many actions
+37EAE5 37EAFA dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+37EB0E 37EB5E dead ; read: acceleration taken from an object flag bit ($10) that no object record or code of this game sets
+37EBA2 37EBB7 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+37EBCB 37EC27 dead ; read: acceleration taken from an object flag bit ($08) that no object record or code of this game sets
+37EC46 37EC52 dead ; read: nothing in Jewels calls, jumps to or points to this code
+37EC88 37EC8D dead ; read: negative speed: no action record this game uses has one
+37ECF8 37ED04 dead ; read: called only by the map object loader, which needs a scrolling map; only an uncalled routine turns scrolling on
+37ED1C 37ED28 dead ; read: called only by the map object loader, which needs a scrolling map; only an uncalled routine turns scrolling on
+37EDBE 37EDD3 dead ; read: nothing in Jewels calls, jumps to or points to this code
+37EDE6 37EDE7 dead ; read: EmptyHook: needs the other side of the test at $DB09 (LDA $87 / CMP #$80), and $87 only ever holds $0
+37EDFC 37EE65 dead ; read: nothing in Jewels calls, jumps to or points to this code
+37EE8B 37EE8C dead ; read: nothing in Jewels calls, jumps to or points to this code
+37EEB7 37EF2D dead ; read: nothing in Jewels calls, jumps to or points to this code
+37EFB8 37F055 dead ; read: object-against-map test of the shared kernel; nothing calls or points to it
+37F215 37F21F dead ; read: nothing in Jewels calls, jumps to or points to this code
+37F221 37F257 dead ; read: nothing in Jewels calls, jumps to or points to this code
+37F4EF 37F4F9 dead ; read: table index of 128 or more: the pointer table at $D000 has at most 25 entries
+37F570 37F57B dead ; read: SetSpriteChrBanks: needs the other side of the test at $F56E (LDA $24 / AND #$08), and $24 only ever holds $0, $4, $16, $40, $44, $56
+37F797 37F7A1 dead ; read: table index of 128 or more: the pointer table at $D000 has at most 25 entries
+37F7D2 37F838 dead ; read: nothing in Jewels calls, jumps to or points to this code (CopyPaletteBlock)
+37F99F 37F9C1 dead ; read: nothing in Jewels calls, jumps to or points to this code (AllEVTDispFun)

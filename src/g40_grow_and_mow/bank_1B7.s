@@ -1,5 +1,5 @@
 ; Grow and Mow -- bank $1B7, file $36E000-$36FFFF, CPU $E000-$FFFF
-; code 5168 bytes, CPU data 38, graphics 0, untouched 5503
+; code 5330 bytes, CPU data 87, graphics 0, untouched 5340
 .segment "BANK_1B7"
 
 ; data region $36E000-$36E000 (unused): bank 1B7 $E000: bank ID byte, the bank's offset in the module in 4 KB units ($0E; bank 1B3 holds $06 at $A000 and 1B5 $0A at $8000); nothing reads it
@@ -407,15 +407,63 @@ NmiVramBurstColumn:
     STA PPUDATA                 ; E2F7
     PLA                         ; E2FA
 ; data region $36E2FB-$36E2FC (code): code reachable from executed code but not decoded: BEQ fall-through at $E2CA
-    .byte $8D,$07,$20
+    STA PPUDATA                 ; E2FB
 ; data region $36E2FE-$36E369 (code): code reachable from executed code but not decoded: STA fall-through at $E2FB, reached by BEQ fall-through at $E2CA
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$A6,$39,$9A,$60
+    PLA                         ; E2FE
+    STA PPUDATA                 ; E2FF
+    PLA                         ; E302
+    STA PPUDATA                 ; E303
+    PLA                         ; E306
+    STA PPUDATA                 ; E307
+    PLA                         ; E30A
+    STA PPUDATA                 ; E30B
+    PLA                         ; E30E
+    STA PPUDATA                 ; E30F
+    PLA                         ; E312
+    STA PPUDATA                 ; E313
+    PLA                         ; E316
+    STA PPUDATA                 ; E317
+    PLA                         ; E31A
+    STA PPUDATA                 ; E31B
+    PLA                         ; E31E
+    STA PPUDATA                 ; E31F
+    PLA                         ; E322
+    STA PPUDATA                 ; E323
+    PLA                         ; E326
+    STA PPUDATA                 ; E327
+    PLA                         ; E32A
+    STA PPUDATA                 ; E32B
+    PLA                         ; E32E
+    STA PPUDATA                 ; E32F
+    PLA                         ; E332
+    STA PPUDATA                 ; E333
+    PLA                         ; E336
+    STA PPUDATA                 ; E337
+    PLA                         ; E33A
+    STA PPUDATA                 ; E33B
+    PLA                         ; E33E
+    STA PPUDATA                 ; E33F
+    PLA                         ; E342
+    STA PPUDATA                 ; E343
+    PLA                         ; E346
+    STA PPUDATA                 ; E347
+    PLA                         ; E34A
+    STA PPUDATA                 ; E34B
+    PLA                         ; E34E
+    STA PPUDATA                 ; E34F
+    PLA                         ; E352
+    STA PPUDATA                 ; E353
+    PLA                         ; E356
+    STA PPUDATA                 ; E357
+    PLA                         ; E35A
+    STA PPUDATA                 ; E35B
+    PLA                         ; E35E
+    STA PPUDATA                 ; E35F
+    PLA                         ; E362
+    STA PPUDATA                 ; E363
+    LDX NmiSavedSP              ; E366
+    TXS                         ; E368
+    RTS                         ; E369
 GetScrolledTileAddress:
 ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
 ; library code that never runs (static decode, see tools/libcode.py)
@@ -2169,9 +2217,10 @@ SetObjectChrBanks:
     LDA LaunchChrBase           ; F59D
     ASL A                       ; F59F
     CLC                         ; F5A0
-    .byte $69
-; data region $36F5A2-$36F5A7 (code): code reachable from executed code but not decoded: CLC fall-through at $F5A0, reached by BEQ fall-through at $F59B
-    .byte $02,$18,$65,$00,$85,$00
+    ADC #$02                    ; F5A1
+    CLC                         ; F5A3
+    ADC $00                     ; F5A4
+    STA $00                     ; F5A6
 LF5A8:
     LDA Reg2010_Shadow          ; F5A8
     AND #$08                    ; F5AA
@@ -2925,8 +2974,31 @@ LFB24:
     JMP ReturnStub              ; FB33
 LFB36:
 ; data region $36FB36-$36FB61 (code): return-to-menu stub: 44 bytes copied to $0100 by the loop at $FB22 (X = 0 to $2B, LDA $FB36,X) and run there by JMP $0100
-    .incbin "baserom.bin", $36FB36, $04C4   ; never accessed in recorded play
+    PLA                         ; FB36
+    STA VT_OUTERBANK            ; FB37
+    PLA                         ; FB3A
+    STA VT_PRG_SIZE             ; FB3B
+    PLA                         ; FB3E
+    STA VT_PRG_MIDDLE           ; FB3F
+    SEC                         ; FB42
+    SBC #$02                    ; FB43
+    STA VT_PRG_C000             ; FB45
+    SEC                         ; FB48
+    SBC #$01                    ; FB49
+    STA VT_PRG_A000             ; FB4B
+    SEC                         ; FB4E
+    SBC #$01                    ; FB4F
+    STA VT_PRG_8000             ; FB51
+    PLA                         ; FB54
+    STA VT_CHR_MASK             ; FB55
+    PLA                         ; FB58
+    STA VT_CHR_VA18             ; FB59
+    LDX #$FF                    ; FB5C
+    TXS                         ; FB5E
+    JMP (LFFFC)                 ; FB5F
+    .incbin "baserom.bin", $36FB62, $0498   ; never accessed in recorded play
     .addr NMI                   ; FFFA
+LFFFC:
     .addr ProMain               ; FFFC
 ; data region $36FFFE-$36FFFF (table): bank 1B7: the IRQ/BRK vector ($FFFE -> IRQ $FA85), read by the CPU only when an IRQ or BRK happens, which no recording did
     .addr IRQ                   ; FFFE

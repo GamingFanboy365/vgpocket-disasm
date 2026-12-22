@@ -1,0 +1,94 @@
+; Rainbows: verdicts on decoded code that no recording ran (see README.md)
+3EAA60 3EAA63 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EAA93 3EAA98 dead ; read: sound driver: used only by sounds that no code of Rainbows requests
+3EAB26 3EAB30 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EAB9E 3EABA5 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EABCE 3EABF2 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EABF9 3EAC01 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EAC21 3EAC31 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EAC53 3EAC5C dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EAC95 3EAC97 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EACC4 3EACD2 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EACD8 3EAD1D dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EAD4E 3EAD56 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EAD62 3EAD6E dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EAD73 3EAD9D dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EADC0 3EADC5 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EADCE 3EAEBA dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EAEED 3EAFAC dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EAFC6 3EAFCA dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EAFD6 3EAFD9 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EAFEF 3EAFF7 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB024 3EB043 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB047 3EB04E dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB099 3EB09F dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB0C8 3EB0CA dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB0DB 3EB0DC dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB0DF 3EB102 dead ; read: sound driver, triangle volume of $80 or more and a release command; none of the game's 3 sounds has them (all played in full in a 6502 interpreter)
+3EB102 3EB10D dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB11B 3EB123 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB124 3EB140 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB1CC 3EB1CF dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB1D6 3EB1E2 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB1FA 3EB202 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB246 3EB28C dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB293 3EB2A4 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB2A5 3EB2B8 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB2CD 3EB2D0 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB2DE 3EB2F2 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB321 3EB325 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB357 3EB364 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB394 3EB3A0 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB3A5 3EB3A9 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB3C5 3EB3CA dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB41B 3EB448 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB451 3EB45E dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB462 3EB472 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB487 3EB538 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB55E 3EB5A8 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB5B1 3EB62D dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB64B 3EB65C dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB699 3EB6A2 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB6B2 3EB6BF dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB6E4 3EB704 dead ; read: sound driver: stop request; the only one is made at power-on and replaced before the driver's first frame
+3EB70E 3EB720 dead ; read: sound driver: no song or effect of Rainbows uses this command or note type
+3EB740 3EB757 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+3EB757 3EB75A dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+3EB75A 3EB774 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+3EB779 3EB783 reachable ; read: counts how long the power button is held down (up to 255 frames)
+3EB7B1 3EB7CE reachable ; forced: three minutes without a button press, the unit switches itself off
+3EC0B1 3EC0B4 dead ; read: GameMain: follows the call at $C0AE, which never returns
+3EC173 3EC17E reachable ; read: Rainbows: the game starts again at level 0 after the last life or the last level
+3EC185 3EC188 reachable ; read: Rainbows: the game starts again at level 0 after the last life or the last level
+3EC293 3EC29D reachable ; read: Rainbows: a round is lost with no life left
+3EC782 3EC787 reachable ; read: Rainbows: the last life icon is taken away
+3EE039 3EE06D dead ; read: nothing in Rainbows calls, jumps to or points to this code (CopyMemory)
+3EE0CF 3EE0FD dead ; read: nothing in Rainbows calls, jumps to or points to this code (UploadPaletteAlt)
+3EE118 3EE121 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+3EE15E 3EE17A dead ; read: nothing in Rainbows calls, jumps to or points to this code (SetStateMajor)
+3EE1E4 3EE1EF reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+3EE220 3EE2C3 dead ; read: NmiVramBurst: needs the other side of the test at $E21E (LDA $87 / AND #$10), and $87 only ever holds $0
+3EE2CA 3EE2F9 dead ; read: UploadMapColumn: needs the other side of the test at $E2C8 (LDA $87 / AND #$20), and $87 only ever holds $0
+3EE2F9 3EE368 dead ; read: map column upload in the vertical blank: needs bit 5 of $87, which is only ever 0 in Rainbows
+3EE368 3EE3CE dead ; read: nothing in Rainbows calls, jumps to or points to this code (GetScrolledTileAddress)
+3EE3E6 3EE464 dead ; read: nothing in Rainbows calls, jumps to or points to this code (Multiply8x8)
+3EE4BB 3EE4E2 dead ; read: nothing in Rainbows calls, jumps to or points to this code
+3EE4F6 3EE502 dead ; read: nothing in Rainbows calls, jumps to or points to this code (ScreenOff)
+3EE53A 3EE65F dead ; read: nothing in Rainbows calls, jumps to or points to this code
+3EE691 3EE69B dead ; read: table index of 128 or more: the pointer table at $C001 has at most 1 entries
+3EE6EB 3EE701 dead ; read: background bank correction for $2010 bit 4 on: no stage or map record of the game sets that bit
+3EE7E3 3EE7F3 dead ; read: nametable layout 0: no stage record of the game uses it
+3EE812 3EE841 dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+3EE986 3EEB18 dead ; read: nothing in Rainbows calls, jumps to or points to this code (QueueScreenBlock_2)
+3EEB3C 3EED1B dead ; read: nothing in Rainbows calls, jumps to or points to this code (LoadMap)
+3EED29 3EEF9A dead ; read: nothing in Rainbows calls, jumps to or points to this code
+3EF083 3EF5C8 dead ; read: nothing in Rainbows calls, jumps to or points to this code
+3EF5E8 3EF658 dead ; read: nothing in Rainbows calls, jumps to or points to this code
+3EF65B 3EF698 dead ; read: nothing in Rainbows calls, jumps to or points to this code
+3EF69B 3EF779 dead ; read: nothing in Rainbows calls, jumps to or points to this code
+3EF77A 3EF85E dead ; read: nothing in Rainbows calls, jumps to or points to this code (DrawObjects)
+3EF88D 3EF89B dead ; read: sprite bank correction for $2010 bit 3 off: the game sets that bit at the start and never clears it
+3EF8BD 3EF975 dead ; read: nothing in Rainbows calls, jumps to or points to this code (SetObjectPalettes)
+3EFA99 3EFAA3 dead ; read: table index of 128 or more: the pointer table at $8001 has at most 60 entries
+3EFBFC 3EFC08 dead ; read: follows the call of the game's main routine, which never returns
+3EFCEB 3EFD59 dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0

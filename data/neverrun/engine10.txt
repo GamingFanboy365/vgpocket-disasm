@@ -1,0 +1,266 @@
+; Shared engine (10 games): verdicts on decoded code that no recording ran (see README.md)
+02209F 0220B1 dead ; read: Bandit Racer: road edge of type 1 under a racer; the four road maps only hold types 2, 3 and 4
+022210 02221A dead ; read: Bandit Racer: left side on edge types 0 and 1: type 0 is skipped by the caller and no tile of the four road maps has type 1
+022274 02227E dead ; read: Bandit Racer: right side on edge types 0 and 1: type 0 is skipped by the caller and no tile of the four road maps has type 1
+0222D8 0222DA dead ; read: Bandit Racer: car centre on edge types 0 and 1: type 0 is skipped by the caller and no tile of the four road maps has type 1
+0222DA 0222E3 reachable ; read: Bandit Racer: car centre on edge types 3 and 4 (slanted road edges): X moved 8 pixels and the side handler run
+022342 022346 reachable ; read: Bandit Racer: end of the blinking after a crash with a barricade while another car touches the player; the test for class 6 fails and the blinking goes on
+022346 02234E dead ; read: Bandit Racer: test for a crash with an object of hit class 6; the map records and spawn code of the game only make classes 0 to 5
+02234E 02234F reachable ; read: Bandit Racer: end of the blinking after a crash with a barricade while another car touches the player: return, the blinking goes on
+02242A 022445 dead ; read: Bandit Racer: crash action of the player at a road edge of type 1; the four road maps only hold types 2, 3 and 4
+02244E 02251E dead ; read: Bandit Racer: crash action of the player at a road edge of type 1; the four road maps only hold types 2, 3 and 4
+022527 022537 dead ; read: Bandit Racer: crash action 6 of the player needs an object of hit class 6, and no map record makes one
+02259B 0225AB dead ; read: Bandit Racer: road edge of type 1 under a racer; the four road maps only hold types 2, 3 and 4
+0225F4 0225F5 dead ; read: Bandit Racer: action 0 of object type 1; every map record creates it in action 1
+022634 022646 dead ; read: Bandit Racer: crash of a blue rival car at a road edge of type 1, which no tile of the four road maps has
+0227C4 0227C8 dead ; read: Bandit Racer: a barricade touched by something other than a car; no coin or fuel can lies within reach of a barricade on any of the four maps
+0227C8 0227D8 dead ; read: Bandit Racer: reaction to an object of hit class 6; the map records and spawn code of the game only make classes 0 to 5
+022832 02283B reachable ; read: Bandit Racer: a fuel pick-up with 90 or more fuel left sets the fuel to 99
+0228CD 0228E4 dead ; read: Bandit Racer: carry of a coin out of the ten-thousands digit of the score, which needs 90,000 points; the score comes from the distance driven and from 36 coins at 100 points, so the four stages give less than 30,000, and then a new game starts from 0
+022908 022909 dead ; read: Bandit Racer: action 0 of object type 5; every map record creates it in action 1
+022948 02295A dead ; read: Bandit Racer: crash of a green truck at a road edge of type 1, which no tile of the four road maps has
+022AFD 022B08 dead ; read: Bandit Racer: countdown position for a fifth stage; there are four, and the number 4 is reset to 0 before a stage starts
+022F0A 022F2D dead ; read: Bandit Racer: end test for a fifth stage; there are four, and the number 4 is reset to 0 before a stage starts
+022FD0 022FD4 dead ; read: Bandit Racer: next-stage entry for stage 0; the stage number has already been raised to 1 or more when the table is read
+023011 02301C dead ; read: Bandit Racer: next-stage entry for stage 5, a number the game never stores
+02325F 023260 undetermined ; read: returns at once when the fuel digits are already 00, i.e. if the fuel routine is called again after the fuel ran out; the order of the game-over test was not checked
+023317 023321 undetermined ; read: hundreds digit of Bandit Racer's speed display, needs a Y speed of 800 (3.1 pixels a frame) or more; the top speed was not worked out
+0233DA 0233E7 dead ; read: Bandit Racer: score of 100,000 points or more; at most 0.8 points per pixel of road on four maps of 28,800 pixels and 36 coins of 100 points make about 26,640, then the score starts again at 0
+0233FB 023408 dead ; read: Bandit Racer: score of 1,000,000 points or more; at most 0.8 points per pixel of road on four maps of 28,800 pixels and 36 coins of 100 points make about 26,640, then the score starts again at 0
+023614 023615 dead ; read: entry 4 of the Bird Droppings state table: the game only sets states $30 and $41-$43
+0237D7 0237DA reachable ; read: Bird Droppings: a dropping hits at 00 lives, the game ends
+02643A 026457 dead ; read: Motor Rally: sideways drift in a curve to the other side; needs bit 0 of the curve direction $06DD, which this game never writes
+02658E 0265D3 dead ; read: Motor Rally: a rival near the player takes his speed plus 2; needs $06D0/$06D1, which the game only sets to 0
+026B9C 026BA2 dead ; read: Motor Rally: horizon scroll of a curve crossing a screen; the curve step $06DF is never written and stays 0
+026BA9 026BBA dead ; read: Motor Rally: horizon scroll of a curve to the other side; needs bit 0 of $06DD, which this game never writes
+026C14 026C1A dead ; read: Motor Rally: the horizon sinks back after a hill; the hill offset $06C5 is only ever set to 0
+026C28 026C35 dead ; read: Motor Rally: the horizon rises on a hill; needs bit 0 of the hill flags $06DE, which this game never writes
+027359 027367 reachable ; read: Motor Rally: the clock passes a full minute, borrow from the minutes digit
+02741E 02742C reachable ; read: Motor Rally: the distance counter borrows from its top digits
+028027 02804E dead ; read: River Racing: start action 0 of the player's boat; the boat is created in action 1 and nothing sets action 0
+0284A2 0284A6 reachable ; read: River Racing: a rival in the top lane (Y below $64) does not swerve up into the bank
+028570 028595 reachable ; forced: River Racing: carry of the score digits after an overtaking bonus
+0285D3 0285D8 reachable ; read: River Racing: the end of the fourth level asks for the game-over state $45, but the next instructions replace it with the level-end state $44
+028614 02861F undetermined ; read: River Racing: tenth try of the race; whether a race can hold nine tokens for one player was not checked
+028833 02883C reachable ; read: River Racing: after the end of the fourth level the game goes back to its start state
+0289F2 0289FB reachable ; read: River Racing: no free entry or no room when the object timer runs out, the timer is only reloaded
+028CCD 028CD0 reachable ; read: River Racing: another boat is within 80 pixels of the place where a new one should appear, so none is made
+02A100 02A101 dead ; read: AirWarHitFlashNone: entry of the jump table at $A0F6 for an index that never comes up
+02A1A3 02A1A4 undetermined ; read: Air War's sprite writer stops at 64 sprites; whether a frame ever has that many was not checked
+02A250 02A251 dead ; read: Air War: odd-frame skip for player slot 1; the only caller passes slot 0
+02A255 02A25C dead ; read: Air War: player handling for a second player; its only caller always passes player 0
+02A489 02A48C dead ; read: Air War: a bullet with bit 5 of its flags set; bullets are only made with flags $8A, $8E and $8F
+02A4B5 02A4C6 dead ; read: Air War: a kind of bullet with flag bit 5 that is removed after a time; the bullets are only made with flags $8A, $8E and $8F
+02AA11 02AA12 dead ; read: Air War: player update skipped while bit 5 of the player flags is set; only wave command $25 sets it, and the wave script never uses that command
+02ABB9 02ABBA undetermined ; read: Air War: early return when none of 16 object slots is free during the player's explosion; how many are in use then was not checked
+02ACEA 02ACEB dead ; read: Air War: handler of enemy types 0 and 14 to 31; the formation records only make types 1 to 13
+02AF1F 02AF20 reachable ; read: Air War: the enemy does not fire because all bullet slots are taken
+02B18F 02B190 reachable ; read: Air War: no bullet slot free for the type 13 enemy's next bullet
+02B1EC 02B1ED undetermined ; read: Air War: the boss skips its fan of five bullets when fewer than five of 16 bullet slots are free; no run filled them
+02B25A 02B25B dead ; read: Air War: handler of enemy types 0 and 14 to 31; the formation records only make types 1 to 13
+02B30B 02B30E dead ; read: Air War: wait counter $0643 of the wave script; only wave command $22 sets it and the script never uses that command
+02B33C 02B358 dead ; read: Air War: wave command $25 or $26, blacks out the palettes and stops the player, which the wave script never uses
+02B35D 02B36C dead ; read: Air War: wave command $27, $28 or $29, which the wave script never uses
+02B378 02B37B dead ; read: Air War: wave command $2B, which the wave script never uses
+02B37F 02B38C dead ; read: Air War: wave command $20, which the wave script never uses
+02B396 02B3A0 dead ; read: Air War: wave command $22, a wait, which the wave script never uses
+02B3B9 02B3C0 dead ; read: Air War: wave command $24 or $2F, which the wave script never uses
+02B652 02B653 dead ; read: Air War: wave command between $0D and $11, which the wave script never uses
+02B6F7 02B704 dead ; read: Air War: wave command $29, destroys every enemy on the screen, which the wave script never uses
+02B74E 02B766 dead ; read: Air War: wave command $29, destroys every enemy on the screen, which the wave script never uses
+02B940 02B944 reachable ; read: Air War: the item cannot appear because every enemy slot is taken, its counter is taken back
+02B982 02B98A reachable ; forced: Air War: the score is held at 9,999,999; only in principle, since the waves repeat without end but give few points each
+02C0C1 02C0C2 dead ; read: Go Ball: object type 2 is never created
+02C3F8 02C3FB reachable ; forced: Aero Engine: palette flash when the boss is hit; the boss is entry 9 of the wave script, which the script at $B7C4 reaches after the other waves
+02C405 02C406 reachable ; read: reachable only in the hidden game Aero Engine, which has no menu entry: flashes the hit boss
+02C406 02C444 reachable ; forced: reachable only in the hidden game Aero Engine, which has no menu entry: flashes the hit boss
+02C4B9 02C4BA undetermined ; read: Aero Engine's sprite writer stops at 64 sprites; whether a frame ever has that many was not checked
+02C566 02C567 dead ; read: Aero Engine: odd-frame skip for player slot 1; the only caller passes slot 0
+02C56B 02C572 dead ; read: Aero Engine: player handling for a second player; its only caller always passes player 0
+02C610 02C623 dead ; read: Aero Engine: a shot that moves on both axes; every shot is made with flags $9E, whose bit 4 selects the other path
+02C623 02C636 dead ; read: Aero Engine: move of a shot along both axes; every shot is made with flags $9E, whose bit 4 selects the other path
+02C6D6 02C6D9 dead ; read: Aero Engine: an enemy with bit 5 of its flags set; no formation record or other code sets it
+02C702 02C713 dead ; read: Aero Engine: an enemy that moves on X only, for a combination of flag bits 4 and 5 that no formation record or other code sets
+02C79F 02C7A2 dead ; read: Aero Engine: a bullet with bit 5 of its flags set; bullets are only made with flags $8A, $8E and $8F
+02C7CB 02C7DC dead ; read: Aero Engine: a kind of bullet with flag bit 5 that is removed after a time; the bullets are only made with flags $8A, $8E and $8F
+02CB76 02CB77 dead ; read: Aero Engine: player update skipped while bit 5 of the player flags is set; only wave command $25 sets it, and the wave script never uses that command
+02CC32 02CC33 reachable ; read: Aero Engine: no shot slot free when the fire button repeats
+02CC68 02CC73 reachable ; read: Aero Engine: spread shot speeds at shot power 2 (the same code ran in Air War)
+02CC9A 02CCC2 reachable ; forced: reachable only in the hidden game Aero Engine, which has no menu entry: the power-up items change the shot power
+02CCC2 02CCD6 reachable ; read: reachable only in the hidden game Aero Engine, which has no menu entry: the power-up items change the shot power
+02CD98 02CD99 dead ; read: Aero Engine: handler of enemy types 0 and 11 to 31, which no wave or formation makes
+02CDFD 02CDFE reachable ; read: Aero Engine: the enemy does not fire because all bullet slots are taken
+02CEB0 02CEB1 reachable ; read: Aero Engine: the type 2 bullet is not fired because all bullet slots are taken
+02CF3A 02CF92 reachable ; forced: reachable only in the hidden game Aero Engine, which has no menu entry: ran there
+02CF92 02CF93 reachable ; read: reachable only in the hidden game Aero Engine, which has no menu entry: no free slot for an enemy bullet
+02CF93 02CFE4 reachable ; forced: reachable only in the hidden game Aero Engine, which has no menu entry: ran there
+02CFEA 02D020 reachable ; forced: reachable only in the hidden game Aero Engine, which has no menu entry: ran there
+02D020 02D021 reachable ; read: reachable only in the hidden game Aero Engine, which has no menu entry: no free slot for an enemy bullet
+02D021 02D063 reachable ; forced: reachable only in the hidden game Aero Engine, which has no menu entry: ran there
+02D066 02D09A reachable ; forced: reachable only in the hidden game Aero Engine, which has no menu entry: ran there
+02D0F2 02D0F5 dead ; read: Aero Engine: wait counter $0643 of the wave script; only wave command $22 sets it and the script never uses that command
+02D123 02D13F dead ; read: Aero Engine: wave command $25 or $26, blacks out the palettes and stops the player, which the wave script never uses
+02D144 02D153 dead ; read: Aero Engine: wave command $27, $28 or $29, which the wave script never uses
+02D153 02D157 reachable ; forced: reachable only in the hidden game Aero Engine, which has no menu entry: ran there
+02D157 02D15E reachable ; read: reachable only in the hidden game Aero Engine, which has no menu entry: the boss of wave command 9 is shot down and the next wave may start
+02D15E 02D15F reachable ; forced: reachable only in the hidden game Aero Engine, which has no menu entry: ran there
+02D17D 02D187 dead ; read: Aero Engine: wave command $22, a wait, which the wave script never uses
+02D19E 02D1A5 dead ; read: Aero Engine: wave command $24 or $2F, which the wave script never uses
+02D1DC 02D1DF reachable ; read: Aero Engine: the last enemy of a wave group is gone, the script goes on (the same code ran in Air War)
+02D39B 02D3A6 reachable ; forced: reachable only in the hidden game Aero Engine, which has no menu entry: ran there
+02D3B3 02D3BE reachable ; forced: reachable only in the hidden game Aero Engine, which has no menu entry: ran there
+02D3CB 02D3DB reachable ; forced: reachable only in the hidden game Aero Engine, which has no menu entry: ran there
+02D3E8 02D3E9 dead ; read: Aero Engine: wave command between $0A and $11, which the wave script never uses
+02D48D 02D49A dead ; read: Aero Engine: wave command $29, destroys every enemy on the screen, which the wave script never uses
+02D4E4 02D4FC dead ; read: Aero Engine: wave command $29, destroys every enemy on the screen, which the wave script never uses
+02D58D 02D5A5 reachable ; forced: reachable only in the hidden game Aero Engine, which has no menu entry: the player touches a power icon and picks it up
+02D5A5 02D5A8 reachable ; read: reachable only in the hidden game Aero Engine, which has no menu entry: the player touches a power icon and picks it up
+02D5A8 02D5AB reachable ; forced: reachable only in the hidden game Aero Engine, which has no menu entry: the player touches a power icon and picks it up
+02D5AB 02D5AE reachable ; read: reachable only in the hidden game Aero Engine, which has no menu entry: the player touches a power icon and picks it up
+02D631 02D635 dead ; read: Aero Engine: start of object type 46, which nothing creates
+02D635 02D641 reachable ; read: reachable only in the hidden game Aero Engine, which has no menu entry: a boss is shot down
+02D670 02D676 reachable ; read: reachable only in the hidden game Aero Engine, which has no menu entry: the kill counter wraps after 256 kills
+02D67D 02D695 reachable ; forced: ran in scripted play of the shared engine, in AeroEngineKillPlayer
+02D6A9 02D6AE reachable ; forced: reachable only in the hidden game Aero Engine, which has no menu entry: ran there
+02D6AE 02D6B2 reachable ; read: reachable only in the hidden game Aero Engine, which has no menu entry: no free slot for a new enemy
+02D6B2 02D6C5 reachable ; forced: reachable only in the hidden game Aero Engine, which has no menu entry: ran there
+02D6C5 02D6C6 dead ; read: Aero Engine: RTS behind a branch that is always taken (LDA #$02 / BPL)
+02D6C6 02D6F7 reachable ; forced: reachable only in the hidden game Aero Engine, which has no menu entry: ran there
+02D708 02D70D reachable ; forced: reachable only in the hidden game Aero Engine, which has no menu entry: a shot on the boss starts its hit flash
+02D735 02D741 reachable ; forced: reachable only in the hidden game Aero Engine, which has no menu entry: carry of the score digits
+02D741 02D749 dead ; read: Aero Engine (hidden game): holds the score at 9,999,999; its script ends the game after about 860 enemies at 10 points and a few bosses at 1,000 each
+02DB7A 02DB7D reachable ; forced: reachable only in the hidden game Aero Engine, which has no menu entry: a carrier that is shot down leaves a power icon
+02DB7D 02DB81 reachable ; read: reachable only in the hidden game Aero Engine, which has no menu entry: a carrier that is shot down leaves a power icon
+02DB81 02DBB5 reachable ; forced: reachable only in the hidden game Aero Engine, which has no menu entry: a carrier that is shot down leaves a power icon
+02DBB5 02DBE5 reachable ; read: reachable only in the hidden game Aero Engine, which has no menu entry: a carrier that is shot down leaves a power icon
+030137 03013C reachable ; read: Butterfly Catch: Select pressed often enough during READY takes the stage number past 5, back to 1 (the hidden stage select)
+03095E 030966 reachable ; read: Butterfly Catch: flight of the second butterfly (from stage 5 on)
+030B03 030B20 reachable ; read: Butterfly Catch: flight of the third butterfly (from stage 4 on)
+03205E 032064 dead ; read: Pipelines: diagonal pad test after the four single directions, which always catch it first
+03206C 032072 dead ; read: Pipelines: diagonal pad test after the four single directions, which always catch it first
+03207A 032080 dead ; read: Pipelines: diagonal pad test after the four single directions, which always catch it first
+032088 03208E dead ; read: Pipelines: diagonal pad test after the four single directions, which always catch it first
+032148 03214E reachable ; read: Pipelines: the fourth level is cleared and the game ends
+0322F8 032314 dead ; read: Pipelines: the four diagonal acceleration routines, called only from the pad tests that can never succeed
+0323F4 0323FA reachable ; read: Pipelines: the time runs out on the last life and the game ends
+032817 032824 dead ; read: Pipelines: heart display for 0 lives or more than 3; the counter starts at 3 and the last life ends the game without storing 0
+03284A 03284B dead ; read: Pipelines: return for an end event other than 1 to 4, which nothing stores
+032857 03285D dead ; read: Pipelines: end event 3; the game only stores the events 1, 2 and 4
+036690 0366A0 reachable ; read: Spin Ball: the ball's downward speed reaches 2 pixels a frame and is limited to it
+03686D 036880 reachable ; read: Spin Ball: score carry at 10,000 points, which a good game over the four levels can just reach
+036880 036892 dead ; read: Spin Ball: holds the score at 99,999; each clock item adds 10 seconds but items come at least 21 seconds apart, so a game of four levels and three tries ends long before (about 14,000 points at most), and a new game starts from 0
+0368A0 0368BA reachable ; read: Spin Ball: the last try is lost to a bomb and the game is over
+03804C 03804F dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+03818A 038191 dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+0381BA 0381DE dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+0381E5 0381ED dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+03820D 03821D dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+03823F 038248 dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+038281 038283 dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+0382B0 0382BE dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+0382C4 038309 dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+03833A 038342 dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+03834E 03835A dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+03835F 038389 dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+0383AC 0383B1 dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+0383BA 0384A6 dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+0384D9 038598 dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+038610 03861D reachable ; forced: sound driver: volume command in effect $10 of the shared engine
+03861D 038627 dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+03862B 03862F dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+038639 03863A dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+0386B4 0386B6 dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+0386C7 0386C8 dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+0386CB 0386F9 dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+038707 03870F dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+038710 03872C dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+0387B8 0387BB dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+0387C2 0387CE dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+0387E6 0387EE dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+038832 038878 dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+03887F 038890 dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+038891 0388A4 dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+0388CA 0388DE dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+03890D 038911 dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+038980 03898C dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+038991 038995 dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+0389B1 0389B6 dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+038A07 038A34 dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+038A3D 038A4A dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+038A4E 038A5E dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+038A73 038B15 dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+038B86 038B89 dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+038BA9 038BB4 dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+038BCE 038C19 dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+038C85 038C8E dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+038C9E 038CAB dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+038CFA 038D0C dead ; read: sound driver: no song or effect of the shared engine uses this command or note type
+03C1F8 03C1FA dead ; read: StateMajor1: entry of the jump table at $C1CE for an index that never comes up
+03C2FD 03C2FF dead ; read: StateMajor5: entry of the jump table at $C1CE for an index that never comes up
+03C392 03C39C dead ; read: table index of 128 or more: the pointer table at $C001 has at most 7 entries
+03C532 03C58E dead ; read: nametable layouts 2 and 3; the seven stage records of the engine only use layouts 0 and 1
+03C64F 03C659 dead ; read: table index of 128 or more: the pointer table at $C0D3 has at most 18 entries
+03C80F 03C84A dead ; read: nothing in the shared engine calls, jumps to or points to this code
+03C98C 03C992 dead ; read: wrap of the metatile row in the map column builder: the maps that scroll sideways are drawn from metatile row 0, 15 rows, so row 16 is never reached
+03CA03 03CA21 dead ; read: map screen index for another screen row: the columns of the sideways scrolling maps start at metatile row 0 and stay in one screen row
+03CC21 03CC23 undetermined ; read: shared engine: scroll position wrap at 240 for a downward scroll; Bandit Racer takes the map speed from the car's own speed, and whether a braking car can step past zero was not settled
+03CC2C 03CC32 dead ; read: map scroll downwards; no sub-game gives the scroll routine a positive vertical speed
+03CC84 03CC88 reachable ; forced: ran in scripted play of the shared engine, in MoveMapCamera
+03CCAE 03CCBB dead ; read: wrap to the last map screen when scrolling left on an endless map; only Aero Engine has one and its script only scrolls right
+03CCC1 03CCEF dead ; read: camera rows for a map scroll downwards; no sub-game gives the scroll routine a positive vertical speed
+03CD4B 03CD4F reachable ; forced: ran in scripted play of the shared engine, in DrawMapEdgeRight
+03CD8E 03CDCB undetermined ; read: shared engine: new map row for a downward scroll; Bandit Racer takes the map speed from the car's own speed, and whether a braking car can step past zero was not settled; it never did in play
+03CE09 03CE0F undetermined ; read: scroll clamp at the right end of the map with the scroll position off a 16-pixel step; depends on the end position of each map, not checked
+03CE4C 03CE52 dead ; read: the scroll stops at the bottom edge of the map with the picture part-way through a tile row; one-screen maps are never scrolled up or down and the tall maps never reach the limit
+03CF1C 03CF3D dead ; read: scroll limit at the bottom of a map while scrolling down; no sub-game gives the scroll routine a positive vertical speed
+03D0E5 03D0EF dead ; read: table index of 128 or more: the pointer table at $C0D3 has at most 18 entries
+03D1C2 03D1D7 dead ; read: spawn of map objects of slot groups 1 and 2; all map object records of the engine have group 0 or 3
+03D310 03D31B dead ; read: takes hit points from an object: every object is created with $FF, which means none
+03D322 03D32D dead ; read: takes hit points from an object: every object is created with $FF, which means none
+03D32E 03D360 dead ; read: nothing in the shared engine calls, jumps to or points to this code
+03D3E2 03D406 dead ; read: nothing in the shared engine calls, jumps to or points to this code
+03D406 03D409 dead ; read: shared engine: nothing calls, jumps to or points to this code
+03D409 03D414 dead ; read: nothing in the shared engine calls, jumps to or points to this code
+03D8C5 03D8C6 undetermined ; read: car-engine effect: the note's end flag is clear when the stream ends; the effect streams were not decoded
+03D8D1 03D8D5 dead ; read: page carry of the effect stream pointer; only effect 2 crosses a page and it is never started
+03D9EC 03D9EF dead ; read: GetDirectionVelocity: needs the other side of the branch at $D9EA, which the values it tests never give
+03DA70 03DA9D dead ; read: shared engine: velocity lookup for speed 8, jumped to only from code that cannot run ($D9EC)
+03DF1C 03DF1D reachable ; read: aimed shot of Air War or Aero Engine when the enemy is exactly on the player's position
+03E267 03E272 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+03E419 03E459 dead ; read: nothing in the shared engine calls, jumps to or points to this code (Divide32by16)
+03E568 03E56B dead ; read: empty PAUSE entries of Air War, Aero Engine and Butterfly Catch, which never call the shared pause routine
+03E580 03E581 dead ; read: empty pause routine of Bird Droppings: the pause code runs only in the sub-games that call HandlePause, and Bird Droppings does not
+03E60F 03E626 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+03E626 03E629 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+03E629 03E643 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+03E648 03E652 reachable ; read: counts how long the power button is held down (up to 255 frames)
+03E6CA 03E6CB dead ; read: early return of EVTCVTFun when a slot has no action change pending; its only caller already tests the same bit
+03E6E3 03E6ED dead ; read: table index of 128 or more: the pointer table at $A001 has at most 75 entries
+03E722 03E729 dead ; read: action number of 128 or more: no object type has that many actions
+03E89F 03E8B4 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+03E8C8 03E918 dead ; read: acceleration taken from an object flag bit ($10) that no object record or code of this game sets
+03E985 03E9D5 dead ; read: acceleration taken from an object flag bit ($08) that no object record or code of this game sets
+03EAAD 03EAC5 dead ; read: two spawn wrappers with an empty slot range and no caller
+03EAC5 03EAD1 dead ; read: spawn wrapper with an empty slot range; only called for map objects of groups 1 and 2, which no map has
+03EBA4 03EBA7 dead ; read: vertical flip of the hit box (or side flip for these objects): no object that uses it is ever flipped so
+03EBCD 03EBD0 dead ; read: vertical flip of the hit box (or side flip for these objects): no object that uses it is ever flipped so
+03EC02 03EC05 dead ; read: vertical flip of the hit box (or side flip for these objects): no object that uses it is ever flipped so
+03EC29 03EC2C dead ; read: vertical flip of the hit box (or side flip for these objects): no object that uses it is ever flipped so
+03ECC0 03ECC3 dead ; read: vertical flip of the hit box (or side flip for these objects): no object that uses it is ever flipped so
+03ECE0 03ECE3 dead ; read: vertical flip of the hit box (or side flip for these objects): no object that uses it is ever flipped so
+03ECFD 03ED00 dead ; read: vertical flip of the hit box (or side flip for these objects): no object that uses it is ever flipped so
+03ED1D 03ED20 dead ; read: vertical flip of the hit box (or side flip for these objects): no object that uses it is ever flipped so
+03ED46 03ED48 dead ; read: map collision of an object marked as cleared ($05F0 = $FF); in the games that test collisions nothing writes that byte
+03ED52 03EE3D dead ; read: collision with an object that carries its own collision map (hit class bits 4-5); no object of the engine has these bits
+03F2B0 03F2BA dead ; read: table index of 128 or more: the pointer table at $8001 has at most 75 entries
+03F4C0 03F4CA dead ; read: table index of 128 or more: the pointer table at $8001 has at most 75 entries
+03F828 03F829 undetermined ; read: Air War's timer interrupt finding its enable index at 0: it would have to arrive in the few instructions between clearing the index ($C29C) and stopping the timer when the game ends
+03F85A 03F85B undetermined ; read: Aero Engine's timer interrupt finding its enable index at 0: it would have to arrive in the few instructions between clearing the index ($C29C) and stopping the timer when the game ends
+03F885 03F8AA dead ; read: shared engine: interrupt handler that is in the hook only until a game starts, while the timer is off
+03FAC1 03FAC4 reachable ; read: shared engine: a sprite tile of an object at the bottom of the screen falls below line 240 and is left out
+03FBD9 03FBDB undetermined ; read: Air War: no sprite bank free for a new wave; needs living enemies of both older banks when the boss comes, which no run showed
+03FBEC 03FBF0 reachable ; read: Air War: looks for enemy bullets that use the second sprite bank while a new wave is set up
+03FBF0 03FBF2 reachable ; read: Air War: branch after the bullet test; it is never taken, because bullets only use sprite banks 2 and 3
+03FC2D 03FC31 reachable ; read: Air War: looks for enemy bullets that use the sprite bank a new wave needs
+03FD81 03FD82 dead ; read: wave spawner placing an enemy with entry mode $FF: none of the 22 formation records of Air War and Aero Engine has it
+03FDAF 03FDB6 dead ; read: start height of an enemy fixed to the scrolling ground (record flag bit 6); no wave record of Air War or Aero Engine has this flag

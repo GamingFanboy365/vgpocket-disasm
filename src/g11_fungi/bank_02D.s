@@ -1,5 +1,5 @@
 ; Fungi -- bank $02D, file $05A000-$05BFFF, CPU $A000-$BFFF
-; code 954 bytes, CPU data 25, graphics 0, untouched 7355
+; code 1169 bytes, CPU data 34, graphics 0, untouched 6989
 .segment "BANK_02D"
 
 ; data region $05A000-$05A000 (unused): bank 02D $A000: bank ID byte, the bank's number in the game's numbering ($0D; the code maps this bank with LDA #$0D / STA AddrA000Bank at $CB1F); nothing reads it
@@ -87,6 +87,7 @@ B02D_A099:
     BNE B02D_A0A3               ; A09B
     LDA #$20                    ; A09D
     TAX                         ; A09F
+B02D_A0A0:
     JMP B02D_A0AA               ; A0A0
 B02D_A0A3:
     CMP #$2D                    ; A0A3
@@ -290,9 +291,27 @@ QueueCellBlock:
 ShowLevelClear:
 ; level done below level $0F: sound $12, time bonus (JSR $A515 counts the timer digits $06CB-$06CD into the score), then $30 frames of the score and sprite $30 at ($78,$27)
 ; data region $05A241-$05A270 (code): code that decoded code at $CC0D (bank 02D) branches, falls or calls into; not decoded by disasm.py; bank 02D is the only bank of the module placed at $A000-$BFFF
-    .byte $A9,$12,$8D,$CD,$05,$20,$BA,$E5,$20,$15,$A5,$A9,$30,$8D,$C6,$06
-    .byte $20,$BA,$E5,$20,$B4,$E5,$AD,$C6,$06,$C9,$00,$F0,$12,$20,$E4,$A3
-    .byte $A9,$30,$A2,$78,$A0,$27,$20,$30,$E5,$CE,$C6,$06,$4C,$51,$A2,$60
+    LDA #$12                    ; A241
+    STA SndRequest              ; A243
+    JSR EndFrame                ; A246
+    JSR B02D_A515               ; A249
+    LDA #$30                    ; A24C
+    STA LifeLostTimer           ; A24E
+B02D_A251:
+    JSR EndFrame                ; A251
+    JSR JmpClrACTFun            ; A254
+    LDA LifeLostTimer           ; A257
+    CMP #$00                    ; A25A
+    BEQ B02D_A270               ; A25C
+    JSR DrawScore               ; A25E
+    LDA #$30                    ; A261
+    LDX #$78                    ; A263
+    LDY #$27                    ; A265
+    JSR DrawSpriteAt            ; A267
+    DEC LifeLostTimer           ; A26A
+    JMP B02D_A251               ; A26D
+B02D_A270:
+    RTS                         ; A270
 ShowLifeLost:
 ; sound $10; for $30 frames draws the score and sprite $32 at ($78,$27)
     LDA #$10                    ; A271
@@ -317,11 +336,23 @@ B02D_A29A:
 ShowAllLevelsClear:
 ; after level $0E: sound $15, time bonus ($A515), then the score and sprite $31 at ($78,$27) every frame until PadPressed bit 7 (A)
 ; data region $05A29B-$05A29B (code): bank 02D $A29B: the opcode of LDA #$15 at $A29B, the entry of the routine that JSR $A29B at $CC16 (decoded code in bank 02E) calls; the next line holds the rest. Its only read flag is the dummy read after the RTS at $A29A
-    .byte $A9
-; data region $05A29C-$05A2C1 (code): code that decoded code at $CC16 (bank 02D) branches, falls or calls into; not decoded by disasm.py; bank 02D is the only bank of the module placed at $A000-$BFFF
-    .byte $15,$8D,$CD,$05,$20,$BA,$E5,$20,$15,$A5,$20,$B7,$E5,$20,$BA,$E5
-    .byte $20,$B4,$E5,$20,$E4,$A3,$A9,$31,$A2,$78,$A0,$27,$20,$30,$E5,$A5
-    .byte $34,$29,$80,$F0,$E5,$60
+    LDA #$15                    ; A29B
+    STA SndRequest              ; A29D
+    JSR EndFrame                ; A2A0
+    JSR B02D_A515               ; A2A3
+B02D_A2A6:
+    JSR JmpBiosKeyFun           ; A2A6
+    JSR EndFrame                ; A2A9
+    JSR JmpClrACTFun            ; A2AC
+    JSR DrawScore               ; A2AF
+    LDA #$31                    ; A2B2
+    LDX #$78                    ; A2B4
+    LDY #$27                    ; A2B6
+    JSR DrawSpriteAt            ; A2B8
+    LDA PadPressed              ; A2BB
+    AND #$80                    ; A2BD
+    BEQ B02D_A2A6               ; A2BF
+    RTS                         ; A2C1
 ShowGameOver:
 ; sound $10; draws the score and sprite $2F at ($78,$27) every frame until A is pressed
     LDA #$10                    ; A2C2
@@ -543,7 +574,63 @@ B02D_A508:
     JSR DrawSpriteAt            ; A511
 B02D_A514:
     RTS                         ; A514
+B02D_A515:
 ; data region $05A515-$05A515 (code): bank 02D $A515: the opcode of JSR $E5B4 at $A515, the entry of the routine called by JSR $A515 at $A249 (in the routine at $A241 that decoded code calls from $CC0D) and at $A2A3 (in the routine at $A29B, called from $CC16), and reached by JMP $A515 at $A569; the next line holds the rest. Its only read flag is the dummy read after the RTS at $A514
-    .byte $20
-; data region $05A516-$05A594 (code): code that decoded code at $CC0D (bank 02D) branches, falls or calls into; not decoded by disasm.py; bank 02D is the only bank of the module placed at $A000-$BFFF
-    .incbin "baserom.bin", $05A516, $1AEA   ; never accessed in recorded play
+    JSR JmpClrACTFun            ; A515
+    JSR DrawScore               ; A518
+    JSR B02D_A56D               ; A51B
+    LDA TimerDigits             ; A51E
+    CMP #$01                    ; A521
+    BCC B02D_A531               ; A523
+    DEC TimerDigits             ; A525
+    CLC                         ; A528
+    ADC #$02                    ; A529
+    STA ScoreDigits             ; A52B
+    JMP B02D_A566               ; A52E
+B02D_A531:
+    LDA TimerDigits+1           ; A531
+    CMP #$01                    ; A534
+    BCC B02D_A54E               ; A536
+    LDA #$15                    ; A538
+    STA SndRequest              ; A53A
+    DEC TimerDigits+1           ; A53D
+    LDA #$09                    ; A540
+    STA TimerDigits             ; A542
+    CLC                         ; A545
+    ADC #$02                    ; A546
+    STA ScoreDigits             ; A548
+    JMP B02D_A566               ; A54B
+B02D_A54E:
+    LDA TimerDigits+2           ; A54E
+    CMP #$01                    ; A551
+    BCC B02D_A56C               ; A553
+    DEC TimerDigits+2           ; A555
+    LDA #$09                    ; A558
+    STA TimerDigits             ; A55A
+    STA TimerDigits+1           ; A55D
+    CLC                         ; A560
+    ADC #$02                    ; A561
+    STA ScoreDigits             ; A563
+B02D_A566:
+    JSR EndFrame                ; A566
+    JMP B02D_A515               ; A569
+B02D_A56C:
+    RTS                         ; A56C
+B02D_A56D:
+    LDX TimerDigits             ; A56D
+    LDA LC093,X                 ; A570
+    LDX #$88                    ; A573
+    LDY #$16                    ; A575
+    JSR DrawSpriteAt            ; A577
+    LDX TimerDigits+1           ; A57A
+    LDA LC093,X                 ; A57D
+    LDX #$80                    ; A580
+    LDY #$16                    ; A582
+    JSR DrawSpriteAt            ; A584
+    LDX TimerDigits+2           ; A587
+    LDA LC093,X                 ; A58A
+    LDX #$78                    ; A58D
+    LDY #$16                    ; A58F
+    JSR DrawSpriteAt            ; A591
+    RTS                         ; A594
+    .incbin "baserom.bin", $05A595, $1A6B   ; 0% read by CPU

@@ -1,5 +1,5 @@
 ; Dragon's Tail -- bank $19D, file $33A000-$33BFFF, CPU $A000-$BFFF
-; code 499 bytes, CPU data 5305, graphics 0, untouched 2414
+; code 1265 bytes, CPU data 5520, graphics 0, untouched 1520
 .segment "BANK_19D"
 
     .incbin "baserom.bin", $33A000, $1801   ; 83% read by CPU
@@ -311,13 +311,40 @@ B19D_BABB:
     .byte $04,$01,$00,$00,$00,$00,$0C
 B19D_BAC4:
 ; data region $33BAC4-$33BB08 (code): bank 19D $BAC4-$BB09: run handler $BAC4 of object action record $BABB (type 3, bank 19D object tables), called through JMP ($0004) in EVTRunFun
-    .byte $20,$D0,$ED,$D0,$1D,$AD,$C3,$05,$A8,$B9,$09,$BB,$C9,$FF,$F0,$27
-    .byte $8D,$C1,$05,$AD,$C3,$05,$18,$69,$01,$8D,$C3,$05,$B9,$0F,$BB,$9D
-    .byte $38,$06,$BD,$64,$06,$09,$80,$9D,$64,$06,$AD,$C2,$05,$9D,$24,$06
-    .byte $AD,$C1,$05,$9D,$28,$06,$60,$A9,$42,$20,$5E,$E1,$20,$FB,$E9,$A9
-    .byte $01,$8D,$B2,$05,$60
+    JSR CheckObjectAnimEnd      ; BAC4
+    BNE B19D_BAE6               ; BAC7
+    LDA PauseObjStep            ; BAC9
+    TAY                         ; BACC
+    LDA B19D_BB09,Y             ; BACD
+    CMP #$FF                    ; BAD0
+    BEQ B19D_BAFB               ; BAD2
+    STA PauseObjX               ; BAD4
+    LDA PauseObjStep            ; BAD7
+    CLC                         ; BADA
+    ADC #$01                    ; BADB
+    STA PauseObjStep            ; BADD
+    LDA B19D_BB0F,Y             ; BAE0
+    STA ObjAnimTicks,X          ; BAE3
+B19D_BAE6:
+    LDA ObjMoveMask,X           ; BAE6
+    ORA #$80                    ; BAE9
+    STA ObjMoveMask,X           ; BAEB
+    LDA PauseObjY               ; BAEE
+    STA ObjDispY,X              ; BAF1
+    LDA PauseObjX               ; BAF4
+    STA ObjDispX,X              ; BAF7
+    RTS                         ; BAFA
+B19D_BAFB:
+    LDA #$42                    ; BAFB
+    JSR SetStateMajor           ; BAFD
+    JSR ClearObject             ; BB00
+    LDA #$01                    ; BB03
+    STA DrawDragonOn            ; BB05
+    RTS                         ; BB08
+B19D_BB09:
 ; data region $33BB09-$33BB0E (table): bank 19D: list read at $BACD (run handler $BAC4, type 3) with Y = $05C3 counting up until the $FF entry (index 5)
     .byte $60,$40,$20,$10,$00,$FF
+B19D_BB0F:
 ; data region $33BB0F-$33BB13 (table): bank 19D: list read at $BAE0 with the same Y as $BB09 (indices 0-4, before $BB09 reaches $FF)
     .byte $02,$02,$01,$01,$01
 ; data region $33BB14-$33BB14 (unused): $FF end mark of the list $BB0F, never read: the handler at $BAC4 reads $BB0F,Y only after $BB09,Y passed CMP #$FF, and $BB09 has its $FF at index 5, so Y stays 0-4
@@ -337,7 +364,7 @@ B19D_BB1B:
     .byte $10,$01,$00,$00,$00,$00,$06
 B19D_BB24:
 ; data region $33BB24-$33BB24 (code): bank 19D $BB24-$BB25: run handler $BB24 of object action record $BB1B (type 4, bank 19D object tables), called through JMP ($0004) in EVTRunFun
-    .byte $60
+    RTS                         ; BB24
 B19D_BB25:
 ; data region $33BB25-$33BB26 (table): bank 19D: per-type table of type 5 (type table): words indexed by ($0820 & $F0) >> 3 in EVTCVTFun
     .addr B19D_BB27             ; BB25
@@ -353,16 +380,50 @@ B19D_BB2B:
     .byte $03,$01,$00,$00,$00,$00,$03
 B19D_BB34:
 ; data region $33BB34-$33BB83 (code): bank 19D $BB34-$BB84: run handler $BB34 of object action record $BB2B (type 5, bank 19D object tables), called through JMP ($0004) in EVTRunFun
-    .byte $AD,$B4,$05,$C9,$00,$D0,$07,$20,$FB,$E9,$20,$2E,$BE,$60,$20,$D0
-    .byte $ED,$D0,$27,$AD,$CB,$05,$C9,$01,$D0,$03,$20,$F0,$BC,$AD,$CB,$05
-    .byte $A8,$B9,$84,$BB,$C9,$FF,$F0,$27,$8D,$CA,$05,$AD,$CB,$05,$18,$69
-    .byte $01,$8D,$CB,$05,$B9,$C3,$BB,$9D,$38,$06,$BD,$64,$06,$09,$80,$9D
-    .byte $64,$06,$AD,$CA,$05,$9D,$24,$06,$AD,$C9,$05,$9D,$28,$06,$60,$60
+    LDA StageIndex              ; BB34
+    CMP #$00                    ; BB37
+    BNE B19D_BB42               ; BB39
+    JSR ClearObject             ; BB3B
+    JSR B19D_BE2E               ; BB3E
+    RTS                         ; BB41
+B19D_BB42:
+    JSR CheckObjectAnimEnd      ; BB42
+    BNE B19D_BB6E               ; BB45
+    LDA ClearObjStep            ; BB47
+    CMP #$01                    ; BB4A
+    BNE B19D_BB51               ; BB4C
+    JSR B19D_BCF0               ; BB4E
+B19D_BB51:
+    LDA ClearObjStep            ; BB51
+    TAY                         ; BB54
+    LDA B19D_BB84,Y             ; BB55
+    CMP #$FF                    ; BB58
+    BEQ B19D_BB83               ; BB5A
+    STA ClearObjY               ; BB5C
+    LDA ClearObjStep            ; BB5F
+    CLC                         ; BB62
+    ADC #$01                    ; BB63
+    STA ClearObjStep            ; BB65
+    LDA B19D_BBC3,Y             ; BB68
+    STA ObjAnimTicks,X          ; BB6B
+B19D_BB6E:
+    LDA ObjMoveMask,X           ; BB6E
+    ORA #$80                    ; BB71
+    STA ObjMoveMask,X           ; BB73
+    LDA ClearObjY               ; BB76
+    STA ObjDispY,X              ; BB79
+    LDA ClearObjX               ; BB7C
+    STA ObjDispX,X              ; BB7F
+    RTS                         ; BB82
+B19D_BB83:
+    RTS                         ; BB83
+B19D_BB84:
 ; data region $33BB84-$33BBC2 (table): bank 19D: list read at $BB55/$BC24/$BC75/$BCBC (run handlers of types 5-8) with Y = $05CB counting up until the $FF entry (index $3E)
     .byte $20,$30,$40,$50,$60,$70,$60,$50,$40,$30,$20,$30,$40,$50,$60,$70
     .byte $60,$50,$40,$30,$40,$50,$60,$70,$68,$60,$58,$50,$58,$60,$68,$70
     .byte $68,$64,$60,$5C,$60,$64,$68,$70,$6C,$68,$64,$68,$6C,$70,$6E,$6C
     .byte $6A,$6C,$6E,$70,$6F,$6E,$6D,$6E,$6F,$70,$6F,$6E,$6F,$70,$FF
+B19D_BBC3:
 ; data region $33BBC3-$33BC00 (table): bank 19D: list read at $BB68/$BC37/$BC88/$BCCF with the same Y as $BB84 (indices 0-$3D)
     .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
     .byte $03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03,$03
@@ -385,11 +446,36 @@ B19D_BC08:
     .byte $03,$01,$00,$00,$00,$00,$04
 B19D_BC11:
 ; data region $33BC11-$33BC52 (code): bank 19D $BC11-$BC53: run handler $BC11 of object action record $BC08 (type 6, bank 19D object tables), called through JMP ($0004) in EVTRunFun
-    .byte $20,$D0,$ED,$D0,$27,$AD,$CE,$05,$C9,$02,$D0,$03,$20,$5A,$BD,$AD
-    .byte $CE,$05,$A8,$B9,$84,$BB,$C9,$FF,$F0,$27,$8D,$CD,$05,$AD,$CE,$05
-    .byte $18,$69,$01,$8D,$CE,$05,$B9,$C3,$BB,$9D,$38,$06,$BD,$64,$06,$09
-    .byte $80,$9D,$64,$06,$AD,$CD,$05,$9D,$24,$06,$AD,$CC,$05,$9D,$28,$06
-    .byte $60,$60
+    JSR CheckObjectAnimEnd      ; BC11
+    BNE B19D_BC3D               ; BC14
+    LDA $05CE                   ; BC16
+    CMP #$02                    ; BC19
+    BNE B19D_BC20               ; BC1B
+    JSR B19D_BD5A               ; BC1D
+B19D_BC20:
+    LDA $05CE                   ; BC20
+    TAY                         ; BC23
+    LDA B19D_BB84,Y             ; BC24
+    CMP #$FF                    ; BC27
+    BEQ B19D_BC52               ; BC29
+    STA $05CD                   ; BC2B
+    LDA $05CE                   ; BC2E
+    CLC                         ; BC31
+    ADC #$01                    ; BC32
+    STA $05CE                   ; BC34
+    LDA B19D_BBC3,Y             ; BC37
+    STA ObjAnimTicks,X          ; BC3A
+B19D_BC3D:
+    LDA ObjMoveMask,X           ; BC3D
+    ORA #$80                    ; BC40
+    STA ObjMoveMask,X           ; BC42
+    LDA $05CD                   ; BC45
+    STA ObjDispY,X              ; BC48
+    LDA $05CC                   ; BC4B
+    STA ObjDispX,X              ; BC4E
+    RTS                         ; BC51
+B19D_BC52:
+    RTS                         ; BC52
 B19D_BC53:
 ; data region $33BC53-$33BC54 (table): bank 19D: per-type table of type 7 (type table): words indexed by ($0820 & $F0) >> 3 in EVTCVTFun
     .addr B19D_BC55             ; BC53
@@ -405,11 +491,36 @@ B19D_BC59:
     .byte $03,$01,$00,$00,$00,$00,$05
 B19D_BC62:
 ; data region $33BC62-$33BCA3 (code): bank 19D $BC62-$BCA4: run handler $BC62 of object action record $BC59 (type 7, bank 19D object tables), called through JMP ($0004) in EVTRunFun
-    .byte $20,$D0,$ED,$D0,$27,$AD,$D1,$05,$C9,$03,$D0,$03,$20,$C4,$BD,$AD
-    .byte $D1,$05,$A8,$B9,$84,$BB,$C9,$FF,$F0,$27,$8D,$D0,$05,$AD,$D1,$05
-    .byte $18,$69,$01,$8D,$D1,$05,$B9,$C3,$BB,$9D,$38,$06,$BD,$64,$06,$09
-    .byte $80,$9D,$64,$06,$AD,$D0,$05,$9D,$24,$06,$AD,$CF,$05,$9D,$28,$06
-    .byte $60,$60
+    JSR CheckObjectAnimEnd      ; BC62
+    BNE B19D_BC8E               ; BC65
+    LDA $05D1                   ; BC67
+    CMP #$03                    ; BC6A
+    BNE B19D_BC71               ; BC6C
+    JSR B19D_BDC4               ; BC6E
+B19D_BC71:
+    LDA $05D1                   ; BC71
+    TAY                         ; BC74
+    LDA B19D_BB84,Y             ; BC75
+    CMP #$FF                    ; BC78
+    BEQ B19D_BCA3               ; BC7A
+    STA $05D0                   ; BC7C
+    LDA $05D1                   ; BC7F
+    CLC                         ; BC82
+    ADC #$01                    ; BC83
+    STA $05D1                   ; BC85
+    LDA B19D_BBC3,Y             ; BC88
+    STA ObjAnimTicks,X          ; BC8B
+B19D_BC8E:
+    LDA ObjMoveMask,X           ; BC8E
+    ORA #$80                    ; BC91
+    STA ObjMoveMask,X           ; BC93
+    LDA $05D0                   ; BC96
+    STA ObjDispY,X              ; BC99
+    LDA $05CF                   ; BC9C
+    STA ObjDispX,X              ; BC9F
+    RTS                         ; BCA2
+B19D_BCA3:
+    RTS                         ; BCA3
 B19D_BCA4:
 ; data region $33BCA4-$33BCA5 (table): bank 19D: per-type table of type 8 (type table): words indexed by ($0820 & $F0) >> 3 in EVTCVTFun
     .addr B19D_BCA6             ; BCA4
@@ -425,35 +536,197 @@ B19D_BCAA:
     .byte $03,$01,$00,$00,$00,$00,$05
 B19D_BCB3:
 ; data region $33BCB3-$33BE78 (code): bank 19D $BCB3-$BE79: run handler $BCB3 of object action record $BCAA (type 8, bank 19D object tables), called through JMP ($0004) in EVTRunFun; run handler $BB34 of object action record $BB2B (type 5, bank 19D object tables), called through JMP ($0004) in EVTRunFun; run handler $BC11 of object action record $BC08 (type 6, bank 19D object tables), called through JMP ($0004) in EVTRunFun; run handler $BC62 of object action record $BC59 (type 7, bank 19D object tables), called through JMP ($0004) in EVTRunFun
-    .byte $20,$D0,$ED,$D0,$1D,$AD,$D4,$05,$A8,$B9,$84,$BB,$C9,$FF,$F0,$27
-    .byte $8D,$D3,$05,$AD,$D4,$05,$18,$69,$01,$8D,$D4,$05,$B9,$C3,$BB,$9D
-    .byte $38,$06,$BD,$64,$06,$09,$80,$9D,$64,$06,$AD,$D3,$05,$9D,$24,$06
-    .byte $AD,$D2,$05,$9D,$28,$06,$60,$A9,$40,$20,$5E,$E1,$60,$A9,$06,$8D
-    .byte $02,$05,$A9,$00,$8D,$03,$05,$A9,$00,$8D,$04,$05,$A9,$00,$8D,$05
-    .byte $05,$A9,$00,$8D,$CE,$05,$A9,$10,$8D,$CD,$05,$8D,$06,$05,$A9,$00
-    .byte $8D,$07,$05,$A9,$78,$8D,$CC,$05,$8D,$08,$05,$A9,$00,$8D,$09,$05
-    .byte $A9,$07,$8D,$0A,$05,$A9,$00,$8D,$0B,$05,$A9,$FF,$8D,$0C,$05,$A9
-    .byte $00,$8D,$0D,$05,$A9,$0A,$8D,$0E,$05,$A9,$0C,$8D,$0F,$05,$A9,$22
-    .byte $8D,$10,$05,$A9,$00,$8D,$11,$05,$A9,$02,$85,$04,$A9,$05,$85,$05
-    .byte $20,$F8,$ED,$20,$FE,$EC,$60,$A9,$07,$8D,$02,$05,$A9,$00,$8D,$03
-    .byte $05,$A9,$00,$8D,$04,$05,$A9,$00,$8D,$05,$05,$A9,$00,$8D,$D1,$05
-    .byte $A9,$10,$8D,$D0,$05,$8D,$06,$05,$A9,$00,$8D,$07,$05,$A9,$88,$8D
-    .byte $CF,$05,$8D,$08,$05,$A9,$00,$8D,$09,$05,$A9,$07,$8D,$0A,$05,$A9
-    .byte $00,$8D,$0B,$05,$A9,$FF,$8D,$0C,$05,$A9,$00,$8D,$0D,$05,$A9,$0A
-    .byte $8D,$0E,$05,$A9,$0C,$8D,$0F,$05,$A9,$22,$8D,$10,$05,$A9,$00,$8D
-    .byte $11,$05,$A9,$02,$85,$04,$A9,$05,$85,$05,$20,$F8,$ED,$20,$FE,$EC
-    .byte $60,$A9,$08,$8D,$02,$05,$A9,$00,$8D,$03,$05,$A9,$00,$8D,$04,$05
-    .byte $A9,$00,$8D,$05,$05,$A9,$00,$8D,$D4,$05,$A9,$10,$8D,$D3,$05,$8D
-    .byte $06,$05,$A9,$00,$8D,$07,$05,$A9,$98,$8D,$D2,$05,$8D,$08,$05,$A9
-    .byte $00,$8D,$09,$05,$A9,$07,$8D,$0A,$05,$A9,$00,$8D,$0B,$05,$A9,$FF
-    .byte $8D,$0C,$05,$A9,$00,$8D,$0D,$05,$A9,$0A,$8D,$0E,$05,$A9,$0C,$8D
-    .byte $0F,$05,$A9,$22,$8D,$10,$05,$A9,$00,$8D,$11,$05,$A9,$02,$85,$04
-    .byte $A9,$05,$85,$05,$20,$F8,$ED,$20,$FE,$EC,$60,$A9,$09,$8D,$02,$05
-    .byte $A9,$00,$8D,$03,$05,$A9,$00,$8D,$04,$05,$A9,$00,$8D,$05,$05,$A9
-    .byte $00,$8D,$0A,$05,$A9,$00,$8D,$0B,$05,$A9,$FF,$8D,$0C,$05,$A9,$00
-    .byte $8D,$0D,$05,$A9,$0A,$8D,$0E,$05,$A9,$0C,$8D,$0F,$05,$A9,$68,$8D
-    .byte $10,$05,$A9,$00,$8D,$11,$05,$A9,$02,$85,$04,$A9,$05,$85,$05,$20
-    .byte $F8,$ED,$20,$FE,$EC,$60
+    JSR CheckObjectAnimEnd      ; BCB3
+    BNE B19D_BCD5               ; BCB6
+    LDA $05D4                   ; BCB8
+    TAY                         ; BCBB
+    LDA B19D_BB84,Y             ; BCBC
+    CMP #$FF                    ; BCBF
+    BEQ B19D_BCEA               ; BCC1
+    STA $05D3                   ; BCC3
+    LDA $05D4                   ; BCC6
+    CLC                         ; BCC9
+    ADC #$01                    ; BCCA
+    STA $05D4                   ; BCCC
+    LDA B19D_BBC3,Y             ; BCCF
+    STA ObjAnimTicks,X          ; BCD2
+B19D_BCD5:
+    LDA ObjMoveMask,X           ; BCD5
+    ORA #$80                    ; BCD8
+    STA ObjMoveMask,X           ; BCDA
+    LDA $05D3                   ; BCDD
+    STA ObjDispY,X              ; BCE0
+    LDA $05D2                   ; BCE3
+    STA ObjDispX,X              ; BCE6
+    RTS                         ; BCE9
+B19D_BCEA:
+    LDA #$40                    ; BCEA
+    JSR SetStateMajor           ; BCEC
+    RTS                         ; BCEF
+B19D_BCF0:
+    LDA #$06                    ; BCF0
+    STA SpawnType               ; BCF2
+    LDA #$00                    ; BCF5
+    STA SpawnAction             ; BCF7
+    LDA #$00                    ; BCFA
+    STA SpawnAnimSet            ; BCFC
+    LDA #$00                    ; BCFF
+    STA SpawnAngle              ; BD01
+    LDA #$00                    ; BD04
+    STA $05CE                   ; BD06
+    LDA #$10                    ; BD09
+    STA $05CD                   ; BD0B
+    STA SpawnY                  ; BD0E
+    LDA #$00                    ; BD11
+    STA SpawnYHi                ; BD13
+    LDA #$78                    ; BD16
+    STA $05CC                   ; BD18
+    STA SpawnX                  ; BD1B
+    LDA #$00                    ; BD1E
+    STA SpawnXHi                ; BD20
+    LDA #$07                    ; BD23
+    STA SpawnHitClass           ; BD25
+    LDA #$00                    ; BD28
+    STA SpawnFlags              ; BD2A
+    LDA #$FF                    ; BD2D
+    STA SpawnHealth             ; BD2F
+    LDA #$00                    ; BD32
+    STA SpawnDamage             ; BD34
+    LDA #$0A                    ; BD37
+    STA SpawnProBank            ; BD39
+    LDA #$0C                    ; BD3C
+    STA SpawnFrameBank          ; BD3E
+    LDA #$22                    ; BD41
+    STA SpawnSpriteAttr         ; BD43
+    LDA #$00                    ; BD46
+    STA SpawnByte15             ; BD48
+    LDA #$02                    ; BD4B
+    STA $04                     ; BD4D
+    LDA #$05                    ; BD4F
+    STA $05                     ; BD51
+    JSR EmptyStub               ; BD53
+    JSR SpawnObjectSlots1to3    ; BD56
+    RTS                         ; BD59
+B19D_BD5A:
+    LDA #$07                    ; BD5A
+    STA SpawnType               ; BD5C
+    LDA #$00                    ; BD5F
+    STA SpawnAction             ; BD61
+    LDA #$00                    ; BD64
+    STA SpawnAnimSet            ; BD66
+    LDA #$00                    ; BD69
+    STA SpawnAngle              ; BD6B
+    LDA #$00                    ; BD6E
+    STA $05D1                   ; BD70
+    LDA #$10                    ; BD73
+    STA $05D0                   ; BD75
+    STA SpawnY                  ; BD78
+    LDA #$00                    ; BD7B
+    STA SpawnYHi                ; BD7D
+    LDA #$88                    ; BD80
+    STA $05CF                   ; BD82
+    STA SpawnX                  ; BD85
+    LDA #$00                    ; BD88
+    STA SpawnXHi                ; BD8A
+    LDA #$07                    ; BD8D
+    STA SpawnHitClass           ; BD8F
+    LDA #$00                    ; BD92
+    STA SpawnFlags              ; BD94
+    LDA #$FF                    ; BD97
+    STA SpawnHealth             ; BD99
+    LDA #$00                    ; BD9C
+    STA SpawnDamage             ; BD9E
+    LDA #$0A                    ; BDA1
+    STA SpawnProBank            ; BDA3
+    LDA #$0C                    ; BDA6
+    STA SpawnFrameBank          ; BDA8
+    LDA #$22                    ; BDAB
+    STA SpawnSpriteAttr         ; BDAD
+    LDA #$00                    ; BDB0
+    STA SpawnByte15             ; BDB2
+    LDA #$02                    ; BDB5
+    STA $04                     ; BDB7
+    LDA #$05                    ; BDB9
+    STA $05                     ; BDBB
+    JSR EmptyStub               ; BDBD
+    JSR SpawnObjectSlots1to3    ; BDC0
+    RTS                         ; BDC3
+B19D_BDC4:
+    LDA #$08                    ; BDC4
+    STA SpawnType               ; BDC6
+    LDA #$00                    ; BDC9
+    STA SpawnAction             ; BDCB
+    LDA #$00                    ; BDCE
+    STA SpawnAnimSet            ; BDD0
+    LDA #$00                    ; BDD3
+    STA SpawnAngle              ; BDD5
+    LDA #$00                    ; BDD8
+    STA $05D4                   ; BDDA
+    LDA #$10                    ; BDDD
+    STA $05D3                   ; BDDF
+    STA SpawnY                  ; BDE2
+    LDA #$00                    ; BDE5
+    STA SpawnYHi                ; BDE7
+    LDA #$98                    ; BDEA
+    STA $05D2                   ; BDEC
+    STA SpawnX                  ; BDEF
+    LDA #$00                    ; BDF2
+    STA SpawnXHi                ; BDF4
+    LDA #$07                    ; BDF7
+    STA SpawnHitClass           ; BDF9
+    LDA #$00                    ; BDFC
+    STA SpawnFlags              ; BDFE
+    LDA #$FF                    ; BE01
+    STA SpawnHealth             ; BE03
+    LDA #$00                    ; BE06
+    STA SpawnDamage             ; BE08
+    LDA #$0A                    ; BE0B
+    STA SpawnProBank            ; BE0D
+    LDA #$0C                    ; BE10
+    STA SpawnFrameBank          ; BE12
+    LDA #$22                    ; BE15
+    STA SpawnSpriteAttr         ; BE17
+    LDA #$00                    ; BE1A
+    STA SpawnByte15             ; BE1C
+    LDA #$02                    ; BE1F
+    STA $04                     ; BE21
+    LDA #$05                    ; BE23
+    STA $05                     ; BE25
+    JSR EmptyStub               ; BE27
+    JSR SpawnObjectSlots1to3    ; BE2A
+    RTS                         ; BE2D
+B19D_BE2E:
+    LDA #$09                    ; BE2E
+    STA SpawnType               ; BE30
+    LDA #$00                    ; BE33
+    STA SpawnAction             ; BE35
+    LDA #$00                    ; BE38
+    STA SpawnAnimSet            ; BE3A
+    LDA #$00                    ; BE3D
+    STA SpawnAngle              ; BE3F
+    LDA #$00                    ; BE42
+    STA SpawnHitClass           ; BE44
+    LDA #$00                    ; BE47
+    STA SpawnFlags              ; BE49
+    LDA #$FF                    ; BE4C
+    STA SpawnHealth             ; BE4E
+    LDA #$00                    ; BE51
+    STA SpawnDamage             ; BE53
+    LDA #$0A                    ; BE56
+    STA SpawnProBank            ; BE58
+    LDA #$0C                    ; BE5B
+    STA SpawnFrameBank          ; BE5D
+    LDA #$68                    ; BE60
+    STA SpawnSpriteAttr         ; BE62
+    LDA #$00                    ; BE65
+    STA SpawnByte15             ; BE67
+    LDA #$02                    ; BE6A
+    STA $04                     ; BE6C
+    LDA #$05                    ; BE6E
+    STA $05                     ; BE70
+    JSR EmptyStub               ; BE72
+    JSR SpawnObjectSlots1to3    ; BE75
+    RTS                         ; BE78
 B19D_BE79:
 ; data region $33BE79-$33BE7A (table): bank 19D: per-type table of type 9 (type table): words indexed by ($0820 & $F0) >> 3 in EVTCVTFun
     .addr B19D_BE7B             ; BE79
@@ -469,8 +742,20 @@ B19D_BE7F:
     .byte $60,$04,$00,$00,$00,$00,$0B,$0B,$0B,$0B
 B19D_BE8B:
 ; data region $33BE8B-$33BEA8 (code): bank 19D $BE8B-$BEA9: run handler $BE8B of object action record $BE7F (type 9, bank 19D object tables), called through JMP ($0004) in EVTRunFun
-    .byte $20,$D0,$ED,$D0,$06,$A9,$40,$20,$5E,$E1,$60,$BD,$64,$06,$09,$80
-    .byte $9D,$64,$06,$A9,$70,$9D,$24,$06,$A9,$90,$9D,$28,$06,$60
+    JSR CheckObjectAnimEnd      ; BE8B
+    BNE B19D_BE96               ; BE8E
+    LDA #$40                    ; BE90
+    JSR SetStateMajor           ; BE92
+    RTS                         ; BE95
+B19D_BE96:
+    LDA ObjMoveMask,X           ; BE96
+    ORA #$80                    ; BE99
+    STA ObjMoveMask,X           ; BE9B
+    LDA #$70                    ; BE9E
+    STA ObjDispY,X              ; BEA0
+    LDA #$90                    ; BEA3
+    STA ObjDispX,X              ; BEA5
+    RTS                         ; BEA8
 ; data region $33BEA9-$33BEA9 (unused): a lone RTS after the RTS that ends run handler $BE8B ($BEA8), before the $00 fill: no branch, call or word reaches $BEA9 (the bytes $A9 $BE at $F8DB are LDA #<$FABE and the next opcode)
     .byte $60,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

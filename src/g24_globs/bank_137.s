@@ -1,5 +1,5 @@
 ; Globs -- bank $137, file $26E000-$26FFFF, CPU $E000-$FFFF
-; code 6943 bytes, CPU data 32, graphics 0, untouched 6104
+; code 7098 bytes, CPU data 32, graphics 0, untouched 6104
 .segment "BANK_137"
 
 ; data region $26E000-$26E027 (unused): bank 137 $E000: bank number byte $07 (like $04-$06 at the start of banks 134-136), then five stack helpers on a byte stack at $0600 with its pointer in $0D ($E001 init, $E006 push, $E00F pop, $E017 push with Y, $E020 pop with Y), byte-identical to Bounce's $E502-$E528; no JSR/JMP operand, word or immediate pair for them in banks 134-137
@@ -395,15 +395,63 @@ NmiVramColumnBurst:
     STA PPUDATA                 ; E2F5
     PLA                         ; E2F8
 ; data region $26E2F9-$26E2FA (code): code reachable from executed code but not decoded: BEQ fall-through at $E2C8
-    .byte $8D,$07,$20
+    STA PPUDATA                 ; E2F9
 ; data region $26E2FC-$26E367 (code): code reachable from executed code but not decoded: STA fall-through at $E2F9, reached by BEQ fall-through at $E2C8
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$A6,$39,$9A,$60
+    PLA                         ; E2FC
+    STA PPUDATA                 ; E2FD
+    PLA                         ; E300
+    STA PPUDATA                 ; E301
+    PLA                         ; E304
+    STA PPUDATA                 ; E305
+    PLA                         ; E308
+    STA PPUDATA                 ; E309
+    PLA                         ; E30C
+    STA PPUDATA                 ; E30D
+    PLA                         ; E310
+    STA PPUDATA                 ; E311
+    PLA                         ; E314
+    STA PPUDATA                 ; E315
+    PLA                         ; E318
+    STA PPUDATA                 ; E319
+    PLA                         ; E31C
+    STA PPUDATA                 ; E31D
+    PLA                         ; E320
+    STA PPUDATA                 ; E321
+    PLA                         ; E324
+    STA PPUDATA                 ; E325
+    PLA                         ; E328
+    STA PPUDATA                 ; E329
+    PLA                         ; E32C
+    STA PPUDATA                 ; E32D
+    PLA                         ; E330
+    STA PPUDATA                 ; E331
+    PLA                         ; E334
+    STA PPUDATA                 ; E335
+    PLA                         ; E338
+    STA PPUDATA                 ; E339
+    PLA                         ; E33C
+    STA PPUDATA                 ; E33D
+    PLA                         ; E340
+    STA PPUDATA                 ; E341
+    PLA                         ; E344
+    STA PPUDATA                 ; E345
+    PLA                         ; E348
+    STA PPUDATA                 ; E349
+    PLA                         ; E34C
+    STA PPUDATA                 ; E34D
+    PLA                         ; E350
+    STA PPUDATA                 ; E351
+    PLA                         ; E354
+    STA PPUDATA                 ; E355
+    PLA                         ; E358
+    STA PPUDATA                 ; E359
+    PLA                         ; E35C
+    STA PPUDATA                 ; E35D
+    PLA                         ; E360
+    STA PPUDATA                 ; E361
+    LDX NmiSavedSP              ; E364
+    TXS                         ; E366
+    RTS                         ; E367
 GetScrolledTileAddress:
 ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
 ; library code that never runs (static decode, see tools/libcode.py)
@@ -3964,9 +4012,28 @@ LFD4E:
     JMP MapRowStrip             ; FD5D
 LFD60:
 ; data region $26FD60-$26FD8B (code): return-to-menu stub: 44 bytes copied to $0100 by the loop at $FD4C (X = 0 to $2B, LDA $FD60,X) and run there by JMP $0100
-    .byte $68,$8D,$00,$41,$68,$8D,$0B,$41,$68,$8D,$0A,$41,$38,$E9,$02,$8D
-    .byte $09,$41,$38,$E9,$01,$8D,$08,$41,$38,$E9,$01,$8D,$07,$41,$68,$8D
-    .byte $1A,$20,$68,$8D,$18,$20,$A2,$FF,$9A,$6C,$FC,$FF,$00,$00,$00,$00
+    PLA                         ; FD60
+    STA VT_OUTERBANK            ; FD61
+    PLA                         ; FD64
+    STA VT_PRG_SIZE             ; FD65
+    PLA                         ; FD68
+    STA VT_PRG_MIDDLE           ; FD69
+    SEC                         ; FD6C
+    SBC #$02                    ; FD6D
+    STA VT_PRG_C000             ; FD6F
+    SEC                         ; FD72
+    SBC #$01                    ; FD73
+    STA VT_PRG_A000             ; FD75
+    SEC                         ; FD78
+    SBC #$01                    ; FD79
+    STA VT_PRG_8000             ; FD7B
+    PLA                         ; FD7E
+    STA VT_CHR_MASK             ; FD7F
+    PLA                         ; FD82
+    STA VT_CHR_VA18             ; FD83
+    LDX #$FF                    ; FD86
+    TXS                         ; FD88
+    JMP (LFFFC)                 ; FD89
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -4005,8 +4072,9 @@ LFD60:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .addr NMI                   ; FFFA
+LFFFC:
     .addr ProMain               ; FFFC
 ; data region $26FFFE-$26FFFF (table): the 6502 IRQ/BRK vector at $FFFE (the word IRQ, after the NMI and reset vectors that the CPU read); the CPU fetches it only on an IRQ or BRK, which no recording had
     .addr IRQ                   ; FFFE

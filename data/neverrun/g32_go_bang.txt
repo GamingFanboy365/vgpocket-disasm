@@ -1,0 +1,68 @@
+; Go Bang: verdicts on decoded code that no recording ran (see README.md)
+2EA6FE 2EA701 dead ; read: sound driver: no song or effect of Go Bang uses this command or note type
+2EA731 2EA736 reachable ; read: sound driver: a less important effect is requested while effects $11, $13 and $15 still play
+2EA7C4 2EA7F4 dead ; read: sound driver: no song or effect of Go Bang uses this command or note type
+2EA83C 2EA843 dead ; read: sound driver: no song or effect of Go Bang uses this command or note type
+2EA860 2EA9A7 dead ; read: envelopes of the music channels: the game only requests effects $10-$13 and $15 and sound $29, which has no valid data; the songs have no pointer
+2EA9A7 2EAB58 dead ; read: sound driver: no song or effect of Go Bang uses this command or note type
+2EAB5E 2EAC4A dead ; read: music command parser: the game only requests effects $10-$13 and $15 and sound $29, which has no valid data; the songs have no pointer
+2EAC64 2EAC68 dead ; read: sound driver: no song or effect of Go Bang uses this command or note type
+2EACCF 2EACD9 dead ; read: sound driver: no song or effect of Go Bang uses this command or note type
+2EACDD 2EACE1 dead ; read: sound driver: no song or effect of Go Bang uses this command or note type
+2EACEB 2EACEC dead ; read: sound driver: no song or effect of Go Bang uses this command or note type
+2EAD3D 2EAE86 dead ; read: music notes: the game only requests effects $10-$13 and $15 and sound $29, which has no valid data; the songs have no pointer
+2EAE98 2EAEA0 dead ; read: sound driver: no song or effect of Go Bang uses this command or note type
+2EAED2 2EAED5 dead ; read: period copy of a square channel: the game only requests effects $10-$13 and $15 and sound $29, which has no valid data; the songs have no pointer
+2EAEE4 2EAF2A dead ; read: sound driver: no song or effect of Go Bang uses this command or note type
+2EAF31 2EAF42 dead ; read: sound driver: no song or effect of Go Bang uses this command or note type
+2EAF43 2EAFD2 dead ; read: music note lengths: the game only requests effects $10-$13 and $15 and sound $29, which has no valid data; the songs have no pointer
+2EAFDE 2EB0A5 dead ; read: sound driver: no song or effect of Go Bang uses this command or note type
+2EB0B9 2EB1C7 dead ; read: sound driver: no song or effect of Go Bang uses this command or note type
+2EB1DD 2EB1F3 dead ; read: sound driver: no song or effect of Go Bang uses this command or note type
+2EB1F9 2EB1FC dead ; read: sound driver: no song or effect of Go Bang uses this command or note type
+2EB238 2EB23B dead ; read: sound driver: no song or effect of Go Bang uses this command or note type
+2EB25B 2EB266 dead ; read: sound driver: no song or effect of Go Bang uses this command or note type
+2EB280 2EB2CB dead ; read: sound driver: no song or effect of Go Bang uses this command or note type
+2EB2FA 2EB30A dead ; read: sound driver: no song or effect of Go Bang uses this command or note type
+2EB32D 2EB333 dead ; read: sound driver: no song or effect of Go Bang uses this command or note type
+2EB337 2EB340 dead ; read: sound driver: no song or effect of Go Bang uses this command or note type
+2EB350 2EB35D dead ; read: sound driver: no song or effect of Go Bang uses this command or note type
+2EB3AC 2EB3BE dead ; read: sound driver: no song or effect of Go Bang uses this command or note type
+2EB3DE 2EB3F5 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+2EB3F5 2EB3F8 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+2EB3F8 2EB412 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+2EB417 2EB421 reachable ; read: counts how long the power button is held down (up to 255 frames)
+2EC8D1 2EC8D7 dead ; read: the nearer cell of a tie: BreakTieByCentreDistance forgets to store the best cell in $BB before the second GetCentreDistance, so both distances are the same
+2ECB37 2ECB3A reachable ; read: Go Bang: the move time runs out, the round is lost
+2EE039 2EE06D dead ; read: nothing in Go Bang calls, jumps to or points to this code (CopyMemory)
+2EE0CF 2EE0FD dead ; read: nothing in Go Bang calls, jumps to or points to this code (UploadPaletteAlt)
+2EE118 2EE121 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+2EE15E 2EE17A dead ; read: nothing in Go Bang calls, jumps to or points to this code (SetStateMajor)
+2EE1E4 2EE1EF reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+2EE220 2EE2C3 dead ; read: NmiVramBurst: needs the other side of the test at $E21E (LDA $87 / AND #$10), and $87 only ever holds $0
+2EE2CA 2EE2F9 dead ; read: NmiVramColumnBurst: needs the other side of the test at $E2C8 (LDA $87 / AND #$20), and $87 only ever holds $0
+2EE2F9 2EE368 dead ; read: map column upload in the vertical blank: needs bit 5 of $87, which is only ever 0 in Go Bang
+2EE368 2EE3CE dead ; read: nothing in Go Bang calls, jumps to or points to this code (GetScrolledTileAddress)
+2EE3E6 2EE464 dead ; read: nothing in Go Bang calls, jumps to or points to this code (Multiply8x8)
+2EE488 2EE490 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+2EE4BB 2EE4E2 dead ; read: nothing in Go Bang calls, jumps to or points to this code
+2EE53A 2EE65F dead ; read: nothing in Go Bang calls, jumps to or points to this code
+2EE691 2EE69B dead ; read: table index of 128 or more: the pointer table at $C001 has at most 2 entries
+2EE812 2EE841 dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+2EE986 2EEB18 dead ; read: nothing in Go Bang calls, jumps to or points to this code (QueueScreenBlock_2)
+2EEB3C 2EED14 dead ; read: nothing in Go Bang calls, jumps to or points to this code (LoadMap)
+2EED22 2EEF93 dead ; read: nothing in Go Bang calls, jumps to or points to this code
+2EF07C 2EF5C1 dead ; read: nothing in Go Bang calls, jumps to or points to this code
+2EF5E1 2EF651 dead ; read: nothing in Go Bang calls, jumps to or points to this code
+2EF654 2EF691 dead ; read: nothing in Go Bang calls, jumps to or points to this code
+2EF694 2EF772 dead ; read: nothing in Go Bang calls, jumps to or points to this code
+2EF773 2EF857 dead ; read: nothing in Go Bang calls, jumps to or points to this code (DrawObjects)
+2EF886 2EF894 dead ; read: sprite bank correction for $2010 bit 3 off: the game sets that bit at the start and never clears it
+2EF8B6 2EF96E dead ; read: nothing in Go Bang calls, jumps to or points to this code (SetObjectPalettes)
+2EF9AC 2EF9B1 undetermined ; read: hides a sprite tile that wraps round the side of the screen; whether a sprite comes close enough to the edge was not settled
+2EFA95 2EFA9F dead ; read: table index of 128 or more: the pointer table at $8001 has at most 33 entries
+2EFBF8 2EFC04 dead ; read: follows the call of the game's main routine, which never returns
+2EFCA4 2EFCB7 dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+2EFCB8 2EFCE1 dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on
+2EFCE7 2EFD55 dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0
+2EFD55 2EFD81 dead ; read: code that Go Bang would copy to $0100 to go back to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0

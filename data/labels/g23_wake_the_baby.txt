@@ -38,7 +38,7 @@
 12F E833 BurstStackPageToPpu ; 64 bytes from $0100-$013F to the PPU address in $8D/$8C by PLA/STA with the stack moved
 12D AD53 RemoveItem ; Y = item slot: $0832,Y = 0, blank tiles over the slot, RedrawTimeBar
 12D AD77 RedrawTimeBar ; redraws the time bar tiles for the time left $081A after an item changed it (old value in $08E3)
-12D AE16 HandleItemSlot5 ; slot 5 if still held: every 8 frames a random item sprite (table $AD3F) at $E8/$C8; B clears the slot and adds the item's time through AddItem0Time-AddItem4Time (never run in testing)
+12D AE16 HandleItemSlot5 ; slot 5 if still held: every 8 frames a random item sprite (table $AD3F) at $E8/$C8; B clears the slot and adds the item's time through AddItem0Time-AddItem4Time
 12D AECE SelectBabyFromPad ; instruction screen: Left/Right change the baby $0803 (0-2), sound $10, the frame tiles move to the new portrait
 12D AF6B WipeScreenStep ; covers the screen with tile $041C of the stage screen, 20 tiles per call, from position $0821/$0822 (columns 0 and 31 kept)
 12D AFB0 GetWipeColumn ; $08E0 = $0821 mod 32
@@ -93,8 +93,8 @@
 12E CD7E FindItemSlotAtCursor ; slots 1-5 by the hand's Y ($0806): $0831 and HandleItemSlot
 12E CDF1 HandleItemSlot ; jump table on the slot $0831
 12E CE03 HandleItemSlot0 ; if held: highlight sprite $21 at $E8/$50; B adds the item's time (table $AD44 by baby) to $081A and RemoveItem
-12E CE32 HandleItemSlot1 ; if held: highlight sprite $22 at $E8/$68; the B handler is not decoded (never run)
-12E CE61 HandleItemSlot2 ; if held: highlight sprite $23 at $E8/$80; the B handler is not decoded (never run)
+12E CE32 HandleItemSlot1 ; if held: highlight sprite $22 at $E8/$68; B uses it
+12E CE61 HandleItemSlot2 ; if held: highlight sprite $23 at $E8/$80; B uses it
 12E CE90 HandleItemSlot3 ; if held: highlight sprite $24 at $E8/$98; B adds the item's time ($AD4D) and RemoveItem
 12E CEBF HandleItemSlot4 ; if held: highlight sprite $25 at $E8/$B0; B adds the item's time ($AD50) and RemoveItem
 12E CEEE HandleItemSlot5Entry ; HandleItemSlot5 in bank $12D

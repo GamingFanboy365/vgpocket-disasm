@@ -1,5 +1,5 @@
 ; Ricochet -- bank $156, file $2AC000-$2ADFFF, CPU $C000-$DFFF
-; code 4351 bytes, CPU data 2669, graphics 0, untouched 1524
+; code 4354 bytes, CPU data 2682, graphics 0, untouched 1376
 .segment "BANK_156"
 
     .byte $06
@@ -1535,7 +1535,7 @@ HitBrickType9:
     ADC #$32                    ; D607
     STA ScoreDigits             ; D609
     LDA #$01                    ; D60C
-    .byte $8D,$AC,$06
+    STA ScoreRedraw             ; D60E
 LD611:
     JMP CheckBallHitsBrickEnd   ; D611
 HitBrickType10:
@@ -1820,7 +1820,7 @@ RunGameOverText:
     JSR ShowGameOverText        ; D851
     RTS                         ; D854
 RunLevelClearText:
-; the text routine at $ABC4 (not decoded), then ShowLevelText
+; the text routine at $ABC4, then ShowLevelText
     JSR ShowPassText            ; D855
     JSR ShowLevelText           ; D858
     RTS                         ; D85B
@@ -1830,7 +1830,7 @@ RunBallLostText:
     JSR ShowLevelText           ; D85F
     RTS                         ; D862
 RunGameCompleteText:
-; from level $0600 = 10, the text routine at $AC18 (not decoded)
+; from level $0600 = 10, the text routine at $AC18
     LDA Level                   ; D863
     CMP #$0A                    ; D866
     BCC LD86D                   ; D868

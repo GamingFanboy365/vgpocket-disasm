@@ -1,5 +1,5 @@
 ; Road Works -- bank $17D, file $2FA000-$2FBFFF, CPU $8000-$9FFF
-; code 3142 bytes, CPU data 1656, graphics 0, untouched 4506
+; code 3433 bytes, CPU data 1744, graphics 0, untouched 4379
 .segment "BANK_17D"
 
 ; data region $2FA000-$2FA000 (unused): bank 17D $8000: bank number byte $05 (LDA #$05 / STA Addr8000Bank at $B167 and $D9DD map this sound bank); nothing reads the byte
@@ -448,7 +448,8 @@ B17D_851D:
     SBC #$40                    ; 853B
     BCC B17D_8548               ; 853D
     STA SndTriLinear            ; 853F
-    .byte $8D,$08,$40,$20,$AB,$8F
+    STA TRI_LINEAR              ; 8542
+    JSR DelayAfterApuWrite      ; 8545
 B17D_8548:
     RTS                         ; 8548
 StepVolumeEnvelope:
@@ -546,8 +547,15 @@ B17D_85EC:
     JMP B17D_8559               ; 85F2
 B17D_85F5:
 ; data region $2FA5F5-$2FA608 (code): sound driver code, reached from the jump tables at $90CD, $90D5, $90E1, $8CF3 or from decoded driver code by branches and calls
-    .byte $DE,$9B,$04,$30,$49,$DE,$5B,$04,$30,$06,$BD,$5B,$04,$4C,$83,$85
-    .byte $FE,$5B,$04,$60
+    DEC SndVolEnvStep,X         ; 85F5
+    BMI B17D_8643               ; 85F8
+    DEC SndChanVolume,X         ; 85FA
+    BMI B17D_8605               ; 85FD
+    LDA SndChanVolume,X         ; 85FF
+    JMP SetChannelVolume        ; 8602
+B17D_8605:
+    INC SndChanVolume,X         ; 8605
+    RTS                         ; 8608
 B17D_8609:
     LDA SndChanFlags,X          ; 8609
     AND #$02                    ; 860C
@@ -831,12 +839,29 @@ PlayDrumNote:
     LDA (SndStreamPtr),Y        ; 880D
     LSR A                       ; 880F
 ; data region $2FA810-$2FA810 (code): bank 17D $8810: the second of the four LSR A after LDA ($F0),Y at $880D in the sound driver (high nibble of a stream byte, then CMP #$0F at $8813); $880D is reached by the JMP $880D at $8BA1 and the code falls through $880F into this byte and the code region at $2FA811; its CPU-read flag alone is the discarded read of the taken branch at $88EB (page crossing)
-    .byte $4A
+    LSR A                       ; 8810
 ; data region $2FA811-$2FA82D (code): sound driver code, reached from the jump tables at $90CD, $90D5, $90E1, $8CF3 or from decoded driver code by branches and calls
-    .byte $4A,$4A,$C9,$0F,$D0,$06,$A9,$0F,$8D,$15,$40,$60,$C9,$0C,$D0,$01
-    .byte $60,$AA,$AD,$16,$04,$30,$38,$BD,$BB,$90,$AE,$58,$04
+    LSR A                       ; 8811
+    LSR A                       ; 8812
+    CMP #$0F                    ; 8813
+    BNE B17D_881D               ; 8815
+    LDA #$0F                    ; 8817
+    STA SND_CHN                 ; 8819
+    RTS                         ; 881C
+B17D_881D:
+    CMP #$0C                    ; 881D
+    BNE B17D_8822               ; 881F
+    RTS                         ; 8821
+B17D_8822:
+    TAX                         ; 8822
+    LDA SndChanFlags+3          ; 8823
+    BMI B17D_8860               ; 8826
+    LDA B17D_90BB,X             ; 8828
+    LDX SndCurChannel           ; 882B
 ; data region $2FA82E-$2FA834 (code): bank 17D $882E-$8835: reached from the fall-through of LDX $882B
-    .byte $C9,$37,$B0,$35,$4C,$FA,$8F
+    CMP #$37                    ; 882E
+    BCS PlayDmcSample           ; 8830
+    JMP B17D_8FFA               ; 8832
 B17D_8835:
     LDA SndChanFlags,X          ; 8835
     ORA #$80                    ; 8838
@@ -860,6 +885,7 @@ B17D_8857:
     LDA #$1B                    ; 8859
     STA SndDrumKitOffset        ; 885B
     BNE B17D_884A               ; 885E
+B17D_8860:
     TXA                         ; 8860
     CLC                         ; 8861
     ADC SndDrumKitOffset        ; 8862
@@ -1448,6 +1474,7 @@ B17D_8C95:
 B17D_8C98:
     STA SndVolumeLimit,X        ; 8C98
     INY                         ; 8C9B
+B17D_8C9C:
     LDA (SndStreamPtr),Y        ; 8C9C
     AND #$0F                    ; 8C9E
     STA SndReleaseFraction,X    ; 8CA0
@@ -1504,13 +1531,29 @@ B17D_8CF3:
     .byte $C9,$8D,$F9,$8D,$06,$8E,$F9,$8D
 B17D_8D07:
 ; data region $2FAD07-$2FAD33 (code): bank 17D $8D07-$8D34: entries 0, 1, 2 of sound driver command handler table at $8CF3: index ((command & $0F) - 6) * 2 for command low nibbles 6-15 (code at $8CDB subtracts 6 and doubles), 10 words, JMP ($00F2)
-    .byte $C8,$B1,$F0,$9D,$0D,$04,$BD,$72,$04,$10,$08,$BD,$0D,$04,$29,$0F
-    .byte $9D,$0D,$04,$C8,$4C,$AC,$87
+    INY                         ; 8D07
+    LDA (SndStreamPtr),Y        ; 8D08
+    STA SndChanTempo,X          ; 8D0A
+    LDA SndChanMode,X           ; 8D0D
+    BPL B17D_8D1A               ; 8D10
+    LDA SndChanTempo,X          ; 8D12
+    AND #$0F                    ; 8D15
+    STA SndChanTempo,X          ; 8D17
+B17D_8D1A:
+    INY                         ; 8D1A
+    JMP ParseCommandsFormat0    ; 8D1B
 B17D_8D1E:
-    .byte $C8,$B1,$F0,$9D,$97,$04,$BD,$72,$04,$29,$7F,$9D,$72,$04,$C8,$4C
-    .byte $AC,$87
+    INY                         ; 8D1E
+    LDA (SndStreamPtr),Y        ; 8D1F
+    STA SndVolEnvelope,X        ; 8D21
+    LDA SndChanMode,X           ; 8D24
+    AND #$7F                    ; 8D27
+    STA SndChanMode,X           ; 8D29
+    INY                         ; 8D2C
+    JMP ParseCommandsFormat0    ; 8D2D
 B17D_8D30:
-    .byte $C8,$4C,$9C,$8C
+    INY                         ; 8D30
+    JMP B17D_8C9C               ; 8D31
 B17D_8D34:
     INY                         ; 8D34
     LDA (SndStreamPtr),Y        ; 8D35
@@ -1551,16 +1594,90 @@ B17D_8D73:
     JMP B17D_8D6C               ; 8D76
 B17D_8D79:
 ; data region $2FAD79-$2FAE14 (code): bank 17D $8D79-$8E15: entries 5, 6, 8 of sound driver command handler table at $8CF3: index ((command & $0F) - 6) * 2 for command low nibbles 6-15 (code at $8CDB subtracts 6 and doubles), 10 words, JMP ($00F2)
-    .byte $C8,$B1,$F0,$F0,$3F,$38,$E9,$50,$9D,$B1,$04,$BD,$72,$04,$09,$10
-    .byte $9D,$72,$04,$C8,$B1,$F0,$29,$F0,$4A,$4A,$4A,$4A,$C9,$00,$F0,$16
-    .byte $85,$F2,$C6,$F2,$F0,$0D,$BD,$0D,$04,$18,$7D,$0D,$04,$C6,$F2,$D0
-    .byte $F9,$F0,$03,$BD,$0D,$04,$9D,$AB,$04,$B1,$F0,$29,$0F,$9D,$AF,$04
-    .byte $C8,$4C,$AC,$87,$BD,$72,$04,$29,$EF,$9D,$72,$04,$C8,$4C,$AC,$87
-    .byte $C8,$BD,$72,$04,$10,$08,$B1,$F0,$29,$0F,$F0,$1D,$D0,$04,$B1,$F0
-    .byte $F0,$17,$C9,$04,$90,$05,$38,$E9,$03,$09,$10,$09,$40,$9D,$BB,$04
-    .byte $A9,$00,$9D,$BD,$04,$C8,$4C,$AC,$87,$A9,$80,$9D,$BB,$04,$D0,$F5
-    .byte $C8,$B1,$F0,$9D,$86,$04,$BD,$13,$04,$C8,$4C,$AC,$87,$C8,$B1,$F0
-    .byte $8D,$6A,$04,$A9,$00,$8D,$70,$04,$C8,$4C,$AC,$87
+    INY                         ; 8D79
+    LDA (SndStreamPtr),Y        ; 8D7A
+    BEQ B17D_8DBD               ; 8D7C
+    SEC                         ; 8D7E
+    SBC #$50                    ; 8D7F
+    STA SndPitchEnvelope,X      ; 8D81
+    LDA SndChanMode,X           ; 8D84
+    ORA #$10                    ; 8D87
+    STA SndChanMode,X           ; 8D89
+    INY                         ; 8D8C
+    LDA (SndStreamPtr),Y        ; 8D8D
+    AND #$F0                    ; 8D8F
+    LSR A                       ; 8D91
+    LSR A                       ; 8D92
+    LSR A                       ; 8D93
+    LSR A                       ; 8D94
+    CMP #$00                    ; 8D95
+    BEQ B17D_8DAF               ; 8D97
+    STA SndPtr                  ; 8D99
+    DEC SndPtr                  ; 8D9B
+    BEQ B17D_8DAC               ; 8D9D
+    LDA SndChanTempo,X          ; 8D9F
+    CLC                         ; 8DA2
+B17D_8DA3:
+    ADC SndChanTempo,X          ; 8DA3
+    DEC SndPtr                  ; 8DA6
+    BNE B17D_8DA3               ; 8DA8
+    BEQ B17D_8DAF               ; 8DAA
+B17D_8DAC:
+    LDA SndChanTempo,X          ; 8DAC
+B17D_8DAF:
+    STA SndPitchEnvDelaySet,X   ; 8DAF
+    LDA (SndStreamPtr),Y        ; 8DB2
+    AND #$0F                    ; 8DB4
+    STA SndPitchEnvScale,X      ; 8DB6
+    INY                         ; 8DB9
+    JMP ParseCommandsFormat0    ; 8DBA
+B17D_8DBD:
+    LDA SndChanMode,X           ; 8DBD
+    AND #$EF                    ; 8DC0
+    STA SndChanMode,X           ; 8DC2
+    INY                         ; 8DC5
+    JMP ParseCommandsFormat0    ; 8DC6
+    INY                         ; 8DC9
+    LDA SndChanMode,X           ; 8DCA
+    BPL B17D_8DD7               ; 8DCD
+    LDA (SndStreamPtr),Y        ; 8DCF
+    AND #$0F                    ; 8DD1
+    BEQ B17D_8DF2               ; 8DD3
+    BNE B17D_8DDB               ; 8DD5
+B17D_8DD7:
+    LDA (SndStreamPtr),Y        ; 8DD7
+    BEQ B17D_8DF2               ; 8DD9
+B17D_8DDB:
+    CMP #$04                    ; 8DDB
+    BCC B17D_8DE4               ; 8DDD
+    SEC                         ; 8DDF
+    SBC #$03                    ; 8DE0
+    ORA #$10                    ; 8DE2
+B17D_8DE4:
+    ORA #$40                    ; 8DE4
+    STA SndEchoMode,X           ; 8DE6
+    LDA #$00                    ; 8DE9
+    STA SndPeriodHistIndex,X    ; 8DEB
+B17D_8DEE:
+    INY                         ; 8DEE
+    JMP ParseCommandsFormat0    ; 8DEF
+B17D_8DF2:
+    LDA #$80                    ; 8DF2
+    STA SndEchoMode,X           ; 8DF4
+    BNE B17D_8DEE               ; 8DF7
+    INY                         ; 8DF9
+    LDA (SndStreamPtr),Y        ; 8DFA
+    STA SndPeriodOffset,X       ; 8DFC
+    LDA SndChanFlags,X          ; 8DFF
+    INY                         ; 8E02
+    JMP ParseCommandsFormat0    ; 8E03
+    INY                         ; 8E06
+    LDA (SndStreamPtr),Y        ; 8E07
+    STA SndFrameDivider         ; 8E09
+    LDA #$00                    ; 8E0C
+    STA $0470                   ; 8E0E
+    INY                         ; 8E11
+    JMP ParseCommandsFormat0    ; 8E12
 B17D_8E15:
     LDA SndLoopStartLo,X        ; 8E15
     STA SndStreamLo,X           ; 8E18
@@ -1748,9 +1865,10 @@ B17D_8F81:
     RTS                         ; 8F84
 B17D_8F85:
 ; data region $2FAF85-$2FAF85 (code): bank 17D $8F85: the opcode of LDA #$30 (then STA $400C / JSR $8FAB / RTS in the code region at $2FAF86), the channel 3 entry of the per-channel stop table $90D5 (word $8F85 at $90DB, read by LDA $90D5,X at $8F26/$8F2C with X = channel * 2 and * 2 + 1, then JMP ($00F2) at $8F34); its CPU-read flag alone is the discarded read after the RTS at $8F84
-    .byte $A9
-; data region $2FAF86-$2FAF8D (code): sound driver code, reached from the jump tables at $90CD, $90D5, $90E1, $8CF3 or from decoded driver code by branches and calls
-    .byte $30,$8D,$0C,$40,$20,$AB,$8F,$60
+    LDA #$30                    ; 8F85
+    STA NOISE_VOL               ; 8F87
+    JSR DelayAfterApuWrite      ; 8F8A
+    RTS                         ; 8F8D
 AdvanceChannelPointer:
 ; channel data pointer $0425/$042B,X = ($F0) + Y + 1
     INY                         ; 8F8E
@@ -1818,11 +1936,16 @@ PlayRequestedSound:
     LDA B17D_939C,Y             ; 8FF3
     JSR StartSound              ; 8FF6
     RTS                         ; 8FF9
+B17D_8FFA:
 ; data region $2FAFFA-$2FAFFA (code): bank 17D $8FFA: the opcode of STA $04CB, first byte of the routine in the code region at $2FAFFB; reached by JMP $8FFA at $8832 (after LDA $90BB,X / CMP #$37 / BCS in the sound driver's command decoder); its CPU-read flag alone is the discarded read after the RTS at $8FF9
-    .byte $8D
-; data region $2FAFFB-$2FB00B (code): bank 17D $8FFB-$900C: reached from the fall-through of LDX $882B
-    .byte $CB,$04,$A9,$3D,$20,$0C,$90,$AD,$CB,$04,$20,$45,$83,$A8,$A9,$07
-    .byte $60
+    STA SndPeriodHistHi+2       ; 8FFA
+    LDA #$3D                    ; 8FFD
+    JSR SelectSoundStubY        ; 8FFF
+    LDA SndPeriodHistHi+2       ; 9002
+    JSR StartSound              ; 9005
+    TAY                         ; 9008
+    LDA #$07                    ; 9009
+    RTS                         ; 900B
 SelectSoundStubY:
 ; Y = $31 if A is $32 or $36, else $3D; A = 7
     LDY #$31                    ; 900C
@@ -1913,6 +2036,7 @@ B17D_90A7:
     STA WarmBootSignature+3     ; 90B7
 B17D_90BA:
     RTS                         ; 90BA
+B17D_90BB:
 ; data region $2FB0BB-$2FB0BB (table): bank 17D $90BB: entry 0 ($01) of the byte table read by LDA $90BB,X at $8828 with X = the high nibble of the stream byte (LDA ($F0),Y at $880D and four LSR A; $F returns after writing $4015 and $C returns, any other value indexes the table, so 0 is a valid index for a stream byte $00-$0F); the line at $2FB0BC covers entries 1-11; the byte's CPU-read flag alone is the discarded read after the RTS at $90BA
     .byte $01
 ; data region $2FB0BC-$2FB0C6 (table): bank 17D: byte table $90BB read by LDA $90BB,X at $8828 with X = command >> 4 (values $F and $C branch away before), entries 1-11 here (entry 0, $90BB, has its own line; 13-14 fall in the next table)

@@ -1,5 +1,5 @@
 ; Fun Moves -- bank $0FF, file $1FE000-$1FFFFF, CPU $E000-$FFFF
-; code 4997 bytes, CPU data 86, graphics 0, untouched 5433
+; code 5115 bytes, CPU data 86, graphics 0, untouched 5433
 .segment "BANK_0FF"
 
 ; data region $1FE000-$1FE000 (unused): bank 0FF $E000: bank ID byte, the bank's offset in the module in 4 KB units ($1E; banks $0FC-$0FE hold $18, $1A, $1C at $A000/$8000, the same scheme as Lawn Gems and Jewels); nothing reads it
@@ -408,13 +408,62 @@ NmiVramColumnBurst:
     STA PPUDATA                 ; E2F7
     PLA                         ; E2FA
 ; data region $1FE2FB-$1FE369 (code): code that decoded code at $E2FA (bank 0FF) branches, falls or calls into; not decoded by disasm.py
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$A6,$39,$9A,$60
+    STA PPUDATA                 ; E2FB
+    PLA                         ; E2FE
+    STA PPUDATA                 ; E2FF
+    PLA                         ; E302
+    STA PPUDATA                 ; E303
+    PLA                         ; E306
+    STA PPUDATA                 ; E307
+    PLA                         ; E30A
+    STA PPUDATA                 ; E30B
+    PLA                         ; E30E
+    STA PPUDATA                 ; E30F
+    PLA                         ; E312
+    STA PPUDATA                 ; E313
+    PLA                         ; E316
+    STA PPUDATA                 ; E317
+    PLA                         ; E31A
+    STA PPUDATA                 ; E31B
+    PLA                         ; E31E
+    STA PPUDATA                 ; E31F
+    PLA                         ; E322
+    STA PPUDATA                 ; E323
+    PLA                         ; E326
+    STA PPUDATA                 ; E327
+    PLA                         ; E32A
+    STA PPUDATA                 ; E32B
+    PLA                         ; E32E
+    STA PPUDATA                 ; E32F
+    PLA                         ; E332
+    STA PPUDATA                 ; E333
+    PLA                         ; E336
+    STA PPUDATA                 ; E337
+    PLA                         ; E33A
+    STA PPUDATA                 ; E33B
+    PLA                         ; E33E
+    STA PPUDATA                 ; E33F
+    PLA                         ; E342
+    STA PPUDATA                 ; E343
+    PLA                         ; E346
+    STA PPUDATA                 ; E347
+    PLA                         ; E34A
+    STA PPUDATA                 ; E34B
+    PLA                         ; E34E
+    STA PPUDATA                 ; E34F
+    PLA                         ; E352
+    STA PPUDATA                 ; E353
+    PLA                         ; E356
+    STA PPUDATA                 ; E357
+    PLA                         ; E35A
+    STA PPUDATA                 ; E35B
+    PLA                         ; E35E
+    STA PPUDATA                 ; E35F
+    PLA                         ; E362
+    STA PPUDATA                 ; E363
+    LDX NmiSavedSP              ; E366
+    TXS                         ; E368
+    RTS                         ; E369
 GetScrolledTileAddress:
 ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
 ; library code that never runs (static decode, see tools/libcode.py)
@@ -2074,9 +2123,10 @@ SetObjectChrBanks:
     LDA LaunchChrBase           ; F5AE
     ASL A                       ; F5B0
     CLC                         ; F5B1
-    .byte $69
-; data region $1FF5B3-$1FF5B8 (code): code that decoded code at $F5B1 (bank 0FF) branches, falls or calls into; not decoded by disasm.py
-    .byte $04,$18,$65,$00,$85,$00
+    ADC #$04                    ; F5B2
+    CLC                         ; F5B4
+    ADC $00                     ; F5B5
+    STA $00                     ; F5B7
 LF5B9:
     LDA Reg2010_Shadow          ; F5B9
     AND #$08                    ; F5BB

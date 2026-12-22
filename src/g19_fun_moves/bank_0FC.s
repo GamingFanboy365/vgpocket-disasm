@@ -1,5 +1,5 @@
 ; Fun Moves -- bank $0FC, file $1F8000-$1F9FFF, CPU $A000-$BFFF
-; code 6395 bytes, CPU data 686, graphics 0, untouched 1422
+; code 6551 bytes, CPU data 738, graphics 0, untouched 1196
 .segment "BANK_0FC"
 
 B0FC_A000:
@@ -120,8 +120,16 @@ B0FC_A0DA:
     .byte $10,$01,$00,$00,$00,$00,$FF
 B0FC_A0E3:
 ; data region $1F80E3-$1F80F6 (code): bank 0FC: handler $A0E3 of action record $A0DA (word at +0), run through EVTRunFun's JMP ($0004); decodes to LDA $3F / BNE / ... / RTS at $A0F6
-    .byte $A5,$3F,$D0,$0F,$A9,$00,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80
-    .byte $9D,$70,$09,$60
+    LDA PauseState              ; A0E3
+    BNE B0FC_A0F6               ; A0E5
+    LDA #$00                    ; A0E7
+    STA EVTAction,X             ; A0E9
+    LDA EVTConvert,X            ; A0EC
+    AND #$8F                    ; A0EF
+    ORA #$80                    ; A0F1
+    STA EVTConvert,X            ; A0F3
+B0FC_A0F6:
+    RTS                         ; A0F6
 B0FC_A0F7:
     .addr B0FC_A0F9             ; A0F7
 B0FC_A0F9:
@@ -540,7 +548,9 @@ B0FC_A46F:
 ; data region $1F846F-$1F847A (table): bank 0FC: 2-frame lists $A46F-$A47A for action record $A461: its handler $A47B points ObjAnimList at $A469/$A46B/$A46D (PlayPhase 0), $A46F/$A471/$A473 (PlayPhase 1, immediate pairs at $A497, $A4CB, $A4F8) or $A475/$A477/$A479 (PlayPhase 2, $A4A2, $A4D6, $A503) by PieceSet; EVTActFun reads 2 frames (count +3 = 2)
     .byte $36,$3C
 B0FC_A471:
-    .byte $47,$4A,$3A,$3B
+    .byte $47,$4A
+B0FC_A473:
+    .byte $3A,$3B
 B0FC_A475:
     .byte $3D,$3D
 B0FC_A477:
@@ -610,11 +620,12 @@ B0FC_A4F1:
     LDA PlayPhase               ; A4F1
     CMP #$01                    ; A4F4
     BNE B0FC_A503               ; A4F6
-    LDA #$73                    ; A4F8
+    LDA #<B0FC_A473             ; A4F8
     STA ObjAnimListLo,X         ; A4FA
-    LDA #$A4                    ; A4FD
+    LDA #>B0FC_A473             ; A4FD
 ; data region $1F84FF-$1F8502 (code): code that decoded code at $A4FD (bank 0FC) branches, falls or calls into; not decoded by disasm.py
-    .byte $9D,$10,$0A,$60
+    STA ObjAnimListHi,X         ; A4FF
+    RTS                         ; A502
 B0FC_A503:
     LDA #<B0FC_A479             ; A503
     STA ObjAnimListLo,X         ; A505
@@ -633,9 +644,24 @@ B0FC_A514:
     .byte $80,$01,$00,$00,$00,$00,$4B
 B0FC_A51D:
 ; data region $1F851D-$1F853F (code): bank 0FC: handler $A51D of the pause object's action record $A514, run through EVTRunFun's JMP ($0004): checks PauseState $3F, ClearObject, places the object at $88/$98 and sets $3F = $80; ends RTS at $A53F
-    .byte $A5,$3F,$D0,$04,$20,$27,$EA,$60,$A9,$80,$9D,$90,$09,$A9,$88,$9D
-    .byte $90,$08,$A9,$98,$9D,$A0,$08,$BD,$B0,$08,$C9,$FF,$F0,$04,$A9,$80
-    .byte $85,$3F,$60
+    LDA PauseState              ; A51D
+    BNE B0FC_A525               ; A51F
+    JSR ClearObject             ; A521
+    RTS                         ; A524
+B0FC_A525:
+    LDA #$80                    ; A525
+    STA EVTSpeed,X              ; A527
+    LDA #$88                    ; A52A
+    STA EVTDispY,X              ; A52C
+    LDA #$98                    ; A52F
+    STA EVTDispX,X              ; A531
+    LDA ObjFrame,X              ; A534
+    CMP #$FF                    ; A537
+    BEQ B0FC_A53F               ; A539
+    LDA #$80                    ; A53B
+    STA PauseState              ; A53D
+B0FC_A53F:
+    RTS                         ; A53F
 B0FC_A540:
     LDA #$00                    ; A540
     STA SwapBusy                ; A542
@@ -1672,7 +1698,7 @@ B0FC_AE17:
     STA BlockSrcOffset+1        ; AE20
     RTS                         ; AE23
 SplitTensDigit:
-; $05A8 into tens $05A9 and ones $05A8; the subtract path for values of 10 or more is not decoded; starts with an unused read of $5800
+; $05A8 into tens $05A9 and ones $05A8; starts with an unused read of $5800
     LDA $5800                   ; AE24
     LDA DigitOnes               ; AE27
     CMP #$0A                    ; AE2A
@@ -2906,14 +2932,46 @@ EraseTimeBarSegment:
 SpawnPauseObject:
 ; called by HandlePause ($E8F6) when Start pauses: record $0C02 type 7 at $0C06 = $88, $0C08 = $98, SpawnObjectSlots1to13
 ; data region $1F98CD-$1F98CD (code): bank 0FC $B8CD: the opcode of LDY #$00 at $B8CD, the entry of the routine that JSR $B8CD at $E8F6 (decoded code in bank 0FF) calls; the next line holds the rest. Its only read flag is the dummy read after the RTS at $B8CC
-    .byte $A0
-; data region $1F98CE-$1F992D (code): code that decoded code at $E8F6 (bank 0FC) branches, falls or calls into; not decoded by disasm.py; bank 0FC is the only bank of the module placed at $A000-$BFFF
-    .byte $00,$A9,$07,$8D,$02,$0C,$A9,$00,$8D,$03,$0C,$A9,$00,$8D,$04,$0C
-    .byte $A9,$00,$8D,$05,$0C,$A9,$88,$8D,$06,$0C,$A9,$00,$8D,$07,$0C,$A9
-    .byte $98,$8D,$08,$0C,$A9,$00,$8D,$09,$0C,$A9,$00,$8D,$0A,$0C,$A9,$00
-    .byte $8D,$0B,$0C,$A9,$FF,$8D,$0C,$0C,$A9,$00,$8D,$0D,$0C,$A9,$18,$8D
-    .byte $0E,$0C,$A9,$16,$8D,$0F,$0C,$A9,$62,$8D,$10,$0C,$A9,$00,$8D,$11
-    .byte $0C,$A9,$02,$85,$04,$A9,$0C,$85,$05,$20,$24,$EE,$20,$2A,$ED,$60
+    LDY #$00                    ; B8CD
+    LDA #$07                    ; B8CF
+    STA SpawnType               ; B8D1
+    LDA #$00                    ; B8D4
+    STA SpawnAction             ; B8D6
+    LDA #$00                    ; B8D9
+    STA SpawnAnimSet            ; B8DB
+    LDA #$00                    ; B8DE
+    STA SpawnAngle              ; B8E0
+    LDA #$88                    ; B8E3
+    STA SpawnY                  ; B8E5
+    LDA #$00                    ; B8E8
+    STA SpawnYHi                ; B8EA
+    LDA #$98                    ; B8ED
+    STA SpawnX                  ; B8EF
+    LDA #$00                    ; B8F2
+    STA SpawnXHi                ; B8F4
+    LDA #$00                    ; B8F7
+    STA SpawnHitClass           ; B8F9
+    LDA #$00                    ; B8FC
+    STA SpawnFlags              ; B8FE
+    LDA #$FF                    ; B901
+    STA SpawnHealth             ; B903
+    LDA #$00                    ; B906
+    STA SpawnDamage             ; B908
+    LDA #$18                    ; B90B
+    STA SpawnProBank            ; B90D
+    LDA #$16                    ; B910
+    STA SpawnFrameBank          ; B912
+    LDA #$62                    ; B915
+    STA SpawnSpriteAttr         ; B917
+    LDA #$00                    ; B91A
+    STA SpawnByte15             ; B91C
+    LDA #$02                    ; B91F
+    STA $04                     ; B921
+    LDA #$0C                    ; B923
+    STA $05                     ; B925
+    JSR EmptyRoutine            ; B927
+    JSR SpawnObjectSlots1to13   ; B92A
+    RTS                         ; B92D
 ShowGameOver:
 ; $05AE = 3, $05AD = 5 (State43 then waits $40 frames), ClearAllObjects, queues a 16 x 3 block from screen offset $0CC0 at PPU $0416
     LDA #$03                    ; B92E

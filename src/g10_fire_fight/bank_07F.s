@@ -1,5 +1,5 @@
 ; Fire Fight -- bank $07F, file $0FE000-$0FFFFF, CPU $E000-$FFFF
-; code 4398 bytes, CPU data 34, graphics 0, untouched 5553
+; code 4398 bytes, CPU data 33, graphics 0, untouched 5550
 .segment "BANK_07F"
 
 ; data region $0FE000-$0FE000 (unused): bank number byte $3E (twice the bank's place in the program block, $7F - $60); no code reads $E000 (no operand or word for it in banks 060-07F)

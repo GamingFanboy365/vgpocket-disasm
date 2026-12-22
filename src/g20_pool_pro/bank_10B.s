@@ -1,5 +1,5 @@
 ; Pool Pro -- bank $10B, file $216000-$217FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 1757, graphics 0, untouched 6435
+; code 0 bytes, CPU data 1779, graphics 0, untouched 6413
 .segment "BANK_10B"
 
     .byte $0B

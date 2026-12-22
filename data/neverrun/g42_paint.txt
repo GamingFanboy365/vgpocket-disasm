@@ -1,0 +1,132 @@
+; Paint: verdicts on decoded code that no recording ran (see README.md)
+382CD6 382CE5 reachable ; read: the first creature uses the lower side tunnel to the left
+382E5F 382E60 dead ; read: Paint: player step without a direction; every step starts with direction 1, 2, 4 or 8
+382E94 382E95 dead ; read: Paint: creature step without a direction; every step starts with direction 1, 2, 4 or 8
+382EC9 382ECA dead ; read: Paint: creature step without a direction; every step starts with direction 1, 2, 4 or 8
+3830D9 3830DC reachable ; read: Paint: the first creature turns to go up
+3835A9 3835BF reachable ; read: the third creature wipes paint along a horizontal route
+38374C 383765 dead ; read: Paint: doubling of the catch bonus with a carry from tens and hundreds at once; the bonus starts at 1 and runs 2, 4, 8 up to 4096, and none of these has both digits at 5 or more
+38389B 3838A4 reachable ; read: Paint: the tens digit of the round number goes up after round 9
+38392F 383932 reachable ; read: Paint: back to the boot menu after the last round
+383E1D 383E3D reachable ; forced: the time bonus carries the score past 100,000 (bonus catches give up to 9,999 each)
+383E3D 383E43 undetermined ; forced: score of ten million: needs about 46 catches in each of the 30 rounds; no limit in the code rules it out
+38604C 38604F dead ; read: sound driver: no song or effect of Paint uses this command or note type
+38607F 386084 dead ; read: sound driver: used only by sounds that no code of Paint requests
+386112 38611C dead ; read: sound driver: no song or effect of Paint uses this command or note type
+38618A 386191 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+3861BA 3861DE dead ; read: sound driver: no song or effect of Paint uses this command or note type
+3861E5 3861ED dead ; read: sound driver: no song or effect of Paint uses this command or note type
+38620D 38621D dead ; read: sound driver: no song or effect of Paint uses this command or note type
+38623F 386248 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+386281 386283 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+3862B0 3862BE dead ; read: sound driver: no song or effect of Paint uses this command or note type
+3862C4 386309 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+38633A 386342 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+38634E 38635A dead ; read: sound driver: no song or effect of Paint uses this command or note type
+38635F 386389 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+3863AC 3863B1 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+3863BA 3864A6 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+3864D9 386510 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+386535 386598 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+38661D 386627 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+38662B 38662F dead ; read: sound driver: no song or effect of Paint uses this command or note type
+386639 38663A dead ; read: sound driver: used only by sounds that no code of Paint requests
+386685 38668B dead ; read: sound driver: no song or effect of Paint uses this command or note type
+3866B4 3866B6 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+3866C7 3866C8 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+3866CB 3866F9 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+386707 38670F dead ; read: sound driver: no song or effect of Paint uses this command or note type
+386710 38672C dead ; read: sound driver: no song or effect of Paint uses this command or note type
+3867B8 3867BB dead ; read: sound driver: no song or effect of Paint uses this command or note type
+3867C2 3867CE dead ; read: sound driver: no song or effect of Paint uses this command or note type
+3867E6 3867EE dead ; read: sound driver: no song or effect of Paint uses this command or note type
+386832 386878 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+38687F 386890 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+386891 3868A4 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+3868CA 3868DE dead ; read: sound driver: no song or effect of Paint uses this command or note type
+38690D 386911 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+386943 386950 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+386980 38698C dead ; read: sound driver: no song or effect of Paint uses this command or note type
+386991 386995 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+3869B1 3869B6 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+386A07 386A34 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+386A3D 386A4A dead ; read: sound driver: no song or effect of Paint uses this command or note type
+386A4E 386A5E dead ; read: sound driver: no song or effect of Paint uses this command or note type
+386A73 386B15 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+386B86 386B89 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+386BA9 386BB4 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+386BCE 386C19 dead ; read: sound driver: no song or effect of Paint uses this command or note type
+386C85 386C8E dead ; read: sound driver: no song or effect of Paint uses this command or note type
+386C9E 386CAB dead ; read: sound driver: no song or effect of Paint uses this command or note type
+386CFA 386D0C dead ; read: sound driver: no song or effect of Paint uses this command or note type
+386D2C 386D43 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+386D43 386D46 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+386D46 386D60 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+386D65 386D6F reachable ; read: counts how long the power button is held down (up to 255 frames)
+386D9D 386DBA reachable ; read: three minutes without a button press, the unit switches itself off
+38C538 38C53B reachable ; read: a catch bonus carries into a score digit that is already 9
+38C556 38C559 reachable ; read: a catch bonus carries into a score digit that is already 9
+38C575 38C578 reachable ; read: a catch bonus carries into a score digit that is already 9
+38C59E 38C5AA reachable ; read: catch bonuses take the score past 1,000,000 (about 100 catches at 9,999 each; a bot reached 222,747 in round 1)
+38C5AA 38C5AF undetermined ; read: score of ten million: needs about 46 catches in each of the 30 rounds; no limit in the code rules it out
+38C5BA 38C5BE reachable ; read: catch bonuses take the score past 1,000,000 (about 100 catches at 9,999 each; a bot reached 222,747 in round 1)
+38D0F4 38D129 dead ; read: nothing in Paint calls, jumps to or points to this code
+38D172 38D178 dead ; read: StateMajor3: entry of the jump table at $D13C for an index that never comes up
+38D195 38D197 dead ; read: StateMajor5: entry of the jump table at $D13C for an index that never comes up
+38D1C9 38D1D3 dead ; read: table index of 128 or more: the pointer table at $C9BE has at most 13 entries
+38D223 38D239 dead ; read: LoadStage: needs the other side of the test at $D221 (LDA $24 / AND #$10), and $24 only ever holds $0, $4, $6, $40, $44, $46
+38D349 38D359 dead ; read: nametable layout 0: no stage record of the game uses it
+38D378 38D3A7 dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+38D4ED 38D67F dead ; read: nothing in Paint calls, jumps to or points to this code (QueueScreenBlockX2_2)
+38D6AA 38D79A dead ; read: SpawnMapObjects: needs the other side of the test at $D6A8 (LDA $87 / CMP #$80), and $87 only ever holds $0
+38D7A2 38D7E7 dead ; read: spawners of map objects: the game loads no map and never sets the map scroll flag, so the map-object reader never runs
+38D8F6 38D8F7 undetermined ; read: hit test of two objects 256 or more pixels apart, one of them off the screen; whether that is ever tested was not settled
+38D90B 38D916 dead ; read: takes hit points from an object: every object is created with $FF, which means none
+38D91D 38D928 dead ; read: takes hit points from an object: every object is created with $FF, which means none
+38D929 38D95B dead ; read: nothing in Paint calls, jumps to or points to this code
+38D98D 38D9BF dead ; read: nothing in Paint calls, jumps to or points to this code
+38D9DB 38D9E6 undetermined ; read: Paint: hit test of objects 1-11 against object 13; which objects are put in slot 13 was not checked
+38D9F1 38DA23 dead ; read: a hit-test loop of the kernel library; no JSR, JMP, word or immediate pair leads to it
+38E16F 38E19D dead ; read: nothing in Paint calls, jumps to or points to this code (UploadPaletteAlt)
+38E1B8 38E1C1 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+38E205 38E21A dead ; read: nothing in Paint calls, jumps to or points to this code (NextStateMajor)
+38E286 38E291 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+38E2C2 38E365 dead ; read: NmiVramBurst: needs the other side of the test at $E2C0 (LDA $87 / AND #$10), and $87 only ever holds $0
+38E36C 38E40A dead ; read: NmiVramColumnBurst: needs the other side of the test at $E36A (LDA $87 / AND #$20), and $87 only ever holds $0
+38E40A 38E470 dead ; read: NmiVramColumnBurst: called and jumped to only from code that cannot run
+38E48C 38E494 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+38E49A 38E51D dead ; read: nothing in Paint calls, jumps to or points to this code (Multiply8x8)
+38E764 38E77D dead ; read: nothing in Paint calls, jumps to or points to this code
+38E870 38E871 dead ; read: early return of EVTCVTFun when a slot has no action change pending; its only caller already tests the same bit
+38E889 38E893 dead ; read: table index of 128 or more: the pointer table at $A001 has at most 67 entries
+38E8C8 38E8CF dead ; read: action number of 128 or more: no object type has that many actions
+38EA45 38EA5A dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+38EA6E 38EABE dead ; read: acceleration taken from an object flag bit ($10) that no object record or code of this game sets
+38EB02 38EB17 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+38EB2B 38EB93 dead ; read: acceleration taken from an object flag bit ($08) that no object record or code of this game sets
+38EBC4 38EBCF dead ; read: nothing in Paint calls, jumps to or points to this code
+38EBE8 38EBED dead ; read: negative speed: no action record this game uses has one
+38EC00 38EC05 dead ; read: negative speed: no action record this game uses has one
+38EC5C 38EC68 dead ; read: SpawnObjectSlot12: needs the other side of the test at $D6A8 (LDA $87 / CMP #$80), and $87 only ever holds $0
+38EC80 38EC8C dead ; read: SpawnObjectSlot15: needs the other side of the test at $D6A8 (LDA $87 / CMP #$80), and $87 only ever holds $0
+38ECA3 38ECA7 undetermined ; read: no free object slot in the range asked for; whether every slot of a range is ever taken was not settled
+38ED22 38ED37 dead ; read: nothing in Paint calls, jumps to or points to this code
+38ED60 38EDC9 dead ; read: nothing in Paint calls, jumps to or points to this code
+38EDEF 38EDF0 dead ; read: nothing in Paint calls, jumps to or points to this code
+38EE1B 38EF0F dead ; read: nothing in Paint calls, jumps to or points to this code
+38EF1C 38F01A dead ; read: nothing in Paint calls, jumps to or points to this code
+38F179 38F183 dead ; read: nothing in Paint calls, jumps to or points to this code
+38F185 38F1BB dead ; read: nothing in Paint calls, jumps to or points to this code
+38F1F0 38F256 dead ; read: nothing in Paint calls, jumps to or points to this code
+38F2A8 38F375 dead ; read: nothing in Paint calls, jumps to or points to this code
+38F391 38F3BA dead ; read: nothing in Paint calls, jumps to or points to this code
+38F3C1 38F3CE dead ; read: nothing in Paint calls, jumps to or points to this code
+38F453 38F45D dead ; read: table index of 128 or more: the pointer table at $8001 has at most 67 entries
+38F4D4 38F4D8 dead ; read: SetObjectChrBanks: needs the other side of the test at $F4D2 (LDA $24 / AND #$08), and $24 only ever holds $0, $4, $6, $40, $44, $46
+38F4D8 38F4DF dead ; read: sprite bank correction for $2010 bit 3 off: Paint sets that bit at the start and never clears it
+38F612 38F617 undetermined ; read: hides a sprite tile that wraps round the side of the screen; whether a sprite comes close enough to the edge was not settled
+38F6ED 38F709 dead ; read: nothing in Paint calls, jumps to or points to this code (DrawSpriteByIndex)
+38F736 38F79C dead ; read: nothing in Paint calls, jumps to or points to this code (CopyPaletteBlock)
+38F900 38F922 dead ; read: nothing in Paint calls, jumps to or points to this code (AllEVTDispFun)
+38F9C2 38F9D5 dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+38F9D6 38F9FF dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on

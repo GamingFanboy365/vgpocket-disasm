@@ -1,5 +1,5 @@
 ; Earth'sstarfighter -- bank $041, file $082000-$083FFF, CPU $8000-$9FFF
-; code 944 bytes, CPU data 4612, graphics 0, untouched 2686
+; code 944 bytes, CPU data 4608, graphics 0, untouched 2643
 .segment "BANK_041"
 
 Bank041 = *                  ; bank start, for the .assert lines below
@@ -416,6 +416,7 @@ B041_9034:
     STA SelectCursor            ; 9036
     RTS                         ; 9039
 B041_903A:
+; data region $08303A-$08303A (table): first byte of a data block right after an RTS: the word at file $08343B points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .incbin "baserom.bin", $08303A, $0401   ; 100% read by CPU
     .addr B041_903A             ; 943B
     .byte $00,$20,$FF,$03,$FF,$33,$00,$0F,$00,$1A,$00,$30,$00,$0F,$00,$0F

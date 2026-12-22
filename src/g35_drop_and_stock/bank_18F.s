@@ -1,5 +1,5 @@
 ; Drop and Stock -- bank $18F, file $31E000-$31FFFF, CPU $E000-$FFFF
-; code 6938 bytes, CPU data 53, graphics 0, untouched 5678
+; code 7093 bytes, CPU data 59, graphics 0, untouched 5672
 .segment "BANK_18F"
 
 ; data region $31E000-$31E000 (unused): bank 18F $E000: bank number byte $07 (the bank's index in the module); never read in the recordings and no instruction has it as operand
@@ -401,15 +401,63 @@ UploadMapColumn:
     STA PPUDATA                 ; E2F5
     PLA                         ; E2F8
 ; data region $31E2F9-$31E2FA (code): code reachable from executed code but not decoded: BEQ fall-through at $E2C8
-    .byte $8D,$07,$20
+    STA PPUDATA                 ; E2F9
 ; data region $31E2FC-$31E367 (code): code reachable from executed code but not decoded: STA fall-through at $E2F9, reached by BEQ fall-through at $E2C8
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$A6,$39,$9A,$60
+    PLA                         ; E2FC
+    STA PPUDATA                 ; E2FD
+    PLA                         ; E300
+    STA PPUDATA                 ; E301
+    PLA                         ; E304
+    STA PPUDATA                 ; E305
+    PLA                         ; E308
+    STA PPUDATA                 ; E309
+    PLA                         ; E30C
+    STA PPUDATA                 ; E30D
+    PLA                         ; E310
+    STA PPUDATA                 ; E311
+    PLA                         ; E314
+    STA PPUDATA                 ; E315
+    PLA                         ; E318
+    STA PPUDATA                 ; E319
+    PLA                         ; E31C
+    STA PPUDATA                 ; E31D
+    PLA                         ; E320
+    STA PPUDATA                 ; E321
+    PLA                         ; E324
+    STA PPUDATA                 ; E325
+    PLA                         ; E328
+    STA PPUDATA                 ; E329
+    PLA                         ; E32C
+    STA PPUDATA                 ; E32D
+    PLA                         ; E330
+    STA PPUDATA                 ; E331
+    PLA                         ; E334
+    STA PPUDATA                 ; E335
+    PLA                         ; E338
+    STA PPUDATA                 ; E339
+    PLA                         ; E33C
+    STA PPUDATA                 ; E33D
+    PLA                         ; E340
+    STA PPUDATA                 ; E341
+    PLA                         ; E344
+    STA PPUDATA                 ; E345
+    PLA                         ; E348
+    STA PPUDATA                 ; E349
+    PLA                         ; E34C
+    STA PPUDATA                 ; E34D
+    PLA                         ; E350
+    STA PPUDATA                 ; E351
+    PLA                         ; E354
+    STA PPUDATA                 ; E355
+    PLA                         ; E358
+    STA PPUDATA                 ; E359
+    PLA                         ; E35C
+    STA PPUDATA                 ; E35D
+    PLA                         ; E360
+    STA PPUDATA                 ; E361
+    LDX NmiSavedSP              ; E364
+    TXS                         ; E366
+    RTS                         ; E367
 GetScrolledTileAddress:
 ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
 ; library code that never runs (static decode, see tools/libcode.py)
@@ -3969,9 +4017,28 @@ LFD43:
     JMP MapRowStrip             ; FD52
 LFD55:
 ; data region $31FD55-$31FD80 (code): return-to-menu stub: 44 bytes copied to $0100 by the loop at $FD41 (X = 0 to $2B, LDA $FD55,X) and run there by JMP $0100
-    .byte $68,$8D,$00,$41,$68,$8D,$0B,$41,$68,$8D,$0A,$41,$38,$E9,$02,$8D
-    .byte $09,$41,$38,$E9,$01,$8D,$08,$41,$38,$E9,$01,$8D,$07,$41,$68,$8D
-    .byte $1A,$20,$68,$8D,$18,$20,$A2,$FF,$9A,$6C,$FC,$FF,$00,$00,$00,$00
+    PLA                         ; FD55
+    STA VT_OUTERBANK            ; FD56
+    PLA                         ; FD59
+    STA VT_PRG_SIZE             ; FD5A
+    PLA                         ; FD5D
+    STA VT_PRG_MIDDLE           ; FD5E
+    SEC                         ; FD61
+    SBC #$02                    ; FD62
+    STA VT_PRG_C000             ; FD64
+    SEC                         ; FD67
+    SBC #$01                    ; FD68
+    STA VT_PRG_A000             ; FD6A
+    SEC                         ; FD6D
+    SBC #$01                    ; FD6E
+    STA VT_PRG_8000             ; FD70
+    PLA                         ; FD73
+    STA VT_CHR_MASK             ; FD74
+    PLA                         ; FD77
+    STA VT_CHR_VA18             ; FD78
+    LDX #$FF                    ; FD7B
+    TXS                         ; FD7D
+    JMP (LFFFC)                 ; FD7E
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -4011,8 +4078,9 @@ LFD55:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00
     .addr NMI                   ; FFFA
+LFFFC:
     .addr ProMain               ; FFFC
 ; data region $31FFFE-$31FFFF (other): bank 18F $FFFE: the CPU's IRQ/BRK vector (.addr $FCA4); read by the CPU only on an interrupt, which no recording had
     .addr IRQ                   ; FFFE

@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $01F, file $03E000-$03FFFF, CPU $E000-$FFFF
-; code 6547 bytes, CPU data 178, graphics 0, untouched 2216
+; code 6594 bytes, CPU data 172, graphics 0, untouched 2145
 .segment "BANK_01F"
 
 LE000:
@@ -2872,11 +2872,26 @@ LF85D:
     .byte $60,$60,$60,$60
 LF885:
 ; data region $03F885-$03F88E (code): IRQ hook routine at $F885 (delay loop, MMC3 IRQ off, CHR registers 0/1 = $3F + 4 and $40 + 4), whose address the reset code puts in IrqHookPtr (LDA #$85 / LDA #$F8 at $F585/$F589) until StateMajor4 installs the sub-game's hook
-    .byte $A0,$16,$88,$D0,$FD,$A9,$00,$8D,$00,$E0,$A9,$00,$8D,$00,$80,$A5
-    .byte $3F,$18,$69,$04,$8D,$01,$80,$A9,$01,$8D,$00,$80,$A5,$40,$18,$69
-    .byte $04,$8D,$01,$80
+    LDY #$16                    ; F885
+LF887:
+    DEY                         ; F887
+    BNE LF887                   ; F888
+    LDA #$00                    ; F88A
+    STA MMC3_IRQ_OFF            ; F88C
+    LDA #$00                    ; F88F
+    STA MMC3_SELECT             ; F891
+    LDA ChrBankRegs             ; F894
+    CLC                         ; F896
+    ADC #$04                    ; F897
+    STA MMC3_DATA               ; F899
+    LDA #$01                    ; F89C
+    STA MMC3_SELECT             ; F89E
+    LDA ChrBankRegs+1           ; F8A1
+    CLC                         ; F8A3
+    ADC #$04                    ; F8A4
+    STA MMC3_DATA               ; F8A6
 ; data region $03F8A9-$03F8A9 (code): IRQ hook routine at $F885 (delay loop, MMC3 IRQ off, CHR registers 0/1 = $3F + 4 and $40 + 4), whose address the reset code puts in IrqHookPtr (LDA #$85 / LDA #$F8 at $F585/$F589) until StateMajor4 installs the sub-game's hook
-    .byte $60
+    RTS                         ; F8A9
 ; data region $03F8AA-$03F8AC (other): $60 (RTS) filler bytes between the IRQ hook $F885 (RTS at $F8A9) and NMIHookAirWar $F8AD
     .byte $60,$60,$60
 NMIHookAirWar:
@@ -3350,9 +3365,9 @@ LFBDD:
     LDA EngineSpeedOld,X        ; FBDD
     BPL LFBE7                   ; FBDF
 ; data region $03FBE1-$03FBE1 (code): bank 01F $FBE1: opcode of AND #$0C, between BPL $FBE7 at $FBDF and the code region at $03FBE2 (its operand, then CMP #$04 / BEQ $FBD9): the fall-through taken for enemies with bit 7 of $B0,X set; its CPU-read flag alone is the discarded read of the taken branch at $FB38 (page crossing)
-    .byte $29
-; data region $03FBE2-$03FBE6 (code): AND #$0C, CMP #$04, BEQ $FBD9: the fall-through of BPL $FBE7 at $FBDF (taken for enemies with bit 7 of $B0,X set)
-    .byte $0C,$C9,$04,$F0,$F2
+    AND #$0C                    ; FBE1
+    CMP #$04                    ; FBE3
+    BEQ LFBD9                   ; FBE5
 LFBE7:
     LDA ObjStepYHi,X            ; FBE7
     BPL LFBF2                   ; FBEA
@@ -3737,7 +3752,7 @@ AdvanceWaveScript:
     STA WaveScriptPtr           ; FE8E
     BCC LFE94                   ; FE90
 ; data region $03FE92-$03FE93 (code): bank 01F $FE92-$FE93: INC $CE, the fall-through of the executed BCC $FE94 at $FE90 in AdvanceWaveScript's add ($FE8B: CLC / ADC $CD / STA $CD / BCC / INC $CE / RTS): the carry into the script pointer's high byte, which no recording needed. The read flags are not table reads: $FE92 has the opcode read after the taken branch, and both bytes lie in page $FE, any byte of which AirWarGetRandomOffset $ABF0 can fetch as a random number (see the line for $03FE63)
-    .byte $E6,$CE
+    INC WaveScriptPtr+1         ; FE92
 LFE94:
     RTS                         ; FE94
 StepWaveScript:
@@ -3745,7 +3760,7 @@ StepWaveScript:
     INC WaveScriptPtr           ; FE95
     BNE LFE9B                   ; FE97
 ; data region $03FE99-$03FE9A (code): bank 01F $FE99-$FE9A: INC $CE, the fall-through of the executed BNE $FE9B at $FE97 (INC $CD / BNE / INC $CE / RTS at $FE95: the script pointer plus one), the carry into the high byte, which no recording needed. The read flags are not table reads: $FE99 has the opcode read after the taken branch, and both bytes lie in page $FE, which AirWarGetRandomOffset $ABF0 reads as random numbers (see the line for $03FE63)
-    .byte $E6,$CE
+    INC WaveScriptPtr+1         ; FE99
 LFE9B:
     RTS                         ; FE9B
 AddEnemySpeedX:

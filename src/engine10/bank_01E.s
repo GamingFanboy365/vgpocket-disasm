@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $01E, file $03C000-$03DFFF, CPU $C000-$DFFF
-; code 5432 bytes, CPU data 1342, graphics 32, untouched 2035
+; code 5480 bytes, CPU data 1361, graphics 36, untouched 1918
 .segment "BANK_01E"
 
 LC000:
@@ -2681,11 +2681,7 @@ LD3F0:
     JSR TestHitOverlap          ; D401
     BCC LD409                   ; D404
 ; data region $03D406-$03D406 (code): JSR RecordHit at $D406: the fall-through of BCC $D409 at $D404 in the hit check loop (taken when TestHitOverlap finds an overlap)
-    .byte $20
-; data region $03D407-$03D407 (code): bank 01E $D407: the low operand byte of JSR RecordHit $D2FD at $D406, between the code regions at $03D406 (its opcode) and $03D408 (its high operand byte): the fall-through of BCC $D409 at $D404 in the hit check loop; its CPU-read flag alone is the discarded read of the taken branch at $D4F4 (page crossing)
-    .byte $FD
-; data region $03D408-$03D408 (code): JSR RecordHit at $D406: the fall-through of BCC $D409 at $D404 in the hit check loop (taken when TestHitOverlap finds an overlap)
-    .byte $D2
+    JSR RecordHit               ; D406
 LD409:
     INY                         ; D409
     CPY #$08                    ; D40A
@@ -3237,11 +3233,31 @@ GetDirectionVelocitySpeed4:
 GetDirectionVelocitySpeed8:
 ; GetDirectionVelocity with Y = 8: table words $DAF1/$DB31[A] shifted left three times into $E0/$E1, $E2/$E3 (saves Y in $D0 but reloads it from $D1)
 ; data region $03DA70-$03DA70 (code): bank 01E $DA70: opcode of STY $D0, the first instruction of GetDirectionVelocitySpeed8 $DA70-$DA9C, the target of JMP $DA70 at $D9EC (GetDirectionVelocity $D9E1: CPY #$08 / BNE $D9EF / JMP $DA70); no recording calls it with Y = 8, and the CPU-read flags on the routine's other bytes fit the discarded reads of LDA $DAF1,X / $DAF2,X at $DA01/$DA06 when X crosses into the next page (effective address - $100), not execution; its CPU-read flag alone is the discarded read after the RTS at $DA6F
-    .byte $84
-; data region $03DA71-$03DA9C (code): bank 01E $DA71-$DA9C: the rest of GetDirectionVelocitySpeed8 (its opcode byte is the line for $03DA70): STY $D0 / ASL A / TAY / the direction's X speed word from $DAF1,Y and Y speed word from $DB31,Y, each shifted left three times, into $E0/$E1 and $E2/$E3 / LDY $D1 / RTS. It is the target of JMP $DA70 at $D9EC in GetDirectionVelocity (CPY #$08 / BNE $D9EF / JMP $DA70), reached for speed 8, which no recording used. The bytes carry read flags and no execution flag: they fit the wrong-page dummy reads of LDA $DAF1,X / LDA $DAF2,X at $DA01/$DA06, which cross a page for X = $0F and up and first read the effective address less $100 ($DA71-$DA9C for X = $80-$AB)
-    .byte $D0,$0A,$A8,$B9,$F2,$DA,$85,$E1,$B9,$F1,$DA,$0A,$26,$E1,$0A,$26
-    .byte $E1,$0A,$26,$E1,$85,$E0,$B9,$32,$DB,$85,$E3,$B9,$31,$DB,$0A,$26
-    .byte $E3,$0A,$26,$E3,$0A,$26,$E3,$85,$E2,$A4,$D1,$60
+    STY ShooterLoopCount        ; DA70
+    ASL A                       ; DA72
+    TAY                         ; DA73
+    LDA LDAF2,Y                 ; DA74
+    STA WorkVecX+1              ; DA77
+    LDA LDAF1,Y                 ; DA79
+    ASL A                       ; DA7C
+    ROL WorkVecX+1              ; DA7D
+    ASL A                       ; DA7F
+    ROL WorkVecX+1              ; DA80
+    ASL A                       ; DA82
+    ROL WorkVecX+1              ; DA83
+    STA WorkVecX                ; DA85
+    LDA LDB32,Y                 ; DA87
+    STA WorkVecY+1              ; DA8A
+    LDA LDB31,Y                 ; DA8C
+    ASL A                       ; DA8F
+    ROL WorkVecY+1              ; DA90
+    ASL A                       ; DA92
+    ROL WorkVecY+1              ; DA93
+    ASL A                       ; DA95
+    ROL WorkVecY+1              ; DA96
+    STA WorkVecY                ; DA98
+    LDY SavedSpeedY             ; DA9A
+    RTS                         ; DA9C
 SetEnemyVelocity:
 ; GetDirectionVelocity(direction $0560, speed Y) into X speed $04C0/$04D0 and Y speed $0500/$0510
     LDA ObjSpriteAttr,X         ; DA9D

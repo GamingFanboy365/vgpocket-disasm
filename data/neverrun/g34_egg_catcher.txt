@@ -1,0 +1,122 @@
+; Egg Catcher: verdicts on decoded code that no recording ran (see README.md)
+308AF1 308AF4 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+308C2F 308C36 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+308C5F 308C83 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+308C8A 308C92 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+308CB2 308CEE dead ; read: sound driver, note echo and the triangle linear counter; none of the game's 4 sounds uses them (all played in full in a 6502 interpreter)
+308D26 308D28 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+308D55 308D63 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+308D69 308DAE dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+308DDF 308DE7 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+308DF3 308DFF dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+308E04 308E2E dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+308E51 308E56 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+308E5F 308F4B dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+308F7E 309000 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+309005 30903D dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+3090C2 3090CC dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+3090D0 3090D4 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+3090DE 3090DF dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+30912A 30919E dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+3091AC 3091B4 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+3091B5 3091D1 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+3091D8 3091DB dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+30925D 309260 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+309267 309273 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+30928B 309293 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+3092D7 30931D dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+309324 309335 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+309336 309349 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+30936F 309383 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+3093B2 3093B6 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+3093E2 3093E8 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+309425 309431 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+309436 30943A dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+309456 30945B dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+309462 309469 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+3094AC 3094D9 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+3094E2 3094EF dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+3094F3 309503 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+309518 3095BA dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+30962B 30962E dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+30964E 309659 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+309673 3096BE dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+3096ED 3096FD dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+30972A 309733 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+309743 309750 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+30979F 3097B1 dead ; read: sound driver: no song or effect of Egg Catcher uses this command or note type
+3097D1 3097E8 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+3097E8 3097EB dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+3097EB 309805 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+30980A 309814 reachable ; read: counts how long the power button is held down (up to 255 frames)
+309842 30985F reachable ; read: three minutes without a button press, the unit switches itself off
+30B09B 30B0A0 reachable ; read: Egg Catcher: the player reaches the left wall
+30B111 30B116 reachable ; read: Egg Catcher: the player reaches the right wall
+30B2C6 30B2D2 reachable ; forced: the tenth egg caught in a round (egg counter set to 9 in play)
+30B666 30B66C dead ; read: end of the round on request; the request flag is only ever set to 0
+30B6B4 30B6BC reachable ; forced: time runs out with exactly the target's tens digit of eggs (egg counter set to 32 in play)
+30BB7D 30BB8D reachable ; read: Egg Catcher: the round's time runs out
+30C88E 30C8C3 dead ; read: nothing in Egg Catcher calls, jumps to or points to this code
+30C90C 30C912 dead ; read: StateMajor3: entry of the jump table at $C8D6 for an index that never comes up
+30C91E 30C920 dead ; read: StateMajor5: entry of the jump table at $C8D6 for an index that never comes up
+30C952 30C95C dead ; read: table index of 128 or more: the pointer table at $C800 has at most 1 entries
+30C9C8 30C9E4 dead ; read: background bank correction for $2010 bit 4 off: the stage or map record always sets that bit
+30CAD2 30CAE2 dead ; read: nametable layout 0: no stage record of the game uses it
+30CB01 30CB30 dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+30CE00 30CE03 dead ; read: next attribute row of a screen block: every block Egg Catcher copies this way is two tiles in that direction
+30CE2C 30D006 dead ; read: nothing in Egg Catcher calls, jumps to or points to this code (LoadMap)
+30D014 30D097 dead ; read: LoadMap: called and jumped to only from code that cannot run
+30D097 30D285 dead ; read: LoadMap: needs the other side of the test at $D372 (LDA $87 / CMP #$00), and $87 only ever holds $0
+30D374 30D3D0 dead ; read: UpdateMapScroll: needs the other side of the test at $D372 (LDA $87 / CMP #$00), and $87 only ever holds $0
+30D3D1 30D8B4 dead ; read: ApplyMapScroll: needs the other side of the test at $D372 (LDA $87 / CMP #$00), and $87 only ever holds $0
+30D8DB 30D9CB dead ; read: SpawnMapObjects: needs the other side of the test at $D8D9 (LDA $87 / CMP #$80), and $87 only ever holds $0
+30D9D3 30DA18 dead ; read: SpawnMapRecordSlots1to11: needs the other side of the test at $D8D9 (LDA $87 / CMP #$80), and $87 only ever holds $0
+30DB27 30DB28 undetermined ; read: hit test of two objects 256 or more pixels apart, one of them off the screen; whether that is ever tested was not settled
+30DB3C 30DB47 dead ; read: takes hit points from an object: every object is created with $FF, which means none
+30DB4E 30DB59 dead ; read: takes hit points from an object: every object is created with $FF, which means none
+30DB5A 30DB8C dead ; read: nothing in Egg Catcher calls, jumps to or points to this code
+30DBBE 30DBF0 dead ; read: nothing in Egg Catcher calls, jumps to or points to this code
+30E0D9 30E10D dead ; read: nothing in Egg Catcher calls, jumps to or points to this code (CopyMemory)
+30E16F 30E19D dead ; read: nothing in Egg Catcher calls, jumps to or points to this code (UploadPaletteAlt)
+30E1B8 30E1C1 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+30E205 30E21A dead ; read: nothing in Egg Catcher calls, jumps to or points to this code (NextStateMajor)
+30E286 30E291 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+30E2C2 30E365 dead ; read: NmiVramBurst: needs the other side of the test at $E2C0 (LDA $87 / AND #$10), and $87 only ever holds $0
+30E36C 30E40A dead ; read: UploadMapColumn: needs the other side of the test at $E36A (LDA $87 / AND #$20), and $87 only ever holds $0
+30E40A 30E470 dead ; read: UploadMapColumn: called and jumped to only from code that cannot run
+30E48C 30E494 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+30E49A 30E4B0 dead ; read: Multiply8x8: needs the other side of the test at $D372 (LDA $87 / CMP #$00), and $87 only ever holds $0
+30E4B0 30E51D dead ; read: Multiply8x8: called and jumped to only from code that cannot run
+30E520 30E58C dead ; read: nothing in Egg Catcher calls, jumps to or points to this code (Divide32by16)
+30E64E 30E752 dead ; read: palette upload and angle-to-speed routines of the shared kernel; nothing calls or points to them
+30E752 30E753 dead ; read: EVTCVTFun returns here for an object without its draw flag; its only caller tests the same flag first
+30E76B 30E775 dead ; read: table index of 128 or more: the pointer table at $B000 has at most 9 entries
+30E7AA 30E7B1 dead ; read: action number of 128 or more: no object type has that many actions
+30E927 30E93C dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+30E950 30E9A0 dead ; read: acceleration taken from an object flag bit ($10) that no object record or code of this game sets
+30E9E4 30E9F9 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+30EA0D 30EA69 dead ; read: acceleration taken from an object flag bit ($08) that no object record or code of this game sets
+30EA7C 30EA88 dead ; read: nothing in Egg Catcher calls, jumps to or points to this code (StopObjectY)
+30EAA6 30EAB1 dead ; read: nothing in Egg Catcher calls, jumps to or points to this code
+30EACA 30EACF dead ; read: negative speed: no action record this game uses has one
+30EB3A 30EB46 dead ; read: SpawnObjectSlot12: needs the other side of the test at $D8D9 (LDA $87 / CMP #$80), and $87 only ever holds $0
+30EB5E 30EB6A dead ; read: SpawnObjectSlot15: needs the other side of the test at $D8D9 (LDA $87 / CMP #$80), and $87 only ever holds $0
+30EB81 30EB85 undetermined ; read: no free object slot in the range asked for; whether every slot of a range is ever taken was not settled
+30EC3E 30ECA7 dead ; read: nothing in Egg Catcher calls, jumps to or points to this code
+30ECCD 30ECCE dead ; read: nothing in Egg Catcher calls, jumps to or points to this code
+30ECF9 30EDED dead ; read: nothing in Egg Catcher calls, jumps to or points to this code
+30EDFA 30EEF8 dead ; read: nothing in Egg Catcher calls, jumps to or points to this code
+30F057 30F061 dead ; read: nothing in Egg Catcher calls, jumps to or points to this code
+30F063 30F099 dead ; read: nothing in Egg Catcher calls, jumps to or points to this code
+30F0CE 30F134 dead ; read: nothing in Egg Catcher calls, jumps to or points to this code
+30F186 30F253 dead ; read: nothing in Egg Catcher calls, jumps to or points to this code
+30F26F 30F298 dead ; read: nothing in Egg Catcher calls, jumps to or points to this code
+30F29F 30F2AC dead ; read: nothing in Egg Catcher calls, jumps to or points to this code
+30F331 30F33B dead ; read: table index of 128 or more: the pointer table at $8001 has at most 33 entries
+30F3B2 30F3B6 dead ; read: SetObjectChrBanks: needs the other side of the test at $F3B0 (LDA $24 / AND #$08), and $24 only ever holds $0, $4, $16, $40, $44, $56
+30F3B6 30F3BD dead ; read: sprite bank correction for $2010 bit 3 off: Egg Catcher sets that bit at the start and never clears it
+30F5CB 30F5E7 dead ; read: nothing in Egg Catcher calls, jumps to or points to this code (DrawSpriteByIndex)
+30F614 30F67A dead ; read: nothing in Egg Catcher calls, jumps to or points to this code (CopyPaletteBlock)
+30F7E3 30F805 dead ; read: nothing in Egg Catcher calls, jumps to or points to this code (AllEVTDispFun)
+30F8A5 30F8B8 dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+30F8B9 30F8E2 dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on

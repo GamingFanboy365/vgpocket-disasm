@@ -1,5 +1,5 @@
 ; Leap -- bank $09F, file $13E000-$13FFFF, CPU $E000-$FFFF
-; code 5467 bytes, CPU data 60, graphics 0, untouched 4385
+; code 5467 bytes, CPU data 56, graphics 0, untouched 4378
 .segment "BANK_09F"
 
 ; data region $13E000-$13E000 (unused): bank 09F $E000: bank number byte $1E (twice the bank's place in the module, the value the game stores in Addr8000Bank for MapRom8000, which halves it); never read in the recordings and no absolute operand for it in the module's code

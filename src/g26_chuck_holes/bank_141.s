@@ -1,5 +1,5 @@
 ; Chuck Holes -- bank $141, file $282000-$283FFF, CPU $A000-$BFFF
-; code 5937 bytes, CPU data 508, graphics 0, untouched 4108
+; code 7267 bytes, CPU data 553, graphics 0, untouched 3218
 .segment "BANK_141"
 
 ; data region $282000-$282000 (unused): bank 141 $A000: bank ID byte, the bank's offset in the module in 4 KB units ($02; bank 143 holds $06 and 147 $0E); nothing reads it; the object type table follows at $A001
@@ -423,7 +423,8 @@ B141_A346:
     .byte $FF
 B141_A350:
 ; data region $282350-$282353 (code): bank 141: object handler code from $A350, the handler word of the action record at $A346, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $20,$56,$BE,$60
+    JSR B141_BE56               ; A350
+    RTS                         ; A353
 B141_A354:
     .addr B141_A356             ; A354
 B141_A356:
@@ -549,7 +550,8 @@ B141_A45E:
     .byte $FF
 B141_A468:
 ; data region $282468-$28246B (code): bank 141: object handler code from $A468, the handler word of the action record at $A45E, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $20,$56,$BE,$60
+    JSR B141_BE56               ; A468
+    RTS                         ; A46B
 B141_A46C:
     .addr B141_A46E             ; A46C
 B141_A46E:
@@ -622,9 +624,13 @@ B141_A4F5:
     BEQ B141_A4F4               ; A507
     LDA Type3Column             ; A509
 ; data region $28250C-$28250D (code): bank 141 $A50C-$A50D: opcode and low operand byte of STA $0574 at $A50C, the instruction after the decoded LDA $0597 at $A509, which falls into it (the rest is noted at $A50E); not executed in the recordings: $A50C is flagged only by the discarded read of the page-crossing branch at $A5B2; $A50D is flagged only by the discarded read of the page-crossing branch at $A5C9
-    .byte $8D,$74
-; data region $28250E-$28251D (code): code that decoded code at $A509 (bank 141) branches, falls or calls into; not decoded by disasm.py
-    .byte $05,$AD,$98,$05,$8D,$73,$05,$20,$1D,$B4,$A9,$02,$20,$38,$BF,$60
+    STA CellColumn              ; A50C
+    LDA Type3Row                ; A50F
+    STA CellRow                 ; A512
+    JSR DrawCellType1           ; A515
+    LDA #$02                    ; A518
+    JSR SetObjectAction         ; A51A
+    RTS                         ; A51D
 B141_A51E:
 ; data region $28251E-$282521 (table): bank 141: object action record at $A51E (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_A527             ; A51E
@@ -635,11 +641,37 @@ B141_A51E:
     .byte $11
 B141_A527:
 ; data region $282527-$282575 (code): bank 141: object handler code from $A527, the handler word of the action record at $A51E, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $AD,$98,$05,$8D,$73,$05,$AD,$97,$05,$8D,$74,$05,$20,$2E,$BB,$BD
-    .byte $68,$08,$CD,$9E,$05,$B0,$10,$A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62
-    .byte $0D,$A9,$00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$9E,$05,$9D,$68,$08
-    .byte $AD,$98,$05,$8D,$73,$05,$AD,$97,$05,$8D,$74,$05,$A9,$23,$8D,$94
-    .byte $05,$20,$5D,$B3,$A9,$11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF,$60
+    LDA Type3Row                ; A527
+    STA CellRow                 ; A52A
+    LDA Type3Column             ; A52D
+    STA CellColumn              ; A530
+    JSR CheckFallingObjectHit   ; A533
+    LDA ObjYLo,X                ; A536
+    CMP Type3FallPixels         ; A539
+    BCS B141_A54E               ; A53C
+    LDA #$40                    ; A53E
+    STA ObjAccelYFrac,X         ; A540
+    LDA #$00                    ; A543
+    STA ObjAccelYLo,X           ; A545
+    LDA #$00                    ; A548
+    STA ObjAccelYHi,X           ; A54A
+    RTS                         ; A54D
+B141_A54E:
+    JSR StopObjectY             ; A54E
+    LDA Type3FallPixels         ; A551
+    STA ObjYLo,X                ; A554
+    LDA Type3Row                ; A557
+    STA CellRow                 ; A55A
+    LDA Type3Column             ; A55D
+    STA CellColumn              ; A560
+    LDA #$23                    ; A563
+    STA CellWrite               ; A565
+    JSR DrawCellBlockA84        ; A568
+    LDA #$11                    ; A56B
+    STA SndRequest              ; A56D
+    LDA #$00                    ; A570
+    JSR SetObjectAction         ; A572
+    RTS                         ; A575
 B141_A576:
 ; data region $282576-$282579 (table): bank 141: object action record at $A576 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_A580             ; A576
@@ -652,7 +684,8 @@ B141_A576:
     .byte $FF
 B141_A580:
 ; data region $282580-$282583 (code): bank 141: object handler code from $A580, the handler word of the action record at $A576, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $20,$56,$BE,$60
+    JSR B141_BE56               ; A580
+    RTS                         ; A583
 B141_A584:
     .addr B141_A586             ; A584
 B141_A586:
@@ -705,10 +738,15 @@ B141_A5C1:
     LDA Type4Row                ; A5EE
     STA CellRow                 ; A5F1
 ; data region $2825F4-$2825F4 (code): bank 141 $A5F4: opcode byte of LDA $0599 at $A5F4, the instruction after the decoded STA $0573 at $A5F1, which falls into it (the rest is noted at $A5F5); not executed in the recordings: $A5F4 is flagged only by the discarded read of the page-crossing branch at $A507
-    .byte $AD
-; data region $2825F5-$28260B (code): code that decoded code at $A5F1 (bank 141) branches, falls or calls into; not decoded by disasm.py
-    .byte $99,$05,$8D,$74,$05,$A9,$33,$8D,$94,$05,$20,$4E,$B8,$A9,$02,$9D
-    .byte $F2,$0A,$A9,$01,$20,$38,$BF
+    LDA Type4Column             ; A5F4
+    STA CellColumn              ; A5F7
+    LDA #$33                    ; A5FA
+    STA CellWrite               ; A5FC
+    JSR WriteGridCell           ; A5FF
+    LDA #$02                    ; A602
+    STA ObjHitClass,X           ; A604
+    LDA #$01                    ; A607
+    JSR SetObjectAction         ; A609
 B141_A60C:
     RTS                         ; A60C
 B141_A60D:
@@ -726,7 +764,8 @@ B141_A60D:
     JSR DrawCellType1           ; A62D
     LDA #$02                    ; A630
 ; data region $282632-$282635 (code): code that decoded code at $A630 (bank 141) branches, falls or calls into; not decoded by disasm.py
-    .byte $20,$38,$BF,$60
+    JSR SetObjectAction         ; A632
+    RTS                         ; A635
 B141_A636:
 ; data region $282636-$282639 (table): bank 141: object action record at $A636 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_A63F             ; A636
@@ -737,11 +776,37 @@ B141_A636:
     .byte $11
 B141_A63F:
 ; data region $28263F-$28268D (code): bank 141: object handler code from $A63F, the handler word of the action record at $A636, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $AD,$9A,$05,$8D,$73,$05,$AD,$99,$05,$8D,$74,$05,$20,$2E,$BB,$BD
-    .byte $68,$08,$CD,$A0,$05,$B0,$10,$A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62
-    .byte $0D,$A9,$00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$A0,$05,$9D,$68,$08
-    .byte $AD,$9A,$05,$8D,$73,$05,$AD,$99,$05,$8D,$74,$05,$A9,$33,$8D,$94
-    .byte $05,$20,$5D,$B3,$A9,$11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF,$60
+    LDA Type4Row                ; A63F
+    STA CellRow                 ; A642
+    LDA Type4Column             ; A645
+    STA CellColumn              ; A648
+    JSR CheckFallingObjectHit   ; A64B
+    LDA ObjYLo,X                ; A64E
+    CMP Type4FallPixels         ; A651
+    BCS B141_A666               ; A654
+    LDA #$40                    ; A656
+    STA ObjAccelYFrac,X         ; A658
+    LDA #$00                    ; A65B
+    STA ObjAccelYLo,X           ; A65D
+    LDA #$00                    ; A660
+    STA ObjAccelYHi,X           ; A662
+    RTS                         ; A665
+B141_A666:
+    JSR StopObjectY             ; A666
+    LDA Type4FallPixels         ; A669
+    STA ObjYLo,X                ; A66C
+    LDA Type4Row                ; A66F
+    STA CellRow                 ; A672
+    LDA Type4Column             ; A675
+    STA CellColumn              ; A678
+    LDA #$33                    ; A67B
+    STA CellWrite               ; A67D
+    JSR DrawCellBlockA84        ; A680
+    LDA #$11                    ; A683
+    STA SndRequest              ; A685
+    LDA #$00                    ; A688
+    JSR SetObjectAction         ; A68A
+    RTS                         ; A68D
 B141_A68E:
 ; data region $28268E-$282691 (table): bank 141: object action record at $A68E (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_A698             ; A68E
@@ -754,7 +819,8 @@ B141_A68E:
     .byte $FF
 B141_A698:
 ; data region $282698-$28269B (code): bank 141: object handler code from $A698, the handler word of the action record at $A68E, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $20,$56,$BE,$60
+    JSR B141_BE56               ; A698
+    RTS                         ; A69B
 B141_A69C:
     .addr B141_A69E             ; A69C
 B141_A69E:
@@ -848,16 +914,65 @@ B141_A75D:
     .byte $24
 B141_A766:
 ; data region $282766-$2827F6 (code): bank 141: object handler code from $A766, the handler word of the action record at $A75D, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $AD,$8D,$05,$8D,$73,$05,$AD,$8C,$05,$8D,$74,$05,$20,$2E,$BB,$BD
-    .byte $68,$08,$CD,$8F,$05,$B0,$10,$A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62
-    .byte $0D,$A9,$00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$8D,$05,$8D,$73,$05
-    .byte $AD,$8C,$05,$8D,$74,$05,$AD,$7C,$05,$0A,$A8,$B9,$22,$BF,$CD,$74
-    .byte $05,$D0,$29,$B9,$23,$BF,$CD,$73,$05,$D0,$21,$AD,$CD,$05,$F0,$1B
-    .byte $CE,$CD,$05,$A9,$11,$8D,$94,$05,$20,$4E,$B8,$20,$C1,$BD,$20,$EB
-    .byte $BD,$A9,$12,$8D,$5F,$0F,$A9,$02,$20,$38,$BF,$60,$AD,$8F,$05,$9D
-    .byte $68,$08,$AD,$8D,$05,$8D,$73,$05,$AD,$8C,$05,$8D,$74,$05,$A9,$04
-    .byte $8D,$94,$05,$20,$93,$B3,$A9,$11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF
-    .byte $60
+    LDA Type5Row                ; A766
+    STA CellRow                 ; A769
+    LDA Type5Column             ; A76C
+    STA CellColumn              ; A76F
+    JSR CheckFallingObjectHit   ; A772
+    LDA ObjYLo,X                ; A775
+    CMP Type5FallPixels         ; A778
+    BCS B141_A78D               ; A77B
+    LDA #$40                    ; A77D
+    STA ObjAccelYFrac,X         ; A77F
+    LDA #$00                    ; A782
+    STA ObjAccelYLo,X           ; A784
+    LDA #$00                    ; A787
+    STA ObjAccelYHi,X           ; A789
+    RTS                         ; A78C
+B141_A78D:
+    JSR StopObjectY             ; A78D
+    LDA Type5Row                ; A790
+    STA CellRow                 ; A793
+    LDA Type5Column             ; A796
+    STA CellColumn              ; A799
+    LDA LevelIndex              ; A79C
+    ASL A                       ; A79F
+    TAY                         ; A7A0
+    LDA B141_BF22,Y             ; A7A1
+    CMP CellColumn              ; A7A4
+    BNE B141_A7D2               ; A7A7
+    LDA B141_BF23,Y             ; A7A9
+    CMP CellRow                 ; A7AC
+    BNE B141_A7D2               ; A7AF
+    LDA LevelNoExitCheck        ; A7B1
+    BEQ B141_A7D1               ; A7B4
+    DEC LevelNoExitCheck        ; A7B6
+    LDA #$11                    ; A7B9
+    STA CellWrite               ; A7BB
+    JSR WriteGridCell           ; A7BE
+    JSR AddScore100             ; A7C1
+    JSR DrawScoreCopy           ; A7C4
+    LDA #$12                    ; A7C7
+    STA SndRequest              ; A7C9
+    LDA #$02                    ; A7CC
+    JSR SetObjectAction         ; A7CE
+B141_A7D1:
+    RTS                         ; A7D1
+B141_A7D2:
+    LDA Type5FallPixels         ; A7D2
+    STA ObjYLo,X                ; A7D5
+    LDA Type5Row                ; A7D8
+    STA CellRow                 ; A7DB
+    LDA Type5Column             ; A7DE
+    STA CellColumn              ; A7E1
+    LDA #$04                    ; A7E4
+    STA CellWrite               ; A7E6
+    JSR DrawCellBlockA88        ; A7E9
+    LDA #$11                    ; A7EC
+    STA SndRequest              ; A7EE
+    LDA #$00                    ; A7F1
+    JSR SetObjectAction         ; A7F3
+    RTS                         ; A7F6
 B141_A7F7:
 ; data region $2827F7-$2827FA (table): bank 141: object action record at $A7F7 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_A801             ; A7F7
@@ -870,8 +985,10 @@ B141_A7F7:
     .byte $FF
 B141_A801:
 ; data region $282801-$282804 (code): bank 141: object handler code from $A801, the handler word of the action record at $A7F7, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $20,$56,$BE,$60
+    JSR B141_BE56               ; A801
+    RTS                         ; A804
 B141_A805:
+; data region $282805-$282805 (table): first byte of a data block right after an RTS: the word at file $28200D points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr B141_A807             ; A805
 B141_A807:
     .addr B141_A809             ; A807
@@ -964,19 +1081,66 @@ B141_A8C6:
     .byte $24
 B141_A8CF:
 ; data region $2828CF-$282904 (code): bank 141 $A8CF-$A904: handler $A8CF of action record $A8C6 (entry 1 of the action list $A809; the record's other bytes are read in the recordings), run by EVTRunFun's JMP ($0004); decodes cleanly (RTS at $A8F5, then JSR StopObjectY and the level target check against $BF22 by LevelIndex)
-    .byte $AD,$A9,$05,$8D,$73,$05,$AD,$A8,$05,$8D,$74,$05,$20,$2E,$BB,$BD
-    .byte $68,$08,$CD,$AB,$05,$B0,$10,$A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62
-    .byte $0D,$A9,$00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$A9,$05,$8D,$73,$05
-    .byte $AD,$A8,$05,$8D,$74,$05
+    LDA Type6Row                ; A8CF
+    STA CellRow                 ; A8D2
+    LDA Type6Column             ; A8D5
+    STA CellColumn              ; A8D8
+    JSR CheckFallingObjectHit   ; A8DB
+    LDA ObjYLo,X                ; A8DE
+    CMP Type6FallPixels         ; A8E1
+    BCS B141_A8F6               ; A8E4
+    LDA #$40                    ; A8E6
+    STA ObjAccelYFrac,X         ; A8E8
+    LDA #$00                    ; A8EB
+    STA ObjAccelYLo,X           ; A8ED
+    LDA #$00                    ; A8F0
+    STA ObjAccelYHi,X           ; A8F2
+    RTS                         ; A8F5
+B141_A8F6:
+    JSR StopObjectY             ; A8F6
+    LDA Type6Row                ; A8F9
+    STA CellRow                 ; A8FC
+    LDA Type6Column             ; A8FF
+    STA CellColumn              ; A902
 ; data region $282905-$282906 (code): bank 141 $A905-$A906: opcode and low operand byte of LDA $057C (LevelIndex) at $A905 in the handler $A8CF of action record $A8C6, between the two parts of that handler noted at $A8CF and $A907 (STA $0574 at $A902 before it, ASL A / TAY / LDA $BF22,Y after it); reached in line; the handler did not run in the recordings: $A905 is flagged only by the discarded read of the page-crossing branch at $A99C and $A906 by the one at $A9C2
-    .byte $AD,$7C
-; data region $282907-$28295F (code): bank 141 $A907-$A95F: the rest of handler $A8CF (target-cell table $BF22 by LevelIndex, JSR $B84E/$BDC1/$BDEB/$B393/$BF38, RTS at $A93A and $A95F); $A905-$A906 are the line for $282905
-    .byte $05,$0A,$A8,$B9,$22,$BF,$CD,$74,$05,$D0,$29,$B9,$23,$BF,$CD,$73
-    .byte $05,$D0,$21,$AD,$CD,$05,$F0,$1B,$CE,$CD,$05,$A9,$11,$8D,$94,$05
-    .byte $20,$4E,$B8,$20,$C1,$BD,$20,$EB,$BD,$A9,$12,$8D,$5F,$0F,$A9,$02
-    .byte $20,$38,$BF,$60,$AD,$AB,$05,$9D,$68,$08,$AD,$A9,$05,$8D,$73,$05
-    .byte $AD,$A8,$05,$8D,$74,$05,$A9,$14,$8D,$94,$05,$20,$93,$B3,$A9,$11
-    .byte $8D,$5F,$0F,$A9,$00,$20,$38,$BF,$60
+    LDA LevelIndex              ; A905
+    ASL A                       ; A908
+    TAY                         ; A909
+    LDA B141_BF22,Y             ; A90A
+    CMP CellColumn              ; A90D
+    BNE B141_A93B               ; A910
+    LDA B141_BF23,Y             ; A912
+    CMP CellRow                 ; A915
+    BNE B141_A93B               ; A918
+    LDA LevelNoExitCheck        ; A91A
+    BEQ B141_A93A               ; A91D
+    DEC LevelNoExitCheck        ; A91F
+    LDA #$11                    ; A922
+    STA CellWrite               ; A924
+    JSR WriteGridCell           ; A927
+    JSR AddScore100             ; A92A
+    JSR DrawScoreCopy           ; A92D
+    LDA #$12                    ; A930
+    STA SndRequest              ; A932
+    LDA #$02                    ; A935
+    JSR SetObjectAction         ; A937
+B141_A93A:
+    RTS                         ; A93A
+B141_A93B:
+    LDA Type6FallPixels         ; A93B
+    STA ObjYLo,X                ; A93E
+    LDA Type6Row                ; A941
+    STA CellRow                 ; A944
+    LDA Type6Column             ; A947
+    STA CellColumn              ; A94A
+    LDA #$14                    ; A94D
+    STA CellWrite               ; A94F
+    JSR DrawCellBlockA88        ; A952
+    LDA #$11                    ; A955
+    STA SndRequest              ; A957
+    LDA #$00                    ; A95A
+    JSR SetObjectAction         ; A95C
+    RTS                         ; A95F
 B141_A960:
 ; data region $282960-$282963 (table): bank 141: object action record at $A960 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_A96A             ; A960
@@ -989,7 +1153,8 @@ B141_A960:
     .byte $FF
 B141_A96A:
 ; data region $28296A-$28296D (code): bank 141: object handler code from $A96A, the handler word of the action record at $A960, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $20,$56,$BE,$60
+    JSR B141_BE56               ; A96A
+    RTS                         ; A96D
 B141_A96E:
     .addr B141_A970             ; A96E
 B141_A970:
@@ -1054,9 +1219,8 @@ B141_A9AB:
     LDA #$03                    ; A9FB
     STA ObjHitClass,X           ; A9FD
 ; data region $282A00-$282A00 (code): bank 141 $AA00: opcode byte of LDA #$01 at $AA00, the instruction after the decoded STA $0AF2,X at $A9FD, which falls into it (the rest is noted at $AA01); not executed in the recordings: $AA00 is flagged only by the discarded read of the page-crossing branch at $AAEF
-    .byte $A9
-; data region $282A01-$282A04 (code): code that decoded code at $A9FD (bank 141) branches, falls or calls into; not decoded by disasm.py
-    .byte $01,$20,$38,$BF
+    LDA #$01                    ; AA00
+    JSR SetObjectAction         ; AA02
 B141_AA05:
     RTS                         ; AA05
 B141_AA06:
@@ -1085,16 +1249,65 @@ B141_AA2F:
     .byte $24
 B141_AA38:
 ; data region $282A38-$282AC8 (code): bank 141: object handler code from $AA38, the handler word of the action record at $AA2F, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $AD,$AD,$05,$8D,$73,$05,$AD,$AC,$05,$8D,$74,$05,$20,$2E,$BB,$BD
-    .byte $68,$08,$CD,$AF,$05,$B0,$10,$A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62
-    .byte $0D,$A9,$00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$AD,$05,$8D,$73,$05
-    .byte $AD,$AC,$05,$8D,$74,$05,$AD,$7C,$05,$0A,$A8,$B9,$22,$BF,$CD,$74
-    .byte $05,$D0,$29,$B9,$23,$BF,$CD,$73,$05,$D0,$21,$AD,$CD,$05,$F0,$1B
-    .byte $CE,$CD,$05,$A9,$11,$8D,$94,$05,$20,$4E,$B8,$20,$C1,$BD,$20,$EB
-    .byte $BD,$A9,$12,$8D,$5F,$0F,$A9,$02,$20,$38,$BF,$60,$AD,$AF,$05,$9D
-    .byte $68,$08,$AD,$AD,$05,$8D,$73,$05,$AD,$AC,$05,$8D,$74,$05,$A9,$24
-    .byte $8D,$94,$05,$20,$93,$B3,$A9,$11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF
-    .byte $60
+    LDA Type7Row                ; AA38
+    STA CellRow                 ; AA3B
+    LDA Type7Column             ; AA3E
+    STA CellColumn              ; AA41
+    JSR CheckFallingObjectHit   ; AA44
+    LDA ObjYLo,X                ; AA47
+    CMP Type7FallPixels         ; AA4A
+    BCS B141_AA5F               ; AA4D
+    LDA #$40                    ; AA4F
+    STA ObjAccelYFrac,X         ; AA51
+    LDA #$00                    ; AA54
+    STA ObjAccelYLo,X           ; AA56
+    LDA #$00                    ; AA59
+    STA ObjAccelYHi,X           ; AA5B
+    RTS                         ; AA5E
+B141_AA5F:
+    JSR StopObjectY             ; AA5F
+    LDA Type7Row                ; AA62
+    STA CellRow                 ; AA65
+    LDA Type7Column             ; AA68
+    STA CellColumn              ; AA6B
+    LDA LevelIndex              ; AA6E
+    ASL A                       ; AA71
+    TAY                         ; AA72
+    LDA B141_BF22,Y             ; AA73
+    CMP CellColumn              ; AA76
+    BNE B141_AAA4               ; AA79
+    LDA B141_BF23,Y             ; AA7B
+    CMP CellRow                 ; AA7E
+    BNE B141_AAA4               ; AA81
+    LDA LevelNoExitCheck        ; AA83
+    BEQ B141_AAA3               ; AA86
+    DEC LevelNoExitCheck        ; AA88
+    LDA #$11                    ; AA8B
+    STA CellWrite               ; AA8D
+    JSR WriteGridCell           ; AA90
+    JSR AddScore100             ; AA93
+    JSR DrawScoreCopy           ; AA96
+    LDA #$12                    ; AA99
+    STA SndRequest              ; AA9B
+    LDA #$02                    ; AA9E
+    JSR SetObjectAction         ; AAA0
+B141_AAA3:
+    RTS                         ; AAA3
+B141_AAA4:
+    LDA Type7FallPixels         ; AAA4
+    STA ObjYLo,X                ; AAA7
+    LDA Type7Row                ; AAAA
+    STA CellRow                 ; AAAD
+    LDA Type7Column             ; AAB0
+    STA CellColumn              ; AAB3
+    LDA #$24                    ; AAB6
+    STA CellWrite               ; AAB8
+    JSR DrawCellBlockA88        ; AABB
+    LDA #$11                    ; AABE
+    STA SndRequest              ; AAC0
+    LDA #$00                    ; AAC3
+    JSR SetObjectAction         ; AAC5
+    RTS                         ; AAC8
 B141_AAC9:
 ; data region $282AC9-$282ACC (table): bank 141: object action record at $AAC9 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_AAD3             ; AAC9
@@ -1107,7 +1320,8 @@ B141_AAC9:
     .byte $FF
 B141_AAD3:
 ; data region $282AD3-$282AD6 (code): bank 141: object handler code from $AAD3, the handler word of the action record at $AAC9, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $20,$56,$BE,$60
+    JSR B141_BE56               ; AAD3
+    RTS                         ; AAD6
 B141_AAD7:
     .addr B141_AAD9             ; AAD7
 B141_AAD9:
@@ -1201,16 +1415,65 @@ B141_AB98:
     .byte $24
 B141_ABA1:
 ; data region $282BA1-$282C31 (code): bank 141: object handler code from $ABA1, the handler word of the action record at $AB98, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E; single stray data read at $AC08 (no reader known; a dummy read)
-    .byte $AD,$B1,$05,$8D,$73,$05,$AD,$B0,$05,$8D,$74,$05,$20,$2E,$BB,$BD
-    .byte $68,$08,$CD,$B3,$05,$B0,$10,$A9,$40,$9D,$48,$0D,$A9,$00,$9D,$62
-    .byte $0D,$A9,$00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$B1,$05,$8D,$73,$05
-    .byte $AD,$B0,$05,$8D,$74,$05,$AD,$7C,$05,$0A,$A8,$B9,$22,$BF,$CD,$74
-    .byte $05,$D0,$29,$B9,$23,$BF,$CD,$73,$05,$D0,$21,$AD,$CD,$05,$F0,$1B
-    .byte $CE,$CD,$05,$A9,$11,$8D,$94,$05,$20,$4E,$B8,$20,$C1,$BD,$20,$EB
-    .byte $BD,$A9,$12,$8D,$5F,$0F,$A9,$02,$20,$38,$BF,$60,$AD,$B3,$05,$9D
-    .byte $68,$08,$AD,$B1,$05,$8D,$73,$05,$AD,$B0,$05,$8D,$74,$05,$A9,$34
-    .byte $8D,$94,$05,$20,$93,$B3,$A9,$11,$8D,$5F,$0F,$A9,$00,$20,$38,$BF
-    .byte $60
+    LDA Type8Row                ; ABA1
+    STA CellRow                 ; ABA4
+    LDA Type8Column             ; ABA7
+    STA CellColumn              ; ABAA
+    JSR CheckFallingObjectHit   ; ABAD
+    LDA ObjYLo,X                ; ABB0
+    CMP Type8FallPixels         ; ABB3
+    BCS B141_ABC8               ; ABB6
+    LDA #$40                    ; ABB8
+    STA ObjAccelYFrac,X         ; ABBA
+    LDA #$00                    ; ABBD
+    STA ObjAccelYLo,X           ; ABBF
+    LDA #$00                    ; ABC2
+    STA ObjAccelYHi,X           ; ABC4
+    RTS                         ; ABC7
+B141_ABC8:
+    JSR StopObjectY             ; ABC8
+    LDA Type8Row                ; ABCB
+    STA CellRow                 ; ABCE
+    LDA Type8Column             ; ABD1
+    STA CellColumn              ; ABD4
+    LDA LevelIndex              ; ABD7
+    ASL A                       ; ABDA
+    TAY                         ; ABDB
+    LDA B141_BF22,Y             ; ABDC
+    CMP CellColumn              ; ABDF
+    BNE B141_AC0D               ; ABE2
+    LDA B141_BF23,Y             ; ABE4
+    CMP CellRow                 ; ABE7
+    BNE B141_AC0D               ; ABEA
+    LDA LevelNoExitCheck        ; ABEC
+    BEQ B141_AC0C               ; ABEF
+    DEC LevelNoExitCheck        ; ABF1
+    LDA #$11                    ; ABF4
+    STA CellWrite               ; ABF6
+    JSR WriteGridCell           ; ABF9
+    JSR AddScore100             ; ABFC
+    JSR DrawScoreCopy           ; ABFF
+    LDA #$12                    ; AC02
+    STA SndRequest              ; AC04
+    LDA #$02                    ; AC07
+    JSR SetObjectAction         ; AC09
+B141_AC0C:
+    RTS                         ; AC0C
+B141_AC0D:
+    LDA Type8FallPixels         ; AC0D
+    STA ObjYLo,X                ; AC10
+    LDA Type8Row                ; AC13
+    STA CellRow                 ; AC16
+    LDA Type8Column             ; AC19
+    STA CellColumn              ; AC1C
+    LDA #$34                    ; AC1F
+    STA CellWrite               ; AC21
+    JSR DrawCellBlockA88        ; AC24
+    LDA #$11                    ; AC27
+    STA SndRequest              ; AC29
+    LDA #$00                    ; AC2C
+    JSR SetObjectAction         ; AC2E
+    RTS                         ; AC31
 B141_AC32:
 ; data region $282C32-$282C35 (table): bank 141: object action record at $AC32 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_AC3C             ; AC32
@@ -1223,7 +1486,8 @@ B141_AC32:
     .byte $FF
 B141_AC3C:
 ; data region $282C3C-$282C3F (code): bank 141: object handler code from $AC3C, the handler word of the action record at $AC32, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $20,$56,$BE,$60
+    JSR B141_BE56               ; AC3C
+    RTS                         ; AC3F
 B141_AC40:
     .addr B141_AC42             ; AC40
 B141_AC42:
@@ -1343,8 +1607,17 @@ B141_AD18:
     .byte $16,$17
 B141_AD22:
 ; data region $282D22-$282D37 (code): bank 141: object handler code from $AD22, the handler word of the action record at $AD18, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $A9,$16,$8D,$5F,$0F,$A9,$00,$8D,$D0,$05,$20,$E3,$ED,$F0,$01,$60
-    .byte $A9,$03,$20,$38,$BF,$60
+    LDA #$16                    ; AD22
+    STA SndRequest              ; AD24
+    LDA #$00                    ; AD27
+    STA HitCause                ; AD29
+    JSR CheckAnimLastTick       ; AD2C
+    BEQ B141_AD32               ; AD2F
+    RTS                         ; AD31
+B141_AD32:
+    LDA #$03                    ; AD32
+    JSR SetObjectAction         ; AD34
+    RTS                         ; AD37
 B141_AD38:
 ; data region $282D38-$282D3B (table): bank 141: object action record at $AD38 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_AD42             ; AD38
@@ -1357,7 +1630,9 @@ B141_AD38:
     .byte $FF
 B141_AD42:
 ; data region $282D42-$282D47 (code): bank 141: object handler code from $AD42, the handler word of the action record at $AD38, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $A9,$00,$9D,$F2,$0A,$60
+    LDA #$00                    ; AD42
+    STA ObjHitClass,X           ; AD44
+    RTS                         ; AD47
 B141_AD48:
     .addr B141_AD4A             ; AD48
 B141_AD4A:
@@ -1577,9 +1852,9 @@ B141_AF08:
     BEQ B141_AF19               ; AF0F
     CMP #$06                    ; AF11
 ; data region $282F13-$282F13 (code): bank 141 $AF13: opcode byte of BEQ $AF19 at $AF13, the instruction after the decoded CMP #$06 at $AF11, which falls into it (the rest is noted at $AF14); not executed in the recordings: $AF13 is flagged only by the discarded read of the page-crossing branch at $AFEE
-    .byte $F0
-; data region $282F14-$282F18 (code): code reached by the fall-through of the instruction at $AF11 (bank 141) (decoded code) at $AF13; not decoded by disasm.py; single stray data read at $AF13 (no reader known; a dummy read)
-    .byte $04,$C9,$04,$D0,$49
+    BEQ B141_AF19               ; AF13
+    CMP #$04                    ; AF15
+    BNE B141_AF62               ; AF17
 B141_AF19:
     DEC TypeCSavedColumn        ; AF19
     DEC TypeCSavedRow           ; AF1C
@@ -1611,8 +1886,11 @@ B141_AF4B:
     JMP B141_ADED               ; AF5E
 B141_AF61:
     RTS                         ; AF61
+B141_AF62:
 ; data region $282F62-$282F68 (code): code reached by the fall-through of the instruction at $AF11 (bank 141) (decoded code) at $AF13; not decoded by disasm.py; single stray data read at $AF13 (no reader known; a dummy read)
-    .byte $20,$7D,$BF,$20,$D9,$BE,$60
+    JSR StopObjectSaveTypeCCell ; AF62
+    JSR ChooseTypeCVerticalDirection; AF65
+    RTS                         ; AF68
 B141_AF69:
 ; data region $282F69-$282F6C (table): bank 141: object action record at $AF69 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_AF73             ; AF69
@@ -1623,8 +1901,17 @@ B141_AF69:
     .byte $22,$23
 B141_AF73:
 ; data region $282F73-$282F88 (code): bank 141: object handler code from $AF73, the handler word of the action record at $AF69, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $A9,$16,$8D,$5F,$0F,$A9,$00,$8D,$D0,$05,$20,$E3,$ED,$F0,$01,$60
-    .byte $A9,$03,$20,$38,$BF,$60
+    LDA #$16                    ; AF73
+    STA SndRequest              ; AF75
+    LDA #$00                    ; AF78
+    STA HitCause                ; AF7A
+    JSR CheckAnimLastTick       ; AF7D
+    BEQ B141_AF83               ; AF80
+    RTS                         ; AF82
+B141_AF83:
+    LDA #$03                    ; AF83
+    JSR SetObjectAction         ; AF85
+    RTS                         ; AF88
 B141_AF89:
 ; data region $282F89-$282F8C (table): bank 141: object action record at $AF89 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_AF92             ; AF89
@@ -1635,7 +1922,9 @@ B141_AF89:
     .byte $FF
 B141_AF92:
 ; data region $282F92-$282F97 (code): bank 141: object handler code from $AF92, the handler word of the action record at $AF89, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $A9,$00,$9D,$F2,$0A,$60
+    LDA #$00                    ; AF92
+    STA ObjHitClass,X           ; AF94
+    RTS                         ; AF97
 B141_AF98:
     .addr B141_AF9A             ; AF98
 B141_AF9A:
@@ -1703,11 +1992,37 @@ B141_B014:
     .byte $25
 B141_B01D:
 ; data region $28301D-$28306B (code): bank 141: object handler code from $B01D, the handler word of the action record at $B014, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E; single stray data read at $B020 (no reader known; a dummy read)
-    .byte $AD,$B8,$05,$8D,$73,$05,$AD,$B7,$05,$8D,$74,$05,$20,$2E,$BB,$BD
-    .byte $68,$08,$CD,$BA,$05,$B0,$10,$A9,$30,$9D,$48,$0D,$A9,$00,$9D,$62
-    .byte $0D,$A9,$00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$BA,$05,$9D,$68,$08
-    .byte $AD,$B8,$05,$18,$6D,$B9,$05,$8D,$B8,$05,$AD,$B8,$05,$8D,$73,$05
-    .byte $AD,$B7,$05,$8D,$74,$05,$20,$1D,$B4,$A9,$02,$20,$38,$BF,$60
+    LDA TypeDRow                ; B01D
+    STA CellRow                 ; B020
+    LDA TypeDColumn             ; B023
+    STA CellColumn              ; B026
+    JSR CheckFallingObjectHit   ; B029
+    LDA ObjYLo,X                ; B02C
+    CMP TypeDFallPixels         ; B02F
+    BCS B141_B044               ; B032
+    LDA #$30                    ; B034
+    STA ObjAccelYFrac,X         ; B036
+    LDA #$00                    ; B039
+    STA ObjAccelYLo,X           ; B03B
+    LDA #$00                    ; B03E
+    STA ObjAccelYHi,X           ; B040
+    RTS                         ; B043
+B141_B044:
+    JSR StopObjectY             ; B044
+    LDA TypeDFallPixels         ; B047
+    STA ObjYLo,X                ; B04A
+    LDA TypeDRow                ; B04D
+    CLC                         ; B050
+    ADC TypeDFallCells          ; B051
+    STA TypeDRow                ; B054
+    LDA TypeDRow                ; B057
+    STA CellRow                 ; B05A
+    LDA TypeDColumn             ; B05D
+    STA CellColumn              ; B060
+    JSR DrawCellType1           ; B063
+    LDA #$02                    ; B066
+    JSR SetObjectAction         ; B068
+    RTS                         ; B06B
 B141_B06C:
 ; data region $28306C-$28306F (table): bank 141: object action record at $B06C (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_B076             ; B06C
@@ -1718,9 +2033,22 @@ B141_B06C:
     .byte $22,$23
 B141_B076:
 ; data region $283076-$28309A (code): bank 141: object handler code from $B076, the handler word of the action record at $B06C, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $A9,$16,$8D,$5F,$0F,$20,$E3,$ED,$F0,$01,$60,$A9,$00,$9D,$F2,$0A
-    .byte $AD,$B8,$05,$8D,$C4,$05,$AD,$B7,$05,$8D,$C3,$05,$20,$07,$BD,$A9
-    .byte $03,$20,$38,$BF,$60
+    LDA #$16                    ; B076
+    STA SndRequest              ; B078
+    JSR CheckAnimLastTick       ; B07B
+    BEQ B141_B081               ; B07E
+    RTS                         ; B080
+B141_B081:
+    LDA #$00                    ; B081
+    STA ObjHitClass,X           ; B083
+    LDA TypeDRow                ; B086
+    STA TargetCellRow           ; B089
+    LDA TypeDColumn             ; B08C
+    STA TargetCellColumn        ; B08F
+    JSR ClearCellsAroundTarget  ; B092
+    LDA #$03                    ; B095
+    JSR SetObjectAction         ; B097
+    RTS                         ; B09A
 B141_B09B:
 ; data region $28309B-$28309E (table): bank 141: object action record at $B09B (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_B0A4             ; B09B
@@ -1731,7 +2059,7 @@ B141_B09B:
     .byte $FF
 B141_B0A4:
 ; data region $2830A4-$2830A4 (code): bank 141: object handler code from $B0A4, the handler word of the action record at $B09B, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $60
+    RTS                         ; B0A4
 B141_B0A5:
     .addr B141_B0A7             ; B0A5
 B141_B0A7:
@@ -1799,11 +2127,37 @@ B141_B121:
     .byte $25
 B141_B12A:
 ; data region $28312A-$283178 (code): bank 141: object handler code from $B12A, the handler word of the action record at $B121, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $AD,$BC,$05,$8D,$73,$05,$AD,$BB,$05,$8D,$74,$05,$20,$2E,$BB,$BD
-    .byte $68,$08,$CD,$BE,$05,$B0,$10,$A9,$30,$9D,$48,$0D,$A9,$00,$9D,$62
-    .byte $0D,$A9,$00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$BE,$05,$9D,$68,$08
-    .byte $AD,$BC,$05,$18,$6D,$BD,$05,$8D,$BC,$05,$AD,$BC,$05,$8D,$73,$05
-    .byte $AD,$BB,$05,$8D,$74,$05,$20,$1D,$B4,$A9,$02,$20,$38,$BF,$60
+    LDA TypeERow                ; B12A
+    STA CellRow                 ; B12D
+    LDA TypeEColumn             ; B130
+    STA CellColumn              ; B133
+    JSR CheckFallingObjectHit   ; B136
+    LDA ObjYLo,X                ; B139
+    CMP TypeEFallPixels         ; B13C
+    BCS B141_B151               ; B13F
+    LDA #$30                    ; B141
+    STA ObjAccelYFrac,X         ; B143
+    LDA #$00                    ; B146
+    STA ObjAccelYLo,X           ; B148
+    LDA #$00                    ; B14B
+    STA ObjAccelYHi,X           ; B14D
+    RTS                         ; B150
+B141_B151:
+    JSR StopObjectY             ; B151
+    LDA TypeEFallPixels         ; B154
+    STA ObjYLo,X                ; B157
+    LDA TypeERow                ; B15A
+    CLC                         ; B15D
+    ADC TypeEFallCells          ; B15E
+    STA TypeERow                ; B161
+    LDA TypeERow                ; B164
+    STA CellRow                 ; B167
+    LDA TypeEColumn             ; B16A
+    STA CellColumn              ; B16D
+    JSR DrawCellType1           ; B170
+    LDA #$02                    ; B173
+    JSR SetObjectAction         ; B175
+    RTS                         ; B178
 B141_B179:
 ; data region $283179-$28317C (table): bank 141: object action record at $B179 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_B183             ; B179
@@ -1814,9 +2168,22 @@ B141_B179:
     .byte $22,$23
 B141_B183:
 ; data region $283183-$2831A7 (code): bank 141: object handler code from $B183, the handler word of the action record at $B179, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $A9,$16,$8D,$5F,$0F,$20,$E3,$ED,$F0,$01,$60,$A9,$00,$9D,$F2,$0A
-    .byte $AD,$BC,$05,$8D,$C4,$05,$AD,$BB,$05,$8D,$C3,$05,$20,$07,$BD,$A9
-    .byte $03,$20,$38,$BF,$60
+    LDA #$16                    ; B183
+    STA SndRequest              ; B185
+    JSR CheckAnimLastTick       ; B188
+    BEQ B141_B18E               ; B18B
+    RTS                         ; B18D
+B141_B18E:
+    LDA #$00                    ; B18E
+    STA ObjHitClass,X           ; B190
+    LDA TypeERow                ; B193
+    STA TargetCellRow           ; B196
+    LDA TypeEColumn             ; B199
+    STA TargetCellColumn        ; B19C
+    JSR ClearCellsAroundTarget  ; B19F
+    LDA #$03                    ; B1A2
+    JSR SetObjectAction         ; B1A4
+    RTS                         ; B1A7
 B141_B1A8:
 ; data region $2831A8-$2831AB (table): bank 141: object action record at $B1A8 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_B1B1             ; B1A8
@@ -1827,7 +2194,7 @@ B141_B1A8:
     .byte $FF
 B141_B1B1:
 ; data region $2831B1-$2831B1 (code): bank 141: object handler code from $B1B1, the handler word of the action record at $B1A8, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $60
+    RTS                         ; B1B1
 B141_B1B2:
     .addr B141_B1B4             ; B1B2
 B141_B1B4:
@@ -1879,9 +2246,11 @@ B141_B1F9:
     LDA TypeFColumn             ; B21A
     STA CellColumn              ; B21D
 ; data region $283220-$283220 (code): bank 141 $B220: opcode byte of JSR $B41D at $B220, the instruction after the decoded STA $0574 at $B21D, which falls into it (the rest is noted at $B221); not executed in the recordings: $B220 is flagged only by the discarded read of the page-crossing branch at $B2FA
-    .byte $20
-; data region $283221-$28322C (code): code that decoded code at $B21D (bank 141) branches, falls or calls into; not decoded by disasm.py
-    .byte $1D,$B4,$A9,$09,$9D,$F2,$0A,$A9,$01,$20,$38,$BF
+    JSR DrawCellType1           ; B220
+    LDA #$09                    ; B223
+    STA ObjHitClass,X           ; B225
+    LDA #$01                    ; B228
+    JSR SetObjectAction         ; B22A
 B141_B22D:
     RTS                         ; B22D
 B141_B22E:
@@ -1894,11 +2263,37 @@ B141_B22E:
     .byte $25
 B141_B237:
 ; data region $283237-$283285 (code): bank 141: object handler code from $B237, the handler word of the action record at $B22E, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $AD,$C0,$05,$8D,$73,$05,$AD,$BF,$05,$8D,$74,$05,$20,$2E,$BB,$BD
-    .byte $68,$08,$CD,$C2,$05,$B0,$10,$A9,$30,$9D,$48,$0D,$A9,$00,$9D,$62
-    .byte $0D,$A9,$00,$9D,$7C,$0D,$60,$20,$5F,$EC,$AD,$C2,$05,$9D,$68,$08
-    .byte $AD,$C0,$05,$18,$6D,$C1,$05,$8D,$C0,$05,$AD,$C0,$05,$8D,$73,$05
-    .byte $AD,$BF,$05,$8D,$74,$05,$20,$1D,$B4,$A9,$02,$20,$38,$BF,$60
+    LDA TypeFRow                ; B237
+    STA CellRow                 ; B23A
+    LDA TypeFColumn             ; B23D
+    STA CellColumn              ; B240
+    JSR CheckFallingObjectHit   ; B243
+    LDA ObjYLo,X                ; B246
+    CMP TypeFFallPixels         ; B249
+    BCS B141_B25E               ; B24C
+    LDA #$30                    ; B24E
+    STA ObjAccelYFrac,X         ; B250
+    LDA #$00                    ; B253
+    STA ObjAccelYLo,X           ; B255
+    LDA #$00                    ; B258
+    STA ObjAccelYHi,X           ; B25A
+    RTS                         ; B25D
+B141_B25E:
+    JSR StopObjectY             ; B25E
+    LDA TypeFFallPixels         ; B261
+    STA ObjYLo,X                ; B264
+    LDA TypeFRow                ; B267
+    CLC                         ; B26A
+    ADC TypeFFallCells          ; B26B
+    STA TypeFRow                ; B26E
+    LDA TypeFRow                ; B271
+    STA CellRow                 ; B274
+    LDA TypeFColumn             ; B277
+    STA CellColumn              ; B27A
+    JSR DrawCellType1           ; B27D
+    LDA #$02                    ; B280
+    JSR SetObjectAction         ; B282
+    RTS                         ; B285
 B141_B286:
 ; data region $283286-$283289 (table): bank 141: object action record at $B286 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_B290             ; B286
@@ -1909,9 +2304,22 @@ B141_B286:
     .byte $22,$23
 B141_B290:
 ; data region $283290-$2832B4 (code): bank 141: object handler code from $B290, the handler word of the action record at $B286, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $A9,$16,$8D,$5F,$0F,$20,$E3,$ED,$F0,$01,$60,$A9,$00,$9D,$F2,$0A
-    .byte $AD,$C0,$05,$8D,$C4,$05,$AD,$BF,$05,$8D,$C3,$05,$20,$07,$BD,$A9
-    .byte $03,$20,$38,$BF,$60
+    LDA #$16                    ; B290
+    STA SndRequest              ; B292
+    JSR CheckAnimLastTick       ; B295
+    BEQ B141_B29B               ; B298
+    RTS                         ; B29A
+B141_B29B:
+    LDA #$00                    ; B29B
+    STA ObjHitClass,X           ; B29D
+    LDA TypeFRow                ; B2A0
+    STA TargetCellRow           ; B2A3
+    LDA TypeFColumn             ; B2A6
+    STA TargetCellColumn        ; B2A9
+    JSR ClearCellsAroundTarget  ; B2AC
+    LDA #$03                    ; B2AF
+    JSR SetObjectAction         ; B2B1
+    RTS                         ; B2B4
 B141_B2B5:
 ; data region $2832B5-$2832B8 (table): bank 141: object action record at $B2B5 (from an action list): +0/+1 handler, +2 frame time, +3 frame count, read by EVTCVTFun
     .addr B141_B2BE             ; B2B5
@@ -1922,7 +2330,7 @@ B141_B2B5:
     .byte $FF
 B141_B2BE:
 ; data region $2832BE-$2832BE (code): bank 141: object handler code from $B2BE, the handler word of the action record at $B2B5, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $60
+    RTS                         ; B2BE
 B141_B2BF:
     .addr B141_B2C1             ; B2BF
 B141_B2C1:
@@ -1949,7 +2357,9 @@ B141_B2D5:
     .byte $FF
 B141_B2DF:
 ; data region $2832DF-$2832E4 (code): bank 141: object handler code from $B2DF, the handler word of the action record at $B2D5, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $A9,$00,$9D,$F2,$0A,$60
+    LDA #$00                    ; B2DF
+    STA ObjHitClass,X           ; B2E1
+    RTS                         ; B2E4
 B141_B2E5:
     .addr B141_B2E7             ; B2E5
 B141_B2E7:
@@ -2462,7 +2872,8 @@ B141_B6E2:
     RTS                         ; B6E2
 B141_B6E3:
 ; data region $2836E3-$2836E6 (code): code that decoded code at $B6E0 (bank 141) branches, falls or calls into; not decoded by disasm.py
-    .byte $20,$61,$BF,$60
+    JSR B141_BF61               ; B6E3
+    RTS                         ; B6E6
 B141_B6E7:
     RTS                         ; B6E7
 CheckPlayerHitClass6:
@@ -2956,10 +3367,16 @@ B141_BAF9:
     AND #$0F                    ; BAFC
     CMP #$04                    ; BAFE
 ; data region $283B00-$283B00 (code): bank 141 $BB00: opcode byte of BNE $BB08 at $BB00, the instruction after the decoded CMP #$04 at $BAFE, which falls into it (the rest is noted at $BB01); not executed in the recordings: $BB00 is flagged only by the discarded read of the page-crossing branch at $BB8D
-    .byte $D0
-; data region $283B01-$283B17 (code): code reached by the fall-through of the instruction at $BAFE (bank 141) (decoded code) at $BB00; not decoded by disasm.py; single stray data read at $BB00 (no reader known; a dummy read)
-    .byte $06,$AD,$77,$05,$8D,$D4,$05,$AD,$C3,$05,$8D,$74,$05,$AD,$C4,$05
-    .byte $8D,$73,$05,$20,$1D,$B4,$60
+    BNE B141_BB08               ; BB00
+    LDA CellValue               ; BB02
+    STA CellTypeFound4          ; BB05
+B141_BB08:
+    LDA TargetCellColumn        ; BB08
+    STA CellColumn              ; BB0B
+    LDA TargetCellRow           ; BB0E
+    STA CellRow                 ; BB11
+    JSR DrawCellType1           ; BB14
+    RTS                         ; BB17
 CheckPlayerAtTargetCell:
 ; $05B4 = 1 (life lost) if the cell $05C3/$05C4 is the player's cell $057B/$057A
     LDA TargetCellColumn        ; BB18
@@ -3349,8 +3766,14 @@ B141_BE42:
 B141_BE43:
     .byte $0A,$02,$0A,$04,$0A,$06,$0A,$08,$0A,$0A,$0A,$0C,$0A,$0E,$0A,$10
     .byte $0A,$12,$0A
+B141_BE56:
 ; data region $283E56-$283E63 (code): bank 141: object handler code from $A350, the handler word of the action record at $A346, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    .byte $A9,$00,$9D,$68,$08,$9D,$B6,$08,$A9,$00,$9D,$F2,$0A,$60
+    LDA #$00                    ; BE56
+    STA ObjYLo,X                ; BE58
+    STA ObjXLo,X                ; BE5B
+    LDA #$00                    ; BE5E
+    STA ObjHitClass,X           ; BE60
+    RTS                         ; BE63
 B141_BE64:
     LDA #$00                    ; BE64
     STA TypeDtoFBelow           ; BE66
@@ -3481,11 +3904,22 @@ PlaceObjectAtCell:
     ADC #$08                    ; BF5B
     STA ObjYLo,X                ; BF5D
     RTS                         ; BF60
+B141_BF61:
 ; data region $283F61-$283F61 (code): bank 141 $BF61: opcode byte of LDA #$00 at $BF61, the first instruction of the routine $BF61 (the rest is noted at $BF62), called by JSR $BF61 at $B6E3 (code noted at $B6E3, reached by the decoded BCC at $B6E0); not executed in the recordings: $BF61 is flagged only by the discarded read after the RTS at $BF60
-    .byte $A9
-; data region $283F62-$283F7C (code): code that decoded code at $B6E0 (bank 141) branches, falls or calls into; not decoded by disasm.py
-    .byte $00,$85,$04,$A9,$0B,$85,$05,$A9,$DA,$85,$02,$A9,$03,$85,$03,$A9
-    .byte $06,$85,$06,$A9,$02,$85,$07,$20,$10,$D5,$60
+    LDA #$00                    ; BF61
+    STA $04                     ; BF63
+    LDA #$0B                    ; BF65
+    STA $05                     ; BF67
+    LDA #$DA                    ; BF69
+    STA $02                     ; BF6B
+    LDA #$03                    ; BF6D
+    STA $03                     ; BF6F
+    LDA #$06                    ; BF71
+    STA $06                     ; BF73
+    LDA #$02                    ; BF75
+    STA $07                     ; BF77
+    JSR QueueScreenBlockX2      ; BF79
+    RTS                         ; BF7C
 StopObjectSaveTypeCCell:
 ; StopObject, then the type C grid row/column $05C7/$05C6 saved in $05C9/$05C8
     JSR StopObject              ; BF7D

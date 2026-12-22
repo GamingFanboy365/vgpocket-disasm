@@ -1,5 +1,5 @@
 ; Smash Ball -- bank $127, file $24E000-$24FFFF, CPU $E000-$FFFF
-; code 4171 bytes, CPU data 32, graphics 0, untouched 6067
+; code 4282 bytes, CPU data 31, graphics 0, untouched 6063
 .segment "BANK_127"
 
 ; data region $24E000-$24E000 (unused): bank number byte $07 (the bank's place in the program block, like $06 at $126:$C000 and $04 at $124:$8000); no code reads $E000 (no operand for it in banks 124-127)
@@ -465,13 +465,62 @@ NmiVramBurstColumn:
     PLA                         ; E7F5
     STA PPUDATA                 ; E7F6
     PLA                         ; E7F9
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$A6,$3E,$9A,$60
+    STA PPUDATA                 ; E7FA
+    PLA                         ; E7FD
+    STA PPUDATA                 ; E7FE
+    PLA                         ; E801
+    STA PPUDATA                 ; E802
+    PLA                         ; E805
+    STA PPUDATA                 ; E806
+    PLA                         ; E809
+    STA PPUDATA                 ; E80A
+    PLA                         ; E80D
+    STA PPUDATA                 ; E80E
+    PLA                         ; E811
+    STA PPUDATA                 ; E812
+    PLA                         ; E815
+    STA PPUDATA                 ; E816
+    PLA                         ; E819
+    STA PPUDATA                 ; E81A
+    PLA                         ; E81D
+    STA PPUDATA                 ; E81E
+    PLA                         ; E821
+    STA PPUDATA                 ; E822
+    PLA                         ; E825
+    STA PPUDATA                 ; E826
+    PLA                         ; E829
+    STA PPUDATA                 ; E82A
+    PLA                         ; E82D
+    STA PPUDATA                 ; E82E
+    PLA                         ; E831
+    STA PPUDATA                 ; E832
+    PLA                         ; E835
+    STA PPUDATA                 ; E836
+    PLA                         ; E839
+    STA PPUDATA                 ; E83A
+    PLA                         ; E83D
+    STA PPUDATA                 ; E83E
+    PLA                         ; E841
+    STA PPUDATA                 ; E842
+    PLA                         ; E845
+    STA PPUDATA                 ; E846
+    PLA                         ; E849
+    STA PPUDATA                 ; E84A
+    PLA                         ; E84D
+    STA PPUDATA                 ; E84E
+    PLA                         ; E851
+    STA PPUDATA                 ; E852
+    PLA                         ; E855
+    STA PPUDATA                 ; E856
+    PLA                         ; E859
+    STA PPUDATA                 ; E85A
+    PLA                         ; E85D
+    STA PPUDATA                 ; E85E
+    PLA                         ; E861
+    STA PPUDATA                 ; E862
+    LDX NmiSavedSP              ; E865
+    TXS                         ; E867
+    RTS                         ; E868
 ; data region $24E869-$24E8CE (unused): never-run library code: $E869 (a nametable address in $04/$05 from (($20 + $17) / 8) & $1F shifted left and (($1F + $16) / 8) & $1F * 2 added, plus $20 in the high byte; RTS $E8A8) and $E8A9 (JSR $E869, then queue the address, a count of 1 and the tile word $00/$01 in the buffer $0300,Y with pointer $32; RTS $E8CE); no JSR/JMP operand, word or immediate pair in banks 124-127 gives $E869 or $E8A9 except the JSR at $E8A9
     .byte $A5,$20,$18,$65,$17,$4A,$4A,$4A,$29,$1F,$85,$04,$A9,$00,$85,$05
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05

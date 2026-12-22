@@ -1,0 +1,226 @@
+; Chuck Holes: verdicts on decoded code that no recording ran (see README.md)
+2805A0 2805A3 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280666 280670 dead ; read: used only when an effect cuts into song $04, and only a start-up state that is never entered requests $04
+2806DE 2806E5 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+28070E 280732 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280739 280741 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280761 280771 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280793 28079C dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280808 280812 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280818 28085D dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+28088E 280896 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+2808A2 2808AE dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+2808B3 2808DD dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280900 280905 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+28090E 2809FA dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280A2D 280AEC dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280B71 280B7B dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280B7F 280B83 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280B8D 280B8E dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280BD9 280BDF dead ; read: sound driver: used only by song $04, requested only in a start-up state that is never entered
+280C08 280C0A dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280C1B 280C1C dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280C1F 280C4D dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280C5B 280C63 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280C64 280C80 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280D0C 280D0F dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280D16 280D22 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280D3A 280D42 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280D86 280DCC dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280DD3 280DE4 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280DE5 280DF8 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280E1E 280E32 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280E61 280E65 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280E97 280EA4 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280ED4 280EE0 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280EE5 280EE9 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280F05 280F0A dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280F5B 280F88 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280F91 280F9E dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280FA2 280FB2 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+280FC7 281069 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+2810DA 2810DD dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+2810FD 281108 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+281122 28116D dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+2811D9 2811E2 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+2811F2 2811FF dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+28124E 281260 dead ; read: sound driver: no song or effect of Chuck Holes uses this command or note type
+281280 281297 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+281297 28129A dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+28129A 2812B4 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+2812B9 2812C3 reachable ; read: counts how long the power button is held down (up to 255 frames)
+2812F1 28130E reachable ; read: three minutes without a button press, the unit switches itself off
+282094 282099 reachable ; read: Chuck Holes: an object of kind 4 is pushed up onto a marked cell
+2820EE 2820F5 reachable ; forced: the player walks down onto a ball (types 5-8), and the cell beyond it is compared with the exit
+2820FC 282101 reachable ; read: Chuck Holes: an object is pushed down into an open cell
+282156 28215D reachable ; forced: Chuck Holes: an object is pushed left into an open cell
+282247 282256 reachable ; forced: Chuck Holes: the first boulder is pushed to the right
+282264 28226A reachable ; forced: a crystal (type 1) whose own cell was cleared by a neighbouring bomb blast disappears
+2822D9 2822EE reachable ; forced: a crystal (type 1) comes to rest on a bomb and sets it off
+282350 282354 reachable ; forced: Chuck Holes: an object of type 1 is removed after a bomb blast or on the exit
+28238B 282391 reachable ; forced: an object of type 2 whose cell was cleared by a neighbouring bomb blast disappears
+2823F1 282406 reachable ; forced: an object of type 2 comes to rest on a bomb and sets it off
+282468 28246C reachable ; forced: Chuck Holes: an object of type 2 is removed after a bomb blast or on the exit
+2824A3 2824A9 reachable ; read: an object of type 3 beside an exploding bomb in level 9 has its cell cleared and disappears
+282509 28250C reachable ; read: an object of type 3 rests on a bomb, as the layout of level 9 allows, and jumps to the blast code
+28250C 28251E reachable ; read: Chuck Holes: an object of type 3 rests on a bomb and sets it off
+282580 282584 reachable ; read: Chuck Holes: an object of type 3 has gone off with a bomb and is removed
+2825BB 2825C1 dead ; read: object type 4 beside a blast: type 4 shares a level with bombs only in level 9, where it lies on the bottom row away from the three bombs, and all three are needed to open the rocks in column 8
+282621 282632 dead ; read: object type 4 resting on a bomb: levels 1 and 3 have type 4 but no bombs, and in level 9 it already lies on the lowest row so it never falls on one
+282632 282636 dead ; read: Chuck Holes: end of the test for a type 4 object resting on a bomb, which no level makes possible
+282698 28269C dead ; read: Chuck Holes: removal of a type 4 object after a bomb blast, which no level makes possible
+2826D3 2826D9 reachable ; forced: a ball (type 5) whose cell was cleared by a neighbouring bomb blast disappears
+282748 28275D reachable ; forced: a ball (type 5) comes to rest on a bomb and sets it off
+28281F 28282E reachable ; read: Chuck Holes: the second object of kind 4 is pushed, levels 2, 3, 6 to 10 hold it
+28283C 282842 reachable ; read: an object of type 6 whose cell was cleared by a neighbouring bomb blast disappears
+28285B 28289C reachable ; forced: an object of type 6 starts to fall when the player digs under it (level 6)
+2828B1 2828C6 reachable ; forced: an object of type 6 comes to rest on a bomb and sets it off
+2828CF 282912 reachable ; forced: Chuck Holes: a ball of type 6 falls and lands
+282912 28293B reachable ; read: Chuck Holes: a ball of type 6 lands on the cell of the exit; level 3 opens its exit only after two balls, this one included, have done so
+28293B 282960 reachable ; forced: Chuck Holes: a ball of type 6 falls and lands
+28296A 28296E reachable ; forced: Chuck Holes: a ball of type 6 is removed after a bomb blast or on the exit
+282988 282997 reachable ; read: Chuck Holes: the third object of kind 4 is pushed, levels 2, 6, 8 and 10 hold it
+2829A5 2829AB reachable ; read: an object of type 7 whose cell was cleared by a neighbouring bomb blast disappears
+2829C4 282A00 reachable ; read: Chuck Holes: the third object of kind 4 falls into the dug out cells, levels 2, 6, 8 and 10 hold it
+282A00 282A05 reachable ; read: Chuck Holes: an object of type 7 starts to fall when the player digs under it
+282A1A 282A2F reachable ; forced: an object of type 7 comes to rest on a bomb and sets it off
+282A38 282AC9 reachable ; read: Chuck Holes: a ball of type 7 falls and lands; level 2 opens its exit only after four balls, this one included, have fallen onto it
+282AD3 282AD7 reachable ; forced: Chuck Holes: a ball of type 7 is removed after a bomb blast or on the exit
+282AF1 282B00 reachable ; read: Chuck Holes: the fourth object of kind 4 is pushed, level 2 holds it
+282B0E 282B14 dead ; read: object type 8 whose cell a blast cleared: type 8 (cell $34) is only in the map of level 2, which has no bombs
+282B2D 282B6E reachable ; forced: an object of type 8 starts to fall when the player digs under it (level 2)
+282B83 282B98 dead ; read: object type 8 resting on a bomb: type 8 (cell $34) is only in the map of level 2, which has no bombs
+282BA1 282C0D reachable ; forced: Chuck Holes: a ball of type 8 falls and lands on the exit
+282C0D 282C32 reachable ; read: Chuck Holes: a ball of type 8 lands on another cell than the exit
+282C3C 282C40 reachable ; forced: Chuck Holes: a ball of type 8 is removed after a bomb blast or on the exit
+282D22 282D38 reachable ; forced: Chuck Holes: the first chaser is hit by a falling ball
+282D42 282D48 reachable ; forced: Chuck Holes: the first chaser is hit by a falling ball
+282DA4 282DA7 reachable ; forced: Chuck Holes: the enemy is in a downward step
+282DAE 282DAF dead ; read: Chuck Holes: enemy step direction other than 1, 2, 4 and 8; only those are stored when a step starts
+282DED 282E33 reachable ; forced: the walking chaser finds its way up or down blocked by a stone, ball or bomb and turns, or starts to walk down
+282E7D 282E90 reachable ; forced: the chaser is about to turn left but a stone, ball or bomb is in that cell, and it looks for another way
+282E90 282E96 reachable ; read: the chaser is about to turn left but a stone, ball or bomb is in that cell, and it looks for another way
+282E96 282EA9 reachable ; forced: the chaser is about to turn left but a stone, ball or bomb is in that cell, and it looks for another way
+282EA9 282EAF reachable ; read: the chaser is about to turn left but a stone, ball or bomb is in that cell, and it looks for another way
+282EAF 282EC9 reachable ; forced: the chaser is about to turn left but a stone, ball or bomb is in that cell, and it looks for another way
+282F08 282F13 reachable ; forced: ran in scripted play of Chuck Holes, in SetTypeCMovingRight
+282F13 282F19 reachable ; forced: Chuck Holes: the second chaser finds an object in its way
+282F19 282F62 reachable ; read: the chaser is about to turn right but a stone, ball or bomb is in that cell, and it looks for another way
+282F62 282F69 reachable ; forced: Chuck Holes: the second chaser finds an object in its way
+282F73 282F89 reachable ; read: Chuck Holes: the second chaser, used from level 4 on, is hit by a falling ball
+282F92 282F98 reachable ; read: Chuck Holes: the second chaser, used from level 4 on, is hit by a falling ball and stays without a hit class
+282FB4 282FC9 reachable ; forced: the first bomb of a level removes itself after going off
+282FD0 282FDF reachable ; forced: Chuck Holes: the first object of kind 6 is pushed, levels 4 to 9 hold it
+282FF0 283013 reachable ; forced: the first bomb of a level falls when the player digs under it
+28301D 28306C reachable ; forced: Chuck Holes: the first bomb of a level falls and lands
+283076 28309B reachable ; forced: Chuck Holes: the first bomb of a level plays its blast
+2830A4 2830A5 reachable ; forced: Chuck Holes: return of the first bomb's handler
+2830C1 2830D6 reachable ; forced: the second bomb of a level removes itself after going off
+2830DD 2830EC reachable ; read: Chuck Holes: the second object of kind 6 is pushed, levels 4, 5, 6 and 9 hold it
+2830FD 283120 reachable ; forced: the second bomb of a level falls when the player digs under it
+28312A 283179 reachable ; forced: Chuck Holes: the second bomb of a level falls and lands
+283183 2831A8 reachable ; forced: Chuck Holes: the second bomb of a level plays its blast
+2831B1 2831B2 reachable ; forced: Chuck Holes: return of the second bomb's handler
+2831CE 2831E3 reachable ; forced: the third bomb of a level removes itself after going off
+2831EA 2831F9 reachable ; read: Chuck Holes: the third object of kind 6 is pushed, levels 6 and 9 hold it
+28320A 283220 reachable ; forced: Chuck Holes: the third object of kind 6 falls, levels 6 and 9 hold it
+283220 28322D reachable ; forced: Chuck Holes: the third bomb starts to fall
+283237 283286 reachable ; forced: Chuck Holes: the third bomb of a level falls and lands
+283290 2832B5 reachable ; forced: Chuck Holes: the third bomb of a level plays its blast
+2832BE 2832BF reachable ; forced: Chuck Holes: return of the third bomb's handler
+2832DF 2832E5 reachable ; forced: Chuck Holes: the third bomb's blast is over
+2833C9 2833FF reachable ; forced: a bomb goes off and the 2 x 2 blast picture is drawn at its cell
+2833FF 28340C reachable ; forced: a falling object that hits the chaser clears its cell
+28340C 28341D reachable ; read: a falling object hits the chaser on the cell where the exit stands, and the exit is written back into the grid
+2835B3 2835C1 reachable ; forced: Chuck Holes: the enemy starts a downward step
+283635 283641 reachable ; forced: ran in scripted play of Chuck Holes, in StopObject
+283692 283693 dead ; read: Chuck Holes: player step without a direction; every step starts with direction 1, 2, 4 or 8
+2836B2 2836BE reachable ; forced: the player touches a falling stone, ball or bomb from the side and loses a life
+2836E2 2836E3 reachable ; read: the player touches the exit object while the level's exit check is switched off
+2838F4 2838FA reachable ; read: Chuck Holes: the player stands right below this object, it does not fall
+283902 28390D reachable ; forced: Chuck Holes: the player is in the column of the second object of kind 4, levels 2, 3, 6 to 10 hold it
+28393E 28394D reachable ; forced: Chuck Holes: open cells below the second object of kind 4 are counted, levels 2, 3, 6 to 10 hold it
+28394E 283954 reachable ; read: Chuck Holes: the player stands right below this object, it does not fall
+28395C 283967 reachable ; forced: Chuck Holes: the player is in the column of the third object of kind 4, levels 2, 6, 8 and 10 hold it
+283998 2839A7 reachable ; read: Chuck Holes: open cells below the third object of kind 4 are counted, levels 2, 6, 8 and 10 hold it
+2839A8 2839AE reachable ; read: Chuck Holes: the player stands right below this object, it does not fall
+2839B6 2839C1 reachable ; forced: Chuck Holes: the player is in the column of the fourth object of kind 4, level 2 holds it
+2839F2 283A01 reachable ; forced: Chuck Holes: open cells below the fourth object of kind 4 are counted, level 2 holds it
+283A02 283A08 reachable ; read: Chuck Holes: the player stands right below this object, it does not fall
+283A3B 283AB7 reachable ; forced: a falling object hits a chaser: the cells beside it are cleared, 100 points are added and the chaser goes
+283AB7 283B00 reachable ; forced: a chaser is hit or a bomb goes off next to a cell with an object in it, and the cell is cleared
+283B00 283B18 reachable ; forced: ran in scripted play of Chuck Holes, in RecordCellTypeAndClear
+283B18 283B28 reachable ; forced: a bomb blast reaches a cell and compares it with the player's cell
+283B28 283B2D reachable ; read: the player stands beside a bomb that goes off and loses a life
+283B2D 283B2E reachable ; forced: return of the check whether a bomb blast reaches the player
+283B48 283B56 reachable ; read: a falling object hits a chaser of class 6
+283B56 283B64 reachable ; forced: a falling object hits the chaser of class 4
+283B73 283B87 reachable ; forced: the player steps up or down into a falling object and loses a life
+283B8F 283C00 reachable ; forced: the player touches the key (level 4 and later) and the rock belonging to it opens
+283C1F 283C2A reachable ; forced: ran in scripted play of Chuck Holes, in CountOpenCellsBelowTypeD
+283C57 283C66 reachable ; forced: ran in scripted play of Chuck Holes, in CountOpenCellsBelowTypeD
+283C6F 283C7A reachable ; forced: Chuck Holes: the player is in the column of the second object of kind 6, levels 4, 5, 6 and 9 hold it
+283CA7 283CB6 reachable ; forced: Chuck Holes: open cells below the second object of kind 6 are counted, levels 4, 5, 6 and 9 hold it
+283CBF 283CCA reachable ; forced: Chuck Holes: the player is in the column of the third object of kind 6, levels 6 and 9 hold it
+283CF7 283D06 reachable ; forced: Chuck Holes: open cells below the third object of kind 6 are counted, levels 6 and 9 hold it
+283D07 283DC1 reachable ; forced: a bomb goes off and its four neighbouring cells are cleared
+283DCC 283DDC reachable ; read: a chaser is hit when the hundreds digit is already 9, so the score passes 1000
+283DDC 283DEB dead ; read: the limit of 9999 points: levels, hits and time bonuses of all ten levels add up to far less than 9900, and the score starts again at 0 with each game
+283E76 283EC3 reachable ; forced: a falling object comes to rest and there is a bomb in the cell below it
+283EE7 283EED reachable ; forced: the chaser is on the player's row or below it and turns up
+283F01 283F07 reachable ; forced: Chuck Holes: the enemy goes on with a downward step
+283F21 283F22 dead ; read: Chuck Holes: enemy step without a direction; every step starts with direction 1, 2, 4 or 8
+28610B 286114 reachable ; forced: level 10 is finished and the END box is drawn
+2873F1 2873F7 reachable ; forced: the clock reaches 00 and the player loses a life
+28747F 28749F reachable ; forced: the time bonus carries into the hundreds and thousands of the score
+28749F 2874A5 dead ; read: the limit of 9999 points: levels, hits and time bonuses of all ten levels add up to far less than 9900, and the score starts again at 0 with each game
+2874C0 2874C9 reachable ; read: level 9 is finished and the level number shown becomes 10
+28759D 2875B9 reachable ; forced: level 10 is finished and the END box is drawn
+28D11C 28D151 dead ; read: nothing in Chuck Holes calls, jumps to or points to this code
+28D199 28D1A0 dead ; read: StateMajor3: entry of the jump table at $D163 for an index that never comes up
+28D1A4 28D240 dead ; read: game states $30 and $31: the state is only ever set to $10, $20, $31 and $40-$44 with major state 3 never entered, and nothing steps it up from $2x
+28D24B 28D24D dead ; read: StateMajor5: entry of the jump table at $D163 for an index that never comes up
+28D27F 28D289 dead ; read: table index of 128 or more: the pointer table at $D000 has at most 2 entries
+28D2D9 28D2EF dead ; read: LoadStage: needs the other side of the test at $D2D7 (LDA $24 / AND #$10), and $24 only ever holds $0, $4, $6, $40, $44, $46
+28D3FF 28D40F dead ; read: nametable layout 0: no stage record of the game uses it
+28D42E 28D45D dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+28D5A3 28D735 dead ; read: nothing in Chuck Holes calls, jumps to or points to this code (QueueScreenBlockX2_2)
+28D868 28D869 undetermined ; read: hit test of two objects 256 or more pixels apart, one of them off the screen; whether that is ever tested was not settled
+28D87D 28D888 dead ; read: takes hit points from an object: every object is created with $FF, which means none
+28D88F 28D89A dead ; read: takes hit points from an object: every object is created with $FF, which means none
+28D89B 28D8CD dead ; read: hit-test loop of the shared library that no call, jump, address word or immediate pair leads to
+28D92A 28D95C dead ; read: hit-test loop of the shared library that no call, jump, address word or immediate pair leads to
+28E0A6 28E0B1 dead ; read: nothing in Chuck Holes calls, jumps to or points to this code (WaitVBlankEnd)
+28E0CF 28E0FD dead ; read: nothing in Chuck Holes calls, jumps to or points to this code
+28E118 28E121 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+28E165 28E17A dead ; read: nothing in Chuck Holes calls, jumps to or points to this code (NextStateMajor)
+28E1E6 28E1F1 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+28E222 28E2C5 dead ; read: NmiVramBurst: needs the other side of the test at $E220 (LDA $87 / AND #$10), and $87 only ever holds $0
+28E2CC 28E2FB dead ; read: UploadMapColumn: needs the other side of the test at $E2CA (LDA $87 / AND #$20), and $87 only ever holds $0
+28E2FB 28E36A dead ; read: map column upload in the vertical blank: needs bit 5 of $87, which is only ever 0 in Chuck Holes
+28E36A 28E3D0 dead ; read: nothing in Chuck Holes calls, jumps to or points to this code (GetScrolledTileAddress)
+28E3EC 28E3F4 dead ; read: timer restart for the raster interrupt: $47, which must be set, is only written as 0
+28E3FA 28E47C dead ; read: nothing in Chuck Holes calls, jumps to or points to this code (Multiply8x8)
+28E921 28E93A dead ; read: routine after the pause code (screen fade or pause): nothing in Chuck Holes calls it
+28E93A 28E93B dead ; read: early return of EVTCVTFun when a slot has no action change pending; its only caller already tests the same bit
+28E953 28E95D dead ; read: table index of 128 or more: the pointer table at $A001 has at most 38 entries
+28E992 28E999 dead ; read: action number of 128 or more: no object type has that many actions
+28EB0A 28EB1F dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+28EB33 28EB83 dead ; read: acceleration taken from an object flag bit ($10) that no object record or code of this game sets
+28EBC7 28EBDC dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+28EBF0 28EC40 dead ; read: acceleration taken from an object flag bit ($08) that no object record or code of this game sets
+28ECAD 28ECB2 dead ; read: negative speed: no action record this game uses has one
+28ECC5 28ECCA dead ; read: negative speed: no action record this game uses has one
+28ED64 28ED68 undetermined ; read: no free object slot in the range asked for; whether every slot of a range is ever taken was not settled
+28EE89 28EE8A dead ; read: nothing in Chuck Holes calls, jumps to or points to this code
+28EEB0 28EEB1 dead ; read: nothing in Chuck Holes calls, jumps to or points to this code
+28F0DB 28F252 dead ; read: nothing in Chuck Holes calls, jumps to or points to this code
+28F624 28F62E dead ; read: table index of 128 or more: the pointer table at $8001 has at most 38 entries
+28F6A5 28F6A9 dead ; read: SetObjectChrBanks: needs the other side of the test at $F6A3 (LDA $24 / AND #$08), and $24 only ever holds $0, $4, $6, $40, $44, $46
+28F6A9 28F6B0 dead ; read: sprite bank correction for $2010 bit 3 off: Chuck Holes sets that bit at the start and never clears it
+28F7E3 28F7E8 undetermined ; read: hides a sprite tile that wraps round the side of the screen; whether a sprite comes close enough to the edge was not settled
+28F8BE 28F8DA dead ; read: nothing in Chuck Holes calls, jumps to or points to this code (DrawSpriteByIndex)
+28F907 28F96D dead ; read: nothing in Chuck Holes calls, jumps to or points to this code (CopyPaletteBlock)
+28FB96 28FBA9 dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+28FBAA 28FBD3 dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on
+28FBD9 28FC47 dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0

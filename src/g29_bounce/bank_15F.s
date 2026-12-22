@@ -1,5 +1,5 @@
 ; Bounce -- bank $15F, file $2BE000-$2BFFFF, CPU $E000-$FFFF
-; code 6166 bytes, CPU data 58, graphics 0, untouched 5672
+; code 6277 bytes, CPU data 58, graphics 0, untouched 5672
 .segment "BANK_15F"
 
 ; data region $2BE000-$2BE000 (unused): bank 15F $E000: bank number byte $07 (the bank's place in the module, like $05 at 15D:$8000 and $06 at 15E:$C000), just before the sine table at $E001; no instruction operand reads $E000
@@ -482,15 +482,63 @@ NmiVramBurstColumn:
     STA PPUDATA                 ; E7F6
     PLA                         ; E7F9
 ; data region $2BE7FA-$2BE7FB (code): code reachable from executed code but not decoded: BEQ fall-through at $E7C9
-    .byte $8D,$07,$20
+    STA PPUDATA                 ; E7FA
 ; data region $2BE7FD-$2BE868 (code): code reachable from executed code but not decoded: STA fall-through at $E7FA, reached by BEQ fall-through at $E7C9
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$A6,$39,$9A,$60
+    PLA                         ; E7FD
+    STA PPUDATA                 ; E7FE
+    PLA                         ; E801
+    STA PPUDATA                 ; E802
+    PLA                         ; E805
+    STA PPUDATA                 ; E806
+    PLA                         ; E809
+    STA PPUDATA                 ; E80A
+    PLA                         ; E80D
+    STA PPUDATA                 ; E80E
+    PLA                         ; E811
+    STA PPUDATA                 ; E812
+    PLA                         ; E815
+    STA PPUDATA                 ; E816
+    PLA                         ; E819
+    STA PPUDATA                 ; E81A
+    PLA                         ; E81D
+    STA PPUDATA                 ; E81E
+    PLA                         ; E821
+    STA PPUDATA                 ; E822
+    PLA                         ; E825
+    STA PPUDATA                 ; E826
+    PLA                         ; E829
+    STA PPUDATA                 ; E82A
+    PLA                         ; E82D
+    STA PPUDATA                 ; E82E
+    PLA                         ; E831
+    STA PPUDATA                 ; E832
+    PLA                         ; E835
+    STA PPUDATA                 ; E836
+    PLA                         ; E839
+    STA PPUDATA                 ; E83A
+    PLA                         ; E83D
+    STA PPUDATA                 ; E83E
+    PLA                         ; E841
+    STA PPUDATA                 ; E842
+    PLA                         ; E845
+    STA PPUDATA                 ; E846
+    PLA                         ; E849
+    STA PPUDATA                 ; E84A
+    PLA                         ; E84D
+    STA PPUDATA                 ; E84E
+    PLA                         ; E851
+    STA PPUDATA                 ; E852
+    PLA                         ; E855
+    STA PPUDATA                 ; E856
+    PLA                         ; E859
+    STA PPUDATA                 ; E85A
+    PLA                         ; E85D
+    STA PPUDATA                 ; E85E
+    PLA                         ; E861
+    STA PPUDATA                 ; E862
+    LDX NmiSavedSP              ; E865
+    TXS                         ; E867
+    RTS                         ; E868
 GetScrolledTileAddress:
 ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
 ; library code that never runs (static decode, see tools/libcode.py)
@@ -3620,6 +3668,7 @@ LFF1E:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00
     .addr NMI                   ; FFFA
+LFFFC:
     .addr ProMain               ; FFFC
 ; data region $2BFFFE-$2BFFFF (table): the 6502 IRQ/BRK vector at $FFFE (the word IRQ, after the NMI and reset vectors that the CPU read); the CPU fetches it only on an IRQ or BRK, which no recording had
     .addr IRQ                   ; FFFE

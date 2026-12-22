@@ -1,5 +1,5 @@
 ; Road Ace -- bank $1CE, file $39C000-$39DFFF, CPU $C000-$DFFF
-; code 3245 bytes, CPU data 2369, graphics 0, untouched 2638
+; code 3365 bytes, CPU data 2369, graphics 0, untouched 2638
 .segment "BANK_1CE"
 
     .incbin "baserom.bin", $39C000, $0801   ; 100% read by CPU
@@ -1551,9 +1551,19 @@ QueueScreenBlockTwice:
     STA $06                     ; D5C9
     JSR QueueScreenBlock_2      ; D5CB
     RTS                         ; D5CE
+LD5CF:
     .byte $00
+LD5D0:
 ; data region $39D5D0-$39D5D4 (table): six launch bytes pushed before the return-to-menu stub (LDA $D5CF,Y ... with Y = $00 set at $D5D5)
-    .byte $00,$00,$00,$00,$00
+    .byte $00
+LD5D1:
+    .byte $00
+LD5D2:
+    .byte $00
+LD5D3:
+    .byte $00
+LD5D4:
+    .byte $00
 ReturnToMenu:
     LDY #$00                    ; D5D5
     CLD                         ; D5D7
@@ -1570,13 +1580,71 @@ ReturnToMenu:
     STA SND_CHN                 ; D5EF
     LDA #$C0                    ; D5F2
     STA JOY2                    ; D5F4
+LD5F7:
 ; data region $39D5F7-$39D5F8 (code): code reachable from executed code but not decoded: STA fall-through at $D5F4, reached by BEQ fall-through at $915E
-    .byte $AD,$02,$20
+    LDA PPUSTATUS               ; D5F7
 ; data region $39D5FA-$39D642 (code): code reachable from executed code but not decoded: LDA fall-through at $D5F7, reached by BEQ fall-through at $915E
-    .byte $30,$FB,$AD,$02,$20,$10,$FB,$A9,$3F,$8D,$06,$20,$A9,$00,$8D,$06
-    .byte $20,$A2,$00,$A9,$0E,$8D,$07,$20,$E8,$D0,$F8,$98,$48,$B9,$CF,$D5
-    .byte $48,$B9,$D0,$D5,$48,$B9,$D1,$D5,$48,$B9,$D2,$D5,$48,$B9,$D3,$D5
-    .byte $48,$B9,$D4,$D5,$48,$A2,$00,$BD,$43,$D6,$9D,$00,$01,$E8,$8A,$18
-    .byte $69,$43,$C9,$6F,$D0,$F1,$4C,$00,$01
+    BMI LD5F7                   ; D5FA
+LD5FC:
+    LDA PPUSTATUS               ; D5FC
+    BPL LD5FC                   ; D5FF
+    LDA #$3F                    ; D601
+    STA PPUADDR                 ; D603
+    LDA #$00                    ; D606
+    STA PPUADDR                 ; D608
+    LDX #$00                    ; D60B
+LD60D:
+    LDA #$0E                    ; D60D
+    STA PPUDATA                 ; D60F
+    INX                         ; D612
+    BNE LD60D                   ; D613
+    TYA                         ; D615
+    PHA                         ; D616
+    LDA LD5CF,Y                 ; D617
+    PHA                         ; D61A
+    LDA LD5D0,Y                 ; D61B
+    PHA                         ; D61E
+    LDA LD5D1,Y                 ; D61F
+    PHA                         ; D622
+    LDA LD5D2,Y                 ; D623
+    PHA                         ; D626
+    LDA LD5D3,Y                 ; D627
+    PHA                         ; D62A
+    LDA LD5D4,Y                 ; D62B
+    PHA                         ; D62E
+    LDX #$00                    ; D62F
+LD631:
+    LDA LD643,X                 ; D631
+    STA MapRowStrip,X           ; D634
+    INX                         ; D637
+    TXA                         ; D638
+    CLC                         ; D639
+    ADC #$43                    ; D63A
+    CMP #$6F                    ; D63C
+    BNE LD631                   ; D63E
+    JMP MapRowStrip             ; D640
+LD643:
 ; data region $39D643-$39D66E (code): return-to-menu stub: 44 bytes copied to $0100 by the loop at $D62F (X = 0 to $2B, LDA $D643,X) and run there by JMP $0100
-    .incbin "baserom.bin", $39D643, $09BD   ; never accessed in recorded play
+    PLA                         ; D643
+    STA VT_OUTERBANK            ; D644
+    PLA                         ; D647
+    STA VT_PRG_SIZE             ; D648
+    PLA                         ; D64B
+    STA VT_PRG_MIDDLE           ; D64C
+    SEC                         ; D64F
+    SBC #$02                    ; D650
+    STA VT_PRG_C000             ; D652
+    SEC                         ; D655
+    SBC #$01                    ; D656
+    STA VT_PRG_A000             ; D658
+    SEC                         ; D65B
+    SBC #$01                    ; D65C
+    STA VT_PRG_8000             ; D65E
+    PLA                         ; D661
+    STA VT_CHR_MASK             ; D662
+    PLA                         ; D665
+    STA VT_CHR_VA18             ; D666
+    LDX #$FF                    ; D669
+    TXS                         ; D66B
+    JMP (LFFFC)                 ; D66C
+    .incbin "baserom.bin", $39D66F, $0991   ; never accessed in recorded play

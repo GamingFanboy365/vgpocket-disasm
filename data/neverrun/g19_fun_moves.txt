@@ -1,0 +1,138 @@
+; Fun Moves: verdicts on decoded code that no recording ran (see README.md)
+1F8029 1F8039 dead ; read: needs the other side of the test at $A027 (LDA $3F), and $3F only ever holds $0
+1F80E3 1F80F7 dead ; read: Fun Moves: needs the pause flag $3F, which is only ever 0
+1F82A5 1F82AA dead ; read: first piece still moving when a match is already found; the two pieces arrive at most one frame apart, so it has always arrived
+1F8490 1F84AD dead ; read: cheering and sad pictures of the character; its routine is skipped or its object is gone whenever the play phase is not 0
+1F84C4 1F84E1 dead ; read: cheering and sad pictures of the character; its routine is skipped or its object is gone whenever the play phase is not 0
+1F84F1 1F84FF dead ; read: cheering pictures of the character; its routine is skipped or its object is gone whenever the play phase is not 0
+1F84FF 1F8503 dead ; read: Fun Moves: cheering pictures of the character; the routine is skipped or its object is gone whenever the play phase is not 0
+1F8503 1F850E dead ; read: sad pictures of the character; its object is gone when the game is over
+1F851D 1F8540 dead ; read: Fun Moves: cheering pictures of the character; the routine is skipped or its object is gone whenever the play phase is not 0
+1F8D38 1F8D46 reachable ; forced: the points stay at 9,999 (points set in play); about 1,500 matches without running out of moves
+1F98CD 1F992E dead ; read: Fun Moves: the pause object is only made by the pause routine, which nothing calls
+1F99C0 1F99D3 reachable ; forced: the total beats a record with the same high byte, for example 1,008 against 1,000 (total set in play)
+1FA04C 1FA04F dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA07F 1FA084 undetermined ; read: effect $12 is requested within 6 frames of effect $1C; whether the game does that was not settled
+1FA112 1FA11C dead ; read: used only when song $04 is cut off by an effect, and only a start-up state that is never entered requests $04
+1FA142 1FA163 dead ; read: nothing in Fun Moves calls, jumps to or points to this code
+1FA18A 1FA191 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA1BA 1FA1DE dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA1E5 1FA1ED dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA20D 1FA21D dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA23F 1FA248 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA281 1FA283 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA2B0 1FA2BE dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA2C4 1FA309 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA33A 1FA342 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA34E 1FA35A dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA35F 1FA389 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA3AC 1FA3B1 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA3BA 1FA4A6 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA4D9 1FA510 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA511 1FA598 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA61D 1FA627 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA62B 1FA62F dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA639 1FA63A dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA6B4 1FA6B6 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA6C7 1FA6C8 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA6CB 1FA6F9 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA707 1FA70F dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA710 1FA72C dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA7B8 1FA7BB dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA7C2 1FA7CE dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA7E6 1FA7EE dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA832 1FA878 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA87F 1FA890 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA891 1FA8A4 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA8CA 1FA8DE dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA90D 1FA911 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA943 1FA950 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA980 1FA98C dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA991 1FA995 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FA9B1 1FA9B6 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FAA07 1FAA34 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FAA3D 1FAA4A dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FAA4E 1FAA5E dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FAA73 1FAB15 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FAB86 1FAB89 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FABA9 1FABB4 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FABCE 1FAC19 dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FAC85 1FAC8E dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FAC9E 1FACAB dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FACFA 1FAD0C dead ; read: sound driver: no song or effect of Fun Moves uses this command or note type
+1FAD2C 1FAD43 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+1FAD43 1FAD46 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+1FAD46 1FAD60 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+1FAD65 1FAD6F reachable ; read: counts how long the power button is held down (up to 255 frames)
+1FAD9D 1FADBA reachable ; read: three minutes without a button press, the unit switches itself off
+1FC239 1FC26E dead ; read: nothing in Fun Moves calls, jumps to or points to this code
+1FC2B9 1FC2C0 dead ; read: StateMajor3: entry of the jump table at $C283 for an index that never comes up
+1FC2C4 1FC30F dead ; read: start state of a scrolling demo (state $30/$31), a leftover of the shared kernel: nothing sets state $30
+1FC30F 1FC35F dead ; read: Fun Moves: scrolling demo (state $30), a leftover of the shared kernel: nothing sets state $30
+1FC35F 1FC360 dead ; read: State31: entry of the jump table at $C283 for an index that never comes up
+1FC36B 1FC36D dead ; read: StateMajor5: entry of the jump table at $C283 for an index that never comes up
+1FC39F 1FC3A9 dead ; read: table index of 128 or more: the pointer table at $C001 has at most 4 entries
+1FC54E 1FC57D dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+1FC879 1FCA6A dead ; read: nothing in Fun Moves calls, jumps to or points to this code (LoadMap)
+1FCA78 1FCAFB dead ; read: LoadMap: called and jumped to only from code that cannot run
+1FCAFB 1FCCE9 dead ; read: LoadMap: needs the other side of the test at $CDD6 (LDA $87 / CMP #$00), and $87 only ever holds $0
+1FCDD8 1FCE34 dead ; read: UpdateMapScroll: needs the other side of the test at $CDD6 (LDA $87 / CMP #$00), and $87 only ever holds $0
+1FCE35 1FD318 dead ; read: ApplyMapScroll: needs the other side of the test at $CDD6 (LDA $87 / CMP #$00), and $87 only ever holds $0
+1FD33F 1FD42F dead ; read: SpawnMapObjects: needs the other side of the test at $D33D (LDA $87 / CMP #$80), and $87 only ever holds $0
+1FD437 1FD47C dead ; read: SpawnMapObjectSlots1to13: needs the other side of the test at $D33D (LDA $87 / CMP #$80), and $87 only ever holds $0
+1FD47C 1FD51C dead ; read: reached only from code that cannot run
+1FD51C 1FD52A dead ; read: Fun Moves: hit test between objects; every object of the game has hit class 0
+1FD52A 1FD5F0 dead ; read: box overlap test and RecordHit; every object of the game is made with hit class 0, so no hit test starts
+1FD5F9 1FD605 dead ; read: Fun Moves: hit test of the player against slots 1-13; the class value it needs in $09D0 is never stored
+1FD605 1FD617 dead ; read: Fun Moves: hit test between objects; every object of the game has hit class 0
+1FD617 1FD61C dead ; read: inner loop of a hit test between objects; every object of the game has hit class 0
+1FD622 1FD654 dead ; read: nothing in Fun Moves calls, jumps to or points to this code
+1FD6FE 1FD706 dead ; read: Fun Moves: clears an object's hit mark; no object of the game takes part in the hit test that sets it
+1FD70C 1FD72D dead ; read: nothing in Fun Moves calls, jumps to or points to this code (SilenceSquare1)
+1FD748 1FD75A dead ; read: nothing in Fun Moves calls, jumps to or points to this code
+1FE039 1FE06D dead ; read: nothing in Fun Moves calls, jumps to or points to this code (CopyMemory)
+1FE0A6 1FE0B1 dead ; read: nothing in Fun Moves calls, jumps to or points to this code (WaitVBlankEnd)
+1FE0CF 1FE0FD dead ; read: nothing in Fun Moves calls, jumps to or points to this code (UploadPaletteAlt)
+1FE118 1FE121 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+1FE165 1FE17A dead ; read: nothing in Fun Moves calls, jumps to or points to this code (NextStateMajor)
+1FE1E6 1FE1F1 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+1FE222 1FE2C5 dead ; read: NmiVramBurst: needs the other side of the test at $E220 (LDA $87 / AND #$10), and $87 only ever holds $0
+1FE2CC 1FE2FB dead ; read: NmiVramColumnBurst: needs the other side of the test at $E2CA (LDA $87 / AND #$20), and $87 only ever holds $0
+1FE2FB 1FE36A dead ; read: map column upload in the vertical blank: needs bit 5 of $87, which is only ever 0 in Fun Moves
+1FE36A 1FE3D0 dead ; read: nothing in Fun Moves calls, jumps to or points to this code (GetScrolledTileAddress)
+1FE3EC 1FE3F4 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+1FE3FA 1FE410 dead ; read: Multiply8x8: needs the other side of the test at $CDD6 (LDA $87 / CMP #$00), and $87 only ever holds $0
+1FE450 1FE47C dead ; read: nothing in Fun Moves calls, jumps to or points to this code
+1FE8E7 1FE94F dead ; read: pause routine; nothing calls it, and Start does nothing in play
+1FE967 1FE971 dead ; read: table index of 128 or more: the pointer table at $A001 has at most 8 entries
+1FE9A6 1FE9AD dead ; read: action number of 128 or more: no object type has that many actions
+1FEB23 1FEB38 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+1FEB4C 1FEB9C dead ; read: acceleration taken from an object flag bit ($10) that no object record or code of this game sets
+1FEBE0 1FEBF5 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+1FEC09 1FEC71 dead ; read: acceleration taken from an object flag bit ($08) that no object record or code of this game sets
+1FECA2 1FECAD dead ; read: nothing in Fun Moves calls, jumps to or points to this code
+1FECC6 1FECCB dead ; read: negative speed: no action record this game uses has one
+1FECDE 1FECE3 dead ; read: negative speed: no action record this game uses has one
+1FED36 1FED42 dead ; read: SpawnObjectSlot14: needs the other side of the test at $D33D (LDA $87 / CMP #$80), and $87 only ever holds $0
+1FED5A 1FED66 dead ; read: SpawnObjectSlot15: needs the other side of the test at $D33D (LDA $87 / CMP #$80), and $87 only ever holds $0
+1FED7D 1FED81 undetermined ; read: no free object slot in the range asked for; whether every slot of a range is ever taken was not settled
+1FEDFC 1FEE11 dead ; read: nothing in Fun Moves calls, jumps to or points to this code
+1FEE24 1FEE25 dead ; read: Fun Moves: empty routine; its only caller spawns the pause sign from HandlePause, which this game never calls
+1FEE3A 1FEEA3 dead ; read: nothing in Fun Moves calls, jumps to or points to this code
+1FEEC9 1FEECA dead ; read: nothing in Fun Moves calls, jumps to or points to this code
+1FEEF5 1FEFE9 dead ; read: nothing in Fun Moves calls, jumps to or points to this code
+1FEFF6 1FF15B dead ; read: nothing in Fun Moves calls, jumps to or points to this code
+1FF253 1FF25D dead ; read: nothing in Fun Moves calls, jumps to or points to this code
+1FF25F 1FF295 dead ; read: nothing in Fun Moves calls, jumps to or points to this code
+1FF2CA 1FF330 dead ; read: nothing in Fun Moves calls, jumps to or points to this code
+1FF382 1FF44F dead ; read: nothing in Fun Moves calls, jumps to or points to this code
+1FF46B 1FF494 dead ; read: nothing in Fun Moves calls, jumps to or points to this code
+1FF49B 1FF4A8 dead ; read: nothing in Fun Moves calls, jumps to or points to this code
+1FF52D 1FF537 dead ; read: table index of 128 or more: the pointer table at $9000 has at most 76 entries
+1FF5AE 1FF5B2 dead ; read: SetObjectChrBanks: needs the other side of the test at $F5AC (LDA $24 / AND #$08), and $24 only ever holds $0, $4, $6, $16, $40, $44, $46, $56
+1FF5B2 1FF5B9 dead ; read: sprite bank correction for $2010 bit 3 off: Fun Moves sets that bit at the start and never clears it
+1FF7C7 1FF7E3 dead ; read: nothing in Fun Moves calls, jumps to or points to this code (DrawSpriteByIndex)
+1FF810 1FF876 dead ; read: nothing in Fun Moves calls, jumps to or points to this code (CopyPaletteBlock)
+1FF9E0 1FFA02 dead ; read: nothing in Fun Moves calls, jumps to or points to this code (AllEVTDispFun)
+1FFAA2 1FFAB5 dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+1FFAB6 1FFADF dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on

@@ -1,5 +1,5 @@
 ; Bird Craze -- bank $166, file $2CC000-$2CDFFF, CPU $C000-$DFFF
-; code 1687 bytes, CPU data 168, graphics 0, untouched 6474
+; code 1687 bytes, CPU data 195, graphics 0, untouched 6350
 .segment "BANK_166"
 
 ; data region $2CC000-$2CC000 (unused): bank number byte: the first byte of each of the module's last banks holds that bank's index in the module ($165: 5, $166: 6, $167: 7; Fungi's bank $02F holds 15 and the other games built this way do the same); no instruction or recording reads $8000/$C000/$E000 of these banks; the palette block table follows at $C001

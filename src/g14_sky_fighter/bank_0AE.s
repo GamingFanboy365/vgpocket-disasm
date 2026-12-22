@@ -1,5 +1,5 @@
 ; Sky Fighter -- bank $0AE, file $15C000-$15DFFF, CPU $C000-$DFFF
-; code 5077 bytes, CPU data 931, graphics 0, untouched 2534
+; code 5098 bytes, CPU data 931, graphics 0, untouched 2534
 .segment "BANK_0AE"
 
 ; data region $15C000-$15C000 (unused): bank number byte $0E (the bank's place in the program block, $0AE - $A0); no code reads $C000
@@ -421,7 +421,8 @@ LC3F3:
     CMP #$00                    ; C3FD
     BNE LC407                   ; C3FF
 ; data region $15C401-$15C406 (code): JSR $ACFF (MoveFanShots), JMP $C41E at $C401: the stage-0 case of the big-enemy death handling (BigEnemyDeathTimer non-zero, CurrentStage = 0: BNE $C407 at $C3FF falls through); not run in recorded play
-    .byte $20,$FF,$AC,$4C,$1E,$C4
+    JSR MoveFanShots            ; C401
+    JMP LC41E                   ; C404
 LC407:
     CMP #$01                    ; C407
     BNE LC411                   ; C409
@@ -609,9 +610,11 @@ LC5A7:
     STA EnemyIndex              ; C5B4
     LDA AimShotY,X              ; C5B7
 ; data region $15C5BA-$15C5BA (code): bank 0AE $C5BA: opcode of STA $0846 in the aimed-shot drawing, straight-line code after LDA $0D40,X at $C5B7, on the not-taken side of BEQ $C5C9 at $C5AF (taken in every recording, so the LDA $0D30,X at $C5B1 never ran); the read flag in the log is only the discarded read of the page-crossing BCC at $C50A; the bytes after it are noted at $C5BB
-    .byte $8D
-; data region $15C5BB-$15C5C8 (code): aimed-shot drawing at $C5BA: STA $0846, LDA $DF4A (sprite), LDX $0845, LDY $0846, JSR $E496 for each AimShotActive,X that is not 0 (BEQ $C5C9 at $C5AF not taken); not run in recorded play
-    .byte $46,$08,$AD,$4A,$DF,$AE,$45,$08,$AC,$46,$08,$20,$96,$E4
+    STA ShotIndex               ; C5BA
+    LDA LDF4A                   ; C5BD
+    LDX EnemyIndex              ; C5C0
+    LDY ShotIndex               ; C5C3
+    JSR DrawSpriteAt            ; C5C6
 LC5C9:
     INC LoopIndex               ; C5C9
     LDA LoopIndex               ; C5CC
@@ -2650,17 +2653,29 @@ LDE4F:
     .byte $00,$0F,$0F,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 ; data region $15DE5E-$15DE5E (unused): entry $0F of the fan-shot table $DE4F (slots 0-$0E only)
     .byte $00
-; data region $15DE5F-$15DEFD (unused): 159 bytes after the fan-shot tables that nothing reads (no label, operand, word or immediate pair gives $DE5F-$DEFD in banks 0AC-0AF; the word hits are misaligned operand bytes): three 21-byte rows (a repeating $0D $15 $1A $1F $13 $1A $1F pattern, 21 x $2C, and a repeating 4 x $00 / 3 x $FF sign pattern), then a row of the circle step values $00-$64 used by the fan tables (each twice), alternating $00/$FF sign bytes, $00s and $FF $FF
+LDE5F:
+; data region $15DE5F-$15DE9D (table): bank 0AE $DE5F, $DE74, $DE89: three 21-byte rows (X step, Y step, sign: $00/$FF) of a shot pattern of the big enemies, read by LDA $DE5F,X at $B122, LDA $DE74,X at $B128 and LDA $DE89,X at $B17D; not run in recorded play
     .byte $0D,$15,$1A,$1F,$13,$1A,$1F,$0D,$15,$1A,$1F,$13,$1A,$1F,$0D,$15
-    .byte $1A,$1F,$13,$1A,$1F,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
-    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$00,$00,$00,$00,$FF,$FF
-    .byte $FF,$00,$00,$00,$00,$FF,$FF,$FF,$00,$00,$00,$00,$FF,$FF,$FF,$00
-    .byte $00,$0E,$0E,$1C,$1C,$29,$29,$35,$35,$40,$40,$4D,$4D,$57,$57,$5E
-    .byte $5E,$62,$62,$64,$64,$62,$62,$64,$64,$63,$63,$60,$60,$5B,$5B,$55
-    .byte $55,$4D,$4D,$40,$40,$32,$32,$22,$22,$11,$11,$00,$00,$11,$11,$00
-    .byte $00,$FF,$00,$FF,$00,$FF,$00,$FF,$00,$FF,$00,$FF,$00,$FF,$00,$FF
-    .byte $00,$FF,$00,$FF,$00,$FF,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$FF,$FF
+    .byte $1A,$1F,$13,$1A,$1F
+LDE74:
+    .byte $2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C,$2C
+    .byte $2C,$2C,$2C,$2C,$2C
+LDE89:
+    .byte $00,$00,$00,$00,$FF,$FF,$FF,$00,$00,$00,$00,$FF,$FF,$FF,$00,$00
+    .byte $00,$00,$FF,$FF,$FF
+LDE9E:
+; data region $15DE9E-$15DEFD (table): bank 0AE $DE9E, $DEB6, $DECE, $DEE6: four 24-byte rows (X step, Y step, X sign, Y sign) of another shot pattern of the big enemies, read by LDA $DE9E,X at $B320, LDA $DEB6,X at $B326, LDA $DECE,X at $B361 and LDA $DEE6,X at $B3A0; not run in recorded play
+    .byte $00,$00,$0E,$0E,$1C,$1C,$29,$29,$35,$35,$40,$40,$4D,$4D,$57,$57
+    .byte $5E,$5E,$62,$62,$64,$64,$62,$62
+LDEB6:
+    .byte $64,$64,$63,$63,$60,$60,$5B,$5B,$55,$55,$4D,$4D,$40,$40,$32,$32
+    .byte $22,$22,$11,$11,$00,$00,$11,$11
+LDECE:
+    .byte $00,$00,$FF,$00,$FF,$00,$FF,$00,$FF,$00,$FF,$00,$FF,$00,$FF,$00
+    .byte $FF,$00,$FF,$00,$FF,$00,$FF,$00
+LDEE6:
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$FF,$FF
 LDEFE:
     .byte $64,$5E,$4D,$32,$11,$11,$32,$4D,$5E,$64,$5E,$4D,$32,$11,$11,$32
     .byte $4D,$5E
@@ -2682,6 +2697,7 @@ LDF48:
     .byte $5D
 LDF49:
     .byte $5E
+LDF4A:
 ; data region $15DF4A-$15DF4A (table): aimed enemy shot sprite number $DF4A, read by LDA $DF4A at $C5BB in the aimed-shot drawing loop (not run in recorded play)
     .byte $1E
 LDF4B:
@@ -2699,6 +2715,7 @@ LDF75:
     .byte $25
 ; data region $15DF76-$15DF76 (unused): the sprite number after $DF75 ($26, a second frame of the large white plane, tiles $150F40-$150F7F): LDA $DF75 at $CDFA reads only the first of the three; no operand, word or immediate pair gives $DF76
     .byte $26
+LDF77:
 ; data region $15DF77-$15DF77 (table): sprite number $27, the VICTORY lettering: read by LDA $DF77 (bytes AD 77 DF at file $15AFF6, bank 0AD $AFF6) in FinishStage ($AF99), which draws it in the middle of the screen after the fourth large enemy is destroyed; not reached in the recordings, read in a run with the damage to the player patched out
     .byte $27
 LDF78:

@@ -1,5 +1,5 @@
 ; Leap -- bank $096, file $12C000-$12DFFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 1584, graphics 0, untouched 6608
+; code 0 bytes, CPU data 2079, graphics 0, untouched 6113
 .segment "BANK_096"
 
     .byte $0C

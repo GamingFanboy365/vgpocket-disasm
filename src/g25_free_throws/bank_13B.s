@@ -1,5 +1,5 @@
 ; Free Throws -- bank $13B, file $276000-$277FFF, CPU $A000-$BFFF
-; code 1653 bytes, CPU data 792, graphics 0, untouched 5776
+; code 1782 bytes, CPU data 789, graphics 0, untouched 5761
 .segment "BANK_13B"
 
     .byte $16
@@ -225,6 +225,7 @@ B13B_A196:
     STA RecordHits              ; A196
     RTS                         ; A199
 B13B_A19A:
+; data region $27619A-$27619A (table): first byte of a data block right after an RTS: the word at file $276138 points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr B13B_A1A8             ; A19A
     .byte $08,$06,$00,$00,$00,$00,$0B,$0C,$0D,$0B,$0C,$0D
 B13B_A1A8:
@@ -348,8 +349,20 @@ B13B_A2A9:
     .byte $80,$01,$00,$00,$00,$00,$FF
 B13B_A2B2:
 ; data region $2762B2-$2762CD (code): the handler of the pause object's action record $A2A9 (its word at $A2A9), run by the kernel's object loop for that object: LDA PauseState $3F, BNE; JSR $EA11, RTS; else speed $80 into $0990,X, position $60/$70 into $0890,X/$08A0,X, PauseState = $80, RTS ($A2CD)
-    .byte $A5,$3F,$D0,$04,$20,$11,$EA,$60,$A9,$80,$9D,$90,$09,$A9,$60,$9D
-    .byte $90,$08,$A9,$70,$9D,$A0,$08,$A9,$80,$85,$3F,$60
+    LDA PauseState              ; A2B2
+    BNE B13B_A2BA               ; A2B4
+    JSR ClearObject             ; A2B6
+    RTS                         ; A2B9
+B13B_A2BA:
+    LDA #$80                    ; A2BA
+    STA EVTSpeed,X              ; A2BC
+    LDA #$60                    ; A2BF
+    STA EVTDispY,X              ; A2C1
+    LDA #$70                    ; A2C4
+    STA EVTDispX,X              ; A2C6
+    LDA #$80                    ; A2C9
+    STA PauseState              ; A2CB
+    RTS                         ; A2CD
 ; data region $2762CE-$2762F9 (unused): three routines that nothing calls after the pause handler: $A2CE ($0570 plus 1, RTS), $A2D8 ($40/$00/$00 into $0B40,X/$0B50,X/$0B60,X, RTS) and $A2E8 (JSR $A2FB, $A31B, $A33F, $A363, $A387, $A3AB; its RTS at $A2FA is identified); no JSR/JMP operand, word or immediate pair in banks 138-13F gives $A2CE, $A2D8 or $A2E8
     .byte $AD,$70,$05,$18,$69,$01,$8D,$70,$05,$60,$A9,$40,$9D,$40,$0B,$A9
     .byte $00,$9D,$50,$0B,$A9,$00,$9D,$60,$0B,$60,$20,$FB,$A2,$20,$1B,$A3
@@ -649,15 +662,46 @@ B13B_A890:
 SpawnPauseObject:
 ; called by HandlePause ($E8F6) when Start pauses: record $0C02 type 4 at object 0's position ($0840/$0850, $0870/$0880), SpawnObjectSlots1to3
 ; data region $2768D9-$2768DC (code): first instructions of SpawnPauseObject $A8D9 (LDY #0, LDA #4: the type of the pause object); HandlePause calls it ($E8F6, JSR $A8D9) when Start is pressed, which recorded play never did; the rest of the routine is a copy of identified code
-    .byte $A0,$00,$A9,$04,$8D,$02,$0C,$A9,$00,$8D,$03,$0C,$A9,$00,$8D,$04
-    .byte $0C,$A9,$00,$8D,$05,$0C,$B9,$40,$08,$8D,$06,$0C,$B9,$50,$08,$8D
-    .byte $07,$0C,$B9,$70,$08,$8D,$08,$0C,$B9,$80,$08,$8D,$09,$0C,$A9,$00
-    .byte $8D,$0A,$0C,$A9,$00,$8D,$0B,$0C,$A9,$FF,$8D,$0C,$0C,$A9,$00,$8D
-    .byte $0D,$0C,$A9
-; data region $27691C-$27693D (code): rest of SpawnPauseObject $A8D9 (record bytes $0C0E-$0C11 = 6, 8, $62, 0, then SpawnObjectSlots1to3 with the record $0C02: JSR $EE12, JSR $ED18, RTS at $A93D), called by HandlePause ($E8F6) when Start is pressed
-    .byte $06,$8D,$0E,$0C,$A9,$08,$8D,$0F,$0C,$A9,$62,$8D,$10,$0C,$A9,$00
-    .byte $8D,$11,$0C,$A9,$02,$85,$04,$A9,$0C,$85,$05,$20,$12,$EE,$20,$18
-    .byte $ED,$60
+    LDY #$00                    ; A8D9
+    LDA #$04                    ; A8DB
+    STA SpawnType               ; A8DD
+    LDA #$00                    ; A8E0
+    STA SpawnAction             ; A8E2
+    LDA #$00                    ; A8E5
+    STA SpawnAnimSet            ; A8E7
+    LDA #$00                    ; A8EA
+    STA SpawnAngle              ; A8EC
+    LDA EVTYPosiL,Y             ; A8EF
+    STA SpawnY                  ; A8F2
+    LDA ObjYHi,Y                ; A8F5
+    STA SpawnYHi                ; A8F8
+    LDA EVTXPosiL,Y             ; A8FB
+    STA SpawnX                  ; A8FE
+    LDA ObjXHi,Y                ; A901
+    STA SpawnXHi                ; A904
+    LDA #$00                    ; A907
+    STA SpawnHitClass           ; A909
+    LDA #$00                    ; A90C
+    STA SpawnFlags              ; A90E
+    LDA #$FF                    ; A911
+    STA SpawnHealth             ; A913
+    LDA #$00                    ; A916
+    STA SpawnDamage             ; A918
+    LDA #$06                    ; A91B
+    STA SpawnProBank            ; A91D
+    LDA #$08                    ; A920
+    STA SpawnFrameBank          ; A922
+    LDA #$62                    ; A925
+    STA SpawnSpriteAttr         ; A927
+    LDA #$00                    ; A92A
+    STA SpawnByte15             ; A92C
+    LDA #$02                    ; A92F
+    STA $04                     ; A931
+    LDA #$0C                    ; A933
+    STA $05                     ; A935
+    JSR EmptyRoutine            ; A937
+    JSR SpawnObjectSlots1to3    ; A93A
+    RTS                         ; A93D
 ; data region $27693E-$276947 (unused): bank 13B $A93E-$A947: the bytes $01-$0A (a list 1 to 10) between the RTS that ends SpawnPauseObject ($A93D) and the uncalled routine $A948; no instruction operand (no absolute or indexed base in $A83F-$A947), word or immediate pair in banks 138-13F refers to them, and no recording read them
     .byte $01,$02,$03,$04,$05,$06,$07,$08,$09,$0A
 ; data region $276948-$276A29 (unused): a routine at $A948 that nothing calls: LDA $0599, JSR JumpTableA with the four words $A94E-$A955 ($A956, $A98B, $A9C0, $A9F5); each queues a 3-tile row at PPU $2089 into the VRAM queue $0300 (write pointer $2D) from the two-entry tile table $AA2A (patterns 0-0-0, 0-0-1, 0-1-1, 1-1-1: a 3-step meter for $0599 = 0-3), RTS at $AA29; no JSR/JMP operand, word or immediate pair in banks 138-13F gives $A948

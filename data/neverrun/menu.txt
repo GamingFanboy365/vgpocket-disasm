@@ -1,0 +1,88 @@
+; Boot menu: verdicts on decoded code that no recording ran (see README.md)
+07804C 07804F dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+07807F 078084 dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+078112 078142 dead ; read: sound driver: an effect starts over the title music; the menu stops the music before the screens that request an effect
+078142 078163 dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+07818A 078191 dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+0781BA 0781DE dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+0781E5 0781ED dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+07820D 07821D dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+07823F 078248 dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+078281 078283 dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+0782B0 0782BE dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+0782C4 078309 dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+07833A 078342 dead ; read: sound driver: second duty flag of a note; none of the five sounds of the menu sets it
+07834E 07835A dead ; read: sound driver of the menu: echo, second volume envelope and pitch envelope; none of its five sounds uses them
+07835F 078389 dead ; read: sound driver of the menu: echo, second volume envelope and pitch envelope; none of its five sounds uses them
+0783AC 0783B1 dead ; read: sound driver of the menu: echo, second volume envelope and pitch envelope; none of its five sounds uses them
+0783BA 0784A6 dead ; read: sound driver of the menu: echo, second volume envelope and pitch envelope; none of its five sounds uses them
+0784D9 078598 dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+0785AE 0785B6 dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+0785C2 0785C5 dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+0785DB 0785E3 dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+078610 07862F dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+078633 07863A dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+078685 07868B dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+0786B4 0786B6 dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+0786C7 0786C8 dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+0786CB 0786F9 dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+078707 07870F dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+078710 07872C dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+0787B8 0787BB dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+0787C2 0787CE dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+0787E6 0787EE dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+078832 078878 dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+07887F 078890 dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+078891 0788A4 dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+0788CA 0788DE dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+07890D 078911 dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+078931 078934 dead ; read: an effect starts over the title music; the menu stops the music before the screens that request an effect
+078980 07898C dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+078991 078995 dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+0789B1 0789B6 dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+078A07 078A34 dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+078A3D 078A4A dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+078A4E 078A5E dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+078A73 078B24 dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+078B24 078B4A dead ; read: sound driver: used only by sounds that no code of the boot menu requests
+078B4A 078B94 dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+078B9D 078C19 dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+078C7B 078C81 dead ; read: an effect starts over the title music; the menu stops the music before the screens that request an effect
+078C85 078C8E dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+078C9E 078CAB dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+078CFA 078D0C dead ; read: sound driver: no song or effect of the boot menu uses this command or note type
+078D3E 078D55 reachable ; forced: power button of the unit: a change of the switch input stores the press time, and on release the unit is switched off
+078D55 078D5D dead ; read: short press of the power button would return to the menu; the limit $0FF4 is 0, so every press counts as long
+078D5D 078D76 reachable ; forced: power button of the unit: a change of the switch input stores the press time, and on release the unit is switched off
+078D76 078D7C reachable ; read: power button of the unit: a change of the switch input stores the press time, and on release the unit is switched off
+078D81 078D8B reachable ; read: counts how long the power button is held down (up to 255 frames)
+07C2C5 07C2C8 dead ; read: MenuMain: follows the call at $C2C2, which never returns
+07C53A 07C53E reachable ; read: boot menu: one page up from the first page of the game list
+07C6AC 07C6B1 dead ; read: menu text: the full stop; none of the 50 game names contains one
+07C6B5 07C6BA dead ; read: menu text: the digit 0; none of the 50 game names contains one
+07C6BE 07C6C0 dead ; read: menu text: the digit 1; none of the 50 game names contains one
+07C6CE 07C6D2 undetermined ; read: boot menu: a game name without an end mark; the name strings were not all checked
+07CF03 07CF37 dead ; read: nothing in the boot menu calls, jumps to or points to this code
+07CF99 07CFC7 dead ; read: nothing in the boot menu calls, jumps to or points to this code (UploadPaletteAlt)
+07CFE2 07CFEB dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+07D078 07D089 dead ; read: BiosKeyFun: needs the other side of the test at $D076 (LDA $49 / AND #$80), and $49 only ever holds $0
+07D0B5 07D0C0 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+07D0EA 07D151 dead ; read: ReadPadsViaIoPort: needs the other side of the test at $D076 (LDA $49 / AND #$80), and $49 only ever holds $0
+07D158 07D228 dead ; read: UploadMapRow: needs the other side of the test at $D156 (LDA $8B / AND #$10), and $8B only ever holds $0
+07D22F 07D330 dead ; read: UploadMapColumn: needs the other side of the test at $D22D (LDA $8B / AND #$20), and $8B only ever holds $0
+07D348 07D39E dead ; read: nothing in the boot menu calls, jumps to or points to this code (Multiply8x8)
+07D3A2 07D3AA dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+07D3B0 07D3C2 dead ; read: nothing in the boot menu calls, jumps to or points to this code
+07D584 07D5E2 dead ; read: return to the menu by a short press of the power button; the limit $0FF4 is 0, so the jump is never taken
+07E06B 07E075 dead ; read: table index of 128 or more: the pointer table at $C001 has at most 4 entries
+07E1E9 07E218 dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+07E47F 07E611 dead ; read: nothing in the boot menu calls, jumps to or points to this code (QueueScreenBlock_2)
+07E9B5 07ECD6 dead ; read: map drawing routines of the kernel in the menu; only the map loader at $E7C3 uses them and nothing calls it
+07ED40 07EE9B dead ; read: nothing in the boot menu calls, jumps to or points to this code
+07F1D3 07F231 dead ; read: nothing in the boot menu calls, jumps to or points to this code (SetMetatileAttribute)
+07F3E3 07F62D dead ; read: nothing in the boot menu calls, jumps to or points to this code
+07F6F7 07F713 dead ; read: nothing in the boot menu calls, jumps to or points to this code (DrawSpriteByIndex)
+07F740 07F7A6 dead ; read: nothing in the boot menu calls, jumps to or points to this code (CopyPaletteBlock)
+07F8A8 07F8B4 dead ; read: follows the call of the game's main routine, which never returns
+07F95A 07F96D dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+07F96E 07F997 dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on

@@ -1,5 +1,5 @@
 ; Paint -- bank $1C1, file $382000-$383FFF, CPU $A000-$BFFF
-; code 6862 bytes, CPU data 426, graphics 0, untouched 1780
+; code 7411 bytes, CPU data 517, graphics 0, untouched 382
 .segment "BANK_1C1"
 
 ; data region $382000-$382000 (unused): bank 1C1 $A000: bank ID byte ($02, the bank's offset in the module in 4 KB units, see $380000); nothing reads it
@@ -532,10 +532,24 @@ B1C1_A441:
     .byte $09,$0A,$0B,$0C,$0D,$0E,$0F
 B1C1_A451:
 ; data region $382451-$382474 (code): bank 1C1 $A451-$A475: run handler $A451 of object action record $A441 (type 1, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
-    .byte $AD,$BB,$05,$D0,$1E,$A9,$00,$8D,$8F,$05,$A9,$68,$9D,$40,$08,$A9
-    .byte $0D,$8D,$91,$05,$A9,$70,$9D,$70,$08,$A9,$0E,$8D,$90,$05,$A9,$00
-    .byte $20,$FE,$B7,$60
+    LDA MoverWaitTimer          ; A451
+    BNE B1C1_A474               ; A454
+    LDA #$00                    ; A456
+    STA TimerSteps              ; A458
+    LDA #$68                    ; A45B
+    STA EVTYPosiL,X             ; A45D
+    LDA #$0D                    ; A460
+    STA Enemy1Row               ; A462
+    LDA #$70                    ; A465
+    STA EVTXPosiL,X             ; A467
+    LDA #$0E                    ; A46A
+    STA Enemy1Col               ; A46C
+    LDA #$00                    ; A46F
+    JSR SetObjectAction         ; A471
+B1C1_A474:
+    RTS                         ; A474
 B1C1_A475:
+; data region $382475-$382475 (table): first byte of a data block right after an RTS: the word at file $382005 points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr B1C1_A477             ; A475
 B1C1_A477:
     .addr B1C1_A479             ; A477
@@ -614,9 +628,25 @@ B1C1_A4FF:
     BCS B1C1_A534               ; A508
 B1C1_A50A:
     LDA Enemy2Col               ; A50A
-    .byte $CD,$81,$05,$B0,$0E,$AD,$81,$05,$38,$ED,$A0,$05,$C9,$02,$B0,$17
-    .byte $4C,$2B,$A5,$AD,$A0,$05,$38,$ED,$81,$05,$C9,$02,$B0,$09,$20,$20
-    .byte $B8,$A9,$02,$20,$FE,$B7,$60
+    CMP PlayerCol               ; A50D
+    BCS B1C1_A520               ; A510
+    LDA PlayerCol               ; A512
+    SEC                         ; A515
+    SBC Enemy2Col               ; A516
+    CMP #$02                    ; A519
+    BCS B1C1_A534               ; A51B
+    JMP B1C1_A52B               ; A51D
+B1C1_A520:
+    LDA Enemy2Col               ; A520
+    SEC                         ; A523
+    SBC PlayerCol               ; A524
+    CMP #$02                    ; A527
+    BCS B1C1_A534               ; A529
+B1C1_A52B:
+    JSR AwardCatchBonus         ; A52B
+    LDA #$02                    ; A52E
+    JSR SetObjectAction         ; A530
+    RTS                         ; A533
 B1C1_A534:
     JSR ListEnemy2Directions    ; A534
     LDA #$00                    ; A537
@@ -758,10 +788,24 @@ B1C1_A657:
     .byte $11,$12,$13,$14,$15,$16,$17
 B1C1_A667:
 ; data region $382667-$38268A (code): bank 1C1 $A667-$A68B: run handler $A667 of object action record $A657 (type 2, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
-    .byte $AD,$BB,$05,$D0,$1E,$A9,$00,$8D,$8F,$05,$A9,$68,$9D,$40,$08,$A9
-    .byte $0D,$8D,$A1,$05,$A9,$A0,$9D,$70,$08,$A9,$14,$8D,$A0,$05,$A9,$00
-    .byte $20,$FE,$B7,$60
+    LDA MoverWaitTimer          ; A667
+    BNE B1C1_A68A               ; A66A
+    LDA #$00                    ; A66C
+    STA TimerSteps              ; A66E
+    LDA #$68                    ; A671
+    STA EVTYPosiL,X             ; A673
+    LDA #$0D                    ; A676
+    STA Enemy2Row               ; A678
+    LDA #$A0                    ; A67B
+    STA EVTXPosiL,X             ; A67D
+    LDA #$14                    ; A680
+    STA Enemy2Col               ; A682
+    LDA #$00                    ; A685
+    JSR SetObjectAction         ; A687
+B1C1_A68A:
+    RTS                         ; A68A
 B1C1_A68B:
+; data region $38268B-$38268B (table): first byte of a data block right after an RTS: the word at file $382007 points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr B1C1_A68D             ; A68B
 B1C1_A68D:
     .addr B1C1_A68F             ; A68D
@@ -866,13 +910,34 @@ B1C1_A752:
 ; data region $382752-$382752 (table): bank 1C1 $A752: the low byte of the handler address ($A75F) that starts the record of object type 4, action 1 (action table word at $A713); the next line holds the rest of the record. EVTCVTFun reads it by LDA ($04),Y at $E8DA with Y = 0 when an object of type 4 takes action 1. No recording did (record bytes 1-3, read right after it, have no read flag): the byte's read flag is the dummy read after the RTS at $A751
     .addr B1C1_A75F             ; A752
     .byte $10,$01,$00,$00,$00,$00,$1B
+B1C1_A75B:
 ; data region $38275B-$38278E (code): bank 1C1 $A75B-$A78F: run handler $A75F of object action record $A752 (type 4, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
-    .byte $20,$F7,$B7,$60
+    JSR StopObjectMotion        ; A75B
+    RTS                         ; A75E
 B1C1_A75F:
-    .byte $AD,$BB,$05,$D0,$F7,$BD,$D0,$0A,$F0,$25,$A9,$00,$9D,$40,$09,$A9
-    .byte $FE,$9D,$50,$09,$A9,$FF,$9D,$60,$09,$BD,$70,$08,$C9,$6A,$B0,$0F
-    .byte $A9,$02,$8D,$CC,$05,$A9,$00,$9D,$D0,$0A,$A9,$00,$20,$FE,$B7,$60
+    LDA MoverWaitTimer          ; A75F
+    BNE B1C1_A75B               ; A762
+    LDA ObjInitByte15,X         ; A764
+    BEQ B1C1_A78E               ; A767
+    LDA #$00                    ; A769
+    STA ObjSpeedXFrac,X         ; A76B
+    LDA #$FE                    ; A76E
+    STA ObjSpeedXLo,X           ; A770
+    LDA #$FF                    ; A773
+    STA ObjSpeedXHi,X           ; A775
+    LDA EVTXPosiL,X             ; A778
+    CMP #$6A                    ; A77B
+    BCS B1C1_A78E               ; A77D
+    LDA #$02                    ; A77F
+    STA PushState               ; A781
+    LDA #$00                    ; A784
+    STA ObjInitByte15,X         ; A786
+    LDA #$00                    ; A789
+    JSR SetObjectAction         ; A78B
+B1C1_A78E:
+    RTS                         ; A78E
 B1C1_A78F:
+; data region $38278F-$38278F (table): first byte of a data block right after an RTS: the word at file $38200B points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr B1C1_A791             ; A78F
 B1C1_A791:
     .addr B1C1_A793             ; A791
@@ -1012,12 +1077,20 @@ B1C1_A8BD:
     .byte $10,$01,$00,$00,$00,$00,$1D
 ; data region $3828C6-$3828C6 (unused): bank 1C1 $A8C6: frame list entry 1 of the object action record $A8BD (type 5), whose frame count is 1: only entry 0 ($A8C5) is read (see $38244A)
     .byte $1E
+B1C1_A8C7:
 ; data region $3828C7-$3828DA (code): bank 1C1 $A8C7-$A8DB: run handler $A8C8 of object action record $A8BD (type 5, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
-    .byte $60
+    RTS                         ; A8C7
 B1C1_A8C8:
-    .byte $AD,$BB,$05,$D0,$FA,$A9,$00,$8D,$A5,$05,$8D,$AB,$05,$A9,$00,$20
-    .byte $FE,$B7,$60
+    LDA MoverWaitTimer          ; A8C8
+    BNE B1C1_A8C7               ; A8CB
+    LDA #$00                    ; A8CD
+    STA EraserTimer             ; A8CF
+    STA EraserLeg               ; A8D2
+    LDA #$00                    ; A8D5
+    JSR SetObjectAction         ; A8D7
+    RTS                         ; A8DA
 B1C1_A8DB:
+; data region $3828DB-$3828DB (table): first byte of a data block right after an RTS: the word at file $38200D points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr B1C1_A8DD             ; A8DB
 B1C1_A8DD:
     .addr B1C1_A8DF             ; A8DD
@@ -1072,9 +1145,20 @@ B1C1_A929:
     .byte $20,$21,$22,$23,$24,$25,$26,$27,$28
 B1C1_A93B:
 ; data region $38293B-$382954 (code): bank 1C1 $A93B-$A955: run handler $A93B of object action record $A929 (type 7, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
-    .byte $AD,$BB,$05,$F0,$0F,$BD,$70,$09,$09,$10,$9D,$70,$09,$AD,$BC,$05
-    .byte $9D,$F0,$08,$60,$A9,$00,$20,$FE,$B7,$60
+    LDA MoverWaitTimer          ; A93B
+    BEQ B1C1_A94F               ; A93E
+    LDA EVTConvert,X            ; A940
+    ORA #$10                    ; A943
+    STA EVTConvert,X            ; A945
+    LDA BonusDigits             ; A948
+    STA ObjAnimFrame,X          ; A94B
+    RTS                         ; A94E
+B1C1_A94F:
+    LDA #$00                    ; A94F
+    JSR SetObjectAction         ; A951
+    RTS                         ; A954
 B1C1_A955:
+; data region $382955-$382955 (table): first byte of a data block right after an RTS: the word at file $382011 points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr B1C1_A957             ; A955
 B1C1_A957:
     .addr B1C1_A959             ; A957
@@ -1100,9 +1184,20 @@ B1C1_A971:
     .byte $20,$21,$22,$23,$24,$25,$26,$27,$28
 B1C1_A983:
 ; data region $382983-$38299C (code): bank 1C1 $A983-$A99D: run handler $A983 of object action record $A971 (type 8, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
-    .byte $AD,$BB,$05,$F0,$0F,$BD,$70,$09,$09,$10,$9D,$70,$09,$AD,$BD,$05
-    .byte $9D,$F0,$08,$60,$A9,$00,$20,$FE,$B7,$60
+    LDA MoverWaitTimer          ; A983
+    BEQ B1C1_A997               ; A986
+    LDA EVTConvert,X            ; A988
+    ORA #$10                    ; A98B
+    STA EVTConvert,X            ; A98D
+    LDA BonusDigits+1           ; A990
+    STA ObjAnimFrame,X          ; A993
+    RTS                         ; A996
+B1C1_A997:
+    LDA #$00                    ; A997
+    JSR SetObjectAction         ; A999
+    RTS                         ; A99C
 B1C1_A99D:
+; data region $38299D-$38299D (table): first byte of a data block right after an RTS: the word at file $382013 points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr B1C1_A99F             ; A99D
 B1C1_A99F:
     .addr B1C1_A9A1             ; A99F
@@ -1128,9 +1223,20 @@ B1C1_A9B9:
     .byte $20,$21,$22,$23,$24,$25,$26,$27,$28
 B1C1_A9CB:
 ; data region $3829CB-$3829E4 (code): bank 1C1 $A9CB-$A9E5: run handler $A9CB of object action record $A9B9 (type 9, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
-    .byte $AD,$BB,$05,$F0,$0F,$BD,$70,$09,$09,$10,$9D,$70,$09,$AD,$BE,$05
-    .byte $9D,$F0,$08,$60,$A9,$00,$20,$FE,$B7,$60
+    LDA MoverWaitTimer          ; A9CB
+    BEQ B1C1_A9DF               ; A9CE
+    LDA EVTConvert,X            ; A9D0
+    ORA #$10                    ; A9D3
+    STA EVTConvert,X            ; A9D5
+    LDA BonusDigits+2           ; A9D8
+    STA ObjAnimFrame,X          ; A9DB
+    RTS                         ; A9DE
+B1C1_A9DF:
+    LDA #$00                    ; A9DF
+    JSR SetObjectAction         ; A9E1
+    RTS                         ; A9E4
 B1C1_A9E5:
+; data region $3829E5-$3829E5 (table): first byte of a data block right after an RTS: the word at file $382015 points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr B1C1_A9E7             ; A9E5
 B1C1_A9E7:
     .addr B1C1_A9E9             ; A9E7
@@ -1156,9 +1262,20 @@ B1C1_AA01:
     .byte $20,$21,$22,$23,$24,$25,$26,$27,$28
 B1C1_AA13:
 ; data region $382A13-$382A2C (code): bank 1C1 $AA13-$AA2D: run handler $AA13 of object action record $AA01 (type 10, bank 1C1 object tables), called through JMP ($0004) in EVTRunFun
-    .byte $AD,$BB,$05,$F0,$0F,$BD,$70,$09,$09,$10,$9D,$70,$09,$AD,$BF,$05
-    .byte $9D,$F0,$08,$60,$A9,$00,$20,$FE,$B7,$60
+    LDA MoverWaitTimer          ; AA13
+    BEQ B1C1_AA27               ; AA16
+    LDA EVTConvert,X            ; AA18
+    ORA #$10                    ; AA1B
+    STA EVTConvert,X            ; AA1D
+    LDA BonusDigits+3           ; AA20
+    STA ObjAnimFrame,X          ; AA23
+    RTS                         ; AA26
+B1C1_AA27:
+    LDA #$00                    ; AA27
+    JSR SetObjectAction         ; AA29
+    RTS                         ; AA2C
 B1C1_AA2D:
+; data region $382A2D-$382A2D (table): first byte of a data block right after an RTS: the word at file $382017 points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr B1C1_AA2F             ; AA2D
 B1C1_AA2F:
     .addr B1C1_AA31             ; AA2F
@@ -1275,9 +1392,25 @@ StepPlayerLeft:
     LDA $5100                   ; AB28
     LDA #$02                    ; AB2B
     STA $03                     ; AB2D
-    .byte $A9,$7A,$85,$02,$20,$0C,$B8,$A9,$3E,$18,$69,$00,$85,$00,$A9,$01
-    .byte $69,$0C,$85,$01,$A0,$00,$A9,$02,$91,$00,$A9,$1F,$8D,$81,$05,$A9
-    .byte $F8,$9D,$70,$08,$A9,$00,$9D,$80,$08
+    LDA #$7A                    ; AB2F
+    STA $02                     ; AB31
+    JSR QueueMazeBlock          ; AB33
+    LDA #$3E                    ; AB36
+    CLC                         ; AB38
+    ADC #$00                    ; AB39
+    STA $00                     ; AB3B
+    LDA #$01                    ; AB3D
+    ADC #$0C                    ; AB3F
+    STA $01                     ; AB41
+    LDY #$00                    ; AB43
+    LDA #$02                    ; AB45
+    STA ($00),Y                 ; AB47
+    LDA #$1F                    ; AB49
+    STA PlayerCol               ; AB4B
+    LDA #$F8                    ; AB4E
+    STA EVTXPosiL,X             ; AB50
+    LDA #$00                    ; AB53
+    STA ObjXHi,X                ; AB55
 B1C1_AB58:
     LDA PlayerRow               ; AB58
     CMP #$17                    ; AB5B
@@ -1394,7 +1527,7 @@ B1C1_AC2F:
     STA PlayerDir               ; AC51
     RTS                         ; AC54
 StepEnemy1Up:
-; object at ($0590, $0591): row - 1, direction $0597 = 8; the wrap path is not decoded
+; object at ($0590, $0591): row - 1, direction $0597 = 8
     LDA Enemy1Row               ; AC55
     CMP #$02                    ; AC58
     BNE B1C1_AC72               ; AC5A
@@ -2030,7 +2163,8 @@ B1C1_B152:
     LDA #$01                    ; B164
     STA ObjInitByte15,Y         ; B166
     LDA #$02                    ; B169
-    .byte $8D,$9B,$05,$60
+    STA PushDir                 ; B16B
+    RTS                         ; B16E
 B1C1_B16F:
     LDA EVTXPosiL,Y             ; B16F
     CMP #$68                    ; B172
@@ -2649,7 +2783,7 @@ B1C1_B6AC:
     STA CellOffset              ; B6B1
     RTS                         ; B6B4
 DoubleBonusDigits:
-; doubles the four decimal digits $05BC-$05BF with carries (via $05C0); 9999 when it overflows (the end is not decoded)
+; doubles the four decimal digits $05BC-$05BF with carries (via $05C0); 9999 when it overflows (after 8192)
     LDA #$00                    ; B6B5
     STA BonusCarry              ; B6B7
     LDA BonusDigits+3           ; B6BA
@@ -2675,17 +2809,86 @@ B1C1_B6E0:
     ADC BonusDigits+2           ; B6E4
     STA BonusDigits+2           ; B6E7
     LDA BonusDigits+1           ; B6EA
-    .byte $C9,$05,$90,$09,$A9,$20,$18,$6D,$C0,$05,$8D,$C0,$05,$AD,$BD,$05
-    .byte $18,$6D,$BD,$05,$8D,$BD,$05,$AD,$BC,$05,$C9,$05,$90,$0F,$A9,$09
-    .byte $8D,$BC,$05,$8D,$BD,$05,$8D,$BE,$05,$8D,$BF,$05,$60,$AD,$BC,$05
-    .byte $18,$6D,$BC,$05,$8D,$BC,$05,$AD,$C0,$05,$29,$0F,$F0,$0C,$EE,$BE
-    .byte $05,$AD,$BF,$05,$38,$E9,$0A,$8D,$BF,$05,$AD,$C0,$05,$29,$F0,$4A
-    .byte $4A,$4A,$4A,$8D,$C0,$05,$F0,$48,$AD,$C0,$05,$C9,$03,$D0,$19,$AD
-    .byte $BE,$05,$38,$E9,$0A,$8D,$BE,$05,$AD,$BD,$05,$38,$E9,$0A,$8D,$BD
-    .byte $05,$EE,$BD,$05,$EE,$BC,$05,$60,$AD,$C0,$05,$C9,$02,$D0,$0D,$AD
-    .byte $BD,$05,$38,$E9,$0A,$8D,$BD,$05,$EE,$BC,$05,$60,$AD,$C0,$05,$C9
-    .byte $01,$D0,$0D,$AD,$BE,$05,$38,$E9,$0A,$8D,$BE,$05,$EE,$BD,$05,$60
-    .byte $A9,$00,$8D,$C0,$05,$60
+    CMP #$05                    ; B6ED
+    BCC B1C1_B6FA               ; B6EF
+    LDA #$20                    ; B6F1
+    CLC                         ; B6F3
+    ADC BonusCarry              ; B6F4
+    STA BonusCarry              ; B6F7
+B1C1_B6FA:
+    LDA BonusDigits+1           ; B6FA
+    CLC                         ; B6FD
+    ADC BonusDigits+1           ; B6FE
+    STA BonusDigits+1           ; B701
+    LDA BonusDigits             ; B704
+    CMP #$05                    ; B707
+    BCC B1C1_B71A               ; B709
+    LDA #$09                    ; B70B
+    STA BonusDigits             ; B70D
+    STA BonusDigits+1           ; B710
+    STA BonusDigits+2           ; B713
+    STA BonusDigits+3           ; B716
+    RTS                         ; B719
+B1C1_B71A:
+    LDA BonusDigits             ; B71A
+    CLC                         ; B71D
+    ADC BonusDigits             ; B71E
+    STA BonusDigits             ; B721
+    LDA BonusCarry              ; B724
+    AND #$0F                    ; B727
+    BEQ B1C1_B737               ; B729
+    INC BonusDigits+2           ; B72B
+    LDA BonusDigits+3           ; B72E
+    SEC                         ; B731
+    SBC #$0A                    ; B732
+    STA BonusDigits+3           ; B734
+B1C1_B737:
+    LDA BonusCarry              ; B737
+    AND #$F0                    ; B73A
+    LSR A                       ; B73C
+    LSR A                       ; B73D
+    LSR A                       ; B73E
+    LSR A                       ; B73F
+    STA BonusCarry              ; B740
+    BEQ B1C1_B78D               ; B743
+    LDA BonusCarry              ; B745
+    CMP #$03                    ; B748
+    BNE B1C1_B765               ; B74A
+    LDA BonusDigits+2           ; B74C
+    SEC                         ; B74F
+    SBC #$0A                    ; B750
+    STA BonusDigits+2           ; B752
+    LDA BonusDigits+1           ; B755
+    SEC                         ; B758
+    SBC #$0A                    ; B759
+    STA BonusDigits+1           ; B75B
+    INC BonusDigits+1           ; B75E
+    INC BonusDigits             ; B761
+    RTS                         ; B764
+B1C1_B765:
+    LDA BonusCarry              ; B765
+    CMP #$02                    ; B768
+    BNE B1C1_B779               ; B76A
+    LDA BonusDigits+1           ; B76C
+    SEC                         ; B76F
+    SBC #$0A                    ; B770
+    STA BonusDigits+1           ; B772
+    INC BonusDigits             ; B775
+    RTS                         ; B778
+B1C1_B779:
+    LDA BonusCarry              ; B779
+    CMP #$01                    ; B77C
+    BNE B1C1_B78D               ; B77E
+    LDA BonusDigits+2           ; B780
+    SEC                         ; B783
+    SBC #$0A                    ; B784
+    STA BonusDigits+2           ; B786
+    INC BonusDigits+1           ; B789
+    RTS                         ; B78C
+B1C1_B78D:
+    LDA #$00                    ; B78D
+    STA BonusCarry              ; B78F
+    RTS                         ; B792
 ApplyPushStep:
 ; when $05CC = 2: moves the player cell ($0581/$0582) one step in direction $059B and clears $059B and $05CC; else $05CC = 1 while $059B is set
     LDA PushState               ; B793
@@ -3559,17 +3762,35 @@ FillScoreDigits:
 SetScoreCarryBit1:
 ; AddBonusToScore: when score digit $05C6 is $0A or more, $05C0 += 2
 ; data region $383EBC-$383EBC (code): bank 1C1 $BEBC: the opcode of LDA $05C6 at $BEBC, the entry of the first score-carry routine, called by JSR $BEBC at $C501 and $C538 in AddBonusToScore (decoded code in bank 1C6); the next line holds the rest. Its only read flag is the dummy read after the RTS at $BEBB
-    .byte $AD
-; data region $383EBD-$383EEE (code): bank 1C1 $BEBD-$BEEE: three score-carry routines at $BEBC, $BECD and $BEDE (LDA digit / CMP #$0A / BCC to the RTS at $BECC / ADC a carry bit into $05C0); called by JSR $BEBC ($C501, $C538), JSR $BECD ($C50E, $C556) and JSR $BEDE ($C51B, $C575) in AddBonusToScore (bank 1C6), which AwardCatchBonus calls from $B832 in this bank, so bank 1C1 is at $A000 when they run
-    .byte $C6,$05,$C9,$0A,$90,$09,$A9,$02,$18,$6D,$C0,$05,$8D,$C0,$05,$60
+    LDA ScoreDigits+5           ; BEBC
+    CMP #$0A                    ; BEBF
+    BCC B1C1_BECC               ; BEC1
+    LDA #$02                    ; BEC3
+    CLC                         ; BEC5
+    ADC BonusCarry              ; BEC6
+    STA BonusCarry              ; BEC9
+B1C1_BECC:
+    RTS                         ; BECC
 SetScoreCarryBit2:
 ; when score digit $05C5 is $0A or more, $05C0 += 4
-    .byte $AD,$C5,$05,$C9,$0A,$90,$F8,$A9,$04,$18,$6D,$C0,$05,$8D,$C0,$05
-    .byte $60
+    LDA ScoreDigits+4           ; BECD
+    CMP #$0A                    ; BED0
+    BCC B1C1_BECC               ; BED2
+    LDA #$04                    ; BED4
+    CLC                         ; BED6
+    ADC BonusCarry              ; BED7
+    STA BonusCarry              ; BEDA
+    RTS                         ; BEDD
 SetScoreCarryBit3:
 ; when score digit $05C4 is $0A or more, $05C0 += 8
-    .byte $AD,$C4,$05,$C9,$0A,$90,$E7,$A9,$08,$18,$6D,$C0,$05,$8D,$C0,$05
-    .byte $60
+    LDA ScoreDigits+3           ; BEDE
+    CMP #$0A                    ; BEE1
+    BCC B1C1_BECC               ; BEE3
+    LDA #$08                    ; BEE5
+    CLC                         ; BEE7
+    ADC BonusCarry              ; BEE8
+    STA BonusCarry              ; BEEB
+    RTS                         ; BEEE
 SpawnFromRecord:
 ; InitSpawnRecord then SpawnObjectSlots1to11
     JSR InitSpawnRecord         ; BEEF

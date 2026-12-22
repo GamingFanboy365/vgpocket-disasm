@@ -133,8 +133,8 @@
 05A4-05A5 Score ; 16-bit score (low, high): AddScoreAndDraw adds ScoreAdd; InsertTopScore, DrawPlayerScoreOnTable
 05A6 ScoreAdd ; points to add: ScoreCreatureKind1-4 (20/15/10/50), DrawScore 0
 05A7 FreezeTimer ; CollectFreezeItem $A0; MoveFormation and UpdateFormationFire stop while it is set; CountDownFreeze - 1; State43 0
-05A8 LeftEdgeColumn ; CheckFormationEdges: entry 1-8 of its jump table picks the column to test (8 at InitLevelVariables, - 1 as columns empty, 0 = skip)
-05A9 RightEdgeColumn ; CheckRightFormationEdge: entry 1-8 of its jump table picks the column to test (8 at InitLevelVariables, - 1 as columns empty, 0 = skip)
+05A8 RightEdgeColumn ; CheckFormationEdges: entry 1-8 of its jump table picks the column to test (8 at InitLevelVariables, - 1 as columns empty, 0 = skip)
+05A9 LeftEdgeColumn ; CheckLeftFormationEdge: entry 1-8 of its jump table picks the column to test (8 at InitLevelVariables, - 1 as columns empty, 0 = skip)
 05AA PassCount ; CountFormationPasses: + 1 per scroll wrap, at 4 MoveDownFlag
 05AB MoveDownFlag ; 1 = MoveFormationDown steps the formation down
 05AC DescentLimit ; descent at which the formation has landed: InitLevelVariables $0B, + 2 per cleared row

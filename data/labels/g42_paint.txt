@@ -31,7 +31,7 @@
 1C6 C4C6 QueueDigitTile ; digit Y/2: tile pair from table $C4B2 (1 x 1 block) queued to PPU ($02) with QueueScreenBlockX2
 1C6 C441 DrawScore ; seven digits $05C1-$05C7 drawn down one column (PPU $00C4, $0104, ... by $40) with QueueDigitTile
 1C6 D95B CheckPlayerHitsSlots1to11 ; object 0 against objects 1-11 on alternate frames (TestHitOverlap, RecordHit); called from the frame loop
-1C6 D9BF CheckSlots1to11HitSlot13 ; objects 1-11 against object 13 on alternate frames; the test itself is not decoded (never ran)
+1C6 D9BF CheckSlots1to11HitSlot13 ; objects 1-11 against object 13 on alternate frames; the end of the test cannot run or was not settled (data/neverrun)
 1C1 B7F7 StopObjectMotion ; StopObjectY then StopObjectX for object X
 1C1 B7FE SetObjectAction ; A to EVTAction,X; EVTConvert,X = (EVTConvert & $8F) | $80
 1C1 B80C QueueMazeBlock ; 2 x 2 block from screen offset $0954 to PPU ($02)
@@ -46,7 +46,7 @@
 1C1 AB1A StepPlayerLeft ; player column $0581 - 1, direction 2; at cells (4, $0A) and (4, $17) wraps to column $1F
 1C1 ABB9 StepPlayerRight ; player column + 1, direction 1; at cells ($1E, $0A) and ($1E, $17) wraps to column 3
 1C1 AECA DispatchPlayerDirection ; jumps by direction bits $0588 (8, 4, 2, 1) to the four player move paths at $A07E/$A100/$A17A/$A1EF
-1C1 AC55 StepEnemy1Up ; object at ($0590, $0591): row - 1, direction $0597 = 8; the wrap path is not decoded
+1C1 AC55 StepEnemy1Up ; object at ($0590, $0591): row - 1, direction $0597 = 8
 1C1 AC80 StepEnemy1Down ; row $0591 + 1, direction 4
 1C1 ACAB StepEnemy1Left ; column $0590 - 1, direction 2
 1C1 ACF3 StepEnemy1Right ; column $0590 + 1, direction 1
@@ -88,13 +88,13 @@
 1C3 8C19 EndChannelSound ; clears the channel's sound $0707,X and jumps to its stop handler from a pointer table
 1C3 8C9E JumpChannelPointer ; the next two data bytes become the channel data pointer $0725/$072B,X
 1C3 8D0C SelectSoundStubY ; Y = $31 if A is $32 or $36, else $3D; A = 7
-1C3 811C RestoreChannelVolume ; (not decoded here, called from $8C7E) volume $30 if the channel is resting or muted ($0713,X & $41, $0769), else RefreshChannelVolume, then rewrites the square-1 period from $07A9/$0755
+1C3 811C RestoreChannelVolume ; called from $8C7E: volume $30 if the channel is resting or muted ($0713,X & $41, $0769), else RefreshChannelVolume, then rewrites the square-1 period from $07A9/$0755
 1C1 B104 CheckPlayerContacts ; player hit (bit 6 of $09E0) by a hit-class-3 object at Y $40 (moving down) / $90 (up) or a class-4 object at X $B8 (left) / $68 (right): that object's $0AD0 = 1 and $059B = the direction; class 5: $05B8 = 2, $05D8 = 1
 1C1 B35F PlaceEraserObject ; one of five start records (RandomNext, table $B3D6, 16 bytes each): object X position, direction $05A6 and $0AD0,X, cell pointers $05A7-$05B7
 1C1 B4A8 StepEraserObject ; when the low nibble of $05AA is 1: ErasePaintedCell, then moves its cell pointers $05AC/$05AD (by $40) and $05B6/$05B7 (by $20) one cell in direction $0AD0,X (8 up, 4 down, 2 left, 1 right)
 1C1 B61D ReadEnemy1TestCell ; ReadMazeCell at ($0592, $0593)
 1C1 B633 ReadEnemy2TestCell ; ReadMazeCell at ($05A3, $05A4); $0585 = 0 (blocked) when that is enemy 1's cell ($0590, $0591)
-1C1 B6B5 DoubleBonusDigits ; doubles the four decimal digits $05BC-$05BF with carries (via $05C0); 9999 when it overflows (the end is not decoded)
+1C1 B6B5 DoubleBonusDigits ; doubles the four decimal digits $05BC-$05BF with carries (via $05C0); 9999 when it overflows (after 8192)
 1C1 B793 ApplyPushStep ; when $05CC = 2: moves the player cell ($0581/$0582) one step in direction $059B and clears $059B and $05CC; else $05CC = 1 while $059B is set
 1C1 B820 AwardCatchBonus ; $05BB = $60 (the movers wait), sound $12 ($07CD); from the second time on ($05CD) DoubleBonusDigits; AddBonusToScore, DrawScore
 1C1 BB56 SpawnType3Object ; record type 3 at X $88, Y $40, hit class 3 (SpawnFromRecord)
@@ -109,7 +109,7 @@
 1C1 BE44 ShowRoundClearMessage ; once ($05D1): 4 x 2 block from screen offset $095C at PPU $03DE, QueueTwoMazeBlocks, then waits for the NMI
 1C1 BEF6 QueueTwoMazeBlocks ; the maze block $0954 as 2 x 1 tiles at PPU $0220 and 1 x 2 tiles at PPU $059A
 1C1 BF2E ShowLastRoundMessage ; once ($05D1), when round $05C9 >= $1F: 12 x 2 block from screen offset $0A00 at PPU $03D8, then waits for the NMI
-1C6 C4DC AddBonusToScore ; adds the bonus digits $05BC-$05BF to the score digits $05C4-$05C7 with carries (the end is not decoded)
+1C6 C4DC AddBonusToScore ; adds the bonus digits $05BC-$05BF to the score digits $05C4-$05C7 with carries; 9,999,999 is the cap
 1C6 D6A4 SpawnMapObjects ; only while $87 = $80: map bank $81, object list of map $5C; spawns the records at the camera position (SpawnMapObjectByClass)
 1C6 D78E SpawnMapObjectByClass ; JumpTableA on bits 4-5 of $050A: 0 SpawnMapObjectSlots1to11, 1 and 2 SpawnMapObjectSlot15, 3 SpawnMapObjectSlot12
 1C6 D7A2 SpawnMapObjectSlots1to11 ; $050A &= $0F, record at $0502, SpawnObjectSlots1to11

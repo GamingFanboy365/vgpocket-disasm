@@ -1,5 +1,5 @@
 ; Fungi -- bank $02E, file $05C000-$05DFFF, CPU $C000-$DFFF
-; code 3608 bytes, CPU data 477, graphics 64, untouched 5806
+; code 3666 bytes, CPU data 2858, graphics 64, untouched 1712
 .segment "BANK_02E"
 
 ; data region $05C000-$05C000 (unused): bank 02E $C000: bank ID byte ($0E, bank 14 in the game's numbering; the fixed bank at $C000); nothing reads it
@@ -85,9 +85,11 @@ LC11A:
     .addr LC9C4                 ; C134
     .addr LCA74                 ; C136
 LC138:
-    .byte $A0
-; data region $05C139-$05C146 (table): bank 02E $C138: level cell counts, 15 bytes, read by LoadAndDrawLevelCells ($A077, bank 02D) and others with level $06D0 (0-14)
-    .byte $A0,$A0,$A0,$A0,$A0,$A0,$A0,$A0,$B0,$A0,$A0,$A0,$B0,$A0
+    .addr B02D_A0A0             ; C138
+    .addr B02D_A0A0             ; C13A
+    .addr B02D_A0A0             ; C13C
+    .addr B02D_A0A0             ; C13E
+    .byte $A0,$B0,$A0,$A0,$A0,$B0,$A0
 LC147:
     .byte $18
 LC148:
@@ -1233,8 +1235,18 @@ DrawCellAnimSlotEnd:
     LDA WorkIndex               ; D2FB
     TAX                         ; D2FE
 ; data region $05D2FF-$05D316 (code): code that decoded code at $D2FE (bank 02E) branches, falls or calls into; not decoded by disasm.py
-    .byte $BD,$34,$06,$29,$01,$F0,$08,$A9,$54,$8D,$E9,$06,$4C,$13,$D3,$A9
-    .byte $50,$8D,$E9,$06,$20,$01,$A0,$60
+    LDA AnimSlotStep,X          ; D2FF
+    AND #$01                    ; D302
+    BEQ LD30E                   ; D304
+    LDA #$54                    ; D306
+    STA StageBlockOffset        ; D308
+    JMP LD313                   ; D30B
+LD30E:
+    LDA #$50                    ; D30E
+    STA StageBlockOffset        ; D310
+LD313:
+    JSR QueueStageBlockPair     ; D313
+    RTS                         ; D316
 ClearAdjacentType7Pair:
 ; after a pushed type-7 cell lands at $06E5: for each neighbour (up, down within the level's cell count, left, right) that is also type 7, both cells become type 1 (SetCellType1) and sound $14 ($05CD)
     LDA PushedCellDest          ; D317
@@ -1874,11 +1886,21 @@ LD7F9:
     SBC PushFromCell            ; D808
     CMP #$10                    ; D80B
 ; data region $05D80D-$05D80D (code): bank 02E $D80D: the opcode of BCC $D82F at $D80D, the instruction after the decoded CMP #$10 at $D80B (LDA $C138,X / CLC / SBC $06C8 / CMP #$10 / BCC); the next line holds its operand and the code after it. Its only read flag is the wrong-page dummy read of the taken BEQ $D90D at $D8EC
-    .byte $90
-; data region $05D80E-$05D82E (code): code that decoded code at $D80B (bank 02E) branches, falls or calls into; not decoded by disasm.py
-    .byte $20,$AD,$C8,$06,$18,$69,$10,$AA,$BD,$00,$08,$C9,$01,$D0,$12,$AD
-    .byte $E4,$06,$9D,$00,$08,$8A,$8D,$E5,$06,$A9,$01,$8D,$E3,$06,$20,$A4
-    .byte $D7
+    BCC LD82F                   ; D80D
+    LDA PushFromCell            ; D80F
+    CLC                         ; D812
+    ADC #$10                    ; D813
+    TAX                         ; D815
+    LDA EVTType,X               ; D816
+    CMP #$01                    ; D819
+    BNE LD82F                   ; D81B
+    LDA PushedCellType          ; D81D
+    STA EVTType,X               ; D820
+    TXA                         ; D823
+    STA PushedCellDest          ; D824
+    LDA #$01                    ; D827
+    STA CellMoving              ; D829
+    JSR SetPushedCellSprite     ; D82C
 LD82F:
     LDA PlayerDir               ; D82F
     CMP #$02                    ; D832

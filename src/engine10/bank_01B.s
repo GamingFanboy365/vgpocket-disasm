@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $01B, file $036000-$037FFF, CPU $A000-$BFFF
-; code 3127 bytes, CPU data 2727, graphics 0, untouched 3100
+; code 3216 bytes, CPU data 3333, graphics 0, untouched 1722
 .segment "BANK_01B"
 
 Bank01B = *                  ; bank start, for the .assert lines below
@@ -247,9 +247,16 @@ B01B_A1F9:
     .byte $10,$04,$00,$00,$00,$00,$22,$23,$24,$25
 B01B_A205:
 ; data region $036205-$036215 (code): bank 01B $A205-$A215: handler $A205 of action record $A1F9 (type 0, ObjAnimSet high nibble 0, low nibble 0, action 6); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
-    .byte $20,$58,$EB,$D0,$0B,$A9,$41,$20,$B5,$E1,$20,$92,$A8,$20,$A8,$E7
-    .byte $60
+    JSR CheckAnimLastTick       ; A205
+    BNE B01B_A215               ; A208
+    LDA #$41                    ; A20A
+    JSR SetStateMajor           ; A20C
+    JSR B01B_A892               ; A20F
+    JSR ClearObject             ; A212
+B01B_A215:
+    RTS                         ; A215
 B01B_A216:
+; data region $036216-$036216 (table): first byte of a data block right after an RTS: the word at file $036003 points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr B01B_A218             ; A216
 B01B_A218:
     .addr B01B_A21A             ; A218
@@ -368,11 +375,7 @@ B01B_A2FA:
     STA $060A                   ; A313
     STA $060B                   ; A316
 ; data region $036319-$036319 (code): bank 01B $A319-$A319: handler $A2AC of action record $A2A0 (type 2, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
-    .byte $8D
-; data region $03631A-$03631A (code): bank 01B $A31A: the low operand byte of STA $060C at $A319, between the code regions at $036319 (its opcode) and $03631B (its high operand byte), in the handler $A2AC of the action record $A2A0 after LDA #$00 / STA $060A / STA $060B; its CPU-read flag alone is the discarded read of the taken branch at $A3FC (page crossing)
-    .byte $0C
-; data region $03631B-$03631B (code): bank 01B $A31B-$A31B: handler $A2AC of action record $A2A0 (type 2, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
-    .byte $06
+    STA $060C                   ; A319
 B01B_A31C:
     RTS                         ; A31C
 B01B_A31D:
@@ -478,10 +481,18 @@ B01B_A3F7:
     AND #$40                    ; A3FA
     BEQ B01B_A41A               ; A3FC
 ; data region $0363FE-$036404 (code): bank 01B $A3FE-$A404: LDA $04F0,X / AND #$3F / TAY and the first two bytes of LDA $04E8,Y in handler $A3F7 of action record $A3EB (the rest is the line for $036405): the fall-through of the executed BEQ $A41A at $A3FC (ObjHitBy bit 6 clear), which every recording took, so the bytes never ran. Their read flags are dummy reads: on $A3FE the opcode read after the taken branch, and on $A400-$A404 the wrong-page reads of LDA ($04),Y when EVTCVTFun reads bytes 3-7 ($A500-$A504) of the action record at $A4FD (handler word $A50B), which crosses the page; $A3FF has no flag
-    .byte $BD,$F0,$04,$29,$3F,$A8,$B9
-; data region $036405-$036419 (code): bank 01B $A405-$A419: handler $A3F7 of action record $A3EB (type 4, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
-    .byte $E8,$04,$29,$0F,$C9,$01,$D0,$0D,$A9,$14,$8D,$CD,$07,$A9,$01,$8D
-    .byte $11,$06,$20,$A8,$E7
+    LDA ObjHitBy,X              ; A3FE
+    AND #$3F                    ; A401
+    TAY                         ; A403
+    LDA ObjHitClass,Y           ; A404
+    AND #$0F                    ; A407
+    CMP #$01                    ; A409
+    BNE B01B_A41A               ; A40B
+    LDA #$14                    ; A40D
+    STA SndRequest              ; A40F
+    LDA #$01                    ; A412
+    STA $0611                   ; A414
+    JSR ClearObject             ; A417
 B01B_A41A:
     RTS                         ; A41A
 B01B_A41B:
@@ -700,6 +711,7 @@ B01B_A5D4:
     JSR ClearObject             ; A5E5
     RTS                         ; A5E8
 B01B_A5E9:
+; data region $0365E9-$0365E9 (table): first byte of a data block right after an RTS: the word at file $036015 points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr B01B_A5EB             ; A5E9
 B01B_A5EB:
     .addr B01B_A5ED             ; A5EB
@@ -1041,9 +1053,26 @@ B01B_A880:
     STA $0637,Y                 ; A88B
     STA $0638,Y                 ; A88E
     RTS                         ; A891
-    .byte $AC,$03,$06,$B9,$32,$06,$38,$E9,$01,$99,$32,$06,$B0,$1A,$A9,$09
-    .byte $99,$32,$06,$B9,$33,$06,$38,$E9,$01,$99,$33,$06,$B0,$0A,$A9,$45
-    .byte $20,$B5,$E1,$A9,$C0,$8D,$02,$06,$60
+B01B_A892:
+    LDY $0603                   ; A892
+    LDA $0632,Y                 ; A895
+    SEC                         ; A898
+    SBC #$01                    ; A899
+    STA $0632,Y                 ; A89B
+    BCS B01B_A8BA               ; A89E
+    LDA #$09                    ; A8A0
+    STA $0632,Y                 ; A8A2
+    LDA $0633,Y                 ; A8A5
+    SEC                         ; A8A8
+    SBC #$01                    ; A8A9
+    STA $0633,Y                 ; A8AB
+    BCS B01B_A8BA               ; A8AE
+    LDA #$45                    ; A8B0
+    JSR SetStateMajor           ; A8B2
+    LDA #$C0                    ; A8B5
+    STA $0602                   ; A8B7
+B01B_A8BA:
+    RTS                         ; A8BA
 SpinBallAddTenSeconds:
 ; time digit $0606 + 1; at 6 it wraps to 0 and minutes $0607 + 1
     LDA $0606                   ; A8BB
@@ -2030,7 +2059,7 @@ B01B_B4A3:
     .byte $10,$00,$10,$21,$10,$10,$10,$00,$00,$1F,$00,$1B,$29,$2A,$1D,$13
     .byte $00,$11,$21,$10,$10,$00,$00,$12,$00,$00,$13,$00,$10,$10,$13,$10
 ; data region $037793-$0377A2 (unused): bank 01B $B793-$B7A2: metatile row 15 of map screen $B6A3 (screen 1 of map 15, screen table $B36B): Spin Ball never scrolls vertically: SpinBallState1 sets CameraY, CamScreenRow and CamMetaRow to 0 ($A95D-$A97C) and SpinBallState3 only stores 0 in MapSpeedY ($AA2E), so the 15 rows 0-14 are drawn; the only other reader of the screens is GetMetatileAtPoint at the ball position ($A6F6), and rows 14 and 15 of this screen hold no track metatile (1-15) for the ball to roll on (it stops at $A736 on any other); no recording reads it
-    .incbin "baserom.bin", $037793, $0500   ; 72% read by CPU
+    .incbin "baserom.bin", $037793, $0500   ; 92% read by CPU
 B01B_BC93:
     .byte $0E,$1D,$2D,$20,$0E,$01,$12,$3C,$0E,$09,$19,$39,$0E,$04,$15,$34
     .byte $0E,$1D,$2D,$20,$0E,$01,$12,$3C,$0E,$0C,$1C,$3C,$0E,$04,$15,$34

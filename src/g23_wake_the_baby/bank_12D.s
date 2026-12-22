@@ -1,5 +1,5 @@
 ; Wake the Baby -- bank $12D, file $25A000-$25BFFF, CPU $A000-$BFFF
-; code 656 bytes, CPU data 334, graphics 0, untouched 7402
+; code 656 bytes, CPU data 3175, graphics 0, untouched 4429
 .segment "BANK_12D"
 
 ; data region $25A000-$25A000 (unused): bank number byte: the first byte of each of the module's last banks holds that bank's index in the module ($12C: 4, $12D: 5, $12E: 6, $12F: 7; Bird Craze and Fungi do the same); nothing reads it here; the occupancy-map pointer table follows at $A001
@@ -320,7 +320,9 @@ B12D_AB5E:
 ; data region $25AB6F-$25AB70 (table): bank 12D: marker X by cell at $AB5E (56 cells), read by FindAnchorType1/2 ($C9BA/$C9E4) with the cursor cell $0812 (columns 1-6, rows 1-6 from PickPieceAtCursor $C926 bounds)
     .byte $50,$68,$80,$98,$B0,$C8,$00,$00,$50,$68,$80,$98,$B0,$C8,$00,$00
     .byte $50,$68,$80,$98,$B0,$C8,$00,$00,$50,$68,$80,$98,$B0,$C8,$00,$00
-    .byte $50,$68,$80,$98,$B0,$C8,$00
+    .byte $50,$68,$80,$98,$B0
+; data region $25AB94-$25AB96 (table): bank 12D: cells 54 and 55 of the marker X table at $AB5E (56 cells) and cell 0 of the marker Y table at $AB96: border cells outside the 6 x 6 playing area; both are read by FindAnchorType1-3 with the cursor cell $0812 or its neighbour
+    .byte $C8,$00
 B12D_AB96:
     .byte $00
 ; data region $25AB97-$25AB9D (table): cells 1-7 of the 56-cell (8 columns x 7 rows, cell = row*8 + column) marker Y table at $AB96, read by FindAnchorType1-3 ($C9C0/$C9EA/$CA2E) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
@@ -386,8 +388,9 @@ B12D_AC06:
     .byte $00,$00
 ; data region $25AC17-$25AC19 (table): bank 12D: marker X for upright pieces by cell at $AC06, read by FindAnchorType4/5 ($CA52/$CA9C) with the cursor cell $0812 or the cell above it
     .byte $44,$5C,$74,$8C,$A4,$BC,$00,$00,$44,$5C,$74,$8C,$A4,$BC,$00,$00
-    .byte $44,$5C,$74,$8C,$A4,$BC,$00,$00,$44,$5C,$74,$8C,$A4,$BC,$00,$00
-    .byte $44,$5C,$74,$8C,$A4,$BC,$00
+    .byte $44,$5C,$74,$8C,$A4,$BC,$00,$00,$44,$5C,$74,$8C,$A4,$BC
+; data region $25AC35-$25AC3E (table): bank 12D: cells 47-55 of the marker X table for upright pieces at $AC06 (56 cells) and cell 0 of the marker Y table at $AC3E, read by FindAnchorType4/5 with the cursor cell $0812 or its neighbour
+    .byte $00,$00,$44,$5C,$74,$8C,$A4,$BC,$00
 B12D_AC3E:
     .byte $00
 ; data region $25AC3F-$25AC46 (table): cells 1-8 of the 56-cell (8 columns x 7 rows, cell = row*8 + column) upright-piece marker Y table at $AC3E, read by FindAnchorType4 ($CA58) with the cursor cell $0812 (or its neighbour): border cells holding $00 outside the 6 x 6 playing area, which no recording read
@@ -604,7 +607,7 @@ B12D_AE14:
 B12D_AE15:
     RTS                         ; AE15
 HandleItemSlot5:
-; slot 5 if still held: every 8 frames a random item sprite (table $AD3F) at $E8/$C8; B clears the slot and adds the item's time through AddItem0Time-AddItem4Time (never run in testing)
+; slot 5 if still held: every 8 frames a random item sprite (table $AD3F) at $E8/$C8; B clears the slot and adds the item's time through AddItem0Time-AddItem4Time
     LDY #$05                    ; AE16
     LDA ItemHeld,Y              ; AE18
     BEQ B12D_AE15               ; AE1B

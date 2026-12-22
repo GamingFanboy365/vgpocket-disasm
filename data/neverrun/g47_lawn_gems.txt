@@ -1,0 +1,148 @@
+; Lawn Gems: verdicts on decoded code that no recording ran (see README.md)
+3D684B 3D684E dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6911 3D691B dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6989 3D6990 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D69B9 3D69DD dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D69E4 3D69EC dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6A0C 3D6A1C dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6A3E 3D6A47 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6A80 3D6A82 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6AAF 3D6ABD dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6AC3 3D6B08 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6B39 3D6B41 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6B4D 3D6B59 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6B5E 3D6B88 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6BAB 3D6BB0 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6BB9 3D6CA5 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6CD8 3D6D0F dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6D10 3D6D97 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6E1C 3D6E26 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6E2A 3D6E2E dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6E38 3D6E39 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6EB3 3D6EB5 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6EC6 3D6EC7 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6ECA 3D6EF8 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6F06 3D6F0E dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6F0F 3D6F2B dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6FB7 3D6FBA dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6FC1 3D6FCD dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D6FE5 3D6FED dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D7031 3D7077 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D707E 3D708F dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D7090 3D70A3 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D70B8 3D70BB dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D70C9 3D70DD dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D710C 3D7110 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D7142 3D714F dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D717F 3D718B dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D7190 3D7194 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D71B0 3D71B5 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D7206 3D7233 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D723C 3D7249 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D724D 3D725D dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D7272 3D7314 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D7385 3D7388 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D73A8 3D73B3 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D73CD 3D7418 dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D7484 3D748D dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D749D 3D74AA dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D74F9 3D750B dead ; read: sound driver: no song or effect of Lawn Gems uses this command or note type
+3D752B 3D7542 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+3D7542 3D7545 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+3D7545 3D755F reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+3D7564 3D756E reachable ; read: counts how long the power button is held down (up to 255 frames)
+3D759C 3D75B9 reachable ; read: three minutes without a button press, the unit switches itself off
+3DA0DE 3DA0F4 reachable ; read: the player's mower is hit while it stands still, and the explosion is placed on its cell
+3DA2F8 3DA2F9 undetermined ; read: Lawn Gems: the player's target cell is looked up in the middle of a step; whether the caller runs then was not checked
+3DA587 3DA590 reachable ; forced: Lawn Gems: two blocks lie on top of each other above the mown cell, the second one falls too
+3DA690 3DA691 dead ; read: Lawn Gems: action 1 of a falling boulder (object type 1), which is made in action 0 or 4 and only changes to 0 or 3
+3DA6A9 3DA6B3 reachable ; forced: Lawn Gems: a second loose block was found while the first falls
+3DA6BA 3DA6D4 reachable ; read: Lawn Gems: a falling block is let go as object type 13
+3DA855 3DA856 reachable ; read: Lawn Gems: a block is pushed while the player's step is vertical
+3DAB62 3DAB68 reachable ; read: there are three boulders on top of each other above the cell the player leaves, and the player is hit at once
+3DABE1 3DABE2 reachable ; read: there are two boulders on top of each other above the cell the player leaves, and both fall
+3DBAF9 3DBB0B reachable ; forced: the clock reaches 0:00
+3DBD23 3DBD2C reachable ; read: Lawn Gems: a score digit passes 9
+3DBD8F 3DBD9B reachable ; read: Lawn Gems: a score digit passes 9
+3DBDC5 3DBDCB reachable ; read: Lawn Gems: the top score digit passes 9 and starts again at 0
+3DBEBB 3DBEE8 reachable ; read: the player reaches the EXIT sign with a minute or more left, and the count takes a minute off
+3DC11D 3DC152 dead ; read: nothing in Lawn Gems calls, jumps to or points to this code
+3DC18F 3DC199 dead ; read: table index of 128 or more: the pointer table at $C001 has at most 2 entries
+3DC1E9 3DC1FF dead ; read: background bank correction for $2010 bit 4 on: no stage or map record of the game sets that bit
+3DC30F 3DC31F dead ; read: nametable layout 0: no stage record of the game uses it
+3DC33E 3DC36D dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+3DC4B3 3DC645 dead ; read: nothing in Lawn Gems calls, jumps to or points to this code (QueueScreenBlockX2_2)
+3DC778 3DC779 undetermined ; read: hit test of two objects 256 or more pixels apart, one of them off the screen; whether that is ever tested was not settled
+3DC78D 3DC798 dead ; read: takes hit points from an object: every object is created with $FF, which means none
+3DC79F 3DC7AA dead ; read: takes hit points from an object: every object is created with $FF, which means none
+3DC7AB 3DC7DD dead ; read: hit-test loop of the shared library that no call, jump, address word or immediate pair leads to
+3DC841 3DC873 dead ; read: hit-test loop of the shared library that no call, jump, address word or immediate pair leads to
+3DCB62 3DCB63 reachable ; read: Lawn Gems: a fourth object of this kind is due in a level, no place is defined for it
+3DCC29 3DCC2A reachable ; read: Lawn Gems: the object passes the middle of its path
+3DD45A 3DD463 reachable ; read: an enemy is hit by a boulder between two cells and the blast is centred on the nearer one, also on the bottom row
+3DD480 3DD49B reachable ; read: an enemy is hit by a boulder between two cells and the blast is centred on the nearer one, also on the bottom row
+3DD4C7 3DD4CB reachable ; read: the first enemy is hit by a boulder falling down its lane, let go when the player mows the cell below it
+3DD602 3DD606 reachable ; forced: Lawn Gems: an object is removed when its last picture has been shown
+3DD612 3DD61C reachable ; forced: Lawn Gems: an object is removed when its last picture has been shown
+3DD623 3DD630 reachable ; forced: the second enemy of levels 3-5 is hit by a boulder the player pushed
+3DD630 3DD634 reachable ; read: the second enemy of levels 3-5 is hit by a boulder the player pushed
+3DD63B 3DD64C reachable ; forced: the second enemy of levels 3-5 is hit by a boulder falling down its lane
+3DD64C 3DD68A reachable ; forced: the second enemy of levels 3-5 is hit by a boulder and blows up, and the flames start in the four neighbouring cells
+3DD68B 3DD6A6 reachable ; forced: the second enemy of levels 3-5 is hit between two cells and the blast is centred on the nearer one
+3DD6A6 3DD6BA reachable ; read: the second enemy of levels 3-5 is hit between two cells and the blast is centred on the nearer one
+3DD6BA 3DD6D3 reachable ; forced: the second enemy of levels 3-5 is hit between two cells and the blast is centred on the nearer one
+3DD6D3 3DD6EE reachable ; read: the second enemy of levels 3-5 is hit between two cells and the blast is centred on the nearer one
+3DD79F 3DD7F3 reachable ; read: an enemy is blown up below a boulder to its left or right, and that boulder falls
+3DD86F 3DD870 dead ; read: Lawn Gems: action 0 of a falling boulder (object type 13), which is made in action 1 and only changes to 1 or 3
+3DD901 3DD91B reachable ; read: Lawn Gems: a block above and to the right is let go as a plain falling block
+3DD924 3DD925 dead ; read: Lawn Gems: action 2 of a falling boulder (object type 13), which is made in action 1 and only changes to 1 or 3
+3DD985 3DD9A4 reachable ; forced: Lawn Gems: a bonus object is taken and removed
+3DD9B8 3DD9F2 reachable ; forced: the player takes the yellow bonus object of level 4 at column 9, row 2, which sets the hits taken back to 0
+3DDAB9 3DDABD reachable ; forced: the second enemy of levels 3-5 touches the player
+3DDAEC 3DDB18 reachable ; forced: the upper boulder of a falling pair hits the player
+3DDB1F 3DDB2F reachable ; forced: the upper boulder of a falling pair hits the player
+3DDB2F 3DDB38 reachable ; read: the upper boulder of a falling pair hits the player
+3DDB53 3DDB5C reachable ; read: a falling boulder hits the player who has been hit once already
+3DDBB5 3DDBC4 reachable ; forced: Lawn Gems: the upper boulder of a pair starts to fall
+3DDC3A 3DDC50 reachable ; forced: Lawn Gems: a pair of boulders falls after the player has survived a hit by an earlier one; ran with $0571 set to 1, the value such a hit leaves
+3DDC9B 3DDCBC reachable ; forced: Lawn Gems: the upper boulder of a pair has hit the player and is removed
+3DE039 3DE06D dead ; read: nothing in Lawn Gems calls, jumps to or points to this code (CopyMemory)
+3DE0A6 3DE0B1 dead ; read: nothing in Lawn Gems calls, jumps to or points to this code (WaitVBlankEnd)
+3DE0CF 3DE0FD dead ; read: nothing in Lawn Gems calls, jumps to or points to this code (UploadPaletteAlt)
+3DE118 3DE121 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+3DE165 3DE17A dead ; read: nothing in Lawn Gems calls, jumps to or points to this code (NextStateMajor)
+3DE1E6 3DE1F1 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+3DE222 3DE2C5 dead ; read: NmiVramBurst: needs the other side of the test at $E220 (LDA $87 / AND #$10), and $87 only ever holds $0
+3DE2CC 3DE2FB dead ; read: UploadMapColumn: needs the other side of the test at $E2CA (LDA $87 / AND #$20), and $87 only ever holds $0
+3DE2FB 3DE36A dead ; read: map column upload in the vertical blank: needs bit 5 of $87, which is only ever 0 in Lawn Gems
+3DE36A 3DE3D0 dead ; read: nothing in Lawn Gems calls, jumps to or points to this code (GetScrolledTileAddress)
+3DE3EC 3DE3F4 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+3DE3FA 3DE47C dead ; read: nothing in Lawn Gems calls, jumps to or points to this code (Multiply8x8)
+3DE924 3DE93D dead ; read: routine after the pause code (screen fade or pause): nothing in Lawn Gems calls it
+3DE93D 3DE93E dead ; read: early return of EVTCVTFun when a slot has no action change pending; its only caller already tests the same bit
+3DE956 3DE960 dead ; read: table index of 128 or more: the pointer table at $A001 has at most 4 entries
+3DE995 3DE99C dead ; read: action number of 128 or more: no object type has that many actions
+3DEB12 3DEB27 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+3DEB3B 3DEB8B dead ; read: acceleration taken from an object flag bit ($10) that no object record or code of this game sets
+3DEBCF 3DEBE4 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+3DEBF8 3DEC60 dead ; read: acceleration taken from an object flag bit ($08) that no object record or code of this game sets
+3DEC91 3DEC9C dead ; read: nothing in Lawn Gems calls, jumps to or points to this code (UndoObjectMoveX)
+3DECCD 3DECD2 dead ; read: negative speed: no action record this game uses has one
+3DED31 3DED3D dead ; read: nothing in Lawn Gems calls, jumps to or points to this code (SpawnObjectSlot14)
+3DED49 3DED55 dead ; read: nothing in Lawn Gems calls, jumps to or points to this code (SpawnObjectSlot15)
+3DED6C 3DED70 undetermined ; read: no free object slot in the range asked for; whether every slot of a range is ever taken was not settled
+3DEE29 3DEE92 dead ; read: nothing in Lawn Gems calls, jumps to or points to this code
+3DEEB8 3DEEB9 dead ; read: nothing in Lawn Gems calls, jumps to or points to this code
+3DEEE4 3DEFD8 dead ; read: nothing in Lawn Gems calls, jumps to or points to this code (GetHitboxBottomRight)
+3DEFE5 3DF14A dead ; read: nothing in Lawn Gems calls, jumps to or points to this code (GetCollisionAtPoint)
+3DF242 3DF24C dead ; read: nothing in Lawn Gems calls, jumps to or points to this code
+3DF24E 3DF483 dead ; read: nothing in Lawn Gems calls, jumps to or points to this code
+3DF48A 3DF497 dead ; read: nothing in Lawn Gems calls, jumps to or points to this code
+3DF51C 3DF526 dead ; read: table index of 128 or more: the pointer table at $9000 has at most 89 entries
+3DF5AE 3DF5BC dead ; read: sprite bank correction for $2010 bit 3 off: the game sets that bit at the start and never clears it
+3DF7B6 3DF7F7 dead ; read: nothing in Lawn Gems calls, jumps to or points to this code (DrawSpriteByIndex)
+3DF7FF 3DF865 dead ; read: nothing in Lawn Gems calls, jumps to or points to this code (CopyPaletteBlock)
+3DF9C6 3DF9E8 dead ; read: nothing in Lawn Gems calls, jumps to or points to this code (AllEVTDispFun)
+3DFA88 3DFA9B dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+3DFA9C 3DFAC5 dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on
+3DFACB 3DFB39 dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0

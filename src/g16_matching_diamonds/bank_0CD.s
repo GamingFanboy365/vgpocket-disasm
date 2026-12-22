@@ -1,5 +1,5 @@
 ; Matching Diamonds -- bank $0CD, file $19A000-$19BFFF, CPU $A000-$BFFF
-; code 3362 bytes, CPU data 18, graphics 0, untouched 5517
+; code 3391 bytes, CPU data 8, graphics 0, untouched 4844
 .segment "BANK_0CD"
 
 ; data region $19A000-$19A000 (unused): bank 0CD $A000: bank ID byte, the bank's number in the game's numbering ($0D; the code maps this bank with LDA #$0D / STA AddrA000Bank at $C23D); nothing reads it
@@ -172,8 +172,19 @@ B0CD_A135:
     JMP B0CD_A163               ; A140
 B0CD_A143:
     LDA LevelNumber             ; A143
-    .byte $C9,$03,$F0,$23,$B9,$53,$D5,$38,$E9,$11,$CD,$05,$06,$F0,$18,$B9
-    .byte $63,$D5,$38,$E9,$11,$CD,$05,$06,$F0,$0D,$4C,$D7,$A1
+    CMP #$03                    ; A146
+    BEQ B0CD_A16D               ; A148
+    LDA LD553,Y                 ; A14A
+    SEC                         ; A14D
+    SBC #$11                    ; A14E
+    CMP CursorY                 ; A150
+    BEQ B0CD_A16D               ; A153
+    LDA LD563,Y                 ; A155
+    SEC                         ; A158
+    SBC #$11                    ; A159
+    CMP CursorY                 ; A15B
+    BEQ B0CD_A16D               ; A15E
+    JMP B0CD_A1D7               ; A160
 B0CD_A163:
     LDA MoveDown                ; A163
     CMP #$03                    ; A166

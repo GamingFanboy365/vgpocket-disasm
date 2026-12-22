@@ -1,5 +1,5 @@
 ; Fire Fight -- bank $07E, file $0FC000-$0FDFFF, CPU $C000-$DFFF
-; code 2346 bytes, CPU data 1621, graphics 0, untouched 5165
+; code 2392 bytes, CPU data 1621, graphics 0, untouched 5165
 .segment "BANK_07E"
 
 ; data region $0FC000-$0FC000 (unused): bank number byte $3C (twice the bank's place in the program block, $7E - $60); the speed table read by SetObjectSpeedFromTable starts at $C001 and no code reads $C000 (no operand or word for it in banks 060-07F)
@@ -635,11 +635,28 @@ DrawNametablesLayout3:
     STA $01                     ; CCF0
     JSR DrawNametable           ; CCF2
 ; data region $0FCCF5-$0FCCF5 (code): bank 07E $CCF5: opcode byte of LDA #$01, the instruction after JSR DrawNametable ($CD23) at $CCF2 in DrawNametablesLayout3 ($CCE6-$CD22: four DrawNametable calls with ScreenOffset 0-3 and nametables $2000/$2400/$2800/$2C00; the rest is noted at $CCF6); the routine is entry 3 (word at $CC96) of the jump table after JSR JumpTableA at $CC8D in DrawStageNametables, indexed by StageLayout & 3, and its start $CCE6-$CCF4 is decoded from that table; layout 3 did not occur in the recordings, and the flag on $CCF5 is only the discarded read of the page-crossing branch at $CC04 (which is why the decoding stopped here)
-    .byte $A9
-; data region $0FCCF6-$0FCD21 (code): bank 07E $CCF6-$CD21: the rest of DrawNametablesLayout3 ($CCE6-$CD22) from the operand of LDA #$01 at $CCF5: STA $17, LDA #$00, STA $00, LDA #$24, STA $01, JSR $CD23 (DrawNametable), then the same with ScreenOffset 2 and nametable $2800, and with 3 and $2C00, RTS at $CD22. The routine is entry 3 (word $CCE6 at $CC96) of the jump table after JSR JumpTableA at $CC8D in DrawStageNametables, indexed by StageLayout & 3 (byte 0 of the stage record); its start $CCE6-$CCF4 is decoded from that table and $CCF5 has its own line. It did not run in the recordings, and none of the 11 stage records of the table at $C401 has layout 3 (their byte 0 is 0 or 1), so in this game it is reachable only through the table
-    .byte $01,$85,$17,$A9,$00,$85,$00,$A9,$24,$85,$01,$20,$23,$CD,$A9,$02
-    .byte $85,$17,$A9,$00,$85,$00,$A9,$28,$85,$01,$20,$23,$CD,$A9,$03,$85
-    .byte $17,$A9,$00,$85,$00,$A9,$2C,$85,$01,$20,$23,$CD,$60
+    LDA #$01                    ; CCF5
+    STA ScreenOffset            ; CCF7
+    LDA #$00                    ; CCF9
+    STA $00                     ; CCFB
+    LDA #$24                    ; CCFD
+    STA $01                     ; CCFF
+    JSR DrawNametable           ; CD01
+    LDA #$02                    ; CD04
+    STA ScreenOffset            ; CD06
+    LDA #$00                    ; CD08
+    STA $00                     ; CD0A
+    LDA #$28                    ; CD0C
+    STA $01                     ; CD0E
+    JSR DrawNametable           ; CD10
+    LDA #$03                    ; CD13
+    STA ScreenOffset            ; CD15
+    LDA #$00                    ; CD17
+    STA $00                     ; CD19
+    LDA #$2C                    ; CD1B
+    STA $01                     ; CD1D
+    JSR DrawNametable           ; CD1F
+    RTS                         ; CD22
 DrawNametable:
     LDA StageFirstScreen        ; CD23
     CLC                         ; CD25
@@ -1089,7 +1106,7 @@ LD00F:
 LD01F:
     RTS                         ; D01F
 SpawnMapListObjects:
-; when $87 = $80: walks the object list of map $5C (index $0E00), copies 16-byte entries to $0E02 and spawns those whose position equals the camera $8C-$8F (never run in testing)
+; when $87 = $80: walks the object list of map $5C (index $0E00), copies 16-byte entries to $0E02 and spawns those whose position equals the camera $8C-$8F (never: dead code)
     LDA MapScrollRequest        ; D020
     CMP #$80                    ; D022
     BNE LD01F                   ; D024

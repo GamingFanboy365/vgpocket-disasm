@@ -1,5 +1,5 @@
 ; Surfs Up -- bank $1E7, file $3CE000-$3CFFFF, CPU $E000-$FFFF
-; code 5177 bytes, CPU data 87, graphics 0, untouched 5416
+; code 5295 bytes, CPU data 87, graphics 0, untouched 5416
 .segment "BANK_1E7"
 
 ; data region $3CE000-$3CE027 (unused): bank number byte $0E (twice the bank's place in the program block, like $0C at $1E6:$C000), then five small library routines that nothing calls: a byte stack at $0600 with pointer $0D (init $0D = $FF; push/pull with X; push/pull with Y), each ending RTS; the same bytes start the fixed bank of almost every game in the ROM; no operand, word or immediate pair for $E000-$E027 in banks 1E4-1E7 (the words that match are in other operands, graphics or the note period table)
@@ -406,15 +406,63 @@ UploadMapColumn:
     STA PPUDATA                 ; E2F7
     PLA                         ; E2FA
 ; data region $3CE2FB-$3CE2FC (code): code reachable from executed code but not decoded: BEQ fall-through at $E2CA
-    .byte $8D,$07,$20
+    STA PPUDATA                 ; E2FB
 ; data region $3CE2FE-$3CE369 (code): code reachable from executed code but not decoded: STA fall-through at $E2FB, reached by BEQ fall-through at $E2CA
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$A6,$39,$9A,$60
+    PLA                         ; E2FE
+    STA PPUDATA                 ; E2FF
+    PLA                         ; E302
+    STA PPUDATA                 ; E303
+    PLA                         ; E306
+    STA PPUDATA                 ; E307
+    PLA                         ; E30A
+    STA PPUDATA                 ; E30B
+    PLA                         ; E30E
+    STA PPUDATA                 ; E30F
+    PLA                         ; E312
+    STA PPUDATA                 ; E313
+    PLA                         ; E316
+    STA PPUDATA                 ; E317
+    PLA                         ; E31A
+    STA PPUDATA                 ; E31B
+    PLA                         ; E31E
+    STA PPUDATA                 ; E31F
+    PLA                         ; E322
+    STA PPUDATA                 ; E323
+    PLA                         ; E326
+    STA PPUDATA                 ; E327
+    PLA                         ; E32A
+    STA PPUDATA                 ; E32B
+    PLA                         ; E32E
+    STA PPUDATA                 ; E32F
+    PLA                         ; E332
+    STA PPUDATA                 ; E333
+    PLA                         ; E336
+    STA PPUDATA                 ; E337
+    PLA                         ; E33A
+    STA PPUDATA                 ; E33B
+    PLA                         ; E33E
+    STA PPUDATA                 ; E33F
+    PLA                         ; E342
+    STA PPUDATA                 ; E343
+    PLA                         ; E346
+    STA PPUDATA                 ; E347
+    PLA                         ; E34A
+    STA PPUDATA                 ; E34B
+    PLA                         ; E34E
+    STA PPUDATA                 ; E34F
+    PLA                         ; E352
+    STA PPUDATA                 ; E353
+    PLA                         ; E356
+    STA PPUDATA                 ; E357
+    PLA                         ; E35A
+    STA PPUDATA                 ; E35B
+    PLA                         ; E35E
+    STA PPUDATA                 ; E35F
+    PLA                         ; E362
+    STA PPUDATA                 ; E363
+    LDX NmiSavedSP              ; E366
+    TXS                         ; E368
+    RTS                         ; E369
 GetScrolledTileAddress:
 ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
 ; library code that never runs (static decode, see tools/libcode.py)
@@ -2199,9 +2247,10 @@ SetObjectChrBanks:
     LDA LaunchChrBase           ; F59D
     ASL A                       ; F59F
     CLC                         ; F5A0
-    .byte $69
-; data region $3CF5A2-$3CF5A7 (code): code reachable from executed code but not decoded: CLC fall-through at $F5A0, reached by BEQ fall-through at $F59B
-    .byte $01,$18,$65,$00,$85,$00
+    ADC #$01                    ; F5A1
+    CLC                         ; F5A3
+    ADC $00                     ; F5A4
+    STA $00                     ; F5A6
 LF5A8:
     LDA Reg2010_Shadow          ; F5A8
     AND #$08                    ; F5AA

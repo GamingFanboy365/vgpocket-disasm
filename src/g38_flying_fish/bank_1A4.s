@@ -1,5 +1,5 @@
 ; Flying Fish -- bank $1A4, file $348000-$349FFF, CPU $8000-$9FFF
-; code 3167 bytes, CPU data 2557, graphics 0, untouched 3636
+; code 3440 bytes, CPU data 2557, graphics 0, untouched 3636
 .segment "BANK_1A4"
 
     .byte $08
@@ -830,11 +830,8 @@ B1A4_8D1C:
     BCC B1A4_8D47               ; 8D3C
     STA SndTriLinear            ; 8D3E
 ; data region $348D41-$348D41 (code): code reachable from executed code but not decoded: BCC fall-through at $8D3C
-    .byte $8D
-; data region $348D42-$348D42 (code): bank 1A4 $8D42: low operand byte ($08) of STA $4008 at $8D41, in the triangle-channel code of the sound driver, reached in line when the BCC at $8D3C is not taken (STA $0DDB at $8D3E follows it) (the instructions on both sides are identified); not executed in the recordings; its only flag in the recordings is the discarded read of the page-crossing branch at $8DC1
-    .byte $08
-; data region $348D43-$348D46 (code): code reachable from executed code but not decoded: STA fall-through at $8D3E, reached by BCC fall-through at $8D3C
-    .byte $40,$20,$AA,$97
+    STA TRI_LINEAR              ; 8D41
+    JSR ApuWriteDelay           ; 8D44
 B1A4_8D47:
     RTS                         ; 8D47
 StepVolumeEnvelope:
@@ -932,8 +929,15 @@ B1A4_8DEB:
     JMP B1A4_8D58               ; 8DF1
 B1A4_8DF4:
 ; data region $348DF4-$348E07 (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $8CFA
-    .byte $DE,$ED,$0D,$30,$49,$DE,$AD,$0D,$30,$06,$BD,$AD,$0D,$4C,$82,$8D
-    .byte $FE,$AD,$0D,$60
+    DEC SndVolEnvStep,X         ; 8DF4
+    BMI B1A4_8E42               ; 8DF7
+    DEC SndChanVolume,X         ; 8DF9
+    BMI B1A4_8E04               ; 8DFC
+    LDA SndChanVolume,X         ; 8DFE
+    JMP SetChannelVolume        ; 8E01
+B1A4_8E04:
+    INC SndChanVolume,X         ; 8E04
+    RTS                         ; 8E07
 B1A4_8E08:
     LDA SndChanFlags,X          ; 8E08
     AND #$02                    ; 8E0B
@@ -1206,9 +1210,11 @@ B1A4_8FF9:
     LDA (SndStreamPtr),Y        ; 8FF9
     AND #$0F                    ; 8FFB
     STA SndChanTempo,X          ; 8FFD
-    .byte $BD
-; data region $349001-$34900B (code): code reachable from executed code but not decoded: STA fall-through at $8FFD, reached by BEQ at $8FB0
-    .byte $65,$0D,$29,$7F,$9D,$65,$0D,$C8,$4C,$D8,$8F
+    LDA SndChanFlags,X          ; 9000
+    AND #$7F                    ; 9003
+    STA SndChanFlags,X          ; 9005
+    INY                         ; 9008
+    JMP B1A4_8FD8               ; 9009
 PlayDrumNote:
 ; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
     LDA (SndStreamPtr),Y        ; 900C
@@ -1232,11 +1238,10 @@ B1A4_9021:
     LDA B1A4_98C1,X             ; 9027
     LDX SndCurChannel           ; 902A
 ; data region $34902D-$34902D (code): code reachable from executed code but not decoded: LDX fall-through at $902A, reached by BEQ at $93E3
-    .byte $C9
-; data region $34902E-$34902E (code): bank 1A4 $902E: operand byte ($37) of CMP #$37 at $902D, in the drum-note code of the sound driver (LDX $0DAA at $902A, CMP #$37, BCS, JMP $97F9 at $9031), reached in line from the table read LDA $98C1,X at $9027; that code did not run in the recordings; its only flag in the recordings is the discarded read of the page-crossing branch at $90B9
-    .byte $37
+    CMP #$37                    ; 902D
 ; data region $34902F-$349033 (code): code reachable from executed code but not decoded: CMP fall-through at $902D, reached by BEQ at $93E3
-    .byte $B0,$35,$4C,$F9,$97
+    BCS PlayDmcSample           ; 902F
+    JMP B1A4_97F9               ; 9031
 B1A4_9034:
     LDA SndChanFlags,X          ; 9034
     ORA #$80                    ; 9037
@@ -1848,6 +1853,7 @@ B1A4_9494:
 B1A4_9497:
     STA SndVolumeLimit,X        ; 9497
     INY                         ; 949A
+B1A4_949B:
     LDA (SndStreamPtr),Y        ; 949B
     AND #$0F                    ; 949D
     STA SndReleaseFraction,X    ; 949F
@@ -1904,13 +1910,29 @@ B1A4_94F2:
     .byte $C8,$95,$F8,$95,$05,$96,$F8,$95
 B1A4_9506:
 ; data region $349506-$349532 (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $94DA
-    .byte $C8,$B1,$92,$9D,$5F,$0D,$BD,$C4,$0D,$10,$08,$BD,$5F,$0D,$29,$0F
-    .byte $9D,$5F,$0D,$C8,$4C,$AB,$8F
+    INY                         ; 9506
+    LDA (SndStreamPtr),Y        ; 9507
+    STA SndChanTempo,X          ; 9509
+    LDA SndChanMode,X           ; 950C
+    BPL B1A4_9519               ; 950F
+    LDA SndChanTempo,X          ; 9511
+    AND #$0F                    ; 9514
+    STA SndChanTempo,X          ; 9516
+B1A4_9519:
+    INY                         ; 9519
+    JMP ParseCommandsFormat0    ; 951A
 B1A4_951D:
-    .byte $C8,$B1,$92,$9D,$E9,$0D,$BD,$C4,$0D,$29,$7F,$9D,$C4,$0D,$C8,$4C
-    .byte $AB,$8F
+    INY                         ; 951D
+    LDA (SndStreamPtr),Y        ; 951E
+    STA SndVolEnvelope,X        ; 9520
+    LDA SndChanMode,X           ; 9523
+    AND #$7F                    ; 9526
+    STA SndChanMode,X           ; 9528
+    INY                         ; 952B
+    JMP ParseCommandsFormat0    ; 952C
 B1A4_952F:
-    .byte $C8,$4C,$9B,$94
+    INY                         ; 952F
+    JMP B1A4_949B               ; 9530
 B1A4_9533:
     INY                         ; 9533
     LDA (SndStreamPtr),Y        ; 9534
@@ -1951,16 +1973,90 @@ B1A4_9572:
     JMP B1A4_956B               ; 9575
 B1A4_9578:
 ; data region $349578-$349613 (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $94DA
-    .byte $C8,$B1,$92,$F0,$3F,$38,$E9,$50,$9D,$03,$0E,$BD,$C4,$0D,$09,$10
-    .byte $9D,$C4,$0D,$C8,$B1,$92,$29,$F0,$4A,$4A,$4A,$4A,$C9,$00,$F0,$16
-    .byte $85,$94,$C6,$94,$F0,$0D,$BD,$5F,$0D,$18,$7D,$5F,$0D,$C6,$94,$D0
-    .byte $F9,$F0,$03,$BD,$5F,$0D,$9D,$FD,$0D,$B1,$92,$29,$0F,$9D,$01,$0E
-    .byte $C8,$4C,$AB,$8F,$BD,$C4,$0D,$29,$EF,$9D,$C4,$0D,$C8,$4C,$AB,$8F
-    .byte $C8,$BD,$C4,$0D,$10,$08,$B1,$92,$29,$0F,$F0,$1D,$D0,$04,$B1,$92
-    .byte $F0,$17,$C9,$04,$90,$05,$38,$E9,$03,$09,$10,$09,$40,$9D,$0D,$0E
-    .byte $A9,$00,$9D,$0F,$0E,$C8,$4C,$AB,$8F,$A9,$80,$9D,$0D,$0E,$D0,$F5
-    .byte $C8,$B1,$92,$9D,$D8,$0D,$BD,$65,$0D,$C8,$4C,$AB,$8F,$C8,$B1,$92
-    .byte $8D,$BC,$0D,$A9,$00,$8D,$C2,$0D,$C8,$4C,$AB,$8F
+    INY                         ; 9578
+    LDA (SndStreamPtr),Y        ; 9579
+    BEQ B1A4_95BC               ; 957B
+    SEC                         ; 957D
+    SBC #$50                    ; 957E
+    STA SndPitchEnvelope,X      ; 9580
+    LDA SndChanMode,X           ; 9583
+    ORA #$10                    ; 9586
+    STA SndChanMode,X           ; 9588
+    INY                         ; 958B
+    LDA (SndStreamPtr),Y        ; 958C
+    AND #$F0                    ; 958E
+    LSR A                       ; 9590
+    LSR A                       ; 9591
+    LSR A                       ; 9592
+    LSR A                       ; 9593
+    CMP #$00                    ; 9594
+    BEQ B1A4_95AE               ; 9596
+    STA SndPtr                  ; 9598
+    DEC SndPtr                  ; 959A
+    BEQ B1A4_95AB               ; 959C
+    LDA SndChanTempo,X          ; 959E
+    CLC                         ; 95A1
+B1A4_95A2:
+    ADC SndChanTempo,X          ; 95A2
+    DEC SndPtr                  ; 95A5
+    BNE B1A4_95A2               ; 95A7
+    BEQ B1A4_95AE               ; 95A9
+B1A4_95AB:
+    LDA SndChanTempo,X          ; 95AB
+B1A4_95AE:
+    STA SndPitchEnvDelaySet,X   ; 95AE
+    LDA (SndStreamPtr),Y        ; 95B1
+    AND #$0F                    ; 95B3
+    STA SndPitchEnvScale,X      ; 95B5
+    INY                         ; 95B8
+    JMP ParseCommandsFormat0    ; 95B9
+B1A4_95BC:
+    LDA SndChanMode,X           ; 95BC
+    AND #$EF                    ; 95BF
+    STA SndChanMode,X           ; 95C1
+    INY                         ; 95C4
+    JMP ParseCommandsFormat0    ; 95C5
+    INY                         ; 95C8
+    LDA SndChanMode,X           ; 95C9
+    BPL B1A4_95D6               ; 95CC
+    LDA (SndStreamPtr),Y        ; 95CE
+    AND #$0F                    ; 95D0
+    BEQ B1A4_95F1               ; 95D2
+    BNE B1A4_95DA               ; 95D4
+B1A4_95D6:
+    LDA (SndStreamPtr),Y        ; 95D6
+    BEQ B1A4_95F1               ; 95D8
+B1A4_95DA:
+    CMP #$04                    ; 95DA
+    BCC B1A4_95E3               ; 95DC
+    SEC                         ; 95DE
+    SBC #$03                    ; 95DF
+    ORA #$10                    ; 95E1
+B1A4_95E3:
+    ORA #$40                    ; 95E3
+    STA SndEchoMode,X           ; 95E5
+    LDA #$00                    ; 95E8
+    STA SndPeriodHistIndex,X    ; 95EA
+B1A4_95ED:
+    INY                         ; 95ED
+    JMP ParseCommandsFormat0    ; 95EE
+B1A4_95F1:
+    LDA #$80                    ; 95F1
+    STA SndEchoMode,X           ; 95F3
+    BNE B1A4_95ED               ; 95F6
+    INY                         ; 95F8
+    LDA (SndStreamPtr),Y        ; 95F9
+    STA SndPeriodOffset,X       ; 95FB
+    LDA SndChanFlags,X          ; 95FE
+    INY                         ; 9601
+    JMP ParseCommandsFormat0    ; 9602
+    INY                         ; 9605
+    LDA (SndStreamPtr),Y        ; 9606
+    STA SndFrameDivider         ; 9608
+    LDA #$00                    ; 960B
+    STA SndFrameDivCount        ; 960D
+    INY                         ; 9610
+    JMP ParseCommandsFormat0    ; 9611
 B1A4_9614:
     LDA SndLoopStartLo,X        ; 9614
     STA SndStreamLo,X           ; 9617
@@ -2148,9 +2244,10 @@ B1A4_9780:
     RTS                         ; 9783
 B1A4_9784:
 ; data region $349784-$349784 (code): bank 1A4 $9784: opcode byte of LDA #$30, the first instruction of the sound driver handler $9784 (LDA #$30, STA $400C, JSR $97AA, RTS: noise volume off; the rest is noted at $9785); the handler is entry 3 (word at $98E1) of the per-channel end-of-sound jump table $98DB, read by LDA $98DB,X at $9725/$972B with X = channel * 2 and entered by JMP ($0094) at $9733 when the sound on channel 3 (noise) ends; not reached in the recordings: its only flag in the recordings is the discarded read after the RTS at $9783
-    .byte $A9
-; data region $349785-$34978C (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $9722
-    .byte $30,$8D,$0C,$40,$20,$AA,$97,$60
+    LDA #$30                    ; 9784
+    STA NOISE_VOL               ; 9786
+    JSR ApuWriteDelay           ; 9789
+    RTS                         ; 978C
 SaveChannelStreamPos:
 ; ($92)+Y+1 -> stream pointer $0D77/$0D7D,X
     INY                         ; 978D
@@ -2217,11 +2314,16 @@ StartRequestedSound:
     LDA B1A4_9BA2,Y             ; 97F2
     JSR StartSound              ; 97F5
     RTS                         ; 97F8
+B1A4_97F9:
 ; data region $3497F9-$3497F9 (code): bank 1A4 $97F9: opcode byte of STA $0E1D, the first instruction of the sound driver routine $97F9-$980A (STA $0E1D, LDA #$3D, JSR $980B, LDA $0E1D, JSR $8B44, TAY, LDA #$07, RTS; the rest is noted at $97FA), reached by JMP $97F9 at $9031 in the drum-note code (drum sound number below $37); not reached in the recordings: its only flag in the recordings is the discarded read after the RTS at $97F8
-    .byte $8D
-; data region $3497FA-$34980A (code): code reachable from executed code but not decoded: JMP at $9031, reached by BEQ at $93E3
-    .byte $1D,$0E,$A9,$3D,$20,$0B,$98,$AD,$1D,$0E,$20,$44,$8B,$A8,$A9,$07
-    .byte $60
+    STA SndPeriodHistHi+2       ; 97F9
+    LDA #$3D                    ; 97FC
+    JSR SelectSoundStubY        ; 97FE
+    LDA SndPeriodHistHi+2       ; 9801
+    JSR StartSound              ; 9804
+    TAY                         ; 9807
+    LDA #$07                    ; 9808
+    RTS                         ; 980A
 SelectSoundStubY:
 ; sound driver: Y = $31 if A is $32 or $36, else $3D; A = 7; called first by UpdateSoundChannel
     LDY #$31                    ; 980B

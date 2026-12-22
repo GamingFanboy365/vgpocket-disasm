@@ -1,5 +1,5 @@
 ; Rainbows -- bank $1F2, file $3E4000-$3E5FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 0, graphics 5248, untouched 2944
+; code 0 bytes, CPU data 0, graphics 6528, untouched 1664
 .segment "BANK_1F2"
 
-    .incbin "baserom.bin", $3E4000, $2000   ; 64% drawn as graphics
+    .incbin "baserom.bin", $3E4000, $2000   ; 79% drawn as graphics

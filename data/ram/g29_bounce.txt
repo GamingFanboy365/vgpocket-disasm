@@ -231,7 +231,7 @@
 0675 LevelTarget ; score (hundreds) for the next level, $D44B[LevelIndex] (RunGameFrameLoop)
 0676 SequenceSteps2 ; frames of the second part of the sequences (4, counted down, reloaded)
 0677 ItemKinds ; 5: number of item kinds (InitGameVars)
-0678 PaddleSize ; paddle sprite set and speed table 0-2 (MovePaddles, SetBallSpeed*FromPaddle); 0 at InitGameVars/ResetRound
+0678 PaddleSize ; paddle sprite set and speed table 0-2 (MovePaddles, SetBallSpeed*FromPaddle); 0 at InitGameVars/ResetRound, items set 1 and 2
 0679 PaddleMaxX ; right limit of the top/bottom paddles ($C0), MovePaddles
 067A PaddleMaxY ; lower limit of the side paddles ($A8), MovePaddles
 067B HeartsRedraw ; 1 = DrawLifeHearts redraws the hearts (InitGameVars, PlayFailSequence)

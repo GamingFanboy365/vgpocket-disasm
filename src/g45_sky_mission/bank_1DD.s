@@ -1,5 +1,5 @@
 ; Sky Mission -- bank $1DD, file $3BA000-$3BBFFF, CPU $A000-$BFFF
-; code 4573 bytes, CPU data 1941, graphics 0, untouched 2034
+; code 4678 bytes, CPU data 1921, graphics 0, untouched 1681
 .segment "BANK_1DD"
 
 ; data region $3BA000-$3BA000 (unused): bank 1DD $A000: bank number byte $05 (the bank's index in the module, as in the module's other banks); never read in the recordings and no instruction has it as operand
@@ -182,11 +182,25 @@ B1DD_A147:
 RemoveType15Entry:
 ; A = index: shifts the type-$15 tables $0D46/$0D4C down over it ($0D7B = index), then RemoveNthEntryOfType $15; code in a data region, called by CheckPlayerContacts and CheckShotHits
 ; data region $3BA16A-$3BA16A (code): bank 1DD $A16A: first byte (STA opcode) of the routine at $A16A, called by JSR $A16A at 1DE:$C629, 1DE:$CB64 (decoded code; none of these calls ran in the recordings); the read flag in the log is only the discarded read after the RTS at $A169; the bytes after it are noted at $A16B
-    .byte $8D
-; data region $3BA16B-$3BA192 (code): code reached by the JSR at $C629 (bank 1DE) (decoded code) at $A16A; not decoded by disasm.py; bank 1DD is the only bank of the module at $A000-$BFFF
-    .byte $2E,$06,$8D,$7B,$0D,$18,$EE,$2E,$06,$AE,$2E,$06,$BD,$46,$0D,$CA
-    .byte $9D,$46,$0D,$E8,$BD,$4C,$0D,$CA,$9D,$4C,$0D,$AD,$2E,$06,$C9,$06
-    .byte $90,$E3,$A9,$15,$20,$F0,$A9,$60
+    STA CellOffset              ; A16A
+    STA TypeIndex+7             ; A16D
+B1DD_A170:
+    CLC                         ; A170
+    INC CellOffset              ; A171
+    LDX CellOffset              ; A174
+    LDA Type15Falling,X         ; A177
+    DEX                         ; A17A
+    STA Type15Falling,X         ; A17B
+    INX                         ; A17E
+    LDA Type15Speed,X           ; A17F
+    DEX                         ; A182
+    STA Type15Speed,X           ; A183
+    LDA CellOffset              ; A186
+    CMP #$06                    ; A189
+    BCC B1DD_A170               ; A18B
+    LDA #$15                    ; A18D
+    JSR RemoveNthEntryOfType    ; A18F
+    RTS                         ; A192
 RemoveType0FEntry:
 ; A = index: shifts the type-$0F tables $0D0C/$0D12 down over it, then RemoveNthEntryOfType $0F
     STA CellOffset              ; A193
@@ -1729,12 +1743,39 @@ CellToPixel:
 PixelToScreenOffset:
 ; X/Y = pixel position: X:A = (Y + $20) * 4 + X / 8 (shift-add multiply in $0686-$068B), passed to QueueScreenBlockBoth in $02/$03 by CheckShotHits; code in a data region
 ; data region $3BAE21-$3BAE21 (code): bank 1DD $AE21: first byte (STY opcode) of the routine at $AE21, called by JSR $AE21 at 1DE:$C7F5, 1DE:$C82F, 1DE:$C850, 1DE:$C8B9 and 2 more (decoded code; none of these calls ran in the recordings); the read flag in the log is only the discarded read after the RTS at $AE20; the bytes after it are noted at $AE22
-    .byte $8C
-; data region $3BAE22-$3BAE60 (code): code reached by the JSR at $C7F5 (bank 1DE) (decoded code) at $AE21; not decoded by disasm.py; bank 1DD is the only bank of the module at $A000-$BFFF
-    .byte $86,$06,$AD,$86,$06,$18,$69,$20,$8D,$86,$06,$A9,$04,$8D,$88,$06
-    .byte $A9,$00,$8D,$8A,$06,$A0,$08,$4E,$86,$06,$90,$04,$18,$6D,$88,$06
-    .byte $6A,$6E,$8A,$06,$88,$D0,$F0,$8D,$8B,$06,$8A,$4A,$4A,$4A,$18,$6D
-    .byte $8A,$06,$8D,$8A,$06,$AD,$8B,$06,$69,$00,$AA,$AD,$8A,$06,$60
+    STY DigitDivisor            ; AE21
+    LDA DigitDivisor            ; AE24
+    CLC                         ; AE27
+    ADC #$20                    ; AE28
+    STA DigitDivisor            ; AE2A
+    LDA #$04                    ; AE2D
+    STA EnergyDigit2            ; AE2F
+    LDA #$00                    ; AE32
+    STA EnergyDigit4            ; AE34
+    LDY #$08                    ; AE37
+B1DD_AE39:
+    LSR DigitDivisor            ; AE39
+    BCC B1DD_AE42               ; AE3C
+    CLC                         ; AE3E
+    ADC EnergyDigit2            ; AE3F
+B1DD_AE42:
+    ROR A                       ; AE42
+    ROR EnergyDigit4            ; AE43
+    DEY                         ; AE46
+    BNE B1DD_AE39               ; AE47
+    STA $068B                   ; AE49
+    TXA                         ; AE4C
+    LSR A                       ; AE4D
+    LSR A                       ; AE4E
+    LSR A                       ; AE4F
+    CLC                         ; AE50
+    ADC EnergyDigit4            ; AE51
+    STA EnergyDigit4            ; AE54
+    LDA $068B                   ; AE57
+    ADC #$00                    ; AE5A
+    TAX                         ; AE5C
+    LDA EnergyDigit4            ; AE5D
+    RTS                         ; AE60
 CountEntriesOfType:
 ; A = number of entries of the $0800 list whose type equals A
     STA CountType               ; AE61

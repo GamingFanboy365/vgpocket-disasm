@@ -1,0 +1,85 @@
+; Wake the Baby: verdicts on decoded code that no recording ran (see README.md)
+2589F8 2589FB dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+258A2B 258A30 reachable ; read: sound driver: a less important effect is requested while effects $12 and $13 still play
+258B36 258B3D dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+258B66 258B8A dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+258B91 258B99 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+258BB9 258BC9 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+258BEB 258BF4 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+258C2D 258C2F dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+258C5C 258C6A dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+258C70 258CB5 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+258CE6 258CEE dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+258CFA 258D06 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+258D0B 258D35 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+258D58 258D5D dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+258D66 258E52 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+258E85 258F44 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+258F5E 258F62 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+258FC9 258FD3 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+258FD7 258FDB dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+258FE5 258FE6 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+259060 259062 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+259073 259074 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+259077 2590A5 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+2590B3 2590BB dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+2590BC 2590D8 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+259164 259167 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+25916E 25917A dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+259192 25919A dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+2591DE 259224 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+25922B 25923C dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+25923D 259250 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+259276 25928A dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+2592B9 2592BD dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+25932C 259338 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+25933D 259341 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+25935D 259362 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+2593B3 2593E0 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+2593E9 2593F6 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+2593FA 25940A dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+25941F 2594C1 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+259532 259535 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+259555 259560 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+25957A 2595C5 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+259631 25963A dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+25964A 259657 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+2596A6 2596B8 dead ; read: sound driver: no song or effect of Wake the Baby uses this command or note type
+2596D8 2596EF reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+2596EF 2596F2 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+2596F2 25970C reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+259711 25971B reachable ; read: counts how long the power button is held down (up to 255 frames)
+25AE78 25AE89 reachable ; read: Wake the Baby: time added by the other items of the item slot, by baby (five random items)
+25AE9A 25AECD reachable ; read: Wake the Baby: time added by the other items of the item slot, by baby (five random items)
+25C29E 25C2A7 reachable ; read: Wake the Baby: level cleared, time up and all levels done screens
+25C2D4 25C2D9 dead ; read: shows VICTORY when the level number is 22 or more, but the game stops at 21
+25C2DA 25C2EE dead ; read: the VICTORY box (play state 5), set only by the dead code at $C2D4
+25C31A 25C31F reachable ; read: Wake the Baby: A is pressed in the GAMEOVER box
+25E039 25E06D dead ; read: nothing in Wake the Baby calls, jumps to or points to this code (CopyMemory)
+25E0CF 25E0FD dead ; read: nothing in Wake the Baby calls, jumps to or points to this code (UploadPaletteAlt)
+25E118 25E121 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+25E1AE 25E1BF dead ; read: BiosKeyFun: needs the other side of the test at $E1AC (LDA $49 / AND #$80), and $49 only ever holds $0
+25E1EB 25E1F6 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+25E220 25E287 dead ; read: ReadPadsTwiceIoPad2: needs the other side of the test at $E1AC (LDA $49 / AND #$80), and $49 only ever holds $0
+25E28E 25E35E dead ; read: UploadMapRow: needs the other side of the test at $E28C (LDA $8B / AND #$10), and $8B only ever holds $0
+25E365 25E466 dead ; read: UploadMapColumn: needs the other side of the test at $E363 (LDA $8B / AND #$20), and $8B only ever holds $0
+25E47E 25E4D4 dead ; read: nothing in Wake the Baby calls, jumps to or points to this code (Multiply8x8)
+25E4D8 25E4E0 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+25E50B 25E53F dead ; read: nothing in Wake the Baby calls, jumps to or points to this code
+25E5CF 25E5D9 dead ; read: table index of 128 or more: the pointer table at $C001 has at most 2 entries
+25E629 25E63F dead ; read: background bank correction for $2010 bit 4 on: no stage or map record of the game sets that bit
+25E71E 25E72E dead ; read: nametable layout 0: no stage record of the game uses it
+25E74D 25E77C dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+25E9E3 25EB75 dead ; read: nothing in Wake the Baby calls, jumps to or points to this code (QueueScreenBlock_2)
+25EF1C 25F480 dead ; read: nothing in Wake the Baby calls, jumps to or points to this code
+25F49B 25F4E6 dead ; read: nothing in Wake the Baby calls, jumps to or points to this code
+25F501 25F688 dead ; read: nothing in Wake the Baby calls, jumps to or points to this code
+25F75D 25F7BB dead ; read: nothing in Wake the Baby calls, jumps to or points to this code (SetMetatileAttribute)
+25F96D 25FA51 dead ; read: nothing in Wake the Baby calls, jumps to or points to this code (DrawObjects)
+25FA80 25FA8E dead ; read: sprite bank correction for $2010 bit 3 off: the game sets that bit at the start and never clears it
+25FAB0 25FB68 dead ; read: nothing in Wake the Baby calls, jumps to or points to this code (SetObjectPalettes)
+25FC8F 25FC99 dead ; read: table index of 128 or more: the pointer table at $8001 has at most 38 entries
+25FDF5 25FE01 dead ; read: follows the call of the game's main routine, which never returns
+25FEA7 25FEBA dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+25FEBB 25FEE4 dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on
+25FEEA 25FF58 dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0

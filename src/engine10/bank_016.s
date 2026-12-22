@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $016, file $02C000-$02DFFF, CPU $A000-$BFFF
-; code 4054 bytes, CPU data 1612, graphics 0, untouched 2945
+; code 4660 bytes, CPU data 1610, graphics 0, untouched 2938
 .segment "BANK_016"
 
 Bank016 = *                  ; bank start, for the .assert lines below
@@ -106,7 +106,7 @@ B016_A0B2:
 ; data region $02C0B8-$02C0C0 (table): bank 016 $A0B8-$A0C0: bytes of the action record $A0B8-$A0C0 (type 2, ObjAnimSet high nibble 0, low nibble 0, action 0, bank 016): +0/+1 handler $A0C1 (EVTCVTFun $E734 to ObjHandlerLo/Hi), +2 ticks $10, +3 frame count 1 (ObjAnimTicks/ObjAnimFrames), +4..+7 speeds (SetObjectSpeed $EA30), +8.. 1 frame numbers $46 (EVTActFun $E7EE reads them through ObjAnimList = record + 8)
     .byte $C1,$A0,$10,$01,$00,$00,$00,$00,$46
 ; data region $02C0C1-$02C0C1 (code): bank 016 $A0C1-$A0C1: handler $A0C1 of action record $A0B8 (type 2, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
-    .byte $60
+    RTS                         ; A0C1
 B016_A0C2:
     .addr B016_A0C4             ; A0C2
 B016_A0C4:
@@ -882,10 +882,14 @@ AeroEngineMoveShot:
     STA ShotX,X                 ; A61F
     CLC                         ; A622
 ; data region $02C623-$02C623 (code): bank 016 $A623: opcode of ADC #$07, between CLC at $A622 and the code region at $02C624 (its operand, then CMP #$0E / BCC $A657 / ...): straight-line code in AeroEngineMoveShot that no recording runs; its CPU-read flag alone is the discarded read of the taken branch at $A6F3 (page crossing)
-    .byte $69
-; data region $02C624-$02C635 (code): bank 016 $A624-$A635: ADC #$07 / CMP #$0E / BCC $A657 / LDA $0420,X / CLC / ADC $0440,X / STA $0420,X / JMP $A647: straight-line code in AeroEngineMoveShot after CLC at $A622, reached when the BMI tests at $A60B/$A60E are not taken
-    .byte $07,$C9,$0E,$90,$2E,$BD,$20,$04,$18,$7D,$40,$04,$9D,$20,$04,$4C
-    .byte $47,$A6
+    ADC #$07                    ; A623
+    CMP #$0E                    ; A625
+    BCC B016_A657               ; A627
+    LDA ObjYLo,X                ; A629
+    CLC                         ; A62C
+    ADC ObjXHi,X                ; A62D
+    STA ObjYLo,X                ; A630
+    JMP B016_A647               ; A633
 B016_A636:
     LDA ShotX,X                 ; A636
     ADC ObjAnimSet,X            ; A639
@@ -895,6 +899,7 @@ B016_A636:
     CMP #$0E                    ; A642
     BCC B016_A657               ; A644
     CLC                         ; A646
+B016_A647:
     LDA ObjXFrac,X              ; A647
     ADC ObjDispX,X              ; A64A
     STA ObjXFrac,X              ; A64D
@@ -1679,7 +1684,7 @@ B016_AD49:
 ; data region $02CD8A-$02CD97 (table): bank 016 $AD8A-$AD97: entries 33-39 ($B0A5) of the enemy handler table $AD48, read by LDA $AD48,Y / $AD49,Y at $A6A0/$A6A5 in AeroEngineRunEnemy
     .byte $A5,$B0,$A5,$B0,$A5,$B0,$A5,$B0,$A5,$B0,$A5,$B0,$A5,$B0
 ; data region $02CD98-$02CD98 (code): bank 016 $AD98-$AD98: RTS: the handler of enemy types 0 and 11-31 (their entries $AD98 in the enemy handler table $AD48, JMP ($00E0) at $A6AA)
-    .byte $60
+    RTS                         ; AD98
 AeroEngineAnimateEnemy:
 ; StepEnemyAnimation with $38 (3 frames, delay 8)
     LDA #$38                    ; AD99
@@ -1909,37 +1914,185 @@ AeroEngineEnemyFly:
 ; phase 3: RTS
     RTS                         ; AF39
 ; data region $02CF3A-$02CF3A (code): bank 016 $AF3A: opcode of JSR $DE9E, the first instruction of the enemy handler $AF3A (entry 8, word at $AD58, of the enemy handler table $AD48; AeroEngineRunEnemy jumps through it); the rest is the code region at $02CF3B; its CPU-read flag alone is the discarded read after the RTS at $AF39
-    .byte $20
-; data region $02CF3B-$02CFE3 (code): bank 016 $AF3B-$AFE3: enemy handlers $AF3A (entry 8 of the enemy handler table $AD48: JSR $DE9E / ... / JSR $DA9D / RTS) and $AF4E (entry 9: phases on $0570,X, bullets through FindFreeBulletSlots $FB7C, subroutine $AFC3), and the start of $AFDE (entry 10: LDA $0570,X / JSR JumpTableY), reached by JMP ($00E0) at $A6AA
-    .byte $9E,$DE,$BD,$B0,$04,$10,$01,$60,$A9,$02,$20,$71,$DD,$A0,$02,$20
-    .byte $9D,$DA,$60,$BD,$70,$05,$C9,$01,$D0,$04,$20,$C3,$AF,$60,$BD,$B0
-    .byte $04,$C9,$80,$90,$01,$60,$A9,$00,$9D,$C0,$04,$9D,$D0,$04,$A9,$02
-    .byte $20,$71,$DD,$20,$9E,$DE,$A0,$04,$BD,$60,$05,$20,$E1,$D9,$FE,$50
-    .byte $05,$BD,$50,$05,$C9,$00,$D0,$03,$FE,$70,$05,$A5,$9F,$29,$3F,$F0
-    .byte $01,$60,$20,$7C,$FB,$10,$01,$60,$A9,$8F,$99,$80,$05,$A9,$04,$99
-    .byte $90,$05,$A9,$00,$99,$A0,$05,$A5,$E0,$99,$10,$06,$A5,$E1,$99,$20
-    .byte $06,$A5,$E2,$99,$D0,$05,$A5,$E3,$99,$E0,$05,$BD,$F0,$04,$99,$C0
-    .byte $05,$BD,$B0,$04,$99,$00,$06,$60,$BD,$F0,$04,$30,$0B,$A9,$00,$9D
-    .byte $00,$05,$A9,$FE,$9D,$10,$05,$60,$A9,$00,$9D,$00,$05,$A9,$02,$9D
-    .byte $10,$05,$60,$BD,$70,$05,$20,$B0,$F9
+    JSR SetEnemyFrameDiv8       ; AF3A
+    LDA ObjSpeedXHi,X           ; AF3D
+    BPL B016_AF43               ; AF40
+    RTS                         ; AF42
+B016_AF43:
+    LDA #$02                    ; AF43
+    JSR SteerTowardPlayer       ; AF45
+    LDY #$02                    ; AF48
+    JSR SetEnemyVelocity        ; AF4A
+    RTS                         ; AF4D
+    LDA ObjShooterByte46,X      ; AF4E
+    CMP #$01                    ; AF51
+    BNE B016_AF59               ; AF53
+    JSR B016_AFC3               ; AF55
+    RTS                         ; AF58
+B016_AF59:
+    LDA ObjSpeedXHi,X           ; AF59
+    CMP #$80                    ; AF5C
+    BCC B016_AF61               ; AF5E
+    RTS                         ; AF60
+B016_AF61:
+    LDA #$00                    ; AF61
+    STA ObjParent,X             ; AF63
+    STA ObjAngle,X              ; AF66
+    LDA #$02                    ; AF69
+    JSR SteerTowardPlayer       ; AF6B
+    JSR SetEnemyFrameDiv8       ; AF6E
+    LDY #$04                    ; AF71
+    LDA ObjSpriteAttr,X         ; AF73
+    JSR GetDirectionVelocity    ; AF76
+    INC ObjProBank,X            ; AF79
+    LDA ObjProBank,X            ; AF7C
+    CMP #$00                    ; AF7F
+    BNE B016_AF86               ; AF81
+    INC ObjShooterByte46,X      ; AF83
+B016_AF86:
+    LDA ShooterFrameCount       ; AF86
+    AND #$3F                    ; AF88
+    BEQ B016_AF8D               ; AF8A
+    RTS                         ; AF8C
+B016_AF8D:
+    JSR FindFreeBulletSlot      ; AF8D
+    BPL B016_AF93               ; AF90
+    RTS                         ; AF92
+B016_AF93:
+    LDA #$8F                    ; AF93
+    STA ObjStepYHi,Y            ; AF95
+    LDA #$04                    ; AF98
+    STA ObjStepXLo,Y            ; AF9A
+    LDA #$00                    ; AF9D
+    STA ObjAccelYFrac,Y         ; AF9F
+    LDA WorkVecX                ; AFA2
+    STA $0610,Y                 ; AFA4
+    LDA WorkVecX+1              ; AFA7
+    STA $0620,Y                 ; AFA9
+    LDA WorkVecY                ; AFAC
+    STA ObjHitTop2,Y            ; AFAE
+    LDA WorkVecY+1              ; AFB1
+    STA ObjHitBottom2,Y         ; AFB3
+    LDA ObjHitBy,X              ; AFB6
+    STA ObjAccelXLo,Y           ; AFB9
+    LDA ObjSpeedXHi,X           ; AFBC
+    STA $0600,Y                 ; AFBF
+    RTS                         ; AFC2
+B016_AFC3:
+    LDA ObjHitBy,X              ; AFC3
+    BMI B016_AFD3               ; AFC6
+    LDA #$00                    ; AFC8
+    STA ObjAnimListLo,X         ; AFCA
+    LDA #$FE                    ; AFCD
+    STA ObjHandlerLo,X          ; AFCF
+    RTS                         ; AFD2
+B016_AFD3:
+    LDA #$00                    ; AFD3
+    STA ObjAnimListLo,X         ; AFD5
+    LDA #$02                    ; AFD8
+    STA ObjHandlerLo,X          ; AFDA
+    RTS                         ; AFDD
+    LDA ObjShooterByte46,X      ; AFDE
+    JSR JumpTableY              ; AFE1
 ; data region $02CFE4-$02CFE9 (table): bank 016 $AFE4-$AFE9: entries 0-2 ($AFEA, $AFFD, $B066) of the JumpTableY table after JSR JumpTableY at $AFE1 in the enemy handler $AFDE, indexed by the phase $0570,X
-    .byte $EA,$AF,$FD,$AF,$66,$B0
+    .word B016_AFEA             ; AFE4
+    .word B016_AFFD             ; AFE6
+    .word B016_B066             ; AFE8
+B016_AFEA:
 ; data region $02CFEA-$02D062 (code): bank 016 $AFEA-$B062: phases $AFEA, $AFFD (with subroutine $B012: three bullets through $FB8D, Y offsets from the table $B063) of the enemy handler $AFDE, entries 0-1 of its JumpTableY table at $AFE4
-    .byte $BD,$B0,$04,$C9,$C0,$B0,$0B,$FE,$70,$05,$A9,$00,$9D,$C0,$04,$9D
-    .byte $D0,$04,$60,$FE,$50,$05,$BD,$50,$05,$D0,$09,$FE,$70,$05,$A9,$02
-    .byte $9D,$10,$05,$60,$20,$12,$B0,$60,$A5,$9F,$29,$3F,$F0,$01,$60,$A9
-    .byte $03,$20,$8D,$FB,$10,$01,$60,$BD,$B0,$04,$85,$E0,$BD,$F0,$04,$85
-    .byte $E1,$86,$D0,$A2,$03,$BC,$83,$06,$A5,$E0,$38,$E9,$10,$99,$00,$06
-    .byte $A5,$E1,$18,$7D,$62,$B0,$99,$C0,$05,$A9,$8F,$99,$80,$05,$A9,$04
-    .byte $99,$90,$05,$A9,$00,$99,$E0,$05,$99,$A0,$05,$99,$30,$06,$A9,$F5
-    .byte $99,$20,$06,$CA,$D0,$CF,$A6,$D0,$60
+    LDA ObjSpeedXHi,X           ; AFEA
+    CMP #$C0                    ; AFED
+    BCS B016_AFFC               ; AFEF
+    INC ObjShooterByte46,X      ; AFF1
+    LDA #$00                    ; AFF4
+    STA ObjParent,X             ; AFF6
+    STA ObjAngle,X              ; AFF9
+B016_AFFC:
+    RTS                         ; AFFC
+B016_AFFD:
+    INC ObjProBank,X            ; AFFD
+    LDA ObjProBank,X            ; B000
+    BNE B016_B00E               ; B003
+    INC ObjShooterByte46,X      ; B005
+    LDA #$02                    ; B008
+    STA ObjHandlerLo,X          ; B00A
+    RTS                         ; B00D
+B016_B00E:
+    JSR B016_B012               ; B00E
+    RTS                         ; B011
+B016_B012:
+    LDA ShooterFrameCount       ; B012
+    AND #$3F                    ; B014
+    BEQ B016_B019               ; B016
+    RTS                         ; B018
+B016_B019:
+    LDA #$03                    ; B019
+    JSR FindFreeBulletSlots     ; B01B
+    BPL B016_B021               ; B01E
+    RTS                         ; B020
+B016_B021:
+    LDA ObjSpeedXHi,X           ; B021
+    STA WorkVecX                ; B024
+    LDA ObjHitBy,X              ; B026
+    STA WorkVecX+1              ; B029
+    STX ShooterLoopCount        ; B02B
+    LDX #$03                    ; B02D
+B016_B02F:
+    LDY $0683,X                 ; B02F
+    LDA WorkVecX                ; B032
+    SEC                         ; B034
+    SBC #$10                    ; B035
+    STA $0600,Y                 ; B037
+    LDA WorkVecX+1              ; B03A
+    CLC                         ; B03C
+    ADC B016_B062,X             ; B03D
+    STA ObjAccelXLo,Y           ; B040
+    LDA #$8F                    ; B043
+    STA ObjStepYHi,Y            ; B045
+    LDA #$04                    ; B048
+    STA ObjStepXLo,Y            ; B04A
+    LDA #$00                    ; B04D
+    STA ObjHitBottom2,Y         ; B04F
+    STA ObjAccelYFrac,Y         ; B052
+    STA $0630,Y                 ; B055
+    LDA #$F5                    ; B058
+    STA $0620,Y                 ; B05A
+    DEX                         ; B05D
+    BNE B016_B02F               ; B05E
+    LDX ShooterLoopCount        ; B060
+B016_B062:
+    RTS                         ; B062
 ; data region $02D063-$02D065 (table): bank 016 $B063-$B065: 3-byte table $B063 ($0C, $00, $F4), read by ADC $B062,X at $B03D with X = 3, 2, 1 (the bullet Y offsets of $B012)
     .byte $0C,$00,$F4
+B016_B066:
 ; data region $02D066-$02D099 (code): bank 016 $B066-$B099: phase $B066 of the enemy handler $AFDE (entry 2 of its JumpTableY table at $AFE4): INC $0550,X / ... / RTS at $B099
-    .byte $FE,$50,$05,$BD,$50,$05,$D0,$0E,$A9,$01,$9D,$70,$05,$A9,$00,$9D
-    .byte $00,$05,$9D,$10,$05,$60,$BD,$F0,$04,$C9,$A8,$90,$0C,$BD,$10,$05
-    .byte $49,$FF,$18,$69,$01,$9D,$10,$05,$60,$BD,$F0,$04,$C9,$20,$B0,$03
-    .byte $4C,$83,$B0,$60
+    INC ObjProBank,X            ; B066
+    LDA ObjProBank,X            ; B069
+    BNE B016_B07C               ; B06C
+    LDA #$01                    ; B06E
+    STA ObjShooterByte46,X      ; B070
+    LDA #$00                    ; B073
+    STA ObjAnimListLo,X         ; B075
+    STA ObjHandlerLo,X          ; B078
+    RTS                         ; B07B
+B016_B07C:
+    LDA ObjHitBy,X              ; B07C
+    CMP #$A8                    ; B07F
+    BCC B016_B08F               ; B081
+B016_B083:
+    LDA ObjHandlerLo,X          ; B083
+    EOR #$FF                    ; B086
+    CLC                         ; B088
+    ADC #$01                    ; B089
+    STA ObjHandlerLo,X          ; B08B
+    RTS                         ; B08E
+B016_B08F:
+    LDA ObjHitBy,X              ; B08F
+    CMP #$20                    ; B092
+    BCS B016_B099               ; B094
+    JMP B016_B083               ; B096
+B016_B099:
+    RTS                         ; B099
 ; data region $02D09A-$02D09A (unused): bank 016 $B09A-$B09A: RTS after the RTS at $B099 that ends phase $B066: no branch, operand, data word or lo/hi pair in bank 016 reaches $B09A
     .byte $60
     LDA #$58                    ; B09B
@@ -2015,27 +2168,48 @@ AeroEngineRunWaveCommand:
     JMP (WorkVecX)              ; B120
 B016_B123:
 ; data region $02D123-$02D13D (code): bank 016 $B123-$B13D: handler $B123, entry 37 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
-    .byte $A9,$0F,$A2,$0F,$9D,$70,$01,$CA,$10,$FA,$A2,$20,$9D,$90,$01,$CA
-    .byte $10,$FA,$A5,$98,$09,$20,$85,$98,$4C,$95,$FE
+    LDA #$0F                    ; B123
+    LDX #$0F                    ; B125
+B016_B127:
+    STA PaletteCopy+16,X        ; B127
+    DEX                         ; B12A
+    BPL B016_B127               ; B12B
+    LDX #$20                    ; B12D
+B016_B12F:
+    STA $0190,X                 ; B12F
+    DEX                         ; B132
+    BPL B016_B12F               ; B133
+    LDA ShooterPlayerFlags      ; B135
+    ORA #$20                    ; B137
+    STA ShooterPlayerFlags      ; B139
+    JMP StepWaveScript          ; B13B
 B016_B13E:
 ; data region $02D13E-$02D13E (code): bank 016 $B13E-$B13E: handler $B13E, entry 38 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
-    .byte $60
+    RTS                         ; B13E
 ; data region $02D13F-$02D143 (unused): bank 016 $B13F-$B143: LDA #$02 / JMP AdvanceWaveScript after the RTS of wave command handler $B13E (entry $26): nothing jumps to $B13F (no operand, table entry or lo/hi pair in bank 016); the same two instructions form the next handler $B144
     .byte $A9,$02,$4C,$8B,$FE
 B016_B144:
 ; data region $02D144-$02D148 (code): bank 016 $B144-$B148: handler $B144, entry 39 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
-    .byte $A9,$02,$4C,$8B,$FE
+    LDA #$02                    ; B144
+    JMP AdvanceWaveScript       ; B146
 B016_B149:
 ; data region $02D149-$02D149 (code): bank 016 $B149-$B149: handler $B149, entry 40 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
-    .byte $60
+    RTS                         ; B149
 ; data region $02D14A-$02D14C (unused): bank 016 $B14A-$B14C: JMP StepWaveScript $FE95 after the RTS of wave command handler $B149 (entry $28): no operand, data word or lo/hi immediate pair in bank 016 gives $B14A, and no recording executes it
-    .byte $4C,$95,$FE
+    JMP StepWaveScript          ; B14A
 B016_B14D:
 ; data region $02D14D-$02D152 (code): bank 016 $B14D-$B152: handler $B14D, entry 41 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
-    .byte $20,$8D,$B4,$4C,$95,$FE
+    JSR B016_B48D               ; B14D
+    JMP StepWaveScript          ; B150
 B016_B153:
 ; data region $02D153-$02D15B (code): bank 016 $B153-$B15B: handler $B153, entry 42 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
-    .byte $A5,$CF,$F0,$07,$A9,$00,$85,$CF,$4C,$95,$FE,$60
+    LDA WaveWaitDone            ; B153
+    BEQ B016_B15E               ; B155
+    LDA #$00                    ; B157
+    STA WaveWaitDone            ; B159
+    JMP StepWaveScript          ; B15B
+B016_B15E:
+    RTS                         ; B15E
 B016_B15F:
     .byte $4C,$95,$FE,$4C,$95,$FE,$60
 B016_B166:
@@ -2047,7 +2221,10 @@ B016_B173:
     JMP AdvanceWaveScript       ; B17A
 B016_B17D:
 ; data region $02D17D-$02D186 (code): bank 016 $B17D-$B186: handler $B17D, entry 34 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
-    .byte $B1,$CD,$8D,$43,$06,$A9,$02,$4C,$8B,$FE
+    LDA (WaveScriptPtr),Y       ; B17D
+    STA $0643                   ; B17F
+    LDA #$02                    ; B182
+    JMP AdvanceWaveScript       ; B184
 B016_B187:
     LDA (WaveScriptPtr),Y       ; B187
     STA MapSpeedX               ; B189
@@ -2062,10 +2239,12 @@ B016_B194:
     JMP AdvanceWaveScript       ; B19B
 B016_B19E:
 ; data region $02D19E-$02D1A3 (code): bank 016 $B19E-$B1A3: handler $B19E, entry 47 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
-    .byte $A9,$01,$8D,$65,$06,$60
+    LDA #$01                    ; B19E
+    STA $0665                   ; B1A0
+    RTS                         ; B1A3
 B016_B1A4:
 ; data region $02D1A4-$02D1A4 (code): bank 016 $B1A4-$B1A4: handler $B1A4, entry 36 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
-    .byte $60
+    RTS                         ; B1A4
 B016_B1A5:
     LDX $066D                   ; B1A5
     INC $066D                   ; B1A8
@@ -2230,22 +2409,39 @@ B016_B38E:
     .byte $03,$01,$21,$30,$03,$80,$07,$FE,$00,$60,$60,$02,$11
 B016_B39B:
 ; data region $02D39B-$02D3A5 (code): bank 016 $B39B-$B3A5: handler $B39B, entry 7 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
-    .byte $A9,$B3,$85,$E9,$A9,$A6,$85,$E8,$4C,$B9,$FB
+    LDA #>B016_B3A6             ; B39B
+    STA WorkY                   ; B39D
+    LDA #<B016_B3A6             ; B39F
+    STA WorkX                   ; B3A1
+    JMP SpawnWaveFormation      ; B3A3
+B016_B3A6:
 ; data region $02D3A6-$02D3B2 (table): bank 016 $B3A6-$B3B2: 13-byte enemy formation record $B3A6: handler $B39B (entry 7 of the Aero Engine wave-script command table $B291) sets WorkX/WorkY ($E8/$E9) to it (LDA #$B3 / STA $E9 / LDA #$A6 / STA $E8) and jumps to SpawnWaveFormation $FBB9, which reads it through (WorkX),Y (AllocEnemyChrBank $FC05, SetEnemyPalette0 $FCB1 / SetEnemyPalette1 $FC44, SpawnWaveEnemies)
     .byte $03,$01,$21,$30,$03,$80,$08,$FE,$00,$00,$60,$02,$11
 B016_B3B3:
 ; data region $02D3B3-$02D3BD (code): bank 016 $B3B3-$B3BD: handler $B3B3, entry 8 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
-    .byte $A9,$B3,$85,$E9,$A9,$BE,$85,$E8,$4C,$B9,$FB
+    LDA #>B016_B3BE             ; B3B3
+    STA WorkY                   ; B3B5
+    LDA #<B016_B3BE             ; B3B7
+    STA WorkX                   ; B3B9
+    JMP SpawnWaveFormation      ; B3BB
+B016_B3BE:
 ; data region $02D3BE-$02D3CA (table): bank 016 $B3BE-$B3CA: 13-byte enemy formation record $B3BE: handler $B3B3 (entry 8 of the Aero Engine wave-script command table $B291) sets WorkX/WorkY ($E8/$E9) to it (LDA #$B3 / STA $E9 / LDA #$BE / STA $E8) and jumps to SpawnWaveFormation $FBB9, which reads it through (WorkX),Y (AllocEnemyChrBank $FC05, SetEnemyPalette0 $FCB1 / SetEnemyPalette1 $FC44, SpawnWaveEnemies)
     .byte $03,$01,$21,$30,$03,$80,$09,$FE,$00,$00,$60,$02,$11
 B016_B3CB:
 ; data region $02D3CB-$02D3DA (code): bank 016 $B3CB-$B3DA: handler $B3CB, entry 9 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
-    .byte $A9,$01,$8D,$5F,$06,$A9,$DB,$85,$E8,$A9,$B3,$85,$E9,$4C,$B9,$FB
+    LDA #$01                    ; B3CB
+    STA $065F                   ; B3CD
+    LDA #<B016_B3DB             ; B3D0
+    STA WorkX                   ; B3D2
+    LDA #>B016_B3DB             ; B3D4
+    STA WorkY                   ; B3D6
+    JMP SpawnWaveFormation      ; B3D8
+B016_B3DB:
 ; data region $02D3DB-$02D3E7 (table): bank 016 $B3DB-$B3E7: 13-byte enemy formation record $B3DB: handler $B3CB (entry 9 of the Aero Engine wave-script command table $B291) sets WorkX/WorkY ($E8/$E9) to it (LDA #$DB / STA $E8 / LDA #$B3 / STA $E9) and jumps to SpawnWaveFormation $FBB9, which reads it through (WorkX),Y (AllocEnemyChrBank, InitEnemyFromRecord $FD32 with Y = 5-12, entry mode byte 4)
     .byte $03,$08,$18,$38,$03,$80,$0A,$FE,$00,$00,$00,$40,$13
 B016_B3E8:
 ; data region $02D3E8-$02D3E8 (code): bank 016 $B3E8-$B3E8: handler $B3E8, entry 10 of the Aero Engine wave-script command table $B291 (instructions decoded from that entry)
-    .byte $60
+    RTS                         ; B3E8
 AeroEngineCheckCollisions:
 ; odd frames AeroEngineCheckShotHits, even frames AeroEngineCheckPlayerHitsEnemy and AeroEngineCheckBulletHitsPlayer
     LDA ShooterPaused           ; B3E9
@@ -2355,10 +2551,17 @@ AeroEngineGetEnemyBox:
     ADC #$04                    ; B488
     STA WorkHalfHeight          ; B48A
     RTS                         ; B48C
+B016_B48D:
 ; data region $02D48D-$02D48D (code): bank 016 $B48D: opcode of LDX #$0F, the first instruction of the subroutine $B48D (loop over the 16 enemy slots, JSR $B4E5 for each live one), called by JSR $B48D at $B14D and JMP $B48D at $B49A; the rest is the code region at $02D48E; its CPU-read flag alone is the discarded read after the RTS at $B48C
-    .byte $A2
-; data region $02D48E-$02D499 (code): bank 016 $B48E-$B499: subroutine $B48D called by JSR at $B14D (in code reached from handler $B14D, entry 41 of the Aero Engine wave-script command table $B291) (instructions decoded from that entry)
-    .byte $0F,$B5,$B0,$10,$03,$20,$E5,$B4,$CA,$10,$F6,$60
+    LDX #$0F                    ; B48D
+B016_B48F:
+    LDA EngineSpeedOld,X        ; B48F
+    BPL B016_B496               ; B491
+    JSR B016_B4E5               ; B493
+B016_B496:
+    DEX                         ; B496
+    BPL B016_B48F               ; B497
+    RTS                         ; B499
 ; data region $02D49A-$02D4A9 (unused): bank 016 $B49A-$B4A9: JMP $B48D at $B49A and a routine $B49D (LDX #$0F / LDA $B0,X / BPL $B4A9 / JSR $B4E5 / DEX / BPL $B49F / RTS) that nothing calls: no operand, data word or lo/hi immediate pair in bank 016 gives $B49A or $B49D, and no recording executes it (the same pair as $B704-$B713 in bank 015)
     .byte $4C,$8D,$B4,$A2,$0F,$B5,$B0,$10,$06,$20,$E5,$B4,$CA,$10,$F6,$60
 AeroEngineRemoveShot:
@@ -2393,9 +2596,20 @@ B016_B4CA:
     LDA B016_B5AE+1,Y           ; B4DC
     STA WorkVecX+1              ; B4DF
     JMP (WorkVecX)              ; B4E1
+B016_B4E4:
 ; data region $02D4E4-$02D4FB (code): bank 016 $B4E4-$B4FB: subroutine $B4E5 called by JSR at $B493 (in code reached from handler $B14D, entry 41 of the Aero Engine wave-script command table $B291) (instructions decoded from that entry)
-    .byte $60,$BD,$30,$05,$30,$FA,$BD,$80,$04,$0A,$A8,$B9,$AE,$B5,$85,$E0
-    .byte $B9,$AF,$B5,$85,$E1,$6C,$E0,$00
+    RTS                         ; B4E4
+B016_B4E5:
+    LDA ObjHitTop,X             ; B4E5
+    BMI B016_B4E4               ; B4E8
+    LDA ObjAnimFrames,X         ; B4EA
+    ASL A                       ; B4ED
+    TAY                         ; B4EE
+    LDA B016_B5AE,Y             ; B4EF
+    STA WorkVecX                ; B4F2
+    LDA B016_B5AE+1,Y           ; B4F4
+    STA WorkVecX+1              ; B4F7
+    JMP (WorkVecX)              ; B4F9
 ; data region $02D4FC-$02D4FD (unused): bank 016 $B4FC-$B4FD: two RTS bytes after the JMP ($00E0) at $B4F9 that ends $B4E5: no branch, operand, data word or lo/hi pair in bank 016 reaches $B4FC/$B4FD
     .byte $60,$60
 AeroEngineCheckPlayerHitsEnemy:
@@ -2559,9 +2773,14 @@ B016_B60C:
     .byte $9D,$90,$04,$9D,$D0,$04,$9D,$10,$05,$9D,$50,$05,$9D,$60,$05,$9D
     .byte $30,$05,$9D,$20,$05
 ; data region $02D631-$02D640 (code): bank 016 $B631-$B640: end of the handler $B60C (STA $0560,X / RTS) and the handler $B635 (LDA #$00 / STA $065F / LDA #$01 / STA $CF / JMP $B641), entries 46 and 10 of the word table $B5AE (JMP ($00E0) at $B4F9)
-    .byte $9D,$60,$05,$60
+    STA ObjSpriteAttr,X         ; B631
+    RTS                         ; B634
 B016_B635:
-    .byte $A9,$00,$8D,$5F,$06,$A9,$01,$85,$CF,$4C,$41,$B6
+    LDA #$00                    ; B635
+    STA $065F                   ; B637
+    LDA #$01                    ; B63A
+    STA WaveWaitDone            ; B63C
+    JMP B016_B641               ; B63E
 B016_B641:
     LDA #$11                    ; B641
     STA SndRequest              ; B643
@@ -2618,17 +2837,46 @@ B016_B699:
     .addr B016_B0A5             ; B6A7
 B016_B6A9:
 ; data region $02D6A9-$02D6F6 (code): bank 016 $B6A9-$B6F6: handler $B6A9, entries 0/2/4/6 of the word table $B699 (JMP ($00E0) at $B692): JSR $FBA8 / BPL $B6B2 / DEC $0666 / RTS / LDA #$27 / STA $0480,Y ... (spawns the type-$27 pick-up next to the enemy) / RTS at $B6F6
-    .byte $20,$A8,$FB,$10,$04,$CE,$66,$06,$60,$A9,$27,$99,$80,$04,$A9,$00
-    .byte $99,$90,$04,$A9,$14,$99,$40,$05,$A9,$02,$10,$01,$60,$85,$D0,$A9
-    .byte $88,$05,$D0,$99,$B0,$00,$A9,$FF,$99,$D0,$04,$A9,$00,$99,$00,$05
-    .byte $99,$C0,$04,$99,$10,$05,$99,$20,$05,$99,$30,$05,$BD,$F0,$04,$99
-    .byte $F0,$04,$BD,$B0,$04,$99,$B0,$04,$A9,$00,$99,$50,$05,$60
+    JSR FindFreeEnemySlotY      ; B6A9
+    BPL B016_B6B2               ; B6AC
+    DEC $0666                   ; B6AE
+    RTS                         ; B6B1
+B016_B6B2:
+    LDA #$27                    ; B6B2
+    STA ObjAnimFrames,Y         ; B6B4
+    LDA #$00                    ; B6B7
+    STA ObjSpeedYLo,Y           ; B6B9
+    LDA #$14                    ; B6BC
+    STA ObjHitBottom,Y          ; B6BE
+    LDA #$02                    ; B6C1
+    BPL B016_B6C6               ; B6C3
+    RTS                         ; B6C5
+B016_B6C6:
+    STA ShooterLoopCount        ; B6C6
+    LDA #$88                    ; B6C8
+    ORA ShooterLoopCount        ; B6CA
+    STA a:EngineSpeedOld,Y      ; B6CC
+    LDA #$FF                    ; B6CF
+    STA ObjAngle,Y              ; B6D1
+    LDA #$00                    ; B6D4
+    STA ObjAnimListLo,Y         ; B6D6
+    STA ObjParent,Y             ; B6D9
+    STA ObjHandlerLo,Y          ; B6DC
+    STA ObjDataPtrLo,Y          ; B6DF
+    STA ObjHitTop,Y             ; B6E2
+    LDA ObjHitBy,X              ; B6E5
+    STA ObjHitBy,Y              ; B6E8
+    LDA ObjSpeedXHi,X           ; B6EB
+    STA ObjSpeedXHi,Y           ; B6EE
+    LDA #$00                    ; B6F1
+    STA ObjProBank,Y            ; B6F3
+    RTS                         ; B6F6
 ; data region $02D6F7-$02D6FE (unused): bank 016 $B6F7-$B6FE: the 8-byte table $01 $00 $01 $01 $00 $00 $00 $00 between the RTS at $B6F6 that ends the pick-up drop handler $B6A9 and the stray RTS / uncalled LDA #$25 at $B6FF-$B701: the same bytes as $B8E5-$B8EC of Air War (bank 015, see $02B8E5), where they follow the 8-entry drop table. Certain: nothing reads it: the only indexed operands of bank 016 with a base in the 255 bytes below are LDA $B699,Y / $B69A,Y at $B688/$B68D (Y = ($0666 / 16 AND 7) * 2 = 0-14, last byte $B6A8); the enemy type tables $B5AE/$B5AF end at most at $B6AD; no absolute operand, data word or lo/hi immediate pair in bank 016 or the fixed banks gives $B6F7-$B6FE (the JSR $B6F7 at $B366 and JMP $B6F7 at $B704 are in bank 015 and mean its own $B6F7), and no recording reads it. Inferred: one byte per entry of the 8-entry drop table $B699, left from an earlier drop routine
     .byte $01,$00,$01,$01,$00,$00,$00,$00
 ; data region $02D6FF-$02D701 (unused): bank 016 $B6FF-$B701: RTS / LDA #$25 (then the RTS at $B702): a stray RTS and an uncalled routine $B700 returning $25; no branch, jump, data word or real immediate lo/hi pair in bank 016 or the fixed banks targets $B6FF or $B700 (the LDA #$00 / LDA #$B7 at $A31C/$A324 build other words), and the only nearby reference, JMP $B702 at $B696, is dead code after the RTS at $B695
     .byte $60,$A9,$25,$60
 AeroEngineStartHitFlash:
-; when $065F is set, $0661 = 3 (the store never ran in testing)
+; when $065F is set, $0661 = 3 (a shot on the boss starts it; seen only with RAM changed)
     LDA $065F                   ; B703
     BEQ B016_B70D               ; B706
     LDA #$03                    ; B708

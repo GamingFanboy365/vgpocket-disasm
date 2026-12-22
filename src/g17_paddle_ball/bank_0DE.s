@@ -1,5 +1,5 @@
 ; Paddle Ball -- bank $0DE, file $1BC000-$1BDFFF, CPU $C000-$DFFF
-; code 5363 bytes, CPU data 1222, graphics 6, untouched 4336
+; code 5393 bytes, CPU data 1348, graphics 6, untouched 1789
 .segment "BANK_0DE"
 
     .byte $0E
@@ -975,7 +975,9 @@ LCC12:
     LDA BallInUse+3             ; CC12
     CMP #$00                    ; CC15
     BNE LCC21                   ; CC17
-    .byte $A9,$04,$8D,$43,$06,$4C,$2D,$CC
+    LDA #$04                    ; CC19
+    STA BallColour+3            ; CC1B
+    JMP LCC2D                   ; CC1E
 LCC21:
     LDA Ball5InUse              ; CC21
     CMP #$00                    ; CC24
@@ -1084,7 +1086,9 @@ LCCFF:
     LDA BallInUse+3             ; CCFF
     CMP #$00                    ; CD02
     BNE LCD0E                   ; CD04
-    .byte $A9,$03,$8D,$43,$06,$4C,$1A,$CD
+    LDA #$03                    ; CD06
+    STA BallColour+3            ; CD08
+    JMP LCD1A                   ; CD0B
 LCD0E:
     LDA Ball5InUse              ; CD0E
     CMP #$00                    ; CD11
@@ -1201,7 +1205,7 @@ LCDFB:
     CMP #$00                    ; CDFE
     BNE LCE07                   ; CE00
     LDA #$00                    ; CE02
-    .byte $8D,$44,$06
+    STA BallColour+4            ; CE04
 LCE07:
     RTS                         ; CE07
 DrawBall:
@@ -1322,7 +1326,10 @@ LCF10:
     DEC BallX                   ; CF1F
     JMP LCF30                   ; CF22
 LCF25:
-    .byte $EE,$13,$06,$A9,$00,$8D,$0C,$06,$4C,$27,$D0
+    INC BallPathStep            ; CF25
+    LDA #$00                    ; CF28
+    STA Unused060C              ; CF2A
+    JMP LD027                   ; CF2D
 LCF30:
     LDA PathCommand             ; CF30
     CMP #$10                    ; CF33
@@ -2497,14 +2504,15 @@ DrawPaddlesLayout3:
     JSR DrawSpriteAt            ; D9B1
     RTS                         ; D9B4
 LD9B5:
+; data region $1BD9B5-$1BD9B5 (table): first byte of a data block right after an RTS: the base of the table that the instruction at file $1BCEC9 reads; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr LD9C5                 ; D9B5
-; data region $1BD9B7-$1BD9BC (unused): bank 0DE: entries 1-3 ($D9D9, $DA03, $DA23) of the ball path table at $D9B5, indexed by $0617, which is only ever set to 0 ($C53E; docs/unused.md)
+; data region $1BD9B7-$1BD9BC (table): bank 0DE: entries 1-3 ($D9D9, $DA03, $DA23) of the ball path table at $D9B5, indexed by $0617 (0; the set-up of tasks 2, 5 and 7 adds 2 at $D6B3-$D6B6, $D79A-$D79D and $D82D-$D830): path 1 on tasks 2-4, path 2 on tasks 5-6, path 3 on tasks 7-8
     .addr LD9D9                 ; D9B7
     .addr LDA03                 ; D9B9
     .addr LDA23                 ; D9BB
 LD9BD:
     .addr LD9CF                 ; D9BD
-; data region $1BD9BF-$1BD9C4 (unused): bank 0DE: entries 1-3 ($D9EE, $DA13, $DA39) of the ball path table at $D9BD, indexed by $0617 (only ever 0)
+; data region $1BD9BF-$1BD9C4 (table): bank 0DE: entries 1-3 ($D9EE, $DA13, $DA39) of the ball path table at $D9BD, indexed by $0617 like the one at $D9B5
     .addr LD9EE                 ; D9BF
     .addr LDA13                 ; D9C1
     .addr LDA39                 ; D9C3
@@ -2513,7 +2521,7 @@ LD9C5:
 LD9CF:
     .byte $87,$57,$00,$03,$04,$04,$2F,$DF,$D7,$DF
 LD9D9:
-; data region $1BD9D9-$1BDA4E (unused): bank 0DE $D9D9-$DA4E: the six path records of ball paths 1-3 that the unused entries at $D9B7 and $D9BF point to, in the format of path 0's records at $D9C5 and $D9CF (docs/unused.md)
+; data region $1BD9D9-$1BDA4E (table): bank 0DE $D9D9-$DA4E: the six path records of ball paths 1-3 that the entries at $D9B7 and $D9BF point to, in the format of the records of path 0 at $D9C5 and $D9CF; used on tasks 2-8
     .byte $00,$10,$FF,$88,$88,$88,$80,$10,$FF,$80,$10,$08,$10,$08,$00,$10
     .byte $FF,$80,$10,$08,$10
 LD9EE:

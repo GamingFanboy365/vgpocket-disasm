@@ -1,5 +1,5 @@
 ; Sea Destroyer -- bank $1D6, file $3AC000-$3ADFFF, CPU $C000-$DFFF
-; code 4947 bytes, CPU data 168, graphics 0, untouched 6763
+; code 4947 bytes, CPU data 167, graphics 0, untouched 6756
 .segment "BANK_1D6"
 
 ; data region $3AC000-$3AC000 (unused): bank number byte: $0C, this bank's number in the game's bank units, like $08 at $1D4:$A000, $0A at $1D5:$8000 and $0E at $1D7:$E000 (the first byte of each program bank); the stage table follows at $C001 (LDA $C001,Y); no instruction operand, word or immediate pair reads $C000

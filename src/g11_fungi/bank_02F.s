@@ -1,5 +1,5 @@
 ; Fungi -- bank $02F, file $05E000-$05FFFF, CPU $E000-$FFFF
-; code 5728 bytes, CPU data 54, graphics 32, untouched 5634
+; code 5728 bytes, CPU data 65, graphics 32, untouched 5620
 .segment "BANK_02F"
 
 ; data region $05E000-$05E000 (unused): bank 02F $E000: bank ID byte ($0F, bank 15 in the game's numbering); nothing reads it

@@ -1,5 +1,5 @@
 ; Fungi -- bank $026, file $04C000-$04DFFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 670, graphics 0, untouched 7522
+; code 0 bytes, CPU data 933, graphics 0, untouched 7259
 .segment "BANK_026"
 
 ; data region $04C000-$04C000 (unused): bank 026 $8000: bank ID byte, the bank's number in the game's numbering ($06; the code maps this bank with LDA #$06 / STA Addr8000Bank, e.g. at $CB26); nothing reads it
@@ -255,6 +255,7 @@ B026_83D7:
 ; data region $04C3EA-$04C3EE (sprite): bank 026 $83D7: sprite 28 record +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord ($FB9D) for level digit 6 (DrawLevelNumber via $C09D)
     .byte $02,$F8,$FC,$2D,$00,$00,$FC,$22,$00
 B026_83F3:
+; data region $04C3F3-$04C405 (unused): bank 026 $83F3-$8405: header bytes +$0..+$12 of the header of frame record 29 at $83F3; Fungi draws only through DrawSpriteRecord, which starts at +$13
     .byte $00,$00
     .addr B026_86F3             ; 83F5
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$6D,$02
@@ -269,6 +270,7 @@ B026_840F:
 ; data region $04C422-$04C426 (sprite): bank 026 $840F: sprite 30 record +$13 count 2 and 2 sprite entries, read by DrawSpriteRecord ($FB9D) for level digit 8 (DrawLevelNumber via $C09D)
     .byte $02,$F8,$FC,$30,$00,$00,$FC,$22,$00
 B026_842B:
+; data region $04C42B-$04C43D (unused): bank 026 $842B-$843D: header bytes +$0..+$12 of the header of frame record 31 at $842B; Fungi draws only through DrawSpriteRecord, which starts at +$13
     .byte $00,$00
     .addr B026_86F3             ; 842D
     .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$6D,$02

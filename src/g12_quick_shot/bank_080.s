@@ -1,5 +1,5 @@
 ; Quick Shot -- bank $080, file $100000-$101FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 452, graphics 146, untouched 7604
+; code 0 bytes, CPU data 499, graphics 146, untouched 7563
 .segment "BANK_080"
 
     .byte $00

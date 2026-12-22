@@ -1,5 +1,5 @@
 ; Bird Craze -- bank $165, file $2CA000-$2CBFFF, CPU $8000-$9FFF
-; code 3154 bytes, CPU data 1660, graphics 0, untouched 4586
+; code 3433 bytes, CPU data 1750, graphics 0, untouched 4496
 .segment "BANK_165"
 
 ; data region $2CA000-$2CA000 (unused): bank number byte: the first byte of each of the module's last banks holds that bank's index in the module ($165: 5, $166: 6, $167: 7; Fungi's bank $02F holds 15 and the other games built this way do the same); no instruction or recording reads $8000/$C000/$E000 of these banks; the sprite frame table follows at $8001
@@ -510,10 +510,26 @@ B165_882A:
     BMI B165_8860               ; 883A
     LDA SndChanTempo,X          ; 883C
 ; data region $2CA83F-$2CA83F (code): code reachable from executed code but not decoded: BMI fall-through at $883A
-    .byte $85,$F2
+    STA SndPtr                  ; 883F
 ; data region $2CA841-$2CA85F (code): code reachable from executed code but not decoded: STA fall-through at $883F, reached by BMI fall-through at $883A
-    .byte $BD,$BB,$05,$29,$10,$F0,$05,$A5,$F2,$0A,$85,$F2,$BD,$01,$05,$38
-    .byte $E5,$F2,$F0,$3A,$B0,$F9,$BD,$13,$05,$29,$06,$C9,$06,$F0,$0F
+    LDA SndEchoMode,X           ; 8841
+    AND #$10                    ; 8844
+    BEQ B165_884D               ; 8846
+    LDA SndPtr                  ; 8848
+    ASL A                       ; 884A
+    STA SndPtr                  ; 884B
+B165_884D:
+    LDA SndNoteTimer,X          ; 884D
+B165_8850:
+    SEC                         ; 8850
+    SBC SndPtr                  ; 8851
+    BEQ B165_888F               ; 8853
+    BCS B165_8850               ; 8855
+B165_8857:
+    LDA SndChanFlags,X          ; 8857
+    AND #$06                    ; 885A
+    CMP #$06                    ; 885C
+    BEQ B165_886F               ; 885E
 B165_8860:
     LDA SndChanMode,X           ; 8860
     AND #$10                    ; 8863
@@ -537,10 +553,14 @@ B165_886F:
     JMP (SndPtr)                ; 888B
 B165_888E:
     RTS                         ; 888E
+B165_888F:
 ; data region $2CA88F-$2CA88F (code): bank 165 $888F: first byte (LDA opcode) of LDA $0591,X / STA $FC / LDA $0594,X / STA $FD / JSR $8EB4 / JMP $8857, the target of BEQ $888F at $8853 in the sound channel update: on the not-taken side of the BMI at $883A (LDA $05BB,X there; always taken in the recordings) the code LDA $0501,X / SEC / SBC $F2 / BEQ $888F branches here when the two are equal; the read flag in the log is only the discarded read after the RTS at $888E; the rest is noted at $8890
-    .byte $BD
-; data region $2CA890-$2CA89E (code): code reachable from executed code but not decoded: BEQ at $8853, reached by BMI fall-through at $883A
-    .byte $91,$05,$85,$FC,$BD,$94,$05,$85,$FD,$20,$B4,$8E,$4C,$57,$88
+    LDA SndNotePeriodLo,X       ; 888F
+    STA SndPeriod               ; 8892
+    LDA SndNotePeriodHi,X       ; 8894
+    STA SndPeriod+1             ; 8897
+    JSR StorePeriodHistory      ; 8899
+    JMP B165_8857               ; 889C
 B165_889F:
     INC SndTriangleTick         ; 889F
     LDA SndTriangleTick         ; 88A2
@@ -657,8 +677,15 @@ B165_896E:
     JMP B165_88DB               ; 8974
 B165_8977:
 ; data region $2CA977-$2CA98A (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $887D
-    .byte $DE,$9B,$05,$30,$49,$DE,$5B,$05,$30,$06,$BD,$5B,$05,$4C,$05,$89
-    .byte $FE,$5B,$05,$60
+    DEC SndVolEnvStep,X         ; 8977
+    BMI B165_89C5               ; 897A
+    DEC SndChanVolume,X         ; 897C
+    BMI B165_8987               ; 897F
+    LDA SndChanVolume,X         ; 8981
+    JMP SetChannelVolume        ; 8984
+B165_8987:
+    INC SndChanVolume,X         ; 8987
+    RTS                         ; 898A
 B165_898B:
     LDA SndChanFlags,X          ; 898B
     AND #$02                    ; 898E
@@ -1572,6 +1599,7 @@ B165_9017:
 B165_901A:
     STA SndVolumeLimit,X        ; 901A
     INY                         ; 901D
+B165_901E:
     LDA (SndStreamPtr),Y        ; 901E
     AND #$0F                    ; 9020
     STA SndReleaseFraction,X    ; 9022
@@ -1631,13 +1659,29 @@ B165_9075:
     .addr B165_917B             ; 9087
 B165_9089:
 ; data region $2CB089-$2CB0B5 (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $905D
-    .byte $C8,$B1,$F0,$9D,$0D,$05,$BD,$72,$05,$10,$08,$BD,$0D,$05,$29,$0F
-    .byte $9D,$0D,$05,$C8,$4C,$2E,$8B
+    INY                         ; 9089
+    LDA (SndStreamPtr),Y        ; 908A
+    STA SndChanTempo,X          ; 908C
+    LDA SndChanMode,X           ; 908F
+    BPL B165_909C               ; 9092
+    LDA SndChanTempo,X          ; 9094
+    AND #$0F                    ; 9097
+    STA SndChanTempo,X          ; 9099
+B165_909C:
+    INY                         ; 909C
+    JMP ParseCommandsFormat0    ; 909D
 B165_90A0:
-    .byte $C8,$B1,$F0,$9D,$97,$05,$BD,$72,$05,$29,$7F,$9D,$72,$05,$C8,$4C
-    .byte $2E,$8B
+    INY                         ; 90A0
+    LDA (SndStreamPtr),Y        ; 90A1
+    STA SndVolEnvelope,X        ; 90A3
+    LDA SndChanMode,X           ; 90A6
+    AND #$7F                    ; 90A9
+    STA SndChanMode,X           ; 90AB
+    INY                         ; 90AE
+    JMP ParseCommandsFormat0    ; 90AF
 B165_90B2:
-    .byte $C8,$4C,$1E,$90
+    INY                         ; 90B2
+    JMP B165_901E               ; 90B3
 B165_90B6:
     INY                         ; 90B6
     LDA (SndStreamPtr),Y        ; 90B7
@@ -1678,19 +1722,93 @@ B165_90F5:
     JMP B165_90EE               ; 90F8
 B165_90FB:
 ; data region $2CB0FB-$2CB196 (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $905D
-    .byte $C8,$B1,$F0,$F0,$3F,$38,$E9,$50,$9D,$B1,$05,$BD,$72,$05,$09,$10
-    .byte $9D,$72,$05,$C8,$B1,$F0,$29,$F0,$4A,$4A,$4A,$4A,$C9,$00,$F0,$16
-    .byte $85,$F2,$C6,$F2,$F0,$0D,$BD,$0D,$05,$18,$7D,$0D,$05,$C6,$F2,$D0
-    .byte $F9,$F0,$03,$BD,$0D,$05,$9D,$AB,$05,$B1,$F0,$29,$0F,$9D,$AF,$05
-    .byte $C8,$4C,$2E,$8B,$BD,$72,$05,$29,$EF,$9D,$72,$05,$C8,$4C,$2E,$8B
+    INY                         ; 90FB
+    LDA (SndStreamPtr),Y        ; 90FC
+    BEQ B165_913F               ; 90FE
+    SEC                         ; 9100
+    SBC #$50                    ; 9101
+    STA SndPitchEnvelope,X      ; 9103
+    LDA SndChanMode,X           ; 9106
+    ORA #$10                    ; 9109
+    STA SndChanMode,X           ; 910B
+    INY                         ; 910E
+    LDA (SndStreamPtr),Y        ; 910F
+    AND #$F0                    ; 9111
+    LSR A                       ; 9113
+    LSR A                       ; 9114
+    LSR A                       ; 9115
+    LSR A                       ; 9116
+    CMP #$00                    ; 9117
+    BEQ B165_9131               ; 9119
+    STA SndPtr                  ; 911B
+    DEC SndPtr                  ; 911D
+    BEQ B165_912E               ; 911F
+    LDA SndChanTempo,X          ; 9121
+    CLC                         ; 9124
+B165_9125:
+    ADC SndChanTempo,X          ; 9125
+    DEC SndPtr                  ; 9128
+    BNE B165_9125               ; 912A
+    BEQ B165_9131               ; 912C
+B165_912E:
+    LDA SndChanTempo,X          ; 912E
+B165_9131:
+    STA SndPitchEnvDelaySet,X   ; 9131
+    LDA (SndStreamPtr),Y        ; 9134
+    AND #$0F                    ; 9136
+    STA SndPitchEnvScale,X      ; 9138
+    INY                         ; 913B
+    JMP ParseCommandsFormat0    ; 913C
+B165_913F:
+    LDA SndChanMode,X           ; 913F
+    AND #$EF                    ; 9142
+    STA SndChanMode,X           ; 9144
+    INY                         ; 9147
+    JMP ParseCommandsFormat0    ; 9148
 B165_914B:
-    .byte $C8,$BD,$72,$05,$10,$08,$B1,$F0,$29,$0F,$F0,$1D,$D0,$04,$B1,$F0
-    .byte $F0,$17,$C9,$04,$90,$05,$38,$E9,$03,$09,$10,$09,$40,$9D,$BB,$05
-    .byte $A9,$00,$9D,$BD,$05,$C8,$4C,$2E,$8B,$A9,$80,$9D,$BB,$05,$D0,$F5
+    INY                         ; 914B
+    LDA SndChanMode,X           ; 914C
+    BPL B165_9159               ; 914F
+    LDA (SndStreamPtr),Y        ; 9151
+    AND #$0F                    ; 9153
+    BEQ B165_9174               ; 9155
+    BNE B165_915D               ; 9157
+B165_9159:
+    LDA (SndStreamPtr),Y        ; 9159
+    BEQ B165_9174               ; 915B
+B165_915D:
+    CMP #$04                    ; 915D
+    BCC B165_9166               ; 915F
+    SEC                         ; 9161
+    SBC #$03                    ; 9162
+    ORA #$10                    ; 9164
+B165_9166:
+    ORA #$40                    ; 9166
+    STA SndEchoMode,X           ; 9168
+    LDA #$00                    ; 916B
+    STA SndPeriodHistIndex,X    ; 916D
+B165_9170:
+    INY                         ; 9170
+    JMP ParseCommandsFormat0    ; 9171
+B165_9174:
+    LDA #$80                    ; 9174
+    STA SndEchoMode,X           ; 9176
+    BNE B165_9170               ; 9179
 B165_917B:
-    .byte $C8,$B1,$F0,$9D,$86,$05,$BD,$13,$05,$C8,$4C,$2E,$8B
+    INY                         ; 917B
+    LDA (SndStreamPtr),Y        ; 917C
+    STA SndPeriodOffset,X       ; 917E
+    LDA SndChanFlags,X          ; 9181
+    INY                         ; 9184
+    JMP ParseCommandsFormat0    ; 9185
 B165_9188:
-    .byte $C8,$B1,$F0,$8D,$6A,$05,$A9,$00,$8D,$70,$05,$C8,$4C,$2E,$8B
+    INY                         ; 9188
+    LDA (SndStreamPtr),Y        ; 9189
+    STA SndFrameDivider         ; 918B
+    LDA #$00                    ; 918E
+    STA $0570                   ; 9190
+    INY                         ; 9193
+    JMP ParseCommandsFormat0    ; 9194
 B165_9197:
     LDA SndLoopStartLo,X        ; 9197
     STA SndStreamLo,X           ; 919A
@@ -1878,7 +1996,10 @@ B165_9303:
     RTS                         ; 9306
 B165_9307:
 ; data region $2CB307-$2CB30F (code): code reachable from executed code but not decoded: entry of the sound driver jump table read by the code at $92A5
-    .byte $A9,$30,$8D,$0C,$40,$20,$2D,$93,$60
+    LDA #$30                    ; 9307
+    STA NOISE_VOL               ; 9309
+    JSR SoundRegisterDelay      ; 930C
+    RTS                         ; 930F
 SaveStreamPointer:
 ; stores the stream position + Y + 1 as the channel's stream pointer
     INY                         ; 9310

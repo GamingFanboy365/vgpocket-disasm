@@ -134,8 +134,8 @@ LivesTens = $05A3           ; lives tens digit: InitGameVariables 0
 Score = $05A4               ; 16-bit score (low, high): AddScoreAndDraw adds ScoreAdd; InsertTopScore, DrawPlayerScoreOnTable (2 bytes, to $05A5)
 ScoreAdd = $05A6            ; points to add: ScoreCreatureKind1-4 (20/15/10/50), DrawScore 0
 FreezeTimer = $05A7         ; CollectFreezeItem $A0; MoveFormation and UpdateFormationFire stop while it is set; CountDownFreeze - 1; State43 0
-LeftEdgeColumn = $05A8      ; CheckFormationEdges: entry 1-8 of its jump table picks the column to test (8 at InitLevelVariables, - 1 as columns empty, 0 = skip)
-RightEdgeColumn = $05A9     ; CheckRightFormationEdge: entry 1-8 of its jump table picks the column to test (8 at InitLevelVariables, - 1 as columns empty, 0 = skip)
+RightEdgeColumn = $05A8     ; CheckFormationEdges: entry 1-8 of its jump table picks the column to test (8 at InitLevelVariables, - 1 as columns empty, 0 = skip)
+LeftEdgeColumn = $05A9      ; CheckLeftFormationEdge: entry 1-8 of its jump table picks the column to test (8 at InitLevelVariables, - 1 as columns empty, 0 = skip)
 PassCount = $05AA           ; CountFormationPasses: + 1 per scroll wrap, at 4 MoveDownFlag
 MoveDownFlag = $05AB        ; 1 = MoveFormationDown steps the formation down
 DescentLimit = $05AC        ; descent at which the formation has landed: InitLevelVariables $0B, + 2 per cleared row

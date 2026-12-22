@@ -3,7 +3,7 @@
 ; Spawn records are built at $0E02 (type $0E02, action $0E03, Y $0E06, X $0E08, hit class $0E0A,
 ; window index $0E11). Windows: 16-byte records at $067F (state $067F, X $0680, Y $0681).
 ; $05AF = stage (0-9), $05C5 = lives, $05BF-$05C2 = score digits, $0EDF = sound request.
-07E D020 SpawnMapListObjects ; when $87 = $80: walks the object list of map $5C (index $0E00), copies 16-byte entries to $0E02 and spawns those whose position equals the camera $8C-$8F (never run in testing)
+07E D020 SpawnMapListObjects ; when $87 = $80: walks the object list of map $5C (index $0E00), copies 16-byte entries to $0E02 and spawns those whose position equals the camera $8C-$8F (never: dead code)
 07E D268 RecordHit ; 24-slot RecordHit: partner + bit 6 into $0AD0 of both objects, damage $0AA0 subtracted from HP $0A88
 07E D2CB CheckHitsSlot0vs1to7 ; object 0 (if it has a hit class) against objects 1-7 on alternate frames: HitCenterOfX/Y, TestHitOverlap, RecordHit
 07E D380 CheckHitsSlots1to7vs8to23 ; objects 1-7 against objects 8-23, same test
@@ -119,10 +119,10 @@
 063 B2E3 SpawnType0CAtObject ; type $0C, hit class $0C
 063 B2F1 SpawnType0DAtObject ; type $0D, hit class 8
 063 B2FF SpawnType0EAtObject ; type $0E, hit class $0D
-063 B318 CheckType09Hit ; type 9 hit by class 2 (the pad-moved type 3) while $0580 is clear: sound $14, $B5BF, ClearObject (never run in testing)
+063 B318 CheckType09Hit ; type 9 hit by class 2 (the pad-moved type 3) while $0580 is clear: sound $14, $B5BF, ClearObject
 063 B33F CheckType0AHit ; type $0A hit by class 2: sound $14, AddScorePoints5, ClearObject
 063 B366 CheckType0BHit ; type $0B hit by class 2: sound $14, AddScorePoints2, ClearObject
-063 B3BC CheckType0DHit ; type $0D hit by class 2: sound $14, $0576 = $FF and other effects, ClearObject (never run in testing)
+063 B3BC CheckType0DHit ; type $0D hit by class 2: sound $14, $0576 = $FF and other effects, ClearObject
 063 B3EE CheckType0EHit ; type $0E hit by class 2: sound $14, the type 3 object $05B0 to action 5, ClearObject, AddScorePoints5
 063 B446 CountType5Action0 ; at each animation end $0682 + 1; at 16: window state $067F = 2, action 1
 063 B475 CountType5Action1 ; the same; at 16: window state 3, action 2

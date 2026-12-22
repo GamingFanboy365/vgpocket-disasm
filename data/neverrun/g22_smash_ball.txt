@@ -1,0 +1,106 @@
+; Smash Ball: verdicts on decoded code that no recording ran (see README.md)
+24804C 24804F dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+248142 248163 dead ; read: nothing in Smash Ball calls, jumps to or points to this code
+24818A 248191 dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+2481BA 2481DE dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+2481E5 2481ED dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+24820D 24821D dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+24823F 248248 dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+248281 248283 dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+2482B0 2482BE dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+2482C4 2482F5 dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+24833A 248342 dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+24834E 24835A dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+24835F 248389 dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+2483AC 2483B1 dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+2483BA 2484A6 dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+2484D9 248598 dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+248610 248627 dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+24862B 24862F dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+248639 24863A dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+2486B4 2486B6 dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+2486C7 2486C8 dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+2486CB 2486F9 dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+248707 24870F dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+248710 24872C dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+2487B8 2487BB dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+2487C2 2487CE dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+2487E6 2487EE dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+248832 248878 dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+24887F 248890 dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+248891 2488A4 dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+2488CA 2488DE dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+24890D 248911 dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+248980 24898C dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+248991 248995 dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+2489B1 2489B6 dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+248A07 248A34 dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+248A3D 248A4A dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+248A4E 248A5E dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+248A73 248B24 dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+248B4A 248B94 dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+248B9D 248C19 dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+248C85 248C8E dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+248C9E 248CAB dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+248CFA 248D0C dead ; read: sound driver: no song or effect of Smash Ball uses this command or note type
+248D2C 248D43 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+248D43 248D46 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+248D46 248D60 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+248D65 248D6F reachable ; read: counts how long the power button is held down (up to 255 frames)
+248D9D 248DBA reachable ; read: three minutes without a button press, the unit switches itself off
+24C2EA 24C2EC dead ; read: right limit of the held ball ($F2): the player's X goes no further than $E9, so the ball stays at $F0 or less
+24C3BF 24C3CC reachable ; read: the time runs out with five balls on each side: the set is a draw
+24C40D 24C415 reachable ; read: Smash Ball: the player won the first set but not the second: message for the second set
+24C422 24C43E reachable ; forced: the third or a later set of a match ends and decides the match
+24C526 24C543 reachable ; forced: the player wins the match of round 4 and VICTORY is shown
+24C543 24C551 reachable ; read: the player wins the match of round 4 and VICTORY is shown
+24C75E 24C76B reachable ; read: the time runs out with an equal number of balls on both sides
+24C9F4 24CA1E reachable ; read: in round 3 or later the opponent counts the balls on its side while the player lies dazed
+24CB06 24CB21 reachable ; read: in round 2 or later the opponent picks a target from the rolling balls and the balls on its side
+24CB60 24CB6A reachable ; read: in round 2 or later the opponent picks a target from the rolling balls and the balls on its side
+24CB8E 24CB98 reachable ; read: in round 2 or later the opponent picks a target from the rolling balls and the balls on its side
+24CBBA 24CBF7 reachable ; read: in round 3 or later the opponent holds a ball while the player lies dazed, and runs to face the player
+24CC9D 24CCA1 dead ; read: look-ahead distance carry: the factor is set to 0 just before at $CC80, so the product and its carry are always 0
+24CCC2 24CCCB dead ; read: look-ahead beyond the right edge: the distance added is always 0, because its factor is set to 0 at $CC80
+24CCDA 24CCE0 dead ; read: look-ahead beyond the left edge: the distance taken off is always 0, because its factor is set to 0 at $CC80
+24CD4B 24CD62 reachable ; read: in round 2 or later the opponent follows a rolling ball to where it will reach the far edge, bounces from the side walls included
+24CD7D 24CD94 reachable ; read: in round 2 or later the opponent follows a rolling ball to where it will reach the far edge, bounces from the side walls included
+24CE0C 24CE1D reachable ; read: the opponent of round 2 or later stops or is held up while it runs or holds a ball
+24CE21 24CE26 reachable ; forced: the opponent of round 2 or later stops or is held up while it runs or holds a ball
+24CEF0 24CEF5 reachable ; read: the opponent of round 2 or later reaches the place it was running to and stands still, with or without a ball
+24D006 24D009 undetermined ; read: Smash Ball: a rolling ball without any speed toward the player; whether the speeds can be 0 was not checked
+24D205 24D20A dead ; read: right limit of the dropped ball ($F2): the player's X goes no further than $E9, so the ball stays at $F0 or less
+24D4C9 24D4CE dead ; read: right limit of a ball at the near edge ($F3): no ball gets further right than $F0
+24D546 24D54B reachable ; read: a ball at the far right of the near edge (X $F0) is picked up
+24D57D 24D57F reachable ; read: a ball is picked up while another lies at the far right of the near edge (X $F0)
+24D5AA 24D5B1 reachable ; read: a ball between two others at the near edge is picked up
+24D89C 24D8A4 reachable ; read: the score reaches four digits, so the upper bytes of the divisor count in the digit conversion
+24D8E6 24D8F0 undetermined ; read: Smash Ball: seventh digit of the score, needs 1,000,000 points; the most a tournament can give was not worked out
+24D919 24D923 undetermined ; read: Smash Ball: eighth digit of the score, needs 10,000,000 points; the most a tournament can give was not worked out
+24D963 24D96D undetermined ; read: Smash Ball: sixth digit of the score, needs 100,000 points; the most a tournament can give was not worked out
+24DB1D 24DB5E reachable ; forced: the bracket is shown after a won match with characters moved up a round
+24DD3D 24DDAB dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0
+24E53A 24E56E dead ; read: nothing in Smash Ball calls, jumps to or points to this code (CopyMemory)
+24E5D0 24E5FE dead ; read: nothing in Smash Ball calls, jumps to or points to this code
+24E619 24E622 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+24E6E5 24E6F0 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+24E721 24E7C4 dead ; read: NmiVramBurst: needs the other side of the test at $E71F (LDA $8C / AND #$10), and $8C only ever holds $0
+24E7CB 24E7FA dead ; read: NmiVramBurstColumn: needs the other side of the test at $E7C9 (LDA $8C / AND #$20), and $8C only ever holds $0
+24E7FA 24E869 dead ; read: map column upload in the vertical blank: needs bit 5 of $8C, which is only ever 0 in Smash Ball
+24E8E7 24E965 dead ; read: nothing in Smash Ball calls, jumps to or points to this code (Multiply8x8)
+24E989 24E991 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+24EA1F 24EA56 dead ; read: nothing in Smash Ball calls, jumps to or points to this code
+24EA88 24EA92 dead ; read: table index of 128 or more: the pointer table at $C001 has at most 2 entries
+24EAE2 24EAF8 dead ; read: background bank correction for $2010 bit 4 on: no stage or map record of the game sets that bit
+24EC37 24EC66 dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+24EDAB 24EF3D dead ; read: nothing in Smash Ball calls, jumps to or points to this code (QueueScreenBlock_2)
+24F139 24F182 dead ; read: map drawing routine of the shared library that no call, jump, address word or immediate pair leads to
+24F190 24F3B8 dead ; read: nothing in Smash Ball calls, jumps to or points to this code
+24F981 24F9DF dead ; read: nothing in Smash Ball calls, jumps to or points to this code (SetMetatileAttribute)
+24FA6F 24FAE3 dead ; read: nothing in Smash Ball calls, jumps to or points to this code (DrawObject)
+24FB12 24FB20 dead ; read: sprite bank correction for $2010 bit 3 off: the game sets that bit at the start and never clears it
+24FB42 24FBFA dead ; read: nothing in Smash Ball calls, jumps to or points to this code (SetObjectPalettes)
+24FD21 24FD2B dead ; read: table index of 128 or more: the pointer table at $9000 has at most 84 entries
+24FE88 24FE94 dead ; read: follows the call of the game's main routine, which never returns
+24FF34 24FF47 dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+24FF70 24FF71 dead ; read: nothing in Smash Ball calls, jumps to or points to this code

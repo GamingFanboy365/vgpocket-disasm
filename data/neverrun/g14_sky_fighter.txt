@@ -1,0 +1,162 @@
+; Sky Fighter: verdicts on decoded code that no recording ran (see README.md)
+158ED4 158ED7 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159012 159019 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159042 159045 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+15905D 159066 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+15906D 159075 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159095 1590A5 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+1590C7 1590D0 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159109 15910B dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159138 159146 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+15914C 159191 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+1591C2 1591CA dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+1591D6 1591E2 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+1591E7 159211 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159234 159239 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159242 15932E dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159361 159420 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159498 1594AF dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+1594B3 1594B7 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+1594C1 1594C2 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+15950D 159513 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+15953C 15953E dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+15954F 159550 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159553 159581 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+15958F 159597 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159598 1595B4 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159640 159643 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+15964A 159656 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+15966E 159676 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+1596BA 159700 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159707 159718 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159719 15972C dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159752 159766 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159795 159799 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159808 159814 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159819 15981D dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159839 15983E dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+15988F 1598BC dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+1598C5 1598D2 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+1598D6 1598E6 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+1598FB 15999D dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159A0E 159A11 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159A31 159A3C dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159A56 159AA1 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159B0D 159B16 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159B26 159B33 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159B82 159B94 dead ; read: sound driver: no song or effect of Sky Fighter uses this command or note type
+159BB4 159BCB reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+159BCB 159BCE dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+159BCE 159BE8 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+159BED 159BF7 reachable ; read: counts how long the power button is held down (up to 255 frames)
+159C25 159C42 reachable ; forced: three minutes without a button press, the unit switches itself off
+15A412 15A448 reachable ; forced: every 100th hit steps the hundreds digit and every 200th drops a weapon item; ran in a copy without damage to the player.
+15A448 15A457 reachable ; forced: carry at the 1,000th hit; ran from a state with the count set to 9,998; four stages gave 621 with random aim, including 100 for each finished stage.
+15A457 15A45C dead ; forced: carry at the 10,000th hit: ran only with the count set by hand; a game ends after four stages, which gave 621 hits, and big enemies do not count.
+15A493 15A497 reachable ; forced: ran in scripted play of Sky Fighter, in HandleShotHitEnemy
+15A4C7 15A4D8 reachable ; forced: shooting down the white plane (kind $D5, 8 hits) drops an energy item.
+15A5B2 15A60A reachable ; forced: ran in scripted play of Sky Fighter, in CheckEnergyPickup
+15A60A 15A60F reachable ; read: Sky Fighter: energy is refilled with the tens digit at 9 already
+15A60F 15A610 reachable ; forced: ran in scripted play of Sky Fighter, in CheckEnergyPickup
+15A610 15A65C reachable ; forced: ran in scripted play of Sky Fighter, in CheckWeaponPickup
+15A69A 15A69D dead ; read: FireEnemyShotsSlotLoop: needs the other side of the branch at $A698, which the values it tests never give
+15A87A 15A881 undetermined ; read: runs when a shot is fired with all 32 enemy shot slots in use; at most 24 were seen in use in sampled runs of all four stages, and no limit was found in the code.
+15A892 15A8AE dead ; read: starts a shot straight down for enemy kind $D1, a kind that no code ever writes to the enemy table.
+15A96B 15A96E dead ; read: MoveEnemyShots: needs the other side of the branch at $A969, which the values it tests never give
+15AA45 15AA60 dead ; read: moves shots of mode $10, which only the dead shot start of enemy kind $D1 sets.
+15AB27 15AB33 reachable ; forced: picks the second, third or fourth stage's big enemy.
+15AB3C 15AB54 reachable ; forced: sets the hit points of the big enemies of stages 2 to 4.
+15AB6F 15ABB8 reachable ; forced: the big enemy sways from side to side once it has come down.
+15ABF5 15ABFF reachable ; forced: contact with the big enemy, met by flying up into it.
+15AC4C 15AC7A reachable ; forced: the big enemy has no hit points left.
+15AC8C 15AC9E reachable ; forced: the first big enemy starts its stream of fire when it is centred, after 16 rounds of shots.
+15ACA5 15ACA8 reachable ; forced: ran in scripted play of Sky Fighter, in LargeEnemyAttackStage0
+15ACAC 15ACFE reachable ; forced: the first big enemy sets off a fan of shots at its right turning point.
+15AD11 15AE23 reachable ; forced: the fan shots of the first big enemy move, leave the screen or hit the player.
+15AEA1 15AF99 reachable ; forced: the stream of fire of the first big enemy grows, ends or hits the player.
+15AF99 15B04D reachable ; forced: ran in scripted play of Sky Fighter, in FinishStage
+15B04D 15B0F0 reachable ; forced: ran in scripted play of Sky Fighter, in LargeEnemyAttackStage2
+15B0F0 15B131 reachable ; forced: ran in scripted play of Sky Fighter, in MoveBurstShotsA
+15B131 15B13D dead ; read: Sky Fighter: mirrored step of the big enemy's ring shots in stage 3; the same enemy clears the mirror flag before it fires its first shots and nothing sets it in that stage
+15B13D 15B20A reachable ; forced: ran in scripted play of Sky Fighter, in MoveBurstShotsA
+15B20A 15B264 reachable ; forced: ran in scripted play of Sky Fighter, in MoveLargeEnemySway68To98
+15B264 15B2F0 reachable ; forced: ran in scripted play of Sky Fighter, in LargeEnemyAttackStage1
+15B2F0 15B40E reachable ; forced: ran in scripted play of Sky Fighter, in MoveBurstShotsB
+15B40E 15B46A reachable ; forced: ran in scripted play of Sky Fighter, in FireLargeEnemyPair
+15B46A 15B4B5 reachable ; forced: ran in scripted play of Sky Fighter, in FireLargeEnemyFan
+15B667 15B79B reachable ; forced: the big enemy aims a shot at the player, from above or, when the player flies above it, from below.
+15B7AD 15B86E reachable ; forced: works out the path of an aimed shot of the big enemy.
+15B8A7 15B8CE reachable ; forced: an aimed shot of the big enemy leaves the screen or moves on.
+15B8CF 15B8F0 reachable ; forced: an aimed shot of the big enemy hits the player and takes 10 energy.
+15B8F0 15B907 reachable ; forced: an aimed shot hits with less than 10 energy left and destroys the player; original ROM started from a prepared state.
+15B907 15B908 reachable ; forced: the RTS after an aimed shot of the big enemy hits.
+15C0C8 15C0CB dead ; read: RunGame: follows the call at $C0C5, which never returns
+15C1AE 15C1B7 reachable ; forced: the fourth stage's scroll reaches its end.
+15C1C5 15C1C8 reachable ; forced: ran in scripted play of Sky Fighter, in GameFrameLoop
+15C1DE 15C258 reachable ; forced: runs the big enemies of stages 2 to 4.
+15C283 15C295 reachable ; forced: the weapon item falls and leaves the screen.
+15C29C 15C2A9 reachable ; forced: the energy item falls.
+15C2A9 15C2AE reachable ; forced: an energy item that is not picked up leaves the screen; ran from a state with an item put near the bottom.
+15C3D6 15C3E0 dead ; read: refills the energy when $0D00 = $FF, but every write to $0D00 stores 0.
+15C3E7 15C3F3 reachable ; forced: ran in scripted play of Sky Fighter, in DrawAllSprites
+15C3FA 15C401 reachable ; forced: explosion of the first stage's big enemy.
+15C401 15C407 reachable ; forced: ran in scripted play of Sky Fighter, in DrawAllSprites
+15C407 15C43E reachable ; forced: explosions of the later stages' big enemies.
+15C43E 15C443 dead ; read: restarts the explosion at step $25, but its timer ($A0 frames, 8 a step) ends it at step $13 or $14 and the step is cleared for each stage.
+15C443 15C464 reachable ; forced: draws the big enemy's explosion and finishes the stage.
+15C4A9 15C4B5 reachable ; forced: ran in scripted play of Sky Fighter, in DrawAllSprites
+15C55B 15C56B reachable ; forced: draws the glow before the first big enemy's stream of fire.
+15C586 15C598 reachable ; forced: ran in scripted play of Sky Fighter, in DrawAllSprites
+15C5B1 15C5BA reachable ; forced: draws the aimed shots of a big enemy.
+15C5BA 15C5C9 reachable ; forced: ran in scripted play of Sky Fighter, in DrawAllSprites
+15E039 15E06D dead ; read: nothing in Sky Fighter calls, jumps to or points to this code (CopyMemory)
+15E0CF 15E0FD dead ; read: nothing in Sky Fighter calls, jumps to or points to this code (UploadPaletteAlt)
+15E118 15E121 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+15E128 15E131 dead ; read: VRAM queue entry with the horizontal bit $40; this game only queues entries with length byte 0
+15E149 15E17A dead ; read: kernel jump-table and state helpers called only from uncalled code ($C2FC, $E7DB).
+15E368 15E3CD dead ; read: nothing in Sky Fighter calls, jumps to or points to this code (GetScrolledTileAddress)
+15E3FC 15E464 dead ; read: kernel division routine that nothing calls or points to.
+15E488 15E490 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+15E50C 15E513 dead ; read: nothing in Sky Fighter calls, jumps to or points to this code (SetSprites8x8)
+15E5A5 15E7DE dead ; read: kernel stage and map loader reached only from the uncalled routine at $E4A8.
+15E7E6 15EB1B dead ; read: nothing in Sky Fighter calls, jumps to or points to this code (DrawNametablesLayout0)
+15EB6C 15EB76 dead ; read: table index of 128 or more: the pointer table at $C08F has at most 3 entries
+15EC42 15EC5E dead ; read: background bank correction for $2010 bit 4 off: the stage or map record always sets that bit
+15ED24 15ED5F dead ; read: nothing in Sky Fighter calls, jumps to or points to this code
+15EEA1 15EEA7 dead ; read: wrap of the metatile row in the map column builder: used only for the first screen, drawn from metatile row 0 (15 rows), so row 16 is never reached
+15EF18 15EF36 dead ; read: map screen index for another screen row: the column builder that would need it only draws the first screen from row 0
+15F0D6 15F0DA dead ; read: UpdateMapScroll: needs the other side of the test at $F0D4 (LDA $7F), and $7F only ever holds $0
+15F102 15F108 dead ; read: ApplyMapScroll: needs the other side of the test at $F100 (LDA $1A / CLC ADC $7F STA $1A LSR LSR LSR CMP $67), and $1A only ever holds $0
+15F114 15F128 dead ; read: ApplyMapScroll: needs the other side of the test at $F112 (LDA $7F / CMP #$80), and $7F only ever holds $0
+15F134 15F13D reachable ; forced: ran in scripted play of Sky Fighter, in ApplyMapScroll
+15F13D 15F13F dead ; read: Sky Fighter: the scroll position or tile row changes in a downward scroll; the speed is 0 whenever this code runs
+15F13F 15F148 reachable ; forced: ran in scripted play of Sky Fighter, in ApplyMapScroll
+15F148 15F14E dead ; read: Sky Fighter: the scroll position or tile row changes in a downward scroll; the speed is 0 whenever this code runs
+15F17A 15F1A4 dead ; read: MoveMapCamera: needs the other side of the test at $F178 (LDA $87 / AND #$01), which the values stored by this game never give
+15F1AA 15F1D7 dead ; read: steps the map one column to the left; the only code that sets a speed always sets the sideways speed to 0.
+15F1DD 15F209 dead ; read: steps the map one row down; the map only ever moves up (speed $FF) or stands still.
+15F235 15F242 dead ; read: MoveMapCamera: needs the other side of the test at $F233 (LDA $95 / AND #$80), and $95 only ever holds $0
+15F249 15F281 dead ; read: DrawMapEdgeRight: needs the other side of the test at $F247 (LDA $87 / AND #$01), which the values stored by this game never give
+15F288 15F2A3 dead ; read: DrawMapEdgeLeft: needs the other side of the test at $F286 (LDA $87 / AND #$02), which the values stored by this game never give
+15F2AA 15F2E7 dead ; read: Sky Fighter: new map row for a downward scroll; the game's vertical speed is only 0 or upward
+15F325 15F32B dead ; read: LimitMapScrollX: needs the other side of the test at $F323 (LDA $1A / AND #$0F), and $1A only ever holds $0
+15F335 15F34D dead ; read: LimitMapScrollX: needs the other side of the test at $F333 (LDA $7F / CMP #$80), and $7F only ever holds $0
+15F359 15F372 dead ; read: stops a map moving down at its lower edge; the speed is $FF whenever this check starts.
+15F380 15F390 reachable ; forced: stops the scroll at the top of the map at the end of a stage.
+15F3B7 15F3E4 dead ; read: second scroll clamp, X part: needs an odd map tile column, but the map never moves sideways and the column is always 0
+15F3EA 15F41A dead ; read: ClampMapScrollSpeeds: needs the other side of the test at $F3E8 (LDA $7F / CMP #$80), and $7F only ever holds $0
+15F426 15F42C reachable ; forced: row check on the frame in which the scroll has just stopped.
+15F42C 15F459 dead ; read: needs an odd map row with the speed at 0, but the scroll stops on a 16-line boundary; it did not run in all four stages.
+15F484 15F48F dead ; read: Sky Fighter: clamps the scroll step at the top of the map; at one pixel a frame the first limiter stops the scroll before a step can cross it
+15F529 15F565 dead ; read: Sky Fighter: bottom edge test of the map; it needs a downward or zero speed, and the speed is set to -1 before each test
+15F5E3 15F653 dead ; read: nothing in Sky Fighter calls, jumps to or points to this code
+15F656 15F693 dead ; read: nothing in Sky Fighter calls, jumps to or points to this code
+15F696 15F774 dead ; read: nothing in Sky Fighter calls, jumps to or points to this code
+15F775 15F859 dead ; read: nothing in Sky Fighter calls, jumps to or points to this code (DrawObjects)
+15F888 15F896 dead ; read: sprite bank correction for $2010 bit 3 off: the game sets that bit at the start and never clears it
+15F8B8 15F970 dead ; read: nothing in Sky Fighter calls, jumps to or points to this code (SetObjectPalettes)
+15FA97 15FAA1 dead ; read: table index of 128 or more: the pointer table at $8001 has at most 102 entries
+15FBFA 15FC06 dead ; read: follows the call of the game's main routine, which never returns
+15FCA6 15FCB9 dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+15FCBA 15FCE3 dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on
+15FCE9 15FD57 dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0

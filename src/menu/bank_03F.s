@@ -1,5 +1,5 @@
 ; Boot menu -- bank $03F, file $07E000-$07FFFF, CPU $E000-$FFFF
-; code 4151 bytes, CPU data 21, graphics 0, untouched 6509
+; code 4151 bytes, CPU data 39, graphics 0, untouched 6491
 .segment "BANK_03F"
 
 ; data region $07E000-$07E000 (unused): bank 03F $E000: byte $EA in the slot where banks 035-03E hold their index within banks 030-03F ($05-$0E at $x000; bank 03F would hold $0F); the same lone $EA opens the empty banks 047, 049, 055 and 059-05D; no instruction in the menu banks has $E000 as operand (or a base reaching it) and no recording reads it; the version digits follow at $E001
@@ -615,6 +615,7 @@ LE446:
     TAY                         ; E47D
     RTS                         ; E47E
 QueueScreenBlock_2:
+; data region $07E47F-$07E610 (code): bank 03F $E47F: QueueScreenBlock_2, a stage-screen loader (the loops go back with JMP $E49C at $E5E0 and JMP $E49A at $E603; it reads the masks at $E611-$E634); nothing in the boot menu calls it
     TYA                         ; E47F
     PHA                         ; E480
     TXA                         ; E481
@@ -2497,7 +2498,7 @@ LF970:
     LDA IrqPPUMASK              ; F991
     STA PPUMASK                 ; F993
     RTS                         ; F996
-    .incbin "baserom.bin", $07F997, $0663   ; never accessed in recorded play
+    .incbin "baserom.bin", $07F997, $0663   ; 0% read by CPU
     .addr NMI                   ; FFFA
     .addr ProMain               ; FFFC
 ; data region $07FFFE-$07FFFF (table): IRQ/BRK vector, pointing at IRQ $F95A: the CPU reads it on an IRQ or BRK; none happened in the recordings

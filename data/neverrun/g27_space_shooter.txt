@@ -1,0 +1,95 @@
+; Space Shooter: verdicts on decoded code that no recording ran (see README.md)
+29A4BF 29A4D1 dead ; read: sound driver: used only by sounds that no code of Space Shooter requests
+29A50A 29A50D dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29A511 29A514 dead ; read: sound driver: used only by sounds that no code of Space Shooter requests
+29A578 29A58C dead ; read: sound driver: used only by sounds that no code of Space Shooter requests
+29A597 29A59C dead ; read: start of a stream without a format byte: the game only requests effects $10-$13, whose streams use channels 3 and up in the other data format; the songs have no request
+29A5AC 29A5AF dead ; read: sound driver: used only by sounds that no code of Space Shooter requests
+29A5D0 29A600 dead ; read: sound driver: used only by sounds that no code of Space Shooter requests
+29A648 29A64F dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29A66C 29A7B3 dead ; read: envelopes of the music channels: the game only requests effects $10-$13, whose streams use channels 3 and up in the other data format; the songs have no request
+29A7B3 29A7C7 dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29A7C7 29A7F8 dead ; read: sound driver: used only by sounds that no code of Space Shooter requests
+29A7F8 29A800 dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29A800 29A80C dead ; read: sound driver: used only by sounds that no code of Space Shooter requests
+29A80C 29A818 dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29A818 29A81D dead ; read: sound driver: used only by sounds that no code of Space Shooter requests
+29A81D 29A847 dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29A847 29A86A dead ; read: sound driver: used only by sounds that no code of Space Shooter requests
+29A86A 29A86F dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29A86F 29A878 dead ; read: sound driver: used only by sounds that no code of Space Shooter requests
+29A878 29A964 dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29A96A 29AA56 dead ; read: music command parser: the game only requests effects $10-$13, whose streams use channels 3 and up in the other data format; the songs have no request
+29AA80 29AA83 dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29AADB 29AAE5 dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29AAE9 29AAED dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29AAF7 29AAF8 dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29AB43 29AC92 dead ; read: music notes: the game only requests effects $10-$13, whose streams use channels 3 and up in the other data format; the songs have no request
+29ACA4 29ACAC dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29ACDE 29ACE1 dead ; read: period copy of a square channel: the game only requests effects $10-$13, whose streams use channels 3 and up in the other data format; the songs have no request
+29ACF0 29AD36 dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29AD3D 29AD4E dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29AD4F 29ADDE dead ; read: music note lengths: the game only requests effects $10-$13, whose streams use channels 3 and up in the other data format; the songs have no request
+29ADEA 29AE3E dead ; read: sound driver: used only by sounds that no code of Space Shooter requests
+29AE3E 29AE4A dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29AE4A 29AE4F dead ; read: sound driver: used only by sounds that no code of Space Shooter requests
+29AE4F 29AE53 dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29AE53 29AE6F dead ; read: sound driver: used only by sounds that no code of Space Shooter requests
+29AE6F 29AE74 dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29AE74 29AEB1 dead ; read: sound driver: used only by sounds that no code of Space Shooter requests
+29AEC5 29AEF2 dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29AEF2 29AEFB dead ; read: sound driver: used only by sounds that no code of Space Shooter requests
+29AEFB 29AF08 dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29AF08 29AF0C dead ; read: sound driver: used only by sounds that no code of Space Shooter requests
+29AF0C 29AF1C dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29AF1C 29AF31 dead ; read: sound driver: used only by sounds that no code of Space Shooter requests
+29AF31 29AFD3 dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29AFE9 29AFFF dead ; read: sound driver: used only by sounds that no code of Space Shooter requests
+29B005 29B008 dead ; read: sound driver: used only by sounds that no code of Space Shooter requests
+29B044 29B047 dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29B067 29B072 dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29B08C 29B0D7 dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29B106 29B116 dead ; read: sound driver: used only by sounds that no code of Space Shooter requests
+29B139 29B13F dead ; read: sound driver: used only by sounds that no code of Space Shooter requests
+29B143 29B14C dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29B15C 29B169 dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29B1B8 29B1CA dead ; read: sound driver: no song or effect of Space Shooter uses this command or note type
+29B1EA 29B201 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+29B201 29B204 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+29B204 29B21E reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+29B223 29B22D reachable ; read: counts how long the power button is held down (up to 255 frames)
+29B25B 29B278 reachable ; read: three minutes without a button press, the unit switches itself off
+29C6E0 29C6E1 reachable ; read: Space Shooter: the shot column is searched while the blocks still scroll in
+29CEB1 29CEB9 dead ; read: a thousand shapes in one area: the score restarts in each area, and the areas hold only 284, 401 and 444 shapes
+29E039 29E06D dead ; read: nothing in Space Shooter calls, jumps to or points to this code (CopyMemory)
+29E0CF 29E0FD dead ; read: nothing in Space Shooter calls, jumps to or points to this code (UploadPaletteAlt)
+29E118 29E121 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+29E15E 29E17A dead ; read: nothing in Space Shooter calls, jumps to or points to this code (SetStateMajor)
+29E220 29E2C3 dead ; read: NmiVramBurst: needs the other side of the test at $E21E (LDA $87 / AND #$10), and $87 only ever holds $0
+29E2CA 29E2F9 dead ; read: NmiVramBurstColumn: needs the other side of the test at $E2C8 (LDA $87 / AND #$20), and $87 only ever holds $0
+29E2F9 29E368 dead ; read: map column upload in the vertical blank: needs bit 5 of $87, which is only ever 0 in Space Shooter
+29E368 29E3CE dead ; read: nothing in Space Shooter calls, jumps to or points to this code (GetScrolledTileAddress)
+29E3E6 29E464 dead ; read: nothing in Space Shooter calls, jumps to or points to this code (Multiply8x8)
+29E488 29E490 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+29E4BB 29E4E2 dead ; read: nothing in Space Shooter calls, jumps to or points to this code
+29E53A 29E65F dead ; read: nothing in Space Shooter calls, jumps to or points to this code
+29E691 29E69B dead ; read: table index of 128 or more: the pointer table at $C001 has at most 2 entries
+29E6EB 29E701 dead ; read: background bank correction for $2010 bit 4 on: no stage or map record of the game sets that bit
+29E7F3 29E812 dead ; read: DrawNametablesLayout1: entry of the jump table at $E7DB for an index that never comes up
+29E831 29E841 dead ; read: nametable layout 0: no stage record of the game uses it
+29E986 29EB18 dead ; read: nothing in Space Shooter calls, jumps to or points to this code (QueueScreenBlock_2)
+29EB3C 29ED1B dead ; read: nothing in Space Shooter calls, jumps to or points to this code (LoadMap)
+29ED29 29EF9A dead ; read: nothing in Space Shooter calls, jumps to or points to this code
+29F083 29F5C8 dead ; read: nothing in Space Shooter calls, jumps to or points to this code
+29F5E8 29F658 dead ; read: nothing in Space Shooter calls, jumps to or points to this code
+29F65B 29F698 dead ; read: nothing in Space Shooter calls, jumps to or points to this code
+29F69B 29F779 dead ; read: nothing in Space Shooter calls, jumps to or points to this code
+29F77A 29F85E dead ; read: nothing in Space Shooter calls, jumps to or points to this code (DrawObjects)
+29F88D 29F89B dead ; read: sprite bank correction for $2010 bit 3 off: the game sets that bit at the start and never clears it
+29F8BD 29F975 dead ; read: nothing in Space Shooter calls, jumps to or points to this code (SetObjectPalettes)
+29F9B3 29F9B8 undetermined ; read: hides a sprite tile that wraps round the side of the screen; whether a sprite comes close enough to the edge was not settled
+29FA9C 29FAA6 dead ; read: table index of 128 or more: the pointer table at $8001 has at most 29 entries
+29FBFF 29FC0B dead ; read: follows the call of the game's main routine, which never returns
+29FCAB 29FCBE dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+29FCBF 29FCE8 dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on
+29FCEE 29FD5C dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0

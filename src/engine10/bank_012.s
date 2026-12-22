@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $012, file $024000-$025FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 1985, graphics 0, untouched 6207
+; code 0 bytes, CPU data 6957, graphics 0, untouched 1235
 .segment "BANK_012"
 
 Bank012 = *                  ; bank start, for the .assert lines below
@@ -167,6 +167,7 @@ B012_82D3:
 ; data region $0242EF-$024301 (unused): bank 012 $82EF-$8301: bytes +0..+$12 of a sprite frame record that no table entry points to ($82EF-$831E: CHR word $05C0, palette pointers $8437/$843B/$0000/$8443, hit boxes $08,$10 x4, 7 pieces, ending where frame 21 starts at $831F); it sits between frame 19 ($82D3-$82EE) and frame 21, where frame 20's record would be, but SpriteFrames entry 20 ($8029) holds $0605, a frame built in RAM; no pointer word in bank 012's frame table or records, no operand and no immediate lo/hi pair names $82EF-$8301 (the words $8300/$8303 in the collision quadrant table $8AB7 are cell values)
     .byte $C0,$05,$37,$84,$3B,$84,$00,$00,$43,$84,$08,$10,$08,$10,$08,$10
     .byte $08,$10,$25,$07,$F8,$F0,$07,$01,$F8,$F8,$07,$01,$F8,$00,$07,$01
+; data region $02430F-$02431E (unused): bank 012 $830F-$831E: the last four pieces of the sprite frame record at $82EF-$831E that no table entry points to (see the line at $0242EF)
     .byte $00,$F0,$08,$03,$00,$F8,$09,$03,$00,$00,$08,$03,$00,$08,$08,$03
 ; data region $02431F-$024330 (sprite): bytes +$00-+$11 of the header of sprite frame 21 of bank 012 (pointer $831F at $802B in SpriteFrames $8001; record decodes as CHR word $05C0, palette pointers $0000/$0000/$0000/$8443, 10 pieces, ending at $835B): CHR word (+0/+1, SetObjectChrBanks $F308), palette pointers (+2..+9, SetObjectPalettes $F354) and hit boxes (+$0A..+$11, SetObjectHitbox $F2D6), read by DrawObject $F29F when ObjHitClass bit 7 is set (frame change, EVTActFun $E812)
     .byte $C0,$05,$00,$00,$00,$00,$00,$00,$43,$84,$08,$14,$08,$14,$08,$14
@@ -262,7 +263,7 @@ B012_847B:
     .addr B012_84B7             ; 84B5
 B012_84B7:
 ; data region $0244B7-$024AB6 (map): bank 012 $84B7-$8AB6: six 256-byte collision screens (16 x 16 cells) named by the $74 tables of maps 0-3; GetMapCollision ($EE3D) reads the cell under a test point
-    .incbin "baserom.bin", $0244B7, $0600   ; 8% read by CPU
+    .incbin "baserom.bin", $0244B7, $0600   ; 44% read by CPU
 ; data region $024AB7-$024AFE (map): bank 012 $8AB7-$8AFE: collision quadrant table ($78 of maps 0-3), 4 bytes per cell value 0-17 (the values found in the six collision screens), read by GetMapCollision
     .byte $00,$00,$00,$00,$00,$82,$00,$82,$02,$02,$02,$02,$82,$00,$82,$00
     .byte $84,$04,$84,$04,$04,$04,$04,$04,$84,$00,$84,$00,$00,$84,$00,$84
@@ -271,10 +272,31 @@ B012_84B7:
     .byte $00,$80,$00,$00,$03,$02,$03,$02
 B012_8AFF:
 ; data region $024AFF-$024AFF (map): bank 012 $8AFF-$8AFF: low byte of entry 0 ($8B3B, screen row 0) of the 30-word screen table $8AFF of map 0 (header $8447 +10), read by GetMapMetatile $CA39 (LDA (MapScreenTable),Y with Y = 2 * screen row) when the map is drawn at screen row 0, the top of the map, where stage 0 ends (BanditRacerCheckStage0End $AE7E, bank 011: player Y below $0088 in screen 0)
-    .byte $3B,$8B,$3B,$8B,$3B,$8B,$3B,$8B,$3B,$8B,$3B,$8B,$3B,$8B,$3B,$8B
-    .byte $3B,$8B,$3B,$8B,$3B,$8B,$3B,$8B,$3B,$8B,$3B,$8B,$3B,$8B,$3B,$8B
-    .byte $3B,$8B,$3B,$8B,$3B,$8B,$3B,$8B,$3B,$8B,$3B,$8B,$3B,$8B,$3B,$8B
-    .byte $3B,$8B
+    .addr B012_8B3B             ; 8AFF
+    .addr B012_8B3B             ; 8B01
+    .addr B012_8B3B             ; 8B03
+    .addr B012_8B3B             ; 8B05
+    .addr B012_8B3B             ; 8B07
+    .addr B012_8B3B             ; 8B09
+    .addr B012_8B3B             ; 8B0B
+    .addr B012_8B3B             ; 8B0D
+    .addr B012_8B3B             ; 8B0F
+    .addr B012_8B3B             ; 8B11
+    .addr B012_8B3B             ; 8B13
+    .addr B012_8B3B             ; 8B15
+    .addr B012_8B3B             ; 8B17
+    .addr B012_8B3B             ; 8B19
+    .addr B012_8B3B             ; 8B1B
+    .addr B012_8B3B             ; 8B1D
+    .addr B012_8B3B             ; 8B1F
+    .addr B012_8B3B             ; 8B21
+    .addr B012_8B3B             ; 8B23
+    .addr B012_8B3B             ; 8B25
+    .addr B012_8B3B             ; 8B27
+    .addr B012_8B3B             ; 8B29
+    .addr B012_8B3B             ; 8B2B
+    .addr B012_8B3B             ; 8B2D
+    .addr B012_8B3B             ; 8B2F
     .addr B012_8B3B             ; 8B31
     .addr B012_8B3B             ; 8B33
     .addr B012_8B3B             ; 8B35
@@ -282,7 +304,7 @@ B012_8AFF:
     .addr B012_8B3B             ; 8B39
 B012_8B3B:
 ; data region $024B3B-$02513A (map): bank 012 $8B3B-$913A: six 256-byte metatile screens named by the $6E tables of maps 0-3, read whole by GetMapMetatile ($CA36) while the map is drawn
-    .incbin "baserom.bin", $024B3B, $0600   ; 16% read by CPU
+    .incbin "baserom.bin", $024B3B, $0600   ; 100% read by CPU
 ; data region $02513B-$02528E (map): bank 012 $913B-$928E: metatile table ($70 of maps 0-3), 5 bytes per metatile 0-67 (all values found in the six screens), read by GetMapMetatile
     .byte $00,$00,$00,$00,$00,$00,$01,$00,$0B,$03,$02,$02,$02,$02,$03,$02
     .byte $03,$02,$03,$03,$04,$02,$04,$02,$03,$05,$00,$0C,$00,$03,$00,$06

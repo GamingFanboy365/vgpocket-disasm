@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $018, file $030000-$031FFF, CPU $A000-$BFFF
-; code 7284 bytes, CPU data 515, graphics 0, untouched 2900
+; code 7311 bytes, CPU data 638, graphics 0, untouched 285
 .segment "BANK_018"
 
 ; data region $030000-$030000 (unused): bank number byte $08 at the start of bank 018 (each engine bank starts with its index in the engine, $00-$0F); the type table SubGameObjectTypes follows at $A001 and is read at $A001 + 2 * type (EVTCVTFun $E6D7); no code reads $A000 (no operand or data word for it; the LDA #$00/#$A0 pairs that make $A000 store the pointer $00A0)
@@ -131,15 +131,16 @@ ButterflyCatchState4:
     LDA #$04                    ; A101
     STA ObjRecord+14            ; A103
 ; data region $030105-$030105 (code): bank 018 $A105-$A105: LDA #$3F (first byte): straight-line code after STA ObjRecord+14 at $A103, reached when PadPressed1 is not $80 (BEQ $A110 at $A0F3 not taken)
-    .byte $A9
-; data region $030106-$030106 (code): bank 018 $A106: the operand byte $3F of LDA #$3F at $A105, between the code regions at $030105 (its opcode) and $030107 (JSR DrawSpriteByIndex $F4B2 / ...): the path where PadPressed1 is not $80 (BEQ $A110 at $A0F3 not taken); its CPU-read flag alone is the discarded read of the taken branch at $A1E4 (page crossing)
-    .byte $3F
+    LDA #$3F                    ; A105
 ; data region $030107-$03010F (code): bank 018 $A107-$A10F: JSR DrawSpriteByIndex $F4B2 (A = $3F) / JSR $B8FA / JMP $A118 (RTS): straight-line code after LDA #$3F at $A105 (the path where PadPressed1 is not $80)
-    .byte $20,$B2,$F4,$20,$FA,$B8,$4C,$18,$A1
+    JSR DrawSpriteByIndex       ; A107
+    JSR ButterflyCatchDrawStatusBar; A10A
+    JMP B018_A118               ; A10D
 B018_A110:
     LDA #$30                    ; A110
     JSR SetStateMajor           ; A112
     JSR StopMusic               ; A115
+B018_A118:
     RTS                         ; A118
 ButterflyCatchState5:
     JSR ReadPadsRaw             ; A119
@@ -251,7 +252,8 @@ ButterflyCatchState9:
     INC $0603                   ; A1FB
     JMP B018_A206               ; A1FE
 B018_A201:
-    .byte $A9,$42,$20,$B5,$E1
+    LDA #$42                    ; A201
+    JSR SetStateMajor           ; A203
 B018_A206:
     RTS                         ; A206
 ; data region $030207-$030207 (unused): bank 018 $A207: a $00 byte between the RTS at $A206 and the first Butterfly Catch path table: ButterflyCatchSetPath0 points ($B0) at $A208 (LDA #<$A208 / #>$A208 at $A496/$A49A) and the path readers index it with step $0633 = 0-14, so $A207 is not a step; no operand, data word or lo/hi immediate pair in bank 018 or the fixed banks gives $A207 (the #$A2 / #$07 immediates at $A532/$A536 belong to the two pointers $A2F8 and $A307); certain: nothing reads it; inferred: a pad byte in front of the all-zero X steps of path 0
@@ -1266,6 +1268,7 @@ ButterflyCatchStartFlight3:
     BNE B018_AB20               ; AB01
     LDA $0603                   ; AB03
     CLC                         ; AB06
+; data region $030B07-$030B1F (code): bank 018 $AB07: rest of the block at $AB03 (the not-taken side of BNE $AB01): ADC #$35 / STA $0655, then $0656 = $10 or $F0; flight of the third butterfly of Butterfly Catch
     ADC #$35                    ; AB07
     STA $0655                   ; AB09
     AND #$02                    ; AB0C
@@ -1794,11 +1797,12 @@ B018_AEF3:
 B018_AF0F:
     LDA (EngineNearDistance),Y  ; AF0F
 ; data region $030F11-$030F11 (code): bank 018 $AF11-$AF11: AND #$0F (first byte) after LDA ($B2),Y at $AF0F (branch target B018_AF0F): straight-line code of the second path stepper
-    .byte $29
-; data region $030F12-$030F12 (code): bank 018 $AF12: the operand byte $0F of AND #$0F at $AF11, between the code regions at $030F11 (its opcode) and $030F13 (CLC / ADC $067E / ...) in the second path stepper; its CPU-read flag alone is the discarded read of the taken branch at $AFF3 (page crossing)
-    .byte $0F
+    AND #$0F                    ; AF11
 ; data region $030F13-$030F1B (code): bank 018 $AF13-$AF1B: CLC / ADC $067E / BCS $AEB7 / STA $067E: straight-line code after AND #$0F at $AF11, falling into $AF1C
-    .byte $18,$6D,$7E,$06,$B0,$9E,$8D,$7E,$06
+    CLC                         ; AF13
+    ADC $067E                   ; AF14
+    BCS B018_AEB7               ; AF17
+    STA $067E                   ; AF19
 B018_AF1C:
     DEC $0684                   ; AF1C
     LDA $0684                   ; AF1F

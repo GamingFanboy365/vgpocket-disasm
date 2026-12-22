@@ -1,0 +1,125 @@
+; Free Throws: verdicts on decoded code that no recording ran (see README.md)
+2762B2 2762CE dead ; read: Free Throws: the pause object, made only by the pause routine, which nothing calls
+276767 276772 dead ; read: State43: entry of the jump table at $A719 for an index that never comes up
+2768D9 27693E dead ; read: Free Throws: makes the pause object; its only caller is the pause routine, which nothing calls
+27A04C 27A04F dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A07F 27A084 undetermined ; read: effect $10 is requested within 3 frames of effect $14; whether the game does that was not settled
+27A18A 27A191 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A1BA 27A1DE dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A1E5 27A1ED dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A20D 27A21D dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A23F 27A248 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A281 27A283 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A2B0 27A2BE dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A2C4 27A309 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A33A 27A342 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A34E 27A35A dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A35F 27A389 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A3AC 27A3B1 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A3BA 27A4A6 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A4D9 27A510 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A535 27A598 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A5C2 27A5C5 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A61D 27A627 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A62B 27A62F dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A639 27A63A dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A685 27A68B dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A6B4 27A6B6 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A6C7 27A6C8 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A6CB 27A6F9 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A707 27A70F dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A710 27A72C dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A7B8 27A7BB dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A7C2 27A7CE dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A7E6 27A7EE dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A832 27A878 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A87F 27A890 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A891 27A8A4 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A8CA 27A8DE dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A90D 27A911 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A931 27A934 dead ; read: used only when an effect cuts into song $01 or effect $11, and the code that requests those never runs
+27A980 27A98C dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A991 27A995 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27A9B1 27A9B6 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27AA07 27AA34 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27AA3D 27AA4A dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27AA4E 27AA5E dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27AA73 27AB15 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27AB86 27AB89 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27ABA9 27ABB4 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27ABCE 27AC19 dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27AC7B 27AC81 dead ; read: used only when an effect cuts into song $01 or effect $11, and the code that requests those never runs
+27AC85 27AC8E dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27AC9E 27ACAB dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27ACFA 27AD0C dead ; read: sound driver: no song or effect of Free Throws uses this command or note type
+27AD2C 27AD43 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+27AD43 27AD46 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+27AD46 27AD60 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+27AD65 27AD6F reachable ; read: counts how long the power button is held down (up to 255 frames)
+27AD9D 27ADBA reachable ; read: three minutes without a button press, the unit switches itself off
+27C48F 27C4C4 dead ; read: nothing in Free Throws calls, jumps to or points to this code
+27C512 27C513 dead ; read: StateMajor3: entry of the jump table at $C4D6 for an index that never comes up
+27C51E 27C520 dead ; read: StateMajor5: entry of the jump table at $C4D6 for an index that never comes up
+27C59A 27C5A4 dead ; read: table index of 128 or more: the pointer table at $C401 has at most 1 entries
+27C610 27C62C dead ; read: background bank correction for $2010 bit 4 off: the stage or map record always sets that bit
+27C72A 27C778 dead ; read: nametable layouts 1 to 3: every stage record of the game uses layout 0
+27C82B 27CA50 dead ; read: nothing in Free Throws calls, jumps to or points to this code (QueueScreenBlockX2)
+27CA74 27CC4E dead ; read: nothing in Free Throws calls, jumps to or points to this code (LoadMap)
+27CC5C 27CCDF dead ; read: LoadMap: called and jumped to only from code that cannot run
+27CCDF 27CECD dead ; read: LoadMap: needs the other side of the test at $CFBA (LDA $87 / CMP #$00), and $87 only ever holds $0
+27CFBC 27D018 dead ; read: UpdateMapScroll: needs the other side of the test at $CFBA (LDA $87 / CMP #$00), and $87 only ever holds $0
+27D019 27D4FC dead ; read: ApplyMapScroll: needs the other side of the test at $CFBA (LDA $87 / CMP #$00), and $87 only ever holds $0
+27D523 27D613 dead ; read: SpawnMapObjects: needs the other side of the test at $D521 (LDA $87 / CMP #$80), and $87 only ever holds $0
+27D61B 27D660 dead ; read: SpawnMapRecordSlots1to3: needs the other side of the test at $D521 (LDA $87 / CMP #$80), and $87 only ever holds $0
+27D76F 27D770 undetermined ; read: hit test of two objects 256 or more pixels apart, one of them off the screen; whether that is ever tested was not settled
+27D784 27D78F dead ; read: takes hit points from an object: every object is created with $FF, which means none
+27D796 27D7A1 dead ; read: takes hit points from an object: every object is created with $FF, which means none
+27D7A2 27D7D4 dead ; read: nothing in Free Throws calls, jumps to or points to this code
+27D7DD 27D800 dead ; read: hit test of slot 0 against slots 1-3; slot 0 holds only the player, always spawned with hit class 0 ($A7C5), so the loop skips it at $D7DB
+27D80F 27D832 dead ; read: Free Throws: hit test of object 0 against object 4; object 0 is the player, whose hit class is always 0
+27D838 27D86A dead ; read: hit test of slots 1-3 against slots 5-13; no JSR, JMP, word or immediate pair leads to it (the main loop calls only $D7D4, $D806 and $D86A)
+27D8F0 27D911 dead ; read: nothing in Free Throws calls, jumps to or points to this code (SilenceSquare1)
+27D92C 27D93E dead ; read: nothing in Free Throws calls, jumps to or points to this code
+27DECE 27DECF dead ; read: nothing in Free Throws calls, jumps to or points to this code
+27E039 27E06D dead ; read: nothing in Free Throws calls, jumps to or points to this code (CopyMemory)
+27E0A6 27E0B1 dead ; read: nothing in Free Throws calls, jumps to or points to this code (WaitVBlankEnd)
+27E0CF 27E0FD dead ; read: nothing in Free Throws calls, jumps to or points to this code (UploadPaletteAlt)
+27E103 27E148 dead ; read: FlushVramQueue: needs the other side of the test at $E101 (LDY $2C / CPY $2D), and $2C only ever holds $0
+27E165 27E17A dead ; read: nothing in Free Throws calls, jumps to or points to this code (NextStateMajor)
+27E1E6 27E1F1 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+27E222 27E2C5 dead ; read: NmiVramBurst: needs the other side of the test at $E220 (LDA $87 / AND #$10), and $87 only ever holds $0
+27E2CC 27E2FB dead ; read: UploadMapColumn: needs the other side of the test at $E2CA (LDA $87 / AND #$20), and $87 only ever holds $0
+27E36A 27E3D0 dead ; read: nothing in Free Throws calls, jumps to or points to this code (GetScrolledTileAddress)
+27E3EC 27E3F4 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+27E3FA 27E410 dead ; read: Multiply8x8: needs the other side of the test at $CFBA (LDA $87 / CMP #$00), and $87 only ever holds $0
+27E410 27E47C dead ; read: Multiply8x8: called and jumped to only from code that cannot run
+27E8E7 27E93D dead ; read: the kernel's pause routine is not called in Free Throws
+27E93D 27E93E dead ; read: early return of EVTCVTFun when a slot has no action change pending; its only caller already tests the same bit
+27E956 27E960 dead ; read: table index of 128 or more: the pointer table at $A001 has at most 5 entries
+27E995 27E99C dead ; read: action number of 128 or more: no object type has that many actions
+27EB0D 27EB22 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+27EB36 27EB86 dead ; read: acceleration taken from an object flag bit ($10) that no object record or code of this game sets
+27EBCA 27EBDF dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+27EBF3 27EC5B dead ; read: acceleration taken from an object flag bit ($08) that no object record or code of this game sets
+27EC62 27EC7A dead ; read: nothing in Free Throws calls, jumps to or points to this code (StopObjectY)
+27EC8C 27EC97 dead ; read: nothing in Free Throws calls, jumps to or points to this code
+27ECC8 27ECCD dead ; read: negative speed: no action record this game uses has one
+27ED48 27ED54 dead ; read: SpawnObjectSlot15: needs the other side of the test at $D521 (LDA $87 / CMP #$80), and $87 only ever holds $0
+27ED6B 27ED6F undetermined ; read: no free object slot in the range asked for; whether every slot of a range is ever taken was not settled
+27EE28 27EE91 dead ; read: nothing in Free Throws calls, jumps to or points to this code
+27EEB7 27EEB8 dead ; read: nothing in Free Throws calls, jumps to or points to this code
+27EEE3 27EFD7 dead ; read: nothing in Free Throws calls, jumps to or points to this code
+27EFE4 27F259 dead ; read: the kernel's object-against-object and object-against-map collision helpers; no JSR, JMP, word or immediate pair leads in, and the game loads no map
+27F351 27F35B dead ; read: nothing in Free Throws calls, jumps to or points to this code
+27F35D 27F393 dead ; read: nothing in Free Throws calls, jumps to or points to this code
+27F3C8 27F42E dead ; read: nothing in Free Throws calls, jumps to or points to this code
+27F480 27F54D dead ; read: nothing in Free Throws calls, jumps to or points to this code
+27F569 27F592 dead ; read: nothing in Free Throws calls, jumps to or points to this code
+27F599 27F5A6 dead ; read: nothing in Free Throws calls, jumps to or points to this code
+27F62B 27F635 dead ; read: table index of 128 or more: the pointer table at $9800 has at most 34 entries
+27F6AC 27F6B0 dead ; read: SetSpriteChrBanks: needs the other side of the test at $F6AA (LDA $24 / AND #$08), and $24 only ever holds $0, $4, $16, $40, $44, $56
+27F8D3 27F8DD dead ; read: table index of 128 or more: the pointer table at $9800 has at most 34 entries
+27FADE 27FB00 dead ; read: nothing in Free Throws calls, jumps to or points to this code (AllEVTDispFun)
+27FBA0 27FBB3 dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+27FBB4 27FBDD dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on
+27FBE3 27FC51 dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0

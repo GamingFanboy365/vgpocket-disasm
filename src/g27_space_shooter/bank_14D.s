@@ -1,5 +1,5 @@
 ; Space Shooter -- bank $14D, file $29A000-$29BFFF, CPU $8000-$9FFF
-; code 2842 bytes, CPU data 677, graphics 4, untouched 6511
+; code 3433 bytes, CPU data 785, graphics 4, untouched 6403
 .segment "BANK_14D"
 
 ; data region $29A000-$29A000 (unused): bank 14D $8000: bank number byte $05 (the bank's index in the module); never read in the recordings and no instruction has it as operand (the frame pointer table starts at $8001)
@@ -7,245 +7,148 @@
 B14D_8001:
     .addr B14D_803B             ; 8001
     .addr B14D_806B             ; 8003
-    .addr B14D_809B             ; 8005
-    .addr B14D_80C3             ; 8007
-    .addr B14D_80DB             ; 8009
+    .byte $9B,$80,$C3,$80,$DB,$80
 ; data region $29A00B-$29A01A (table): sprite frame pointer table at $8001 of bank 14D (DrawSpriteByIndex $FA8E, LDA $8001,Y with frame*2): the words of frames 5-12, the score digits 2-9 that UpdateScore $CEC2-$CEFB takes from the digit table $D02F (digit 0-9, CMP #$0A at $CE8F/$CE9E/$CEAD)
-    .addr B14D_80F3             ; 800B
-    .addr B14D_810B             ; 800D
-    .addr B14D_8123             ; 800F
-    .addr B14D_813B             ; 8011
-    .addr B14D_8153             ; 8013
-    .addr B14D_816B             ; 8015
-    .addr B14D_8183             ; 8017
-    .addr B14D_819B             ; 8019
-    .addr B14D_81B3             ; 801B
-    .addr B14D_81CB             ; 801D
-    .addr B14D_81E3             ; 801F
-    .addr B14D_81FB             ; 8021
-    .addr B14D_8213             ; 8023
-    .addr B14D_822B             ; 8025
-    .addr B14D_8243             ; 8027
-    .addr B14D_828F             ; 8029
-    .addr B14D_82AB             ; 802B
-    .addr B14D_82CF             ; 802D
-    .addr B14D_830B             ; 802F
+    .byte $F3,$80,$0B,$81,$23,$81,$3B,$81,$53,$81,$6B,$81,$83,$81,$9B,$81
+    .byte $B3,$81,$CB,$81,$E3,$81,$FB,$81,$13,$82,$2B,$82,$43,$82,$8F,$82
+    .byte $AB,$82,$CF,$82,$0B,$83
 ; data region $29A031-$29A032 (table): sprite frame pointer table at $8001 of bank 14D (DrawSpriteByIndex $FA8E): word of frame $18, drawn at $C2C9 (LDA #$18 / DrawSpriteAt) once area $0601 reaches 3 after the last area (CMP #$03 at $C2A8)
-    .addr B14D_835F             ; 8031
-    .addr B14D_83A3             ; 8033
-    .addr B14D_83D7             ; 8035
-    .addr B14D_840F             ; 8037
-    .addr B14D_8447             ; 8039
+    .byte $5F,$83,$A3,$83,$D7,$83,$0F,$84,$47,$84
 B14D_803B:
 ; data region $29A03B-$29A04D (unused): bank 14D: frame 0 (pointer $803B) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 803D
-    .byte $00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$73,$07
-    .byte $F4,$FC,$00,$00,$FC,$F4,$01,$00,$FC,$FC,$02,$00,$FC,$04,$03,$00
-    .byte $04,$F4,$04,$00,$04,$FC,$05,$00,$04,$04,$06,$00
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C
+    .byte $0C,$0C,$73,$07,$F4,$FC,$00,$00,$FC,$F4,$01,$00,$FC,$FC,$02,$00
+    .byte $FC,$04,$03,$00,$04,$F4,$04,$00,$04,$FC,$05,$00,$04,$04,$06,$00
 B14D_806B:
 ; data region $29A06B-$29A07D (unused): bank 14D: frame 1 (pointer $806B) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 806D
-    .byte $00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$73,$07
-    .byte $F4,$FC,$07,$00,$FC,$F4,$08,$00,$FC,$FC,$02,$00,$FC,$04,$09,$00
-    .byte $04,$F4,$0A,$00,$04,$FC,$05,$00,$04,$04,$0B,$00
-B14D_809B:
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C
+    .byte $0C,$0C,$73,$07,$F4,$FC,$07,$00,$FC,$F4,$08,$00,$FC,$FC,$02,$00
+    .byte $FC,$04,$09,$00,$04,$F4,$0A,$00,$04,$FC,$05,$00,$04,$04,$0B,$00
 ; data region $29A09B-$29A0AD (unused): bank 14D: frame 2 (pointer $809B) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 809D
-    .byte $00,$00,$00,$00,$00,$00,$04,$14,$04,$14,$04,$14,$04,$14,$73
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04,$14,$04,$14,$04,$14
+    .byte $04,$14,$73
 ; data region $29A0AE-$29A0C0 (unused): sprite list of frame 2 ($809B: count 5 and 4-byte sprite entries) of the frame table $8001; no DrawSpriteAt/DrawSpriteByIndex ($E496) caller draws frame 2: the callers use frames $00, $01, $03 ($CEB9), digits $03-$0C ($D02F), shots $0D-$0F by AreaNumber 0-2 ($D043), $10-$11, $12, $14-$18 and explosion frames $19-$1C, and DrawObjects ($F77A) has no caller
     .byte $05,$FC,$EC,$0C,$00,$FC,$F4,$0C,$00,$FC,$FC,$0C,$00,$FC,$04,$0C
-    .byte $00,$FC,$0C,$0C,$00
-B14D_80C3:
-    .byte $00,$00
-    .addr B14D_847F             ; 80C5
-    .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73,$01
-    .byte $FC,$FC,$0C,$00
-B14D_80DB:
+    .byte $00,$FC,$0C,$0C,$00,$00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04
+    .byte $04,$04,$04,$04,$04,$04,$04,$73,$01,$FC,$FC,$0C,$00
 ; data region $29A0DB-$29A0ED (unused): bank 14D: frame 4 (pointer $80DB) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 80DD
-    .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73,$01
-    .byte $FC,$FC,$0D,$00
-B14D_80F3:
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04
+    .byte $04,$04,$73,$01,$FC,$FC,$0D,$00
 ; data region $29A0F3-$29A105 (unused): bank 14D: frame 5 (pointer $80F3) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 80F5
-    .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04
 B14D_8101:
     .byte $04
 B14D_8102:
     .byte $04,$04,$04,$73
 ; data region $29A106-$29A10A (sprite): frame 5 (pointer $80F3): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 2 (digit table $D02F, UpdateScore $CEC2)
     .byte $01,$FC,$FC,$0E,$00
-B14D_810B:
 ; data region $29A10B-$29A10D (unused): bank 14D: frame 6 (pointer $810B) header +$0..+$2 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 810D
-    .byte $00,$00,$00,$00
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00
 ; data region $29A113-$29A11D (unused): bank 14D: frame 6 (pointer $810B) header +$8..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
     .byte $00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73
 ; data region $29A11E-$29A122 (sprite): frame 6 (pointer $810B): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 3 (digit table $D02F, UpdateScore $CEC2)
     .byte $01,$FC,$FC,$0F,$00
-B14D_8123:
 ; data region $29A123-$29A135 (unused): bank 14D: frame 7 (pointer $8123) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 8125
-    .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04
+    .byte $04,$04,$73
 ; data region $29A136-$29A13A (sprite): frame 7 (pointer $8123): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 4 (digit table $D02F, UpdateScore $CEC2)
     .byte $01,$FC,$FC,$10,$00
-B14D_813B:
 ; data region $29A13B-$29A14D (unused): bank 14D: frame 8 (pointer $813B) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 813D
-    .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04
+    .byte $04,$04,$73
 ; data region $29A14E-$29A152 (sprite): frame 8 (pointer $813B): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 5 (digit table $D02F, UpdateScore $CEC2)
     .byte $01,$FC,$FC,$11,$00
-B14D_8153:
 ; data region $29A153-$29A165 (unused): bank 14D: frame 9 (pointer $8153) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 8155
-    .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04
+    .byte $04,$04,$73
 ; data region $29A166-$29A16A (sprite): frame 9 (pointer $8153): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 6 (digit table $D02F, UpdateScore $CEC2)
     .byte $01,$FC,$FC,$12,$00
-B14D_816B:
 ; data region $29A16B-$29A17D (unused): bank 14D: frame 10 (pointer $816B) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 816D
-    .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04
+    .byte $04,$04,$73
 ; data region $29A17E-$29A182 (sprite): frame 10 (pointer $816B): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 7 (digit table $D02F, UpdateScore $CEC2)
     .byte $01,$FC,$FC,$13,$00
-B14D_8183:
 ; data region $29A183-$29A195 (unused): bank 14D: frame 11 (pointer $8183) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 8185
-    .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04
+    .byte $04,$04,$73
 ; data region $29A196-$29A19A (sprite): frame 11 (pointer $8183): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 8 (digit table $D02F, UpdateScore $CEC2)
     .byte $01,$FC,$FC,$14,$00
-B14D_819B:
 ; data region $29A19B-$29A1AD (unused): bank 14D: frame 12 (pointer $819B) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 819D
-    .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04
+    .byte $04,$04,$73
 ; data region $29A1AE-$29A1B2 (sprite): frame 12 (pointer $819B): sprite count at +$13 and 1 four-byte sprite entry, read by DrawSpriteRecord $F975 (LDY #$13); frame of score digit 9 (digit table $D02F, UpdateScore $CEC2)
     .byte $01,$FC,$FC,$12,$C0
-B14D_81B3:
 ; data region $29A1B3-$29A1C5 (unused): bank 14D: frame 13 (pointer $81B3) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 81B5
-    .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73,$01
-    .byte $FC,$FC,$15,$00
-B14D_81CB:
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04
+    .byte $04,$04,$73,$01,$FC,$FC,$15,$00
 ; data region $29A1CB-$29A1DD (unused): bank 14D: frame 14 (pointer $81CB) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 81CD
-    .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73,$01
-    .byte $FC,$FC,$16,$00
-B14D_81E3:
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04
+    .byte $04,$04,$73,$01,$FC,$FC,$16,$00
 ; data region $29A1E3-$29A1F5 (unused): bank 14D: frame 15 (pointer $81E3) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 81E5
-    .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73,$01
-    .byte $FC,$FC,$17,$00
-B14D_81FB:
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04
+    .byte $04,$04,$73,$01,$FC,$FC,$17,$00
 ; data region $29A1FB-$29A1FF (unused): bank 14D: frame 16 (pointer $81FB) header +$0..+$4 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 81FD
-    .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73,$01
-    .byte $FC,$FC,$18,$00
-B14D_8213:
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04
+    .byte $04,$04,$73,$01,$FC,$FC,$18,$00
 ; data region $29A213-$29A225 (unused): bank 14D: frame 17 (pointer $8213) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 8215
-    .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73,$01
-    .byte $FC,$FC,$18,$40
-B14D_822B:
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04
+    .byte $04,$04,$73,$01,$FC,$FC,$18,$40
 ; data region $29A22B-$29A23D (unused): bank 14D: frame 18 (pointer $822B) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 822D
-    .byte $00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04,$04,$04,$73,$01
-    .byte $FC,$FC,$19,$00
-B14D_8243:
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$04,$04,$04,$04,$04,$04
+    .byte $04,$04,$73,$01,$FC,$FC,$19,$00
 ; data region $29A243-$29A255 (unused): bank 14D: frame 19 (pointer $8243) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 8245
-    .byte $00,$00,$00,$00,$00,$00,$08,$1C,$08,$1C,$08,$1C,$08,$1C,$73
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$08,$1C,$08,$1C,$08,$1C
+    .byte $08,$1C,$73
 ; data region $29A256-$29A28E (unused): sprite list of frame $13 ($8243: count 14 and its 4-byte sprite entries), same check as frame 2: no caller draws frame $13
     .byte $0E,$F8,$E4,$1A,$00,$F8,$EC,$1B,$00,$F8,$F4,$1C,$00,$F8,$FC,$1D
     .byte $00,$F8,$04,$1E,$00,$F8,$0C,$1F,$00,$F8,$14,$20,$00,$00,$E4,$21
     .byte $00,$00,$EC,$22,$00,$00,$F4,$23,$00,$00,$FC,$24,$00,$00,$04,$25
     .byte $00,$00,$0C,$26,$00,$00,$14,$27,$00
-B14D_828F:
 ; data region $29A28F-$29A2A1 (unused): bank 14D: frame 20 (pointer $828F) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 8291
-    .byte $00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04,$08,$04,$73,$02
-    .byte $F8,$FC,$28,$00,$00,$FC,$29,$00
-B14D_82AB:
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$08,$04,$08,$04,$08,$04
+    .byte $08,$04,$73,$02,$F8,$FC,$28,$00,$00,$FC,$29,$00
 ; data region $29A2AB-$29A2BD (unused): bank 14D: frame 21 (pointer $82AB) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 82AD
-    .byte $00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08,$08,$08,$73,$04
-    .byte $F8,$F8,$2A,$00,$F8,$00,$2B,$00,$00,$F8,$2C,$00,$00,$00,$2D,$00
-B14D_82CF:
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$08,$08,$08,$08,$08,$08
+    .byte $08,$08,$73,$04,$F8,$F8,$2A,$00,$F8,$00,$2B,$00,$00,$F8,$2C,$00
+    .byte $00,$00,$2D,$00
 ; data region $29A2CF-$29A2E1 (unused): bank 14D: frame 22 (pointer $82CF) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 82D1
-    .byte $00,$00,$00,$00,$00,$00,$08,$14,$08,$14,$08,$14,$08,$14,$73,$0A
-    .byte $F8,$EC,$2E,$00,$F8,$F4,$2F,$00,$F8,$FC,$30,$00,$F8,$04,$31,$00
-    .byte $F8,$0C,$32,$00,$00,$EC,$33,$00,$00,$F4,$34,$00,$00,$FC,$35,$00
-    .byte $00,$04,$36,$00,$00,$0C,$37,$00
-B14D_830B:
-    .byte $00,$00
-    .addr B14D_847F             ; 830D
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$08,$14,$08,$14,$08,$14
+    .byte $08,$14,$73,$0A,$F8,$EC,$2E,$00,$F8,$F4,$2F,$00,$F8,$FC,$30,$00
+    .byte $F8,$04,$31,$00,$F8,$0C,$32,$00,$00,$EC,$33,$00,$00,$F4,$34,$00
+    .byte $00,$FC,$35,$00,$00,$04,$36,$00,$00,$0C,$37,$00,$00,$00,$7F,$84
     .byte $00,$00,$00,$00,$00,$00,$08,$20,$08,$20,$08,$20,$08,$20,$73,$10
     .byte $F8,$E0,$38,$00,$F8,$E8,$39,$00,$F8,$F0,$3A,$00,$F8,$F8,$3B,$00
     .byte $F8,$00,$3C,$00,$F8,$08,$3D,$00,$F8,$10,$3B,$00,$F8,$18,$3E,$00
     .byte $00,$E0,$3F,$00,$00,$E8,$00,$04,$00,$F0,$01,$04,$00,$F8,$02,$04
     .byte $00,$00,$03,$04,$00,$08,$04,$04,$00,$10,$05,$04,$00,$18,$06,$04
-B14D_835F:
 ; data region $29A35F-$29A371 (unused): bank 14D: frame 24 (pointer $835F) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 8361
-    .byte $00,$00,$00,$00,$00,$00,$08,$18,$08,$18,$08,$18,$08,$18,$73
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$08,$18,$08,$18,$08,$18
+    .byte $08,$18,$73
 ; data region $29A372-$29A3A2 (sprite): frame $18 (pointer $835F): sprite count 12 at +$13 and 12 four-byte sprite entries, read by DrawSpriteRecord $F975 (LDY #$13); drawn at $C2C9 after the last area (CMP #$03 at $C2A8)
     .byte $0C,$F8,$E8,$07,$04,$F8,$F0,$08,$04,$F8,$F8,$09,$04,$F8,$00,$0A
     .byte $04,$F8,$08,$0B,$04,$F8,$10,$0C,$04,$00,$E8,$0D,$04,$00,$F0,$0E
     .byte $04,$00,$F8,$0F,$04,$00,$00,$10,$04,$00,$08,$11,$04,$00,$10,$12
     .byte $04
-B14D_83A3:
 ; data region $29A3A3-$29A3B5 (unused): bank 14D: frame 25 (pointer $83A3) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 83A5
-    .byte $00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$73,$08
-    .byte $F4,$FC,$13,$04,$F4,$04,$14,$04,$FC,$F4,$15,$04,$FC,$FC,$16,$04
-    .byte $FC,$04,$17,$04,$04,$F4,$04,$00,$04,$FC,$18,$04,$04,$04,$06,$00
-B14D_83D7:
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C
+    .byte $0C,$0C,$73,$08,$F4,$FC,$13,$04,$F4,$04,$14,$04,$FC,$F4,$15,$04
+    .byte $FC,$FC,$16,$04,$FC,$04,$17,$04,$04,$F4,$04,$00,$04,$FC,$18,$04
+    .byte $04,$04,$06,$00
 ; data region $29A3D7-$29A3E9 (unused): bank 14D: frame 26 (pointer $83D7) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 83D9
-    .byte $00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$73,$09
-    .byte $F4,$F4,$19,$04,$F4,$FC,$1A,$04,$F4,$04,$14,$04,$FC,$F4,$1B,$04
-    .byte $FC,$FC,$1C,$04,$FC,$04,$1D,$04,$04,$F4,$1E,$04,$04,$FC,$1F,$04
-    .byte $04,$04,$20,$04
-B14D_840F:
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C
+    .byte $0C,$0C,$73,$09,$F4,$F4,$19,$04,$F4,$FC,$1A,$04,$F4,$04,$14,$04
+    .byte $FC,$F4,$1B,$04,$FC,$FC,$1C,$04,$FC,$04,$1D,$04,$04,$F4,$1E,$04
+    .byte $04,$FC,$1F,$04,$04,$04,$20,$04
 ; data region $29A40F-$29A421 (unused): bank 14D: frame 27 (pointer $840F) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 8411
-    .byte $00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$73,$09
-    .byte $F4,$F4,$21,$04,$F4,$FC,$22,$04,$F4,$04,$23,$04,$FC,$F4,$24,$04
-    .byte $FC,$FC,$25,$04,$FC,$04,$26,$04,$04,$F4,$27,$04,$04,$FC,$28,$04
-    .byte $04,$04,$29,$04
-B14D_8447:
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C
+    .byte $0C,$0C,$73,$09,$F4,$F4,$21,$04,$F4,$FC,$22,$04,$F4,$04,$23,$04
+    .byte $FC,$F4,$24,$04,$FC,$FC,$25,$04,$FC,$04,$26,$04,$04,$F4,$27,$04
+    .byte $04,$FC,$28,$04,$04,$04,$29,$04
 ; data region $29A447-$29A459 (unused): bank 14D: frame 28 (pointer $8447) header +$0..+$12 in the kernel frame-record format (CHR address, palette pointers, hitbox, +$12); only DrawObject reads +0..+$11 (SetObjectChrBanks/SetObjectPalettes/SetObjectHitbox, with the frame pointer from $8001 + 2 * frame at $F7EF/$F7F4), and its caller DrawObjects $F77A has no caller (no JSR/JMP, word or immediate pair for it in banks 148-14F); +$12 has no reader; the game draws frames only with DrawSpriteByIndex, whose DrawSpriteRecord starts at +$13
-    .byte $00,$00
-    .addr B14D_847F             ; 8449
-    .byte $00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$0C,$73,$09
-    .byte $F4,$F4,$2A,$04,$F4,$FC,$2B,$04,$F4,$04,$2C,$04,$FC,$F4,$2D,$04
-    .byte $FC,$FC,$2E,$04,$FC,$04,$2F,$04,$04,$F4,$30,$04,$04,$FC,$31,$04
-    .byte $04,$04,$32,$04
+    .byte $00,$00,$7F,$84,$00,$00,$00,$00,$00,$00,$0C,$0C,$0C,$0C,$0C,$0C
+    .byte $0C,$0C,$73,$09,$F4,$F4,$2A,$04,$F4,$FC,$2B,$04,$F4,$04,$2C,$04
+    .byte $FC,$F4,$2D,$04,$FC,$FC,$2E,$04,$FC,$04,$2F,$04,$04,$F4,$30,$04
+    .byte $04,$FC,$31,$04,$04,$04,$32,$04
 B14D_847F:
     .byte $2D,$11,$31,$0E,$17,$27,$38,$00,$09,$1A,$29,$32,$02,$16,$35,$25
     .byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
@@ -621,10 +524,19 @@ B14D_87AA:
     JMP B14D_8717               ; 87B0
 B14D_87B3:
 ; data region $29A7B3-$29A7CD (code): sound driver code, reached from the jump tables at $928B, $9293, $929F, $8EB1 or from decoded driver code by branches and calls
-    .byte $DE,$9B,$05,$30,$49,$DE,$5B,$05,$30,$06,$BD,$5B,$05,$4C,$41,$87
-    .byte $FE,$5B,$05,$60
+    DEC SndVolEnvStep,X         ; 87B3
+    BMI B14D_8801               ; 87B6
+    DEC SndChanVolume,X         ; 87B8
+    BMI B14D_87C3               ; 87BB
+    LDA SndChanVolume,X         ; 87BD
+    JMP SetChannelVolume        ; 87C0
+B14D_87C3:
+    INC SndChanVolume,X         ; 87C3
+    RTS                         ; 87C6
 B14D_87C7:
-    .byte $BD,$13,$05,$29,$02,$D0,$4A
+    LDA SndChanFlags,X          ; 87C7
+    AND #$02                    ; 87CA
+    BNE B14D_8818               ; 87CC
 CheckNoteRelease:
 ; sound driver: when the note time left drops below the release point, sets the release bits of the channel flags (same code as CheckNoteRelease in other games)
     LDA SndChanFlags,X          ; 87CE
@@ -667,15 +579,68 @@ B14D_880C:
     JMP SetChannelVolume        ; 8815
 B14D_8818:
 ; data region $29A818-$29A89A (code): sound driver code, reached from the jump tables at $928B, $9293, $929F, $8EB1 or from decoded driver code by branches and calls
-    .byte $BD,$BB,$05,$30,$2A,$84,$F2,$BD,$BB,$05,$29,$0F,$85,$F4,$BD,$BD
-    .byte $05,$38,$E9,$01,$29,$03,$38,$E5,$F4,$29,$03,$E0,$01,$D0,$02,$09
-    .byte $04,$A8,$B9,$C1,$05,$85,$FC,$B9,$C9,$05,$85,$FD,$20,$C3,$8C,$BD
-    .byte $B9,$05,$29,$0C,$D0,$BD,$BD,$97,$05,$30,$25,$BD,$9B,$05,$30,$20
-    .byte $DE,$A7,$05,$F0,$03,$4C,$07,$87,$FE,$BF,$05,$BD,$BF,$05,$C9,$10
-    .byte $90,$05,$A9,$0F,$9D,$BF,$05,$BD,$A5,$05,$9D,$A7,$05,$4C,$07,$87
-    .byte $DE,$A7,$05,$D0,$8E,$BD,$A5,$05,$9D,$A7,$05,$DE,$5B,$05,$30,$09
-    .byte $A9,$01,$DD,$5B,$05,$F0,$02,$B0,$06,$BD,$5B,$05,$4C,$44,$87,$FE
-    .byte $5B,$05,$60
+    LDA SndEchoMode,X           ; 8818
+    BMI B14D_8847               ; 881B
+    STY SndPtr                  ; 881D
+    LDA SndEchoMode,X           ; 881F
+    AND #$0F                    ; 8822
+    STA SndScratch              ; 8824
+    LDA SndPeriodHistIndex,X    ; 8826
+    SEC                         ; 8829
+    SBC #$01                    ; 882A
+    AND #$03                    ; 882C
+    SEC                         ; 882E
+    SBC SndScratch              ; 882F
+    AND #$03                    ; 8831
+    CPX #$01                    ; 8833
+    BNE B14D_8839               ; 8835
+    ORA #$04                    ; 8837
+B14D_8839:
+    TAY                         ; 8839
+    LDA SndPeriodHistLo,Y       ; 883A
+    STA SndPeriod               ; 883D
+    LDA SndPeriodHistHi,Y       ; 883F
+    STA SndPeriod+1             ; 8842
+    JSR B14D_8CC3               ; 8844
+B14D_8847:
+    LDA SndAltDuty,X            ; 8847
+    AND #$0C                    ; 884A
+    BNE B14D_880B               ; 884C
+    LDA SndVolEnvelope,X        ; 884E
+    BMI B14D_8878               ; 8851
+    LDA SndVolEnvStep,X         ; 8853
+    BMI B14D_8878               ; 8856
+    DEC SndFadeTimer,X          ; 8858
+    BEQ B14D_8860               ; 885B
+    JMP StepVolumeEnvelope      ; 885D
+B14D_8860:
+    INC SndVolumeDrop,X         ; 8860
+    LDA SndVolumeDrop,X         ; 8863
+    CMP #$10                    ; 8866
+    BCC B14D_886F               ; 8868
+    LDA #$0F                    ; 886A
+    STA SndVolumeDrop,X         ; 886C
+B14D_886F:
+    LDA $05A5,X                 ; 886F
+    STA SndFadeTimer,X          ; 8872
+    JMP StepVolumeEnvelope      ; 8875
+B14D_8878:
+    DEC SndFadeTimer,X          ; 8878
+    BNE B14D_880B               ; 887B
+    LDA $05A5,X                 ; 887D
+    STA SndFadeTimer,X          ; 8880
+    DEC SndChanVolume,X         ; 8883
+    BMI B14D_8891               ; 8886
+    LDA #$01                    ; 8888
+    CMP SndChanVolume,X         ; 888A
+    BEQ B14D_8891               ; 888D
+    BCS B14D_8897               ; 888F
+B14D_8891:
+    LDA SndChanVolume,X         ; 8891
+    JMP RefreshChannelVolume    ; 8894
+B14D_8897:
+    INC SndChanVolume,X         ; 8897
+    RTS                         ; 889A
 UpdatePitchEnvelope:
 ; sound driver: next step of the channel's pitch envelope, scaled (ScalePitchStep), added to or subtracted from the period (same code as UpdatePitchEnvelope in other games)
     LDA SndPitchEnvelope,X      ; 889B
@@ -1450,38 +1415,247 @@ B14D_8E0E:
     JMP SetTrackPointerAfterY   ; 8E19
 B14D_8E1C:
 ; data region $29AE1C-$29AEB0 (code): sound driver code, reached from the jump tables at $928B, $9293, $929F, $8EB1 or from decoded driver code by branches and calls
-    .byte $9D,$0D,$05,$C8,$B1,$F0,$E0,$02,$F0,$55,$29,$F0,$9D,$67,$05,$B1
-    .byte $F0,$29,$0F,$9D,$61,$05,$C8,$B1,$F0,$29,$40,$D0,$05,$B1,$F0,$4C
-    .byte $4A,$8E,$BD,$72,$05,$09,$80,$9D,$72,$05,$B1,$F0,$29,$BF,$9D,$97
-    .byte $05,$10,$04,$A9,$00,$F0,$03,$BD,$61,$05,$9D,$6D,$05,$C8,$B1,$F0
-    .byte $29,$0F,$9D,$A3,$05,$B1,$F0,$4A,$4A,$4A,$4A,$9D,$A5,$05,$BD,$A5
-    .byte $05,$D0,$05,$A9,$01,$9D,$A5,$05,$9D,$A7,$05,$C8,$4C,$6A,$89,$8D
-    .byte $63,$05,$C8,$4C,$6A,$89
+    STA SndChanTempo,X          ; 8E1C
+    INY                         ; 8E1F
+    LDA (SndStreamPtr),Y        ; 8E20
+    CPX #$02                    ; 8E22
+    BEQ B14D_8E7B               ; 8E24
+    AND #$F0                    ; 8E26
+    STA SndChanDuty,X           ; 8E28
+    LDA (SndStreamPtr),Y        ; 8E2B
+    AND #$0F                    ; 8E2D
+    STA SndNoteLevel,X          ; 8E2F
+    INY                         ; 8E32
+    LDA (SndStreamPtr),Y        ; 8E33
+    AND #$40                    ; 8E35
+    BNE B14D_8E3E               ; 8E37
+    LDA (SndStreamPtr),Y        ; 8E39
+    JMP B14D_8E4A               ; 8E3B
+B14D_8E3E:
+    LDA SndChanMode,X           ; 8E3E
+    ORA #$80                    ; 8E41
+    STA SndChanMode,X           ; 8E43
+    LDA (SndStreamPtr),Y        ; 8E46
+    AND #$BF                    ; 8E48
+B14D_8E4A:
+    STA SndVolEnvelope,X        ; 8E4A
+    BPL B14D_8E53               ; 8E4D
+    LDA #$00                    ; 8E4F
+    BEQ B14D_8E56               ; 8E51
+B14D_8E53:
+    LDA SndNoteLevel,X          ; 8E53
+B14D_8E56:
+    STA SndVolumeLimit,X        ; 8E56
+    INY                         ; 8E59
+B14D_8E5A:
+    LDA (SndStreamPtr),Y        ; 8E5A
+    AND #$0F                    ; 8E5C
+    STA SndReleaseFraction,X    ; 8E5E
+    LDA (SndStreamPtr),Y        ; 8E61
+    LSR A                       ; 8E63
+    LSR A                       ; 8E64
+    LSR A                       ; 8E65
+    LSR A                       ; 8E66
+    STA $05A5,X                 ; 8E67
+    LDA $05A5,X                 ; 8E6A
+    BNE B14D_8E74               ; 8E6D
+    LDA #$01                    ; 8E6F
+    STA $05A5,X                 ; 8E71
+B14D_8E74:
+    STA SndFadeTimer,X          ; 8E74
+    INY                         ; 8E77
+    JMP ParseCommandsFormat0    ; 8E78
+B14D_8E7B:
+    STA SndNoteLevel+2          ; 8E7B
+    INY                         ; 8E7E
+    JMP ParseCommandsFormat0    ; 8E7F
 B14D_8E82:
-    .byte $85,$F2,$BD,$72,$05,$29,$7F,$9D,$72,$05,$A5,$F2,$C9,$06,$B0,$07
-    .byte $9D,$8B,$05,$C8,$4C,$6A,$89,$29,$0F,$38,$E9,$06,$0A,$AA,$BD,$B1
-    .byte $8E,$85,$F2,$E8,$BD,$B1,$8E,$85,$F3,$AE,$58,$05,$6C,$F2,$00
+    STA SndPtr                  ; 8E82
+    LDA SndChanMode,X           ; 8E84
+    AND #$7F                    ; 8E87
+    STA SndChanMode,X           ; 8E89
+    LDA SndPtr                  ; 8E8C
+    CMP #$06                    ; 8E8E
+    BCS B14D_8E99               ; 8E90
+    STA SndOctave,X             ; 8E92
+    INY                         ; 8E95
+    JMP ParseCommandsFormat0    ; 8E96
+B14D_8E99:
+    AND #$0F                    ; 8E99
+    SEC                         ; 8E9B
+    SBC #$06                    ; 8E9C
+    ASL A                       ; 8E9E
+    TAX                         ; 8E9F
+    LDA B14D_8EB1,X             ; 8EA0
+    STA SndPtr                  ; 8EA3
+    INX                         ; 8EA5
+    LDA B14D_8EB1,X             ; 8EA6
+    STA SndPtr+1                ; 8EA9
+    LDX SndCurChannel           ; 8EAB
+    JMP (SndPtr)                ; 8EAE
+B14D_8EB1:
 ; data region $29AEB1-$29AEC4 (table): jump table of commands $E6-$EF, 10 words, read at $8EA0 with (low nibble - 6) * 2
-    .byte $C5,$8E,$DC,$8E,$EE,$8E,$F2,$8E,$24,$8F,$37,$8F,$87,$8F,$B7,$8F
-    .byte $C4,$8F,$B7,$8F
+    .addr B14D_8EC5             ; 8EB1
+    .addr B14D_8EDC             ; 8EB3
+    .addr B14D_8EEE             ; 8EB5
+    .addr B14D_8EF2             ; 8EB7
+    .addr B14D_8F24             ; 8EB9
+    .addr B14D_8F37             ; 8EBB
+    .addr B14D_8F87             ; 8EBD
+    .addr B14D_8FB7             ; 8EBF
+    .addr B14D_8FC4             ; 8EC1
+    .addr B14D_8FB7             ; 8EC3
+B14D_8EC5:
 ; data region $29AEC5-$29AFD2 (code): sound driver code, reached from the jump tables at $928B, $9293, $929F, $8EB1 or from decoded driver code by branches and calls
-    .byte $C8,$B1,$F0,$9D,$0D,$05,$BD,$72,$05,$10,$08,$BD,$0D,$05,$29,$0F
-    .byte $9D,$0D,$05,$C8,$4C,$6A,$89,$C8,$B1,$F0,$9D,$97,$05,$BD,$72,$05
-    .byte $29,$7F,$9D,$72,$05,$C8,$4C,$6A,$89,$C8,$4C,$5A,$8E,$C8,$B1,$F0
-    .byte $F0,$15,$29,$0F,$F0,$21,$B1,$F0,$9D,$B9,$05,$BD,$72,$05,$09,$20
-    .byte $9D,$72,$05,$C8,$4C,$6A,$89,$BD,$72,$05,$29,$DF,$9D,$72,$05,$A9
-    .byte $00,$9D,$B9,$05,$4C,$08,$8F,$B1,$F0,$9D,$67,$05,$4C,$08,$8F,$C8
-    .byte $B1,$F0,$30,$08,$0A,$9D,$8E,$05,$C8,$4C,$6A,$89,$0A,$09,$80,$4C
-    .byte $2A,$8F,$C8,$B1,$F0,$F0,$3F,$38,$E9,$50,$9D,$B1,$05,$BD,$72,$05
-    .byte $09,$10,$9D,$72,$05,$C8,$B1,$F0,$29,$F0,$4A,$4A,$4A,$4A,$C9,$00
-    .byte $F0,$16,$85,$F2,$C6,$F2,$F0,$0D,$BD,$0D,$05,$18,$7D,$0D,$05,$C6
-    .byte $F2,$D0,$F9,$F0,$03,$BD,$0D,$05,$9D,$AB,$05,$B1,$F0,$29,$0F,$9D
-    .byte $AF,$05,$C8,$4C,$6A,$89,$BD,$72,$05,$29,$EF,$9D,$72,$05,$C8,$4C
-    .byte $6A,$89,$C8,$BD,$72,$05,$10,$08,$B1,$F0,$29,$0F,$F0,$1D,$D0,$04
-    .byte $B1,$F0,$F0,$17,$C9,$04,$90,$05,$38,$E9,$03,$09,$10,$09,$40,$9D
-    .byte $BB,$05,$A9,$00,$9D,$BD,$05,$C8,$4C,$6A,$89,$A9,$80,$9D,$BB,$05
-    .byte $D0,$F5,$C8,$B1,$F0,$9D,$86,$05,$BD,$13,$05,$C8,$4C,$6A,$89,$C8
-    .byte $B1,$F0,$8D,$6A,$05,$A9,$00,$8D,$70,$05,$C8,$4C,$6A,$89
+    INY                         ; 8EC5
+    LDA (SndStreamPtr),Y        ; 8EC6
+    STA SndChanTempo,X          ; 8EC8
+    LDA SndChanMode,X           ; 8ECB
+    BPL B14D_8ED8               ; 8ECE
+    LDA SndChanTempo,X          ; 8ED0
+    AND #$0F                    ; 8ED3
+    STA SndChanTempo,X          ; 8ED5
+B14D_8ED8:
+    INY                         ; 8ED8
+    JMP ParseCommandsFormat0    ; 8ED9
+B14D_8EDC:
+    INY                         ; 8EDC
+    LDA (SndStreamPtr),Y        ; 8EDD
+    STA SndVolEnvelope,X        ; 8EDF
+    LDA SndChanMode,X           ; 8EE2
+    AND #$7F                    ; 8EE5
+    STA SndChanMode,X           ; 8EE7
+    INY                         ; 8EEA
+    JMP ParseCommandsFormat0    ; 8EEB
+B14D_8EEE:
+    INY                         ; 8EEE
+    JMP B14D_8E5A               ; 8EEF
+B14D_8EF2:
+    INY                         ; 8EF2
+    LDA (SndStreamPtr),Y        ; 8EF3
+    BEQ B14D_8F0C               ; 8EF5
+    AND #$0F                    ; 8EF7
+    BEQ B14D_8F1C               ; 8EF9
+    LDA (SndStreamPtr),Y        ; 8EFB
+    STA SndAltDuty,X            ; 8EFD
+    LDA SndChanMode,X           ; 8F00
+    ORA #$20                    ; 8F03
+    STA SndChanMode,X           ; 8F05
+B14D_8F08:
+    INY                         ; 8F08
+    JMP ParseCommandsFormat0    ; 8F09
+B14D_8F0C:
+    LDA SndChanMode,X           ; 8F0C
+    AND #$DF                    ; 8F0F
+    STA SndChanMode,X           ; 8F11
+    LDA #$00                    ; 8F14
+    STA SndAltDuty,X            ; 8F16
+    JMP B14D_8F08               ; 8F19
+B14D_8F1C:
+    LDA (SndStreamPtr),Y        ; 8F1C
+    STA SndChanDuty,X           ; 8F1E
+    JMP B14D_8F08               ; 8F21
+B14D_8F24:
+    INY                         ; 8F24
+    LDA (SndStreamPtr),Y        ; 8F25
+    BMI B14D_8F31               ; 8F27
+    ASL A                       ; 8F29
+B14D_8F2A:
+    STA SndTranspose,X          ; 8F2A
+    INY                         ; 8F2D
+    JMP ParseCommandsFormat0    ; 8F2E
+B14D_8F31:
+    ASL A                       ; 8F31
+    ORA #$80                    ; 8F32
+    JMP B14D_8F2A               ; 8F34
+B14D_8F37:
+    INY                         ; 8F37
+    LDA (SndStreamPtr),Y        ; 8F38
+    BEQ B14D_8F7B               ; 8F3A
+    SEC                         ; 8F3C
+    SBC #$50                    ; 8F3D
+    STA SndPitchEnvelope,X      ; 8F3F
+    LDA SndChanMode,X           ; 8F42
+    ORA #$10                    ; 8F45
+    STA SndChanMode,X           ; 8F47
+    INY                         ; 8F4A
+    LDA (SndStreamPtr),Y        ; 8F4B
+    AND #$F0                    ; 8F4D
+    LSR A                       ; 8F4F
+    LSR A                       ; 8F50
+    LSR A                       ; 8F51
+    LSR A                       ; 8F52
+    CMP #$00                    ; 8F53
+    BEQ B14D_8F6D               ; 8F55
+    STA SndPtr                  ; 8F57
+    DEC SndPtr                  ; 8F59
+    BEQ B14D_8F6A               ; 8F5B
+    LDA SndChanTempo,X          ; 8F5D
+    CLC                         ; 8F60
+B14D_8F61:
+    ADC SndChanTempo,X          ; 8F61
+    DEC SndPtr                  ; 8F64
+    BNE B14D_8F61               ; 8F66
+    BEQ B14D_8F6D               ; 8F68
+B14D_8F6A:
+    LDA SndChanTempo,X          ; 8F6A
+B14D_8F6D:
+    STA SndPitchEnvDelaySet,X   ; 8F6D
+    LDA (SndStreamPtr),Y        ; 8F70
+    AND #$0F                    ; 8F72
+    STA SndPitchEnvScale,X      ; 8F74
+    INY                         ; 8F77
+    JMP ParseCommandsFormat0    ; 8F78
+B14D_8F7B:
+    LDA SndChanMode,X           ; 8F7B
+    AND #$EF                    ; 8F7E
+    STA SndChanMode,X           ; 8F80
+    INY                         ; 8F83
+    JMP ParseCommandsFormat0    ; 8F84
+B14D_8F87:
+    INY                         ; 8F87
+    LDA SndChanMode,X           ; 8F88
+    BPL B14D_8F95               ; 8F8B
+    LDA (SndStreamPtr),Y        ; 8F8D
+    AND #$0F                    ; 8F8F
+    BEQ B14D_8FB0               ; 8F91
+    BNE B14D_8F99               ; 8F93
+B14D_8F95:
+    LDA (SndStreamPtr),Y        ; 8F95
+    BEQ B14D_8FB0               ; 8F97
+B14D_8F99:
+    CMP #$04                    ; 8F99
+    BCC B14D_8FA2               ; 8F9B
+    SEC                         ; 8F9D
+    SBC #$03                    ; 8F9E
+    ORA #$10                    ; 8FA0
+B14D_8FA2:
+    ORA #$40                    ; 8FA2
+    STA SndEchoMode,X           ; 8FA4
+    LDA #$00                    ; 8FA7
+    STA SndPeriodHistIndex,X    ; 8FA9
+B14D_8FAC:
+    INY                         ; 8FAC
+    JMP ParseCommandsFormat0    ; 8FAD
+B14D_8FB0:
+    LDA #$80                    ; 8FB0
+    STA SndEchoMode,X           ; 8FB2
+    BNE B14D_8FAC               ; 8FB5
+B14D_8FB7:
+    INY                         ; 8FB7
+    LDA (SndStreamPtr),Y        ; 8FB8
+    STA SndPeriodOffset,X       ; 8FBA
+    LDA SndChanFlags,X          ; 8FBD
+    INY                         ; 8FC0
+    JMP ParseCommandsFormat0    ; 8FC1
+B14D_8FC4:
+    INY                         ; 8FC4
+    LDA (SndStreamPtr),Y        ; 8FC5
+    STA SndFrameDivider         ; 8FC7
+    LDA #$00                    ; 8FCA
+    STA $0570                   ; 8FCC
+    INY                         ; 8FCF
+    JMP ParseCommandsFormat0    ; 8FD0
 B14D_8FD3:
     LDA SndLoopStartLo,X        ; 8FD3
     STA SndStreamLo,X           ; 8FD6
@@ -1613,7 +1787,8 @@ B14D_90C0:
     AND #$DF                    ; 90CD
     STA SndChanFlags,X          ; 90CF
 ; data region $29B0D2-$29B0D6 (code): code that decoded code at $90CF (bank 14D) branches, falls or calls into; not decoded by disasm.py
-    .byte $A0,$00,$4C,$64,$89
+    LDY #$00                    ; 90D2
+    JMP RunSoundStream          ; 90D4
 EndChannelTrack:
 ; clear the channel's sound number and jump to its end routine from a table
     LDA SndChanSound,X          ; 90D7
@@ -1669,9 +1844,10 @@ B14D_913F:
     RTS                         ; 9142
 B14D_9143:
 ; data region $29B143-$29B143 (code): bank 14D $9143: first byte (LDA opcode) of the noise channel's end routine (LDA #$30 / STA $400C / JSR $9169 / RTS): entry 3 (word $9143 at $9299) of the per-channel end-routine table $9293, which the end-of-sound code reads at $90E4/$90EA with X = channel * 2 (TXA / ASL A / TAX at $90E1) and enters with JMP ($00F2) at $90F2 when the sound on channel 3 (noise) ends; the read flag in the log is only the discarded read after the RTS at $9142; the rest is noted at $9144
-    .byte $A9
-; data region $29B144-$29B14B (code): sound driver code, reached from the jump tables at $928B, $9293, $929F, $8EB1 or from decoded driver code by branches and calls
-    .byte $30,$8D,$0C,$40,$20,$69,$91,$60
+    LDA #$30                    ; 9143
+    STA NOISE_VOL               ; 9145
+    JSR ApuWriteDelay           ; 9148
+    RTS                         ; 914B
 SetTrackPointerAfterY:
 ; channel data pointer = command pointer + Y + 1
     INY                         ; 914C

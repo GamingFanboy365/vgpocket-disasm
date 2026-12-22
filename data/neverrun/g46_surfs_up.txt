@@ -1,0 +1,129 @@
+; Surfs Up: verdicts on decoded code that no recording ran (see README.md)
+3C81B8 3C81E2 reachable ; forced: a rival surfer comes in from the bottom at 5,000 points or more after about a minute (score and wait set in play)
+3C81ED 3C8228 reachable ; read: Surf's Up: a rival surfer turns; the code runs at every difficulty above 0
+3C84C9 3C84D4 reachable ; read: Surf's Up: the surfer passes a 200 point bonus object he touched
+3C8739 3C8751 reachable ; read: Surf's Up: the object reaches the right edge of the screen
+3C87B4 3C87C4 reachable ; read: Surf's Up: the surfer touches a bonus object of class 6
+3C886A 3C886C dead ; read: State43: entry of the jump table at $A7F0 for an index that never comes up
+3C8B7D 3C8BB8 reachable ; forced: carries of the score at 1,000, 10,000 and 100,000 points and the stop at 999,900 (score set in play)
+3C8BC2 3C8BD4 reachable ; read: Surf's Up: a score digit passes 9
+3C8BD9 3C8BE2 reachable ; read: Surf's Up: 1,000 points, the highest difficulty is set
+3C8BE7 3C8C0D reachable ; forced: difficulty steps from 10,000 points on (score set in play)
+3C8C14 3C8C1D reachable ; read: Surf's Up: 50 points, the next difficulty is set
+3CA99E 3CA9A1 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CA9D1 3CA9D6 dead ; read: sound driver: used only by sounds that no code of Surf's Up requests
+3CAA64 3CAA6E dead ; read: used only when an effect cuts into song $04, and only a start-up state that is never entered requests $04
+3CAADC 3CAAE3 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CAB0C 3CAB30 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CAB37 3CAB3F dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CAB5F 3CAB6F dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CAB91 3CAB9A dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CABD3 3CABD5 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CAC02 3CAC10 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CAC16 3CAC5B dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CAC8C 3CAC94 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CACA0 3CACAC dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CACB1 3CACDB dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CACFE 3CAD03 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CAD0C 3CADF8 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CAE2B 3CAEEA dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CAF6F 3CAF79 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CAF7D 3CAF81 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CAF8B 3CAF8C dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB006 3CB008 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB019 3CB01A dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB01D 3CB04B dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB059 3CB061 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB062 3CB07E dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB10A 3CB10D dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB114 3CB120 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB138 3CB140 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB184 3CB1CA dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB1D1 3CB1E2 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB1E3 3CB1F6 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB21C 3CB230 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB25F 3CB263 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB295 3CB2A2 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB2D2 3CB2DE dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB2E3 3CB2E7 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB303 3CB308 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB359 3CB386 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB38F 3CB39C dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB3A0 3CB3B0 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB3C5 3CB467 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB4D8 3CB4DB dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB4FB 3CB506 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB520 3CB56B dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB5D7 3CB5E0 dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB5F0 3CB5FD dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB64C 3CB65E dead ; read: sound driver: no song or effect of Surf's Up uses this command or note type
+3CB67E 3CB695 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+3CB695 3CB698 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+3CB698 3CB6B2 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+3CB6B7 3CB6C1 reachable ; read: counts how long the power button is held down (up to 255 frames)
+3CB6EF 3CB70C reachable ; read: three minutes without a button press, the unit switches itself off
+3CC08F 3CC0C4 dead ; read: nothing in Surf's Up calls, jumps to or points to this code
+3CC10C 3CC113 dead ; read: StateMajor3: entry of the jump table at $C0D6 for an index that never comes up
+3CC117 3CC1B3 dead ; read: start state of a scrolling demo (state $30/$31), a leftover of the shared kernel: nothing sets state $30
+3CC1BE 3CC1C0 dead ; read: StateMajor5: entry of the jump table at $C0D6 for an index that never comes up
+3CC1F2 3CC1FC dead ; read: table index of 128 or more: the pointer table at $C001 has at most 1 entries
+3CC24C 3CC262 dead ; read: background bank correction for $2010 bit 4 on: no stage or map record of the game sets that bit
+3CC372 3CC382 dead ; read: nametable layout 0: no stage record of the game uses it
+3CC3A1 3CC3D0 dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+3CC516 3CC5C6 dead ; read: nothing in Surf's Up calls, jumps to or points to this code (QueueScreenBlockX2_2)
+3CC5D8 3CC6A8 dead ; read: nothing in Surf's Up calls, jumps to or points to this code (SetSpriteChrBanks)
+3CC6CC 3CC8A6 dead ; read: nothing in Surf's Up calls, jumps to or points to this code (LoadMap)
+3CC8B4 3CC937 dead ; read: LoadMap: called and jumped to only from code that cannot run
+3CC937 3CCB25 dead ; read: LoadMap: needs the other side of the test at $CC12 (LDA $87 / CMP #$00), and $87 only ever holds $0
+3CCC14 3CCC70 dead ; read: UpdateMapScroll: needs the other side of the test at $CC12 (LDA $87 / CMP #$00), and $87 only ever holds $0
+3CCC71 3CD154 dead ; read: ApplyMapScroll: needs the other side of the test at $CC12 (LDA $87 / CMP #$00), and $87 only ever holds $0
+3CD17B 3CD26B dead ; read: SpawnMapObjects: needs the other side of the test at $D179 (LDA $87 / CMP #$80), and $87 only ever holds $0
+3CD273 3CD2B8 dead ; read: SpawnMapRecordSlots1to13: needs the other side of the test at $D179 (LDA $87 / CMP #$80), and $87 only ever holds $0
+3CD3C7 3CD3C8 undetermined ; read: hit test of two objects 256 or more pixels apart, one of them off the screen; whether that is ever tested was not settled
+3CD3DC 3CD3E7 dead ; read: takes hit points from an object: every object is created with $FF, which means none
+3CD3EE 3CD3F9 dead ; read: takes hit points from an object: every object is created with $FF, which means none
+3CD3FA 3CD42C dead ; read: hit test between object 0 and slot 15; nothing calls or points to it
+3CD45E 3CD490 dead ; read: nothing in Surf's Up calls, jumps to or points to this code
+3CD584 3CD596 dead ; read: nothing in Surf's Up calls, jumps to or points to this code
+3CE039 3CE06D dead ; read: nothing in Surf's Up calls, jumps to or points to this code (CopyMemory)
+3CE0A6 3CE0B1 dead ; read: nothing in Surf's Up calls, jumps to or points to this code (WaitVBlankEnd)
+3CE0CF 3CE0FD dead ; read: nothing in Surf's Up calls, jumps to or points to this code
+3CE118 3CE121 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+3CE165 3CE17A dead ; read: nothing in Surf's Up calls, jumps to or points to this code (NextStateMajor)
+3CE1E6 3CE1F1 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+3CE222 3CE2C5 dead ; read: NmiVramBurst: needs the other side of the test at $E220 (LDA $87 / AND #$10), and $87 only ever holds $0
+3CE2CC 3CE2FB dead ; read: UploadMapColumn: needs the other side of the test at $E2CA (LDA $87 / AND #$20), and $87 only ever holds $0
+3CE2FB 3CE36A dead ; read: map column upload in the vertical blank: needs bit 5 of $87, which is only ever 0 in Surf's Up
+3CE36A 3CE3D0 dead ; read: nothing in Surf's Up calls, jumps to or points to this code (GetScrolledTileAddress)
+3CE3EC 3CE3F4 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+3CE3FA 3CE410 dead ; read: Multiply8x8: needs the other side of the test at $CC12 (LDA $87 / CMP #$00), and $87 only ever holds $0
+3CE410 3CE47C dead ; read: Multiply8x8: called and jumped to only from code that cannot run
+3CE924 3CE93D dead ; read: routine after the pause code (screen fade or pause): nothing in Surf's Up calls it
+3CE93D 3CE93E dead ; read: early return of EVTCVTFun when a slot has no action change pending; its only caller already tests the same bit
+3CE956 3CE960 dead ; read: table index of 128 or more: the pointer table at $A001 has at most 47 entries
+3CE995 3CE99C dead ; read: action number of 128 or more: no object type has that many actions
+3CEB12 3CEB27 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+3CEB3B 3CEB8B dead ; read: acceleration taken from an object flag bit ($10) that no object record or code of this game sets
+3CEBCF 3CEBE4 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+3CEBF8 3CEC60 dead ; read: acceleration taken from an object flag bit ($08) that no object record or code of this game sets
+3CEC91 3CEC9C dead ; read: nothing in Surf's Up calls, jumps to or points to this code (UndoObjectMoveX)
+3CECB5 3CECBA dead ; read: negative speed: no action record this game uses has one
+3CECCD 3CECD2 dead ; read: negative speed: no action record this game uses has one
+3CED25 3CED31 dead ; read: SpawnObjectSlot14: needs the other side of the test at $D179 (LDA $87 / CMP #$80), and $87 only ever holds $0
+3CED49 3CED55 dead ; read: SpawnObjectSlot15: needs the other side of the test at $D179 (LDA $87 / CMP #$80), and $87 only ever holds $0
+3CED6C 3CED70 undetermined ; read: no free object slot in the range asked for; whether every slot of a range is ever taken was not settled
+3CEE29 3CEE92 dead ; read: nothing in Surf's Up calls, jumps to or points to this code
+3CEEB8 3CEEB9 dead ; read: nothing in Surf's Up calls, jumps to or points to this code
+3CEEE4 3CEFD8 dead ; read: nothing in Surf's Up calls, jumps to or points to this code (GetHitboxBottomRight)
+3CEFE5 3CF14A dead ; read: nothing in Surf's Up calls, jumps to or points to this code (GetCollisionAtPoint)
+3CF242 3CF24C dead ; read: nothing in Surf's Up calls, jumps to or points to this code
+3CF24E 3CF483 dead ; read: nothing in Surf's Up calls, jumps to or points to this code
+3CF48A 3CF497 dead ; read: nothing in Surf's Up calls, jumps to or points to this code
+3CF51C 3CF526 dead ; read: table index of 128 or more: the pointer table at $8001 has at most 47 entries
+3CF59D 3CF5A1 dead ; read: SetObjectChrBanks: needs the other side of the test at $F59B (LDA $24 / AND #$08), and $24 only ever holds $0, $4, $6, $40, $44, $46
+3CF5A1 3CF5A8 dead ; read: sprite bank correction for $2010 bit 3 off: Surf's Up sets that bit at the start and never clears it
+3CF7B6 3CF7F7 dead ; read: nothing in Surf's Up calls, jumps to or points to this code (DrawSpriteByIndex)
+3CF7FF 3CF865 dead ; read: nothing in Surf's Up calls, jumps to or points to this code (CopyPaletteBlock)
+3CF9CC 3CF9EE dead ; read: nothing in Surf's Up calls, jumps to or points to this code (AllEVTDispFun)
+3CFA8E 3CFAA1 dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+3CFAA2 3CFACB dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on

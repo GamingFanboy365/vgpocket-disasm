@@ -1,5 +1,5 @@
 ; Earth'sstarfighter -- bank $05E, file $0BC000-$0BDFFF, CPU $C000-$DFFF
-; code 6873 bytes, CPU data 776, graphics 0, untouched 726
+; code 7073 bytes, CPU data 775, graphics 0, untouched 726
 .segment "BANK_05E"
 
 LoadRoundPointers:
@@ -378,7 +378,7 @@ LC28B:
 LC28C:
     RTS                         ; C28C
 FirePlayerShot:
-; A button: unless $065C = $13: sound $13, bank 0, then by shot type $0661 (0: SpawnForwardShots; 1/2 never seen) and MapRoundBank
+; A button: unless $065C = $13: sound $13, bank 0, then by shot type $0661 (0: SpawnForwardShots; 1 and 2 the better shots) and MapRoundBank
     LDA DemoIdleFlag            ; C28D
     CMP #$01                    ; C290
     BEQ LC29E                   ; C292
@@ -863,7 +863,7 @@ LC5EB:
     .byte $03
 LC5EC:
 ; data region $0BC5EC-$0BC5EC (code): lone RTS: the state-3 handler (word at $C35A) and the target of the JMP $C5EC stubs
-    .byte $60
+    RTS                         ; C5EC
 StartHitFlicker:
 ; object state handler: hides the object ($0800 = 3) for 4 frames, then state 5
     LDY CurObject               ; C5ED
@@ -1487,7 +1487,7 @@ LC9E9:
     JMP MoveObjectThenState3    ; C9E9
 LC9EC:
 ; data region $0BC9EC-$0BC9EE (code): JMP $C5EC stub: type 7 state 3 handler (word at $C402)
-    .byte $4C,$EC,$C5
+    JMP LC5EC                   ; C9EC
 LC9EF:
     JMP StartHitFlicker         ; C9EF
 LC9F2:
@@ -1498,7 +1498,7 @@ LC9F8:
     JMP WaitThenState5For16     ; C9F8
 LC9FB:
 ; data region $0BC9FB-$0BC9FD (code): JMP $C65F stub: type 7 state 8 handler (word at $C40C)
-    .byte $4C,$5F,$C6
+    JMP WaitThenState5For22     ; C9FB
 LC9FE:
     LDY CurObject               ; C9FE
     LDA ObjTimerReload,Y        ; CA01
@@ -1551,10 +1551,25 @@ LCA5A:
     .byte $16
 LCA5B:
 ; data region $0BCA5B-$0BCA76 (code): type 7 state 11 handler (word in the table at $C412-$C41C)
-    .byte $AC,$08,$06,$AD,$77,$CA,$99,$90,$09,$AD,$78,$CA,$99,$B8,$09,$AD
-    .byte $79,$CA,$99,$18,$09,$AD,$7A,$CA,$99,$00,$08,$60
+    LDY CurObject               ; CA5B
+    LDA LCA77                   ; CA5E
+    STA ObjTimerLo,Y            ; CA61
+    LDA LCA78                   ; CA64
+    STA ObjTimerHi,Y            ; CA67
+    LDA LCA79                   ; CA6A
+    STA ObjState,Y              ; CA6D
+    LDA LCA7A                   ; CA70
+    STA ObjActive,Y             ; CA73
+    RTS                         ; CA76
+LCA77:
 ; data region $0BCA77-$0BCA7A (table): parameter bytes of the type 7 state 11 handler (04 00 0C 03), read by the handler code before it
-    .byte $04,$00,$0C,$03
+    .byte $04
+LCA78:
+    .byte $00
+LCA79:
+    .byte $0C
+LCA7A:
+    .byte $03
 LCA7B:
     LDY CurObject               ; CA7B
     LDA ObjTimerLo,Y            ; CA7E
@@ -1575,22 +1590,67 @@ LCA98:
     .byte $01
 LCA99:
 ; data region $0BCA99-$0BCAB4 (code): type 7 state 13 handler (word in the table at $C412-$C41C)
-    .byte $AC,$08,$06,$AD,$B5,$CA,$99,$90,$09,$AD,$B6,$CA,$99,$B8,$09,$AD
-    .byte $B7,$CA,$99,$18,$09,$AD,$B8,$CA,$99,$00,$08,$60
+    LDY CurObject               ; CA99
+    LDA LCAB5                   ; CA9C
+    STA ObjTimerLo,Y            ; CA9F
+    LDA LCAB6                   ; CAA2
+    STA ObjTimerHi,Y            ; CAA5
+    LDA LCAB7                   ; CAA8
+    STA ObjState,Y              ; CAAB
+    LDA LCAB8                   ; CAAE
+    STA ObjActive,Y             ; CAB1
+    RTS                         ; CAB4
+LCAB5:
 ; data region $0BCAB5-$0BCAB8 (table): parameter bytes of the type 7 state 13 handler
-    .byte $0A,$00,$0C,$03
+    .byte $0A
+LCAB6:
+    .byte $00
+LCAB7:
+    .byte $0C
+LCAB8:
+    .byte $03
 LCAB9:
 ; data region $0BCAB9-$0BCAD4 (code): type 7 state 14 handler (word in the table at $C412-$C41C)
-    .byte $AC,$08,$06,$AD,$D5,$CA,$99,$90,$09,$AD,$D6,$CA,$99,$B8,$09,$AD
-    .byte $D7,$CA,$99,$18,$09,$AD,$D8,$CA,$99,$00,$08,$60
+    LDY CurObject               ; CAB9
+    LDA LCAD5                   ; CABC
+    STA ObjTimerLo,Y            ; CABF
+    LDA LCAD6                   ; CAC2
+    STA ObjTimerHi,Y            ; CAC5
+    LDA LCAD7                   ; CAC8
+    STA ObjState,Y              ; CACB
+    LDA LCAD8                   ; CACE
+    STA ObjActive,Y             ; CAD1
+    RTS                         ; CAD4
+LCAD5:
 ; data region $0BCAD5-$0BCAD8 (table): parameter bytes of the type 7 state 14 handler
-    .byte $10,$00,$0C,$03
+    .byte $10
+LCAD6:
+    .byte $00
+LCAD7:
+    .byte $0C
+LCAD8:
+    .byte $03
 LCAD9:
 ; data region $0BCAD9-$0BCAF4 (code): type 7 state 15 handler (word in the table at $C412-$C41C)
-    .byte $AC,$08,$06,$AD,$F5,$CA,$99,$90,$09,$AD,$F6,$CA,$99,$B8,$09,$AD
-    .byte $F7,$CA,$99,$18,$09,$AD,$F8,$CA,$99,$00,$08,$60
+    LDY CurObject               ; CAD9
+    LDA LCAF5                   ; CADC
+    STA ObjTimerLo,Y            ; CADF
+    LDA LCAF6                   ; CAE2
+    STA ObjTimerHi,Y            ; CAE5
+    LDA LCAF7                   ; CAE8
+    STA ObjState,Y              ; CAEB
+    LDA LCAF8                   ; CAEE
+    STA ObjActive,Y             ; CAF1
+    RTS                         ; CAF4
+LCAF5:
 ; data region $0BCAF5-$0BCAF8 (table): parameter bytes of the type 7 state 15 handler
-    .byte $16,$00,$0C,$03
+    .byte $16
+LCAF6:
+    .byte $00
+LCAF7:
+    .byte $0C
+LCAF8:
+    .byte $03
 LCAF9:
     LDA #$11                    ; CAF9
     STA SndRequest              ; CAFB
@@ -1761,7 +1821,7 @@ LCC00:
     JMP MoveObjectThenState3    ; CC00
 LCC03:
 ; data region $0BCC03-$0BCC05 (code): JMP $C5EC stub: type $A state 3 handler (word at $C464)
-    .byte $4C,$EC,$C5
+    JMP LC5EC                   ; CC03
 LCC06:
     JMP StartHitFlicker         ; CC06
 LCC09:
@@ -1792,15 +1852,15 @@ LCC2D:
     JMP MoveObjectAlongDirection; CC2D
 LCC30:
 ; data region $0BCC30-$0BCC3E (code): JMP stubs: type $B state 4-8 handlers (words at $C482-$C48A)
-    .byte $4C,$04,$C8
+    JMP LC804                   ; CC30
 LCC33:
-    .byte $4C,$07,$C8
+    JMP LC807                   ; CC33
 LCC36:
-    .byte $4C,$0A,$C8
+    JMP LC80A                   ; CC36
 LCC39:
-    .byte $4C,$0D,$C8
+    JMP LC80D                   ; CC39
 LCC3C:
-    .byte $4C,$10,$C8
+    JMP LC810                   ; CC3C
 LCC3F:
     JMP JmpStartObjectExplosion ; CC3F
 LCC42:
@@ -1873,9 +1933,9 @@ LCCA5:
     JMP MoveObjectThenTurn      ; CCA5
 LCCA8:
 ; data region $0BCCA8-$0BCCAD (code): JMP $C5C6 / JMP $C5EC stubs: type $E state 2-3 handlers (state table words)
-    .byte $4C,$C6,$C5
+    JMP MoveObjectThenState3    ; CCA8
 LCCAB:
-    .byte $4C,$EC,$C5
+    JMP LC5EC                   ; CCAB
 LCCAE:
     LDA #$11                    ; CCAE
     STA SndRequest              ; CCB0
@@ -1985,9 +2045,9 @@ LCD58:
     JMP MoveObjectThenTurn      ; CD58
 LCD5B:
 ; data region $0BCD5B-$0BCD60 (code): JMP $C5C6 / JMP $C5EC stubs: type $F state 2-3 handlers
-    .byte $4C,$C6,$C5
+    JMP MoveObjectThenState3    ; CD5B
 LCD5E:
-    .byte $4C,$EC,$C5
+    JMP LC5EC                   ; CD5E
 LCD61:
     JMP LCCAE                   ; CD61
 LCD64:
@@ -2004,9 +2064,9 @@ LCD73:
     JMP MoveObjectThenTurn      ; CD73
 LCD76:
 ; data region $0BCD76-$0BCD7B (code): JMP $C5C6 / JMP $C5EC stubs: type $10 state 2-3 handlers
-    .byte $4C,$C6,$C5
+    JMP MoveObjectThenState3    ; CD76
 LCD79:
-    .byte $4C,$EC,$C5
+    JMP LC5EC                   ; CD79
 LCD7C:
     JMP LCCAE                   ; CD7C
 LCD7F:
@@ -2023,9 +2083,9 @@ LCD8E:
     JMP MoveObjectThenTurn      ; CD8E
 LCD91:
 ; data region $0BCD91-$0BCD96 (code): JMP $C5C6 / JMP $C5EC stubs: type $11 state 2-3 handlers
-    .byte $4C,$C6,$C5
+    JMP MoveObjectThenState3    ; CD91
 LCD94:
-    .byte $4C,$EC,$C5
+    JMP LC5EC                   ; CD94
 LCD97:
     JMP LCCAE                   ; CD97
 LCD9A:
@@ -2042,45 +2102,47 @@ LCDA9:
     JMP MoveObjectThenTurn      ; CDA9
 LCDAC:
 ; data region $0BCDAC-$0BCDB7 (code): JMP stubs: type $12 state 2-5 handlers (words at $C51A-$C520)
-    .byte $4C,$C6,$C5
+    JMP MoveObjectThenState3    ; CDAC
 LCDAF:
-    .byte $4C,$EC,$C5
+    JMP LC5EC                   ; CDAF
 LCDB2:
-    .byte $4C,$AE,$CC
+    JMP LCCAE                   ; CDB2
 LCDB5:
-    .byte $4C,$CC,$CC
+    JMP LCCCC                   ; CDB5
 LCDB8:
-    .byte $4C,$F1,$CC
+; data region $0BCDB8-$0BCDC0 (code): bank 05E $CDB8: JMP $CCF1 / JMP $CD16 / JMP $CD3B stubs: type $12 state 6-8 handlers (words at $C522-$C526), the rest of the hit animation that starts at the stubs $CDB2 and $CDB5
+    JMP LCCF1                   ; CDB8
 LCDBB:
-    .byte $4C,$16,$CD
+    JMP LCD16                   ; CDBB
 LCDBE:
-    .byte $4C,$3B,$CD
+    JMP LCD3B                   ; CDBE
 LCDC1:
     JMP StartObjectMoveTimer    ; CDC1
 LCDC4:
     JMP MoveObjectThenTurn      ; CDC4
 LCDC7:
-    .byte $4C,$C6,$C5
+; data region $0BCDC7-$0BCDCC (code): bank 05E $CDC7: JMP $C5C6 / JMP $C5EC stubs: type $13 state 2-3 handlers (words at $C52C-$C52E)
+    JMP MoveObjectThenState3    ; CDC7
 LCDCA:
-    .byte $4C,$EC,$C5
+    JMP LC5EC                   ; CDCA
 LCDCD:
     JMP StartObjectMoveTimer    ; CDCD
 LCDD0:
     JMP MoveObjectThenTurn      ; CDD0
 LCDD3:
 ; data region $0BCDD3-$0BCDD8 (code): JMP $C5C6 / JMP $C5EC stubs: type $14 state 2-3 handlers (words at $C534-$C536)
-    .byte $4C,$C6,$C5
+    JMP MoveObjectThenState3    ; CDD3
 LCDD6:
-    .byte $4C,$EC,$C5
+    JMP LC5EC                   ; CDD6
 LCDD9:
     JMP StartObjectMoveTimer    ; CDD9
 LCDDC:
     JMP MoveObjectThenTurn      ; CDDC
 LCDDF:
 ; data region $0BCDDF-$0BCDE4 (code): JMP $C5C6 / JMP $C5EC stubs: type $15 state 2-3 handlers (words at $C53C-$C53E)
-    .byte $4C,$C6,$C5
+    JMP MoveObjectThenState3    ; CDDF
 LCDE2:
-    .byte $4C,$EC,$C5
+    JMP LC5EC                   ; CDE2
 LCDE5:
     JMP StartObjectMoveTimer    ; CDE5
 LCDE8:
@@ -2884,7 +2946,7 @@ LD3BE:
     JSR FreeObjectSlot          ; D3BE
     RTS                         ; D3C1
 ReplaceWithItem:
-; by the object's item kind $0AD0: 0 FreeObjectSlot, 1-3 (4 never seen) turn it into an item object (frames $1C-$1E, class $0A80 = 6)
+; by the object's item kind $0AD0: 0 FreeObjectSlot, 1-4 turn it into an item object (frames $1C-$1E, class $0A80 = 6)
     LDY CurObject               ; D3C2
     LDA ObjItemKind,Y           ; D3C5
     CMP #$00                    ; D3C8
@@ -3191,7 +3253,7 @@ LD5E9:
     STA OverlapFound            ; D5EB
     RTS                         ; D5EE
 HandlePlayerContact:
-; by class $0A80: 0 enemy (player explodes, DamageObject, LoseLife), 1 enemy shot (explodes, shot freed, LoseLife), 6 item (sound $15; kind 1 gives points, kinds 2-4 never seen)
+; by class $0A80: 0 enemy (player explodes, DamageObject, LoseLife), 1 enemy shot (explodes, shot freed, LoseLife), 6 item (sound $15; kind 1 gives points)
     LDY TouchedObject           ; D5EF
     LDA ObjClass,Y              ; D5F2
     CMP #$00                    ; D5F5
@@ -3957,7 +4019,7 @@ LDB92:
     STY TouchedObject           ; DB96
     JMP LDB73                   ; DB99
 CheckBombOverlap:
-; $061F = 1 when |dY| between bomb $0620 and object $0609 is below the bomb's size $0AA8 added to itself (the X test is never seen running)
+; $061F = 1 when |dY| between bomb $0620 and object $0609 is below the bomb's size $0AA8 added to itself
     JSR GetShotDistanceY        ; DB9C
     LDY ShotSlot                ; DB9F
     LDA ObjSize,Y               ; DBA2
@@ -4189,7 +4251,7 @@ LDD4C:
 LDD5E:
     RTS                         ; DD5E
 UpdateRoundClear:
-; while $062B is set: waits $062C/$062D frames, then the next round $0601 from the table at $DE26 and restarts Main (code never seen running)
+; while $062B is set: waits $062C/$062D frames, then the next round $0601 from the table at $DE26 and restarts Main
     LDA RoundClear              ; DD5F
     CMP #$00                    ; DD62
     BEQ LDD5E                   ; DD64

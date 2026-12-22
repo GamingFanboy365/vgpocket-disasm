@@ -1,5 +1,5 @@
 ; Bounce -- bank $15E, file $2BC000-$2BDFFF, CPU $C000-$DFFF
-; code 4728 bytes, CPU data 192, graphics 0, untouched 4260
+; code 4969 bytes, CPU data 203, graphics 0, untouched 3361
 .segment "BANK_15E"
 
 ; data region $2BC000-$2BC000 (unused): bank 15E $C000: bank number byte $06 (the bank's place in the module, the value Bounce stores in Addr8000Bank, e.g. LDA #$05 / STA Addr8000Bank for bank 15D at $C17E; MapRom8000 writes it unchanged), like $05 at 15D:$8000 and $07 at 15F:$E000; no instruction operand reads $C000
@@ -635,10 +635,13 @@ LC5D5:
     LDY PaddleRightY            ; C602
     JSR DrawSpriteAt            ; C605
 ; data region $2BC608-$2BC608 (code): bank 15E $C608: the opcode of LDA #$B8 at $C608, the instruction after the decoded JSR $E997 at $C605; the next line holds its operand and the code after it. Its only read flag is the wrong-page dummy read of the taken BCC $C708 at $C6C2
-    .byte $A9
-; data region $2BC609-$2BC619 (code): code reachable from executed code but not decoded: JSR fall-through at $C605, reached by BNE at $C5A4
-    .byte $B8,$8D,$79,$06,$A9,$A0,$8D,$7A,$06,$A9,$38,$8D,$1C,$06,$4C,$5C
-    .byte $C6
+    LDA #$B8                    ; C608
+    STA PaddleMaxX              ; C60A
+    LDA #$A0                    ; C60D
+    STA PaddleMaxY              ; C60F
+    LDA #$38                    ; C612
+    STA PaddleLength            ; C614
+    JMP LC65C                   ; C617
 LC61A:
     LDA PaddleSize              ; C61A
     CMP #$02                    ; C61D
@@ -850,9 +853,8 @@ AddScore:
     LDA #$00                    ; C7FD
     STA Score+1                 ; C7FF
 ; data region $2BC802-$2BC802 (code): bank 15E $C802: the opcode of DEC $0634 at $C802, the instruction after the decoded STA $0635 at $C7FF (fall-through of BCC $C808 at $C7FB); the next line holds its operand and the code after it. Its only read flag is the wrong-page dummy read of the taken BCC $C902 at $C8FD
-    .byte $CE
-; data region $2BC803-$2BC807 (code): code reachable from executed code but not decoded: STA fall-through at $C7FF, reached by BCC fall-through at $C7FB
-    .byte $34,$06,$EE,$30,$06
+    DEC Score                   ; C802
+    INC ScoreTenThousands       ; C805
 LC808:
     RTS                         ; C808
 CheckBallBehindPaddles:
@@ -878,11 +880,21 @@ LC823:
     JMP LC9A0                   ; C835
 LC838:
 ; data region $2BC838-$2BC838 (code): bank 15E $C838: the opcode of JSR $D2D3 at $C838, the target of the executed BCC $C838 at $C833; the next line holds the rest. Its only read flag is the wrong-page dummy read of the taken BCC $C938 at $C8D9
-    .byte $20
-; data region $2BC839-$2BC85B (code): code reachable from executed code but not decoded: target of BCC $C838 at $C833 (ball side check): JSR $D2D3, then by $0606 sets $0604 to 0 or 1 and $063D to 1, and JMP $C996 on both paths
-    .byte $D3,$D2,$AD,$06,$06,$C9,$01,$D0,$0D,$A9,$00,$8D,$04,$06,$A9,$01
-    .byte $8D,$3D,$06,$4C,$96,$C9,$A9,$01,$8D,$04,$06,$A9,$01,$8D,$3D,$06
-    .byte $4C,$96,$C9
+    JSR SetBallSpeedYFromPaddle ; C838
+    LDA BallGoingUp             ; C83B
+    CMP #$01                    ; C83E
+    BNE LC84F                   ; C840
+    LDA #$00                    ; C842
+    STA BallDir                 ; C844
+    LDA #$01                    ; C847
+    STA PointsPerHit+3          ; C849
+    JMP LC996                   ; C84C
+LC84F:
+    LDA #$01                    ; C84F
+    STA BallDir                 ; C851
+    LDA #$01                    ; C854
+    STA PointsPerHit+3          ; C856
+    JMP LC996                   ; C859
 ; data region $2BC85C-$2BC865 (unused): dead check after JMP $C996 at $C859 (LDA $0602 / CMP #$0E / BCC $C866 / JMP $C9A0): no branch, jump or word reaches $C85C; the live code reaches $C866 by BCC at $C816
     .byte $AD,$02,$06,$C9,$0E,$90,$03,$4C,$A0,$C9
 LC866:
@@ -1065,16 +1077,56 @@ LC9F3:
     STA ItemShown               ; C9FD
     STA ItemDelay               ; CA00
 ; data region $2BCA03-$2BCA03 (code): bank 15E $CA03: the opcode of STA $065B at $CA03, the instruction after the decoded STA $0650 at $CA00; the next line holds its operand and the code after it. Its only read flag is the wrong-page dummy read of the taken BEQ $CB03 at $CAFD
-    .byte $8D
-; data region $2BCA04-$2BCA79 (code): code reachable from executed code but not decoded: STA fall-through at $CA00, reached by BCC at $C9EE
-    .byte $5B,$06,$AD,$54,$06,$C9,$00,$D0,$0D,$A9,$11,$8D,$CD,$05,$A9,$01
-    .byte $8D,$78,$06,$4C,$7A,$CA,$AD,$54,$06,$C9,$01,$D0,$10,$A9,$04,$8D
-    .byte $00,$06,$8D,$01,$06,$A9,$12,$8D,$CD,$05,$4C,$7A,$CA,$AD,$54,$06
-    .byte $C9,$02,$D0,$1C,$A9,$10,$8D,$CD,$05,$AD,$3A,$06,$8D,$66,$06,$A9
-    .byte $C8,$8D,$3A,$06,$20,$D1,$C7,$AD,$66,$06,$8D,$3A,$06,$4C,$7A,$CA
-    .byte $AD,$54,$06,$C9,$03,$D0,$15,$A9,$02,$8D,$00,$06,$8D,$01,$06,$A9
-    .byte $04,$8D,$7D,$06,$A9,$12,$8D,$CD,$05,$4C,$7A,$CA,$A9,$02,$8D,$78
-    .byte $06,$A9,$11,$8D,$CD,$05
+    STA $065B                   ; CA03
+    LDA ItemKind                ; CA06
+    CMP #$00                    ; CA09
+    BNE LCA1A                   ; CA0B
+    LDA #$11                    ; CA0D
+    STA SndRequest              ; CA0F
+    LDA #$01                    ; CA12
+    STA PaddleSize              ; CA14
+    JMP LCA7A                   ; CA17
+LCA1A:
+    LDA ItemKind                ; CA1A
+    CMP #$01                    ; CA1D
+    BNE LCA31                   ; CA1F
+    LDA #$04                    ; CA21
+    STA BallSpeedX              ; CA23
+    STA BallSpeedY              ; CA26
+    LDA #$12                    ; CA29
+    STA SndRequest              ; CA2B
+    JMP LCA7A                   ; CA2E
+LCA31:
+    LDA ItemKind                ; CA31
+    CMP #$02                    ; CA34
+    BNE LCA54                   ; CA36
+    LDA #$10                    ; CA38
+    STA SndRequest              ; CA3A
+    LDA PointsPerHit            ; CA3D
+    STA $0666                   ; CA40
+    LDA #$C8                    ; CA43
+    STA PointsPerHit            ; CA45
+    JSR AddScore                ; CA48
+    LDA $0666                   ; CA4B
+    STA PointsPerHit            ; CA4E
+    JMP LCA7A                   ; CA51
+LCA54:
+    LDA ItemKind                ; CA54
+    CMP #$03                    ; CA57
+    BNE LCA70                   ; CA59
+    LDA #$02                    ; CA5B
+    STA BallSpeedX              ; CA5D
+    STA BallSpeedY              ; CA60
+    LDA #$04                    ; CA63
+    STA MoveInterval            ; CA65
+    LDA #$12                    ; CA68
+    STA SndRequest              ; CA6A
+    JMP LCA7A                   ; CA6D
+LCA70:
+    LDA #$02                    ; CA70
+    STA PaddleSize              ; CA72
+    LDA #$11                    ; CA75
+    STA SndRequest              ; CA77
 LCA7A:
     RTS                         ; CA7A
 ; data region $2BCA7B-$2BCA7B (unused): bank 15E $CA7B: the opcode of LDA $0604 that begins the routine at $CA7B, which the next line identifies and which nothing calls; no operand, word or immediate pair in banks 158-15F gives $CA7B. Its only read flag is the dummy read after the RTS at $CA7A
@@ -1794,7 +1846,7 @@ DrawPauseBlock:
     JSR CopyScreenBlockStepwise ; D0F2
     RTS                         ; D0F5
 RestoreCenterBlock_3:
-; 4x2 stage block offset $01CC back to PPU $01CC (the rest of its code is not decoded); called when the pause ends
+; 4x2 stage block offset $01CC back to PPU $01CC; called when the pause ends
     LDA #$CC                    ; D0F6
     STA BlockSrc                ; D0F8
     LDA #$01                    ; D0FB
@@ -1810,10 +1862,13 @@ RestoreCenterBlock_3:
     LDA BlockSrc                ; D114
     CLC                         ; D117
 ; data region $2BD118-$2BD118 (code): bank 15E $D118: the opcode of ADC $0644 at $D118, the instruction after the decoded CLC at $D117; the next line holds its operand and the code after it. Its only read flag is the wrong-page dummy read of the taken BCS $D218 at $D1FC
-    .byte $6D
-; data region $2BD119-$2BD129 (code): code reachable from executed code but not decoded: CLC fall-through at $D117, reached by BNE at $C46F
-    .byte $44,$06,$8D,$4D,$06,$A9,$40,$8D,$4F,$06,$20,$05,$EA,$20,$92,$D1
-    .byte $60
+    ADC BlockWidth              ; D118
+    STA BlockRowEnd             ; D11B
+    LDA #$40                    ; D11E
+    STA BlockRowStride          ; D120
+    JSR EndFrame                ; D123
+    JSR CopyScreenBlockStepwise ; D126
+    RTS                         ; D129
 DrawAllLevelsBlock:
 ; 6x2 stage block offset $0548 to PPU $01CA
     LDA #$48                    ; D12A
@@ -2240,4 +2295,26 @@ LD4B6:
     JMP MapRowStrip             ; D4C5
 LD4C8:
 ; data region $2BD4C8-$2BD4F3 (code): return-to-menu stub: 44 bytes copied to $0100 by the loop at $D4B4 (X = 0 to $2B, LDA $D4C8,X) and run there by JMP $0100
-    .incbin "baserom.bin", $2BD4C8, $0B38   ; never accessed in recorded play
+    PLA                         ; D4C8
+    STA VT_OUTERBANK            ; D4C9
+    PLA                         ; D4CC
+    STA VT_PRG_SIZE             ; D4CD
+    PLA                         ; D4D0
+    STA VT_PRG_MIDDLE           ; D4D1
+    SEC                         ; D4D4
+    SBC #$02                    ; D4D5
+    STA VT_PRG_C000             ; D4D7
+    SEC                         ; D4DA
+    SBC #$01                    ; D4DB
+    STA VT_PRG_A000             ; D4DD
+    SEC                         ; D4E0
+    SBC #$01                    ; D4E1
+    STA VT_PRG_8000             ; D4E3
+    PLA                         ; D4E6
+    STA VT_CHR_MASK             ; D4E7
+    PLA                         ; D4EA
+    STA VT_CHR_VA18             ; D4EB
+    LDX #$FF                    ; D4EE
+    TXS                         ; D4F0
+    JMP (LFFFC)                 ; D4F1
+    .incbin "baserom.bin", $2BD4F4, $0B0C   ; never accessed in recorded play

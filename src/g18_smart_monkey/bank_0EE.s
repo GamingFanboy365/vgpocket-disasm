@@ -1,5 +1,5 @@
 ; Smart Monkey -- bank $0EE, file $1DC000-$1DDFFF, CPU $C000-$DFFF
-; code 6099 bytes, CPU data 356, graphics 0, untouched 2405
+; code 6145 bytes, CPU data 356, graphics 0, untouched 2405
 .segment "BANK_0EE"
 
     .byte $0E
@@ -2329,9 +2329,23 @@ LD5D1:
     STA ThrowSpeedY,X           ; D5FB
     LDA #$02                    ; D5FE
 ; data region $1DD600-$1DD62D (code): code that decoded code at $D5FE (bank 0EE) branches, falls or calls into; not decoded by disasm.py
-    .byte $9D,$CA,$07,$A9,$20,$9D,$C0,$07,$A9,$00,$9D,$B1,$07,$8D,$4B,$07
-    .byte $A9,$0C,$8D,$22,$07,$A9,$50,$BD,$B5,$07,$9D,$10,$06,$9D,$14,$06
-    .byte $BD,$B9,$07,$E9,$08,$9D,$18,$06,$EE,$D7,$07,$EE,$D7,$07
+    STA ThrowGravityTimer,X     ; D600
+    LDA #$20                    ; D603
+    STA SplashTimer,X           ; D605
+    LDA #$00                    ; D608
+    STA ThrowActive,X           ; D60A
+    STA Shot2Active             ; D60D
+    LDA #$0C                    ; D610
+    STA FoxSprite               ; D612
+    LDA #$50                    ; D615
+    LDA ThrowX,X                ; D617
+    STA ThrowPointsTimer,X      ; D61A
+    STA ThrowPointsX,X          ; D61D
+    LDA ThrowY,X                ; D620
+    SBC #$08                    ; D623
+    STA ThrowPointsY,X          ; D625
+    INC ScoreDigits+3           ; D628
+    INC ScoreDigits+3           ; D62B
 LD62E:
     RTS                         ; D62E
 ApplyThrowGravity:

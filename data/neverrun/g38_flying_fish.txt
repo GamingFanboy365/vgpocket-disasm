@@ -1,0 +1,118 @@
+; Flying Fish: verdicts on decoded code that no recording ran (see README.md)
+348B4B 348B4E dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+348B7E 348B83 dead ; read: sound driver: used only by sounds that no code of Flying Fish requests
+348C11 348C1B dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+348C89 348C90 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+348CB9 348CDD dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+348CE4 348CEC dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+348D0C 348D1C dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+348D3E 348D47 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+348D80 348D82 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+348DAF 348DBD dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+348DC3 348E08 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+348E39 348E41 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+348E4D 348E59 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+348E5E 348E88 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+348EAB 348EB0 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+348EB9 348FA5 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+348FD8 349000 dead ; read: sound driver, stream commands of the noise effect channel; none of the game's 6 sounds has them (all played in full in a 6502 interpreter)
+349000 34900C dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+34900C 34902D dead ; read: sound driver, sample (DMC) notes; none of the game's 6 sounds has them (all played in full in a 6502 interpreter)
+34902D 349097 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+34910F 34911C dead ; read: sound driver: used only by sounds that no code of Flying Fish requests
+34911C 349126 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+34912A 34912E dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+349184 34918A dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+3491B3 3491B5 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+3491C6 3491C7 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+3491CA 3491F8 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+349206 34920E dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+34920F 34922B dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+3492B7 3492BA dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+3492C1 3492CD dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+3492E5 3492ED dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+349331 349377 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+34937E 34938F dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+349390 3493A3 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+3493C9 3493DD dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+34940C 349410 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+349442 34944F dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+34947F 34948B dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+349490 349494 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+3494B0 3494B5 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+349506 349533 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+34953C 349549 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+34954D 34955D dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+349572 349614 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+349685 349688 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+3496A8 3496B3 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+3496CD 349718 dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+349784 34978D dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+34979D 3497AA dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+3497F9 34980B dead ; read: sound driver: no song or effect of Flying Fish uses this command or note type
+34982B 349849 reachable ; read: the power button is pressed or released during play (bit 7 of $412C, which the emulator does not have)
+349849 34984C dead ; read: return to the menu after a short press of the power button; the time limit it compares with is always 0
+34984C 349866 reachable ; read: the power button is released after 8 frames or more, which switches the console off; a shorter press only clears the counter
+34986B 349875 reachable ; read: counts how long the power button is held down (up to 255 frames)
+3498A3 3498C0 reachable ; read: three minutes without a button press, the unit switches itself off
+34A538 34A542 reachable ; read: Flying Fish: the game over sign has been shown long enough
+34A7B9 34A7C2 undetermined ; read: score stays at 9,990 after the 1,000th fish; seven rounds with four lives gave no proof for or against so many
+34A820 34A830 reachable ; forced: the 100th fish carries the score to 1,000 (score set to 990 in play)
+34AA14 34AA2A reachable ; forced: the seventh round is passed and the game shows its end banner (round number set in play)
+34AA33 34AA3C reachable ; read: Flying Fish: back to the title after the game over sign or the last level
+34AE65 34AE87 reachable ; read: Flying Fish: the time counter passes 99 and 999
+34B0E0 34B120 reachable ; read: Flying Fish: ALL LEVELS banner after the seventh level
+34C88E 34C8C3 dead ; read: nothing in Flying Fish calls, jumps to or points to this code
+34C90C 34C912 dead ; read: StateMajor3: entry of the jump table at $C8D6 for an index that never comes up
+34C92F 34C931 dead ; read: StateMajor5: entry of the jump table at $C8D6 for an index that never comes up
+34C963 34C96D dead ; read: table index of 128 or more: the pointer table at $C800 has at most 1 entries
+34C9D9 34C9F5 dead ; read: background bank correction for $2010 bit 4 off: the stage or map record always sets that bit
+34CAE3 34CAF3 dead ; read: nametable layout 0: no stage record of the game uses it
+34CB12 34CB41 dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+34CE11 34CE14 dead ; read: next attribute row of a screen block: every block Flying Fish copies this way is two tiles in that direction
+34CE3D 34CFFF dead ; read: nothing in Flying Fish calls, jumps to or points to this code (LoadMap)
+34D025 34D0A8 dead ; read: LoadMap: called and jumped to only from code that cannot run
+34D0A8 34D296 dead ; read: LoadMap: needs the other side of the test at $D383 (LDA $87 / CMP #$00), and $87 only ever holds $0
+34D385 34D3E1 dead ; read: UpdateMapScroll: needs the other side of the test at $D383 (LDA $87 / CMP #$00), and $87 only ever holds $0
+34D3E2 34D8C5 dead ; read: ApplyMapScroll: needs the other side of the test at $D383 (LDA $87 / CMP #$00), and $87 only ever holds $0
+34D8EC 34D9DC dead ; read: SpawnMapListObjects: needs the other side of the test at $D8EA (LDA $87 / CMP #$80), and $87 only ever holds $0
+34D9E4 34DA05 dead ; read: part of the map object loader, which needs a scrolling map; only an uncalled routine turns scrolling on
+34DA05 34DA12 dead ; read: Flying Fish: map object loader, which needs a scrolling map ($87 = $80), and $87 is only ever 0
+34DA12 34DA29 dead ; read: part of the map object loader, which needs a scrolling map; only an uncalled routine turns scrolling on
+34DB4D 34DB58 dead ; read: takes hit points from an object: every object is created with $FF, which means none
+34DB5F 34DB6A dead ; read: takes hit points from an object: every object is created with $FF, which means none
+34DB6B 34DB9D dead ; read: hit test between object 0 and slot 19; nothing calls or points to it
+34DBCF 34DC01 dead ; read: hit test between object 0 and slot 17; nothing calls or points to it
+34E007 34E075 dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0
+34E075 34E0A1 dead ; read: code that Flying Fish would copy to $0100 to go back to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0
+34E0D9 34E10D dead ; read: nothing in Flying Fish calls, jumps to or points to this code (CopyMemory)
+34E16F 34E19D dead ; read: nothing in Flying Fish calls, jumps to or points to this code (UploadPaletteAlt)
+34E1B8 34E1C1 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+34E205 34E21A dead ; read: nothing in Flying Fish calls, jumps to or points to this code (NextStateMajor)
+34E286 34E291 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+34E2C2 34E365 dead ; read: NmiVramBurst: needs the other side of the test at $E2C0 (LDA $87 / AND #$10), and $87 only ever holds $0
+34E36C 34E40A dead ; read: UploadColumnFromStack: needs the other side of the test at $E36A (LDA $87 / AND #$20), and $87 only ever holds $0
+34E40A 34E470 dead ; read: UploadColumnFromStack: called and jumped to only from code that cannot run
+34E49A 34E4B0 dead ; read: Multiply8x8: needs the other side of the test at $D383 (LDA $87 / CMP #$00), and $87 only ever holds $0
+34E4B0 34E51D dead ; read: Multiply8x8: called and jumped to only from code that cannot run
+34E520 34E58C dead ; read: nothing in Flying Fish calls, jumps to or points to this code (Divide32by16)
+34E764 34E77D dead ; read: nothing in Flying Fish calls, jumps to or points to this code
+34E868 34E869 dead ; read: early return of EVTCVTFun when a slot has no action change pending; its only caller already tests the same bit
+34E881 34E88B dead ; read: table index of 128 or more: the pointer table at $A001 has at most 55 entries
+34E8C0 34E8C7 dead ; read: action number of 128 or more: no object type has that many actions
+34EA3D 34EA52 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+34EA66 34EAB6 dead ; read: acceleration taken from an object flag bit ($10) that no object record or code of this game sets
+34EAFA 34EB0F dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+34EB23 34EB73 dead ; read: acceleration taken from an object flag bit ($08) that no object record or code of this game sets
+34EBE0 34EBE5 dead ; read: negative speed: no action record this game uses has one
+34EBF8 34EBFD dead ; read: negative speed: no action record this game uses has one
+34EC50 34EC5C dead ; read: called only by the map object loader, which never runs
+34EC74 34EC80 dead ; read: Flying Fish: map object loader, which needs a scrolling map ($87 = $80), and $87 is only ever 0
+34EC97 34EC9B undetermined ; read: no free object slot in the range asked for; whether every slot of a range is ever taken was not settled
+34EDBC 34EDBD dead ; read: nothing in Flying Fish calls, jumps to or points to this code
+34EDE3 34EDE4 dead ; read: nothing in Flying Fish calls, jumps to or points to this code
+34F447 34F451 dead ; read: table index of 128 or more: the pointer table at $8001 has at most 55 entries
+34F4C8 34F4CC dead ; read: SetObjectChrBanks: needs the other side of the test at $F4C6 (LDA $24 / AND #$08), and $24 only ever holds $0, $4, $16, $40, $44, $56
+34F4CC 34F4D3 dead ; read: sprite bank correction for $2010 bit 3 off: Flying Fish sets that bit at the start and never clears it
+34F6E1 34F6FD dead ; read: nothing in Flying Fish calls, jumps to or points to this code (DrawSpriteByIndex)
+34F72A 34F790 dead ; read: nothing in Flying Fish calls, jumps to or points to this code (CopyPaletteBlock)

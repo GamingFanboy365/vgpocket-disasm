@@ -1,5 +1,5 @@
 ; Grow and Mow -- bank $1B6, file $36C000-$36DFFF, CPU $C000-$DFFF
-; code 1856 bytes, CPU data 3377, graphics 160, untouched 3871
+; code 1904 bytes, CPU data 3377, graphics 160, untouched 3871
 .segment "BANK_1B6"
 
     .incbin "baserom.bin", $36C000, $1000   ; 3% drawn as graphics, 75% read by CPU
@@ -163,11 +163,27 @@ State30:
     STA SpawnFlags              ; D20A
     LDA #$FF                    ; D20D
 ; data region $36D20F-$36D210 (code): code reachable from executed code but not decoded: LDA fall-through at $D20D, reached by jump table entry after JSR at $D160
-    .byte $8D,$0C,$0C
+    STA SpawnHealth             ; D20F
 ; data region $36D212-$36D23E (code): code reachable from executed code but not decoded: STA fall-through at $D20F, reached by jump table entry after JSR at $D160
-    .byte $A9,$00,$8D,$0D,$0C,$A9,$02,$8D,$0E,$0C,$A9,$00,$8D,$0F,$0C,$A9
-    .byte $22,$8D,$10,$0C,$A9,$00,$8D,$11,$0C,$A9,$02,$85,$04,$A9,$0C,$85
-    .byte $05,$20,$13,$EE,$20,$19,$ED,$A9,$04,$8D,$DF,$0C,$60
+    LDA #$00                    ; D212
+    STA SpawnDamage             ; D214
+    LDA #$02                    ; D217
+    STA SpawnProBank            ; D219
+    LDA #$00                    ; D21C
+    STA SpawnFrameBank          ; D21E
+    LDA #$22                    ; D221
+    STA SpawnSpriteAttr         ; D223
+    LDA #$00                    ; D226
+    STA SpawnByte15             ; D228
+    LDA #$02                    ; D22B
+    STA $04                     ; D22D
+    LDA #$0C                    ; D22F
+    STA $05                     ; D231
+    JSR EmptyRoutine            ; D233
+    JSR SpawnObjectSlots1to13   ; D236
+    LDA #$04                    ; D239
+    STA SndRequest              ; D23B
+    RTS                         ; D23E
 State31:
     RTS                         ; D23F
 StateMajor4:
@@ -921,7 +937,7 @@ LD749:
 LD759:
     RTS                         ; D759
 SpawnMapObjects:
-; main loop, every frame: runs only when $87 = $80, then reads map object entries into the record at $0C02 and spawns those at the camera position (same code as Sea Destroyer's); the body is not decoded, so it did not run in the recording
+; main loop, every frame: runs only when $87 = $80, then reads map object entries into the record at $0C02 and spawns those at the camera position (same code as Sea Destroyer's); $87 is never set, so the body is dead code
     LDA MapScrollRequest        ; D75A
     CMP #$80                    ; D75C
     BNE LD759                   ; D75E

@@ -1,5 +1,5 @@
 ; Wake the Baby -- bank $12E, file $25C000-$25DFFF, CPU $C000-$DFFF
-; code 3480 bytes, CPU data 337, graphics 0, untouched 5330
+; code 3513 bytes, CPU data 337, graphics 0, untouched 4381
 .segment "BANK_12E"
 
     .byte $06
@@ -274,9 +274,23 @@ ShowTimeUp:
     LDA B12D_AD2D,Y             ; C2FA
     STA $04                     ; C2FD
 ; data region $25C2FF-$25C31F (code): code that decoded code at $C2FD (bank 12E) branches, falls or calls into; not decoded by disasm.py
-    .byte $A9,$05,$85,$05,$A9,$21,$85,$02,$A9,$01,$85,$03,$A9,$04,$85,$06
-    .byte $85,$07,$20,$50,$E9,$A5,$34,$29,$80,$F0,$05,$A9,$04,$8D,$01,$08
-    .byte $60
+    LDA #$05                    ; C2FF
+    STA $05                     ; C301
+    LDA #$21                    ; C303
+    STA $02                     ; C305
+    LDA #$01                    ; C307
+    STA $03                     ; C309
+    LDA #$04                    ; C30B
+    STA $06                     ; C30D
+    STA $07                     ; C30F
+    JSR QueueScreenBlock        ; C311
+    LDA PadPressed              ; C314
+    AND #$80                    ; C316
+    BEQ LC31F                   ; C318
+    LDA #$04                    ; C31A
+    STA PlayState               ; C31C
+LC31F:
+    RTS                         ; C31F
 LoadLevel:
 ; copies the level's 64-cell piece map to $08A0 and occupancy map to $0860 (pointer tables at $A56B/$A001 by level), resets the counters, cursor $50/$50, banner time $A1, time left 20
     LDA Level                   ; C320
@@ -1621,7 +1635,7 @@ HandleItemSlot0:
 LCE31:
     RTS                         ; CE31
 HandleItemSlot1:
-; if held: highlight sprite $22 at $E8/$68; the B handler is not decoded (never run)
+; if held: highlight sprite $22 at $E8/$68; B uses it
     LDY #$01                    ; CE32
     LDA ItemHeld,Y              ; CE34
     BEQ LCE60                   ; CE37
@@ -1644,7 +1658,7 @@ HandleItemSlot1:
 LCE60:
     RTS                         ; CE60
 HandleItemSlot2:
-; if held: highlight sprite $23 at $E8/$80; the B handler is not decoded (never run)
+; if held: highlight sprite $23 at $E8/$80; B uses it
     LDY #$02                    ; CE61
     LDA ItemHeld,Y              ; CE63
     BEQ LCE8F                   ; CE66

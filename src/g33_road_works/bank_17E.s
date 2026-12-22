@@ -1,5 +1,5 @@
 ; Road Works -- bank $17E, file $2FC000-$2FDFFF, CPU $C000-$DFFF
-; code 5057 bytes, CPU data 314, graphics 2, untouched 6316
+; code 5057 bytes, CPU data 311, graphics 2, untouched 6262
 .segment "BANK_17E"
 
 ; data region $2FC000-$2FC000 (unused): bank 17E $C000: bank number byte $06 (Road Works numbers its banks 0-7; this is the fixed $C000 bank); nothing reads the byte

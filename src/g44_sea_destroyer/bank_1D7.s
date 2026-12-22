@@ -1,5 +1,5 @@
 ; Sea Destroyer -- bank $1D7, file $3AE000-$3AFFFF, CPU $E000-$FFFF
-; code 4732 bytes, CPU data 35, graphics 0, untouched 5480
+; code 4736 bytes, CPU data 35, graphics 0, untouched 5480
 .segment "BANK_1D7"
 
 ; data region $3AE000-$3AE000 (unused): bank number byte: $0E, this bank's number in the game's bank units, like $08 at $1D4:$A000, $0A at $1D5:$8000 and $0C at $1D6:$C000 (the first byte of each program bank); no instruction operand, word or immediate pair reads $E000
@@ -415,7 +415,9 @@ NmiVramBurstColumn:
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
 ; data region $3AE366-$3AE369 (code): LDX $39 / TXS / RTS: the end of the unrolled PLA / STA PPUDATA run that decoded code at $E2FA falls into ($E2FB-$E365 are copies.py matches); it puts back the stack pointer saved in $39
-    .byte $A6,$39,$9A,$60
+    LDX NmiSavedSP              ; E366
+    TXS                         ; E368
+    RTS                         ; E369
 GetScrolledTileAddress:
 ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
 ; library code that never runs (static decode, see tools/libcode.py)

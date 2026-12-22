@@ -1,5 +1,5 @@
 ; Leap -- bank $097, file $12E000-$12FFFF, CPU $A000-$BFFF
-; code 5147 bytes, CPU data 700, graphics 0, untouched 3610
+; code 5534 bytes, CPU data 825, graphics 0, untouched 2289
 .segment "BANK_097"
 
 ; data region $12E000-$12E000 (unused): bank 097 $A000: bank number byte $0E (twice the bank's place in the module, the value the game stores in Addr8000Bank for MapRom8000, which halves it); never read in the recordings and no absolute operand for it in the module's code
@@ -235,18 +235,63 @@ B097_A196:
     .addr B097_A19E             ; A196
     .byte $10,$02,$00,$FE,$00,$00
 B097_A19E:
-    .byte $20,$29,$B4,$90,$01,$60,$20,$0F,$A8,$90,$01,$60,$20,$3F,$DF,$20
-    .byte $73,$EC,$A9,$00,$8D,$6F,$05,$20
-; data region $12E1B6-$12E1BD (code): handler $A19E of action 9 (record $A196): the operands of JSR $A5B7 and JSR $A5DA and JSR $B24B at $A1B5-$A1BD, decoding in line from $A19E
-    .byte $B7,$A5,$20,$DA,$A5,$20,$4B,$B2,$20,$91,$F2,$20,$F5,$A3,$BD,$F0
-    .byte $0A,$C9,$80,$B0,$4D,$20,$A9,$B5,$20,$57,$F1,$90,$45,$BD,$C0,$08
-    .byte $29,$40,$C9,$40,$F0,$1E,$A9,$01,$9D,$10,$08,$BD,$70,$09,$29,$8F
-    .byte $09,$80,$9D,$70,$09,$BD,$C0,$08,$29,$BF,$9D,$C0,$08,$20,$10,$B4
-    .byte $20,$69,$A7,$60,$A9,$00,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80
-    .byte $9D,$70,$09,$BD,$C0,$08,$29,$BF,$9D,$C0,$08,$20,$10,$B4,$20,$05
-    .byte $A7,$60
+    JSR CheckPlayerAtScreenTop  ; A19E
+    BCC B097_A1A4               ; A1A1
+    RTS                         ; A1A3
+B097_A1A4:
+    JSR HandlePlayerContact     ; A1A4
+    BCC B097_A1AA               ; A1A7
+    RTS                         ; A1A9
+B097_A1AA:
+    JSR CheckObjectHitsCeiling  ; A1AA
+    JSR StopObjectX             ; A1AD
+    LDA #$00                    ; A1B0
+    STA AirSteering             ; A1B2
+    JSR B097_A5B7               ; A1B5
+    JSR B097_A5DA               ; A1B8
+    JSR B097_B24B               ; A1BB
+    JSR CheckObjectHitsWall     ; A1BE
+    JSR SetObjectGravityCopy    ; A1C1
+    LDA ObjStepYLo,X            ; A1C4
+    CMP #$80                    ; A1C7
+    BCS B097_A218               ; A1C9
+    JSR CapFallSpeed            ; A1CB
+    JSR CheckObjectOnFloor      ; A1CE
+    BCC B097_A218               ; A1D1
+    LDA ObjFlags,X              ; A1D3
+    AND #$40                    ; A1D6
+    CMP #$40                    ; A1D8
+    BEQ B097_A1FA               ; A1DA
+    LDA #$01                    ; A1DC
+    STA EVTAction,X             ; A1DE
+    LDA EVTConvert,X            ; A1E1
+    AND #$8F                    ; A1E4
+    ORA #$80                    ; A1E6
+    STA EVTConvert,X            ; A1E8
+    LDA ObjFlags,X              ; A1EB
+    AND #$BF                    ; A1EE
+    STA ObjFlags,X              ; A1F0
+    JSR AddLife                 ; A1F3
+    JSR CheckBounceFloorRight   ; A1F6
+    RTS                         ; A1F9
+B097_A1FA:
+    LDA #$00                    ; A1FA
+    STA EVTAction,X             ; A1FC
+    LDA EVTConvert,X            ; A1FF
+    AND #$8F                    ; A202
+    ORA #$80                    ; A204
+    STA EVTConvert,X            ; A206
+    LDA ObjFlags,X              ; A209
+    AND #$BF                    ; A20C
+    STA ObjFlags,X              ; A20E
+    JSR AddLife                 ; A211
+    JSR CheckBounceFloorLeft    ; A214
+    RTS                         ; A217
+B097_A218:
 ; data region $12E218-$12E21A (code): handler $A19E of action 9 (record $A196): JSR $B4B9 at $A218, the target of the BCS/BCC at $A1C9/$A1D1, followed by RTS
-    .byte $20,$B9,$B4,$60,$60
+    JSR CheckPlayerAtScreenBottom; A218
+    RTS                         ; A21B
+    .byte $60
 ReadPadStandRight:
 ; frog action 1: A + Down over a floor without bit 6 drops 8 pixels (action $0D); A jumps (action 9); Right walks right (5), Left walks left (4)
     LDA PadHeld                 ; A21D
@@ -761,16 +806,42 @@ SteerLeftInJump:
     STA AirSteering             ; A5B3
 B097_A5B6:
     RTS                         ; A5B6
-    .byte $A5
-; data region $12E5B8-$12E5BC (code): routine $A5B7 (Right held: X speed +1, facing bit cleared, $056F = 1): AND #$01 / BEQ at $A5B9-$A5BC, decoding in line from $A5B7; called by JSR $A5B7 at $A1B5 in the action-9 handler $A19E
-    .byte $36,$29,$01,$F0,$1C,$A9,$00,$9D,$40,$09,$A9,$01,$9D,$50,$09,$A9
-    .byte $00,$9D,$60,$09,$BD,$C0,$08
+B097_A5B7:
+    LDA PadHeld                 ; A5B7
+    AND #$01                    ; A5B9
+    BEQ B097_A5D9               ; A5BB
+    LDA #$00                    ; A5BD
+    STA ObjSpeedXFrac,X         ; A5BF
+    LDA #$01                    ; A5C2
+    STA ObjSpeedXLo,X           ; A5C4
+    LDA #$00                    ; A5C7
+    STA ObjSpeedXHi,X           ; A5C9
+    LDA ObjFlags,X              ; A5CC
 ; data region $12E5CF-$12E5D0 (code): bank 097 $A5CF-$A5D0: the instruction AND #$BF in the routine $A5B7-$A5D9 (LDA $36, AND #$01, BEQ $A5D9, LDA #$00, STA $0940,X, LDA #$01, STA $0950,X, LDA #$00, STA $0960,X, LDA $08C0,X, AND #$BF, STA $08C0,X, LDA #$01, STA $056F, RTS), reached in line from LDA $08C0,X at $A5CC; the routine is called by JSR $A5B7 at $A1B5 in the action-9 handler $A19E of object type 0 (record $A196, noted at $A196 as reachable: action 9 is set by CheckBounceFloorRight); the bytes on both sides are counted as copies of the twin routine $A571 (which has ORA #$40 at this place, the only difference); the routine did not run in the recordings and no recording touches these two bytes
-    .byte $29,$BF,$9D,$C0,$08,$A9,$01,$8D,$6F,$05,$60,$A5,$36,$29,$02,$F0
-    .byte $1C,$A9,$00,$9D,$40,$09,$A9,$FF,$9D,$50,$09,$A9,$FF,$9D,$60,$09
-    .byte $BD,$C0,$08
+    AND #$BF                    ; A5CF
+    STA ObjFlags,X              ; A5D1
+    LDA #$01                    ; A5D4
+    STA AirSteering             ; A5D6
+B097_A5D9:
+    RTS                         ; A5D9
+B097_A5DA:
+    LDA PadHeld                 ; A5DA
+    AND #$02                    ; A5DC
+    BEQ B097_A5FC               ; A5DE
+    LDA #$00                    ; A5E0
+    STA ObjSpeedXFrac,X         ; A5E2
+    LDA #$FF                    ; A5E5
+    STA ObjSpeedXLo,X           ; A5E7
+    LDA #$FF                    ; A5EA
+    STA ObjSpeedXHi,X           ; A5EC
+    LDA ObjFlags,X              ; A5EF
 ; data region $12E5F2-$12E5FC (code): routine $A5DA (Left held: X speed -1, facing bit set, $056F = 1): ORA #$40 / STA $08C0,X / LDA #1 / STA $056F / RTS at $A5F2-$A5FC, decoding in line from $A5DA; called by JSR $A5DA at $A1B8 in the action-9 handler $A19E
-    .byte $09,$40,$9D,$C0,$08,$A9,$01,$8D,$6F,$05,$60
+    ORA #$40                    ; A5F2
+    STA ObjFlags,X              ; A5F4
+    LDA #$01                    ; A5F7
+    STA AirSteering             ; A5F9
+B097_A5FC:
+    RTS                         ; A5FC
 SteerInFallLeft:
 ; frog action $0C: Right/Left set the X speed to +1/-1 and the facing bit to that side, air pose $056F = 1; no direction: $056F = 0
     LDA PadHeld                 ; A5FD
@@ -2291,17 +2362,72 @@ B097_B216:
     LDA HitCenterX+1            ; B245
     STA ObjAnimListHi,X         ; B247
     RTS                         ; B24A
-    .byte $AD,$95,$05,$C9,$00,$F0,$4E,$20,$80,$B7,$AD,$98,$05,$C9,$00,$D0
-    .byte $0F,$A9,$00,$8D,$95,$05,$A9,$01,$9D,$D0,$09,$A9,$00,$9D,$F0,$08
-    .byte $A0,$00,$B9,$D7,$A4,$9D,$E0,$08,$B9,$D8,$A4,$9D,$00,$09,$A9,$D9
-    .byte $85,$14,$A9,$A4,$85,$15,$AD,$6F,$05,$20,$31,$DF,$BD,$C0,$08,$29
-    .byte $40,$4A,$4A,$4A,$4A,$4A,$4A,$20,$31,$DF,$A5,$14,$9D,$00,$0A,$A5
-    .byte $15,$9D,$10,$0A,$60,$A0,$02,$B9
-; data region $12F2A3-$12F2AA (code): operands of LDA $A196,Y / STA $08E0,X / LDA $A197,Y at $B2A2-$B2AA in the routine $B24B (reached by its BEQ at $B250), which the action-9 handler $A19E calls at $A1BB
-    .byte $96,$A1,$9D,$E0,$08,$B9,$97,$A1,$9D,$00,$09,$A9,$C3,$85,$14,$A9
-    .byte $A4,$85,$15,$AD,$6F,$05,$20,$31,$DF,$BD,$C0,$08,$29,$40,$4A,$4A
-    .byte $4A,$4A,$4A,$4A,$20,$31,$DF,$A5,$14,$9D,$00,$0A,$A5,$15,$9D,$10
-    .byte $0A,$60
+B097_B24B:
+    LDA HurtActive              ; B24B
+    CMP #$00                    ; B24E
+    BEQ B097_B2A0               ; B250
+    JSR CountDownHurtTimer      ; B252
+    LDA HurtTimerRunning        ; B255
+    CMP #$00                    ; B258
+    BNE B097_B26B               ; B25A
+    LDA #$00                    ; B25C
+    STA HurtActive              ; B25E
+    LDA #$01                    ; B261
+    STA ObjHitClass,X           ; B263
+    LDA #$00                    ; B266
+    STA ObjAnimFrame,X          ; B268
+B097_B26B:
+    LDY #$00                    ; B26B
+    LDA B097_A4D7,Y             ; B26D
+    STA ObjAnimTicks,X          ; B270
+    LDA B097_A4D8,Y             ; B273
+    STA ObjAnimFrames,X         ; B276
+    LDA #<B097_A4D9             ; B279
+    STA HitCenterX              ; B27B
+    LDA #>B097_A4D9             ; B27D
+    STA HitCenterX+1            ; B27F
+    LDA AirSteering             ; B281
+    JSR LoadWordFromTable       ; B284
+    LDA ObjFlags,X              ; B287
+    AND #$40                    ; B28A
+    LSR A                       ; B28C
+    LSR A                       ; B28D
+    LSR A                       ; B28E
+    LSR A                       ; B28F
+    LSR A                       ; B290
+    LSR A                       ; B291
+    JSR LoadWordFromTable       ; B292
+    LDA HitCenterX              ; B295
+    STA ObjAnimListLo,X         ; B297
+    LDA HitCenterX+1            ; B29A
+    STA ObjAnimListHi,X         ; B29C
+    RTS                         ; B29F
+B097_B2A0:
+    LDY #$02                    ; B2A0
+    LDA B097_A196,Y             ; B2A2
+    STA ObjAnimTicks,X          ; B2A5
+    LDA B097_A196+1,Y           ; B2A8
+    STA ObjAnimFrames,X         ; B2AB
+    LDA #<B097_A4C3             ; B2AE
+    STA HitCenterX              ; B2B0
+    LDA #>B097_A4C3             ; B2B2
+    STA HitCenterX+1            ; B2B4
+    LDA AirSteering             ; B2B6
+    JSR LoadWordFromTable       ; B2B9
+    LDA ObjFlags,X              ; B2BC
+    AND #$40                    ; B2BF
+    LSR A                       ; B2C1
+    LSR A                       ; B2C2
+    LSR A                       ; B2C3
+    LSR A                       ; B2C4
+    LSR A                       ; B2C5
+    LSR A                       ; B2C6
+    JSR LoadWordFromTable       ; B2C7
+    LDA HitCenterX              ; B2CA
+    STA ObjAnimListLo,X         ; B2CC
+    LDA HitCenterX+1            ; B2CF
+    STA ObjAnimListHi,X         ; B2D1
+    RTS                         ; B2D4
 UpdateHurtFallLeft:
 ; action $0C: as UpdateHurtJump (tables $A43B / $A425)
     LDA HurtActive              ; B2D5
@@ -2596,12 +2722,19 @@ B097_B515:
     RTS                         ; B515
 B097_B516:
 ; data region $12F516-$12F516 (table): bank 097 $B516: low byte of the word $B518 at $B516, entry 0 of the group list of object type 3 (entry 3, word at $A007, of the type table $A001), read by EVTCVTFun (LDA ($02),Y with Y = 2 * (ObjAnimSet >> 4)) just before the high byte $B517; the rest of type 3's tables is noted at $B517 (the map object list creates type-3 objects, which the recordings did not reach); its only flag in the recordings is the discarded read after the RTS at $B515
-    .byte $18
-; data region $12F517-$12F526 (table): object type 3 records at $B516 (entry 3 of the type table $A001): the word chain $B518 -> $B51A -> $B51C to the action record $B51C (handler $B527, frame time 4, 3 frames $23-$25), read by EVTCVTFun; the map object list at $8001 (bank 093) holds 10 type-3 records (records 17, 20, 31, ...) that SpawnMapObjects spawns as the map scrolls; the recordings spawned only records 0-13
-    .byte $B5,$1A,$B5,$1C,$B5,$27,$B5,$04,$03,$00,$00,$00,$00,$23,$24,$25
+    .addr B097_B518             ; B516
+B097_B518:
+    .addr B097_B51A             ; B518
+B097_B51A:
+    .addr B097_B51C             ; B51A
+B097_B51C:
+    .addr B097_B527             ; B51C
+    .byte $04,$03,$00,$00,$00,$00,$23,$24,$25
+B097_B527:
 ; data region $12F527-$12F527 (code): RTS: the handler $B527 of the type 3 action record $B51C, called through EVTCVTFun for spawned type-3 objects
-    .byte $60
+    RTS                         ; B527
 B097_B528:
+; data region $12F528-$12F528 (table): first byte of a data block right after an RTS: the word at file $12E009 points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr B097_B52A             ; B528
 B097_B52A:
     .addr B097_B52C             ; B52A
@@ -2645,16 +2778,36 @@ B097_B55E:
     .byte $10,$01,$00,$00,$00,$00,$27
 B097_B567:
 ; data region $12F567-$12F580 (code): handler $B567 of the type-6 action record $B55E, called through EVTCVTFun in action 1: JSR CheckAnimationEnd ($EDEF), then ObjHitClass 0, action 2 and EVTConvert bit 7 (STA $0970,X); action 1 is given by ContactType7 ($AB78) when the frog lands on a type-6 object
-    .byte $20,$EF,$ED,$D0,$14,$A9,$00,$9D,$D0,$09,$A9,$02,$9D,$10,$08,$BD
-    .byte $70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60
+    JSR CheckAnimationEnd       ; B567
+    BNE B097_B580               ; B56A
+    LDA #$00                    ; B56C
+    STA ObjHitClass,X           ; B56E
+    LDA #$02                    ; B571
+    STA EVTAction,X             ; B573
+    LDA EVTConvert,X            ; B576
+    AND #$8F                    ; B579
+    ORA #$80                    ; B57B
+    STA EVTConvert,X            ; B57D
+B097_B580:
+    RTS                         ; B580
 B097_B581:
 ; data region $12F581-$12F58E (table): action record $B581 (entry 2 of the type-6 action list $B54E): handler $B58F, frame time $0A, 6 frames $28-$2C, $27; read by EVTCVTFun for a type-6 object in action 2 (set by the handler $B567 at $B571)
     .addr B097_B58F             ; B581
     .byte $0A,$06,$00,$00,$00,$00,$28,$29,$2A,$2B,$2C,$27
 B097_B58F:
 ; data region $12F58F-$12F5A8 (code): handler $B58F of the type-6 action record $B581, called through EVTCVTFun in action 2: JSR CheckAnimationEnd ($EDEF), then ObjHitClass 7 again, action 0 and EVTConvert bit 7
-    .byte $20,$EF,$ED,$D0,$14,$A9,$07,$9D,$D0,$09,$A9,$00,$9D,$10,$08,$BD
-    .byte $70,$09,$29,$8F,$09,$80,$9D,$70,$09,$60
+    JSR CheckAnimationEnd       ; B58F
+    BNE B097_B5A8               ; B592
+    LDA #$07                    ; B594
+    STA ObjHitClass,X           ; B596
+    LDA #$00                    ; B599
+    STA EVTAction,X             ; B59B
+    LDA EVTConvert,X            ; B59E
+    AND #$8F                    ; B5A1
+    ORA #$80                    ; B5A3
+    STA EVTConvert,X            ; B5A5
+B097_B5A8:
+    RTS                         ; B5A8
 CapFallSpeed:
 ; once the Y speed $0920,X reaches 7, ClearObjectAccelY
     LDA ObjSpeedYLo,X           ; B5A9

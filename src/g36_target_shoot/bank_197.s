@@ -1,5 +1,5 @@
 ; Target Shoot -- bank $197, file $32E000-$32FFFF, CPU $E000-$FFFF
-; code 3883 bytes, CPU data 1582, graphics 0, untouched 3766
+; code 3890 bytes, CPU data 1581, graphics 0, untouched 3763
 .segment "BANK_197"
 
     .byte $0E
@@ -1908,9 +1908,10 @@ SetSpriteChrBanks:
     LDA LaunchChrBase           ; FAAC
     ASL A                       ; FAAE
     CLC                         ; FAAF
-    .byte $69
-; data region $32FAB1-$32FAB6 (code): code reachable from executed code but not decoded: CLC fall-through at $FAAF, reached by BEQ fall-through at $FAAA
-    .byte $02,$18,$65,$00,$85,$00
+    ADC #$02                    ; FAB0
+    CLC                         ; FAB2
+    ADC $00                     ; FAB3
+    STA $00                     ; FAB5
 LFAB7:
     LDA Reg2010_Shadow          ; FAB7
     AND #$08                    ; FAB9

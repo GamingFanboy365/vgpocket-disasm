@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $014, file $028000-$029FFF, CPU $A000-$BFFF
-; code 3022 bytes, CPU data 3065, graphics 416, untouched 2579
+; code 3079 bytes, CPU data 3396, graphics 416, untouched 1786
 .segment "BANK_014"
 
 Bank014 = *                  ; bank start, for the .assert lines below
@@ -30,9 +30,25 @@ B014_A01D:
     .byte $10,$02,$00,$00,$00,$00,$3F,$FF
 B014_A027:
 ; data region $028027-$02803D (code): bank 014 $A027-$A03D: handler $A027 of action record $A01D (type 0, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
-    .byte $CE,$01,$06,$F0,$0D,$AD,$01,$06,$C9,$70,$B0,$1A,$A5,$34,$29,$80
-    .byte $F0,$14,$A9,$01,$8D,$02,$06,$A9,$01,$9D,$08,$04,$BD,$B8,$04,$29
-    .byte $8F,$09,$80,$9D,$B8,$04,$60
+    DEC $0601                   ; A027
+    BEQ B014_A039               ; A02A
+    LDA $0601                   ; A02C
+    CMP #$70                    ; A02F
+    BCS B014_A04D               ; A031
+    LDA PadHeld1                ; A033
+    AND #$80                    ; A035
+    BEQ B014_A04D               ; A037
+B014_A039:
+    LDA #$01                    ; A039
+    STA $0602                   ; A03B
+    LDA #$01                    ; A03E
+    STA ObjAction,X             ; A040
+    LDA ObjConvert,X            ; A043
+    AND #$8F                    ; A046
+    ORA #$80                    ; A048
+    STA ObjConvert,X            ; A04A
+B014_A04D:
+    RTS                         ; A04D
 B014_A04E:
     .addr B014_A057             ; A04E
     .byte $10,$01,$00,$00,$00,$00,$3F
@@ -93,9 +109,17 @@ B014_A0C6:
     .byte $10,$03,$00,$00,$00,$00,$45,$46,$47
 B014_A0D1:
 ; data region $0280D1-$0280E2 (code): bank 014 $A0D1-$A0E2: handler $A0D1 of action record $A0C6 (type 1, ObjAnimSet high nibble 0, low nibble 0, action 1); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
-    .byte $20,$58,$EB,$D0,$0C,$BD,$68,$05,$A8,$A9,$00,$99,$31,$06,$20,$A8
-    .byte $E7,$60
+    JSR CheckAnimLastTick       ; A0D1
+    BNE B014_A0E2               ; A0D4
+    LDA ObjInitByte15,X         ; A0D6
+    TAY                         ; A0D9
+    LDA #$00                    ; A0DA
+    STA $0631,Y                 ; A0DC
+    JSR ClearObject             ; A0DF
+B014_A0E2:
+    RTS                         ; A0E2
 B014_A0E3:
+; data region $0280E3-$0280E3 (table): first byte of a data block right after an RTS: the word at file $028005 points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr B014_A0E5             ; A0E3
 B014_A0E5:
     .addr B014_A0E7             ; A0E5

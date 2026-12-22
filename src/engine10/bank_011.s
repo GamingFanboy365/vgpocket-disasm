@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $011, file $022000-$023FFF, CPU $A000-$BFFF
-; code 5366 bytes, CPU data 998, graphics 0, untouched 2870
+; code 5979 bytes, CPU data 1107, graphics 0, untouched 1627
 .segment "BANK_011"
 
 Bank011 = *                  ; bank start, for the .assert lines below
@@ -581,39 +581,139 @@ B011_A41A:
     .byte $10,$08,$00,$00,$00,$00,$00,$FF,$00,$FF,$00,$FF,$00,$FF
 B011_A42A:
 ; data region $02242A-$022444 (code): bank 011 $A42A-$A444: handler $A42A of action record $A41A (type 0, ObjAnimSet high nibble 0, low nibble 0, action 4); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
-    .byte $20,$58,$EB,$D0,$15,$BD,$38,$04,$8D,$01,$06,$A9,$05,$9D,$08,$04
-    .byte $BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04,$60
+    JSR CheckAnimLastTick       ; A42A
+    BNE B011_A444               ; A42D
+    LDA ObjXLo,X                ; A42F
+    STA $0601                   ; A432
+    LDA #$05                    ; A435
+    STA ObjAction,X             ; A437
+    LDA ObjConvert,X            ; A43A
+    AND #$8F                    ; A43D
+    ORA #$80                    ; A43F
+    STA ObjConvert,X            ; A441
+B011_A444:
+    RTS                         ; A444
 B011_A445:
 ; data region $022445-$02244D (table): bank 011 $A445-$A44D: bytes of the action record $A445-$A44D (type 0, ObjAnimSet high nibble 0, low nibble 0, action 5, bank 011): +0/+1 handler $A44E (EVTCVTFun $E734 to ObjHandlerLo/Hi), +2 ticks $10, +3 frame count 1 (ObjAnimTicks/ObjAnimFrames), +4..+7 speeds (SetObjectSpeed $EA30), +8.. 1 frame numbers $FF (EVTActFun $E7EE reads them through ObjAnimList = record + 8)
     .addr B011_A44E             ; A445
     .byte $10,$01,$00,$00,$00,$00,$FF
 B011_A44E:
 ; data region $02244E-$02246B (code): bank 011 $A44E-$A46B: handler $A44E of action record $A445 (type 0, ObjAnimSet high nibble 0, low nibble 0, action 5); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
-    .byte $A9,$08,$9D,$38,$05,$9D,$48,$05,$A9,$10,$9D,$30,$05,$9D,$40,$05
-    .byte $8A,$45,$24,$29,$01,$D0,$06,$20,$6C,$A4,$20,$AA,$A4,$60
+    LDA #$08                    ; A44E
+    STA ObjHitLeft,X            ; A450
+    STA ObjHitRight,X           ; A453
+    LDA #$10                    ; A456
+    STA ObjHitTop,X             ; A458
+    STA ObjHitBottom,X          ; A45B
+    TXA                         ; A45E
+    EOR FrameCount              ; A45F
+    AND #$01                    ; A461
+    BNE B011_A46B               ; A463
+    JSR B011_A46C               ; A465
+    JSR B011_A4AA               ; A468
+B011_A46B:
+    RTS                         ; A46B
+B011_A46C:
 ; data region $02246C-$0224A9 (code): bank 011 $A46C-$A4A9: subroutine $A46C called by JSR at $A465 (in code reached from handler $A44E of action record $A445 (type 0, ObjAnimSet high nibble 0, low nibble 0, action 5); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004))) (instructions decoded from that entry)
-    .byte $BD,$38,$04,$C9,$02,$90,$0C,$C9,$FD,$B0,$1C,$AD,$02,$06,$CD,$03
-    .byte $06,$F0,$14,$AD,$03,$06,$18,$69,$02,$8D,$03,$06,$AD,$01,$06,$18
-    .byte $6D,$03,$06,$9D,$38,$04,$60,$AD,$02,$06,$18,$69,$02,$8D,$02,$06
-    .byte $9D,$38,$04,$AD,$01,$06,$38,$ED,$03,$06,$9D,$38,$04,$60,$20,$F1
-    .byte $EC,$20,$32,$ED,$A5,$0E,$29,$80,$D0,$18,$20,$C1,$EB,$20,$32,$ED
-    .byte $A5,$0E,$29,$80,$D0,$0C,$20,$B4,$EC,$20,$32,$ED,$A5,$0E,$29,$80
-    .byte $F0
-; data region $0224CD-$0224D6 (code): bank 011 $A4CD-$A4D6: subroutine $A4AA called by JSR at $A468 (in code reached from handler $A44E of action record $A445 (type 0, ObjAnimSet high nibble 0, low nibble 0, action 5); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004))) (instructions decoded from that entry)
-    .byte $09,$A5,$0E,$29,$07,$C9,$01,$D0,$47,$60,$20,$13,$EC,$20,$32,$ED
-    .byte $A5,$0E,$29,$80,$D0,$3A,$A5,$0E,$29,$07,$F0,$34,$20,$81,$EB,$20
-    .byte $32,$ED,$A5,$0E,$29,$80,$D0,$28,$A5,$0E,$29,$07,$F0,$22,$20,$EC
-    .byte $EB,$20,$32,$ED,$A5,$0E,$29,$80,$D0,$16,$A5,$0E,$29,$07,$F0,$10
-    .byte $A9,$00,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04,$60
+    LDA ObjXLo,X                ; A46C
+    CMP #$02                    ; A46F
+    BCC B011_A47F               ; A471
+    CMP #$FD                    ; A473
+    BCS B011_A493               ; A475
+    LDA $0602                   ; A477
+    CMP $0603                   ; A47A
+    BEQ B011_A493               ; A47D
+B011_A47F:
+    LDA $0603                   ; A47F
+    CLC                         ; A482
+    ADC #$02                    ; A483
+    STA $0603                   ; A485
+    LDA $0601                   ; A488
+    CLC                         ; A48B
+    ADC $0603                   ; A48C
+    STA ObjXLo,X                ; A48F
+    RTS                         ; A492
+B011_A493:
+    LDA $0602                   ; A493
+    CLC                         ; A496
+    ADC #$02                    ; A497
+    STA $0602                   ; A499
+    STA ObjXLo,X                ; A49C
+    LDA $0601                   ; A49F
+    SEC                         ; A4A2
+    SBC $0603                   ; A4A3
+    STA ObjXLo,X                ; A4A6
+    RTS                         ; A4A9
+B011_A4AA:
+    JSR GetObjectTopLeftPoint   ; A4AA
+    JSR GetCollisionAtPoint     ; A4AD
+    LDA $0E                     ; A4B0
+    AND #$80                    ; A4B2
+    BNE B011_A4CE               ; A4B4
+    JSR GetObjectTopPoint       ; A4B6
+    JSR GetCollisionAtPoint     ; A4B9
+    LDA $0E                     ; A4BC
+    AND #$80                    ; A4BE
+    BNE B011_A4CE               ; A4C0
+    JSR GetObjectTopRightPoint  ; A4C2
+    JSR GetCollisionAtPoint     ; A4C5
+    LDA $0E                     ; A4C8
+    AND #$80                    ; A4CA
+    BEQ B011_A4D7               ; A4CC
+B011_A4CE:
+    LDA $0E                     ; A4CE
+    AND #$07                    ; A4D0
+    CMP #$01                    ; A4D2
+    BNE B011_A51D               ; A4D4
+    RTS                         ; A4D6
+B011_A4D7:
+    JSR GetObjectLeftPoint      ; A4D7
+    JSR GetCollisionAtPoint     ; A4DA
+    LDA $0E                     ; A4DD
+    AND #$80                    ; A4DF
+    BNE B011_A51D               ; A4E1
+    LDA $0E                     ; A4E3
+    AND #$07                    ; A4E5
+    BEQ B011_A51D               ; A4E7
+    JSR GetObjectPosition       ; A4E9
+    JSR GetCollisionAtPoint     ; A4EC
+    LDA $0E                     ; A4EF
+    AND #$80                    ; A4F1
+    BNE B011_A51D               ; A4F3
+    LDA $0E                     ; A4F5
+    AND #$07                    ; A4F7
+    BEQ B011_A51D               ; A4F9
+    JSR GetObjectRightPoint     ; A4FB
+    JSR GetCollisionAtPoint     ; A4FE
+    LDA $0E                     ; A501
+    AND #$80                    ; A503
+    BNE B011_A51D               ; A505
+    LDA $0E                     ; A507
+    AND #$07                    ; A509
+    BEQ B011_A51D               ; A50B
+    LDA #$00                    ; A50D
+    STA ObjAction,X             ; A50F
+    LDA ObjConvert,X            ; A512
+    AND #$8F                    ; A515
+    ORA #$80                    ; A517
+    STA ObjConvert,X            ; A519
+    RTS                         ; A51C
+B011_A51D:
 ; data region $02251D-$02251D (code): bank 011 $A51D-$A51D: subroutine $A4AA called by JSR at $A468 (in code reached from handler $A44E of action record $A445 (type 0, ObjAnimSet high nibble 0, low nibble 0, action 5); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004))) (instructions decoded from that entry)
-    .byte $60
+    RTS                         ; A51D
 B011_A51E:
 ; data region $02251E-$022526 (table): bank 011 $A51E-$A526: bytes of the action record $A51E-$A526 (type 0, ObjAnimSet high nibble 0, low nibble 0, action 6, bank 011): +0/+1 handler $A527 (EVTCVTFun $E734 to ObjHandlerLo/Hi), +2 ticks $10, +3 frame count 1 (ObjAnimTicks/ObjAnimFrames), +4..+7 speeds (SetObjectSpeed $EA30), +8.. 1 frame numbers $00 (EVTActFun $E7EE reads them through ObjAnimList = record + 8)
     .addr B011_A527             ; A51E
     .byte $10,$01,$00,$00,$00,$00,$00
 B011_A527:
 ; data region $022527-$022536 (code): bank 011 $A527-$A536: handler $A527 of action record $A51E (type 0, ObjAnimSet high nibble 0, low nibble 0, action 6); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
-    .byte $A9,$00,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04,$60
+    LDA #$00                    ; A527
+    STA ObjAction,X             ; A529
+    LDA ObjConvert,X            ; A52C
+    AND #$8F                    ; A52F
+    ORA #$80                    ; A531
+    STA ObjConvert,X            ; A533
+    RTS                         ; A536
 B011_A537:
     .addr B011_A547             ; A537
     .byte $10,$08,$00,$00,$00,$00,$00,$FF,$00,$FF,$00,$FF,$00,$FF
@@ -706,7 +806,7 @@ B011_A5EB:
     .byte $10,$01,$00,$00,$00,$00,$01
 B011_A5F4:
 ; data region $0225F4-$0225F4 (code): bank 011 $A5F4-$A5F4: handler $A5F4 of action record $A5EB (type 1, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
-    .byte $60
+    RTS                         ; A5F4
 B011_A5F5:
     .addr B011_A5FE             ; A5F5
     .byte $10,$01,$00,$FF,$00,$00,$01
@@ -807,21 +907,68 @@ B011_A6BE:
     .byte $10,$01,$00,$FF,$80,$00,$01
 B011_A6C7:
 ; data region $0226C7-$0226E6 (code): bank 011 $A6C7-$A6E6: handler $A6C7 of action record $A6BE (type 1, ObjAnimSet high nibble 0, low nibble 0, action 2); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
-    .byte $20,$E1,$D4,$20,$81,$EB,$20,$32,$ED,$A5,$0E,$29,$07,$C9,$02,$D0
-    .byte $0F,$A9,$01,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04
-    .byte $A5,$0E,$29,$07,$C9,$04,$D0,$0F,$A9,$03,$9D,$08,$04,$BD,$B8,$04
-    .byte $29,$8F,$09,$80,$9D,$B8,$04,$20,$7F,$A6,$60
+    JSR CheckCarNearPlayer      ; A6C7
+    JSR GetObjectPosition       ; A6CA
+    JSR GetCollisionAtPoint     ; A6CD
+    LDA $0E                     ; A6D0
+    AND #$07                    ; A6D2
+    CMP #$02                    ; A6D4
+    BNE B011_A6E7               ; A6D6
+    LDA #$01                    ; A6D8
+    STA ObjAction,X             ; A6DA
+    LDA ObjConvert,X            ; A6DD
+    AND #$8F                    ; A6E0
+    ORA #$80                    ; A6E2
+    STA ObjConvert,X            ; A6E4
+B011_A6E7:
+    LDA $0E                     ; A6E7
+    AND #$07                    ; A6E9
+    CMP #$04                    ; A6EB
+    BNE B011_A6FE               ; A6ED
+    LDA #$03                    ; A6EF
+    STA ObjAction,X             ; A6F1
+    LDA ObjConvert,X            ; A6F4
+    AND #$8F                    ; A6F7
+    ORA #$80                    ; A6F9
+    STA ObjConvert,X            ; A6FB
+B011_A6FE:
+    JSR BanditRacerCheckPlayerContact; A6FE
+    RTS                         ; A701
 B011_A702:
 ; data region $022702-$02270A (table): bank 011 $A702-$A70A: bytes of the action record $A702-$A70A (type 1, ObjAnimSet high nibble 0, low nibble 0, action 3, bank 011): +0/+1 handler $A70B (EVTCVTFun $E734 to ObjHandlerLo/Hi), +2 ticks $10, +3 frame count 1 (ObjAnimTicks/ObjAnimFrames), +4..+7 speeds (SetObjectSpeed $EA30), +8.. 1 frame numbers $01 (EVTActFun $E7EE reads them through ObjAnimList = record + 8)
     .addr B011_A70B             ; A702
     .byte $10,$01,$00,$FF,$80,$FF,$01
 B011_A70B:
 ; data region $02270B-$022745 (code): bank 011 $A70B-$A745: handler $A70B of action record $A702 (type 1, ObjAnimSet high nibble 0, low nibble 0, action 3); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
-    .byte $20,$E1,$D4,$20,$81,$EB,$20,$32,$ED,$A5,$0E,$29,$07,$C9,$02,$D0
-    .byte $0F,$A9,$01,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04
-    .byte $A5,$0E,$29,$07,$C9,$03,$D0,$0F,$A9,$02,$9D,$08,$04,$BD,$B8,$04
-    .byte $29,$8F,$09,$80,$9D,$B8,$04,$20,$7F,$A6,$60
+    JSR CheckCarNearPlayer      ; A70B
+    JSR GetObjectPosition       ; A70E
+    JSR GetCollisionAtPoint     ; A711
+    LDA $0E                     ; A714
+    AND #$07                    ; A716
+    CMP #$02                    ; A718
+    BNE B011_A72B               ; A71A
+    LDA #$01                    ; A71C
+    STA ObjAction,X             ; A71E
+    LDA ObjConvert,X            ; A721
+    AND #$8F                    ; A724
+    ORA #$80                    ; A726
+    STA ObjConvert,X            ; A728
+B011_A72B:
+    LDA $0E                     ; A72B
+    AND #$07                    ; A72D
+    CMP #$03                    ; A72F
+    BNE B011_A742               ; A731
+    LDA #$02                    ; A733
+    STA ObjAction,X             ; A735
+    LDA ObjConvert,X            ; A738
+    AND #$8F                    ; A73B
+    ORA #$80                    ; A73D
+    STA ObjConvert,X            ; A73F
+B011_A742:
+    JSR BanditRacerCheckPlayerContact; A742
+    RTS                         ; A745
 B011_A746:
+; data region $022746-$022746 (table): first byte of a data block right after an RTS: the word at file $0225E9 points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr B011_A756             ; A746
     .byte $10,$08,$00,$00,$00,$00,$01,$FF,$01,$FF,$01,$FF,$01,$FF
 B011_A756:
@@ -1065,7 +1212,7 @@ B011_A8FF:
     .byte $10,$01,$00,$00,$00,$00,$05
 B011_A908:
 ; data region $022908-$022908 (code): bank 011 $A908-$A908: handler $A908 of action record $A8FF (type 5, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
-    .byte $60
+    RTS                         ; A908
 B011_A909:
     .addr B011_A912             ; A909
     .byte $10,$01,$00,$FF,$00,$00,$05
@@ -1136,21 +1283,68 @@ B011_A993:
     .byte $10,$01,$00,$FF,$80,$00,$05
 B011_A99C:
 ; data region $02299C-$0229BB (code): bank 011 $A99C-$A9BB: handler $A99C of action record $A993 (type 5, ObjAnimSet high nibble 0, low nibble 0, action 2); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
-    .byte $20,$E1,$D4,$20,$81,$EB,$20,$32,$ED,$A5,$0E,$29,$07,$C9,$02,$D0
-    .byte $0F,$A9,$01,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04
-    .byte $A5,$0E,$29,$07,$C9,$04,$D0,$0F,$A9,$03,$9D,$08,$04,$BD,$B8,$04
-    .byte $29,$8F,$09,$80,$9D,$B8,$04,$20,$7F,$A6,$60
+    JSR CheckCarNearPlayer      ; A99C
+    JSR GetObjectPosition       ; A99F
+    JSR GetCollisionAtPoint     ; A9A2
+    LDA $0E                     ; A9A5
+    AND #$07                    ; A9A7
+    CMP #$02                    ; A9A9
+    BNE B011_A9BC               ; A9AB
+    LDA #$01                    ; A9AD
+    STA ObjAction,X             ; A9AF
+    LDA ObjConvert,X            ; A9B2
+    AND #$8F                    ; A9B5
+    ORA #$80                    ; A9B7
+    STA ObjConvert,X            ; A9B9
+B011_A9BC:
+    LDA $0E                     ; A9BC
+    AND #$07                    ; A9BE
+    CMP #$04                    ; A9C0
+    BNE B011_A9D3               ; A9C2
+    LDA #$03                    ; A9C4
+    STA ObjAction,X             ; A9C6
+    LDA ObjConvert,X            ; A9C9
+    AND #$8F                    ; A9CC
+    ORA #$80                    ; A9CE
+    STA ObjConvert,X            ; A9D0
+B011_A9D3:
+    JSR BanditRacerCheckPlayerContact; A9D3
+    RTS                         ; A9D6
 B011_A9D7:
 ; data region $0229D7-$0229DF (table): bank 011 $A9D7-$A9DF: bytes of the action record $A9D7-$A9DF (type 5, ObjAnimSet high nibble 0, low nibble 0, action 3, bank 011): +0/+1 handler $A9E0 (EVTCVTFun $E734 to ObjHandlerLo/Hi), +2 ticks $10, +3 frame count 1 (ObjAnimTicks/ObjAnimFrames), +4..+7 speeds (SetObjectSpeed $EA30), +8.. 1 frame numbers $05 (EVTActFun $E7EE reads them through ObjAnimList = record + 8)
     .addr B011_A9E0             ; A9D7
     .byte $10,$01,$00,$FF,$80,$FF,$05
 B011_A9E0:
 ; data region $0229E0-$022A1A (code): bank 011 $A9E0-$AA1A: handler $A9E0 of action record $A9D7 (type 5, ObjAnimSet high nibble 0, low nibble 0, action 3); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
-    .byte $20,$E1,$D4,$20,$81,$EB,$20,$32,$ED,$A5,$0E,$29,$07,$C9,$02,$D0
-    .byte $0F,$A9,$01,$9D,$08,$04,$BD,$B8,$04,$29,$8F,$09,$80,$9D,$B8,$04
-    .byte $A5,$0E,$29,$07,$C9,$03,$D0,$0F,$A9,$02,$9D,$08,$04,$BD,$B8,$04
-    .byte $29,$8F,$09,$80,$9D,$B8,$04,$20,$7F,$A6,$60
+    JSR CheckCarNearPlayer      ; A9E0
+    JSR GetObjectPosition       ; A9E3
+    JSR GetCollisionAtPoint     ; A9E6
+    LDA $0E                     ; A9E9
+    AND #$07                    ; A9EB
+    CMP #$02                    ; A9ED
+    BNE B011_AA00               ; A9EF
+    LDA #$01                    ; A9F1
+    STA ObjAction,X             ; A9F3
+    LDA ObjConvert,X            ; A9F6
+    AND #$8F                    ; A9F9
+    ORA #$80                    ; A9FB
+    STA ObjConvert,X            ; A9FD
+B011_AA00:
+    LDA $0E                     ; AA00
+    AND #$07                    ; AA02
+    CMP #$03                    ; AA04
+    BNE B011_AA17               ; AA06
+    LDA #$02                    ; AA08
+    STA ObjAction,X             ; AA0A
+    LDA ObjConvert,X            ; AA0D
+    AND #$8F                    ; AA10
+    ORA #$80                    ; AA12
+    STA ObjConvert,X            ; AA14
+B011_AA17:
+    JSR BanditRacerCheckPlayerContact; AA17
+    RTS                         ; AA1A
 B011_AA1B:
+; data region $022A1B-$022A1B (table): first byte of a data block right after an RTS: the word at file $0228FD points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr B011_AA2B             ; AA1B
     .byte $10,$08,$00,$00,$00,$00,$05,$FF,$05,$FF,$05,$FF,$05,$FF
 B011_AA2B:
@@ -1161,19 +1355,38 @@ B011_AA33:
     RTS                         ; AA33
 B011_AA34:
 ; data region $022A34-$022A34 (table): bank 011 $AA34: low byte of word 0 ($AA36) of the anim-set list $AA34 of type 6 (type table word at $A00D, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1); no recording sets up this type, and the line at $022A35 covers the high byte by the same pointer; its own CPU-read flag is the discarded read after the RTS at $AA33
-    .byte $36
-; data region $022A35-$022A35 (table): bank 011 $AA35-$AA35: word 0 ($AA34) of the anim-set list $AA34 of type 6 (bank 011): pointer $AA36, read by EVTCVTFun $E702 at the list + (ObjAnimSet & $F0) / 8
-    .byte $AA
+    .addr B011_AA36             ; AA34
+B011_AA36:
 ; data region $022A36-$022A37 (table): bank 011 $AA36-$AA37: word 0 ($AA36) of the action-table list $AA36 (type 6, ObjAnimSet high nibble 0, bank 011): pointer $AA38 to an action table, read by EVTCVTFun $E712 at the list + 2 * (ObjAnimSet & $0F)
-    .byte $38,$AA
+    .addr B011_AA38             ; AA36
+B011_AA38:
 ; data region $022A38-$022A39 (table): bank 011 $AA38-$AA39: entry 0 ($AA38) of the action table $AA38 (type 6, ObjAnimSet high nibble 0, low nibble 0, bank 011): pointer $AA3A to action record 0, read by EVTCVTFun $E729 at the table + 2 * ObjAction
-    .byte $3A,$AA
+    .addr B011_AA3A             ; AA38
+B011_AA3A:
 ; data region $022A3A-$022A45 (table): bank 011 $AA3A-$AA45: bytes of the action record $AA3A-$AA45 (type 6, ObjAnimSet high nibble 0, low nibble 0, action 0, bank 011): +0/+1 handler $AA46 (EVTCVTFun $E734 to ObjHandlerLo/Hi), +2 ticks $60, +3 frame count 4 (ObjAnimTicks/ObjAnimFrames), +4..+7 speeds (SetObjectSpeed $EA30), +8.. 4 frame numbers $07,$07,$07,$07 (EVTActFun $E7EE reads them through ObjAnimList = record + 8)
-    .byte $46,$AA,$60,$04,$00,$00,$00,$00,$07,$07,$07,$07
+    .addr B011_AA46             ; AA3A
+    .byte $60,$04,$00,$00,$00,$00,$07,$07,$07,$07
+B011_AA46:
 ; data region $022A46-$022A6A (code): bank 011 $AA46-$AA6A: handler $AA46 of action record $AA3A (type 6, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004)) (instructions decoded from that entry)
-    .byte $20,$58,$EB,$D0,$0D,$8A,$48,$20,$61,$EA,$A9,$01,$8D,$06,$06,$68
-    .byte $AA,$60,$BD,$C8,$04,$09,$80,$9D,$C8,$04,$A9,$A0,$9D,$48,$04,$A9
-    .byte $50,$9D,$50,$04,$60
+    JSR CheckAnimLastTick       ; AA46
+    BNE B011_AA58               ; AA49
+    TXA                         ; AA4B
+    PHA                         ; AA4C
+    JSR ClearAllObjects         ; AA4D
+    LDA #$01                    ; AA50
+    STA $0606                   ; AA52
+    PLA                         ; AA55
+    TAX                         ; AA56
+    RTS                         ; AA57
+B011_AA58:
+    LDA ObjMoveMask,X           ; AA58
+    ORA #$80                    ; AA5B
+    STA ObjMoveMask,X           ; AA5D
+    LDA #$A0                    ; AA60
+    STA ObjDispY,X              ; AA62
+    LDA #$50                    ; AA65
+    STA ObjDispX,X              ; AA67
+    RTS                         ; AA6A
 ; data region $022A6B-$022A6B (unused): bank 011 $AA6B-$AA6B: a second RTS directly after the RTS at $AA6A that ends the action handler $AA46 (Bandit Racer object type at $AA34, action record $AA3A): no branch, jump or data word in bank 011 or the fixed banks targets $AA6B
     .byte $60
 B011_AA6C:
@@ -1309,20 +1522,28 @@ B011_AB46:
     .addr B011_AB4F             ; AB46
     .byte $80,$01,$00,$00,$00,$00,$0C
 B011_AB4F:
-    .byte $A5,$3D,$D0,$04,$20,$A8,$E7,$60,$A9,$80,$9D,$C8,$04,$A9,$60,$9D
-    .byte $48,$04,$A9,$80,$9D,$50,$04,$BD,$58,$04,$C9,$FF,$F0,$04,$A9,$80
-    .byte $85,$3D,$60
+    LDA PauseState              ; AB4F
+    BNE B011_AB57               ; AB51
+    JSR ClearObject             ; AB53
+    RTS                         ; AB56
+B011_AB57:
+    LDA #$80                    ; AB57
+    STA ObjMoveMask,X           ; AB59
+    LDA #$60                    ; AB5C
+    STA ObjDispY,X              ; AB5E
+    LDA #$80                    ; AB61
+    STA ObjDispX,X              ; AB63
+    LDA ObjFrame,X              ; AB66
+    CMP #$FF                    ; AB69
+    BEQ B011_AB71               ; AB6B
+    LDA #$80                    ; AB6D
+    STA PauseState              ; AB6F
+B011_AB71:
+    RTS                         ; AB71
 TvTiltBoyCursorType:
 ; object record of type 10 ($A015): chain to action $AB78, handler $AB81, frame $33
 ; data region $022B72-$022C8B (unused): the TV TILT BOY menu objects: object records and handlers of types 10 and 11 of bank $11's object table ($A015 -> $AB72 cursor, $A017 -> $AC4D control marker) and their position tables; no LDA #$0A/#$0B stored as an object type and no spawn record of type 10/11 anywhere in the engine; shown running in a patched copy (docs/unused.md)
-    .addr B011_AB74             ; AB72
-B011_AB74:
-    .addr B011_AB76             ; AB74
-B011_AB76:
-    .addr B011_AB78             ; AB76
-B011_AB78:
-    .addr TvTiltBoyMoveCursor   ; AB78
-    .byte $08,$01,$00,$00,$00,$00,$33
+    .byte $74,$AB,$76,$AB,$78,$AB,$81,$AB,$08,$01,$00,$00,$00,$00,$33
 TvTiltBoyMoveCursor:
 ; moves the sub-game number in $90 with the pad (Up/Down in a column of five, Left/Right between columns, Select +1), sound $14, places the arrow beside the name
     .byte $A5,$90,$29,$0F,$85,$0F,$A5,$32,$29,$20,$F0,$12,$A5,$0F,$18,$69
@@ -1994,7 +2215,10 @@ BanditRacerInitFuel:
     LDA $0604                   ; B1D6
     JSR JumpTableA              ; B1D9
     .word BanditRacerInitFuelStage0; B1DC
-    .byte $F1,$B1,$FC,$B1,$07,$B2,$12,$B2
+    .word B011_B1F1             ; B1DE
+    .word B011_B1FC             ; B1E0
+    .word B011_B207             ; B1E2
+    .byte $12,$B2
 BanditRacerInitFuelStage0:
 ; jump-table entry: fuel 60 ($0609 = 6, $0608 = 0)
     LDA #$00                    ; B1E6
@@ -2002,10 +2226,27 @@ BanditRacerInitFuelStage0:
     LDA #$06                    ; B1EB
     STA $0609                   ; B1ED
     RTS                         ; B1F0
+B011_B1F1:
 ; data region $0231F1-$0231F1 (code): bank 011 $B1F1: opcode of LDA #$00 (then STA $0608 / LDA #$05 / STA $0609 / RTS to $B1FB), entry 1 (word $B1F1 at $B1DE) of the jump table after LDA $0604 / JSR JumpTableA at $B1D6-$B1D9 (start fuel digits per stage); no recording reaches stage 1, and the byte is also data: it lies inside the 384 bytes $B10E-$B28D that BanditRacerDrawTileRect copies through LDA ($04),Y at $B081 (see $02310E), which a traced run of Bandit Racer reads
-    .byte $A9,$00,$8D,$08,$06,$A9,$05,$8D,$09,$06,$60,$A9,$00,$8D,$08,$06
-    .byte $A9,$07,$8D,$09,$06,$60,$A9,$00,$8D,$08,$06,$A9,$06,$8D,$09,$06
-    .byte $60,$A9,$00,$8D,$08,$06,$A9,$06,$8D,$09,$06,$60
+    LDA #$00                    ; B1F1
+    STA $0608                   ; B1F3
+    LDA #$05                    ; B1F6
+    STA $0609                   ; B1F8
+    RTS                         ; B1FB
+B011_B1FC:
+    LDA #$00                    ; B1FC
+    STA $0608                   ; B1FE
+    LDA #$07                    ; B201
+    STA $0609                   ; B203
+    RTS                         ; B206
+B011_B207:
+    LDA #$00                    ; B207
+    STA $0608                   ; B209
+    LDA #$06                    ; B20C
+    STA $0609                   ; B20E
+    RTS                         ; B211
+; data region $023212-$023212 (table): first byte of a data block right after an RTS: the word at file $0231E4 points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
+    .byte $A9,$00,$8D,$08,$06,$A9,$06,$8D,$09,$06,$60
 BanditRacerCountFuelFrames:
 ; $0607 counts 60 frames, then BanditRacerDecrementFuel
     LDA $0607                   ; B21D
@@ -2791,15 +3032,18 @@ B011_B7F7:
     BCC B011_B815               ; B808
     INC $066F                   ; B80A
 ; data region $02380D-$02380D (code): bank 011 $B80D: opcode of LDA #$00, between INC $066F at $B80A and the code region at $02380E (its operand, then STA $0670 / JMP $B816): BirdDroppingsCheckEggCaught falls into it when the egg count $0670 reaches 10 (CMP #$0A / BCC at $B806 not taken); its CPU-read flag alone is the discarded read of the taken branch at $B8ED (page crossing)
-    .byte $A9
-; data region $02380E-$023814 (code): bank 011 $B80E-$B814: operand of LDA #$00 at $B80D, then STA $0670 / JMP $B816: BirdDroppingsCheckEggCaught after INC $066F at $B80A, when the egg count $0670 reaches 10 (CMP #$0A / BCC at $B806)
-    .byte $00,$8D,$70,$06,$4C,$16,$B8
+    LDA #$00                    ; B80D
+    STA $0670                   ; B80F
+    JMP B011_B816               ; B812
 B011_B815:
     RTS                         ; B815
+B011_B816:
 ; data region $023816-$023816 (code): bank 011 $B816: opcode of LDA #$01, the target of JMP $B816 at $B812 (then STA $0673 / LDA #$43 / JSR SetStateMajor / RTS in the code region at $023817); its CPU-read flag alone is the discarded read after the RTS at $B815
-    .byte $A9
-; data region $023817-$023820 (code): bank 011 $B817-$B820: rest of LDA #$01 / STA $0673 / LDA #$43 / JSR SetStateMajor / RTS at $B816, the target of JMP $B816 at $B812 (BirdDroppingsCheckEggCaught: at 10 eggs $0673 = 1 and state $43)
-    .byte $01,$8D,$73,$06,$A9,$43,$20,$B5,$E1,$60
+    LDA #$01                    ; B816
+    STA $0673                   ; B818
+    LDA #$43                    ; B81B
+    JSR SetStateMajor           ; B81D
+    RTS                         ; B820
 B011_B821:
     RTS                         ; B821
 B011_B822:

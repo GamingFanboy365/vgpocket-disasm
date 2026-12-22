@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $017, file $02E000-$02FFFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 4435, graphics 0, untouched 3757
+; code 0 bytes, CPU data 5065, graphics 0, untouched 3127
 .segment "BANK_017"
 
 Bank017 = *                  ; bank start, for the .assert lines below

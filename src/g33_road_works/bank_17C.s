@@ -1,5 +1,5 @@
 ; Road Works -- bank $17C, file $2F8000-$2F9FFF, CPU $A000-$BFFF
-; code 6345 bytes, CPU data 106, graphics 0, untouched 3196
+; code 6472 bytes, CPU data 99, graphics 0, untouched 1752
 .segment "BANK_17C"
 
 ; data region $2F8000-$2F8000 (unused): bank 17C $A000: bank number byte $04 (Road Works numbers its banks 0-7 and stores the number itself, e.g. LDA #$04 / STA AddrA000Bank at $D933 maps this bank); nothing reads the byte
@@ -2299,16 +2299,63 @@ B17C_B4CE:
     JMP B17C_B582               ; B500
 B17C_B503:
 ; data region $2F9503-$2F9503 (code): bank 17C $B503: the opcode of LDA $0768, the instruction that the code region $2F9504 continues; it is the target of BEQ $B503 at $B4D3, $B4DA and $B4E5 in the decoded code before it; its CPU-read flag alone is the discarded read of the taken branch at $B5F9 (page crossing)
-    .byte $AD
-; data region $2F9504-$2F9581 (code): bank 17C $B504-$B582: reached from the target of BEQ $B4D3
-    .byte $68,$07,$C9,$09,$F0,$37,$AD,$66,$07,$29,$04,$F0,$30,$AD,$65,$07
-    .byte $18,$69,$0A,$AA,$BD,$00,$07,$29,$08,$F0,$22,$BD,$00,$07,$29,$F7
-    .byte $8D,$66,$07,$AD,$65,$07,$18,$69,$0A,$8D,$65,$07,$A9,$09,$8D,$56
-    .byte $06,$AD,$5A,$06,$18,$69,$10,$8D,$5A,$06,$4C,$82,$B5,$AD,$68,$07
-    .byte $C9,$00,$F0,$37,$AD,$66,$07,$29,$08,$F0,$30,$AD,$65,$07,$38,$E9
-    .byte $0A,$AA,$BD,$00,$07,$29,$04,$F0,$22,$BD,$00,$07,$29,$FB,$8D,$66
-    .byte $07,$AD,$65,$07,$38,$E9,$0A,$8D,$65,$07,$A9,$0A,$8D,$56,$06,$AD
-    .byte $5A,$06,$38,$E9,$10,$8D,$5A,$06,$4C,$82,$B5,$4C,$B8,$B5
+    LDA SplitTens               ; B503
+    CMP #$09                    ; B506
+    BEQ B17C_B541               ; B508
+    LDA RoadEntry               ; B50A
+    AND #$04                    ; B50D
+    BEQ B17C_B541               ; B50F
+    LDA RoadSquare              ; B511
+    CLC                         ; B514
+    ADC #$0A                    ; B515
+    TAX                         ; B517
+    LDA FieldGrid,X             ; B518
+    AND #$08                    ; B51B
+    BEQ B17C_B541               ; B51D
+    LDA FieldGrid,X             ; B51F
+    AND #$F7                    ; B522
+    STA RoadEntry               ; B524
+    LDA RoadSquare              ; B527
+    CLC                         ; B52A
+    ADC #$0A                    ; B52B
+    STA RoadSquare              ; B52D
+    LDA #$09                    ; B530
+    STA VanFrame                ; B532
+    LDA VanY                    ; B535
+    CLC                         ; B538
+    ADC #$10                    ; B539
+    STA VanY                    ; B53B
+    JMP B17C_B582               ; B53E
+B17C_B541:
+    LDA SplitTens               ; B541
+    CMP #$00                    ; B544
+    BEQ B17C_B57F               ; B546
+    LDA RoadEntry               ; B548
+    AND #$08                    ; B54B
+    BEQ B17C_B57F               ; B54D
+    LDA RoadSquare              ; B54F
+    SEC                         ; B552
+    SBC #$0A                    ; B553
+    TAX                         ; B555
+    LDA FieldGrid,X             ; B556
+    AND #$04                    ; B559
+    BEQ B17C_B57F               ; B55B
+    LDA FieldGrid,X             ; B55D
+    AND #$FB                    ; B560
+    STA RoadEntry               ; B562
+    LDA RoadSquare              ; B565
+    SEC                         ; B568
+    SBC #$0A                    ; B569
+    STA RoadSquare              ; B56B
+    LDA #$0A                    ; B56E
+    STA VanFrame                ; B570
+    LDA VanY                    ; B573
+    SEC                         ; B576
+    SBC #$10                    ; B577
+    STA VanY                    ; B579
+    JMP B17C_B582               ; B57C
+B17C_B57F:
+    JMP B17C_B5B8               ; B57F
 B17C_B582:
     LDA RoadSquare              ; B582
     CMP #$63                    ; B585

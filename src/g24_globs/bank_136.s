@@ -1,5 +1,5 @@
 ; Globs -- bank $136, file $26C000-$26DFFF, CPU $C000-$DFFF
-; code 4059 bytes, CPU data 785, graphics 0, untouched 3479
+; code 4065 bytes, CPU data 785, graphics 0, untouched 3479
 .segment "BANK_136"
 
     .byte $06
@@ -1966,7 +1966,7 @@ RunLevelEntry:
     .word StartLevel4           ; DA48
     .word SkipLevelEntry7       ; DA4A
 ; data region $26DA4C-$26DA4D (table): entry 8 (word $DAFF) of the jump table after JSR JumpTableA at $DA39, indexed by LevelIndex $0690 = MatchTens (set at $C899 each time the matches counter passes a ten); its target $DAFF (LDA #$01 / STA $0693 / RTS) turns the level entries off; not reached in recorded play
-    .byte $FF,$DA
+    .word LDAFF                 ; DA4C
 LDA4E:
     RTS                         ; DA4E
 StartLevel1:
@@ -2064,10 +2064,11 @@ SkipLevelEntry5:
     LDA #$00                    ; DAF9
     STA LevelEntryPending       ; DAFB
     RTS                         ; DAFE
+LDAFF:
 ; data region $26DAFF-$26DAFF (code): bank 136 $DAFF: first byte (LDA opcode) of LDA #$01 / STA $0693 / RTS at $DAFF, entry 8 (word $DAFF at $DA4C) of the jump table after JSR JumpTableA at $DA39 in RunLevelEntry, indexed by the level index $0690 (the entry is noted at $DA4C; index 8 is not reached in the recordings); the read flag in the log is only the discarded read of the page-crossing BCC at $DA0C; the bytes after it are noted at $DB00
-    .byte $A9
-; data region $26DB00-$26DB04 (code): code reachable from executed code but not decoded: jump table entry after JSR at $DA39
-    .byte $01,$8D,$93,$06,$60
+    LDA #$01                    ; DAFF
+    STA LevelEntryOff           ; DB01
+    RTS                         ; DB04
 StickBall:
 ; tests the cells at X-4, Y+4, X-4 again and Y-4 of the ball, then the diagonal cell towards the centre for its quadrant; a filled cell makes the ball stick (StickBallAtCell)
     LDA BallX                   ; DB05

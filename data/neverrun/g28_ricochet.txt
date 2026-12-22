@@ -1,0 +1,103 @@
+; Ricochet: verdicts on decoded code that no recording ran (see README.md)
+2A86F4 2A86F7 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A87BA 2A87EA dead ; read: sound driver: used only by sounds that no code of Ricochet requests
+2A8832 2A8839 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8862 2A8886 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A888D 2A8895 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A88B5 2A88C5 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A88E7 2A88F0 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8929 2A892B dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8958 2A8966 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A896C 2A89B1 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A89E2 2A89EA dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A89F6 2A8A02 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8A07 2A8A31 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8A47 2A8A4A dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8A54 2A8A59 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8A62 2A8B4E dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8B81 2A8C40 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8CC5 2A8CCF dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8CD3 2A8CD7 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8CE1 2A8CE2 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8D2D 2A8D33 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8D5C 2A8D5E dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8D6F 2A8D70 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8D73 2A8DA1 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8DAF 2A8DB7 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8DB8 2A8DD4 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8E60 2A8E63 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8E6A 2A8E76 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8E8E 2A8E96 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8EDA 2A8F20 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8F27 2A8F38 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8F39 2A8F4C dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8F72 2A8F86 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8FB5 2A8FB9 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A8FD9 2A8FDC dead ; read: sound driver: used only by sounds that no code of Ricochet requests
+2A9028 2A9034 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A9039 2A903D dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A9059 2A905E dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A90AF 2A90DC dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A90E5 2A90F2 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A90F6 2A9106 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A911B 2A91BD dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A922E 2A9231 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A9251 2A925C dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A9276 2A92C1 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A9323 2A9329 dead ; read: sound driver: used only by sounds that no code of Ricochet requests
+2A932D 2A9336 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A9346 2A9353 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A93A2 2A93B4 dead ; read: sound driver: no song or effect of Ricochet uses this command or note type
+2A93D4 2A93EB reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+2A93EB 2A93EE dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+2A93EE 2A9408 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+2A940D 2A9417 reachable ; read: counts how long the power button is held down (up to 255 frames)
+2A9445 2A9462 reachable ; read: three minutes without a button press, the unit switches itself off
+2AA347 2AA34A dead ; read: FindHitBrick: needs the other side of the test at $A345 (LDA $063E / AND #$F0 CMP #$00), which the values stored by this game never give
+2AA407 2AA413 reachable ; read: Ricochet: the ball hits a corner of a brick from this direction
+2AA44E 2AA451 dead ; read: FindHitBrick: needs the other side of the test at $A44C (LDA $063E / AND #$F0 CMP #$00), which the values stored by this game never give
+2AA55D 2AA560 dead ; read: FindHitBrick: needs the other side of the test at $A55B (LDA $063E / CMP #$00), which the values stored by this game never give
+2AA8C7 2AA8CA dead ; read: Ricochet: ball direction other than 0 to 3; only those are stored
+2AA987 2AA9D8 dead ; read: second and later rows of a block revealed row by row; every caller asks for one row
+2ACB0E 2ACB16 reachable ; read: Ricochet: the player clears the last level, back to the start of the game
+2ACDE5 2ACDE8 reachable ; read: Ricochet: A or B pressed on the end picture after the last level
+2ACE7B 2ACE7E undetermined ; read: Ricochet: the ball is left of the brick area (X below 8); whether the wall lets it get there was not checked
+2ACE8C 2ACE8F undetermined ; read: Ricochet: the ball is right of the brick area (X $F8 or more); whether the wall lets it get there was not checked
+2AD2C9 2AD2DF reachable ; read: the widest paddle (size 4), after a third "wider paddle" item in a row
+2AD333 2AD34D dead ; read: Ricochet: brick type $11 on loading a level; the layouts hold only types 0 to 5, 8 and 9
+2AD428 2AD42B dead ; read: Ricochet: handler for an empty brick cell; the caller leaves before the jump table for type 0
+2AD53C 2AD53F reachable ; read: Ricochet: the strong ball breaks a type 5 brick
+2AD55E 2AD561 reachable ; read: Ricochet: the strong ball breaks a type 6 brick
+2AD614 2AD61F dead ; read: Ricochet: handlers for brick types 10 and 11; no layout or hit handler produces them
+2AD7CD 2AD7DC reachable ; read: Ricochet: ten or more balls left
+2AD846 2AD850 reachable ; read: the tenth level is cleared, which ends the game
+2ADBC7 2ADC35 dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0
+2AE53A 2AE56E dead ; read: nothing in Ricochet calls, jumps to or points to this code (CopyMemory)
+2AE5D0 2AE5FE dead ; read: nothing in Ricochet calls, jumps to or points to this code
+2AE619 2AE622 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+2AE65F 2AE67B dead ; read: nothing in Ricochet calls, jumps to or points to this code (SetStateMajor)
+2AE6E5 2AE6F0 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+2AE721 2AE7C4 dead ; read: NmiVramBurst: needs the other side of the test at $E71F (LDA $87 / AND #$10), and $87 only ever holds $0
+2AE7CB 2AE7FA dead ; read: NmiVramBurstColumn: needs the other side of the test at $E7C9 (LDA $87 / AND #$20), and $87 only ever holds $0
+2AE7FA 2AE869 dead ; read: map column upload in the vertical blank: needs bit 5 of $87, which is only ever 0 in Ricochet
+2AE869 2AE8CF dead ; read: nothing in Ricochet calls, jumps to or points to this code (GetScrolledTileAddress)
+2AE8E7 2AE965 dead ; read: nothing in Ricochet calls, jumps to or points to this code (Multiply8x8)
+2AE989 2AE991 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+2AE9B3 2AE9D1 dead ; read: nothing in Ricochet calls, jumps to or points to this code
+2AE9E7 2AE9F5 dead ; read: nothing in Ricochet calls, jumps to or points to this code (SetSprites8x16)
+2AEA1F 2AEA56 dead ; read: nothing in Ricochet calls, jumps to or points to this code
+2AEA88 2AEA92 dead ; read: table index of 128 or more: the pointer table at $C001 has at most 2 entries
+2AEAE2 2AEAF8 dead ; read: background bank correction for $2010 bit 4 on: no stage or map record of the game sets that bit
+2AEC08 2AEC18 dead ; read: nametable layout 0: no stage record of the game uses it
+2AEC37 2AEC66 dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+2AEF2F 2AEF32 dead ; read: next attribute row of a screen block: every block Ricochet copies this way is two tiles in that direction
+2AEF61 2AF139 dead ; read: nothing in Ricochet calls, jumps to or points to this code (LoadMap)
+2AF147 2AF3B8 dead ; read: nothing in Ricochet calls, jumps to or points to this code
+2AF4A1 2AF9DF dead ; read: nothing in Ricochet calls, jumps to or points to this code
+2AF9FF 2AFAE3 dead ; read: nothing in Ricochet calls, jumps to or points to this code (DrawObjects)
+2AFB01 2AFB0C dead ; read: SetSpriteChrBanks: needs the other side of the test at $FAFF (LDA $24 / AND #$08), and $24 only ever holds $0, $4, $6, $40, $44, $46
+2AFB42 2AFBFA dead ; read: nothing in Ricochet calls, jumps to or points to this code (SetObjectPalettes)
+2AFC38 2AFC3D undetermined ; read: hides a sprite tile that wraps round the side of the screen; whether a sprite comes close enough to the edge was not settled
+2AFD21 2AFD2B dead ; read: table index of 128 or more: the pointer table at $8001 has at most 38 entries
+2AFF42 2AFF55 dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+2AFF56 2AFF7F dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on

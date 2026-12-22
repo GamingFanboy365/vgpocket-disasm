@@ -1,0 +1,125 @@
+; Sub Hunter: verdicts on decoded code that no recording ran (see README.md)
+3F684B 3F684E dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6911 3F6941 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6989 3F6990 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F69B9 3F69DD dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F69E4 3F69EC dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6A0C 3F6A1C dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6A3E 3F6A47 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6A80 3F6A82 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6AAF 3F6ABD dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6AC3 3F6B08 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6B39 3F6B41 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6B4D 3F6B59 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6B5E 3F6B88 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6B9E 3F6BA1 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6BAB 3F6BB0 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6BB9 3F6CA5 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6CD8 3F6D0F dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6D28 3F6D2C dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6D34 3F6D97 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6E1C 3F6E26 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6E2A 3F6E2E dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6E38 3F6E39 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6E84 3F6E8A dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6EB3 3F6EB5 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6EC6 3F6EC7 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6ECA 3F6EF8 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6F06 3F6F0E dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6F0F 3F6F2B dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6FB7 3F6FBA dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6FC1 3F6FCD dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6FE5 3F6FED dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F7031 3F7077 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F707E 3F708F dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F7090 3F70A3 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F70C9 3F70DD dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F710C 3F7110 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F7130 3F7133 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F717F 3F718B dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F7190 3F7194 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F71B0 3F71B5 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F7206 3F7265 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F7272 3F7314 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F7385 3F7388 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F73A8 3F73B3 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F73CD 3F7418 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F747A 3F7480 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F7484 3F748D dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F749D 3F74AA dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F74CF 3F74EF dead ; read: sound driver: stop request; the only one is made at power-on and replaced before the driver's first frame
+3F74F9 3F750B dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F752B 3F7542 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+3F7542 3F7545 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+3F7545 3F755F reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+3F7564 3F756E reachable ; read: counts how long the power button is held down (up to 255 frames)
+3F759C 3F75B9 reachable ; read: three minutes without a button press, the unit switches itself off
+3FA559 3FA55A dead ; read: Sub Hunter: the search for the board row of a placed submarine finds nothing; a placed submarine always stands on a cell
+3FA869 3FA86A dead ; read: Sub Hunter: overlap test for a submarine number other than the four; only 0 to 3 are used
+3FAB2F 3FAB30 dead ; read: Sub Hunter: the search for the board cell of a placed submarine runs past the last cell; a placed submarine always stands on a cell
+3FAB33 3FAB34 dead ; read: Sub Hunter: RTS behind a JMP, nothing leads to it
+3FAB63 3FAB64 dead ; read: Sub Hunter: hit entry of an empty or already hit cell; the routine is called only for a hit
+3FAC82 3FAC83 undetermined ; read: Sub Hunter: the search along the submarine's cells ends without the hit cell; whether that can happen was not checked
+3FADFA 3FAE03 reachable ; read: Sub Hunter: the end animation is over, back to the title
+3FAE1E 3FAE1F dead ; read: Sub Hunter: settings of level 0; the level number is raised to 1 or more first
+3FB083 3FB084 dead ; read: StateMajor5: entry of the jump table at $AED9 for an index that never comes up
+3FB2FD 3FB2FE undetermined ; read: Sub Hunter: the selected list entry is not drawn in battle phase 1; whether the caller runs in that phase was not checked
+3FB406 3FB40F reachable ; read: Sub Hunter: the cursor is on none of the four submarines
+3FB6FE 3FB6FF dead ; read: Sub Hunter: RTS behind a JMP, nothing leads to it
+3FB818 3FB819 undetermined ; read: Sub Hunter: the search for the shot's cell ends without a match; whether that can happen was not checked
+3FBA54 3FBA55 dead ; read: Sub Hunter: hit entry of an empty or already hit cell; the routine is called only for a hit
+3FBE9C 3FBEA0 reachable ; read: Sub Hunter: a sunk submarine that was placed upright is drawn
+3FC11D 3FC152 dead ; read: nothing in Sub Hunter calls, jumps to or points to this code
+3FC18F 3FC199 dead ; read: table index of 128 or more: the pointer table at $C001 has at most 2 entries
+3FC1E9 3FC1FF dead ; read: background bank correction for $2010 bit 4 on: no stage or map record of the game sets that bit
+3FC33E 3FC36D dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+3FC4B3 3FC645 dead ; read: nothing in Sub Hunter calls, jumps to or points to this code (QueueScreenBlockX2_2)
+3FC734 3FC745 reachable ; read: Sub Hunter: the first object of a pair is above the second
+3FC773 3FC779 reachable ; read: Sub Hunter: the two objects overlap in one direction
+3FC77A 3FC7DD dead ; read: RecordHit and an uncalled loop; the cross-hair is removed before a submarine or a shot appears at its place, and slots 9-13 stay empty, so no hit test succeeds
+3FC801 3FC804 reachable ; read: Sub Hunter: the cursor overlaps an object of slots 2-8
+3FC82B 3FC836 dead ; read: Sub Hunter: hit test against slots 9-13; the objects put there have hit class 0
+3FC841 3FC873 dead ; read: hit test between slots 2-8 and slot 14; nothing calls or points to it
+3FC88F 3FC89A dead ; read: Sub Hunter: hit test against slots 9-13; the objects put there have hit class 0
+3FC8EB 3FC8F3 reachable ; read: clears the hit marks left from this frame's collisions
+3FE039 3FE06D dead ; read: nothing in Sub Hunter calls, jumps to or points to this code (CopyMemory)
+3FE0A6 3FE0B1 dead ; read: nothing in Sub Hunter calls, jumps to or points to this code (WaitVBlankEnd)
+3FE0CF 3FE0FD dead ; read: nothing in Sub Hunter calls, jumps to or points to this code (UploadPaletteAlt)
+3FE118 3FE121 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+3FE165 3FE17A dead ; read: nothing in Sub Hunter calls, jumps to or points to this code (NextStateMajor)
+3FE222 3FE2C5 dead ; read: NmiVramBurst: needs the other side of the test at $E220 (LDA $87 / AND #$10), and $87 only ever holds $0
+3FE2CC 3FE2FB dead ; read: NmiVramBurstColumn: needs the other side of the test at $E2CA (LDA $87 / AND #$20), and $87 only ever holds $0
+3FE2FB 3FE36A dead ; read: map column upload in the vertical blank: needs bit 5 of $87, which is only ever 0 in Sub Hunter
+3FE36A 3FE3D0 dead ; read: nothing in Sub Hunter calls, jumps to or points to this code (GetScrolledTileAddress)
+3FE3EC 3FE3F4 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+3FE3FA 3FE47C dead ; read: nothing in Sub Hunter calls, jumps to or points to this code (Multiply8x8)
+3FE8FE 3FE93A dead ; read: the kernel's pause routine is not called in Sub Hunter
+3FE93A 3FE93B dead ; read: early return of EVTCVTFun when a slot has no action change pending; its only caller already tests the same bit
+3FE953 3FE95D dead ; read: table index of 128 or more: the pointer table at $A001 has at most 10 entries
+3FE992 3FE999 dead ; read: action number of 128 or more: no object type has that many actions
+3FEB0F 3FEB24 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+3FEB38 3FEB88 dead ; read: acceleration taken from an object flag bit ($10) that no object record or code of this game sets
+3FEBCC 3FEBE1 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+3FEBF5 3FEC5D dead ; read: acceleration taken from an object flag bit ($08) that no object record or code of this game sets
+3FEC8E 3FEC99 dead ; read: nothing in Sub Hunter calls, jumps to or points to this code
+3FECB2 3FECB7 dead ; read: negative speed: no action record this game uses has one
+3FECCA 3FECCF dead ; read: negative speed: no action record this game uses has one
+3FEE26 3FEE8F dead ; read: nothing in Sub Hunter calls, jumps to or points to this code
+3FEEB5 3FEEB6 dead ; read: nothing in Sub Hunter calls, jumps to or points to this code
+3FEEE1 3FEFD5 dead ; read: nothing in Sub Hunter calls, jumps to or points to this code
+3FEFE2 3FF147 dead ; read: nothing in Sub Hunter calls, jumps to or points to this code
+3FF23F 3FF249 dead ; read: nothing in Sub Hunter calls, jumps to or points to this code
+3FF24B 3FF281 dead ; read: nothing in Sub Hunter calls, jumps to or points to this code
+3FF2B6 3FF31C dead ; read: nothing in Sub Hunter calls, jumps to or points to this code
+3FF36E 3FF43B dead ; read: nothing in Sub Hunter calls, jumps to or points to this code
+3FF457 3FF480 dead ; read: nothing in Sub Hunter calls, jumps to or points to this code
+3FF487 3FF494 dead ; read: nothing in Sub Hunter calls, jumps to or points to this code
+3FF519 3FF523 dead ; read: table index of 128 or more: the pointer table at $9000 has at most 31 entries
+3FF5AB 3FF5B9 dead ; read: sprite bank correction for $2010 bit 3 off: the game sets that bit at the start and never clears it
+3FF6D8 3FF6DD undetermined ; read: hides a sprite tile that wraps round the side of the screen; whether a sprite comes close enough to the edge was not settled
+3FF7B3 3FF7CF dead ; read: nothing in Sub Hunter calls, jumps to or points to this code (DrawSpriteByIndex)
+3FF7FC 3FF862 dead ; read: nothing in Sub Hunter calls, jumps to or points to this code (CopyPaletteBlock)
+3FF9BE 3FF9E0 dead ; read: nothing in Sub Hunter calls, jumps to or points to this code (AllEVTDispFun)
+3FFA80 3FFA93 dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+3FFA94 3FFABD dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on
+3FFAC3 3FFB31 dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0

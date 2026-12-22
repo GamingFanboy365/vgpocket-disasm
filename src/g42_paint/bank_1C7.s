@@ -1,5 +1,5 @@
 ; Paint -- bank $1C7, file $38E000-$38FFFF, CPU $E000-$FFFF
-; code 4969 bytes, CPU data 87, graphics 184, untouched 5236
+; code 4976 bytes, CPU data 87, graphics 184, untouched 5236
 .segment "BANK_1C7"
 
 ; data region $38E000-$38E000 (unused): bank 1C7 $E000: bank ID byte ($0E, the bank's offset in the module in 4 KB units, see $380000); nothing reads it (ReturnToMenu reads its stub bytes from $E001,Y with Y = 0)
@@ -2116,7 +2116,10 @@ SetObjectChrBanks:
     LDA LaunchChrBase           ; F4D4
     ASL A                       ; F4D6
     CLC                         ; F4D7
-    .byte $69,$01,$18,$65,$00,$85,$00
+    ADC #$01                    ; F4D8
+    CLC                         ; F4DA
+    ADC $00                     ; F4DB
+    STA $00                     ; F4DD
 LF4DF:
     LDA Reg2010_Shadow          ; F4DF
     AND #$08                    ; F4E1

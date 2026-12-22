@@ -1,5 +1,5 @@
 ; Egg Catcher -- bank $185, file $30A000-$30BFFF, CPU $A000-$BFFF
-; code 2882 bytes, CPU data 336, graphics 0, untouched 5030
+; code 2882 bytes, CPU data 335, graphics 0, untouched 5027
 .segment "BANK_185"
 
 ; data region $30A000-$30A000 (unused): bank number byte $0A at the start of program bank 185 (the program banks start with $08, $0A, $01, $0E); no code reads $A000 (no operand, data word or immediate lo/hi pair for it in banks 180-187)

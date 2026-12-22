@@ -1,5 +1,5 @@
 ; Earth'sstarfighter -- bank $05F, file $0BE000-$0BFFFF, CPU $E000-$FFFF
-; code 6610 bytes, CPU data 518, graphics 0, untouched 1753
+; code 6765 bytes, CPU data 534, graphics 0, untouched 1277
 .segment "BANK_05F"
 
 CountDownWaitTimer:
@@ -487,24 +487,59 @@ LE3AA:
     JSR MapRoundBank            ; E3C9
     RTS                         ; E3CC
 LE3CD:
-    .byte $20,$83,$C0,$A9,$70,$85,$46,$85,$48,$A9,$38,$85,$40,$20,$EE,$FA
-    .byte $A9,$70,$85,$46,$A9,$60,$85,$48,$A9
-; data region $0BE3E6-$0BE3EF (code): player 2 round-1 intro handler tail (DrawRoundIntroMessage $E2A7 -> LE2BD by CurrentPlayer -> LE38D -> LE3A0)
-    .byte $4B,$85,$40,$20,$EE,$FA,$20,$AB,$ED,$60
+; data region $0BE3CD-$0BE3EF (code): bank 05F $E3CD: player 2 round intro handler for Round 1 (entry 1 of the jump table $E3A0, read at $E392/$E397 with Y = Round * 2): JSR $C083, the ship and message data, LDA #$4B / STA $40 / JSR $FAEE / JSR $EDAB / RTS
+    JSR ResetBank8000           ; E3CD
+    LDA #$70                    ; E3D0
+    STA MetaspriteX             ; E3D2
+    STA MetaspriteY             ; E3D4
+    LDA #$38                    ; E3D6
+    STA MetaspriteNumber        ; E3D8
+    JSR DrawMetasprite          ; E3DA
+    LDA #$70                    ; E3DD
+    STA MetaspriteX             ; E3DF
+    LDA #$60                    ; E3E1
+    STA MetaspriteY             ; E3E3
+    LDA #$4B                    ; E3E5
+    STA MetaspriteNumber        ; E3E7
+    JSR DrawMetasprite          ; E3E9
+    JSR MapRoundBank            ; E3EC
+    RTS                         ; E3EF
 LE3F0:
-    .byte $20,$83,$C0,$A9,$70,$85,$46,$85,$48,$A9,$38,$85,$40,$20,$EE,$FA
-    .byte $A9,$70,$85,$46,$A9,$60,$85,$48,$A9
-; data region $0BE409-$0BE40A (code): player 2 round-2 intro handler (reached through LE3A0)
-    .byte $4C,$85
-; data region $0BE40B-$0BE40B (code): bank 05F $E40B: operand of STA $40 at $E40A in the player 2 round-2 intro handler $E3F0-$E412 (entry 2 of the jump table $E3A0, read at $E392/$E397 with Y = Round * 2); the bytes before and after it are the code regions at $0BE409 and $0BE40C (LDA #$4C / STA $40 / JSR $FAEE / JSR $EDAB / RTS); no recording has player 2 start round 2; its CPU-read flag alone is the discarded wrong-page read of the taken BNE at $E4FB (target $E50B)
-    .byte $40
-; data region $0BE40C-$0BE412 (code): player 2 round-2 intro handler tail: JSR $FAEE / JSR $EDAB / RTS
-    .byte $20,$EE,$FA,$20,$AB,$ED,$60
+; data region $0BE3F0-$0BE412 (code): bank 05F $E3F0: the same handler for Round 2 (entry 2 of $E3A0), with LDA #$4C / STA $40
+    JSR ResetBank8000           ; E3F0
+    LDA #$70                    ; E3F3
+    STA MetaspriteX             ; E3F5
+    STA MetaspriteY             ; E3F7
+    LDA #$38                    ; E3F9
+    STA MetaspriteNumber        ; E3FB
+    JSR DrawMetasprite          ; E3FD
+    LDA #$70                    ; E400
+    STA MetaspriteX             ; E402
+    LDA #$60                    ; E404
+    STA MetaspriteY             ; E406
+    LDA #$4C                    ; E408
+    STA MetaspriteNumber        ; E40A
+    JSR DrawMetasprite          ; E40C
+    JSR MapRoundBank            ; E40F
+    RTS                         ; E412
 LE413:
-    .byte $20,$83,$C0,$A9,$70,$85,$46,$85,$48,$A9,$38,$85,$40,$20,$EE,$FA
-    .byte $A9,$70,$85,$46,$A9,$60,$85,$48,$A9
-; data region $0BE42C-$0BE435 (code): player 2 round-3 intro handler tail (reached through LE3A0)
-    .byte $4D,$85,$40,$20,$EE,$FA,$20,$AB,$ED,$60
+; data region $0BE413-$0BE435 (code): bank 05F $E413: the same handler for Round 3 (entry 3 of $E3A0), with LDA #$4D / STA $40
+    JSR ResetBank8000           ; E413
+    LDA #$70                    ; E416
+    STA MetaspriteX             ; E418
+    STA MetaspriteY             ; E41A
+    LDA #$38                    ; E41C
+    STA MetaspriteNumber        ; E41E
+    JSR DrawMetasprite          ; E420
+    LDA #$70                    ; E423
+    STA MetaspriteX             ; E425
+    LDA #$60                    ; E427
+    STA MetaspriteY             ; E429
+    LDA #$4D                    ; E42B
+    STA MetaspriteNumber        ; E42D
+    JSR DrawMetasprite          ; E42F
+    JSR MapRoundBank            ; E432
+    RTS                         ; E435
 LE436:
     .byte $20,$83,$C0,$A9,$70,$85,$46,$85,$48,$A9,$38,$85,$40,$20,$EE,$FA
     .byte $A9,$70,$85,$46,$A9,$60,$85,$48,$A9
@@ -570,7 +605,7 @@ LE492:
 LE4D4:
     RTS                         ; E4D4
 ReadDemoInput:
-; only when $0636 = 1: any real input ends it, else feeds $21/$23 from the input table at $E52C (code never seen running)
+; only when $0636 = 1: any real input ends it, else feeds $21/$23 from the input table at $E52C
     LDA DemoMode                ; E4D5
     CMP #$01                    ; E4D8
     BNE LE4D4                   ; E4DA
@@ -1094,7 +1129,7 @@ CheckNewMapRow:
 LE9D3:
     RTS                         ; E9D3
 StepScrollPosition:
-; $0543 bit 7 set: ScrollMapUp; clear: scroll Y $52/$53 += $0544 (code never seen running)
+; $0543 bit 7 set: ScrollMapUp; clear: scroll Y $52/$53 += $0544 (only bit 7 set, up, is ever used)
     LDA ScrollDirection         ; E9D4
     BMI LE9DD                   ; E9D7
     JSR ScrollMapDown           ; E9D9
@@ -2848,9 +2883,15 @@ LF91C:
     JMP LF93B                   ; F923
 LF926:
 ; data region $0BF926-$0BF939 (code): rank 4/5 handlers for player 1 (words in LF8FB entries 4-5)
-    .byte $20,$83,$C0,$A9,$9C,$85,$48,$4C,$3B,$F9
+    JSR ResetBank8000           ; F926
+    LDA #$9C                    ; F929
+    STA MetaspriteY             ; F92B
+    JMP LF93B                   ; F92D
 LF930:
-    .byte $20,$83,$C0,$A9,$B4,$85,$48,$4C,$3B,$F9
+    JSR ResetBank8000           ; F930
+    LDA #$B4                    ; F933
+    STA MetaspriteY             ; F935
+    JMP LF93B                   ; F937
 ; data region $0BF93A-$0BF93A (unused): RTS after the JMP that ends the rank-5 handler: no branch or word gives $F93A
     .byte $60
 LF93B:
@@ -2890,7 +2931,10 @@ LF96A:
     JMP LF99C                   ; F971
 LF974:
 ; data region $0BF974-$0BF97D (code): rank 2 handler for player 2 (word in LF95D)
-    .byte $20,$83,$C0,$A9,$6C,$85,$48,$4C,$9C,$F9
+    JSR ResetBank8000           ; F974
+    LDA #$6C                    ; F977
+    STA MetaspriteY             ; F979
+    JMP LF99C                   ; F97B
 LF97E:
     JSR ResetBank8000           ; F97E
     LDA #$84                    ; F981
@@ -2898,9 +2942,15 @@ LF97E:
     JMP LF99C                   ; F985
 LF988:
 ; data region $0BF988-$0BF99B (code): rank 4/5 handlers for player 2 (words in LF95D entries 4-5)
-    .byte $20,$83,$C0,$A9,$9C,$85,$48,$4C,$9C,$F9
+    JSR ResetBank8000           ; F988
+    LDA #$9C                    ; F98B
+    STA MetaspriteY             ; F98D
+    JMP LF99C                   ; F98F
 LF992:
-    .byte $20,$83,$C0,$A9,$B4,$85,$48,$4C,$9C,$F9
+    JSR ResetBank8000           ; F992
+    LDA #$B4                    ; F995
+    STA MetaspriteY             ; F997
+    JMP LF99C                   ; F999
 LF99C:
     LDA #$28                    ; F99C
     STA MetaspriteX             ; F99E

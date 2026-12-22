@@ -1,5 +1,5 @@
 ; Road Race -- bank $0BE, file $17C000-$17DFFF, CPU $C000-$DFFF
-; code 2932 bytes, CPU data 438, graphics 0, untouched 4881
+; code 2932 bytes, CPU data 437, graphics 0, untouched 4823
 .segment "BANK_0BE"
 
     .byte $0E
@@ -1129,7 +1129,7 @@ LC9C4:
     BCC LC96C                   ; C9C7
     RTS                         ; C9C9
 CarryScoreDigits:
-; digits $074F-$0752 checked for 10 (the carry itself is not decoded)
+; digits $074F-$0752 checked for 10
     LDX #$00                    ; C9CA
 LC9CC:
     LDA ScoreDigits+1,X         ; C9CC
@@ -1483,7 +1483,7 @@ LCC6B:
 LCC70:
     RTS                         ; CC70
 CheckPauseButton:
-; Start, unless crashing (the pause itself is not decoded)
+; Start, unless crashing
     LDA CarSprite               ; CC71
     CMP #$17                    ; CC74
     BCS LCCB9                   ; CC76

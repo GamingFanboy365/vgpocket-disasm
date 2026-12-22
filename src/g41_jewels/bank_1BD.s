@@ -1,5 +1,5 @@
 ; Jewels -- bank $1BD, file $37A000-$37BFFF, CPU $A000-$BFFF
-; code 4975 bytes, CPU data 480, graphics 0, untouched 2749
+; code 4975 bytes, CPU data 479, graphics 0, untouched 2742
 .segment "BANK_1BD"
 
 ; data region $37A000-$37A000 (unused): bank number byte: the first byte of each of the module's last banks holds the bank's offset in the module in 4 KB units ($1BD: $0A, $1BF: $0E; $1B9 holds $00 and $1BA $FF, graphics); nothing reads it; the object type table follows at $A001
@@ -1399,7 +1399,7 @@ B1BD_AC23:
     JSR RecordMatchRight        ; AC2A
     RTS                         ; AC2D
 CountMatchRight:
-; counts equal jewels to the right of cell $0584 in $05A2; at three or more: records them ($AD47, never run in testing)
+; counts equal jewels to the right of cell $0584 in $05A2; at three or more: records them ($AD47)
     LDY CursorCell              ; AC2E
     LDA Well,Y                  ; AC31
     BEQ B1BD_AC23               ; AC34
@@ -2304,7 +2304,7 @@ B1BD_B3BB:
 B1BD_B3E2:
     RTS                         ; B3E2
 HandleBombPiece:
-; if $059E is set: clears it and puts every cell holding the landed kind ($0586) into the match list (never run in testing)
+; if $059E is set: clears it and puts every cell holding the landed kind ($0586) into the match list
     LDA BombPending             ; B3E3
     BEQ B1BD_B3E2               ; B3E6
     LDA #$00                    ; B3E8

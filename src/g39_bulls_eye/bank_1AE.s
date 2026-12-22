@@ -1,5 +1,5 @@
 ; Bulls-eye -- bank $1AE, file $35C000-$35DFFF, CPU $C000-$DFFF
-; code 4634 bytes, CPU data 2218, graphics 0, untouched 4759
+; code 4647 bytes, CPU data 2218, graphics 0, untouched 4759
 .segment "BANK_1AE"
 
     .incbin "baserom.bin", $35C000, $0800   ; 100% read by CPU
@@ -2409,15 +2409,18 @@ SpawnMapRecordSlots1to11:
     JSR SpawnObjectSlots1to11   ; D9F7
     RTS                         ; D9FA
 SpawnMapRecordSlot15:
-; keeps the low 6 bits of $0C0A, record at $0C02, EmptyRoutine, then the spawn at $EB68 ($06 = $0F, $07 = $10, SpawnObject); the tail is not decoded
+; keeps the low 6 bits of $0C0A, record at $0C02, EmptyRoutine, then the spawn at $EB68 ($06 = $0F, $07 = $10, SpawnObject); dead code: the game loads no object map
     LDA SpawnHitClass           ; D9FB
     AND #$3F                    ; D9FE
     STA SpawnHitClass           ; DA00
     LDA #$02                    ; DA03
 ; data region $35DA05-$35DA05 (code): bank 1AE $DA05: the opcode of STA $04 at $DA05, the instruction after the decoded LDA #$02 at $DA03; the next line holds its operand and the code after it. Its only read flag is the wrong-page dummy read of the taken BPL $DB05 at $DAF2
-    .byte $85
-; data region $35DA06-$35DA11 (code): code reachable from executed code but not decoded: LDA fall-through at $DA03, reached by BNE fall-through at $D8EA
-    .byte $04,$A9,$0C,$85,$05,$20,$32,$EC,$20,$68,$EB,$60
+    STA $04                     ; DA05
+    LDA #$0C                    ; DA07
+    STA $05                     ; DA09
+    JSR EmptyRoutine            ; DA0B
+    JSR SpawnObjectSlot15       ; DA0E
+    RTS                         ; DA11
 SpawnMapRecordSlot12:
 ; keeps the low nibble of $0C0A, record at $0C02, EmptyRoutine, SpawnObjectSlot12
     LDA SpawnHitClass           ; DA12

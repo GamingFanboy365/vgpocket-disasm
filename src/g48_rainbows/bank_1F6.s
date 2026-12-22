@@ -1,5 +1,5 @@
 ; Rainbows -- bank $1F6, file $3EC000-$3EDFFF, CPU $C000-$DFFF
-; code 1749 bytes, CPU data 185, graphics 0, untouched 6403
+; code 1749 bytes, CPU data 206, graphics 0, untouched 6269
 .segment "BANK_1F6"
 
 ; data region $3EC000-$3EC000 (unused): bank 1F6 $C000: bank number byte ($06, the bank's index in the module); no instruction or recording reads it

@@ -1,5 +1,5 @@
 ; Quick Shot -- bank $08F, file $11E000-$11FFFF, CPU $E000-$FFFF
-; code 3958 bytes, CPU data 87, graphics 0, untouched 5237
+; code 4076 bytes, CPU data 84, graphics 0, untouched 5227
 .segment "BANK_08F"
 
 ; data region $11E000-$11E000 (unused): bank 08F $E000: bank number byte $1E (twice the bank's place in the module, the value the game stores in Addr8000Bank for MapRom8000, which halves it); never read in the recordings and no absolute operand for it in the module's code
@@ -379,7 +379,7 @@ NmiVramBurst:
 LE2C5:
     RTS                         ; E2C5
 UploadMapColumn:
-; NMI: when $87 bit 5 is set (never seen), clears it and copies 30 bytes from the stack page to PPU address $8A/$8B with the +32 increment
+; NMI: when $87 bit 5 is set (never: dead code), clears it and copies 30 bytes from the stack page to PPU address $8A/$8B with the +32 increment
     LDA MapScrollRequest        ; E2C6
     AND #$20                    ; E2C8
     BEQ LE2C5                   ; E2CA
@@ -408,13 +408,62 @@ UploadMapColumn:
     STA PPUDATA                 ; E2F7
     PLA                         ; E2FA
 ; data region $11E2FB-$11E369 (code): code that decoded code at $E2FA (bank 08F) branches, falls or calls into; not decoded by disasm.py
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$A6,$39,$9A,$60
+    STA PPUDATA                 ; E2FB
+    PLA                         ; E2FE
+    STA PPUDATA                 ; E2FF
+    PLA                         ; E302
+    STA PPUDATA                 ; E303
+    PLA                         ; E306
+    STA PPUDATA                 ; E307
+    PLA                         ; E30A
+    STA PPUDATA                 ; E30B
+    PLA                         ; E30E
+    STA PPUDATA                 ; E30F
+    PLA                         ; E312
+    STA PPUDATA                 ; E313
+    PLA                         ; E316
+    STA PPUDATA                 ; E317
+    PLA                         ; E31A
+    STA PPUDATA                 ; E31B
+    PLA                         ; E31E
+    STA PPUDATA                 ; E31F
+    PLA                         ; E322
+    STA PPUDATA                 ; E323
+    PLA                         ; E326
+    STA PPUDATA                 ; E327
+    PLA                         ; E32A
+    STA PPUDATA                 ; E32B
+    PLA                         ; E32E
+    STA PPUDATA                 ; E32F
+    PLA                         ; E332
+    STA PPUDATA                 ; E333
+    PLA                         ; E336
+    STA PPUDATA                 ; E337
+    PLA                         ; E33A
+    STA PPUDATA                 ; E33B
+    PLA                         ; E33E
+    STA PPUDATA                 ; E33F
+    PLA                         ; E342
+    STA PPUDATA                 ; E343
+    PLA                         ; E346
+    STA PPUDATA                 ; E347
+    PLA                         ; E34A
+    STA PPUDATA                 ; E34B
+    PLA                         ; E34E
+    STA PPUDATA                 ; E34F
+    PLA                         ; E352
+    STA PPUDATA                 ; E353
+    PLA                         ; E356
+    STA PPUDATA                 ; E357
+    PLA                         ; E35A
+    STA PPUDATA                 ; E35B
+    PLA                         ; E35E
+    STA PPUDATA                 ; E35F
+    PLA                         ; E362
+    STA PPUDATA                 ; E363
+    LDX NmiSavedSP              ; E366
+    TXS                         ; E368
+    RTS                         ; E369
 GetScrolledTileAddress:
 ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
 ; library code that never runs (static decode, see tools/libcode.py)
@@ -1594,9 +1643,10 @@ SetObjectChrBanks:
     LDA LaunchChrBase           ; F59D
     ASL A                       ; F59F
     CLC                         ; F5A0
-    .byte $69
-; data region $11F5A2-$11F5A7 (code): code that decoded code at $F5A0 (bank 08F) branches, falls or calls into; not decoded by disasm.py
-    .byte $01,$18,$65,$00,$85,$00
+    ADC #$01                    ; F5A1
+    CLC                         ; F5A3
+    ADC $00                     ; F5A4
+    STA $00                     ; F5A6
 LF5A8:
     LDA Reg2010_Shadow          ; F5A8
     AND #$08                    ; F5AA

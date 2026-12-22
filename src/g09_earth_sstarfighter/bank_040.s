@@ -1,5 +1,5 @@
 ; Earth'sstarfighter -- bank $040, file $080000-$081FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 3702, graphics 128, untouched 4474
+; code 0 bytes, CPU data 3807, graphics 128, untouched 4369
 .segment "BANK_040"
 
 Bank040 = *                  ; bank start, for the .assert lines below

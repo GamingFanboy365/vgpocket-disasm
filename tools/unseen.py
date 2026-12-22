@@ -45,10 +45,17 @@ def smoothness(rom, start, size, layout, flags=None, n=4000):
         eq += int((px[:, 1:] == px[:, :-1]).sum()) + int((px[1:] == px[:-1]).sum()); tot += 112
     return eq / tot if tot else 0
 
+def only_graphics(f, fetched=1):
+    """True for the flags of a bank that holds only graphics: the PPU fetched at least
+    `fetched` bytes of it, the CPU ran nothing there, and read at most one byte for every
+    64 fetched (a few games read a stray byte of their tiles)"""
+    n = int(((f & 8) != 0).sum())
+    return n >= fetched and not (f & 3).any() and int(((f & 4) != 0).sum()) * 64 <= n
+
 def chr_regions(rom, flags):
     """[(start, end)] of tiles that are graphics nobody displayed: picture-like
     tiles (the test used for the sheet) that no run fetched or read, inside
-    8 KB banks where the PPU fetched other tiles and the CPU read nothing.
+    8 KB banks that hold only graphics (only_graphics).
     Each game window is checked with its own tile layout."""
     out, done = [], set()
     windows = [(0, 0x80000)] + [vg.window(i) for i in range(50)]
@@ -59,7 +66,7 @@ def chr_regions(rom, flags):
         layout = max((8, 16), key=lambda l: smoothness(rom, start, size, l, seen, n=size // 32))
         for b in range(start, start + size, 0x2000):
             f = flags[b:b + 0x2000]
-            if not (f & 8).any() or (f & 7).any(): continue
+            if not only_graphics(f): continue
             for t in range(b, b + 0x2000, 32):
                 if flags[t:t + 32].any(): continue
                 blk = rom[t:t + 32]
@@ -86,7 +93,7 @@ MIN_FETCHED = 16
 def chr_bank_rest(flags, rom=None):
     """[(start, end)] of the bytes nobody fetched or read inside 8 KB banks that
     hold only graphics (the PPU fetched at least MIN_FETCHED bytes of the bank and
-    the CPU never read or ran any of it). They are tiles of that bank that were
+    the CPU hardly read any of it, see only_graphics). They are tiles of that bank that were
     never displayed, but do not look like pictures (so chr_regions leaves them out).
     With rom, bytes in 256-byte windows that look like noise (entropy above
     NOISE_ENTROPY bits per byte, more than any displayed graphics) are left out:
@@ -94,7 +101,7 @@ def chr_bank_rest(flags, rom=None):
     out = []
     for b in range(0, len(flags), 0x2000):
         f = flags[b:b + 0x2000]
-        if (f & 7).any() or int(((f & 8) != 0).sum()) < MIN_FETCHED: continue
+        if not only_graphics(f, MIN_FETCHED): continue
         noisy = bytearray(0x2000)
         if rom is not None:
             for w in range(0, 0x2000, 0x100):

@@ -1,5 +1,5 @@
 ; Smart Monkey -- bank $0EF, file $1DE000-$1DFFFF, CPU $E000-$FFFF
-; code 6161 bytes, CPU data 29, graphics 0, untouched 6042
+; code 6272 bytes, CPU data 29, graphics 0, untouched 6042
 .segment "BANK_0EF"
 
 ; data region $1DE000-$1DE000 (unused): bank 0EF $E000: bank ID byte ($0F, see $1C2000); nothing reads it
@@ -485,13 +485,62 @@ NmiVramBurstColumn:
     STA PPUDATA                 ; E7F6
     PLA                         ; E7F9
 ; data region $1DE7FA-$1DE868 (code): code that decoded code at $E7F9 (bank 0EF) branches, falls or calls into; not decoded by disasm.py
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
-    .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$A6,$39,$9A,$60
+    STA PPUDATA                 ; E7FA
+    PLA                         ; E7FD
+    STA PPUDATA                 ; E7FE
+    PLA                         ; E801
+    STA PPUDATA                 ; E802
+    PLA                         ; E805
+    STA PPUDATA                 ; E806
+    PLA                         ; E809
+    STA PPUDATA                 ; E80A
+    PLA                         ; E80D
+    STA PPUDATA                 ; E80E
+    PLA                         ; E811
+    STA PPUDATA                 ; E812
+    PLA                         ; E815
+    STA PPUDATA                 ; E816
+    PLA                         ; E819
+    STA PPUDATA                 ; E81A
+    PLA                         ; E81D
+    STA PPUDATA                 ; E81E
+    PLA                         ; E821
+    STA PPUDATA                 ; E822
+    PLA                         ; E825
+    STA PPUDATA                 ; E826
+    PLA                         ; E829
+    STA PPUDATA                 ; E82A
+    PLA                         ; E82D
+    STA PPUDATA                 ; E82E
+    PLA                         ; E831
+    STA PPUDATA                 ; E832
+    PLA                         ; E835
+    STA PPUDATA                 ; E836
+    PLA                         ; E839
+    STA PPUDATA                 ; E83A
+    PLA                         ; E83D
+    STA PPUDATA                 ; E83E
+    PLA                         ; E841
+    STA PPUDATA                 ; E842
+    PLA                         ; E845
+    STA PPUDATA                 ; E846
+    PLA                         ; E849
+    STA PPUDATA                 ; E84A
+    PLA                         ; E84D
+    STA PPUDATA                 ; E84E
+    PLA                         ; E851
+    STA PPUDATA                 ; E852
+    PLA                         ; E855
+    STA PPUDATA                 ; E856
+    PLA                         ; E859
+    STA PPUDATA                 ; E85A
+    PLA                         ; E85D
+    STA PPUDATA                 ; E85E
+    PLA                         ; E861
+    STA PPUDATA                 ; E862
+    LDX NmiSavedSP              ; E865
+    TXS                         ; E867
+    RTS                         ; E868
 GetScrolledTileAddress:
 ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
 ; library code that never runs (static decode, see tools/libcode.py)

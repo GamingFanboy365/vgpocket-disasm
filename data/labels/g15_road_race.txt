@@ -76,7 +76,7 @@
 0BE C8C3 SteerObjectsByMap ; map property under each object: 4 side speed -2, 3 side speed +2, 2 removes it, 1 stops it
 0BE C937 CheckObjectsCrash ; a bumped object ($0735) over a non-zero property gets the wreck timer $0720 = 5
 0BE C96A UpdateWreckedObjects ; wreck timer running: stopped, sprite $39, explosion effect set up; when it ends the object is removed and points from $CD26 added to $0750 (sound $11)
-0BE C9CA CarryScoreDigits ; digits $074F-$0752 checked for 10 (the carry itself is not decoded)
+0BE C9CA CarryScoreDigits ; digits $074F-$0752 checked for 10
 0BE C9E5 DrawScore ; six digit sprites for $074E-$0753 at Y $18
 0BE CA13 DrawExplosion ; sprite $06FC at $06FD/$06FE while $06FF counts down
 0BE CA28 ShowSceneScreen ; stage 0 for 96 frames: SCENE sprite and number, car icon, DrawLivesCount, DrawScore
@@ -91,9 +91,9 @@
 0BE CBB0 GetCheckpointIndex ; $0762 = $0760 / $0761
 0BE CBC8 CheckGameOver ; no cars left: stage 0 with sprites $33/$35 for 96 frames, $0765 = 1
 0BE CC11 CheckGameComplete ; after scene 5: stage 0 with sprite $37 for $0768 frames, $0767 = 1
-0BE CC71 CheckPauseButton ; Start, unless crashing (the pause itself is not decoded)
+0BE CC71 CheckPauseButton ; Start, unless crashing
 ; third round
-0BC 8B03 SelectReleaseVolumeFlags ; at the release: sets $0572,X bit 5 if bit 1 of $05B9,X is set (the setting bytes are not decoded)
+0BC 8B03 SelectReleaseVolumeFlags ; at the release: sets $0572,X bit 5 if bit 1 of $05B9,X is set
 0BC 8BAD StepPitchEnvelope ; pitch-envelope table $9615 (index $05B1,X, position $05B3,X): step * $05AF,X added to or taken from the base period; $FB-$FF loop/end codes
 0BC 8BF4 ScalePitchStep ; $F2 = $F2 * $05AF,X by repeated addition
 0BC 8C09 AddToBasePeriod ; $FC/$FD = base period $0591/$0594,X + A

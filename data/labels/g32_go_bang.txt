@@ -48,7 +48,7 @@
 176 C79B FindBestCell ; the empty cell with the highest $0C00 score into $0818; ties go to BreakTieByCentreDistance
 176 C7D7 PlaceComputerStone ; queues the computer's stone tiles at cell $0818, board value 1, InvalidateScoresThroughCell
 176 C80A InvalidateScoresThroughCell ; zeroes the cached scores $0C00 along the row, column and both diagonals through the last stone $081E
-176 C8B7 BreakTieByCentreDistance ; compares the centre distance of cell X and of cell $0818 (GetCentreDistance); keeps $0818 unless X is nearer
+176 C8B7 BreakTieByCentreDistance ; compares the centre distance of cell X and of cell $0818 (GetCentreDistance); meant to take X when it is nearer, but the second call lacks STA $BB, so the distances are always equal and $0818 stays
 176 CBCB GetCentreDistance ; |row-7| + |column-6| of cell $BB into $B9
 176 C8DD CheckFiveInRow ; collects the run through cell X in four directions; on five: sound $15, adds the round to the win or lose count, blinks the five stones 16 times
 176 C970 CollectRunHorizontal ; cells of the same colour left and right of X into $0830+; $0870 = 1 and the cells to $0860 when there are five
@@ -63,10 +63,10 @@
 176 CC4B DrawLoseCount ; two digit sprites for $0881 at Y $BC
 176 CC7D DrawDrawCount ; two digit sprites for $0882 (DEUCE) at Y $D4
 176 CCAF DrawRoundCount ; two digit sprites for $0883 at Y $8C
-176 CCE1 DrawRoundResultBanner ; sprite $11 at $60/$80 when the five stones are the computer's (else $12, not seen)
+176 CCE1 DrawRoundResultBanner ; sprite $11 at $60/$80 when the five stones are the computer's (else $12, WIN)
 176 CD2A DrawDifficultyLabel ; queues the EASY or HARD tiles ($0884) next to the board
 176 CD5E DrawTimeCounter ; two digit sprites for $0874/$0875 at Y $74
-176 CD7B CheckDrawnRound ; after $70 moves ($088D) or with fewer than $30 empty cells the round is drawn ($0882 + 1)
+176 CD7B CheckDrawnRound ; after $70 moves ($088D) the round is drawn ($0882 + 1); the second test, fewer than $30 empty cells, cannot be true
 176 CDCA QueueBoardTiles ; QueueScreenBlock with the parameters held in $0802-$0807
 175 8938 RewriteChannelVolume ; A ORed with the level $055B,X, limited by $056D,X, with duty $0567,X to SQ1_VOL+X
 175 8F2A ApplyPeriodOffset ; adds the channel's signed offset $0586,X to the period $FC/$FD

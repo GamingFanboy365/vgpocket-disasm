@@ -145,7 +145,7 @@ ObjHitLeft2 = $0D88         ; n=59 (24 bytes, to $0D9F)
 ObjHitBottom2 = $0DA0       ; n=60 (24 bytes, to $0DB7)
 ObjHitRight2 = $0DB8        ; n=61 (24 bytes, to $0DCF)
 ObjClearMark = $0DD0        ; n=62: set to $FF by ClearObject (24 bytes, to $0DE7)
-MapObjectIndex = $0E00      ; SpawnMapListObjects: index of the next entry of the map's object list (INC); never run in testing
+MapObjectIndex = $0E00      ; SpawnMapListObjects: index of the next entry of the map's object list (INC); only used by dead code
 SpawnType = $0E02           ; record byte 0 -> EVTType (InitObject)
 SpawnAction = $0E03         ; byte 1 -> EVTAction / ObjAction
 SpawnAnimSet = $0E04        ; byte 2 -> ObjAnimSet

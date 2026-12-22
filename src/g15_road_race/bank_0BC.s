@@ -1,5 +1,5 @@
 ; Road Race -- bank $0BC, file $178000-$179FFF, CPU $8000-$9FFF
-; code 2891 bytes, CPU data 1413, graphics 3680, untouched 2675
+; code 2911 bytes, CPU data 1457, graphics 3680, untouched 2644
 .segment "BANK_0BC"
 
     .byte $0C
@@ -899,8 +899,15 @@ B0BC_8ABC:
     JMP B0BC_8A29               ; 8AC2
 B0BC_8AC5:
 ; data region $178AC5-$178ACF (code): sound driver routine $8AC5, entry 1 of the jump table $959D read at $89CE (flags AND #6), the same place as $82F5 in Leap and Fungi
-    .byte $DE,$9B,$05,$30,$49,$DE,$5B,$05,$30,$06,$BD,$5B,$05,$4C,$53,$8A
-    .byte $FE,$5B,$05,$60
+    DEC SndVolEnvStep,X         ; 8AC5
+    BMI B0BC_8B13               ; 8AC8
+    DEC SndChanVolume,X         ; 8ACA
+    BMI B0BC_8AD5               ; 8ACD
+    LDA SndChanVolume,X         ; 8ACF
+    JMP WriteChannelVolume      ; 8AD2
+B0BC_8AD5:
+    INC SndChanVolume,X         ; 8AD5
+    RTS                         ; 8AD8
 B0BC_8AD9:
     LDA SndChanFlags,X          ; 8AD9
     AND #$02                    ; 8ADC
@@ -922,7 +929,7 @@ CheckNoteRelease:
     BNE B0BC_8B1E               ; 8AFE
     JMP SelectReleaseVolumeFlags; 8B00
 SelectReleaseVolumeFlags:
-; at the release: sets $0572,X bit 5 if bit 1 of $05B9,X is set (the setting bytes are not decoded)
+; at the release: sets $0572,X bit 5 if bit 1 of $05B9,X is set
     LDA SndAltDuty,X            ; 8B03
     AND #$02                    ; 8B06
     BEQ B0BC_8B12               ; 8B08
@@ -2488,4 +2495,4 @@ B0BC_9AEC:
     .byte $00,$04
     .addr B0BC_9AF0             ; 9AEE
 B0BC_9AF0:
-    .incbin "baserom.bin", $179AF0, $0510   ; 20% drawn as graphics
+    .incbin "baserom.bin", $179AF0, $0510   ; 20% drawn as graphics, 0% read by CPU

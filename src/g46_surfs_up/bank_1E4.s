@@ -1,5 +1,5 @@
 ; Surfs Up -- bank $1E4, file $3C8000-$3C9FFF, CPU $A000-$BFFF
-; code 2770 bytes, CPU data 431, graphics 0, untouched 5219
+; code 2829 bytes, CPU data 431, graphics 0, untouched 5219
 .segment "BANK_1E4"
 
 ; data region $3C8000-$3C8000 (unused): bank number byte $08 (twice the bank's place in the program block: $0A at $1E5:$8000, $0C at $1E6:$C000, $0E at $1E7:$E000); no code reads $A000 (no operand or word for it in banks 1E4-1E7; the object type table that the kernel reads starts at $A001)
@@ -245,12 +245,33 @@ B1E4_A1E3:
     .byte $10,$02,$00,$00,$00,$00,$29,$2A
 B1E4_A1ED:
 ; data region $3C81ED-$3C81FF (code): start of the type-2 action-1 handler $A1ED (word at $A1E3, called through ObjHandlerLo/Hi once EVTCVTFun has loaded that record): LDA $0840,X, CMP #$50, BCC $A210, LDA $0870,X, CMP #$10, BCC $A210, LDA #$FE, STA $0920,X (then LDA #$FF at $A200, identified); the record is selected only with difficulty above 0
-    .byte $BD,$40,$08,$C9,$50,$90,$1C,$BD,$70,$08,$C9,$10,$90,$15,$A9,$FE
-    .byte $9D,$20,$09,$A9,$FF
+    LDA EVTYPosiL,X             ; A1ED
+    CMP #$50                    ; A1F0
+    BCC B1E4_A210               ; A1F2
+    LDA EVTXPosiL,X             ; A1F4
+    CMP #$10                    ; A1F7
+    BCC B1E4_A210               ; A1F9
+    LDA #$FE                    ; A1FB
+    STA ObjSpeedYLo,X           ; A1FD
+    LDA #$FF                    ; A200
 ; data region $3C8202-$3C8206 (code): more of the type-2 action-1 handler $A1ED: STA $0930,X, LDA #$FE (the rest, STA $0950,X ... RTS $A20F and $A210 JSR $A751 ... RTS $A227, is identified)
-    .byte $9D,$30,$09,$A9,$FE,$9D,$50,$09,$A9,$FF,$9D,$60,$09,$60,$20,$51
-    .byte $A7,$A9,$00,$9D,$D0,$09,$A9,$00,$9D,$10,$08,$BD,$70,$09,$29,$8F
-    .byte $09,$80,$9D,$70,$09,$60
+    STA ObjSpeedYHi,X           ; A202
+    LDA #$FE                    ; A205
+    STA ObjSpeedXLo,X           ; A207
+    LDA #$FF                    ; A20A
+    STA ObjSpeedXHi,X           ; A20C
+    RTS                         ; A20F
+B1E4_A210:
+    JSR StopObjectXY            ; A210
+    LDA #$00                    ; A213
+    STA ObjHitClass,X           ; A215
+    LDA #$00                    ; A218
+    STA EVTAction,X             ; A21A
+    LDA EVTConvert,X            ; A21D
+    AND #$8F                    ; A220
+    ORA #$80                    ; A222
+    STA EVTConvert,X            ; A224
+    RTS                         ; A227
 B1E4_A228:
     .addr B1E4_A22A             ; A228
 B1E4_A22A:

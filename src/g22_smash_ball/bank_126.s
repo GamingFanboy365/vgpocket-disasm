@@ -1,5 +1,5 @@
 ; Smash Ball -- bank $126, file $24C000-$24DFFF, CPU $C000-$DFFF
-; code 7007 bytes, CPU data 411, graphics 0, untouched 2744
+; code 7053 bytes, CPU data 449, graphics 0, untouched 1279
 .segment "BANK_126"
 
     .byte $06
@@ -387,8 +387,19 @@ LC401:
     CMP #$02                    ; C401
     BNE LC422                   ; C403
 ; data region $24C405-$24C421 (code): bank 126 $C405-$C422: reached from the not-taken side of BNE $C403
-    .byte $AD,$6E,$06,$38,$E9,$01,$F0,$08,$A9,$40,$8D,$32,$06,$4C,$3E,$C4
-    .byte $A9,$80,$8D,$32,$06,$A9,$01,$8D,$70,$06,$4C,$3E,$C4
+    LDA SetWinner               ; C405
+    SEC                         ; C408
+    SBC #$01                    ; C409
+    BEQ LC415                   ; C40B
+    LDA #$40                    ; C40D
+    STA DrawTemp                ; C40F
+    JMP LC43E                   ; C412
+LC415:
+    LDA #$80                    ; C415
+    STA DrawTemp                ; C417
+    LDA #$01                    ; C41A
+    STA ResultKind              ; C41C
+    JMP LC43E                   ; C41F
 LC422:
     LDA #$01                    ; C422
     STA ResultKind              ; C424
@@ -1500,9 +1511,7 @@ LCD23:
     BCC LCD2C                   ; CD26
     CLC                         ; CD28
 ; data region $24CD29-$24CD29 (code): bank 126 $CD29: opcode of ADC $060C at $CD29 in the shift-and-add multiply loop $CD23-$CD32, straight-line code after CLC at $CD28 (decoded code), on the not-taken side of BCC $CD2C at $CD26; the loop is not run in the recordings; the read flag in the log is only the discarded read of the page-crossing BNE at $CDE9; the bytes after it are noted at $CD2A
-    .byte $6D
-; data region $24CD2A-$24CD2B (code): bank 126 $CD2A-$CD2C: reached from the fall-through of CLC $CD28
-    .byte $0C,$06
+    ADC MatchScratch+10         ; CD29
 LCD2C:
     ROR A                       ; CD2C
     ROR MatchScratch+18         ; CD2D
@@ -2734,9 +2743,14 @@ LD6E5:
     STA MatchScratch            ; D6EB
     LDA OpponentCharacter       ; D6EE
 ; data region $24D6F1-$24D6F1 (code): bank 126 $D6F1: the SEC at $D6F1, straight-line code after LDA $0642 at $D6EE (decoded code); not run in the recordings; the read flag in the log is only the discarded read of the page-crossing BCC at $D633; the bytes after it are noted at $D6F2
-    .byte $38
+    SEC                         ; D6F1
 ; data region $24D6F2-$24D6FE (code): bank 126 $D6F2-$D6FF: reached from the fall-through of LDA $D6EE
-    .byte $E9,$01,$18,$6D,$02,$06,$AA,$BD,$DF,$DC,$8D,$32,$06
+    SBC #$01                    ; D6F2
+    CLC                         ; D6F4
+    ADC MatchScratch            ; D6F5
+    TAX                         ; D6F8
+    LDA LDCDF,X                 ; D6F9
+    STA DrawTemp                ; D6FC
 LD6FF:
     LDA OpponentX               ; D6FF
     LSR A                       ; D702
@@ -3440,6 +3454,7 @@ LDCDB:
     .byte $16
 ; data region $24DCDC-$24DCDE (table): entries 1-3 of the opponent sprite table $DCDB, read by DrawOpponent ($D697, action 2) with X = OpponentCharacter - 1 (characters 1-4)
     .byte $23,$30,$3D
+LDCDF:
 ; data region $24DCDF-$24DCE6 (unused): two more groups of four sprite numbers ($17,$24,$31,$3E and $18,$25,$32,$3F) after the first group of the table $DCDB, in the same per-character layout; its only reader, DrawOpponent at $D697, indexes it with OpponentCharacter - 1 (0-3), and no other operand or word gives $DCDF-$DCE6
     .byte $17,$24,$31,$3E,$18,$25,$32,$3F
 LDCE7:

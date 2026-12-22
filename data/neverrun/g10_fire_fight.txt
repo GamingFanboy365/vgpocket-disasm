@@ -1,0 +1,111 @@
+; Fire Fight: verdicts on decoded code that no recording ran (see README.md)
+0C0065 0C007D dead ; read: Fire Fight: states $41 and $42 of the cut title screen; state $40 goes straight to $44
+0C049C 0C04BA dead ; read: Fire Fight: blinking PUSH START of the cut title screen; only called by state $41
+0C05DB 0C05E1 reachable ; read: Fire Fight: next stage when no guest is left in the windows (no bonus screen)
+0C404C 0C404F dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4112 0C411C dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C418A 0C4191 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C41BA 0C41DE dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C41E5 0C41ED dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C420D 0C4242 dead ; read: sound driver of Fire Fight: echo path and swelling triangle notes; none of its 10 sounds uses them
+0C4242 0C4249 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4281 0C4283 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C42B0 0C42BE dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C42C4 0C4309 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C433A 0C4342 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C434E 0C435A dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C435F 0C4389 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C43AC 0C43B1 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C43BA 0C44A6 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C44D9 0C4510 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4535 0C4598 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C461D 0C4627 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C462B 0C462F dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4639 0C463A dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4685 0C46F9 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4707 0C470F dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4710 0C472C dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4733 0C4736 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C47B8 0C47BB dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C47C2 0C47CE dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C47E6 0C47EE dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4832 0C4878 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C487F 0C4890 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4891 0C48A4 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C48B9 0C48BC dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C48CA 0C48DE dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C490D 0C4911 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4934 0C495E dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4980 0C498C dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4991 0C4995 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C49B1 0C49B6 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C49BD 0C49C4 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4A07 0C4A34 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4A3D 0C4A4A dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4A4E 0C4A5E dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4A73 0C4B15 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4B86 0C4B89 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4BA9 0C4BB4 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4BCE 0C4C19 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4C48 0C4C58 dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4C85 0C4C8E dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4C9E 0C4CAB dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4CFA 0C4D0C dead ; read: sound driver: no song or effect of Fire Fight uses this command or note type
+0C4D2C 0C4D43 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+0C4D43 0C4D46 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+0C4D46 0C4D60 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+0C4D65 0C4D6F reachable ; read: counts how long the power button is held down (up to 255 frames)
+0C4D9D 0C4DBA reachable ; read: three minutes without a button press, the unit switches itself off
+0C68FE 0C6919 reachable ; forced: Fire Fight: the dark cloud that follows the item of type $0D; ran in the patched copy described in docs/wiki/Fire_Fight.md
+0C692A 0C6972 reachable ; forced: Fire Fight: the dark cloud that follows the item of type $0D; ran in the patched copy described in docs/wiki/Fire_Fight.md
+0C697C 0C69AC reachable ; forced: Fire Fight: the raindrops of the dark cloud; ran in the patched copy described in docs/wiki/Fire_Fight.md
+0C707F 0C7083 undetermined ; read: Fire Fight: a type 5 object hit by an object of hit class $0B; whether the two can meet was not checked
+0C73D7 0C73ED reachable ; forced: Fire Fight: the item of type $0D (one random value in 128) is caught, a cloud and raindrops appear
+0C75D3 0C7675 reachable ; forced: Fire Fight: spawns the cloud and the raindrops after the item of type $0D is caught
+0C7798 0C77A0 dead ; read: Fire Fight: the count of rescued guests is held at 99; a stage has at most 15 windows with 5 guests each
+0FCA1B 0FCA50 dead ; read: nothing in Fire Fight calls, jumps to or points to this code
+0FCA91 0FCA92 dead ; read: StateMajor1: entry of the jump table at $CA62 for an index that never comes up
+0FCAAE 0FCAB0 dead ; read: StateMajor5: entry of the jump table at $CA62 for an index that never comes up
+0FCB18 0FCB22 dead ; read: table index of 128 or more: the pointer table at $C401 has at most 11 entries
+0FCCC7 0FCCF5 dead ; read: DrawNametablesLayout2: entry of the jump table at $CC90 for an index that never comes up
+0FCCF5 0FCD23 dead ; read: Fire Fight: nametable layout that no stage record of the game uses
+0FCE69 0FCFFB dead ; read: nothing in Fire Fight calls, jumps to or points to this code (QueueScreenBlockX2_2)
+0FD026 0FD10A dead ; read: SpawnMapListObjects: needs the other side of the test at $D024 (LDA $87 / CMP #$80), and $87 only ever holds $0
+0FD112 0FD157 dead ; read: Fire Fight: spawn of map objects; it needs a scrolling map ($87 = $80), which only an uncalled routine turns on
+0FD27B 0FD286 dead ; read: takes hit points from an object: every object is created with $FF, which means none
+0FD28D 0FD298 dead ; read: takes hit points from an object: every object is created with $FF, which means none
+0FD2E5 0FD2EB dead ; read: Fire Fight: X of object 0 doubled in game program 0; the program number is always 2
+0FD34E 0FD380 dead ; read: nothing in Fire Fight calls, jumps to or points to this code
+0FD406 0FD427 dead ; read: nothing in Fire Fight calls, jumps to or points to this code (SilenceSquare1)
+0FD442 0FD454 dead ; read: nothing in Fire Fight calls, jumps to or points to this code
+0FE007 0FE075 dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0
+0FE0D9 0FE10D dead ; read: nothing in Fire Fight calls, jumps to or points to this code (CopyMemory)
+0FE16F 0FE19D dead ; read: nothing in Fire Fight calls, jumps to or points to this code (UploadPaletteAlt)
+0FE1B8 0FE1C1 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+0FE205 0FE21A dead ; read: nothing in Fire Fight calls, jumps to or points to this code (NextStateMajor)
+0FE286 0FE291 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+0FE2C2 0FE365 dead ; read: NmiVramBurst: needs the other side of the test at $E2C0 (LDA $87 / AND #$10), and $87 only ever holds $0
+0FE36C 0FE40A dead ; read: UploadMapColumn: needs the other side of the test at $E36A (LDA $87 / AND #$20), and $87 only ever holds $0
+0FE40A 0FE470 dead ; read: UploadMapColumn: called and jumped to only from code that cannot run
+0FE48C 0FE494 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+0FE49A 0FE4F0 dead ; read: nothing in Fire Fight calls, jumps to or points to this code (Multiply8x8)
+0FE9E2 0FE9E3 dead ; read: early return of EVTCVTFun when a slot has no action change pending; its only caller already tests the same bit
+0FE9FB 0FEA05 dead ; read: table index of 128 or more: the pointer table at $A001 has at most 25 entries
+0FEA3A 0FEA41 dead ; read: action number of 128 or more: no object type has that many actions
+0FEBB7 0FEBCC dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+0FEBE0 0FEC30 dead ; read: acceleration taken from an object flag bit ($10) that no object record or code of this game sets
+0FEC74 0FEC89 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+0FEC9D 0FECED dead ; read: acceleration taken from an object flag bit ($08) that no object record or code of this game sets
+0FEDDA 0FEDFE dead ; read: Fire Fight: spawn wrappers with an empty slot range: two have no caller, the third is only used for map objects, which the game has not
+0FEED2 0FEF3B dead ; read: nothing in Fire Fight calls, jumps to or points to this code
+0FEF61 0FEF62 dead ; read: nothing in Fire Fight calls, jumps to or points to this code
+0FEF8D 0FF003 dead ; read: nothing in Fire Fight calls, jumps to or points to this code
+0FF08E 0FF18C dead ; read: nothing in Fire Fight calls, jumps to or points to this code
+0FF2EB 0FF2F5 dead ; read: nothing in Fire Fight calls, jumps to or points to this code
+0FF2F7 0FF32D dead ; read: nothing in Fire Fight calls, jumps to or points to this code
+0FF646 0FF651 dead ; read: Fire Fight: sprite set-up for bit 3 of the graphics register $2010; the start value $40 and all stage records leave it clear
+0FF85F 0FF87B dead ; read: nothing in Fire Fight calls, jumps to or points to this code (DrawSpriteByIndex)
+0FF8A8 0FF904 dead ; read: nothing in Fire Fight calls, jumps to or points to this code (CopyPaletteBlock)
+0FFA72 0FFA94 dead ; read: nothing in Fire Fight calls, jumps to or points to this code (AllEVTDispFun)
+0FFB34 0FFB47 dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+0FFB48 0FFB71 dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on

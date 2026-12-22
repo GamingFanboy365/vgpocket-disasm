@@ -1,0 +1,119 @@
+; Quick Shot: verdicts on decoded code that no recording ran (see README.md)
+1022CA 1022CB dead ; read: Quick Shot title: cursor moved left from the first entry, but that entry's handler has no Left test
+1024D4 1024D5 dead ; read: entry for creature kind 0: only creatures in formation are tested, and their kinds are 1-8
+103256 103257 dead ; read: Quick Shot: state 5 of a creature; creature states are only stored as 0-4
+1035E1 1035E2 dead ; read: entry for no columns left: the level ends in the frame the last creature goes
+103644 103645 dead ; read: entry for no columns left: the level ends in the frame the last creature goes
+10377B 10377C dead ; read: Quick Shot: formation redraw for descent 0; the only caller runs after the descent count was raised to 1 or more
+10381B 10381C dead ; read: Quick Shot: empty entry for no rows left; the level ends before the row check runs again
+103A54 103A67 reachable ; read: the score is entered in the table beside an entry with the same high byte
+103CD2 103CE0 dead ; read: needs 10 lives or more: the game starts with 3, and the only code that adds one ($A91E) belongs to the saucer that never comes
+103CE5 103CEB dead ; read: needs 10 lives or more: the game starts with 3, and the only code that adds one ($A91E) belongs to the saucer that never comes
+10604C 10604F dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+106112 106142 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+10618A 106191 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+1061BA 1061DE dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+1061E5 1061ED dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+10620D 10621D dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+10623F 106248 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+106281 106283 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+1062B0 1062BE dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+1062C4 106309 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+10633A 106342 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+10634E 10635A dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+10635F 106389 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+10639F 1063A2 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+1063AC 1063B1 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+1063BA 1064A6 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+1064D9 106510 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+10652E 106598 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+10661D 106627 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+10662B 10662F dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+106639 10663A dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+106685 10668B dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+1066B4 1066B6 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+1066C7 1066C8 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+1066CB 1066F9 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+106707 10670F dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+106710 10672C dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+1067B8 1067BB dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+1067C2 1067CE dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+1067E6 1067EE dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+106832 106878 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+10687F 106890 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+106891 1068A4 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+1068CA 1068DE dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+10690D 106911 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+106931 106934 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+106980 10698C dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+106991 106995 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+1069B1 1069B6 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+106A07 106A66 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+106A73 106B15 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+106B86 106B89 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+106BA9 106BB4 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+106BCE 106C19 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+106C7B 106C81 dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+106C85 106C8E dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+106C9E 106CAB dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+106CFA 106D0C dead ; read: sound driver: no song or effect of Quick Shot uses this command or note type
+106D2C 106D43 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+106D43 106D46 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+106D46 106D60 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+106D65 106D6F reachable ; read: counts how long the power button is held down (up to 255 frames)
+106D9D 106DBA reachable ; read: three minutes without a button press, the unit switches itself off
+11C355 11C38A dead ; read: nothing in Quick Shot calls, jumps to or points to this code
+11C3D3 11C3DA dead ; read: StateMajor3: entry of the jump table at $C39D for an index that never comes up
+11C3DE 11C47A dead ; read: State30 and State31: only State30 itself sets a state $3x (StateMajor2 goes straight to $40), so major state 3 is never entered
+11C485 11C487 dead ; read: StateMajor5: entry of the jump table at $C39D for an index that never comes up
+11C4B9 11C4C3 dead ; read: table index of 128 or more: the pointer table at $C001 has at most 6 entries
+11C668 11C697 dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+11C7DD 11C7F7 dead ; read: nothing in Quick Shot calls, jumps to or points to this code (QueueScreenBlockX2_2)
+11C7F7 11C7FE dead ; read: nothing in Quick Shot calls, jumps to or points to this code
+11C7FE 11C96F dead ; read: nothing in Quick Shot calls, jumps to or points to this code (CopyScreenAttributeRow)
+11C993 11CB6D dead ; read: nothing in Quick Shot calls, jumps to or points to this code (LoadMap)
+11CB7B 11CBFE dead ; read: LoadMap: called and jumped to only from code that cannot run
+11CBFE 11CDEC dead ; read: LoadMap: needs the other side of the test at $CED9 (LDA $87 / CMP #$00), and $87 only ever holds $0
+11CEDB 11CF37 dead ; read: UpdateMapScroll: needs the other side of the test at $CED9 (LDA $87 / CMP #$00), and $87 only ever holds $0
+11CF38 11D41B dead ; read: ApplyMapScroll: needs the other side of the test at $CED9 (LDA $87 / CMP #$00), and $87 only ever holds $0
+11D442 11D532 dead ; read: SpawnMapObjects: needs the other side of the test at $D440 (LDA $87 / CMP #$80), and $87 only ever holds $0
+11D53A 11D57F dead ; read: spawners of map objects: they need the map scroll flag, which only the uncalled free-scroll routine sets
+11D68E 11D68F undetermined ; read: hit test of two objects 256 or more pixels apart, one of them off the screen; whether that is ever tested was not settled
+11D6A3 11D6AE dead ; read: takes hit points from an object: every object is created with $FF, which means none
+11D6B5 11D6C0 dead ; read: takes hit points from an object: every object is created with $FF, which means none
+11D6F3 11D757 dead ; read: two hit-test loops of the kernel library; no JSR, JMP, word or immediate pair leads to them
+11D760 11D783 dead ; read: hit test for objects in slots 1-2: the only object ever put there is the pause sign, spawned with hit class 0, so the loop always skips
+11D789 11D7BB dead ; read: a hit-test loop of the kernel library; no JSR, JMP, word or immediate pair leads to it
+11D801 11D809 reachable ; read: clears the hit marks left from this frame's collisions
+11D84B 11D85D dead ; read: nothing in Quick Shot calls, jumps to or points to this code
+11E039 11E06D dead ; read: nothing in Quick Shot calls, jumps to or points to this code (CopyMemory)
+11E0A6 11E0B1 dead ; read: nothing in Quick Shot calls, jumps to or points to this code (WaitVBlankEnd)
+11E0CF 11E0FD dead ; read: nothing in Quick Shot calls, jumps to or points to this code (UploadPaletteAlt)
+11E118 11E121 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+11E165 11E17A dead ; read: nothing in Quick Shot calls, jumps to or points to this code (NextStateMajor)
+11E1E6 11E1F1 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+11E222 11E2C5 dead ; read: NmiVramBurst: needs the other side of the test at $E220 (LDA $87 / AND #$10), and $87 only ever holds $0
+11E2CC 11E2FB dead ; read: UploadMapColumn: needs the other side of the test at $E2CA (LDA $87 / AND #$20), and $87 only ever holds $0
+11E2FB 11E36A dead ; read: map column upload in the vertical blank: needs bit 5 of $87, which is only ever 0 in Quick Shot
+11E36A 11E3D0 dead ; read: nothing in Quick Shot calls, jumps to or points to this code (GetScrolledTileAddress)
+11E3FA 11E410 dead ; read: Multiply8x8: needs the other side of the test at $CED9 (LDA $87 / CMP #$00), and $87 only ever holds $0
+11E450 11E47C dead ; read: nothing in Quick Shot calls, jumps to or points to this code
+11E924 11E93D dead ; read: routine after the pause code (screen fade or pause): nothing in Quick Shot calls it
+11E93D 11E93E dead ; read: early return of EVTCVTFun when a slot has no action change pending; its only caller already tests the same bit
+11E956 11E960 dead ; read: table index of 128 or more: the pointer table at $A001 has at most 13 entries
+11E995 11E99C dead ; read: action number of 128 or more: no object type has that many actions
+11EB12 11EB27 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+11EB3B 11EB8B dead ; read: acceleration taken from an object flag bit ($10) that no object record or code of this game sets
+11EBCF 11EBE4 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+11EBF8 11EC48 dead ; read: acceleration taken from an object flag bit ($08) that no object record or code of this game sets
+11ECCD 11ECD2 dead ; read: negative speed: no action record this game uses has one
+11ED49 11ED55 dead ; read: spawns into slot 16: called only by the map-object spawners, which never run
+11EE13 11EE14 dead ; read: EmptyRoutineEE13: needs the other side of the test at $D440 (LDA $87 / CMP #$80), and $87 only ever holds $0
+11EE91 11EE92 dead ; read: nothing in Quick Shot calls, jumps to or points to this code
+11EEB8 11EEB9 dead ; read: nothing in Quick Shot calls, jumps to or points to this code
+11F0E3 11F14A dead ; read: nothing in Quick Shot calls, jumps to or points to this code
+11F51C 11F526 dead ; read: table index of 128 or more: the pointer table at $8001 has at most 16 entries
+11F59D 11F5A1 dead ; read: SetObjectChrBanks: needs the other side of the test at $F59B (LDA $24 / AND #$08), and $24 only ever holds $0, $4, $6, $16, $40, $44, $46, $56
+11F5A1 11F5A8 dead ; read: sprite bank correction for $2010 bit 3 off: Quick Shot sets that bit at the start and never clears it
+11F7B6 11F7F7 dead ; read: nothing in Quick Shot calls, jumps to or points to this code (DrawSpriteByIndex)
+11F7FF 11F865 dead ; read: nothing in Quick Shot calls, jumps to or points to this code (CopyPaletteBlock)

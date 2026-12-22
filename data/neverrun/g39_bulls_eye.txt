@@ -1,0 +1,127 @@
+; Bulls-eye: verdicts on decoded code that no recording ran (see README.md)
+35238C 352394 reachable ; read: Bull's Eye: the aiming angle passes a full unit
+352734 352737 reachable ; read: Bull's Eye: Start pressed on the last screen, back to the menu
+352C48 352C59 reachable ; read: Bull's Eye: a digit of the total passes 9
+35683B 35683E dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+356979 356980 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+3569A9 3569CD dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+3569D4 3569DC dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+3569FC 356A31 dead ; read: sound driver, note echo and the triangle linear counter; none of the game's 5 sounds uses them (all played in full in a 6502 interpreter)
+356A31 356A38 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+356A70 356A72 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+356A9F 356AAD dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+356AB3 356AF8 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+356B29 356B31 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+356B3D 356B49 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+356B4E 356B78 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+356B9B 356BA0 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+356BA9 356C95 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+356CC8 356D87 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+356DA1 356DA5 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+356DB1 356DB4 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+356DCA 356DD2 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+356E0C 356E1E dead ; read: sound driver, instrument command on the triangle or noise channel; none of the game's 5 sounds has it (all played in full in a 6502 interpreter)
+356E22 356E29 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+356E74 356EE8 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+356EF6 356EFE dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+356EFF 356F05 dead ; read: sound driver, negative transposition; none of the game's 5 sounds uses it (all played in full in a 6502 interpreter)
+356F05 356F1B dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+356F22 356F25 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+356FA7 356FAA dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+356FB1 356FBD dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+356FD5 356FDD dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+357021 357067 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+35706E 35707F dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+357080 357093 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+3570B9 3570CD dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+3570FC 357100 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+35712C 357132 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+35716F 35717B dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+357180 357184 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+3571A0 3571A5 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+3571AC 3571B3 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+3571F6 357223 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+35722C 357239 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+35723D 35724D dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+357262 357304 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+357375 357378 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+357398 3573A3 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+3573BD 357408 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+357426 357447 dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+357474 35747D dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+35748D 35749A dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+3574E9 3574FB dead ; read: sound driver: no song or effect of Bull's Eye uses this command or note type
+35751B 357532 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+357532 357535 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+357535 35754F reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+357554 35755E reachable ; read: counts how long the power button is held down (up to 255 frames)
+35758C 3575A9 reachable ; read: three minutes without a button press, the unit switches itself off
+35C88E 35C8C3 dead ; read: nothing in Bull's Eye calls, jumps to or points to this code
+35C90C 35C912 dead ; read: StateMajor3: entry of the jump table at $C8D6 for an index that never comes up
+35C92F 35C931 dead ; read: StateMajor5: entry of the jump table at $C8D6 for an index that never comes up
+35C963 35C96D dead ; read: table index of 128 or more: the pointer table at $C800 has at most 1 entries
+35C9BD 35C9D3 dead ; read: LoadStage: needs the other side of the test at $C9BB (LDA $24 / AND #$10), and $24 only ever holds $0, $4, $6, $40, $44, $46
+35CAE3 35CAF3 dead ; read: nametable layout 0: no stage record of the game uses it
+35CB12 35CB41 dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+35CC87 35CE19 dead ; read: nothing in Bull's Eye calls, jumps to or points to this code (QueueScreenBlockX2_2)
+35CE3D 35D017 dead ; read: nothing in Bull's Eye calls, jumps to or points to this code (LoadMap)
+35D025 35D0A8 dead ; read: LoadMap: called and jumped to only from code that cannot run
+35D0A8 35D296 dead ; read: LoadMap: needs the other side of the test at $D383 (LDA $87 / CMP #$00), and $87 only ever holds $0
+35D385 35D3E1 dead ; read: UpdateMapScroll: needs the other side of the test at $D383 (LDA $87 / CMP #$00), and $87 only ever holds $0
+35D3E2 35D8C5 dead ; read: ApplyMapScroll: needs the other side of the test at $D383 (LDA $87 / CMP #$00), and $87 only ever holds $0
+35D8EC 35D9DC dead ; read: SpawnMapObjects: needs the other side of the test at $D8EA (LDA $87 / CMP #$80), and $87 only ever holds $0
+35D9E4 35DA05 dead ; read: part of the map object loader, which needs a scrolling map; only an uncalled routine turns scrolling on
+35DA05 35DA12 dead ; read: Bull's Eye: map object loader, which needs a scrolling map ($87 = $80), and $87 is only ever 0
+35DA12 35DA29 dead ; read: SpawnMapRecordSlot12: needs the other side of the test at $D8EA (LDA $87 / CMP #$80), and $87 only ever holds $0
+35DB38 35DB39 undetermined ; read: hit test of two objects 256 or more pixels apart, one of them off the screen; whether that is ever tested was not settled
+35DB4D 35DB58 dead ; read: takes hit points from an object: every object is created with $FF, which means none
+35DB5F 35DB6A dead ; read: takes hit points from an object: every object is created with $FF, which means none
+35DB6B 35DB9D dead ; read: nothing in Bull's Eye calls, jumps to or points to this code
+35DBCF 35DC01 dead ; read: nothing in Bull's Eye calls, jumps to or points to this code
+35E0D9 35E10D dead ; read: nothing in Bull's Eye calls, jumps to or points to this code (CopyMemory)
+35E16F 35E19D dead ; read: nothing in Bull's Eye calls, jumps to or points to this code
+35E1B8 35E1C1 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+35E205 35E21A dead ; read: nothing in Bull's Eye calls, jumps to or points to this code (NextStateMajor)
+35E286 35E291 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+35E2C2 35E365 dead ; read: NmiVramBurst: needs the other side of the test at $E2C0 (LDA $87 / AND #$10), and $87 only ever holds $0
+35E36C 35E40A dead ; read: UploadMapColumn: needs the other side of the test at $E36A (LDA $87 / AND #$20), and $87 only ever holds $0
+35E40A 35E470 dead ; read: UploadMapColumn: called and jumped to only from code that cannot run
+35E48C 35E494 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+35E4B0 35E51D dead ; read: signed 16 x 16 multiply, called only by the uncalled vector routine at $E671
+35E53D 35E541 dead ; read: division step for a remainder of 256 or more: every divisor the game uses is below 128
+35E560 35E58C dead ; read: nothing in Bull's Eye calls, jumps to or points to this code
+35E658 35E75B dead ; read: palette upload and angle-to-speed routines of the shared kernel; nothing calls or points to them
+35E75C 35E75D dead ; read: early return of EVTCVTFun when a slot has no action change pending; its only caller already tests the same bit
+35E775 35E77F dead ; read: table index of 128 or more: the pointer table at $A001 has at most 18 entries
+35E7B4 35E7BB dead ; read: action number of 128 or more: no object type has that many actions
+35E931 35E946 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+35E95A 35E9AA dead ; read: acceleration taken from an object flag bit ($10) that no object record or code of this game sets
+35E9EE 35EA03 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+35EA17 35EA7F dead ; read: acceleration taken from an object flag bit ($08) that no object record or code of this game sets
+35EA86 35EA9E dead ; read: nothing in Bull's Eye calls, jumps to or points to this code (StopObjectY)
+35EAB0 35EABB dead ; read: nothing in Bull's Eye calls, jumps to or points to this code
+35EAD4 35EAD9 dead ; read: negative speed: no action record this game uses has one
+35EAEC 35EAF1 dead ; read: negative speed: no action record this game uses has one
+35EB44 35EB50 dead ; read: SpawnObjectSlot12: needs the other side of the test at $D8EA (LDA $87 / CMP #$80), and $87 only ever holds $0
+35EB68 35EB74 dead ; read: Bull's Eye: map object loader, which needs a scrolling map ($87 = $80), and $87 is only ever 0
+35EB8B 35EB8F undetermined ; read: no free object slot in the range asked for; whether every slot of a range is ever taken was not settled
+35EC32 35EC33 dead ; read: EmptyRoutine: needs the other side of the test at $D8EA (LDA $87 / CMP #$80), and $87 only ever holds $0
+35EC48 35ECB1 dead ; read: nothing in Bull's Eye calls, jumps to or points to this code
+35ECD7 35ECD8 dead ; read: nothing in Bull's Eye calls, jumps to or points to this code
+35ED03 35EDF7 dead ; read: nothing in Bull's Eye calls, jumps to or points to this code
+35EE04 35EF02 dead ; read: nothing in Bull's Eye calls, jumps to or points to this code
+35F061 35F06B dead ; read: nothing in Bull's Eye calls, jumps to or points to this code
+35F06D 35F0A3 dead ; read: nothing in Bull's Eye calls, jumps to or points to this code
+35F0D8 35F13E dead ; read: nothing in Bull's Eye calls, jumps to or points to this code
+35F190 35F25D dead ; read: nothing in Bull's Eye calls, jumps to or points to this code
+35F279 35F2A2 dead ; read: nothing in Bull's Eye calls, jumps to or points to this code
+35F2A9 35F2B6 dead ; read: nothing in Bull's Eye calls, jumps to or points to this code
+35F33B 35F345 dead ; read: table index of 128 or more: the pointer table at $8001 has at most 18 entries
+35F3BC 35F3C0 dead ; read: SetObjectChrBanks: needs the other side of the test at $F3BA (LDA $24 / AND #$08), and $24 only ever holds $0, $4, $6, $40, $44, $46
+35F3C0 35F3C7 dead ; read: sprite bank correction for $2010 bit 3 off: Bull's Eye sets that bit at the start and never clears it
+35F4FA 35F4FF undetermined ; read: hides a sprite tile that wraps round the side of the screen; whether a sprite comes close enough to the edge was not settled
+35F5D5 35F5F1 dead ; read: nothing in Bull's Eye calls, jumps to or points to this code (DrawSpriteByIndex)
+35F61E 35F684 dead ; read: nothing in Bull's Eye calls, jumps to or points to this code (CopyPaletteBlock)
+35F7E8 35F80A dead ; read: nothing in Bull's Eye calls, jumps to or points to this code (AllEVTDispFun)
+35F8AA 35F8BD dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+35F8BE 35F8E7 dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on

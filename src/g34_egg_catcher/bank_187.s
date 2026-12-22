@@ -1,5 +1,5 @@
 ; Egg Catcher -- bank $187, file $30E000-$30FFFF, CPU $E000-$FFFF
-; code 5317 bytes, CPU data 87, graphics 4, untouched 5412
+; code 5324 bytes, CPU data 86, graphics 4, untouched 5409
 .segment "BANK_187"
 
 ; data region $30E000-$30E000 (unused): bank number byte $0E at the start of the fixed bank (bank 184 starts with $08, 185 with $0A); no code reads $E000 (no operand, data word or immediate lo/hi pair for it in banks 180-187; the word at $184:$85D3 is sprite data)
@@ -2271,9 +2271,10 @@ SetObjectChrBanks:
     LDA LaunchChrBase           ; F3B2
     ASL A                       ; F3B4
     CLC                         ; F3B5
-    .byte $69
-; data region $30F3B7-$30F3BC (code): code reachable from executed code but not decoded: CLC fall-through at $F3B5, reached by BEQ fall-through at $F3B0
-    .byte $00,$18,$65,$00,$85,$00
+    ADC #$00                    ; F3B6
+    CLC                         ; F3B8
+    ADC $00                     ; F3B9
+    STA $00                     ; F3BB
 LF3BD:
     LDA Reg2010_Shadow          ; F3BD
     AND #$08                    ; F3BF

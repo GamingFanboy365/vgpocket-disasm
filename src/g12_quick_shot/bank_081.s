@@ -1,5 +1,5 @@
 ; Quick Shot -- bank $081, file $102000-$103FFF, CPU $A000-$BFFF
-; code 5880 bytes, CPU data 899, graphics 0, untouched 2177
+; code 6202 bytes, CPU data 1454, graphics 0, untouched 582
 .segment "BANK_081"
 
 ; data region $102000-$102000 (unused): bank 081 $A000: bank number byte $02 (twice the bank's place in the module, the value the game stores in Addr8000Bank for MapRom8000, which halves it); never read in the recordings and no absolute operand for it in the module's code
@@ -139,7 +139,7 @@ B081_A0DF:
     .addr RunPlayer             ; A0DF
     .byte $20,$01,$00,$00,$00,$00,$00
 RunPlayer:
-; handler of object type 3: a hit by an object of collision class 3 ($09ED & $0F; class 4 never seen) ends it (SpawnPlayerDeathObject, sound $10); Right/Left set X speed +2/-2 within $0C-$EF; A calls TryFireShot
+; handler of object type 3: a hit by an object of collision class 3 or 4 ($09ED & $0F) ends it (SpawnPlayerDeathObject, sound $10); Right/Left set X speed +2/-2 within $0C-$EF; A calls TryFireShot
     LDA #$00                    ; A0E8
     STA ObjSpeedYFrac,X         ; A0EA
     STA ObjSpeedYLo,X           ; A0ED
@@ -240,13 +240,27 @@ B081_A19A:
     RTS                         ; A19D
 B081_A19E:
 ; data region $10219E-$10219E (table): bank 081 $A19E: the low byte of the first word ($A1A0) of object type 6's table, which the type table word at $A00D points to; the next line holds the rest of the chain. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 when an object of type 6 is converted; type 6 is the second shot type (table $A3CB entry 1). No recording had such an object: the byte's only read flag is the dummy read after the RTS at $A19D
-    .byte $A0
-; data region $10219F-$1021AC (table): bank 081 $A19E: object type 6 records (word chain to the handler, tick, frame count, speed and frame list = frame 6), read by EVTCVTFun ($E93E); laid out like type 5 at $A17D, whose same bytes the recordings read
-    .byte $A1,$A2,$A1,$A4,$A1,$AD,$A1,$10,$01,$00,$FB,$00,$00,$06
+    .addr B081_A1A0             ; A19E
+B081_A1A0:
+    .addr B081_A1A2             ; A1A0
+B081_A1A2:
+    .addr B081_A1A4             ; A1A2
+B081_A1A4:
+    .addr B081_A1AD             ; A1A4
+    .byte $10,$01,$00,$FB,$00,$00,$06
+B081_A1AD:
 ; data region $1021AD-$1021BE (code): bank 081 $A1AD: handler of object type 6 (the second shot), reached through EVTRunFun ($EA08) from the type 6 record; same code as RunPlayerShot
-    .byte $BD,$44,$08,$C9,$18,$B0,$07,$20,$16,$EA,$CE,$88,$05,$60,$20,$CF
-    .byte $A3,$60
+    LDA ObjYLo,X                ; A1AD
+    CMP #$18                    ; A1B0
+    BCS B081_A1BB               ; A1B2
+    JSR ClearObject             ; A1B4
+    DEC ShotsOnScreen           ; A1B7
+    RTS                         ; A1BA
+B081_A1BB:
+    JSR CheckShotHitsFormation  ; A1BB
+    RTS                         ; A1BE
 B081_A1BF:
+; data region $1021BF-$1021BF (table): first byte of a data block right after an RTS: the word at file $10200F points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr B081_A1C1             ; A1BF
 B081_A1C1:
     .addr B081_A1C3             ; A1C1
@@ -267,22 +281,27 @@ B081_A1D9:
     RTS                         ; A1DC
 B081_A1DD:
 ; data region $1021DD-$1021DD (table): bank 081 $A1DD: the low byte of the first word ($A1DF) of object type 8's table, which the type table word at $A011 points to; the next line holds the rest of the chain. EVTCVTFun reads it by LDA ($02),Y at $E975 with Y = 0 when an object of type 8 is converted (dropped by kind-4 creatures, $B4B9 entry 4). No recording had such an object: the byte's only read flag is the dummy read after the RTS at $A1DC
-    .byte $DF
-; data region $1021DE-$1021EB (table): bank 081 $A1DD: object type 8 records (word chain to the handler, tick, frame count, speed and frame list = frame 7), read by EVTCVTFun ($E93E); laid out like type 7 at $A1BF
-    .byte $A1,$E1,$A1,$E3,$A1,$EC,$A1,$10,$01,$80,$02,$00,$00,$07
+    .addr B081_A1DF             ; A1DD
+B081_A1DF:
+    .addr B081_A1E1             ; A1DF
+B081_A1E1:
+    .addr B081_A1E3             ; A1E1
+B081_A1E3:
+    .addr B081_A1EC             ; A1E3
+    .byte $10,$01,$80,$02,$00,$00,$07
+B081_A1EC:
 ; data region $1021EC-$1021FA (code): bank 081 $A1EC: handler of object type 8, reached through EVTRunFun ($EA08) from the type 8 record; frees it at Y $E0, else JSR $A6E5
-    .byte $BD,$44,$08,$C9,$E0,$90,$04,$20,$16,$EA,$60,$20,$E5,$A6,$60
+    LDA ObjYLo,X                ; A1EC
+    CMP #$E0                    ; A1EF
+    BCC B081_A1F7               ; A1F1
+    JSR ClearObject             ; A1F3
+    RTS                         ; A1F6
+B081_A1F7:
+    JSR B081_A6E5               ; A1F7
+    RTS                         ; A1FA
 B081_A1FB:
 ; data region $1021FB-$102209 (unused): bank 081 $A1FB-$A209: object record of type 9 (word chain $A1FD/$A1FF/$A201, the handler pointer $A20A, then the tick count $10 and frame bytes), named only by entry 9 of the type pointer table $A001; type 9 is spawned only by the uncalled routine $B4C4, so no object ever uses it
-    .addr B081_A1FD             ; A1FB
-B081_A1FD:
-    .addr B081_A1FF             ; A1FD
-B081_A1FF:
-    .addr B081_A201             ; A1FF
-B081_A201:
-    .addr B081_A20A             ; A201
-    .byte $10,$01,$00,$00,$00,$01,$01
-B081_A20A:
+    .byte $FD,$A1,$FF,$A1,$01,$A2,$0A,$A2,$10,$01,$00,$00,$00,$01,$01
 ; data region $10220A-$102256 (unused): code: handler $A20A of object type 9 (frees the object when $0888,X is 0; when hit (bit 6 of $09FE,X) by an object whose kind $09ED,Y AND $0F is 1 or 2: $0D1F = $11, frees both objects, $059C = 0, DEC $0588, JSR $A91E), named only by the type-9 record at $A1FB; type 9 is spawned only by the uncalled routine $B4C4
     .byte $BD,$88,$08,$F0,$09,$20,$16,$EA,$A9,$00,$8D,$9C,$05,$60,$BD,$FE
     .byte $09,$29,$40,$F0,$16,$8E,$A0,$05,$BD,$FE,$09,$29,$3F,$A8,$B9,$ED
@@ -322,7 +341,7 @@ B081_A285:
 ; data region $10228E-$102294 (unused): bank 081 $A28E-$A294: frame list entries 1-7 ($FF,$09,$FF,$09,$FF,$09,$FF) of the pause message's action record $A285 (object type $0B, 16 ticks per entry); the message runs (EVTActFun/EVTRunFun) only while PauseState is $FF, until its handler $A295 sees frame 9 shown and stores $80 (HandlePause $E8E7 then loops on DrawObjects only), and in the frame after Start clears PauseState, when the handler frees it ($A299); it is spawned in slot 1-2 ($BF1A), so the header slot (NMIFlag bit 3, cleared each frame at $F9AC) can only be taken first by slot 0-1 objects, and the tick never reaches 16 to read entry 1
     .byte $FF,$09,$FF,$09,$FF,$09,$FF
 RunPauseMessage:
-; handler of object type $0B: while paused ($3F) keeps its display position at Y $80, X $78; when not paused (never seen) frees itself
+; handler of object type $0B: while paused ($3F) keeps its display position at Y $80, X $78; when not paused frees itself
     LDA PauseState              ; A295
     BNE B081_A29D               ; A297
     JSR ClearObject             ; A299
@@ -363,6 +382,7 @@ MoveTitleCursorLeft:
     JSR SpawnTitleCursor        ; A2D6
     RTS                         ; A2D9
 B081_A2DA:
+; data region $1022DA-$1022DA (table): first byte of a data block right after an RTS: the base of the table that the instruction at file $1022FF reads; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .byte $24,$2C,$34,$5C,$64,$6C,$94,$9C,$A4,$CC,$D4,$DC
 TryFireShot:
 ; SpawnPlayerShot unless the X of object X is within 4 pixels of a barrier column ($A2DA) whose level $0703+n is not 0
@@ -896,34 +916,166 @@ DamageBarrier:
     TAX                         ; A6DF
     JSR ClearObject             ; A6E0
     RTS                         ; A6E3
-    .byte $60,$BD,$44,$08,$C9,$B0,$90,$F8,$BD,$77,$08,$8D,$95,$05,$BD,$44
-    .byte $08,$8D,$97,$05,$BD,$B9,$0A,$18,$69,$01,$8D,$96,$05,$BD,$A8,$0A
-    .byte $18,$69,$02,$8D,$98,$05,$A9,$00,$8D,$00,$07,$8D,$A1,$05,$AD,$00
-    .byte $07,$0A,$A8,$B9,$D6,$AF,$85,$00,$B9,$D7,$AF,$85,$01,$AD,$00,$07
-    .byte $A8,$B9,$03,$07,$0A,$A8,$B1,$00,$8D,$99,$05,$C8,$B1,$00,$8D,$9A
-    .byte $05,$AD,$00,$07,$A8,$B9,$03,$07,$F0,$03,$20
-; data region $10273F-$102777 (code): bank 081 $A73F: code of the type 8 barrier check: rest of the loop at $A6E5 (called by the type 8 handler at $A1F7) and its JSR $A754 hit test and $A76D damage dispatch
-    .byte $54,$A7,$EE,$00,$07,$AD,$00,$07,$C9,$0C,$B0,$08,$AD,$A1,$05,$D0
-    .byte $03,$4C,$12,$A7,$60,$A9,$00,$8D,$9B,$05,$20,$4C,$A4,$20,$7B,$A4
-    .byte $AD,$9B,$05,$F0,$08,$20,$6D,$A7,$A9,$01,$8D,$A1,$05,$60,$20,$16
-    .byte $EA,$AD,$00,$07,$29,$0F,$20,$49,$E1
+B081_A6E4:
+    RTS                         ; A6E4
+B081_A6E5:
+    LDA ObjYLo,X                ; A6E5
+    CMP #$B0                    ; A6E8
+    BCC B081_A6E4               ; A6EA
+    LDA ObjXLo,X                ; A6EC
+    STA TestX                   ; A6EF
+    LDA ObjYLo,X                ; A6F2
+    STA TestY                   ; A6F5
+    LDA ObjHitRight,X           ; A6F8
+    CLC                         ; A6FB
+    ADC #$01                    ; A6FC
+    STA TestHalfWidth           ; A6FE
+    LDA ObjHitBottom,X          ; A701
+    CLC                         ; A704
+    ADC #$02                    ; A705
+    STA TestHalfHeight          ; A707
+    LDA #$00                    ; A70A
+    STA BarrierIndex            ; A70C
+    STA HitFound                ; A70F
+B081_A712:
+    LDA BarrierIndex            ; A712
+    ASL A                       ; A715
+    TAY                         ; A716
+    LDA B081_AFD6,Y             ; A717
+    STA $00                     ; A71A
+    LDA B081_AFD6+1,Y           ; A71C
+    STA $01                     ; A71F
+    LDA BarrierIndex            ; A721
+    TAY                         ; A724
+    LDA BarrierLevel,Y          ; A725
+    ASL A                       ; A728
+    TAY                         ; A729
+    LDA ($00),Y                 ; A72A
+    STA TargetX                 ; A72C
+    INY                         ; A72F
+    LDA ($00),Y                 ; A730
+    STA TargetY                 ; A732
+    LDA BarrierIndex            ; A735
+    TAY                         ; A738
+    LDA BarrierLevel,Y          ; A739
+    BEQ B081_A741               ; A73C
+    JSR B081_A754               ; A73E
+B081_A741:
+    INC BarrierIndex            ; A741
+    LDA BarrierIndex            ; A744
+    CMP #$0C                    ; A747
+    BCS B081_A753               ; A749
+    LDA HitFound                ; A74B
+    BNE B081_A753               ; A74E
+    JMP B081_A712               ; A750
+B081_A753:
+    RTS                         ; A753
+B081_A754:
+    LDA #$00                    ; A754
+    STA OverlapFlag             ; A756
+    JSR CheckOverlapX           ; A759
+    JSR CheckOverlapY           ; A75C
+    LDA OverlapFlag             ; A75F
+    BEQ B081_A76C               ; A762
+    JSR B081_A76D               ; A764
+    LDA #$01                    ; A767
+    STA HitFound                ; A769
+B081_A76C:
+    RTS                         ; A76C
+B081_A76D:
+    JSR ClearObject             ; A76D
+    LDA BarrierIndex            ; A770
+    AND #$0F                    ; A773
+    JSR JumpTableA              ; A775
 ; data region $102778-$10278F (table): bank 081 $A778: jump table after JSR JumpTableA at $A775, 12 words indexed by barrier $0700 (0-11, CMP #$0C at $A747)
-    .byte $90,$A7,$90,$A7,$90,$A7,$99,$A7,$99,$A7,$99,$A7,$A2,$A7,$A2,$A7
-    .byte $A2,$A7,$AB,$A7,$AB,$A7,$AB,$A7
+    .word B081_A790             ; A778
+    .word B081_A790             ; A77A
+    .word B081_A790             ; A77C
+    .word B081_A799             ; A77E
+    .word B081_A799             ; A780
+    .word B081_A799             ; A782
+    .word B081_A7A2             ; A784
+    .word B081_A7A2             ; A786
+    .word B081_A7A2             ; A788
+    .word B081_A7AB             ; A78A
+    .word B081_A7AB             ; A78C
+    .word B081_A7AB             ; A78E
+B081_A790:
 ; data region $102790-$1027D2 (code): bank 081 $A790: handlers of the $A778 jump table (damage the group of 3 barriers from $0701 = 0/3/6/9) and their loop at $A7B4, reached from the type 8 barrier check
-    .byte $A9,$00,$8D,$01,$07,$20,$B4,$A7,$60,$A9,$03,$8D,$01,$07,$20,$B4
-    .byte $A7,$60,$A9,$06,$8D,$01,$07,$20,$B4,$A7,$60,$A9,$09,$8D,$01,$07
-    .byte $20,$B4,$A7,$60,$A9,$00,$8D,$02,$07,$AD,$01,$07,$A8,$B9,$03,$07
-    .byte $F0,$4A,$AD,$01,$07,$0A,$A8,$B9,$AE,$B0,$85,$00,$B9,$AF,$B0,$85
-    .byte $01,$AC,$01,$07,$B9,$03,$07,$38,$E9,$01,$99,$03,$07,$0A,$A8,$B1
-    .byte $00,$8D,$73,$05,$C8,$B1,$00,$8D,$74,$05,$AD
-; data region $1027EB-$1027EB (code): bank 081 $A790: handlers of the $A778 jump table (damage the group of 3 barriers from $0701 = 0/3/6/9) and their loop at $A7B4, reached from the type 8 barrier check
-    .byte $01,$07,$0A,$A8,$B9,$96,$B0,$8D,$75,$05,$B9,$97,$B0,$8D,$76,$05
-    .byte $A9,$01,$8D,$77,$05,$A9,$03,$8D,$78,$05
+    LDA #$00                    ; A790
+    STA $0701                   ; A792
+    JSR B081_A7B4               ; A795
+    RTS                         ; A798
+B081_A799:
+    LDA #$03                    ; A799
+    STA $0701                   ; A79B
+    JSR B081_A7B4               ; A79E
+    RTS                         ; A7A1
+B081_A7A2:
+    LDA #$06                    ; A7A2
+    STA $0701                   ; A7A4
+    JSR B081_A7B4               ; A7A7
+    RTS                         ; A7AA
+B081_A7AB:
+    LDA #$09                    ; A7AB
+    STA $0701                   ; A7AD
+    JSR B081_A7B4               ; A7B0
+    RTS                         ; A7B3
+B081_A7B4:
+    LDA #$00                    ; A7B4
+    STA $0702                   ; A7B6
+B081_A7B9:
+    LDA $0701                   ; A7B9
+    TAY                         ; A7BC
+    LDA BarrierLevel,Y          ; A7BD
+    BEQ B081_A80C               ; A7C0
+    LDA $0701                   ; A7C2
+    ASL A                       ; A7C5
+    TAY                         ; A7C6
+    LDA B081_B0AE,Y             ; A7C7
+    STA $00                     ; A7CA
+    LDA B081_B0AE+1,Y           ; A7CC
+    STA $01                     ; A7CF
+    LDY $0701                   ; A7D1
+    LDA BarrierLevel,Y          ; A7D4
+    SEC                         ; A7D7
+    SBC #$01                    ; A7D8
+    STA BarrierLevel,Y          ; A7DA
+    ASL A                       ; A7DD
+    TAY                         ; A7DE
+    LDA ($00),Y                 ; A7DF
+    STA BlockSrcLo              ; A7E1
+    INY                         ; A7E4
+    LDA ($00),Y                 ; A7E5
+    STA BlockSrcHi              ; A7E7
+    LDA $0701                   ; A7EA
+    ASL A                       ; A7ED
+    TAY                         ; A7EE
+    LDA B081_B096,Y             ; A7EF
+    STA BlockPpuLo              ; A7F2
+    LDA B081_B097,Y             ; A7F5
+    STA BlockPpuHi              ; A7F8
+    LDA #$01                    ; A7FB
+    STA BlockWidth              ; A7FD
+    LDA #$03                    ; A800
+    STA BlockHeight             ; A802
 ; data region $102805-$10281C (code): bank 081 $A790: handlers of the $A778 jump table (damage the group of 3 barriers from $0701 = 0/3/6/9) and their loop at $A7B4, reached from the type 8 barrier check
-    .byte $8A,$48,$20,$96,$B1,$68,$AA,$EE,$02,$07,$EE,$01,$07,$AD,$02,$07
-    .byte $C9,$03,$B0,$03,$4C,$B9,$A7,$60
+    TXA                         ; A805
+    PHA                         ; A806
+    JSR QueueTileBlock          ; A807
+    PLA                         ; A80A
+    TAX                         ; A80B
+B081_A80C:
+    INC $0702                   ; A80C
+    INC $0701                   ; A80F
+    LDA $0702                   ; A812
+    CMP #$03                    ; A815
+    BCS B081_A81C               ; A817
+    JMP B081_A7B9               ; A819
+B081_A81C:
+    RTS                         ; A81C
 B081_A81D:
+; data region $10281D-$10281D (table): first byte of a data block right after an RTS: the base of the table that the instruction at file $102862 reads; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .byte $00
 B081_A81E:
     .byte $08,$02,$08,$04,$08,$06,$08,$08,$08,$0A,$08
@@ -1326,8 +1478,8 @@ InitLevelVariables:
     LDA #$01                    ; ABBD
     STA ShotLimit               ; ABBF
     LDA #$08                    ; ABC2
-    STA LeftEdgeColumn          ; ABC4
-    STA RightEdgeColumn         ; ABC7
+    STA RightEdgeColumn         ; ABC4
+    STA LeftEdgeColumn          ; ABC7
     LDA #$04                    ; ABCA
     STA RowsLeft                ; ABCC
     LDA #$0B                    ; ABCF
@@ -2256,7 +2408,7 @@ DrawLives:
 B081_B5B4:
     RTS                         ; B5B4
 CountDownFreeze:
-; $05A7 - 1 while set (never seen running)
+; $05A7 - 1 while set
     LDA FreezeTimer             ; B5B5
     BEQ B081_B5B4               ; B5B8
     DEC FreezeTimer             ; B5BA
@@ -2265,143 +2417,143 @@ CheckFormationEdges:
 ; by direction $0571 checks the outer columns from $05A8 or $05A9 with CheckEdgeColumnEmpty
     LDA FormationDir            ; B5BE
     BEQ B081_B5C7               ; B5C1
-    JSR CheckRightFormationEdge ; B5C3
+    JSR CheckLeftFormationEdge  ; B5C3
     RTS                         ; B5C6
 B081_B5C7:
-    LDA LeftEdgeColumn          ; B5C7
+    LDA RightEdgeColumn         ; B5C7
     AND #$0F                    ; B5CA
     JSR JumpTableA              ; B5CC
-; data region $1035CF-$1035D0 (unused): bank 081 $B5CF: entry 0 (SkipLeftEdgeCheck) of the jump table of CheckFormationEdges by LeftEdgeColumn $05A8 ($B5CC); it starts at 8 ($ABC4) and drops by 1 ($B6C9) only when the next column from the left has all 4 creatures in state 0 (CheckEdgeColumnEmpty $B694), and state 0 is final, so 0 means no creature is left: CheckFormationCleared ($B9D7, later in the same State44 frame $AAB3) then sets state $43 or $46, and State43 resets the column to 8 before State44 runs again
-    .word SkipLeftEdgeCheck     ; B5CF
-; data region $1035D1-$1035DE (table): bank 081 $B5CF: jump table of CheckFormationEdges by left column $05A8 (8 at $ABC4, DEC at $B6C9 as columns empty), entries 1-8
-    .word CheckLeftEdgeColumn0  ; B5D1
-    .word CheckLeftEdgeColumn1  ; B5D3
-    .word CheckLeftEdgeColumn2  ; B5D5
-    .word CheckLeftEdgeColumn3  ; B5D7
-    .word CheckLeftEdgeColumn4  ; B5D9
-    .word CheckLeftEdgeColumn5  ; B5DB
-    .word CheckLeftEdgeColumn6  ; B5DD
-    .word CheckLeftEdgeColumn7  ; B5DF
-SkipLeftEdgeCheck:
+; data region $1035CF-$1035D0 (unused): bank 081 $B5CF: entry 0 (SkipRightEdgeCheck) of the jump table of CheckFormationEdges by RightEdgeColumn $05A8 ($B5CC); it starts at 8 ($ABC4) and drops by 1 ($B6C9) only when the next column from the left has all 4 creatures in state 0 (CheckEdgeColumnEmpty $B694), and state 0 is final, so 0 means no creature is left: CheckFormationCleared ($B9D7, later in the same State44 frame $AAB3) then sets state $43 or $46, and State43 resets the column to 8 before State44 runs again
+    .word SkipRightEdgeCheck    ; B5CF
+; data region $1035D1-$1035DE (table): bank 081 $B5CF: jump table of CheckFormationEdges by right column $05A8 (8 at $ABC4, DEC at $B6C9 as columns empty), entries 1-8
+    .word CheckRightEdgeColumn0 ; B5D1
+    .word CheckRightEdgeColumn1 ; B5D3
+    .word CheckRightEdgeColumn2 ; B5D5
+    .word CheckRightEdgeColumn3 ; B5D7
+    .word CheckRightEdgeColumn4 ; B5D9
+    .word CheckRightEdgeColumn5 ; B5DB
+    .word CheckRightEdgeColumn6 ; B5DD
+    .word CheckRightEdgeColumn7 ; B5DF
+SkipRightEdgeCheck:
 ; RTS only; entry 0 of the $05A8 table in CheckFormationEdges
     RTS                         ; B5E1
-CheckLeftEdgeColumn0:
+CheckRightEdgeColumn0:
 ; $0572 = 0, CheckEdgeColumnEmpty
     LDA #$00                    ; B5E2
     STA CurCreature             ; B5E4
     JSR CheckEdgeColumnEmpty    ; B5E7
     RTS                         ; B5EA
-CheckLeftEdgeColumn1:
+CheckRightEdgeColumn1:
 ; $0572 = 1, CheckEdgeColumnEmpty
     LDA #$01                    ; B5EB
     STA CurCreature             ; B5ED
     JSR CheckEdgeColumnEmpty    ; B5F0
     RTS                         ; B5F3
-CheckLeftEdgeColumn2:
+CheckRightEdgeColumn2:
 ; $0572 = 2, CheckEdgeColumnEmpty
     LDA #$02                    ; B5F4
     STA CurCreature             ; B5F6
     JSR CheckEdgeColumnEmpty    ; B5F9
     RTS                         ; B5FC
-CheckLeftEdgeColumn3:
+CheckRightEdgeColumn3:
 ; $0572 = 3, CheckEdgeColumnEmpty
     LDA #$03                    ; B5FD
     STA CurCreature             ; B5FF
     JSR CheckEdgeColumnEmpty    ; B602
     RTS                         ; B605
-CheckLeftEdgeColumn4:
+CheckRightEdgeColumn4:
 ; $0572 = 4, CheckEdgeColumnEmpty
     LDA #$04                    ; B606
     STA CurCreature             ; B608
     JSR CheckEdgeColumnEmpty    ; B60B
     RTS                         ; B60E
-CheckLeftEdgeColumn5:
+CheckRightEdgeColumn5:
 ; $0572 = 5, CheckEdgeColumnEmpty
     LDA #$05                    ; B60F
     STA CurCreature             ; B611
     JSR CheckEdgeColumnEmpty    ; B614
     RTS                         ; B617
-CheckLeftEdgeColumn6:
+CheckRightEdgeColumn6:
 ; $0572 = 6, CheckEdgeColumnEmpty
     LDA #$06                    ; B618
     STA CurCreature             ; B61A
     JSR CheckEdgeColumnEmpty    ; B61D
     RTS                         ; B620
-CheckLeftEdgeColumn7:
+CheckRightEdgeColumn7:
 ; $0572 = 7, CheckEdgeColumnEmpty
     LDA #$07                    ; B621
     STA CurCreature             ; B623
     JSR CheckEdgeColumnEmpty    ; B626
     RTS                         ; B629
-CheckRightFormationEdge:
+CheckLeftFormationEdge:
 ; when direction $0571 is not 0: by $05A9 checks columns 7 down to 0 with CheckEdgeColumnEmpty
-    LDA RightEdgeColumn         ; B62A
+    LDA LeftEdgeColumn          ; B62A
     AND #$0F                    ; B62D
     JSR JumpTableA              ; B62F
-; data region $103632-$103633 (unused): bank 081 $B632: entry 0 (SkipRightEdgeCheck) of the jump table of CheckRightFormationEdge by RightEdgeColumn $05A9 ($B62F); 8 at $ABC7, DEC at $B6CD only for an empty column, so 0 only once every creature is gone, when CheckFormationCleared ends State44 in the same frame (see $B5CF)
-    .word SkipRightEdgeCheck    ; B632
-; data region $103634-$103641 (table): bank 081 $B632: jump table of CheckFormationEdges by right column $05A9 (8 at $ABC7, DEC at $B6CD as columns empty), entries 1-8
-    .word CheckRightEdgeColumn7 ; B634
-    .word CheckRightEdgeColumn6 ; B636
-    .word CheckRightEdgeColumn5 ; B638
-    .word CheckRightEdgeColumn4 ; B63A
-    .word CheckRightEdgeColumn3 ; B63C
-    .word CheckRightEdgeColumn2 ; B63E
-    .word CheckRightEdgeColumn1 ; B640
-    .word CheckRightEdgeColumn0 ; B642
-SkipRightEdgeCheck:
+; data region $103632-$103633 (unused): bank 081 $B632: entry 0 (SkipLeftEdgeCheck) of the jump table of CheckLeftFormationEdge by LeftEdgeColumn $05A9 ($B62F); 8 at $ABC7, DEC at $B6CD only for an empty column, so 0 only once every creature is gone, when CheckFormationCleared ends State44 in the same frame (see $B5CF)
+    .word SkipLeftEdgeCheck     ; B632
+; data region $103634-$103641 (table): bank 081 $B632: jump table of CheckFormationEdges by left column $05A9 (8 at $ABC7, DEC at $B6CD as columns empty), entries 1-8
+    .word CheckLeftEdgeColumn7  ; B634
+    .word CheckLeftEdgeColumn6  ; B636
+    .word CheckLeftEdgeColumn5  ; B638
+    .word CheckLeftEdgeColumn4  ; B63A
+    .word CheckLeftEdgeColumn3  ; B63C
+    .word CheckLeftEdgeColumn2  ; B63E
+    .word CheckLeftEdgeColumn1  ; B640
+    .word CheckLeftEdgeColumn0  ; B642
+SkipLeftEdgeCheck:
 ; RTS only; entry 0 of the $05A9 table
     RTS                         ; B644
-CheckRightEdgeColumn7:
+CheckLeftEdgeColumn7:
 ; $0572 = 7, CheckEdgeColumnEmpty
     LDA #$07                    ; B645
     STA CurCreature             ; B647
     JSR CheckEdgeColumnEmpty    ; B64A
     RTS                         ; B64D
-CheckRightEdgeColumn6:
+CheckLeftEdgeColumn6:
 ; $0572 = 6, CheckEdgeColumnEmpty
     LDA #$06                    ; B64E
     STA CurCreature             ; B650
     JSR CheckEdgeColumnEmpty    ; B653
     RTS                         ; B656
-CheckRightEdgeColumn5:
+CheckLeftEdgeColumn5:
 ; $0572 = 5, CheckEdgeColumnEmpty
     LDA #$05                    ; B657
     STA CurCreature             ; B659
     JSR CheckEdgeColumnEmpty    ; B65C
     RTS                         ; B65F
-CheckRightEdgeColumn4:
+CheckLeftEdgeColumn4:
 ; $0572 = 4, CheckEdgeColumnEmpty
     LDA #$04                    ; B660
     STA CurCreature             ; B662
     JSR CheckEdgeColumnEmpty    ; B665
     RTS                         ; B668
-CheckRightEdgeColumn3:
+CheckLeftEdgeColumn3:
 ; $0572 = 3, CheckEdgeColumnEmpty
     LDA #$03                    ; B669
     STA CurCreature             ; B66B
     JSR CheckEdgeColumnEmpty    ; B66E
     RTS                         ; B671
-CheckRightEdgeColumn2:
+CheckLeftEdgeColumn2:
 ; $0572 = 2, CheckEdgeColumnEmpty
     LDA #$02                    ; B672
     STA CurCreature             ; B674
     JSR CheckEdgeColumnEmpty    ; B677
     RTS                         ; B67A
-CheckRightEdgeColumn1:
+CheckLeftEdgeColumn1:
 ; $0572 = 1, CheckEdgeColumnEmpty
     LDA #$01                    ; B67B
     STA CurCreature             ; B67D
     JSR CheckEdgeColumnEmpty    ; B680
     RTS                         ; B683
-CheckRightEdgeColumn0:
+CheckLeftEdgeColumn0:
 ; $0572 = 0, CheckEdgeColumnEmpty
     LDA #$00                    ; B684
     STA CurCreature             ; B686
     JSR CheckEdgeColumnEmpty    ; B689
     RTS                         ; B68C
 CheckEdgeColumnEmpty:
-; column $0572: when it has no creature left (never seen) widens the travel $057B and steps $05A8/$05A9
+; column $0572: when it has no creature left widens the travel $057B and steps $05A8 (formation moving right) or $05A9 (moving left)
     LDA CurCreature             ; B68D
     ASL A                       ; B690
     ASL A                       ; B691
@@ -2432,10 +2584,10 @@ B081_B6AA:
     STA FormationSpeed+1        ; B6C1
     LDA FormationDir            ; B6C4
     BNE B081_B6CD               ; B6C7
-    DEC LeftEdgeColumn          ; B6C9
+    DEC RightEdgeColumn         ; B6C9
     RTS                         ; B6CC
 B081_B6CD:
-    DEC RightEdgeColumn         ; B6CD
+    DEC LeftEdgeColumn          ; B6CD
     RTS                         ; B6D0
 B081_B6D1:
     RTS                         ; B6D1
@@ -2842,7 +2994,7 @@ B081_B9CC:
 B081_B9D6:
     RTS                         ; B9D6
 CheckFormationCleared:
-; when no creature is left (never seen): next level (state $43), once the level number reaches 10 the final screen ($05B2 = 2, state $46)
+; when no creature is left next level (state $43), once the level number reaches 10 the final screen ($05B2 = 2, state $46)
     LDA #$00                    ; B9D7
     STA CurCreature             ; B9D9
 B081_B9DC:

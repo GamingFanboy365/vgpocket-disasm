@@ -1,5 +1,5 @@
 ; Patch'n Go -- bank $16F, file $2DE000-$2DFFFF, CPU $E000-$FFFF
-; code 6298 bytes, CPU data 28, graphics 0, untouched 5799
+; code 6462 bytes, CPU data 28, graphics 0, untouched 5785
 .segment "BANK_16F"
 
 ; data region $2DE000-$2DE000 (unused): bank number byte: $07, the module's bank index of this bank, like $05 at $16D:$8000 and $06 at $16E:$C000 (the first byte of each program bank); no code reads $E000 (no operand, word or immediate pair for it in banks 168-16F)
@@ -2784,23 +2784,73 @@ UpdateScreenScrollFlags:
 CheckMapRightEdge:
 ; $00/$01 = screen column $63 * 16 + metatile $67 + $0F, minus the map width limit $94/$95; result in carry (LimitMapScrollX passes $0F = $10)
 ; data region $2DF6E5-$2DF6E6 (code): LDA $63, the first instruction of CheckMapRightEdge $F6E5: a JSR target in LimitMapScrollX $F502 and LimitMapScrollX_2 $F59D (library code, tools/libcode.py); the rest of the routine is a copy of identified code; like all the map code, never called in this game
-    .byte $A5,$63,$85,$00,$A9,$00,$85,$01,$06,$00,$26,$01,$06,$00,$26,$01
-    .byte $06,$00,$26,$01,$06,$00,$26,$01,$A5,$00,$18,$65
-; data region $2DF701-$2DF701 (unused): operand $67 of ADC $67 at $F700 in CheckMapRightEdge: part of the kernel map code (LoadMapHoldPalette/UpdateMapScroll and the routines they call), whose only callers are library code that never runs ($E50B, $E532); the bytes around this run in the same routine are copies of identified code
-    .byte $67,$85,$00,$A5,$01,$69,$00,$85,$01,$A5,$00,$18,$65,$0F,$85,$00
-    .byte $A5,$01,$69,$00,$85,$01,$A5,$00,$38,$E5
-; data region $2DF71B-$2DF720 (unused): end of CheckMapRightEdge (SBC $94, LDA $01, SBC $95, RTS): part of the kernel map code (LoadMapHoldPalette/UpdateMapScroll and the routines they call), whose only callers are library code that never runs ($E50B, $E532); the bytes around this run in the same routine are copies of identified code
-    .byte $94,$A5,$01,$E5,$95,$60
+    LDA CamScreenCol            ; F6E5
+    STA $00                     ; F6E7
+    LDA #$00                    ; F6E9
+    STA $01                     ; F6EB
+    ASL $00                     ; F6ED
+    ROL $01                     ; F6EF
+    ASL $00                     ; F6F1
+    ROL $01                     ; F6F3
+    ASL $00                     ; F6F5
+    ROL $01                     ; F6F7
+    ASL $00                     ; F6F9
+    ROL $01                     ; F6FB
+    LDA $00                     ; F6FD
+    CLC                         ; F6FF
+    ADC CamMetaCol              ; F700
+    STA $00                     ; F702
+    LDA $01                     ; F704
+    ADC #$00                    ; F706
+    STA $01                     ; F708
+    LDA $00                     ; F70A
+    CLC                         ; F70C
+    ADC $0F                     ; F70D
+    STA $00                     ; F70F
+    LDA $01                     ; F711
+    ADC #$00                    ; F713
+    STA $01                     ; F715
+    LDA $00                     ; F717
+    SEC                         ; F719
+    SBC $94                     ; F71A
+    LDA $01                     ; F71C
+    SBC $95                     ; F71E
+    RTS                         ; F720
 CheckMapBottomEdge:
 ; $00/$01 = screen row $62 * 16 + metatile $66 + $0F, minus the map height limit $74/$75; result in carry
 ; data region $2DF721-$2DF722 (code): LDA $62, the first instruction of CheckMapBottomEdge $F721: a JSR target in LimitMapScrollX $F502 and LimitMapScrollX_2 $F59D (library code, tools/libcode.py); the rest of the routine is a copy of identified code; like all the map code, never called in this game
-    .byte $A5,$62,$85,$00,$A9,$00,$85,$01,$06,$00,$26,$01,$06,$00,$26,$01
-    .byte $06,$00,$26,$01,$06,$00,$26,$01,$A5,$00,$18,$65
-; data region $2DF73D-$2DF73D (unused): operand $66 of ADC $66 at $F73C in CheckMapBottomEdge: part of the kernel map code (LoadMapHoldPalette/UpdateMapScroll and the routines they call), whose only callers are library code that never runs ($E50B, $E532); the bytes around this run in the same routine are copies of identified code
-    .byte $66,$85,$00,$A5,$01,$69,$00,$85,$01,$A5,$00,$18,$65,$0F,$85,$00
-    .byte $A5,$01,$69,$00,$85,$01,$A5,$00,$38,$E5
-; data region $2DF757-$2DF75B (unused): end of CheckMapBottomEdge (SBC $74, LDA $01, SBC $75): part of the kernel map code (LoadMapHoldPalette/UpdateMapScroll and the routines they call), whose only callers are library code that never runs ($E50B, $E532); the bytes around this run in the same routine are copies of identified code
-    .byte $74,$A5,$01,$E5,$75,$60
+    LDA CamScreenRow            ; F721
+    STA $00                     ; F723
+    LDA #$00                    ; F725
+    STA $01                     ; F727
+    ASL $00                     ; F729
+    ROL $01                     ; F72B
+    ASL $00                     ; F72D
+    ROL $01                     ; F72F
+    ASL $00                     ; F731
+    ROL $01                     ; F733
+    ASL $00                     ; F735
+    ROL $01                     ; F737
+    LDA $00                     ; F739
+    CLC                         ; F73B
+    ADC CamMetaRow              ; F73C
+    STA $00                     ; F73E
+    LDA $01                     ; F740
+    ADC #$00                    ; F742
+    STA $01                     ; F744
+    LDA $00                     ; F746
+    CLC                         ; F748
+    ADC $0F                     ; F749
+    STA $00                     ; F74B
+    LDA $01                     ; F74D
+    ADC #$00                    ; F74F
+    STA $01                     ; F751
+    LDA $00                     ; F753
+    SEC                         ; F755
+    SBC $74                     ; F756
+    LDA $01                     ; F758
+    SBC $75                     ; F75A
+    RTS                         ; F75C
 SetMetatileAttribute:
     LDA MapTileRow              ; F75D
     AND #$1C                    ; F75F
@@ -3694,9 +3744,28 @@ LFF46:
     JMP MapRowStrip             ; FF55
 LFF58:
 ; data region $2DFF58-$2DFF83 (code): return-to-menu stub: 44 bytes copied to $0100 by the loop at $FF44 (X = 0 to $2B, LDA $FF58,X) and run there by JMP $0100
-    .byte $68,$8D,$00,$41,$68,$8D,$0B,$41,$68,$8D,$0A,$41,$38,$E9,$02,$8D
-    .byte $09,$41,$38,$E9,$01,$8D,$08,$41,$38,$E9,$01,$8D,$07,$41,$68,$8D
-    .byte $1A,$20,$68,$8D,$18,$20,$A2,$FF,$9A,$6C,$FC,$FF
+    PLA                         ; FF58
+    STA VT_OUTERBANK            ; FF59
+    PLA                         ; FF5C
+    STA VT_PRG_SIZE             ; FF5D
+    PLA                         ; FF60
+    STA VT_PRG_MIDDLE           ; FF61
+    SEC                         ; FF64
+    SBC #$02                    ; FF65
+    STA VT_PRG_C000             ; FF67
+    SEC                         ; FF6A
+    SBC #$01                    ; FF6B
+    STA VT_PRG_A000             ; FF6D
+    SEC                         ; FF70
+    SBC #$01                    ; FF71
+    STA VT_PRG_8000             ; FF73
+    PLA                         ; FF76
+    STA VT_CHR_MASK             ; FF77
+    PLA                         ; FF7A
+    STA VT_CHR_VA18             ; FF7B
+    LDX #$FF                    ; FF7E
+    TXS                         ; FF80
+    JMP (LFFFC)                 ; FF81
 ; data region $2DFF84-$2DFFF9 (other): $00 fill between the end of the return-to-menu stub at $FF84 and the CPU vectors at $FFFA
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -3707,6 +3776,7 @@ LFF58:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00
     .addr NMI                   ; FFFA
+LFFFC:
     .addr ProMain               ; FFFC
 ; data region $2DFFFE-$2DFFFF (table): IRQ/BRK vector word (pointer to IRQ $FEA7), read by the CPU on an IRQ, not by code
     .addr IRQ                   ; FFFE

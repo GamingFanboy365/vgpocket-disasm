@@ -1,5 +1,5 @@
 ; Wake the Baby -- bank $12C, file $258000-$259FFF, CPU $8000-$9FFF
-; code 3193 bytes, CPU data 1535, graphics 0, untouched 4621
+; code 3433 bytes, CPU data 2497, graphics 0, untouched 3630
 .segment "BANK_12C"
 
 ; data region $258000-$258000 (unused): bank number byte: the first byte of each of the module's last banks holds that bank's index in the module ($12C: 4, $12D: 5, $12E: 6, $12F: 7; Bird Craze and Fungi do the same); nothing reads it here; the sprite frame table follows at $8001
@@ -777,8 +777,15 @@ B12C_8C98:
     JMP B12C_8C05               ; 8C9E
 B12C_8CA1:
 ; data region $258CA1-$258CB4 (code): sound driver code, reached from the jump tables at $9779, $9781, $978D, $939F or from decoded driver code by branches and calls
-    .byte $DE,$9B,$05,$30,$49,$DE,$5B,$05,$30,$06,$BD,$5B,$05,$4C,$2F,$8C
-    .byte $FE,$5B,$05,$60
+    DEC SndVolEnvStep,X         ; 8CA1
+    BMI B12C_8CEF               ; 8CA4
+    DEC SndChanVolume,X         ; 8CA6
+    BMI B12C_8CB1               ; 8CA9
+    LDA SndChanVolume,X         ; 8CAB
+    JMP WriteChannelVolume      ; 8CAE
+B12C_8CB1:
+    INC SndChanVolume,X         ; 8CB1
+    RTS                         ; 8CB4
 B12C_8CB5:
     LDA SndChanFlags,X          ; 8CB5
     AND #$02                    ; 8CB8
@@ -1102,9 +1109,8 @@ B12C_8EFA:
 B12C_8F03:
     BNE B12C_8EF6               ; 8F03
     LDA #$1B                    ; 8F05
-    .byte $8D
-; data region $258F08-$258F0B (code): code that decoded code at $8F05 (bank 12C) branches, falls or calls into; not decoded by disasm.py
-    .byte $84,$05,$D0,$EA
+    STA SndDrumKitOffset        ; 8F07
+    BNE B12C_8EF6               ; 8F0A
 B12C_8F0C:
     TXA                         ; 8F0C
     CLC                         ; 8F0D
@@ -1693,6 +1699,7 @@ B12C_9341:
 B12C_9344:
     STA SndVolumeLimit,X        ; 9344
     INY                         ; 9347
+B12C_9348:
     LDA (SndStreamPtr),Y        ; 9348
     AND #$0F                    ; 934A
     STA SndReleaseFraction,X    ; 934C
@@ -1752,13 +1759,29 @@ B12C_939F:
     .addr B12C_94A5             ; 93B1
 B12C_93B3:
 ; data region $2593B3-$2593DF (code): sound driver code, reached from the jump tables at $9779, $9781, $978D, $939F or from decoded driver code by branches and calls
-    .byte $C8,$B1,$F0,$9D,$0D,$05,$BD,$72,$05,$10,$08,$BD,$0D,$05,$29,$0F
-    .byte $9D,$0D,$05,$C8,$4C,$58,$8E
+    INY                         ; 93B3
+    LDA (SndStreamPtr),Y        ; 93B4
+    STA SndChanTempo,X          ; 93B6
+    LDA SndChanMode,X           ; 93B9
+    BPL B12C_93C6               ; 93BC
+    LDA SndChanTempo,X          ; 93BE
+    AND #$0F                    ; 93C1
+    STA SndChanTempo,X          ; 93C3
+B12C_93C6:
+    INY                         ; 93C6
+    JMP ParseCommandsFormat0    ; 93C7
 B12C_93CA:
-    .byte $C8,$B1,$F0,$9D,$97,$05,$BD,$72,$05,$29,$7F,$9D,$72,$05,$C8,$4C
-    .byte $58,$8E
+    INY                         ; 93CA
+    LDA (SndStreamPtr),Y        ; 93CB
+    STA SndVolEnvelope,X        ; 93CD
+    LDA SndChanMode,X           ; 93D0
+    AND #$7F                    ; 93D3
+    STA SndChanMode,X           ; 93D5
+    INY                         ; 93D8
+    JMP ParseCommandsFormat0    ; 93D9
 B12C_93DC:
-    .byte $C8,$4C,$48,$93
+    INY                         ; 93DC
+    JMP B12C_9348               ; 93DD
 B12C_93E0:
     INY                         ; 93E0
     LDA (SndStreamPtr),Y        ; 93E1
@@ -1799,19 +1822,93 @@ B12C_941F:
     JMP B12C_9418               ; 9422
 B12C_9425:
 ; data region $259425-$2594C0 (code): sound driver code, reached from the jump tables at $9779, $9781, $978D, $939F or from decoded driver code by branches and calls
-    .byte $C8,$B1,$F0,$F0,$3F,$38,$E9,$50,$9D,$B1,$05,$BD,$72,$05,$09,$10
-    .byte $9D,$72,$05,$C8,$B1,$F0,$29,$F0,$4A,$4A,$4A,$4A,$C9,$00,$F0,$16
-    .byte $85,$F2,$C6,$F2,$F0,$0D,$BD,$0D,$05,$18,$7D,$0D,$05,$C6,$F2,$D0
-    .byte $F9,$F0,$03,$BD,$0D,$05,$9D,$AB,$05,$B1,$F0,$29,$0F,$9D,$AF,$05
-    .byte $C8,$4C,$58,$8E,$BD,$72,$05,$29,$EF,$9D,$72,$05,$C8,$4C,$58,$8E
+    INY                         ; 9425
+    LDA (SndStreamPtr),Y        ; 9426
+    BEQ B12C_9469               ; 9428
+    SEC                         ; 942A
+    SBC #$50                    ; 942B
+    STA SndPitchEnvelope,X      ; 942D
+    LDA SndChanMode,X           ; 9430
+    ORA #$10                    ; 9433
+    STA SndChanMode,X           ; 9435
+    INY                         ; 9438
+    LDA (SndStreamPtr),Y        ; 9439
+    AND #$F0                    ; 943B
+    LSR A                       ; 943D
+    LSR A                       ; 943E
+    LSR A                       ; 943F
+    LSR A                       ; 9440
+    CMP #$00                    ; 9441
+    BEQ B12C_945B               ; 9443
+    STA SndPtr                  ; 9445
+    DEC SndPtr                  ; 9447
+    BEQ B12C_9458               ; 9449
+    LDA SndChanTempo,X          ; 944B
+    CLC                         ; 944E
+B12C_944F:
+    ADC SndChanTempo,X          ; 944F
+    DEC SndPtr                  ; 9452
+    BNE B12C_944F               ; 9454
+    BEQ B12C_945B               ; 9456
+B12C_9458:
+    LDA SndChanTempo,X          ; 9458
+B12C_945B:
+    STA SndPitchEnvDelaySet,X   ; 945B
+    LDA (SndStreamPtr),Y        ; 945E
+    AND #$0F                    ; 9460
+    STA SndPitchEnvScale,X      ; 9462
+    INY                         ; 9465
+    JMP ParseCommandsFormat0    ; 9466
+B12C_9469:
+    LDA SndChanMode,X           ; 9469
+    AND #$EF                    ; 946C
+    STA SndChanMode,X           ; 946E
+    INY                         ; 9471
+    JMP ParseCommandsFormat0    ; 9472
 B12C_9475:
-    .byte $C8,$BD,$72,$05,$10,$08,$B1,$F0,$29,$0F,$F0,$1D,$D0,$04,$B1,$F0
-    .byte $F0,$17,$C9,$04,$90,$05,$38,$E9,$03,$09,$10,$09,$40,$9D,$BB,$05
-    .byte $A9,$00,$9D,$BD,$05,$C8,$4C,$58,$8E,$A9,$80,$9D,$BB,$05,$D0,$F5
+    INY                         ; 9475
+    LDA SndChanMode,X           ; 9476
+    BPL B12C_9483               ; 9479
+    LDA (SndStreamPtr),Y        ; 947B
+    AND #$0F                    ; 947D
+    BEQ B12C_949E               ; 947F
+    BNE B12C_9487               ; 9481
+B12C_9483:
+    LDA (SndStreamPtr),Y        ; 9483
+    BEQ B12C_949E               ; 9485
+B12C_9487:
+    CMP #$04                    ; 9487
+    BCC B12C_9490               ; 9489
+    SEC                         ; 948B
+    SBC #$03                    ; 948C
+    ORA #$10                    ; 948E
+B12C_9490:
+    ORA #$40                    ; 9490
+    STA SndEchoMode,X           ; 9492
+    LDA #$00                    ; 9495
+    STA SndPeriodHistIndex,X    ; 9497
+B12C_949A:
+    INY                         ; 949A
+    JMP ParseCommandsFormat0    ; 949B
+B12C_949E:
+    LDA #$80                    ; 949E
+    STA SndEchoMode,X           ; 94A0
+    BNE B12C_949A               ; 94A3
 B12C_94A5:
-    .byte $C8,$B1,$F0,$9D,$86,$05,$BD,$13,$05,$C8,$4C,$58,$8E
+    INY                         ; 94A5
+    LDA (SndStreamPtr),Y        ; 94A6
+    STA SndPeriodOffset,X       ; 94A8
+    LDA SndChanFlags,X          ; 94AB
+    INY                         ; 94AE
+    JMP ParseCommandsFormat0    ; 94AF
 B12C_94B2:
-    .byte $C8,$B1,$F0,$8D,$6A,$05,$A9,$00,$8D,$70,$05,$C8,$4C,$58,$8E
+    INY                         ; 94B2
+    LDA (SndStreamPtr),Y        ; 94B3
+    STA SndFrameDivider         ; 94B5
+    LDA #$00                    ; 94B8
+    STA $0570                   ; 94BA
+    INY                         ; 94BD
+    JMP ParseCommandsFormat0    ; 94BE
 B12C_94C1:
     LDA SndLoopStartLo,X        ; 94C1
     STA SndStreamLo,X           ; 94C4
@@ -1943,7 +2040,8 @@ B12C_95AE:
     AND #$DF                    ; 95BB
     STA SndChanFlags,X          ; 95BD
 ; data region $2595C0-$2595C4 (code): code that decoded code at $95BD (bank 12C) branches, falls or calls into; not decoded by disasm.py
-    .byte $A0,$00,$4C,$52,$8E
+    LDY #$00                    ; 95C0
+    JMP ReadChannelCommand      ; 95C2
 EndChannelSound:
 ; clears $0507,X and jumps to the channel's stop handler (table)
     LDA SndChanSound,X          ; 95C5
@@ -1999,9 +2097,10 @@ B12C_962D:
     RTS                         ; 9630
 B12C_9631:
 ; data region $259631-$259631 (code): bank 12C $9631: first byte (LDA opcode) of the noise channel's end routine (LDA #$30 / STA $400C / JSR $9657 / RTS): entry 3 (word $9631 at $9787) of the per-channel end-routine table $9781, which the end-of-sound code reads at $95D2/$95D8 with X = channel * 2 (TXA / ASL A / TAX at $95CF) and enters with JMP ($00F2) at $95E0 when the sound on channel 3 (noise) ends; the read flag in the log is only the discarded read after the RTS at $9630; the rest is noted at $9632
-    .byte $A9
-; data region $259632-$259639 (code): sound driver code, reached from the jump tables at $9779, $9781, $978D, $939F or from decoded driver code by branches and calls
-    .byte $30,$8D,$0C,$40,$20,$57,$96,$60
+    LDA #$30                    ; 9631
+    STA NOISE_VOL               ; 9633
+    JSR ApuWriteDelay           ; 9636
+    RTS                         ; 9639
 SaveChannelPointer:
 ; ($F0)+Y+1 to the channel data pointer $0525/$052B,X
     INY                         ; 963A

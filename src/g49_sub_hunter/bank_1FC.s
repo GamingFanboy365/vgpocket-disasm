@@ -1,8 +1,8 @@
 ; Sub Hunter -- bank $1FC, file $3F8000-$3F9FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 8192, graphics 0, untouched 0
+; code 0 bytes, CPU data 8192, graphics 2, untouched 0
 .segment "BANK_1FC"
 
-    .incbin "baserom.bin", $3F8000, $1000   ; 100% read by CPU
+    .incbin "baserom.bin", $3F8000, $1000   ; 0% drawn as graphics, 100% read by CPU
 B1FC_9000:
     .addr B1FC_903E             ; 9000
     .addr B1FC_9062             ; 9002

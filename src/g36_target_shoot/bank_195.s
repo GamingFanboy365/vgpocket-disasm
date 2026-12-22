@@ -1,5 +1,5 @@
 ; Target Shoot -- bank $195, file $32A000-$32BFFF, CPU $A000-$BFFF
-; code 4788 bytes, CPU data 691, graphics 0, untouched 3212
+; code 4889 bytes, CPU data 696, graphics 0, untouched 3157
 .segment "BANK_195"
 
     .byte $0A
@@ -456,6 +456,7 @@ B195_A328:
     JSR AddToRoundScore         ; A342
     RTS                         ; A345
 B195_A346:
+; data region $32A346-$32A346 (table): first byte of a data block right after an RTS: the word at file $32A2AD points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr B195_A34F             ; A346
     .byte $18,$01,$00,$00,$00,$00,$05
 B195_A34F:
@@ -646,14 +647,14 @@ B195_A481:
     .byte $10,$01,$00,$00,$00,$00,$15
 B195_A48A:
 ; data region $32A48A-$32A48A (code): handler of digit 2's action record $A481: a lone RTS, run through JMP ($0004) in EVTRunFun
-    .byte $60
+    RTS                         ; A48A
 B195_A48B:
 ; data region $32A48B-$32A493 (table): action record $A48B of digit 3 (handler $A494, ticks, count 1, frame $16), read by EVTCVTFun/EVTActFun when a digit object shows 3
     .addr B195_A494             ; A48B
     .byte $10,$01,$00,$00,$00,$00,$16
 B195_A494:
 ; data region $32A494-$32A494 (code): handler of digit 3's action record $A48B: a lone RTS, run through JMP ($0004) in EVTRunFun
-    .byte $60
+    RTS                         ; A494
 B195_A495:
     .addr B195_A49E             ; A495
     .byte $10,$01,$00,$00,$00,$00,$17
@@ -665,35 +666,35 @@ B195_A49F:
     .byte $10,$01,$00,$00,$00,$00,$18
 B195_A4A8:
 ; data region $32A4A8-$32A4A8 (code): handler of digit 5's action record $A49F: a lone RTS, run through JMP ($0004) in EVTRunFun
-    .byte $60
+    RTS                         ; A4A8
 B195_A4A9:
 ; data region $32A4A9-$32A4B1 (table): action record $A4A9 of digit 6 (frame $19), read by EVTCVTFun/EVTActFun when a digit object shows 6
     .addr B195_A4B2             ; A4A9
     .byte $10,$01,$00,$00,$00,$00,$19
 B195_A4B2:
 ; data region $32A4B2-$32A4B2 (code): handler of digit 6's action record: a lone RTS, run through JMP ($0004) in EVTRunFun
-    .byte $60
+    RTS                         ; A4B2
 B195_A4B3:
 ; data region $32A4B3-$32A4BB (table): action record $A4B3 of digit 7 (frame $1A), read by EVTCVTFun/EVTActFun when a digit object shows 7
     .addr B195_A4BC             ; A4B3
     .byte $10,$01,$00,$00,$00,$00,$1A
 B195_A4BC:
 ; data region $32A4BC-$32A4BC (code): handler of digit 7's action record: a lone RTS, run through JMP ($0004) in EVTRunFun
-    .byte $60
+    RTS                         ; A4BC
 B195_A4BD:
 ; data region $32A4BD-$32A4C5 (table): action record $A4BD of digit 8 (frame $1B), read by EVTCVTFun/EVTActFun when a digit object shows 8
     .addr B195_A4C6             ; A4BD
     .byte $10,$01,$00,$00,$00,$00,$1B
 B195_A4C6:
 ; data region $32A4C6-$32A4C6 (code): handler of digit 8's action record: a lone RTS, run through JMP ($0004) in EVTRunFun
-    .byte $60
+    RTS                         ; A4C6
 B195_A4C7:
 ; data region $32A4C7-$32A4CF (table): action record $A4C7 of digit 9 (frame $1C), read by EVTCVTFun/EVTActFun when a digit object shows 9
     .addr B195_A4D0             ; A4C7
     .byte $10,$01,$00,$00,$00,$00,$1C
 B195_A4D0:
 ; data region $32A4D0-$32A4D0 (code): handler of digit 9's action record: a lone RTS, run through JMP ($0004) in EVTRunFun
-    .byte $60
+    RTS                         ; A4D0
 B195_A4D1:
     .addr B195_A4D3             ; A4D1
 B195_A4D3:
@@ -750,8 +751,21 @@ B195_A52A:
     .byte $A5,$2E,$A5,$30,$A5,$40,$A5,$20,$08,$00,$00,$00,$00,$0F,$FF,$0F
     .byte $FF,$0F,$FF,$0F,$FF
 ; data region $32A540-$32A55D (code): handler of object type $14 ($A540-$A55D): at the end of its animation (CheckObjectAnimEnd) ClearObject, then state $41 (next level), or when LevelNumber is 9 JSR $AB7E and state $47; run through JMP ($0004) in EVTRunFun
-    .byte $20,$FA,$F2,$D0,$0F,$20,$25,$EF,$AD,$8F,$05,$C9,$09,$F0,$06,$A9
-    .byte $41,$20,$F5,$E8,$60,$20,$7E,$AB,$A9,$47,$20,$F5,$E8,$60
+    JSR CheckObjectAnimEnd      ; A540
+    BNE B195_A554               ; A543
+    JSR ClearObject             ; A545
+    LDA LevelNumber             ; A548
+    CMP #$09                    ; A54B
+    BEQ B195_A555               ; A54D
+    LDA #$41                    ; A54F
+    JSR SetStateMajor           ; A551
+B195_A554:
+    RTS                         ; A554
+B195_A555:
+    JSR B195_AB7E               ; A555
+    LDA #$47                    ; A558
+    JSR SetStateMajor           ; A55A
+    RTS                         ; A55D
 B195_A55E:
     .addr B195_A560             ; A55E
 B195_A560:
@@ -1513,11 +1527,39 @@ SpawnRound3ScoreDigits:
     STA DigitX                  ; AB77
     JSR SpawnDigitObject        ; AB7A
     RTS                         ; AB7D
+B195_AB7E:
 ; data region $32AB7E-$32ABBD (code): routine called by JSR $AB7E at $A555 in type $14's handler when the last level (LevelNumber 9) is passed: two 12 x 2 screen blocks from $0980 to PPU $0394 (JSR $D729 and $D7BC), clears bit 7 of $3E, JSR $E82B, RTS
-    .byte $A9,$80,$85,$04,$A9,$09,$85,$05,$A9,$94,$85,$02,$A9,$03,$85,$03
-    .byte $A9,$0C,$85,$06,$A9,$02,$85,$07,$20,$29,$D7,$A9,$80,$85,$04,$A9
-    .byte $09,$85,$05,$A9,$94,$85,$02,$A9,$03,$85,$03,$A9,$0C,$85,$06,$A9
-    .byte $02,$85,$07,$20,$BC,$D7,$A5,$3E,$29,$7F,$85,$3E,$20,$2B,$E8,$60
+    LDA #$80                    ; AB7E
+    STA $04                     ; AB80
+    LDA #$09                    ; AB82
+    STA $05                     ; AB84
+    LDA #$94                    ; AB86
+    STA $02                     ; AB88
+    LDA #$03                    ; AB8A
+    STA $03                     ; AB8C
+    LDA #$0C                    ; AB8E
+    STA $06                     ; AB90
+    LDA #$02                    ; AB92
+    STA $07                     ; AB94
+    JSR QueueScreenBlockX2      ; AB96
+    LDA #$80                    ; AB99
+    STA $04                     ; AB9B
+    LDA #$09                    ; AB9D
+    STA $05                     ; AB9F
+    LDA #$94                    ; ABA1
+    STA $02                     ; ABA3
+    LDA #$03                    ; ABA5
+    STA $03                     ; ABA7
+    LDA #$0C                    ; ABA9
+    STA $06                     ; ABAB
+    LDA #$02                    ; ABAD
+    STA $07                     ; ABAF
+    JSR QueueScreenBlockX2_2    ; ABB1
+    LDA NMIFlag                 ; ABB4
+    AND #$7F                    ; ABB6
+    STA NMIFlag                 ; ABB8
+    JSR WaitNMI                 ; ABBA
+    RTS                         ; ABBD
 B195_ABBE:
     LDA StateMajor              ; ABBE
     AND #$0F                    ; ABC0

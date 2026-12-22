@@ -28,7 +28,7 @@
 1B7 F0E3 GetMapTileAtProbe ; map bank $81; screen from the probe's high bytes ($6F wide, table ($78)), metatile from the screen, quarter from bit 3 of Y and X via ($7C) -> $0E
 1B7 F242 AlignToTileTop ; object Y &= $F8; carry set
 1B5 90AB UpdatePowerControls ; first call of UpdateSound: CheckPowerSwitch then UpdateAutoPowerOff
-1B6 D75A SpawnMapObjects ; main loop, every frame: runs only when $87 = $80, then reads map object entries into the record at $0C02 and spawns those at the camera position (same code as Sea Destroyer's); the body is not decoded, so it did not run in the recording
+1B6 D75A SpawnMapObjects ; main loop, every frame: runs only when $87 = $80, then reads map object entries into the record at $0C02 and spawns those at the camera position (same code as Sea Destroyer's); $87 is never set, so the body is dead code
 1B6 D838 SpawnMapObjectByClass ; JumpTableA on bits 4-5 of $0C0A: 0 slots 1-13, 1 and 2 slot 15, 3 slot 14
 1B6 D84C SpawnRecordSlots1to13 ; class 0: keep the low nibble of $0C0A, EmptyRoutine, SpawnObjectSlots1to13 with the record at $0C02
 1B6 D863 SpawnRecordSlot15 ; classes 1 and 2: keep bits 0-5 of $0C0A, SpawnObjectSlot15 with the record at $0C02

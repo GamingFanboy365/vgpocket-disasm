@@ -1,0 +1,86 @@
+; Fungi: verdicts on decoded code that no recording ran (see README.md)
+05804C 05804F dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+058142 058163 dead ; read: nothing in Fungi calls, jumps to or points to this code
+05818A 058191 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+0581BA 0581DE dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+0581E5 0581ED dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+05820D 05821D dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+05823F 058248 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+058281 058283 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+0582B0 0582BE dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+0582C4 058309 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+05833A 058342 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+05834E 05835A dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+05835F 058389 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+0583AC 0583B1 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+0583BA 0584A6 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+0584D9 058510 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+058511 058598 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+05861D 058627 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+05862B 05862F dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+058639 05863A dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+0586B4 0586B6 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+0586C7 0586C8 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+0586CB 0586F9 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+058707 05870F dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+058710 05872C dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+0587B8 0587BB dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+0587C2 0587CE dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+0587E6 0587EE dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+058832 058878 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+05887F 058890 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+058891 0588A4 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+0588CA 0588DE dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+05890D 058911 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+058980 05898C dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+058991 058995 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+0589B1 0589B6 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+058A07 058A34 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+058A3D 058A4A dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+058A4E 058A5E dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+058A73 058B15 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+058B86 058B89 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+058BA9 058BB4 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+058BCE 058C19 dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+058C85 058C8E dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+058C9E 058CAB dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+058CFA 058D0C dead ; read: sound driver: no song or effect of Fungi uses this command or note type
+058D2C 058D43 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+058D43 058D46 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+058D46 058D60 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+058D65 058D6F reachable ; read: counts how long the power button is held down (up to 255 frames)
+058D9D 058DBA reachable ; read: three minutes without a button press, the unit switches itself off
+05D09E 05D0B6 reachable ; forced: third and fourth animation slots: need three or four flowers closing within about 15 squares of walking; ran on a copy with a changed level 1 maze, and level 14 has nine apples and seven open flowers.
+05D0D2 05D0E3 reachable ; forced: third animation slot, as for $D09E; ran on a copy with a changed level 1 maze.
+05D3F1 05D3F4 reachable ; read: Fungi: Up pressed in the top row of the maze
+05E039 05E06D dead ; read: nothing in Fungi calls, jumps to or points to this code (CopyMemory)
+05E0CF 05E0FD dead ; read: nothing in Fungi calls, jumps to or points to this code (UploadPaletteAlt)
+05E118 05E121 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+05E15E 05E17A dead ; read: nothing in Fungi calls, jumps to or points to this code (SetStateMajor)
+05E1DA 05E1EB dead ; read: BiosKeyFun: needs the other side of the test at $E1D8 (LDA $49 / AND #$80), and $49 only ever holds $0
+05E217 05E222 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+05E24C 05E2B3 dead ; read: ReadPad1AndIOPad2: needs the other side of the test at $E1D8 (LDA $49 / AND #$80), and $49 only ever holds $0
+05E2BA 05E35D dead ; read: UploadMapRow: needs the other side of the test at $E2B8 (LDA $8B / AND #$10), and $8B only ever holds $0
+05E364 05E402 dead ; read: UploadMapColumn: needs the other side of the test at $E362 (LDA $8B / AND #$20), and $8B only ever holds $0
+05E402 05E442 dead ; read: UploadMapColumn: called and jumped to only from code that cannot run
+05E480 05E4D6 dead ; read: nothing in Fungi calls, jumps to or points to this code (Multiply8x8)
+05E522 05E52A dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+05E63C 05E6F9 dead ; read: multiply and divide helpers called only from two undecoded routines ($E5DA-$E63B) that nothing calls.
+05E72B 05E735 dead ; read: table index of 128 or more: the pointer table at $C001 has at most 1 entries
+05E7A1 05E7BD dead ; read: background bank correction for $2010 bit 4 off: the stage or map record always sets that bit
+05E87D 05E88D dead ; read: nametable layout 0: no stage record of the game uses it
+05E8AC 05E8DB dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+05ED64 05EF43 dead ; read: nothing in Fungi calls, jumps to or points to this code (LoadMap)
+05EF51 05F2AB dead ; read: map drawing used only by the map loader and the map-scrolling update, neither of which has a caller in this game.
+05F315 05F3A1 dead ; read: nothing in Fungi calls, jumps to or points to this code (ApplyMapScroll)
+05F5BE 05F5D2 dead ; read: nothing in Fungi calls, jumps to or points to this code (GetMapScreenInfo)
+05F792 05F7F0 dead ; read: nothing in Fungi calls, jumps to or points to this code (SetMetatileAttribute)
+05F9A2 05FA86 dead ; read: nothing in Fungi calls, jumps to or points to this code (DrawObjects)
+05FAB5 05FAC3 dead ; read: sprite bank correction for $2010 bit 3 off: the game sets that bit at the start and never clears it
+05FAE5 05FB9D dead ; read: nothing in Fungi calls, jumps to or points to this code (SetObjectPalettes)
+05FBDB 05FBE0 undetermined ; read: hides a sprite tile that wraps round the side of the screen; whether a sprite comes close enough to the edge was not settled
+05FCC4 05FCCE dead ; read: table index of 128 or more: the pointer table at $8001 has at most 51 entries
+05FE2A 05FE36 dead ; read: follows the call of the game's main routine, which never returns
+05FED6 05FEE9 dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+05FEEA 05FF13 dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on
+05FF19 05FF87 dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0

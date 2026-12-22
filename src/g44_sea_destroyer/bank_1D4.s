@@ -1,5 +1,5 @@
 ; Sea Destroyer -- bank $1D4, file $3A8000-$3A9FFF, CPU $A000-$BFFF
-; code 2886 bytes, CPU data 574, graphics 0, untouched 4813
+; code 2886 bytes, CPU data 571, graphics 0, untouched 4742
 .segment "BANK_1D4"
 
 ; data region $3A8000-$3A8000 (unused): bank number byte: $08, this bank's number in the game's Addr8000Bank/AddrA000Bank units (StateMajor4 maps it with LDA #$08 / STA AddrA000Bank at $C5B4), like $0A at $1D5:$8000, $0C at $1D6:$C000 and $0E at $1D7:$E000 (the first byte of each program bank; other games do the same); no instruction operand, word or immediate pair in banks 1D0-1D7 reads $A000
@@ -1600,7 +1600,7 @@ B1D4_AD02:
     STA SpawnInterval           ; AD04
     RTS                         ; AD07
 SetSpawnInterval:
-; $056F = $20, ... or $50 from the upper score digits
+; $056F by the ten-thousands digit of the score: 0 $50, 2 $48, 1/3/4/5 $30, 6 and up $20 (also from 100,000)
     LDA ScoreDigits             ; AD08
     CMP #$00                    ; AD0B
     BNE B1D4_AD02               ; AD0D

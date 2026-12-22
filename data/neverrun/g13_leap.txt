@@ -1,0 +1,181 @@
+; Leap: verdicts on decoded code that no recording ran (see README.md)
+12A04C 12A04F dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A112 12A11C undetermined ; read: an effect ends or starts at a rest of another one; it took three or more sounds in quick order in a simulation of the driver
+12A142 12A163 dead ; read: nothing in Leap calls, jumps to or points to this code
+12A18A 12A191 dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A1BA 12A1DE dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A1E5 12A1ED dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A20D 12A21D dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A23F 12A248 dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A281 12A283 dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A2B0 12A2BE dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A2C4 12A309 dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A33A 12A342 dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A34E 12A35A dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A35F 12A389 dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A3AC 12A3B1 dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A3BA 12A4A6 dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A4D9 12A510 dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A535 12A598 dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A61D 12A627 dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A62B 12A62F dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A639 12A63A dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A685 12A68B dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A6B4 12A6B6 dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A6C7 12A6C8 dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A6CB 12A6F9 dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A707 12A70F dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A710 12A72C dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A7B8 12A7BB dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A7C2 12A7CE dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A7E6 12A7EE dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A832 12A878 dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A87F 12A890 dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A891 12A8A4 dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A8CA 12A8DE dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A90D 12A911 dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A980 12A98C dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A991 12A995 dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12A9B1 12A9B6 dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12AA07 12AA34 dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12AA3D 12AA4A dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12AA4E 12AA5E dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12AA73 12AA79 dead ; read: sound commands $EA with a negative transpose and $EB-$EF: no byte of any song or effect of this game holds them, and only the command table $89F3 leads here
+12AB86 12AB89 dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12ABA9 12ABB4 dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12ABCE 12AC19 dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12AC85 12AC8E dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12AC9E 12ACAB dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12ACFA 12AD0C dead ; read: sound driver: no song or effect of Leap uses this command or note type
+12AD2C 12AD43 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+12AD43 12AD46 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+12AD46 12AD60 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+12AD65 12AD6F reachable ; read: counts how long the power button is held down (up to 255 frames)
+12AD9D 12ADBA reachable ; read: three minutes without a button press, the unit switches itself off
+12E04C 12E04D reachable ; read: Leap: the frog touches an enemy or trap in this pose
+12E070 12E071 reachable ; read: Leap: the frog touches an enemy or trap in this pose
+12E0B0 12E0B1 reachable ; read: Leap: the frog touches an enemy or trap in this pose
+12E0E2 12E0E3 reachable ; read: Leap: the frog touches an enemy or trap in this pose
+12E11C 12E11D reachable ; forced: Leap: the frog is carried off the top of the screen in its jump pose
+12E1A3 12E1A4 reachable ; read: Leap: the frog is carried off the top of the screen
+12E311 12E337 dead ; read: Leap: Down and A together; the play state clears A before the frog's code runs
+12E33D 12E34D dead ; read: Leap: A makes the frog jump; the play state clears A before the frog's code runs
+12E39C 12E3AC dead ; read: Leap: A makes the frog jump; the play state clears A before the frog's code runs
+12E454 12E455 reachable ; forced: Leap: the frog is carried off the top of the screen in this pose
+12E4F2 12E4F3 reachable ; forced: Leap: the frog is carried off the top of the screen in this pose
+12E6E5 12E6E7 dead ; read: attribute bit 6 under the frog's centre: no metatile of the tower has it (only $00, $01 and $82 occur)
+12E6F3 12E6F5 dead ; read: attribute bit 6 under the frog's left corner: no metatile of the tower has it (only $00, $01 and $82 occur)
+12E701 12E703 dead ; read: attribute bit 6 under the frog's right corner: no metatile of the tower has it (only $00, $01 and $82 occur)
+12E713 12E727 dead ; read: bouncing floor under the centre: attribute bit 7 is only on the side walls ($82), where the wall check keeps the frog out
+12E733 12E747 dead ; read: bouncing floor under the left corner: attribute bit 7 is only on the side walls ($82), where the wall check keeps the frog out
+12E753 12E767 dead ; read: bouncing floor under the right corner: attribute bit 7 is only on the side walls ($82), where the wall check keeps the frog out
+12E777 12E78B dead ; read: bouncing floor under the centre, facing right: attribute bit 7 is only on the side walls ($82), where the wall check keeps the frog out
+12E797 12E7AB dead ; read: bouncing floor under the left corner, facing right: attribute bit 7 is only on the side walls ($82), where the wall check keeps the frog out
+12E7B7 12E7CB dead ; read: bouncing floor under the right corner, facing right: attribute bit 7 is only on the side walls ($82), where the wall check keeps the frog out
+12E7CD 12E80D dead ; read: air pose and sound $10 for the bouncing floor, called only by the six checks for a floor the tower does not have
+12E83C 12E83E reachable ; read: the frog still touches a ledge whose contact class has just been cleared
+12E860 12E862 reachable ; read: the walking frog touches a spring ledge from the side
+12E8F1 12E8F3 dead ; read: frog actions 2, 3, 6, 7, $A and $B: only 0, 1, 4, 5, 8, 9, $C and $D are ever stored as its action
+12EABC 12EABE dead ; read: frog actions 2, 3, 6, 7, $A and $B: only 0, 1, 4, 5, 8, 9, $C and $D are ever stored as its action
+12EACF 12EAE0 reachable ; forced: the frog walks right on, or lands facing left or right on, the conveyor ledge that moves right
+12EB13 12EB2C reachable ; forced: the frog walks right on, or lands facing left or right on, the conveyor ledge that moves right
+12EC68 12EC70 dead ; read: contact types 8-11: every object of the tower has contact class 0 or 3-7
+12ED41 12ED4D reachable ; forced: layer 100 is passed and the layer count carries into the hundreds
+12ED65 12ED71 dead ; read: layer 1000: at layer 430 the scroll speed read past the end of its 42-entry table is 0, the tower stands still, and the count stops
+12ED89 12ED95 dead ; read: layer 10000: the tower stops scrolling at layer 430, so the count never gets there
+12EDAD 12EDB9 dead ; read: layer 100000: the tower stops scrolling at layer 430, so the count never gets there
+12EDD1 12EDDD dead ; read: carry out of the sixth layer digit: the tower stops scrolling at layer 430, so the count never gets there
+12EDFC 12EDFD dead ; read: UpdateRecord: needs the other side of the branch at $ADFA, which the values it tests never give
+12EE07 12EE08 dead ; read: Leap: fewer layers than the record in the ten-thousands digit; the tower stops for good at layer 430, so no record gets there
+12EE12 12EE13 dead ; read: Leap: fewer layers than the record in the thousands digit; the tower stops for good at layer 430, so no record gets there
+12EE1D 12EE1E reachable ; read: Leap: a later game ends with fewer hundreds of layers than the record
+12EE29 12EE51 reachable ; forced: the layer count is compared with the record from layer 90 on, and layer 100 sets a new record
+12F25C 12F26B reachable ; read: Leap: the frog stops blinking after a hit while it is in this pose
+12F64A 12F655 dead ; read: Leap: play state $43; the game only sets states $10, $20, $40-$42 and $44
+13C499 13C4CE dead ; read: nothing in Leap calls, jumps to or points to this code
+13C54F 13C556 dead ; read: Leap: main state 3; the game only sets states $10, $20 and $40-$44
+13C55A 13C5F6 dead ; read: game states $30 and $31: the state is only ever set to $10, $20, $31 and $40-$44 with major state 3 never entered, and nothing steps it up from $2x
+13C601 13C603 dead ; read: Leap: main state 5; the game only sets states $10, $20 and $40-$44
+13C677 13C681 dead ; read: table index of 128 or more: the pointer table at $C401 has at most 1 entries
+13C6ED 13C709 dead ; read: background bank correction for $2010 bit 4 off: the stage record always sets that bit
+13C807 13C855 dead ; read: nametable layouts 1 to 3: every stage record of the game uses layout 0
+13C908 13C9FB dead ; read: nothing in Leap calls, jumps to or points to this code (QueueScreenBlockX2)
+13CA5D 13CB2D dead ; read: nothing in Leap calls, jumps to or points to this code (SetSpriteChrBanks)
+13CB76 13CB80 dead ; read: table index of 128 or more: the pointer table at $C48F has at most 1 entries
+13CC32 13CC48 dead ; read: background bank correction for $2010 bit 4 on: no stage or map record of the game sets that bit
+13CD30 13CD6B dead ; read: nothing in Leap calls, jumps to or points to this code
+13CEAD 13CEB3 dead ; read: wrap of the metatile row in the map column builder: used only for the first screen, drawn from metatile row 0 (15 rows), so row 16 is never reached
+13CF24 13CF42 dead ; read: map screen index for another screen row: the column builder that would need it only draws the first screen from row 0
+13D0C2 13D0C6 reachable ; forced: Leap: negative scroll speed; from layer 420 on the speed is read past the end of its table (entry 42 is $A9)
+13D0DB 13D0DF dead ; read: UpdateMapScroll: needs the other side of the test at $D0D9 (LDA $7F), and $7F only ever holds $0
+13D107 13D10D dead ; read: ApplyMapScroll: needs the other side of the test at $D105 (LDA $1A / CLC ADC $7F STA $1A LSR LSR LSR CMP $67), and $1A only ever holds $0
+13D119 13D12D dead ; read: ApplyMapScroll: needs the other side of the test at $D117 (LDA $7F / CMP #$80), and $7F only ever holds $0
+13D15F 13D178 reachable ; forced: Leap: upward map scrolling; from layer 420 on the speed is read past the end of its table (entry 42 is $A9)
+13D17F 13D1AA dead ; read: the map camera steps right: the X scroll speed is always 0 in the tower
+13D1B0 13D1DE dead ; read: the map camera steps left: the X scroll speed is always 0 in the tower
+13D219 13D244 reachable ; forced: from layer 420 the scroll speed is read past its table as -87 pixels a frame and the tower scrolls the other way
+13D244 13D24B reachable ; read: from layer 420 the scroll speed is read past its table as -87 pixels a frame and the tower scrolls the other way
+13D252 13D28A dead ; read: DrawMapEdgeRight: needs the other side of the test at $D250 (LDA $87 / AND #$01), which the values stored by this game never give
+13D291 13D2AC dead ; read: DrawMapEdgeLeft: needs the other side of the test at $D28F (LDA $87 / AND #$02), which the values stored by this game never give
+13D2F7 13D312 reachable ; forced: Leap: draws the top edge when the map moves the other way, as it does from layer 420 on (speed read past the end of its table)
+13D32F 13D335 dead ; read: LimitMapScrollX: needs the other side of the test at $D32D (LDA $1A / AND #$0F), and $1A only ever holds $0
+13D33F 13D357 dead ; read: LimitMapScrollX: needs the other side of the test at $D33D (LDA $7F / CMP #$80), and $7F only ever holds $0
+13D35E 13D39B dead ; read: horizontal scroll limit: the play state always sets bit 7 of the map wrap flags, which skips it
+13D3C3 13D3F0 dead ; read: second scroll clamp, X part: needs an odd map tile column, but the map never moves sideways and the column is always 0
+13D3F6 13D426 dead ; read: LimitMapScrollX_2: needs the other side of the test at $D3F4 (LDA $7F / CMP #$80), and $7F only ever holds $0
+13D42D 13D49C dead ; read: second copy of the horizontal scroll limit: the play state always sets bit 7 of the map wrap flags, which skips it
+13D536 13D572 dead ; read: Leap: bottom edge test of the map; the wrap flag that skips it is set before play starts
+13D60E 13D618 dead ; read: table index of 128 or more: the pointer table at $C48F has at most 1 entries
+13D70F 13D73D dead ; read: map object kinds 1 to 3: no object in the tower's list has class bits 4 and 5 set
+13D861 13D86C dead ; read: takes hit points from an object: every object is created with $FF, which means none
+13D873 13D87E dead ; read: takes hit points from an object: every object is created with $FF, which means none
+13DA03 13DA15 dead ; read: nothing in Leap calls, jumps to or points to this code
+13DF54 13DF59 dead ; read: ceiling with attribute bit 6 above the centre: no metatile of the tower has that attribute
+13DF65 13DF6A dead ; read: ceiling with attribute bit 6 above the left corner: no metatile of the tower has that attribute
+13DF76 13DF7B dead ; read: ceiling with attribute bit 6 above the right corner: no metatile of the tower has that attribute
+13DFA5 13DFA6 dead ; read: nothing in Leap calls, jumps to or points to this code
+13E039 13E06D dead ; read: nothing in Leap calls, jumps to or points to this code (CopyMemory)
+13E0A6 13E0B1 dead ; read: nothing in Leap calls, jumps to or points to this code (WaitVBlankEnd)
+13E0CF 13E0FD dead ; read: nothing in Leap calls, jumps to or points to this code (UploadPaletteAlt)
+13E118 13E121 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+13E165 13E17A dead ; read: nothing in Leap calls, jumps to or points to this code (NextStateMajor)
+13E1E6 13E1F1 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+13E36A 13E3CF dead ; read: nothing in Leap calls, jumps to or points to this code (GetScrolledTileAddress)
+13E410 13E47C dead ; read: nothing in Leap calls, jumps to or points to this code (Divide32by16)
+13E924 13E93D dead ; read: routine after the pause code (screen fade or pause): nothing in Leap calls it
+13E93D 13E93E dead ; read: early return of EVTCVTFun when a slot has no action change pending; its only caller already tests the same bit
+13E956 13E960 dead ; read: table index of 128 or more: the pointer table at $A001 has at most 55 entries
+13E995 13E99C dead ; read: action number of 128 or more: no object type has that many actions
+13EB12 13EB27 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+13EB3B 13EB8B dead ; read: acceleration taken from an object flag bit ($10) that no object record or code of this game sets
+13EBCF 13EBE4 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+13EBF8 13EC48 dead ; read: acceleration taken from an object flag bit ($08) that no object record or code of this game sets
+13EC54 13EC60 dead ; read: nothing in Leap calls, jumps to or points to this code
+13ED29 13ED35 dead ; read: Leap: spawn slot 12 is for map objects of one group (class bits 4-5); none of the 113 records of the object list sets those bits
+13ED4D 13ED59 dead ; read: Leap: spawn slot 15 is for map objects of one group (class bits 4-5); none of the 113 records of the object list sets those bits
+13ED70 13ED74 undetermined ; read: no free object slot in the range asked for; whether every slot of a range is ever taken was not settled
+13EE43 13EE46 dead ; read: vertical flip of the hit box (or side flip for these objects): no object that uses it is ever flipped so
+13EE77 13EE7A dead ; read: vertical flip of the hit box (or side flip for these objects): no object that uses it is ever flipped so
+13EEBC 13EEBD dead ; read: nothing in Leap calls, jumps to or points to this code
+13EEF4 13EEF7 dead ; read: vertical flip of the hit box (or side flip for these objects): no object that uses it is ever flipped so
+13EF2D 13EF30 dead ; read: vertical flip of the hit box (or side flip for these objects): no object that uses it is ever flipped so
+13EF6A 13EF6D dead ; read: vertical flip of the hit box (or side flip for these objects): no object that uses it is ever flipped so
+13EFA7 13EFAA dead ; read: vertical flip of the hit box (or side flip for these objects): no object that uses it is ever flipped so
+13EFF2 13F0E7 dead ; read: collision with solid objects: the slot flag it waits for is only ever stored as $FF, meaning no solid object
+13F180 13F195 dead ; read: a slope 8 pixels above or below the feet (attribute 3 or 4): the tower has only attributes 0, 1 and 2
+13F1A5 13F1BA dead ; read: a slope under the bottom corners (attribute 3 or 4): the tower has only attributes 0, 1 and 2
+13F1EF 13F204 undetermined ; read: Leap: slope tile (attribute 3) under the frog; whether the tower maps hold slope tiles was not checked
+13F214 13F229 undetermined ; read: Leap: slope tile (attribute 4) under the frog; whether the tower maps hold slope tiles was not checked
+13F259 13F25B dead ; read: attribute 2 under the hitbox centre: it is only on the side walls, where the wall check keeps the hitbox out
+13F25B 13F291 dead ; read: slopes (attributes 3 and 4): no metatile of the tower has them
+13F2C6 13F32C dead ; read: nothing in Leap calls, jumps to or points to this code
+13F37E 13F44B dead ; read: nothing in Leap calls, jumps to or points to this code
+13F467 13F490 dead ; read: nothing in Leap calls, jumps to or points to this code
+13F497 13F4A4 dead ; read: nothing in Leap calls, jumps to or points to this code
+13F52D 13F537 dead ; read: table index of 128 or more: the pointer table at $8001 has at most 55 entries
+13F5AE 13F5B9 dead ; read: object tile banks above 2 MB: bit 3 of the $2010 value is never set by this game's stage settings
+13F6EC 13F6F1 undetermined ; read: hides a sprite tile that wraps round the side of the screen; whether a sprite comes close enough to the edge was not settled
+13F7C7 13F7E3 dead ; read: nothing in Leap calls, jumps to or points to this code (DrawSpriteByIndex)
+13F810 13F876 dead ; read: nothing in Leap calls, jumps to or points to this code (CopyPaletteBlock)
+13FA13 13FA35 dead ; read: nothing in Leap calls, jumps to or points to this code (AllEVTDispFun)
+13FB18 13FB86 dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0

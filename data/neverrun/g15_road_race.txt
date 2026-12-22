@@ -1,0 +1,79 @@
+; Road Race: verdicts on decoded code that no recording ran (see README.md)
+17881C 17881F dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+17895A 178961 dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+17898A 1789AE dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+1789B5 1789BD dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+1789DD 1789ED dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+178A0F 178A12 dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+178A51 178A53 dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+178A84 178A8E dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+178A94 178AD9 dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+178B1E 178B2A dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+178B2F 178B59 dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+178B8A 178C76 dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+178CA9 178D68 dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+178D92 178D95 dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+178DED 178DF7 dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+178DFB 178DFF dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+178E09 178E0A dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+178E55 178E5B dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+178E84 178E86 dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+178E97 178E98 dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+178E9B 178EC9 dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+178ED7 178EDF dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+178EE0 178EFC dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+178F88 178F8B dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+178F92 178F9E dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+178FB6 178FBE dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+17906D 179074 dead ; read: sound driver, a stream command; none of the game's 7 sounds has it (all played in full in a 6502 interpreter)
+179150 17915C dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+17921E 17922E dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+179243 179249 dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+17939E 1793E4 dead ; read: sound driver: no song or effect of Road Race uses this command or note type
+17E039 17E06D dead ; read: nothing in Road Race calls, jumps to or points to this code (CopyMemory)
+17E0CF 17E0FD dead ; read: nothing in Road Race calls, jumps to or points to this code (UploadPaletteAlt)
+17E118 17E121 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+17E128 17E131 dead ; read: VRAM queue entry with the horizontal bit $40; this game only queues entries with length byte 0
+17E15E 17E17A dead ; read: nothing in Road Race calls, jumps to or points to this code (SetStateMajor)
+17E1E4 17E1EF reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+17E368 17E3CD dead ; read: nothing in Road Race calls, jumps to or points to this code (GetScrolledTileAddress)
+17E3FC 17E464 dead ; read: Divide32by16 and its decimal conversion; nothing calls or points to them
+17E488 17E490 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+17E53A 17E65F dead ; read: nothing in Road Race calls, jumps to or points to this code
+17E691 17E69B dead ; read: table index of 128 or more: the pointer table at $C001 has at most 2 entries
+17E7F3 17E841 dead ; read: nametable layouts 1 to 3: every stage record of the game uses layout 0
+17E8F3 17EB18 dead ; read: nothing in Road Race calls, jumps to or points to this code (QueueScreenBlock)
+17EB61 17EB6B dead ; read: table index of 128 or more: the pointer table at $C11D has at most 4 entries
+17EC1B 17EC31 dead ; read: character bank correction for 4-bit tiles off; the map record sets the bit that skips it
+17ED20 17ED5B dead ; read: nothing in Road Race calls, jumps to or points to this code
+17EE9D 17EEA3 dead ; read: wrap of the metatile row in the map column builder: used only for the first screen, drawn from metatile row 0 (15 rows), so row 16 is never reached
+17EF14 17EF32 dead ; read: map screen index for another screen row: the column builder that would need it only draws the first screen from row 0
+17F0D2 17F0D6 dead ; read: UpdateMapScroll: needs the other side of the test at $F0D0 (LDA $7F), and $7F only ever holds $0
+17F0FE 17F104 dead ; read: ApplyMapScroll: needs the other side of the test at $F0FC (LDA $1A / CLC ADC $7F STA $1A LSR LSR LSR CMP $67), and $1A only ever holds $0
+17F110 17F124 dead ; read: ApplyMapScroll: needs the other side of the test at $F10E (LDA $7F / CMP #$80), and $7F only ever holds $0
+17F139 17F13B dead ; read: Road Race: scroll wrap at 240 for downward scrolling; the map speed is only 0 to -4
+17F144 17F14A dead ; read: map row request for scrolling down; the road only scrolls the other way (speed 0 to -4), and at speed 0 the row does not change
+17F176 17F1A0 dead ; read: MoveMapCamera: needs the other side of the test at $F174 (LDA $87 / AND #$01), which the values stored by this game never give
+17F1A6 17F1D3 dead ; read: camera step to the left, on a request that only sideways scrolling makes; the road scrolls up and down only
+17F1D9 17F205 dead ; read: camera step down, on a request that only the dead code at $F144 makes
+17F231 17F23E dead ; read: MoveMapCamera: needs the other side of the test at $F22F (LDA $95 / AND #$80), and $95 only ever holds $0
+17F245 17F27D dead ; read: DrawMapEdgeRight: needs the other side of the test at $F243 (LDA $87 / AND #$01), which the values stored by this game never give
+17F284 17F29F dead ; read: DrawMapEdgeLeft: needs the other side of the test at $F282 (LDA $87 / AND #$02), which the values stored by this game never give
+17F2A6 17F2E3 dead ; read: Road Race: new map row for a downward scroll; the game's vertical speed is only 0 or upward
+17F321 17F327 dead ; read: LimitMapScrollX: needs the other side of the test at $F31F (LDA $1A / AND #$0F), and $1A only ever holds $0
+17F331 17F349 dead ; read: LimitMapScrollX: needs the other side of the test at $F32F (LDA $7F / CMP #$80), and $7F only ever holds $0
+17F35E 17F36E dead ; read: stop at the bottom edge of the map; the camera starts each part at the top of a screen and only moves up, so the edge is never passed
+17F388 17F38C undetermined ; read: Road Race: stops the scroll at the very top of the map; the top rows were reached, whether the race can go on to the last pixel was not checked
+17F3B3 17F3E0 dead ; read: second scroll clamp, X part: needs an odd map tile column, but the map never moves sideways and the column is always 0
+17F3E6 17F416 dead ; read: LimitMapScrollX_2: needs the other side of the test at $F3E4 (LDA $7F / CMP #$80), and $7F only ever holds $0
+17F434 17F455 dead ; read: slows a scroll down so that it ends on a tile row; the road never scrolls that way
+17F652 17F68F dead ; read: nothing in Road Race calls, jumps to or points to this code
+17F692 17F770 dead ; read: nothing in Road Race calls, jumps to or points to this code
+17F771 17F855 dead ; read: nothing in Road Race calls, jumps to or points to this code (DrawObjects)
+17F884 17F892 dead ; read: sprite bank correction for $2010 bit 3 off: the game sets that bit at the start and never clears it
+17F8B4 17F96C dead ; read: nothing in Road Race calls, jumps to or points to this code (SetObjectPalettes)
+17FA90 17FA9A dead ; read: table index of 128 or more: the pointer table at $8001 has at most 60 entries
+17FBF6 17FC02 dead ; read: follows the call of the game's main routine, which never returns
+17FCA2 17FCB5 dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+17FCB6 17FCDF dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on
+17FCE5 17FD53 dead ; read: nothing in Road Race calls, jumps to or points to this code (ReturnToMenu)

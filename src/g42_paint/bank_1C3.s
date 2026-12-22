@@ -1,5 +1,5 @@
 ; Paint -- bank $1C3, file $386000-$387FFF, CPU $8000-$9FFF
-; code 3077 bytes, CPU data 1718, graphics 0, untouched 4527
+; code 3379 bytes, CPU data 1715, graphics 0, untouched 4483
 .segment "BANK_1C3"
 
 ; data region $386000-$386000 (unused): bank 1C3 $8000: bank ID byte ($06, the bank's offset in the module in 4 KB units, see $380000); nothing reads it
@@ -136,14 +136,33 @@ B1C3_80F1:
     .byte $8D,$5D,$07,$C9,$00,$F0,$03,$4C,$13,$80,$AD,$0B,$07,$D0,$0C,$AD
     .byte $07,$07,$F0,$07,$A2,$00,$A0
 ; data region $38610D-$386111 (unused): bank 1C3 $810D-$8111: the end of the driver routine ApplySoundMute ($80F6: operand of LDY #$00, JSR $811C, RTS); its only caller is the JSR $80F6 at $8160 inside the driver entry at $8142 (frame divider $076A/$0770, then the mute check), which nothing calls (no JSR/JMP operand, word or immediate pair gives $8142), the same code as the never-run entry $8142 in Fun Moves
-    .byte $00,$20,$1C,$81,$60,$A9,$30,$9D,$00,$40,$20,$AB,$8C,$D0,$12
+    .byte $00,$20,$1C,$81,$60
+B1C3_8112:
+    LDA #$30                    ; 8112
+    STA SQ1_VOL,X               ; 8114
+    JSR ApuWriteDelay           ; 8117
+    BNE B1C3_812E               ; 811A
 RestoreChannelVolume:
-; (not decoded here, called from $8C7E) volume $30 if the channel is resting or muted ($0713,X & $41, $0769), else RefreshChannelVolume, then rewrites the square-1 period from $07A9/$0755
-    .byte $BD,$13,$07,$29,$41,$0D,$69,$07,$D0,$EC,$BD,$5B,$07,$20,$86,$82
-    .byte $A2,$00,$BD,$A9,$07,$99,$02,$40,$20,$AB,$8C,$BD,$55,$07,$09,$08
-    .byte $99,$03,$40,$4C,$AB,$8C,$AD,$6A,$07,$F0,$11,$EE,$70,$07,$AD,$70
-    .byte $07,$CD,$6A,$07,$D0,$06,$A9,$00,$8D,$70,$07,$60,$AD,$00,$07,$CD
-    .byte $69,$07,$F0,$03,$20,$F6,$80
+; called from $8C7E: volume $30 if the channel is resting or muted ($0713,X & $41, $0769), else RefreshChannelVolume, then rewrites the square-1 period from $07A9/$0755
+    LDA SndChanFlags,X          ; 811C
+    AND #$41                    ; 811F
+    ORA SndMuteFlag             ; 8121
+    BNE B1C3_8112               ; 8124
+    LDA SndChanVolume,X         ; 8126
+    JSR RewriteChannelVolume    ; 8129
+    LDX #$00                    ; 812C
+B1C3_812E:
+    LDA SndPeriodLoLast,X       ; 812E
+    STA SQ1_LO,Y                ; 8131
+    JSR ApuWriteDelay           ; 8134
+    LDA SndPeriodHiLast,X       ; 8137
+    ORA #$08                    ; 813A
+    STA SQ1_HI,Y                ; 813C
+    JMP ApuWriteDelay           ; 813F
+; data region $386142-$386162 (unused): code: bank 1C3 $8142: a second entry of the sound driver (frame divider $076A/$0770, then the mute check that calls $80F6); no JSR or JMP operand, word or immediate pair gives $8142
+    .byte $AD,$6A,$07,$F0,$11,$EE,$70,$07,$AD,$70,$07,$CD,$6A,$07,$D0,$06
+    .byte $A9,$00,$8D,$70,$07,$60,$AD,$00,$07,$CD,$69,$07,$F0,$03,$20,$F6
+    .byte $80
 UpdateSoundChannels:
 ; UpdateSoundChannel for each of the 6 channels whose $0707,X is not 0
     LDX #$00                    ; 8163
@@ -257,7 +276,8 @@ B1C3_821D:
     SBC #$40                    ; 823B
     BCC B1C3_8248               ; 823D
     STA SndTriLinear            ; 823F
-    .byte $8D,$08,$40,$20,$AB,$8C
+    STA TRI_LINEAR              ; 8242
+    JSR ApuWriteDelay           ; 8245
 B1C3_8248:
     RTS                         ; 8248
 UpdateVolumeEnvelope:
@@ -355,8 +375,15 @@ B1C3_82EC:
     JMP B1C3_8259               ; 82F2
 B1C3_82F5:
 ; data region $3862F5-$386304 (code): bank 1C3 $82F5-$8304: sound driver routine $82F5 (DEC $079B,X / BMI, DEC $075B,X, JMP $8283; its INC/RTS at $8305 identified), entry 1 of the jump table $8DCD read at $81FE with SndChanFlags & 6
-    .byte $DE,$9B,$07,$30,$49,$DE,$5B,$07,$30,$06,$BD,$5B,$07,$4C,$83,$82
-    .byte $FE,$5B,$07,$60
+    DEC SndVolEnvStep,X         ; 82F5
+    BMI B1C3_8343               ; 82F8
+    DEC SndChanVolume,X         ; 82FA
+    BMI B1C3_8305               ; 82FD
+    LDA SndChanVolume,X         ; 82FF
+    JMP WriteChannelVolume      ; 8302
+B1C3_8305:
+    INC SndChanVolume,X         ; 8305
+    RTS                         ; 8308
 B1C3_8309:
     LDA SndChanFlags,X          ; 8309
     AND #$02                    ; 830C
@@ -1253,6 +1280,7 @@ B1C3_8995:
 B1C3_8998:
     STA SndVolumeLimit,X        ; 8998
     INY                         ; 899B
+B1C3_899C:
     LDA (SndStreamPtr),Y        ; 899C
     AND #$0F                    ; 899E
     STA SndReleaseFraction,X    ; 89A0
@@ -1309,13 +1337,29 @@ B1C3_89F3:
     .byte $C9,$8A,$F9,$8A,$06,$8B,$F9,$8A
 B1C3_8A07:
 ; data region $386A07-$386A33 (code): bank 1C3 $8A07-$8A34: entries 0, 1, 2 of sound driver command handler table at $89F3: index ((command & $0F) - 6) * 2 for command low nibbles 6-15 (code at $89DB subtracts 6 and doubles), 10 words, JMP ($00F2)
-    .byte $C8,$B1,$92,$9D,$0D,$07,$BD,$72,$07,$10,$08,$BD,$0D,$07,$29,$0F
-    .byte $9D,$0D,$07,$C8,$4C,$AC,$84
+    INY                         ; 8A07
+    LDA (SndStreamPtr),Y        ; 8A08
+    STA SndChanTempo,X          ; 8A0A
+    LDA SndChanMode,X           ; 8A0D
+    BPL B1C3_8A1A               ; 8A10
+    LDA SndChanTempo,X          ; 8A12
+    AND #$0F                    ; 8A15
+    STA SndChanTempo,X          ; 8A17
+B1C3_8A1A:
+    INY                         ; 8A1A
+    JMP ParseCommandsFormat0    ; 8A1B
 B1C3_8A1E:
-    .byte $C8,$B1,$92,$9D,$97,$07,$BD,$72,$07,$29,$7F,$9D,$72,$07,$C8,$4C
-    .byte $AC,$84
+    INY                         ; 8A1E
+    LDA (SndStreamPtr),Y        ; 8A1F
+    STA SndVolEnvelope,X        ; 8A21
+    LDA SndChanMode,X           ; 8A24
+    AND #$7F                    ; 8A27
+    STA SndChanMode,X           ; 8A29
+    INY                         ; 8A2C
+    JMP ParseCommandsFormat0    ; 8A2D
 B1C3_8A30:
-    .byte $C8,$4C,$9C,$89
+    INY                         ; 8A30
+    JMP B1C3_899C               ; 8A31
 B1C3_8A34:
     INY                         ; 8A34
     LDA (SndStreamPtr),Y        ; 8A35
@@ -1356,16 +1400,90 @@ B1C3_8A73:
     JMP B1C3_8A6C               ; 8A76
 B1C3_8A79:
 ; data region $386A79-$386B14 (code): bank 1C3 $8A79-$8B15: entries 5, 6, 8 of sound driver command handler table at $89F3: index ((command & $0F) - 6) * 2 for command low nibbles 6-15 (code at $89DB subtracts 6 and doubles), 10 words, JMP ($00F2)
-    .byte $C8,$B1,$92,$F0,$3F,$38,$E9,$50,$9D,$B1,$07,$BD,$72,$07,$09,$10
-    .byte $9D,$72,$07,$C8,$B1,$92,$29,$F0,$4A,$4A,$4A,$4A,$C9,$00,$F0,$16
-    .byte $85,$94,$C6,$94,$F0,$0D,$BD,$0D,$07,$18,$7D,$0D,$07,$C6,$94,$D0
-    .byte $F9,$F0,$03,$BD,$0D,$07,$9D,$AB,$07,$B1,$92,$29,$0F,$9D,$AF,$07
-    .byte $C8,$4C,$AC,$84,$BD,$72,$07,$29,$EF,$9D,$72,$07,$C8,$4C,$AC,$84
-    .byte $C8,$BD,$72,$07,$10,$08,$B1,$92,$29,$0F,$F0,$1D,$D0,$04,$B1,$92
-    .byte $F0,$17,$C9,$04,$90,$05,$38,$E9,$03,$09,$10,$09,$40,$9D,$BB,$07
-    .byte $A9,$00,$9D,$BD,$07,$C8,$4C,$AC,$84,$A9,$80,$9D,$BB,$07,$D0,$F5
-    .byte $C8,$B1,$92,$9D,$86,$07,$BD,$13,$07,$C8,$4C,$AC,$84,$C8,$B1,$92
-    .byte $8D,$6A,$07,$A9,$00,$8D,$70,$07,$C8,$4C,$AC,$84
+    INY                         ; 8A79
+    LDA (SndStreamPtr),Y        ; 8A7A
+    BEQ B1C3_8ABD               ; 8A7C
+    SEC                         ; 8A7E
+    SBC #$50                    ; 8A7F
+    STA SndPitchEnvelope,X      ; 8A81
+    LDA SndChanMode,X           ; 8A84
+    ORA #$10                    ; 8A87
+    STA SndChanMode,X           ; 8A89
+    INY                         ; 8A8C
+    LDA (SndStreamPtr),Y        ; 8A8D
+    AND #$F0                    ; 8A8F
+    LSR A                       ; 8A91
+    LSR A                       ; 8A92
+    LSR A                       ; 8A93
+    LSR A                       ; 8A94
+    CMP #$00                    ; 8A95
+    BEQ B1C3_8AAF               ; 8A97
+    STA SndPtr                  ; 8A99
+    DEC SndPtr                  ; 8A9B
+    BEQ B1C3_8AAC               ; 8A9D
+    LDA SndChanTempo,X          ; 8A9F
+    CLC                         ; 8AA2
+B1C3_8AA3:
+    ADC SndChanTempo,X          ; 8AA3
+    DEC SndPtr                  ; 8AA6
+    BNE B1C3_8AA3               ; 8AA8
+    BEQ B1C3_8AAF               ; 8AAA
+B1C3_8AAC:
+    LDA SndChanTempo,X          ; 8AAC
+B1C3_8AAF:
+    STA SndPitchEnvDelaySet,X   ; 8AAF
+    LDA (SndStreamPtr),Y        ; 8AB2
+    AND #$0F                    ; 8AB4
+    STA SndPitchEnvScale,X      ; 8AB6
+    INY                         ; 8AB9
+    JMP ParseCommandsFormat0    ; 8ABA
+B1C3_8ABD:
+    LDA SndChanMode,X           ; 8ABD
+    AND #$EF                    ; 8AC0
+    STA SndChanMode,X           ; 8AC2
+    INY                         ; 8AC5
+    JMP ParseCommandsFormat0    ; 8AC6
+    INY                         ; 8AC9
+    LDA SndChanMode,X           ; 8ACA
+    BPL B1C3_8AD7               ; 8ACD
+    LDA (SndStreamPtr),Y        ; 8ACF
+    AND #$0F                    ; 8AD1
+    BEQ B1C3_8AF2               ; 8AD3
+    BNE B1C3_8ADB               ; 8AD5
+B1C3_8AD7:
+    LDA (SndStreamPtr),Y        ; 8AD7
+    BEQ B1C3_8AF2               ; 8AD9
+B1C3_8ADB:
+    CMP #$04                    ; 8ADB
+    BCC B1C3_8AE4               ; 8ADD
+    SEC                         ; 8ADF
+    SBC #$03                    ; 8AE0
+    ORA #$10                    ; 8AE2
+B1C3_8AE4:
+    ORA #$40                    ; 8AE4
+    STA SndEchoMode,X           ; 8AE6
+    LDA #$00                    ; 8AE9
+    STA SndPeriodHistIndex,X    ; 8AEB
+B1C3_8AEE:
+    INY                         ; 8AEE
+    JMP ParseCommandsFormat0    ; 8AEF
+B1C3_8AF2:
+    LDA #$80                    ; 8AF2
+    STA SndEchoMode,X           ; 8AF4
+    BNE B1C3_8AEE               ; 8AF7
+    INY                         ; 8AF9
+    LDA (SndStreamPtr),Y        ; 8AFA
+    STA SndPeriodOffset,X       ; 8AFC
+    LDA SndChanFlags,X          ; 8AFF
+    INY                         ; 8B02
+    JMP ParseCommandsFormat0    ; 8B03
+    INY                         ; 8B06
+    LDA (SndStreamPtr),Y        ; 8B07
+    STA SndFrameDivider         ; 8B09
+    LDA #$00                    ; 8B0C
+    STA $0770                   ; 8B0E
+    INY                         ; 8B11
+    JMP ParseCommandsFormat0    ; 8B12
 B1C3_8B15:
     LDA SndLoopStartLo,X        ; 8B15
     STA SndStreamLo,X           ; 8B18
@@ -1547,9 +1665,10 @@ B1C3_8C81:
     RTS                         ; 8C84
 B1C3_8C85:
 ; data region $386C85-$386C85 (code): bank 1C3 $8C85: the opcode of LDA #$30 at $8C85, the handler the next line identifies (noise volume off): entry 3 of the per-channel end-of-sound jump table $8DD5 (.word $8C85 at $8DDB), read at $8C26/$8C2C with X = channel * 2. Its only read flag is the dummy read after the RTS at $8C84
-    .byte $A9
-; data region $386C86-$386C8D (code): bank 1C3 $8C86-$8C8D: the rest of the sound driver handler at $8C85 (LDA #$30 / STA $400C / JSR ApuWriteDelay / RTS: noise volume off), entry 3 of the per-channel end-of-sound jump table $8DD5 read at $8C26 with channel * 2
-    .byte $30,$8D,$0C,$40,$20,$AB,$8C,$60
+    LDA #$30                    ; 8C85
+    STA NOISE_VOL               ; 8C87
+    JSR ApuWriteDelay           ; 8C8A
+    RTS                         ; 8C8D
 SaveChannelPointer:
 ; ($92)+Y+1 to the channel data pointer $0725/$072B,X
     INY                         ; 8C8E
@@ -1618,10 +1737,14 @@ PlayQueuedSound:
     JSR StartSound              ; 8CF6
     RTS                         ; 8CF9
 ; data region $386CFA-$386CFA (code): bank 1C3 $8CFA: the opcode of STA $07CB at $8CFA, the routine the next line identifies: the target of JMP $8CFA at $8532 in PlayDrumNote, taken for a drum sound number below $37. Its only read flag is the dummy read after the RTS at $8CF9
-    .byte $8D
-; data region $386CFB-$386D0B (code): bank 1C3 $8CFB-$8D0B: the rest of the sound driver routine $8CFA (STA $07CB, JSR SelectSoundStubY $8D0C, JSR StartSound $8045 with the drum sound, TAY, LDA #7, RTS), reached by the JMP $8CFA at $8532 in PlayDrumNote for drum sounds below $37
-    .byte $CB,$07,$A9,$3D,$20,$0C,$8D,$AD,$CB,$07,$20,$45,$80,$A8,$A9,$07
-    .byte $60
+    STA SndPeriodHistHi+2       ; 8CFA
+    LDA #$3D                    ; 8CFD
+    JSR SelectSoundStubY        ; 8CFF
+    LDA SndPeriodHistHi+2       ; 8D02
+    JSR StartSound              ; 8D05
+    TAY                         ; 8D08
+    LDA #$07                    ; 8D09
+    RTS                         ; 8D0B
 SelectSoundStubY:
 ; Y = $31 if A is $32 or $36, else $3D; A = 7
     LDY #$31                    ; 8D0C

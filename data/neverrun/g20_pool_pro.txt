@@ -1,0 +1,86 @@
+; Pool Pro: verdicts on decoded code that no recording ran (see README.md)
+21804C 21804F dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+218112 21811C dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+218142 218163 dead ; read: nothing in Pool Pro calls, jumps to or points to this code
+21818A 218191 dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+2181BA 2181DE dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+2181E5 2181ED dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+21820D 21821D dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+21823F 218248 dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+218281 218283 dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+2182B0 2182BE dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+2182C4 218309 dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+21833A 218342 dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+21834E 21835A dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+21835F 218389 dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+2183AC 2183B1 dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+2183BA 2184A6 dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+2184D9 218598 dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+218610 218627 dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+21862B 21862F dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+218639 21863A dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+2186B4 2186B6 dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+2186C7 2186C8 dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+2186CB 2186F9 dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+218707 21870F dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+218710 21872C dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+2187B8 2187BB dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+2187C2 2187CE dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+2187E6 2187EE dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+21887F 218890 dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+218891 2188A4 dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+2188B9 2188BC dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+2188CA 2188DE dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+21890D 218911 dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+218980 21898C dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+218A07 218A34 dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+218A4E 218A5E dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+218A73 218B24 dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+218B4A 218B94 dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+218B9D 218C19 dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+218C85 218C8E dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+218CFA 218D0C dead ; read: sound driver: no song or effect of Pool Pro uses this command or note type
+218D9D 218DBA reachable ; read: three minutes without a button press, the unit switches itself off
+21A6BB 21A6C8 reachable ; forced: a ball goes back while its first two or three spots are taken: the third and fourth spots are tried
+21A6DB 21A6E9 reachable ; read: Pool Pro: a foul shot in which three balls were pocketed: the third one goes back on the table
+21A7D3 21A7DD reachable ; forced: the cue ball goes back while ball 1 lies at its spot or beside its second spot
+21AB49 21AB62 reachable ; read: Pool Pro: the last ball and the cue ball are sunk with the same shot, the ball comes back and a shot is added
+21ABEF 21AC26 dead ; read: a second copy of the ball 9 test: EvaluateShot has already left at $AAD3-$AB15 for every two-player shot with ball 9 pocketed, and one-player shots go to $AC29
+21AFCB 21AFD3 dead ; read: the aim line left of X $28 while moving right: the line only gets there moving left, and the bounce undoes that step (under one pixel), so the next X is $28 or more again
+21AFEF 21AFF7 reachable ; read: Pool Pro: the aiming line bounces off the side cushion a second time
+21C54C 21C552 dead ; read: CMP #$28 on a direction that the BMI before it has shown to be $80 or more
+21C62E 21C634 dead ; read: CMP #$40 on a direction that the BMI before it has shown to be $80 or more
+21C6DC 21C6E8 reachable ; read: Pool Pro: collision of a ball without vertical speed
+21C718 21C734 reachable ; read: Pool Pro: two fast balls collide, with the larger part of the speed along the table
+21C73B 21C747 reachable ; read: Pool Pro: collision of a ball without horizontal speed
+21C8B0 21C8BC reachable ; read: Pool Pro: collision of a ball without vertical speed
+21C8FC 21C908 reachable ; read: Pool Pro: collision angle for the higher speed difference rows
+21C90F 21C91B reachable ; read: Pool Pro: collision of a ball without horizontal speed
+21C95B 21C964 reachable ; read: two fast balls collide with both velocity components at 5 or more, the mirror case of $C787, which ran
+21CD58 21CD64 dead ; read: the run bonus would have to reach 100: a pair of consecutive numbers gives 6 at most, so 15 balls stay below 50
+21CDC8 21CDD4 reachable ; read: a World Cup total of 10,000 or more made by a carry, e.g. 8,500 for turns of 14 balls and 1 ball plus a sequence bonus of 1,500
+21D17B 21D1E9 dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0
+21D1E9 21D215 dead ; read: code that Pool Pro would copy to $0100 to go back to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0
+21E53A 21E56E dead ; read: nothing in Pool Pro calls, jumps to or points to this code (CopyMemory)
+21E5D0 21E5FE dead ; read: nothing in Pool Pro calls, jumps to or points to this code (UploadPaletteAlt)
+21E619 21E622 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+21E65F 21E67B dead ; read: nothing in Pool Pro calls, jumps to or points to this code (SetStateMajor)
+21E731 21E7D4 dead ; read: upload of a map row: bit $10 of $87 is never set
+21E7DB 21E8B9 dead ; read: Pool Pro: upload of a map column; its request bit $20 of $87 is only set by the map scroller, which nothing in the game starts
+21E8F7 21E94D dead ; read: nothing in Pool Pro calls, jumps to or points to this code (Multiply8x8)
+21E999 21E9A1 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+21E9BF 21E9DD dead ; read: nothing in Pool Pro calls, jumps to or points to this code
+21E9F3 21EA01 dead ; read: nothing in Pool Pro calls, jumps to or points to this code (SetSprites8x16)
+21EA5D 21EA67 dead ; read: table index of 128 or more: the pointer table at $C001 has at most 6 entries
+21EC0C 21EC3B dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+21EF04 21EF07 dead ; read: next attribute row of a screen block: every block Pool Pro copies this way is two tiles in that direction
+21EF36 21F10E dead ; read: nothing in Pool Pro calls, jumps to or points to this code (LoadMap)
+21F11C 21F38D dead ; read: nothing in Pool Pro calls, jumps to or points to this code
+21F476 21F9B4 dead ; read: nothing in Pool Pro calls, jumps to or points to this code
+21F9D4 21FAB8 dead ; read: nothing in Pool Pro calls, jumps to or points to this code (DrawObjects)
+21FAD6 21FAE1 dead ; read: SetSpriteChrBanks: needs the other side of the test at $FAD4 (LDA $24 / AND #$08), and $24 only ever holds $0, $4, $6, $16, $40, $44, $46, $56
+21FB17 21FBCF dead ; read: nothing in Pool Pro calls, jumps to or points to this code (SetObjectPalettes)
+21FC0D 21FC12 undetermined ; read: hides a sprite tile that wraps round the side of the screen; whether a sprite comes close enough to the edge was not settled
+21FE5D 21FE69 dead ; read: follows the call of the game's main routine, which never returns
+21FF09 21FF1C dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+21FF1D 21FF46 dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on

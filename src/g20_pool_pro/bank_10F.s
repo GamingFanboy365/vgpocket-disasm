@@ -1,5 +1,5 @@
 ; Pool Pro -- bank $10F, file $21E000-$21FFFF, CPU $E000-$FFFF
-; code 6190 bytes, CPU data 1017, graphics 0, untouched 4642
+; code 6190 bytes, CPU data 1092, graphics 0, untouched 4567
 .segment "BANK_10F"
 
 ; data region $21E000-$21E000 (unused): bank 10F $E000: bank ID byte ($0F, the bank's number in the module in 8 KB units, see $218000); nothing reads it
@@ -3631,6 +3631,7 @@ LFF1F:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00
     .addr NMI                   ; FFFA
+LFFFC:
     .addr ProMain               ; FFFC
 ; data region $21FFFE-$21FFFF (table): bank 10F: the IRQ/BRK vector ($FFFE -> IRQ $FF09), read by the CPU only when an IRQ or BRK happens; Pool Pro never enables the timer IRQ (IRQEnable is only set to 0, at $FE2E)
     .addr IRQ                   ; FFFE

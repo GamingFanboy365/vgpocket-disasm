@@ -1,5 +1,5 @@
 ; Jewels -- bank $1BE, file $37C000-$37DFFF, CPU $C000-$DFFF
-; code 2531 bytes, CPU data 4964, graphics 0, untouched 1947
+; code 2535 bytes, CPU data 4964, graphics 0, untouched 1947
 .segment "BANK_1BE"
 
     .incbin "baserom.bin", $37C000, $1000   ; 100% read by CPU
@@ -686,9 +686,8 @@ DrawNametablesLayout2:
     LDA #$2C                    ; D7F0
     STA $01                     ; D7F2
 ; data region $37D7F4-$37D7F4 (code): bank 1BE $D7F4: the opcode of JSR $D808 at the end of DrawNametablesLayout2 $D7D9 (word 2 of the jump table at $D7A2, after JSR $E122 at $D79F), between the decoded code up to $D7F2 and the code region at $37D7F5; its CPU-read flag alone is the discarded read of the taken BNE at $D703 (page crossing)
-    .byte $20
-; data region $37D7F5-$37D7F7 (code): code reachable through the jump table at $D7A2 (layout 2, DrawNametablesLayout2): JSR $D808 / RTS, the end of the routine
-    .byte $08,$D8,$60
+    JSR DrawNametable           ; D7F4
+    RTS                         ; D7F7
 DrawNametablesLayout3:
     LDA #$00                    ; D7F8
     STA ScreenOffset            ; D7FA
@@ -1147,7 +1146,7 @@ LDAF4:
 LDB04:
     RTS                         ; DB04
 SpawnMapListObjects:
-; when $87 = $80: spawns the objects of the map's object list whose position equals the camera (as in Fire Fight; never run in testing)
+; when $87 = $80: spawns the objects of the map's object list whose position equals the camera (as in Fire Fight; $87 is never set: dead code)
     LDA MapScrollRequest        ; DB05
     CMP #$80                    ; DB07
     BNE LDB04                   ; DB09

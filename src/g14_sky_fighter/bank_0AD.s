@@ -1,5 +1,5 @@
 ; Sky Fighter -- bank $0AD, file $15A000-$15BFFF, CPU $A000-$BFFF
-; code 4926 bytes, CPU data 17, graphics 0, untouched 4797
+; code 6404 bytes, CPU data 17, graphics 0, untouched 4797
 .segment "BANK_0AD"
 
 ; data region $15A000-$15A000 (unused): bank number byte $0D (the bank's place in the program block, $0AD - $A0); bank 0AD code starts at $A001 and no code reads $A000 (no operand or immediate pair gives it in banks 0AC-0AF)
@@ -683,21 +683,82 @@ B0AD_A5B1:
 CheckEnergyPickup:
 ; energy pickup at $0886/$0887 (box +-$10) touching the player: $0885 = 0, sound $11, energy tens $0868 + 2 (at most 9)
 ; data region $15A5B2-$15A5B2 (code): bank 0AD $A5B2: first byte (LDA opcode) of the pickup routine at $A5B2 (LDA $0886 / SEC / SBC #$10 / STA $0888 ...), called by JSR $A5B2 at 0AE:$C29F (decoded code; none of these calls ran in the recordings); the read flag in the log is only the discarded read after the RTS at $A5B1; the bytes after it are noted at $A5B3
-    .byte $AD
-; data region $15A5B3-$15A65B (code): bank 0AD $A5B2-$A65B pickup routines: JSR $A5B2 at $C29F (while $0885 = $FF, energy pickup: +2 to $0868, cap 9) and JSR $A610 at $C286 (while $0896 = $FF: INC $0D07); recursive descent from both entries covers $A5B2-$A65B, every path ends in RTS
-    .byte $86,$08,$38,$E9,$10,$8D,$88,$08,$AD,$86,$08,$18,$69,$10,$8D,$89
-    .byte $08,$AD,$87,$08,$38,$E9,$10,$8D,$8A,$08,$AD,$87,$08,$18,$69,$10
-    .byte $8D,$8B,$08,$AD,$00,$06,$CD,$88,$08,$90,$31,$CD,$89,$08,$B0,$2C
-    .byte $AD,$01,$06,$CD,$8A,$08,$90,$24,$CD,$8B,$08,$B0,$1F,$A9,$00,$8D
-    .byte $85,$08,$A9,$11,$8D,$CD,$05,$AD,$68,$08,$18,$69,$02,$8D,$68,$08
-    .byte $AD,$68,$08,$C9,$0A,$90,$05,$A9,$09,$8D,$68,$08,$60
+    LDA EnergyItemX             ; A5B2
+    SEC                         ; A5B5
+    SBC #$10                    ; A5B6
+    STA $0888                   ; A5B8
+    LDA EnergyItemX             ; A5BB
+    CLC                         ; A5BE
+    ADC #$10                    ; A5BF
+    STA $0889                   ; A5C1
+    LDA EnergyItemY             ; A5C4
+    SEC                         ; A5C7
+    SBC #$10                    ; A5C8
+    STA $088A                   ; A5CA
+    LDA EnergyItemY             ; A5CD
+    CLC                         ; A5D0
+    ADC #$10                    ; A5D1
+    STA $088B                   ; A5D3
+    LDA PlayerX                 ; A5D6
+    CMP $0888                   ; A5D9
+    BCC B0AD_A60F               ; A5DC
+    CMP $0889                   ; A5DE
+    BCS B0AD_A60F               ; A5E1
+    LDA PlayerY                 ; A5E3
+    CMP $088A                   ; A5E6
+    BCC B0AD_A60F               ; A5E9
+    CMP $088B                   ; A5EB
+    BCS B0AD_A60F               ; A5EE
+    LDA #$00                    ; A5F0
+    STA EnergyItemActive        ; A5F2
+    LDA #$11                    ; A5F5
+    STA SndRequest              ; A5F7
+    LDA EnergyTens              ; A5FA
+    CLC                         ; A5FD
+    ADC #$02                    ; A5FE
+    STA EnergyTens              ; A600
+    LDA EnergyTens              ; A603
+    CMP #$0A                    ; A606
+    BCC B0AD_A60F               ; A608
+    LDA #$09                    ; A60A
+    STA EnergyTens              ; A60C
+B0AD_A60F:
+    RTS                         ; A60F
 CheckWeaponPickup:
 ; pickup at $0897/$0898 (box +-$10) touching the player: $0896 = 0, shot level $0D07 + 1 (shot sprite table $DB4B), sound $11
-    .byte $AD,$97,$08,$38,$E9,$10,$8D,$88,$08,$AD,$97,$08,$18,$69,$10,$8D
-    .byte $89,$08,$AD,$98,$08,$38,$E9,$10,$8D,$8A,$08,$AD,$98,$08,$18,$69
-    .byte $10,$8D,$8B,$08,$AD,$00,$06,$CD,$88,$08,$90,$1F,$CD,$89,$08,$B0
-    .byte $1A,$AD,$01,$06,$CD,$8A,$08,$90,$12,$CD,$8B,$08,$B0,$0D,$A9,$00
-    .byte $8D,$96,$08,$EE,$07,$0D,$A9,$11,$8D,$CD,$05,$60
+    LDA WeaponItemX             ; A610
+    SEC                         ; A613
+    SBC #$10                    ; A614
+    STA $0888                   ; A616
+    LDA WeaponItemX             ; A619
+    CLC                         ; A61C
+    ADC #$10                    ; A61D
+    STA $0889                   ; A61F
+    LDA WeaponItemY             ; A622
+    SEC                         ; A625
+    SBC #$10                    ; A626
+    STA $088A                   ; A628
+    LDA WeaponItemY             ; A62B
+    CLC                         ; A62E
+    ADC #$10                    ; A62F
+    STA $088B                   ; A631
+    LDA PlayerX                 ; A634
+    CMP $0888                   ; A637
+    BCC B0AD_A65B               ; A63A
+    CMP $0889                   ; A63C
+    BCS B0AD_A65B               ; A63F
+    LDA PlayerY                 ; A641
+    CMP $088A                   ; A644
+    BCC B0AD_A65B               ; A647
+    CMP $088B                   ; A649
+    BCS B0AD_A65B               ; A64C
+    LDA #$00                    ; A64E
+    STA WeaponItemActive        ; A650
+    INC ShotLevel               ; A653
+    LDA #$11                    ; A656
+    STA SndRequest              ; A658
+B0AD_A65B:
+    RTS                         ; A65B
 FireEnemyShots:
 ; unless $087F = $FF: each enemy whose timer $0B40 is 8 fires into a free slot of $0A20 (32): kind $E0 FireEnemyE0Ring, $D1 straight down, $D0/$B0/$D5/$C0 FireEnemySpreadShot, others aimed at the player
     LDA BigEnemyActive          ; A65C
@@ -1764,105 +1825,605 @@ B0AD_AF8E:
 FinishStage:
 ; after the large enemy's end ($0892): stage $0D01 + 1, score digit $0D05 + 1, $0D20 list cleared; below stage 4 StartStage, else sprite $DF77 at ($80,$68) until A and a full reset (RunGame)
 ; data region $15AF99-$15B4B4 (code): bank 0AD map-top code: JMP $AF99 at $C461 (stage clear: INC $0D01, after stage 4 (CMP #$04) the all-clear wait and JMP $C0AD, else JMP $C0D4 StartStage) and the per-stage JSR $B04D/$B0F0/$B20A/$B264/$B2F0/$B40E/$B46A in GameFrameLoop ($C1E2-$C252) and $C40B-$C41B; recursive descent from these entries covers $AEA1-$B4E4 with no undefined opcode, leaving the bank only to $C0AD/$C0D4 and kernel $E496-$E523
-    .byte $20,$1D,$E5,$20,$23,$E5,$EE,$01,$0D,$AD,$05,$0D,$C9,$09,$B0,$06
-    .byte $EE,$05,$0D,$4C,$B7,$AF,$EE,$06,$0D,$A9,$00,$8D,$05,$0D,$A9,$00
-    .byte $8D,$02,$06,$AC,$02,$06,$A9,$00,$99,$20,$0D,$EE,$02,$06,$AD,$02
-    .byte $06,$C9,$10,$90,$EE,$AD,$01,$0D,$C9,$04,$90,$3D,$A9,$00,$8D,$02
-    .byte $06,$AC,$02,$06,$A9,$00,$99,$00,$0D,$EE,$02,$06,$AD,$02,$06,$C9
-    .byte $20,$90,$EE,$A9,$00,$8D,$01,$0D,$A9,$00,$8D,$00,$0D,$AD,$77,$DF
-    .byte $A2,$80,$A0,$68,$20,$96,$E4,$20,$23,$E5,$20,$20,$E5,$A5,$34,$29
-    .byte $80,$D0,$1E,$20,$23,$E5,$4C,$03,$B0,$AC,$02,$06,$A9,$00,$99,$20
-    .byte $0D,$EE,$02,$06,$AD,$02,$06,$C9,$10,$90,$EE,$20,$F6,$E4,$4C,$D4
-    .byte $C0,$A9,$00,$8D,$00,$0D,$8D,$01,$0D,$8D,$02,$0D,$8D,$03,$0D,$8D
-    .byte $04,$0D,$8D,$05,$0D,$8D,$06,$0D,$8D,$07,$0D,$8D,$08,$0D,$20,$F6
-    .byte $E4,$4C,$AD,$C0
+    JSR JmpClrACTFun            ; AF99
+    JSR EndFrame                ; AF9C
+    INC CurrentStage            ; AF9F
+    LDA ScoreDigits+2           ; AFA2
+    CMP #$09                    ; AFA5
+    BCS B0AD_AFAF               ; AFA7
+    INC ScoreDigits+2           ; AFA9
+    JMP B0AD_AFB7               ; AFAC
+B0AD_AFAF:
+    INC ScoreDigits+3           ; AFAF
+    LDA #$00                    ; AFB2
+    STA ScoreDigits+2           ; AFB4
+B0AD_AFB7:
+    LDA #$00                    ; AFB7
+    STA LoopIndex               ; AFB9
+B0AD_AFBC:
+    LDY LoopIndex               ; AFBC
+    LDA #$00                    ; AFBF
+    STA AimShotActive,Y         ; AFC1
+    INC LoopIndex               ; AFC4
+    LDA LoopIndex               ; AFC7
+    CMP #$10                    ; AFCA
+    BCC B0AD_AFBC               ; AFCC
+    LDA CurrentStage            ; AFCE
+    CMP #$04                    ; AFD1
+    BCC B0AD_B012               ; AFD3
+    LDA #$00                    ; AFD5
+    STA LoopIndex               ; AFD7
+B0AD_AFDA:
+    LDY LoopIndex               ; AFDA
+    LDA #$00                    ; AFDD
+    STA EnergyResetFlag,Y       ; AFDF
+    INC LoopIndex               ; AFE2
+    LDA LoopIndex               ; AFE5
+    CMP #$20                    ; AFE8
+    BCC B0AD_AFDA               ; AFEA
+    LDA #$00                    ; AFEC
+    STA CurrentStage            ; AFEE
+    LDA #$00                    ; AFF1
+    STA EnergyResetFlag         ; AFF3
+    LDA LDF77                   ; AFF6
+    LDX #$80                    ; AFF9
+    LDY #$68                    ; AFFB
+    JSR DrawSpriteAt            ; AFFD
+    JSR EndFrame                ; B000
+B0AD_B003:
+    JSR JmpBiosKeyFun           ; B003
+    LDA PadPressed              ; B006
+    AND #$80                    ; B008
+    BNE B0AD_B02A               ; B00A
+    JSR EndFrame                ; B00C
+    JMP B0AD_B003               ; B00F
+B0AD_B012:
+    LDY LoopIndex               ; B012
+    LDA #$00                    ; B015
+    STA AimShotActive,Y         ; B017
+    INC LoopIndex               ; B01A
+    LDA LoopIndex               ; B01D
+    CMP #$10                    ; B020
+    BCC B0AD_B012               ; B022
+    JSR BlackOutAndEndFrame     ; B024
+    JMP StartStage              ; B027
+B0AD_B02A:
+    LDA #$00                    ; B02A
+    STA EnergyResetFlag         ; B02C
+    STA CurrentStage            ; B02F
+    STA GameUnused0D02          ; B032
+    STA ScoreDigits             ; B035
+    STA ScoreDigits+1           ; B038
+    STA ScoreDigits+2           ; B03B
+    STA ScoreDigits+3           ; B03E
+    STA ShotLevel               ; B041
+    STA WeaponDropCount         ; B044
+    JSR BlackOutAndEndFrame     ; B047
+    JMP RunGame                 ; B04A
 LargeEnemyAttackStage2:
 ; at $0881 = 8 UpdateShotStream at X $80; at X $90 every 4 counts 7 shots at X -$18/+$18, Y $4A into free slots of $0A20
-    .byte $AD,$81,$08,$C9,$08,$D0,$12,$A9,$FF,$8D,$82,$08,$AD,$6B,$08,$C9
-    .byte $80,$D0,$06,$20,$A1,$AE,$4C,$EF,$B0,$AD,$6B,$08,$C9,$90,$F0,$03
-    .byte $4C,$EF,$B0,$A9,$00,$8D,$7A,$08,$8D,$02,$06,$EE,$80,$08,$EE,$81
-    .byte $08,$A9,$00,$8D,$8D,$08,$AD,$80,$08,$C9,$04,$B0,$03,$4C,$EF,$B0
-    .byte $A9,$00,$8D,$8E,$08,$8D,$02,$06,$AC,$8E,$08,$B9,$20,$0A,$C9,$00
-    .byte $F0,$0D,$EE,$8E,$08,$AD,$8E,$08,$C9,$20,$B0,$E4,$4C,$95,$B0,$AE
-    .byte $02,$06,$AD,$02,$06,$C9,$04,$B0,$0C,$AD,$6B,$08,$38,$E9,$18,$99
-    .byte $40,$0A,$4C,$CB,$B0,$AD,$6B,$08,$18,$69,$18,$99,$40,$0A,$A9,$4A
-    .byte $99,$60,$0A,$A9,$00,$99,$80,$0A,$99,$C0,$0A,$A9,$FF,$99,$20,$0A
-    .byte $EE,$02,$06,$AD,$02,$06,$C9,$07,$90,$AE,$A9,$00,$8D,$80,$08,$EE
-    .byte $8D,$08,$60
+    LDA AttackCounter           ; B04D
+    CMP #$08                    ; B050
+    BNE B0AD_B066               ; B052
+    LDA #$FF                    ; B054
+    STA StreamActive            ; B056
+    LDA BigEnemyX               ; B059
+    CMP #$80                    ; B05C
+    BNE B0AD_B066               ; B05E
+    JSR UpdateShotStream        ; B060
+    JMP B0AD_B0EF               ; B063
+B0AD_B066:
+    LDA BigEnemyX               ; B066
+    CMP #$90                    ; B069
+    BEQ B0AD_B070               ; B06B
+    JMP B0AD_B0EF               ; B06D
+B0AD_B070:
+    LDA #$00                    ; B070
+    STA FanMirror               ; B072
+    STA LoopIndex               ; B075
+    INC VolleyCounter           ; B078
+    INC AttackCounter           ; B07B
+    LDA #$00                    ; B07E
+    STA $088D                   ; B080
+    LDA VolleyCounter           ; B083
+    CMP #$04                    ; B086
+    BCS B0AD_B08D               ; B088
+    JMP B0AD_B0EF               ; B08A
+B0AD_B08D:
+    LDA #$00                    ; B08D
+    STA RingShotCount           ; B08F
+    STA LoopIndex               ; B092
+B0AD_B095:
+    LDY RingShotCount           ; B095
+    LDA EShotKind,Y             ; B098
+    CMP #$00                    ; B09B
+    BEQ B0AD_B0AC               ; B09D
+    INC RingShotCount           ; B09F
+    LDA RingShotCount           ; B0A2
+    CMP #$20                    ; B0A5
+    BCS B0AD_B08D               ; B0A7
+    JMP B0AD_B095               ; B0A9
+B0AD_B0AC:
+    LDX LoopIndex               ; B0AC
+    LDA LoopIndex               ; B0AF
+    CMP #$04                    ; B0B2
+    BCS B0AD_B0C2               ; B0B4
+    LDA BigEnemyX               ; B0B6
+    SEC                         ; B0B9
+    SBC #$18                    ; B0BA
+    STA EShotX,Y                ; B0BC
+    JMP B0AD_B0CB               ; B0BF
+B0AD_B0C2:
+    LDA BigEnemyX               ; B0C2
+    CLC                         ; B0C5
+    ADC #$18                    ; B0C6
+    STA EShotX,Y                ; B0C8
+B0AD_B0CB:
+    LDA #$4A                    ; B0CB
+    STA EShotY,Y                ; B0CD
+    LDA #$00                    ; B0D0
+    STA EShotSpeedXHi,Y         ; B0D2
+    STA EShotSpeedYHi,Y         ; B0D5
+    LDA #$FF                    ; B0D8
+    STA EShotKind,Y             ; B0DA
+    INC LoopIndex               ; B0DD
+    LDA LoopIndex               ; B0E0
+    CMP #$07                    ; B0E3
+    BCC B0AD_B095               ; B0E5
+    LDA #$00                    ; B0E7
+    STA VolleyCounter           ; B0E9
+    INC $088D                   ; B0EC
+B0AD_B0EF:
+    RTS                         ; B0EF
 MoveBurstShotsA:
 ; kind $FF shots: every $30 frames (while $088D < 3) another burst ($B08D); 8.8 velocity from tables $DE5F/$DE74 times 16, X sign $DE89; freed outside $08-$F7
-    .byte $A9,$00,$8D,$02,$06,$AE,$02,$06,$BD,$20,$0A,$C9,$FF,$F0,$03,$4C
-    .byte $FC,$B1,$AD,$8D,$08,$C9,$03,$B0,$12,$EE,$8C,$08,$AD,$8C,$08,$C9
-    .byte $30,$90,$08,$A9,$00,$8D,$8C,$08,$20,$8D,$B0,$AD,$7A,$08,$C9,$00
-    .byte $D0,$0F,$BD,$5F,$DE,$8D,$7B,$08,$BD,$74,$DE,$8D,$7D,$08,$4C,$3D
-    .byte $B1,$BD,$5F,$DE,$8D,$7B,$08,$BD,$74,$DE,$8D,$7D,$08,$A9,$00,$8D
-    .byte $7C,$08,$8D,$7E,$08,$18,$2E,$7B,$08,$2E,$7C,$08,$18,$2E,$7B,$08
-    .byte $2E,$7C,$08,$18,$2E,$7B,$08,$2E,$7C,$08,$18,$2E,$7B,$08,$2E,$7C
-    .byte $08,$18,$2E,$7D,$08,$2E,$7E,$08,$18,$2E,$7D,$08,$2E,$7E,$08,$18
-    .byte $2E,$7D,$08,$2E,$7E,$08,$18,$2E,$7D,$08,$2E,$7E,$08,$BD,$89,$DE
-    .byte $C9,$FF,$F0,$1F,$4C,$87,$B1,$BD,$80,$0A,$18,$6D,$7B,$08,$9D,$80
-    .byte $0A,$90,$03,$FE,$40,$0A,$BD,$40,$0A,$18,$6D,$7C,$08,$9D,$40,$0A
-    .byte $4C,$BC,$B1,$BD,$80,$0A,$38,$ED,$7B,$08,$9D,$80,$0A,$B0,$03,$DE
-    .byte $40,$0A,$BD,$40,$0A,$38,$ED,$7C,$08,$9D,$40,$0A,$BD,$C0,$0A,$18
-    .byte $6D,$7D,$08,$9D,$C0,$0A,$90,$03,$FE,$60,$0A,$BD,$60,$0A,$18,$6D
-    .byte $7E,$08,$9D,$60,$0A,$4C,$D8,$B1,$BD,$40,$0A,$C9,$08,$90,$18,$BD
-    .byte $40,$0A,$C9,$F8,$B0,$11,$BD,$60,$0A,$C9,$08,$90,$0A,$BD,$60,$0A
-    .byte $C9,$F8,$B0,$03,$4C,$FC,$B1,$A9,$00,$9D,$20,$0A,$EE,$02,$06,$AD
-    .byte $02,$06,$C9,$20,$B0,$03,$4C,$F5,$B0,$60
+    LDA #$00                    ; B0F0
+    STA LoopIndex               ; B0F2
+B0AD_B0F5:
+    LDX LoopIndex               ; B0F5
+    LDA EShotKind,X             ; B0F8
+    CMP #$FF                    ; B0FB
+    BEQ B0AD_B102               ; B0FD
+    JMP B0AD_B1FC               ; B0FF
+B0AD_B102:
+    LDA $088D                   ; B102
+    CMP #$03                    ; B105
+    BCS B0AD_B11B               ; B107
+    INC $088C                   ; B109
+    LDA $088C                   ; B10C
+    CMP #$30                    ; B10F
+    BCC B0AD_B11B               ; B111
+    LDA #$00                    ; B113
+    STA $088C                   ; B115
+    JSR B0AD_B08D               ; B118
+B0AD_B11B:
+    LDA FanMirror               ; B11B
+    CMP #$00                    ; B11E
+    BNE B0AD_B131               ; B120
+    LDA LDE5F,X                 ; B122
+    STA FanStepX                ; B125
+    LDA LDE74,X                 ; B128
+    STA FanStepY                ; B12B
+    JMP B0AD_B13D               ; B12E
+B0AD_B131:
+    LDA LDE5F,X                 ; B131
+    STA FanStepX                ; B134
+    LDA LDE74,X                 ; B137
+    STA FanStepY                ; B13A
+B0AD_B13D:
+    LDA #$00                    ; B13D
+    STA FanStepX+1              ; B13F
+    STA FanStepY+1              ; B142
+    CLC                         ; B145
+    ROL FanStepX                ; B146
+    ROL FanStepX+1              ; B149
+    CLC                         ; B14C
+    ROL FanStepX                ; B14D
+    ROL FanStepX+1              ; B150
+    CLC                         ; B153
+    ROL FanStepX                ; B154
+    ROL FanStepX+1              ; B157
+    CLC                         ; B15A
+    ROL FanStepX                ; B15B
+    ROL FanStepX+1              ; B15E
+    CLC                         ; B161
+    ROL FanStepY                ; B162
+    ROL FanStepY+1              ; B165
+    CLC                         ; B168
+    ROL FanStepY                ; B169
+    ROL FanStepY+1              ; B16C
+    CLC                         ; B16F
+    ROL FanStepY                ; B170
+    ROL FanStepY+1              ; B173
+    CLC                         ; B176
+    ROL FanStepY                ; B177
+    ROL FanStepY+1              ; B17A
+    LDA LDE89,X                 ; B17D
+    CMP #$FF                    ; B180
+    BEQ B0AD_B1A3               ; B182
+    JMP B0AD_B187               ; B184
+B0AD_B187:
+    LDA EShotSpeedXHi,X         ; B187
+    CLC                         ; B18A
+    ADC FanStepX                ; B18B
+    STA EShotSpeedXHi,X         ; B18E
+    BCC B0AD_B196               ; B191
+    INC EShotX,X                ; B193
+B0AD_B196:
+    LDA EShotX,X                ; B196
+    CLC                         ; B199
+    ADC FanStepX+1              ; B19A
+    STA EShotX,X                ; B19D
+    JMP B0AD_B1BC               ; B1A0
+B0AD_B1A3:
+    LDA EShotSpeedXHi,X         ; B1A3
+    SEC                         ; B1A6
+    SBC FanStepX                ; B1A7
+    STA EShotSpeedXHi,X         ; B1AA
+    BCS B0AD_B1B2               ; B1AD
+    DEC EShotX,X                ; B1AF
+B0AD_B1B2:
+    LDA EShotX,X                ; B1B2
+    SEC                         ; B1B5
+    SBC FanStepX+1              ; B1B6
+    STA EShotX,X                ; B1B9
+B0AD_B1BC:
+    LDA EShotSpeedYHi,X         ; B1BC
+    CLC                         ; B1BF
+    ADC FanStepY                ; B1C0
+    STA EShotSpeedYHi,X         ; B1C3
+    BCC B0AD_B1CB               ; B1C6
+    INC EShotY,X                ; B1C8
+B0AD_B1CB:
+    LDA EShotY,X                ; B1CB
+    CLC                         ; B1CE
+    ADC FanStepY+1              ; B1CF
+    STA EShotY,X                ; B1D2
+    JMP B0AD_B1D8               ; B1D5
+B0AD_B1D8:
+    LDA EShotX,X                ; B1D8
+    CMP #$08                    ; B1DB
+    BCC B0AD_B1F7               ; B1DD
+    LDA EShotX,X                ; B1DF
+    CMP #$F8                    ; B1E2
+    BCS B0AD_B1F7               ; B1E4
+    LDA EShotY,X                ; B1E6
+    CMP #$08                    ; B1E9
+    BCC B0AD_B1F7               ; B1EB
+    LDA EShotY,X                ; B1ED
+    CMP #$F8                    ; B1F0
+    BCS B0AD_B1F7               ; B1F2
+    JMP B0AD_B1FC               ; B1F4
+B0AD_B1F7:
+    LDA #$00                    ; B1F7
+    STA EShotKind,X             ; B1F9
+B0AD_B1FC:
+    INC LoopIndex               ; B1FC
+    LDA LoopIndex               ; B1FF
+    CMP #$20                    ; B202
+    BCS B0AD_B209               ; B204
+    JMP B0AD_B0F5               ; B206
+B0AD_B209:
+    RTS                         ; B209
 MoveLargeEnemySway68To98:
 ; stages 1 and 2: comes down to Y $40, then aimed fire every $20 frames and X swings between $68 and $98; CheckLargeEnemyCollisions
-    .byte $AD,$6C,$08,$C9,$40,$B0,$06,$EE,$6C,$08,$4C,$60,$B2,$AD,$82,$08
-    .byte $C9,$FF,$D0,$0A,$AD,$6B,$08,$C9,$80,$D0,$03,$4C,$60,$B2,$EE,$A1
-    .byte $08,$AD,$A1,$08,$C9,$20,$90,$03,$20,$67,$B6,$AD,$6E,$08,$C9,$00
-    .byte $F0,$03,$4C,$51,$B2,$CE,$6B,$08,$AD,$6B,$08,$C9,$68,$B0,$05,$A9
-    .byte $10,$8D,$6E,$08,$4C,$60,$B2,$EE,$6B,$08,$AD,$6B,$08,$C9,$98,$90
-    .byte $05,$A9,$00,$8D,$6E,$08,$20,$BC,$AB,$60
+    LDA BigEnemyY               ; B20A
+    CMP #$40                    ; B20D
+    BCS B0AD_B217               ; B20F
+    INC BigEnemyY               ; B211
+    JMP B0AD_B260               ; B214
+B0AD_B217:
+    LDA StreamActive            ; B217
+    CMP #$FF                    ; B21A
+    BNE B0AD_B228               ; B21C
+    LDA BigEnemyX               ; B21E
+    CMP #$80                    ; B221
+    BNE B0AD_B228               ; B223
+    JMP B0AD_B260               ; B225
+B0AD_B228:
+    INC AimFireTimer            ; B228
+    LDA AimFireTimer            ; B22B
+    CMP #$20                    ; B22E
+    BCC B0AD_B235               ; B230
+    JSR LargeEnemyFireAimed     ; B232
+B0AD_B235:
+    LDA BigEnemySwayDir         ; B235
+    CMP #$00                    ; B238
+    BEQ B0AD_B23F               ; B23A
+    JMP B0AD_B251               ; B23C
+B0AD_B23F:
+    DEC BigEnemyX               ; B23F
+    LDA BigEnemyX               ; B242
+    CMP #$68                    ; B245
+    BCS B0AD_B24E               ; B247
+    LDA #$10                    ; B249
+    STA BigEnemySwayDir         ; B24B
+B0AD_B24E:
+    JMP B0AD_B260               ; B24E
+B0AD_B251:
+    INC BigEnemyX               ; B251
+    LDA BigEnemyX               ; B254
+    CMP #$98                    ; B257
+    BCC B0AD_B260               ; B259
+    LDA #$00                    ; B25B
+    STA BigEnemySwayDir         ; B25D
+B0AD_B260:
+    JSR CheckLargeEnemyCollisions; B260
+    RTS                         ; B263
 LargeEnemyAttackStage1:
 ; at $0881 = $0A UpdateShotStream at X $80; at X $81 every 6 counts 2 shots at ($80,$4A) ($B2AC)
-    .byte $AD,$81,$08,$C9,$0A,$D0,$12,$A9,$FF,$8D,$82,$08,$AD,$6B,$08,$C9
-    .byte $80,$D0,$06,$20,$A1,$AE,$4C,$EF,$B2,$AD,$6B,$08,$C9,$81,$F0,$03
-    .byte $4C,$EF,$B2,$A9,$00,$8D,$7A,$08,$8D,$02,$06,$EE,$80,$08,$EE,$81
-    .byte $08,$AD,$80,$08,$C9,$06,$B0,$03,$4C,$EF,$B2,$A9,$00,$8D,$8D,$08
-    .byte $A9,$00,$8D,$8E,$08,$8D,$02,$06,$AC,$8E,$08,$B9,$20,$0A,$C9,$00
-    .byte $F0,$0D,$EE,$8E,$08,$AD,$8E,$08,$C9,$20,$B0,$E4,$4C,$AC,$B2,$AE
-    .byte $02,$06,$A9,$80,$99,$40,$0A,$A9,$4A,$99,$60,$0A,$A9,$00,$99,$80
-    .byte $0A,$99,$C0,$0A,$A9,$FF,$99,$20,$0A,$EE,$02,$06,$AD,$02,$06,$C9
-    .byte $02,$90,$C5,$A9,$00,$8D,$80,$08,$EE,$8D,$08,$60
+    LDA AttackCounter           ; B264
+    CMP #$0A                    ; B267
+    BNE B0AD_B27D               ; B269
+    LDA #$FF                    ; B26B
+    STA StreamActive            ; B26D
+    LDA BigEnemyX               ; B270
+    CMP #$80                    ; B273
+    BNE B0AD_B27D               ; B275
+    JSR UpdateShotStream        ; B277
+    JMP B0AD_B2EF               ; B27A
+B0AD_B27D:
+    LDA BigEnemyX               ; B27D
+    CMP #$81                    ; B280
+    BEQ B0AD_B287               ; B282
+    JMP B0AD_B2EF               ; B284
+B0AD_B287:
+    LDA #$00                    ; B287
+    STA FanMirror               ; B289
+    STA LoopIndex               ; B28C
+    INC VolleyCounter           ; B28F
+    INC AttackCounter           ; B292
+    LDA VolleyCounter           ; B295
+    CMP #$06                    ; B298
+    BCS B0AD_B29F               ; B29A
+    JMP B0AD_B2EF               ; B29C
+B0AD_B29F:
+    LDA #$00                    ; B29F
+    STA $088D                   ; B2A1
+B0AD_B2A4:
+    LDA #$00                    ; B2A4
+    STA RingShotCount           ; B2A6
+    STA LoopIndex               ; B2A9
+B0AD_B2AC:
+    LDY RingShotCount           ; B2AC
+    LDA EShotKind,Y             ; B2AF
+    CMP #$00                    ; B2B2
+    BEQ B0AD_B2C3               ; B2B4
+    INC RingShotCount           ; B2B6
+    LDA RingShotCount           ; B2B9
+    CMP #$20                    ; B2BC
+    BCS B0AD_B2A4               ; B2BE
+    JMP B0AD_B2AC               ; B2C0
+B0AD_B2C3:
+    LDX LoopIndex               ; B2C3
+    LDA #$80                    ; B2C6
+    STA EShotX,Y                ; B2C8
+    LDA #$4A                    ; B2CB
+    STA EShotY,Y                ; B2CD
+    LDA #$00                    ; B2D0
+    STA EShotSpeedXHi,Y         ; B2D2
+    STA EShotSpeedYHi,Y         ; B2D5
+    LDA #$FF                    ; B2D8
+    STA EShotKind,Y             ; B2DA
+    INC LoopIndex               ; B2DD
+    LDA LoopIndex               ; B2E0
+    CMP #$02                    ; B2E3
+    BCC B0AD_B2AC               ; B2E5
+    LDA #$00                    ; B2E7
+    STA VolleyCounter           ; B2E9
+    INC $088D                   ; B2EC
+B0AD_B2EF:
+    RTS                         ; B2EF
 MoveBurstShotsB:
 ; kind $FF shots: every 4 frames (while $088D < $0C) 2 more ($B2AC); 8.8 velocity from tables $DE9E/$DEB6 times 8, signs $DECE/$DEE6; freed outside $08-$F7
-    .byte $A9,$00,$8D,$02,$06,$AD,$8D,$08,$C9,$0C,$B0,$12,$EE,$8C,$08,$AD
-    .byte $8C,$08,$C9,$04,$90,$08,$A9,$00,$8D,$8C,$08,$20,$AC,$B2,$A9,$00
-    .byte $8D,$02,$06,$AE,$02,$06,$BD,$20,$0A,$C9,$FF,$F0,$03,$4C,$00,$B4
-    .byte $BD,$9E,$DE,$8D,$7B,$08,$BD,$B6,$DE,$8D,$7D,$08,$4C,$2F,$B3,$A9
-    .byte $00,$8D,$7C,$08,$8D,$7E,$08,$18,$2E,$7B,$08,$2E,$7C,$08,$18,$2E
-    .byte $7B,$08,$2E,$7C,$08,$18,$2E,$7B,$08,$2E,$7C,$08,$18,$2E,$7D,$08
-    .byte $2E,$7E,$08,$18,$2E,$7D,$08,$2E,$7E,$08,$18,$2E,$7D,$08,$2E,$7E
-    .byte $08,$BD,$CE,$DE,$C9,$FF,$F0,$1F,$4C,$6B,$B3,$BD,$80,$0A,$18,$6D
-    .byte $7B,$08,$9D,$80,$0A,$90,$03,$FE,$40,$0A,$BD,$40,$0A,$18,$6D,$7C
-    .byte $08,$9D,$40,$0A,$4C,$A0,$B3,$BD,$80,$0A,$38,$ED,$7B,$08,$9D,$80
-    .byte $0A,$B0,$03,$DE,$40,$0A,$BD,$40,$0A,$38,$ED,$7C,$08,$9D,$40,$0A
-    .byte $BD,$E6,$DE,$C9,$FF,$F0,$1C,$BD,$C0,$0A,$18,$6D,$7D,$08,$9D,$C0
-    .byte $0A,$90,$03,$FE,$60,$0A,$BD,$60,$0A,$18,$6D,$7E,$08,$9D,$60,$0A
-    .byte $4C,$DC,$B3,$BD,$C0,$0A,$38,$ED,$7D,$08,$9D,$C0,$0A,$B0,$03,$DE
-    .byte $60,$0A,$BD,$60,$0A,$38,$ED,$7E,$08,$9D,$60,$0A,$BD,$40,$0A,$C9
-    .byte $08,$90,$18,$BD,$40,$0A,$C9,$F8,$B0,$11,$BD,$60,$0A,$C9,$08,$90
-    .byte $0A,$BD,$60,$0A,$C9,$F8,$B0,$03,$4C,$00,$B4,$A9,$00,$9D,$20,$0A
-    .byte $EE,$02,$06,$AD,$02,$06,$C9,$20,$B0,$03,$4C,$13,$B3,$60
+    LDA #$00                    ; B2F0
+    STA LoopIndex               ; B2F2
+    LDA $088D                   ; B2F5
+    CMP #$0C                    ; B2F8
+    BCS B0AD_B30E               ; B2FA
+    INC $088C                   ; B2FC
+    LDA $088C                   ; B2FF
+    CMP #$04                    ; B302
+    BCC B0AD_B30E               ; B304
+    LDA #$00                    ; B306
+    STA $088C                   ; B308
+    JSR B0AD_B2AC               ; B30B
+B0AD_B30E:
+    LDA #$00                    ; B30E
+    STA LoopIndex               ; B310
+B0AD_B313:
+    LDX LoopIndex               ; B313
+    LDA EShotKind,X             ; B316
+    CMP #$FF                    ; B319
+    BEQ B0AD_B320               ; B31B
+    JMP B0AD_B400               ; B31D
+B0AD_B320:
+    LDA LDE9E,X                 ; B320
+    STA FanStepX                ; B323
+    LDA LDEB6,X                 ; B326
+    STA FanStepY                ; B329
+    JMP B0AD_B32F               ; B32C
+B0AD_B32F:
+    LDA #$00                    ; B32F
+    STA FanStepX+1              ; B331
+    STA FanStepY+1              ; B334
+    CLC                         ; B337
+    ROL FanStepX                ; B338
+    ROL FanStepX+1              ; B33B
+    CLC                         ; B33E
+    ROL FanStepX                ; B33F
+    ROL FanStepX+1              ; B342
+    CLC                         ; B345
+    ROL FanStepX                ; B346
+    ROL FanStepX+1              ; B349
+    CLC                         ; B34C
+    ROL FanStepY                ; B34D
+    ROL FanStepY+1              ; B350
+    CLC                         ; B353
+    ROL FanStepY                ; B354
+    ROL FanStepY+1              ; B357
+    CLC                         ; B35A
+    ROL FanStepY                ; B35B
+    ROL FanStepY+1              ; B35E
+    LDA LDECE,X                 ; B361
+    CMP #$FF                    ; B364
+    BEQ B0AD_B387               ; B366
+    JMP B0AD_B36B               ; B368
+B0AD_B36B:
+    LDA EShotSpeedXHi,X         ; B36B
+    CLC                         ; B36E
+    ADC FanStepX                ; B36F
+    STA EShotSpeedXHi,X         ; B372
+    BCC B0AD_B37A               ; B375
+    INC EShotX,X                ; B377
+B0AD_B37A:
+    LDA EShotX,X                ; B37A
+    CLC                         ; B37D
+    ADC FanStepX+1              ; B37E
+    STA EShotX,X                ; B381
+    JMP B0AD_B3A0               ; B384
+B0AD_B387:
+    LDA EShotSpeedXHi,X         ; B387
+    SEC                         ; B38A
+    SBC FanStepX                ; B38B
+    STA EShotSpeedXHi,X         ; B38E
+    BCS B0AD_B396               ; B391
+    DEC EShotX,X                ; B393
+B0AD_B396:
+    LDA EShotX,X                ; B396
+    SEC                         ; B399
+    SBC FanStepX+1              ; B39A
+    STA EShotX,X                ; B39D
+B0AD_B3A0:
+    LDA LDEE6,X                 ; B3A0
+    CMP #$FF                    ; B3A3
+    BEQ B0AD_B3C3               ; B3A5
+    LDA EShotSpeedYHi,X         ; B3A7
+    CLC                         ; B3AA
+    ADC FanStepY                ; B3AB
+    STA EShotSpeedYHi,X         ; B3AE
+    BCC B0AD_B3B6               ; B3B1
+    INC EShotY,X                ; B3B3
+B0AD_B3B6:
+    LDA EShotY,X                ; B3B6
+    CLC                         ; B3B9
+    ADC FanStepY+1              ; B3BA
+    STA EShotY,X                ; B3BD
+    JMP B0AD_B3DC               ; B3C0
+B0AD_B3C3:
+    LDA EShotSpeedYHi,X         ; B3C3
+    SEC                         ; B3C6
+    SBC FanStepY                ; B3C7
+    STA EShotSpeedYHi,X         ; B3CA
+    BCS B0AD_B3D2               ; B3CD
+    DEC EShotY,X                ; B3CF
+B0AD_B3D2:
+    LDA EShotY,X                ; B3D2
+    SEC                         ; B3D5
+    SBC FanStepY+1              ; B3D6
+    STA EShotY,X                ; B3D9
+B0AD_B3DC:
+    LDA EShotX,X                ; B3DC
+    CMP #$08                    ; B3DF
+    BCC B0AD_B3FB               ; B3E1
+    LDA EShotX,X                ; B3E3
+    CMP #$F8                    ; B3E6
+    BCS B0AD_B3FB               ; B3E8
+    LDA EShotY,X                ; B3EA
+    CMP #$08                    ; B3ED
+    BCC B0AD_B3FB               ; B3EF
+    LDA EShotY,X                ; B3F1
+    CMP #$F8                    ; B3F4
+    BCS B0AD_B3FB               ; B3F6
+    JMP B0AD_B400               ; B3F8
+B0AD_B3FB:
+    LDA #$00                    ; B3FB
+    STA EShotKind,X             ; B3FD
+B0AD_B400:
+    INC LoopIndex               ; B400
+    LDA LoopIndex               ; B403
+    CMP #$20                    ; B406
+    BCS B0AD_B40D               ; B408
+    JMP B0AD_B313               ; B40A
+B0AD_B40D:
+    RTS                         ; B40D
 FireLargeEnemyPair:
 ; stage 3: 2 shots at ($80,$52) into free slots of $0A20, $088D + 1
-    .byte $A9,$00,$8D,$7A,$08,$8D,$90,$08,$8D,$02,$06,$A9,$00,$8D,$8D,$08
-    .byte $A9,$00,$8D,$8E,$08,$8D,$02,$06,$AC,$8E,$08,$B9,$20,$0A,$C9,$00
-    .byte $F0,$0D,$EE,$8E,$08,$AD,$8E,$08,$C9,$20,$B0,$E4,$4C,$26,$B4,$AE
-    .byte $02,$06,$A9,$80,$99,$40,$0A,$A9,$52,$99,$60,$0A,$A9,$00,$99,$80
-    .byte $0A,$99,$C0,$0A,$A9,$FF,$99,$20,$0A,$EE,$02,$06,$AD,$02,$06,$C9
-    .byte $02,$90,$C5,$A9,$00,$8D,$80,$08,$EE,$8D,$08,$60
+    LDA #$00                    ; B40E
+    STA FanMirror               ; B410
+    STA EVTDispY                ; B413
+    STA LoopIndex               ; B416
+    LDA #$00                    ; B419
+    STA $088D                   ; B41B
+B0AD_B41E:
+    LDA #$00                    ; B41E
+    STA RingShotCount           ; B420
+    STA LoopIndex               ; B423
+B0AD_B426:
+    LDY RingShotCount           ; B426
+    LDA EShotKind,Y             ; B429
+    CMP #$00                    ; B42C
+    BEQ B0AD_B43D               ; B42E
+    INC RingShotCount           ; B430
+    LDA RingShotCount           ; B433
+    CMP #$20                    ; B436
+    BCS B0AD_B41E               ; B438
+    JMP B0AD_B426               ; B43A
+B0AD_B43D:
+    LDX LoopIndex               ; B43D
+    LDA #$80                    ; B440
+    STA EShotX,Y                ; B442
+    LDA #$52                    ; B445
+    STA EShotY,Y                ; B447
+    LDA #$00                    ; B44A
+    STA EShotSpeedXHi,Y         ; B44C
+    STA EShotSpeedYHi,Y         ; B44F
+    LDA #$FF                    ; B452
+    STA EShotKind,Y             ; B454
+    INC LoopIndex               ; B457
+    LDA LoopIndex               ; B45A
+    CMP #$02                    ; B45D
+    BCC B0AD_B426               ; B45F
+    LDA #$00                    ; B461
+    STA VolleyCounter           ; B463
+    INC $088D                   ; B466
+    RTS                         ; B469
 FireLargeEnemyFan:
 ; stage 3: $087A = 0 (player X >= $80) or $FF; 15 shots in slots 0-14 at ($80,$50)
-    .byte $A9,$00,$8D,$9B,$08,$AD,$00,$06,$C9,$80,$B0,$03,$4C,$81,$B4,$A9
-    .byte $00,$8D,$7A,$08,$4C,$86,$B4,$A9,$FF,$8D,$7A,$08,$A9,$00,$8D,$02
-    .byte $06,$AE,$02,$06,$A9,$80,$9D,$40,$0A,$A9,$50,$9D,$60,$0A,$A9,$00
-    .byte $9D,$80,$0A,$9D,$C0,$0A,$A9,$FF,$9D,$20,$0A,$EE,$02,$06,$AD,$02
-    .byte $06,$C9,$0F,$90,$DC,$A9,$00,$8D,$80,$08,$60
+    LDA #$00                    ; B46A
+    STA $089B                   ; B46C
+    LDA PlayerX                 ; B46F
+    CMP #$80                    ; B472
+    BCS B0AD_B479               ; B474
+    JMP B0AD_B481               ; B476
+B0AD_B479:
+    LDA #$00                    ; B479
+    STA FanMirror               ; B47B
+    JMP B0AD_B486               ; B47E
+B0AD_B481:
+    LDA #$FF                    ; B481
+    STA FanMirror               ; B483
+B0AD_B486:
+    LDA #$00                    ; B486
+    STA LoopIndex               ; B488
+B0AD_B48B:
+    LDX LoopIndex               ; B48B
+    LDA #$80                    ; B48E
+    STA EShotX,X                ; B490
+    LDA #$50                    ; B493
+    STA EShotY,X                ; B495
+    LDA #$00                    ; B498
+    STA EShotSpeedXHi,X         ; B49A
+    STA EShotSpeedYHi,X         ; B49D
+    LDA #$FF                    ; B4A0
+    STA EShotKind,X             ; B4A2
+    INC LoopIndex               ; B4A5
+    LDA LoopIndex               ; B4A8
+    CMP #$0F                    ; B4AB
+    BCC B0AD_B48B               ; B4AD
+    LDA #$00                    ; B4AF
+    STA VolleyCounter           ; B4B1
+    RTS                         ; B4B4
 SpawnEnemyE0Left:
 ; first free enemy slot: kind $E0 at X 0, Y $50, HP $09B0 = 5, sprite $DB48 (wave type $0C)
     LDA #$00                    ; B4B5

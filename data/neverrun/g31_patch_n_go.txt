@@ -1,0 +1,89 @@
+; Patch'n Go: verdicts on decoded code that no recording ran (see README.md)
+2DAAD2 2DAAD5 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DAB98 2DABA2 reachable ; read: sound driver: effect $10 starts over another sound; part of this code was seen running in the game
+2DAC10 2DAC17 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DAC40 2DAC64 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DAC6B 2DAC73 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DAC93 2DACA3 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DACC5 2DACCE dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DAD07 2DAD09 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DAD36 2DAD44 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DAD4A 2DAD8F dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DADC0 2DADC8 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DADD4 2DADE0 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DADE5 2DAE0F dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DAE32 2DAE37 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DAE40 2DAF2C dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DAF5F 2DB01E dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB096 2DB0AD dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB0B1 2DB0B5 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB0BF 2DB0C0 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB10B 2DB111 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB13A 2DB13C dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB14D 2DB14E dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB151 2DB17F dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB18D 2DB195 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB196 2DB1B2 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB23E 2DB241 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB248 2DB254 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB26C 2DB274 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB2B8 2DB2FE dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB305 2DB316 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB317 2DB32A dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB350 2DB364 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB393 2DB397 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB406 2DB412 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB417 2DB41B dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB437 2DB43C dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB48D 2DB4BA dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB4C3 2DB4D0 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB4D4 2DB4E4 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB4F9 2DB59B dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB60C 2DB60F dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB62F 2DB63A dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB654 2DB69F dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB70B 2DB714 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB724 2DB731 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB780 2DB792 dead ; read: sound driver: no song or effect of Patch'n Go uses this command or note type
+2DB7B2 2DB7C9 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+2DB7C9 2DB7CC dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+2DB7CC 2DB7E6 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+2DB7EB 2DB7F5 reachable ; read: counts how long the power button is held down (up to 255 frames)
+2DC1D6 2DC1D9 dead ; read: RunGame: follows the call at $C1D3, which never returns
+2DC8EA 2DC8F0 reachable ; read: Patch'n Go: a figure turns back at the left end of the field
+2DC946 2DC94C reachable ; read: Patch'n Go: a figure turns back at the right end of the field
+2DCB10 2DCB13 reachable ; read: Patch'n Go: a figure steps onto a tile of type 5
+2DCD07 2DCD20 reachable ; read: Patch'n Go: the walker is drawn facing this way
+2DCE43 2DCE5C reachable ; read: Patch'n Go: the second figure is drawn facing this way
+2DD279 2DD288 reachable ; read: after the fourth board the fifth uses layout $12, one of the two picked at random
+2DD3BC 2DD3CA reachable ; read: a board is finished with 90-99 seconds left when the score's tens digit is 8 or 9
+2DD3DF 2DD408 dead ; read: carry out of the ten-thousands digit: a board gives at most about 15,700 points, a game ends with VICTORY after the fifth board and the next one starts at 0, so the score stays below 100,000
+2DE039 2DE06D dead ; read: nothing in Patch'n Go calls, jumps to or points to this code (CopyMemory)
+2DE0CF 2DE0FD dead ; read: nothing in Patch'n Go calls, jumps to or points to this code (UploadPaletteAlt)
+2DE118 2DE121 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+2DE1AE 2DE1BF dead ; read: BiosKeyFun: needs the other side of the test at $E1AC (LDA $49 / AND #$80), and $49 only ever holds $0
+2DE1EB 2DE1F6 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+2DE220 2DE287 dead ; read: ReadPad1AndIOPad2: needs the other side of the test at $E1AC (LDA $49 / AND #$80), and $49 only ever holds $0
+2DE28E 2DE35E dead ; read: UploadMapRow: needs the other side of the test at $E28C (LDA $8B / AND #$10), and $8B only ever holds $0
+2DE365 2DE466 dead ; read: UploadMapColumn: needs the other side of the test at $E363 (LDA $8B / AND #$20), and $8B only ever holds $0
+2DE47E 2DE4D4 dead ; read: nothing in Patch'n Go calls, jumps to or points to this code (Multiply8x8)
+2DE4D8 2DE4E0 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+2DE50B 2DE53F dead ; read: nothing in Patch'n Go calls, jumps to or points to this code
+2DE5CF 2DE5D9 dead ; read: table index of 128 or more: the pointer table at $C001 has at most 3 entries
+2DE629 2DE63F dead ; read: background bank correction for $2010 bit 4 on: no stage or map record of the game sets that bit
+2DE72E 2DE77C dead ; read: nametable layouts 1 to 3: every stage record of the game uses layout 0
+2DE9E3 2DEB75 dead ; read: nothing in Patch'n Go calls, jumps to or points to this code (QueueScreenBlock_2)
+2DEF1C 2DF480 dead ; read: nothing in Patch'n Go calls, jumps to or points to this code
+2DF49B 2DF4E6 dead ; read: nothing in Patch'n Go calls, jumps to or points to this code
+2DF501 2DF688 dead ; read: nothing in Patch'n Go calls, jumps to or points to this code
+2DF6E5 2DF75D dead ; read: map code that nothing in Patch'n Go calls or points to
+2DF75D 2DF7BB dead ; read: nothing in Patch'n Go calls, jumps to or points to this code (SetMetatileAttribute)
+2DF96D 2DFA51 dead ; read: nothing in Patch'n Go calls, jumps to or points to this code (DrawObjects)
+2DFA80 2DFA8E dead ; read: sprite bank correction for $2010 bit 3 off: the game sets that bit at the start and never clears it
+2DFAB0 2DFB68 dead ; read: nothing in Patch'n Go calls, jumps to or points to this code (SetObjectPalettes)
+2DFC8F 2DFC99 dead ; read: table index of 128 or more: the pointer table at $8001 has at most 63 entries
+2DFDF5 2DFE01 dead ; read: follows the call of the game's main routine, which never returns
+2DFEA7 2DFEBA dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+2DFEBB 2DFEE4 dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on
+2DFEEA 2DFF58 dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0
+2DFF58 2DFF84 dead ; read: code that Patch'n Go would copy to $0100 to go back to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0

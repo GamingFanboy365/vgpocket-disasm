@@ -121,9 +121,9 @@
 156 D614 HitBrickType10 ; brick type 10: no effect
 156 D617 HitBrickType11 ; brick type 11: sets $0643 = 1
 156 D851 RunGameOverText ; ShowGameOverText in bank $155
-156 D855 RunLevelClearText ; the text routine at $ABC4 (not decoded), then ShowLevelText
+156 D855 RunLevelClearText ; the text routine at $ABC4, then ShowLevelText
 156 D85C RunBallLostText ; ShowLostText, then ShowLevelText
-156 D863 RunGameCompleteText ; from level $0600 = 10, the text routine at $AC18 (not decoded)
+156 D863 RunGameCompleteText ; from level $0600 = 10, the text routine at $AC18
 154 8EDA RecordPeriodHistory ; stores the period $FC/$FD in the channel's 4-entry ring $05C1/$05C9 (index $05BD,X, channel 1 at +4; all four entries when $05BB,X bit 6 is set, which it clears), index + 1 mod 4
 ; third round
 154 86A9 StopAllSounds ; clears the six channel priorities $0507-$050C and $056A, then falls into SilenceSoundChannels; StartSound calls it for sounds $28-$36

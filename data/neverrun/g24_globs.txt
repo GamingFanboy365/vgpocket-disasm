@@ -1,0 +1,100 @@
+; Globs: verdicts on decoded code that no recording ran (see README.md)
+26A04C 26A04F dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A07F 26A084 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A142 26A163 dead ; read: nothing in Globs calls, jumps to or points to this code
+26A18A 26A191 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A1BA 26A1DE dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A1E5 26A1ED dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A20D 26A21D dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A23F 26A248 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A281 26A283 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A2B0 26A2BE dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A2C4 26A309 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A33A 26A342 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A34E 26A35A dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A35F 26A389 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A3AC 26A3B1 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A3BA 26A4A6 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A4D9 26A598 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A5AE 26A5B6 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A5DB 26A5E3 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A610 26A62F dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A633 26A63A dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A685 26A68B dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A6B4 26A6B6 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A6C7 26A6C8 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A6CB 26A6F9 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A707 26A70F dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A710 26A72C dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A7B8 26A7BB dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A7C2 26A7CE dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A7E6 26A7EE dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A832 26A878 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A87F 26A890 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A891 26A8A4 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A8CA 26A8DE dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A90D 26A911 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A980 26A98C dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A991 26A995 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26A9B1 26A9B6 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26AA07 26AA34 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26AA3D 26AA4A dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26AA4E 26AA5E dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26AA73 26AB24 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26AB4A 26AB94 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26AB9D 26AC19 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26AC37 26AC48 dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26AC85 26AC8E dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26AC9E 26ACAB dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26ACD0 26ACF0 dead ; read: sound driver: stop request; the only one is made at power-on and replaced before the driver's first frame
+26ACFA 26AD0C dead ; read: sound driver: no song or effect of Globs uses this command or note type
+26AD2C 26AD43 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+26AD43 26AD46 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+26AD46 26AD60 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+26AD65 26AD6F reachable ; read: counts how long the power button is held down (up to 255 frames)
+26AD9D 26ADBA reachable ; forced: three minutes without a button press, the unit switches itself off
+26C1F8 26C1FD dead ; read: CheckGameOver: needs the other side of the test at $C1F6 (LDA $0912), and $0912 only ever holds $0
+26C20C 26C211 dead ; read: CheckGameOver: needs the other side of the test at $C20A (LDA $091D), and $091D only ever holds $0
+26C216 26C21B dead ; read: CheckGameOver: needs the other side of the test at $C214 (LDA $092D), and $092D only ever holds $0
+26C220 26C225 dead ; read: CheckGameOver: needs the other side of the test at $C21E (LDA $09A2), and $09A2 only ever holds $0
+26C22A 26C22F dead ; read: CheckGameOver: needs the other side of the test at $C228 (LDA $0992), and $0992 only ever holds $0
+26C234 26C239 dead ; read: CheckGameOver: needs the other side of the test at $C232 (LDA $09AD), and $09AD only ever holds $0
+26C23E 26C243 dead ; read: CheckGameOver: needs the other side of the test at $C23C (LDA $099D), and $099D only ever holds $0
+26CB0B 26CB0C dead ; read: nothing in Globs calls, jumps to or points to this code
+26DA9A 26DAE7 reachable ; forced: LEVEL 3 at 30 matches and LEVEL 4 at 60 matches (level number set in play)
+26DAED 26DAFF reachable ; read: Globs: level entries of later levels, one level per ten matches; they only clear the pending mark
+26DAFF 26DB05 reachable ; read: Globs: entry 8 of the level list, the ninth level
+26E039 26E06D dead ; read: nothing in Globs calls, jumps to or points to this code (CopyMemory)
+26E0CF 26E0FD dead ; read: nothing in Globs calls, jumps to or points to this code (UploadPaletteAlt)
+26E118 26E121 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+26E15E 26E17A dead ; read: nothing in Globs calls, jumps to or points to this code (SetStateMajor)
+26E1E4 26E1EF reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+26E220 26E2C3 dead ; read: NmiVramBurst: needs the other side of the test at $E21E (LDA $87 / AND #$10), and $87 only ever holds $0
+26E2CA 26E2F9 dead ; read: NmiVramColumnBurst: needs the other side of the test at $E2C8 (LDA $87 / AND #$20), and $87 only ever holds $0
+26E2F9 26E368 dead ; read: map column upload in the vertical blank: needs bit 5 of $87, which is only ever 0 in Globs
+26E368 26E3CE dead ; read: nothing in Globs calls, jumps to or points to this code (GetScrolledTileAddress)
+26E3E6 26E464 dead ; read: nothing in Globs calls, jumps to or points to this code (Multiply8x8)
+26E488 26E490 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+26E4BB 26E4E2 dead ; read: nothing in Globs calls, jumps to or points to this code
+26E502 26E510 dead ; read: nothing in Globs calls, jumps to or points to this code (SetSprites8x16)
+26E53A 26E65F dead ; read: nothing in Globs calls, jumps to or points to this code
+26E691 26E69B dead ; read: table index of 128 or more: the pointer table at $C001 has at most 2 entries
+26E6EB 26E701 dead ; read: background bank correction for $2010 bit 4 on: no stage or map record of the game sets that bit
+26E812 26E841 dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+26E986 26EB18 dead ; read: nothing in Globs calls, jumps to or points to this code (QueueScreenBlock_2)
+26EB3C 26ED1B dead ; read: nothing in Globs calls, jumps to or points to this code (LoadMap)
+26ED29 26EF9A dead ; read: nothing in Globs calls, jumps to or points to this code
+26F083 26F5C8 dead ; read: nothing in Globs calls, jumps to or points to this code
+26F5E8 26F658 dead ; read: nothing in Globs calls, jumps to or points to this code
+26F65B 26F698 dead ; read: nothing in Globs calls, jumps to or points to this code
+26F69B 26F779 dead ; read: nothing in Globs calls, jumps to or points to this code
+26F77A 26F85E dead ; read: nothing in Globs calls, jumps to or points to this code (DrawObjects)
+26F87C 26F887 dead ; read: SetSpriteChrBanks: needs the other side of the test at $F87A (LDA $24 / AND #$08), and $24 only ever holds $0, $4, $6, $40, $44, $46
+26F8BD 26F975 dead ; read: nothing in Globs calls, jumps to or points to this code (SetObjectPalettes)
+26F9B3 26F9B8 undetermined ; read: hides a sprite tile that wraps round the side of the screen; whether a sprite comes close enough to the edge was not settled
+26FA9C 26FAA6 dead ; read: table index of 128 or more: the pointer table at $8001 has at most 48 entries
+26FC03 26FC0F dead ; read: follows the call of the game's main routine, which never returns
+26FCAF 26FCC2 dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+26FCC3 26FCEC dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on
+26FCF2 26FD60 dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0
+26FD60 26FD8C dead ; read: code that Globs would copy to $0100 to go back to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0

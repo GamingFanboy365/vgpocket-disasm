@@ -1,5 +1,5 @@
 ; Lawn Gems -- bank $1EB, file $3D6000-$3D7FFF, CPU $8000-$9FFF
-; code 3142 bytes, CPU data 594, graphics 1664, untouched 3915
+; code 3432 bytes, CPU data 594, graphics 1792, untouched 3787
 .segment "BANK_1EB"
 
     .byte $33,$08,$37,$10,$27,$00,$1F,$10,$3F,$08,$13,$00,$0C,$00,$07,$00
@@ -34,7 +34,7 @@
     .byte $9F,$EE,$FF,$EE,$FF,$EE,$FF,$EE,$FF,$8E,$FF,$8E,$FF,$8E,$FF,$00
     .byte $60,$8E,$00,$EE,$00,$EE,$00,$EE,$00,$8E,$00,$8E,$00,$8E,$00,$00
 ; data region $3D61E0-$3D621F (unused): bank 1EB $81E0-$821F: two more never-fetched 4bpp 16-colour title-letter tiles in the same CHR block (see $3D6120), between fetched tiles
-    .incbin "baserom.bin", $3D61E0, $0620   ; 79% drawn as graphics
+    .incbin "baserom.bin", $3D61E0, $0620   ; 83% drawn as graphics
 StopAllSoundChannels:
 ; clears the six channel flags, then SilenceApu
     LDA #$00                    ; 8800
@@ -307,7 +307,8 @@ B1EB_8A1C:
     BCC B1EB_8A47               ; 8A3C
     STA SndTriLinear            ; 8A3E
 ; data region $3D6A41-$3D6A46 (code): code that decoded code at $8A3E (bank 1EB) branches, falls or calls into; not decoded by disasm.py
-    .byte $8D,$08,$40,$20,$AA,$94
+    STA TRI_LINEAR              ; 8A41
+    JSR SoundDelay              ; 8A44
 B1EB_8A47:
     RTS                         ; 8A47
 StartVolumeEnvelope:
@@ -405,8 +406,15 @@ B1EB_8AEB:
     JMP B1EB_8A58               ; 8AF1
 B1EB_8AF4:
 ; data region $3D6AF4-$3D6B07 (code): sound driver code, reached from the jump tables at $95CC, $95D4, $95E0, $91F2 or from decoded driver code by branches and calls
-    .byte $DE,$AD,$0C,$30,$49,$DE,$6D,$0C,$30,$06,$BD,$6D,$0C,$4C,$82,$8A
-    .byte $FE,$6D,$0C,$60
+    DEC SndVolEnvStep,X         ; 8AF4
+    BMI B1EB_8B42               ; 8AF7
+    DEC SndChanVolume,X         ; 8AF9
+    BMI B1EB_8B04               ; 8AFC
+    LDA SndChanVolume,X         ; 8AFE
+    JMP SetChannelVolume        ; 8B01
+B1EB_8B04:
+    INC SndChanVolume,X         ; 8B04
+    RTS                         ; 8B07
 B1EB_8B08:
     LDA SndChanFlags,X          ; 8B08
     AND #$02                    ; 8B0B
@@ -690,9 +698,26 @@ PlayDrumNote:
     LSR A                       ; 8D0E
     .byte $4A
 ; data region $3D6D10-$3D6D33 (code): code that decoded code at $8D0E (bank 1EB) branches, falls or calls into; not decoded by disasm.py
-    .byte $4A,$4A,$C9,$0F,$D0,$06,$A9,$0F,$8D,$15,$40,$60,$C9,$0C,$D0,$01
-    .byte $60,$AA,$AD,$28,$0C,$30,$38,$BD,$BA,$95,$AE,$6A,$0C,$C9,$37,$B0
-    .byte $35,$4C,$F9,$94
+    LSR A                       ; 8D10
+    LSR A                       ; 8D11
+    CMP #$0F                    ; 8D12
+    BNE B1EB_8D1C               ; 8D14
+    LDA #$0F                    ; 8D16
+    STA SND_CHN                 ; 8D18
+    RTS                         ; 8D1B
+B1EB_8D1C:
+    CMP #$0C                    ; 8D1C
+    BNE B1EB_8D21               ; 8D1E
+    RTS                         ; 8D20
+B1EB_8D21:
+    TAX                         ; 8D21
+    LDA SndChanFlags+3          ; 8D22
+    BMI B1EB_8D5F               ; 8D25
+    LDA B1EB_95BA,X             ; 8D27
+    LDX SndCurChannel           ; 8D2A
+    CMP #$37                    ; 8D2D
+    BCS PlayDmcSample           ; 8D2F
+    JMP B1EB_94F9               ; 8D31
 B1EB_8D34:
     LDA SndChanFlags,X          ; 8D34
     ORA #$80                    ; 8D37
@@ -716,6 +741,7 @@ B1EB_8D56:
     LDA #$1B                    ; 8D58
     STA SndDrumKitOffset        ; 8D5A
     BNE B1EB_8D49               ; 8D5D
+B1EB_8D5F:
     TXA                         ; 8D5F
     CLC                         ; 8D60
     ADC SndDrumKitOffset        ; 8D61
@@ -1303,6 +1329,7 @@ B1EB_9194:
 B1EB_9197:
     STA SndVolumeLimit,X        ; 9197
     INY                         ; 919A
+B1EB_919B:
     LDA (SndStreamPtr),Y        ; 919B
     AND #$0F                    ; 919D
     STA SndReleaseFraction,X    ; 919F
@@ -1359,13 +1386,29 @@ B1EB_91F2:
     .byte $C8,$92,$F8,$92,$05,$93,$F8,$92
 B1EB_9206:
 ; data region $3D7206-$3D7232 (code): sound driver code, reached from the jump tables at $95CC, $95D4, $95E0, $91F2 or from decoded driver code by branches and calls
-    .byte $C8,$B1,$92,$9D,$1F,$0C,$BD,$84,$0C,$10,$08,$BD,$1F,$0C,$29,$0F
-    .byte $9D,$1F,$0C,$C8,$4C,$AB,$8C
+    INY                         ; 9206
+    LDA (SndStreamPtr),Y        ; 9207
+    STA SndChanTempo,X          ; 9209
+    LDA SndChanMode,X           ; 920C
+    BPL B1EB_9219               ; 920F
+    LDA SndChanTempo,X          ; 9211
+    AND #$0F                    ; 9214
+    STA SndChanTempo,X          ; 9216
+B1EB_9219:
+    INY                         ; 9219
+    JMP ParseCommandsFormat0    ; 921A
 B1EB_921D:
-    .byte $C8,$B1,$92,$9D,$A9,$0C,$BD,$84,$0C,$29,$7F,$9D,$84,$0C,$C8,$4C
-    .byte $AB,$8C
+    INY                         ; 921D
+    LDA (SndStreamPtr),Y        ; 921E
+    STA SndVolEnvelope,X        ; 9220
+    LDA SndChanMode,X           ; 9223
+    AND #$7F                    ; 9226
+    STA SndChanMode,X           ; 9228
+    INY                         ; 922B
+    JMP ParseCommandsFormat0    ; 922C
 B1EB_922F:
-    .byte $C8,$4C,$9B,$91
+    INY                         ; 922F
+    JMP B1EB_919B               ; 9230
 B1EB_9233:
     INY                         ; 9233
     LDA (SndStreamPtr),Y        ; 9234
@@ -1406,16 +1449,90 @@ B1EB_9272:
     JMP B1EB_926B               ; 9275
 B1EB_9278:
 ; data region $3D7278-$3D7313 (code): sound driver code, reached from the jump tables at $95CC, $95D4, $95E0, $91F2 or from decoded driver code by branches and calls
-    .byte $C8,$B1,$92,$F0,$3F,$38,$E9,$50,$9D,$C3,$0C,$BD,$84,$0C,$09,$10
-    .byte $9D,$84,$0C,$C8,$B1,$92,$29,$F0,$4A,$4A,$4A,$4A,$C9,$00,$F0,$16
-    .byte $85,$94,$C6,$94,$F0,$0D,$BD,$1F,$0C,$18,$7D,$1F,$0C,$C6,$94,$D0
-    .byte $F9,$F0,$03,$BD,$1F,$0C,$9D,$BD,$0C,$B1,$92,$29,$0F,$9D,$C1,$0C
-    .byte $C8,$4C,$AB,$8C,$BD,$84,$0C,$29,$EF,$9D,$84,$0C,$C8,$4C,$AB,$8C
-    .byte $C8,$BD,$84,$0C,$10,$08,$B1,$92,$29,$0F,$F0,$1D,$D0,$04,$B1,$92
-    .byte $F0,$17,$C9,$04,$90,$05,$38,$E9,$03,$09,$10,$09,$40,$9D,$CD,$0C
-    .byte $A9,$00,$9D,$CF,$0C,$C8,$4C,$AB,$8C,$A9,$80,$9D,$CD,$0C,$D0,$F5
-    .byte $C8,$B1,$92,$9D,$98,$0C,$BD,$25,$0C,$C8,$4C,$AB,$8C,$C8,$B1,$92
-    .byte $8D,$7C,$0C,$A9,$00,$8D,$82,$0C,$C8,$4C,$AB,$8C
+    INY                         ; 9278
+    LDA (SndStreamPtr),Y        ; 9279
+    BEQ B1EB_92BC               ; 927B
+    SEC                         ; 927D
+    SBC #$50                    ; 927E
+    STA SndPitchEnvelope,X      ; 9280
+    LDA SndChanMode,X           ; 9283
+    ORA #$10                    ; 9286
+    STA SndChanMode,X           ; 9288
+    INY                         ; 928B
+    LDA (SndStreamPtr),Y        ; 928C
+    AND #$F0                    ; 928E
+    LSR A                       ; 9290
+    LSR A                       ; 9291
+    LSR A                       ; 9292
+    LSR A                       ; 9293
+    CMP #$00                    ; 9294
+    BEQ B1EB_92AE               ; 9296
+    STA SndPtr                  ; 9298
+    DEC SndPtr                  ; 929A
+    BEQ B1EB_92AB               ; 929C
+    LDA SndChanTempo,X          ; 929E
+    CLC                         ; 92A1
+B1EB_92A2:
+    ADC SndChanTempo,X          ; 92A2
+    DEC SndPtr                  ; 92A5
+    BNE B1EB_92A2               ; 92A7
+    BEQ B1EB_92AE               ; 92A9
+B1EB_92AB:
+    LDA SndChanTempo,X          ; 92AB
+B1EB_92AE:
+    STA SndPitchEnvDelaySet,X   ; 92AE
+    LDA (SndStreamPtr),Y        ; 92B1
+    AND #$0F                    ; 92B3
+    STA SndPitchEnvScale,X      ; 92B5
+    INY                         ; 92B8
+    JMP ParseCommandsFormat0    ; 92B9
+B1EB_92BC:
+    LDA SndChanMode,X           ; 92BC
+    AND #$EF                    ; 92BF
+    STA SndChanMode,X           ; 92C1
+    INY                         ; 92C4
+    JMP ParseCommandsFormat0    ; 92C5
+    INY                         ; 92C8
+    LDA SndChanMode,X           ; 92C9
+    BPL B1EB_92D6               ; 92CC
+    LDA (SndStreamPtr),Y        ; 92CE
+    AND #$0F                    ; 92D0
+    BEQ B1EB_92F1               ; 92D2
+    BNE B1EB_92DA               ; 92D4
+B1EB_92D6:
+    LDA (SndStreamPtr),Y        ; 92D6
+    BEQ B1EB_92F1               ; 92D8
+B1EB_92DA:
+    CMP #$04                    ; 92DA
+    BCC B1EB_92E3               ; 92DC
+    SEC                         ; 92DE
+    SBC #$03                    ; 92DF
+    ORA #$10                    ; 92E1
+B1EB_92E3:
+    ORA #$40                    ; 92E3
+    STA SndEchoMode,X           ; 92E5
+    LDA #$00                    ; 92E8
+    STA SndPeriodHistIndex,X    ; 92EA
+B1EB_92ED:
+    INY                         ; 92ED
+    JMP ParseCommandsFormat0    ; 92EE
+B1EB_92F1:
+    LDA #$80                    ; 92F1
+    STA SndEchoMode,X           ; 92F3
+    BNE B1EB_92ED               ; 92F6
+    INY                         ; 92F8
+    LDA (SndStreamPtr),Y        ; 92F9
+    STA SndPeriodOffset,X       ; 92FB
+    LDA SndChanFlags,X          ; 92FE
+    INY                         ; 9301
+    JMP ParseCommandsFormat0    ; 9302
+    INY                         ; 9305
+    LDA (SndStreamPtr),Y        ; 9306
+    STA SndFrameDivider         ; 9308
+    LDA #$00                    ; 930B
+    STA SndFrameDivCount        ; 930D
+    INY                         ; 9310
+    JMP ParseCommandsFormat0    ; 9311
 B1EB_9314:
     LDA SndLoopStartLo,X        ; 9314
     STA SndStreamLo,X           ; 9317
@@ -1603,9 +1720,10 @@ B1EB_9480:
     RTS                         ; 9483
 B1EB_9484:
 ; data region $3D7484-$3D7484 (code): bank 1EB $9484: opcode byte of LDA #$30, the first instruction of the sound driver handler $9484 (LDA #$30, STA $400C, JSR $94AA, RTS: noise volume off; the rest is noted at $9485); the handler is entry 3 (word at $95DA) of the per-channel end-of-sound jump table $95D4, read by LDA $95D4,X at $9425/$942B with X = channel * 2 and entered by JMP ($0094) at $9433 when the sound on channel 3 (noise) ends; not reached in the recordings: its only flag in the recordings is the discarded read after the RTS at $9483
-    .byte $A9
-; data region $3D7485-$3D748C (code): sound driver code, reached from the jump tables at $95CC, $95D4, $95E0, $91F2 or from decoded driver code by branches and calls
-    .byte $30,$8D,$0C,$40,$20,$AA,$94,$60
+    LDA #$30                    ; 9484
+    STA NOISE_VOL               ; 9486
+    JSR SoundDelay              ; 9489
+    RTS                         ; 948C
 SaveChannelReadPointer:
 ; stores the channel's data pointer ($92)+Y+1
     INY                         ; 948D
@@ -1672,11 +1790,16 @@ StartRequestedSound:
     LDA B1EB_989B,Y             ; 94F2
     JSR PlaySound               ; 94F5
     RTS                         ; 94F8
+B1EB_94F9:
 ; data region $3D74F9-$3D74F9 (code): bank 1EB $94F9: opcode byte of STA $0CDD, the first instruction of the sound driver routine $94F9-$950A (STA $0CDD, LDA #$3D, JSR $950B, LDA $0CDD, JSR $8844, TAY, LDA #$07, RTS; the rest is noted at $94FA), reached by JMP $94F9 at $8D31 in the drum-note code (drum sound number below $37); not reached in the recordings: its only flag in the recordings is the discarded read after the RTS at $94F8
-    .byte $8D
-; data region $3D74FA-$3D750A (code): code that decoded code at $8D0E (bank 1EB) branches, falls or calls into; not decoded by disasm.py
-    .byte $DD,$0C,$A9,$3D,$20,$0B,$95,$AD,$DD,$0C,$20,$44,$88,$A8,$A9,$07
-    .byte $60
+    STA SndPeriodHistHi+2       ; 94F9
+    LDA #$3D                    ; 94FC
+    JSR SelectSoundStubY        ; 94FE
+    LDA SndPeriodHistHi+2       ; 9501
+    JSR PlaySound               ; 9504
+    TAY                         ; 9507
+    LDA #$07                    ; 9508
+    RTS                         ; 950A
 SelectSoundStubY:
 ; Y = $31 if A is $32 or $36, else $3D; A = 7
     LDY #$31                    ; 950B
@@ -1767,6 +1890,7 @@ B1EB_95A6:
     STA WarmBootSignature+3     ; 95B6
 B1EB_95B9:
     RTS                         ; 95B9
+B1EB_95BA:
 ; data region $3D75BA-$3D75BA (table): bank 1EB $95BA: entry 0 (sound $01, for noise-channel note 0) of the 12-byte drum sound table $95BA-$95C5, read by LDA $95BA,X at $8D27 in the drum-note code with X = the high nibble of the note byte (four LSR before it; nibbles $0F and $0C return before the read); entries 1-$B are noted at $95BB; the drum-note code did not run in the recordings: its only flag in the recordings is the discarded read after the RTS at $95B9
     .byte $01
 ; data region $3D75BB-$3D75C5 (table): drum sound numbers for noise-channel notes 0-B, read at $8D27

@@ -232,7 +232,7 @@ LevelTens = $0670           ; DrawLevelBlock: quotient of Level / 10
 LevelTarget = $0675         ; score (hundreds) for the next level, $D44B[LevelIndex] (RunGameFrameLoop)
 SequenceSteps2 = $0676      ; frames of the second part of the sequences (4, counted down, reloaded)
 ItemKinds = $0677           ; 5: number of item kinds (InitGameVars)
-PaddleSize = $0678          ; paddle sprite set and speed table 0-2 (MovePaddles, SetBallSpeed*FromPaddle); 0 at InitGameVars/ResetRound
+PaddleSize = $0678          ; paddle sprite set and speed table 0-2 (MovePaddles, SetBallSpeed*FromPaddle); 0 at InitGameVars/ResetRound, items set 1 and 2
 PaddleMaxX = $0679          ; right limit of the top/bottom paddles ($C0), MovePaddles
 PaddleMaxY = $067A          ; lower limit of the side paddles ($A8), MovePaddles
 HeartsRedraw = $067B        ; 1 = DrawLifeHearts redraws the hearts (InitGameVars, PlayFailSequence)

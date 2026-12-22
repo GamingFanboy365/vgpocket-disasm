@@ -350,7 +350,7 @@
 015 B768 AirWarCheckPlayerHitsEnemy ; player box against every live enemy: types >= $25 are pick-ups (AirWarCollectPowerUp), others kill the player unless invincible
 015 B7D8 AirWarKillPlayer ; unless invincible ($98 bit 6): sound $12, player type 1 (exploding), frame 0
 015 B7FC AirWarCollectPowerUp ; sound $10, removes the item; power $D9 + 1, or score at full power
-015 B944 AirWarStartHitFlash ; when $065F is set, $0661 = 3 (palette flash; the store never ran in testing)
+015 B944 AirWarStartHitFlash ; when $065F is set, $0661 = 3 (palette flash)
 015 B94F AirWarAddEnemyScore ; $0540 of the enemy: low nibble = digit, high nibble = amount; AirWarAddScore
 015 B967 AirWarAddScore ; adds $E1 to score digit $E0 of $0674-$067A with decimal carry
 015 B98B AirWarCheckBulletHitsPlayer ; every live bullet within the player box (8 + size table $B9F3/$B9FD): marks it and AirWarKillPlayer
@@ -421,7 +421,7 @@
 016 B4B4 AeroEngineDamageEnemy ; AeroEngineStartHitFlash; removes the shot (kept if it has bit 6 on a last hit); HP $0530 - 1, at 0 score and the death handler from $B5AE
 016 B4FE AeroEngineCheckPlayerHitsEnemy ; player box against every live enemy: types >= $25 are pick-ups, others kill the player unless invincible
 016 B56E AeroEngineKillPlayer ; unless invincible: sound $12, player type 1 (exploding), frame 0, invincible bit
-016 B703 AeroEngineStartHitFlash ; when $065F is set, $0661 = 3 (the store never ran in testing)
+016 B703 AeroEngineStartHitFlash ; when $065F is set, $0661 = 3 (a shot on the boss starts it; seen only with RAM changed)
 016 B70E AeroEngineAddEnemyScore ; $0540: low nibble = digit, high nibble = amount; AeroEngineAddScore
 016 B726 AeroEngineAddScore ; adds $E1 to score digit $E0 of $0674-$067A with decimal carry
 016 B74A AeroEngineCheckBulletHitsPlayer ; every live bullet within the player box: AeroEngineKillPlayer

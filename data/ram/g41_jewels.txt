@@ -222,4 +222,4 @@
 05A3-05C2 MatchCells ; match list, well cell of each entry (32 bytes cleared by ClearMatchCellList): AddCellToMatchList, HandleBombPiece, MatchAllCellsOfLandedKind; read by the flash/clear routines
 05C3-05E2 MatchKinds ; match list, jewel kind of each entry (ClearMatchKindList); also the column stack of GatherColumnJewels/StackColumnJewels
 05E3-0636 Well ; the well, 6 columns x 14 rows of jewel kinds (0 empty, 1-7): StorePieceInWell, CountMatch*, CheckPieceLanded, ClearMatchedCells, StackColumnJewels; ClearWell clears 84
-0E00 MapObjectIndex ; SpawnMapListObjects: index of the next entry of the map's object list (INC); never run in testing
+0E00 MapObjectIndex ; SpawnMapListObjects: index of the next entry of the map's object list (INC); only used by dead code

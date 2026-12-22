@@ -1,5 +1,5 @@
 ; Pool Pro -- bank $10E, file $21C000-$21DFFF, CPU $C000-$DFFF
-; code 3211 bytes, CPU data 1365, graphics 96, untouched 4624
+; code 3403 bytes, CPU data 1621, graphics 108, untouched 3423
 .segment "BANK_10E"
 
     .byte $0E
@@ -536,10 +536,17 @@ LC708:
     JMP LC799                   ; C715
 LC718:
 ; data region $21C718-$21C718 (code): bank 10E $C718: opcode of CMP #$04 at $C718, the target of BNE $C718 at $C70A (decoded code, after CMP #$03 at $C708; the chain of compares before it always ended earlier in the recordings); the read flag in the log is only the discarded read of the page-crossing BCC at $C7FA; the bytes after it are noted at $C719
-    .byte $C9
-; data region $21C719-$21C733 (code): code reached by the branch at $C70A (bank 10E) (decoded code) at $C718; not decoded by disasm.py; single stray data read at $C718 (no reader known; a dummy read)
-    .byte $04,$D0,$0C,$AC,$D6,$06,$B9,$42,$D2,$8D,$94,$06,$4C,$99,$C7,$AC
-    .byte $D6,$06,$B9,$4B,$D2,$8D,$94,$06,$4C,$99,$C7
+    CMP #$04                    ; C718
+    BNE LC728                   ; C71A
+    LDY VelocityAX              ; C71C
+    LDA LD242,Y                 ; C71F
+    STA ComponentAngle          ; C722
+    JMP LC799                   ; C725
+LC728:
+    LDY VelocityAX              ; C728
+    LDA LD24B,Y                 ; C72B
+    STA ComponentAngle          ; C72E
+    JMP LC799                   ; C731
 LC734:
     LDA VelocityAX              ; C734
     CMP #$00                    ; C737
@@ -1451,24 +1458,63 @@ LCEF1:
     BNE LCEF1                   ; CEFA
     JMP LCFF3                   ; CEFC
 ShowVictoryBlock0440:
-; the same as ShowVictoryBlock0400 with screen offset $0440 (mostly not decoded: never ran)
+; the same as ShowVictoryBlock0400 with screen offset $0440 (draws 1P VICTORY)
     LDA #$00                    ; CEFF
 ; data region $21CF01-$21CF01 (code): code reachable from executed code but not decoded: JMP at $AC13, reached by BCC fall-through at $ABED
-    .byte $8D
-; data region $21CF02-$21CF02 (code): bank 10E $CF02: low operand byte of STA $0A30 at $CF01, straight-line code after LDA #$00 at $CEFF (decoded code), the entry reached by JMP $CEFF from bank 10D ($AB05, $AB15, $AC13, $AC23; none of them ran in the recordings); the read flag in the log is only the discarded read of the page-crossing BNE at $CFFA; the bytes after it are noted at $CF03
-    .byte $30
-; data region $21CF03-$21CF3F (code): code reachable from executed code but not decoded: LDA fall-through at $CEFF, reached by BCC fall-through at $ABED
-    .byte $0A,$8D,$ED,$09,$8D,$31,$0A,$8D,$E0,$09,$8D,$20,$0A,$8D,$C3,$09
-    .byte $A9,$00,$8D,$E3,$09,$20,$0B,$EA,$20,$11,$EA,$A9,$00,$85,$58,$A9
-    .byte $00,$85,$59,$A9,$05,$20,$B5,$E9,$20,$E0,$E9,$20,$11,$EA,$A9,$40
-    .byte $85,$04,$A9,$04,$85,$05,$A9,$4A,$85,$02,$A9,$03,$85,$03,$A9,$0C
-    .byte $85,$06,$A9,$02,$85,$07,$20,$ED,$EC,$20,$11,$EA,$A9,$40,$85,$04
-    .byte $A9,$04,$85,$05,$A9,$4A,$85,$02,$A9,$03,$85,$03,$A9
-; data region $21CF60-$21CF78 (code): code reachable from executed code but not decoded: STA fall-through at $CF5D, reached by BCC fall-through at $ABED
-    .byte $0C,$85,$06,$A9,$02,$85,$07,$20,$80,$ED,$20,$11,$EA,$20,$0E,$EA
-    .byte $A5,$34,$29,$80,$F0,$F7,$4C,$02,$D0
+    STA TurnPocketed            ; CF01
+    STA FoulFlag                ; CF04
+    STA TurnIndex               ; CF07
+    STA PlayerMode              ; CF0A
+    STA TurnPocketCounts        ; CF0D
+    STA CupNumber               ; CF10
+    LDA #$00                    ; CF13
+    STA CurrentPlayer           ; CF15
+    JSR JmpClrACTFun            ; CF18
+    JSR EndFrame                ; CF1B
+    LDA #$00                    ; CF1E
+    STA StageStartScrollY       ; CF20
+    LDA #$00                    ; CF22
+    STA StageStartScrollX       ; CF24
+    LDA #$05                    ; CF26
+    JSR LoadStageNumber         ; CF28
+    JSR ScreenOn                ; CF2B
+    JSR EndFrame                ; CF2E
+    LDA #$40                    ; CF31
+    STA $04                     ; CF33
+    LDA #$04                    ; CF35
+    STA $05                     ; CF37
+    LDA #$4A                    ; CF39
+    STA $02                     ; CF3B
+    LDA #$03                    ; CF3D
+    STA $03                     ; CF3F
+    LDA #$0C                    ; CF41
+    STA $06                     ; CF43
+    LDA #$02                    ; CF45
+    STA $07                     ; CF47
+    JSR QueueScreenBlock        ; CF49
+    JSR EndFrame                ; CF4C
+    LDA #$40                    ; CF4F
+    STA $04                     ; CF51
+    LDA #$04                    ; CF53
+    STA $05                     ; CF55
+    LDA #$4A                    ; CF57
+    STA $02                     ; CF59
+    LDA #$03                    ; CF5B
+    STA $03                     ; CF5D
+    LDA #$0C                    ; CF5F
+    STA $06                     ; CF61
+    LDA #$02                    ; CF63
+    STA $07                     ; CF65
+    JSR QueueScreenBlock_2      ; CF67
+    JSR EndFrame                ; CF6A
+LCF6D:
+    JSR JmpReadPadsTwice        ; CF6D
+    LDA PadPressed              ; CF70
+    AND #$80                    ; CF72
+    BEQ LCF6D                   ; CF74
+    JMP LD002                   ; CF76
 ShowVictoryBlock0400:
-; JMP from PlayGame: clears cup $09C3, players $09E0, $09E3, $0A20, $0A30/$0A31, $09ED; stage 5; the 12 x 2 block from screen offset $0400 to PPU $034A (both queues); waits for A, ScreenOff, RTS to RunGame
+; JMP from PlayGame: clears cup $09C3, players $09E0, $09E3, $0A20, $0A30/$0A31, $09ED; stage 5; the 12 x 2 block (2P VICTORY) from screen offset $0400 to PPU $034A (both queues); waits for A, ScreenOff, RTS to RunGame
     LDA #$00                    ; CF79
     STA FoulFlag                ; CF7B
     STA TurnPocketed            ; CF7E
@@ -1766,9 +1812,28 @@ LD1D7:
     JMP MapRowStrip             ; D1E6
 LD1E9:
 ; data region $21D1E9-$21D214 (code): return-to-menu stub: 44 bytes copied to $0100 by the loop at $D1D5 (X = 0 to $2B, LDA $D1E9,X) and run there by JMP $0100
-    .byte $68,$8D,$00,$41,$68,$8D,$0B,$41,$68,$8D,$0A,$41,$38,$E9,$02,$8D
-    .byte $09,$41,$38,$E9,$01,$8D,$08,$41,$38,$E9,$01,$8D,$07,$41,$68,$8D
-    .byte $1A,$20,$68,$8D,$18,$20,$A2,$FF,$9A,$6C,$FC,$FF
+    PLA                         ; D1E9
+    STA VT_OUTERBANK            ; D1EA
+    PLA                         ; D1ED
+    STA VT_PRG_SIZE             ; D1EE
+    PLA                         ; D1F1
+    STA VT_PRG_MIDDLE           ; D1F2
+    SEC                         ; D1F5
+    SBC #$02                    ; D1F6
+    STA VT_PRG_C000             ; D1F8
+    SEC                         ; D1FB
+    SBC #$01                    ; D1FC
+    STA VT_PRG_A000             ; D1FE
+    SEC                         ; D201
+    SBC #$01                    ; D202
+    STA VT_PRG_8000             ; D204
+    PLA                         ; D207
+    STA VT_CHR_MASK             ; D208
+    PLA                         ; D20B
+    STA VT_CHR_VA18             ; D20C
+    LDX #$FF                    ; D20F
+    TXS                         ; D211
+    JMP (LFFFC)                 ; D212
 LD215:
     .byte $00,$01,$04,$09,$10,$19,$24,$31,$40
 LD21E:
@@ -1836,4 +1901,4 @@ LD344:
     .byte $80,$87,$86,$85,$84,$83,$82,$81,$98,$9F,$9E,$9D,$9C,$9B,$9A,$99
     .byte $88,$89,$8A,$8B,$8C,$8D,$8E,$8F,$90,$97,$96,$95,$94,$93,$92,$91
 LD384:
-    .incbin "baserom.bin", $21D384, $0C7C   ; 1% drawn as graphics, 1% read by CPU
+    .incbin "baserom.bin", $21D384, $0C7C   ; 1% drawn as graphics, 2% read by CPU

@@ -1,5 +1,5 @@
 ; Patch'n Go -- bank $16E, file $2DC000-$2DDFFF, CPU $C000-$DFFF
-; code 6464 bytes, CPU data 580, graphics 0, untouched 3178
+; code 6467 bytes, CPU data 705, graphics 0, untouched 1158
 .segment "BANK_16E"
 
     .byte $06
@@ -1175,11 +1175,7 @@ LCBD4:
     INC ItemsTaken              ; CBFC
 LCBFF:
 ; data region $2DCBFF-$2DCBFF (code): code reachable from executed code but not decoded: INC fall-through at $CBFC, reached by BNE at $CB5A
-    .byte $4C
-; data region $2DCC00-$2DCC00 (code): bank 16E $CC00: low operand byte of JMP $CC49 at $CBFF, straight-line code after INC $0864 at $CBFC (decoded code); not run in the recordings; the read flag in the log is only the discarded read of the page-crossing BNE at $CCF1; the bytes after it are noted at $CC01
-    .byte $49
-; data region $2DCC01-$2DCC01 (code): code reachable from executed code but not decoded: INC fall-through at $CBFC, reached by BNE at $CB5A
-    .byte $CC
+    JMP StepFigureOnTileDone    ; CBFF
 LCC02:
     LDA FigTile                 ; CC02
     CMP #$09                    ; CC05

@@ -4,7 +4,7 @@
 ; $0573-$0575 (top to bottom), column $057C, row $057D, cell of its bottom jewel $057E; next piece
 ; $0570-$0572. Score $0597/$0598 (shown with two extra zeros), jewels $0599/$059A, level $059B,
 ; high score $0595/$0596. Match list: cells $05A3, kinds $05C3, count $0585. Sound request $0EDF.
-1BE DB05 SpawnMapListObjects ; when $87 = $80: spawns the objects of the map's object list whose position equals the camera (as in Fire Fight; never run in testing)
+1BE DB05 SpawnMapListObjects ; when $87 = $80: spawns the objects of the map's object list whose position equals the camera (as in Fire Fight; $87 is never set: dead code)
 1BE DD4D RecordHit ; 24-slot RecordHit: partner + bit 6 into $0AD0 of both objects, damage $0AA0 subtracted from HP $0A88
 1BE DDB0 CheckHitsSlot0vs1to10 ; object 0 (if it has a hit class $0AB8) against objects 1-10 on alternate frames
 1BE DDE2 CheckHitsSlot0vs11to12 ; object 0 against objects 11-12
@@ -48,7 +48,7 @@
 1BD AAD8 EraseOldPieceCells ; the up to three cells from $0580 upwards redrawn from their background
 1BD AB77 StorePieceInWell ; $0573-$0575 into the well cells $057E-12, $057E-6, $057E
 1BD ABA6 FindMatches ; for every cell: CountMatchRight, CountMatchDownRight, CountMatchDown, CountMatchDownLeft; none: state $43; else sound $12, FlashMatchedJewels, AddMatchScore, SpawnTypes1to5, ClearMatchedCells, CollapseWellColumns
-1BD AC2E CountMatchRight ; counts equal jewels to the right of cell $0584 in $05A2; at three or more: records them ($AD47, never run in testing)
+1BD AC2E CountMatchRight ; counts equal jewels to the right of cell $0584 in $05A2; at three or more: records them ($AD47)
 1BD AC65 CountMatchDownRight ; the same down and to the right; RecordMatchDownRight
 1BD ACA6 CountMatchDown ; the same downwards; RecordMatchDown
 1BD ACDD CountMatchDownLeft ; the same down and to the left; RecordMatchDownLeft
@@ -84,7 +84,7 @@
 1BD B2AE AddMatchScore ; score + table $B3BB[count]; the points as digits $058B-$058D; jewels + count; every 80 jewels: bomb flag $059E, next piece of kind 7, AdvanceLevel
 1BD B347 AdvanceLevel ; level $059B + 1, SetLevelBackgroundColor, fall delay $05A1 from the table $B398 (2 from level 10)
 1BD B362 SetLevelBackgroundColor ; colour from $B3A3 by the level mod 4 into the first entry of each palette
-1BD B3E3 HandleBombPiece ; if $059E is set: clears it and puts every cell holding the landed kind ($0586) into the match list (never run in testing)
+1BD B3E3 HandleBombPiece ; if $059E is set: clears it and puts every cell holding the landed kind ($0586) into the match list
 1BD B54A UpdateHiScore ; copies the score to the high score $0595/$0596 when it is higher
 1BD B56B FillSpawnRecordDefaults ; the default fields of the spawn record at $0E02
 1BD B5A6 PrepareDigitSprite ; record fields $0E07, $0E09, $0E0B = 0 and $0E10 = $89 before DrawSpriteByIndex

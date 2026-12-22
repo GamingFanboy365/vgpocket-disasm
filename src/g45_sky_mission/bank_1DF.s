@@ -1,5 +1,5 @@
 ; Sky Mission -- bank $1DF, file $3BE000-$3BFFFF, CPU $E000-$FFFF
-; code 4177 bytes, CPU data 41, graphics 0, untouched 5593
+; code 4181 bytes, CPU data 41, graphics 0, untouched 5593
 .segment "BANK_1DF"
 
 ; data region $3BE000-$3BE000 (unused): bank 1DF $E000: bank number byte $07 (the bank's index in the module, as in the module's other banks); never read in the recordings and no instruction has it as operand
@@ -476,7 +476,9 @@ UploadMapColumn:
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68
     .byte $8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
 ; data region $3BE865-$3BE868 (code): code reached by the fall-through of the instruction at $E7F9 (bank 1DF) (decoded code) at $E7FA; not decoded by disasm.py; single stray data read at $E7FC (no reader known; a dummy read)
-    .byte $A6,$3E,$9A,$60
+    LDX NmiSavedSP              ; E865
+    TXS                         ; E867
+    RTS                         ; E868
 ; data region $3BE869-$3BE8CE (unused): code: routine $E8A9 (queues a VRAM write of length $32 to the address from $E869 into the $0300 buffer) and $E869 (nametable address from $20/$17/$1F/$16 into $04/$05), called only by $E8A9; nothing calls $E8A9 (no JSR/JMP operand or pointer for it in banks 1D8-1DF)
     .byte $A5,$20,$18,$65,$17,$4A,$4A,$4A,$29,$1F,$85,$04,$A9,$00,$85,$05
     .byte $06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05,$06,$04,$26,$05

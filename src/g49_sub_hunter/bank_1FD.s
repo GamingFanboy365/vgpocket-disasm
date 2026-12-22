@@ -1,5 +1,5 @@
 ; Sub Hunter -- bank $1FD, file $3FA000-$3FBFFF, CPU $A000-$BFFF
-; code 6204 bytes, CPU data 1233, graphics 0, untouched 1110
+; code 6261 bytes, CPU data 1234, graphics 0, untouched 731
 .segment "BANK_1FD"
 
     .byte $0A
@@ -201,8 +201,13 @@ B1FD_A18B:
     .byte $10,$01,$00,$00,$00,$00,$10
 B1FD_A194:
 ; data region $3FA194-$3FA19F (code): bank 1FD $A194-$A19F: handler of the action record $A18B (object type 4, the fourth submarine being placed, action 1; action table word at $A174): LDA #$00 / STA $058C (SubOrientation) / JSR $A48E / JSR RunPlacingSub $A3A2 / RTS, the twin of the executed action-0 handler $A17F (LDA #$01 / JSR $A479). EVTRunFun enters it through the handler word once CheckTurnSub ($A40D: LDA $058C / STA EVTAction,X on B) has turned the fourth submarine, which no recording did. The bytes carry read flags and no execution flag; what read them was not traced
-    .byte $A9,$00,$8D,$8C,$05,$20,$8E,$A4,$20,$A2,$A3,$60
+    LDA #$00                    ; A194
+    STA SubOrientation          ; A196
+    JSR B1FD_A48E               ; A199
+    JSR RunPlacingSub           ; A19C
+    RTS                         ; A19F
 B1FD_A1A0:
+; data region $3FA1A0-$3FA1A0 (table): first byte of a data block right after an RTS: the word at file $3FA00F points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr B1FD_A1A2             ; A1A0
 B1FD_A1A2:
     .addr B1FD_A1A4             ; A1A2
@@ -240,9 +245,10 @@ B1FD_A1DE:
     RTS                         ; A1E6
 B1FD_A1E7:
 ; data region $3FA1E7-$3FA1E7 (code): bank 1FD $A1E7: the opcode of LDA #$14 at $A1E7 (LDA #$14 / STA $0CDF / JSR $A1F0 / RTS: sound request $14), the target of the executed BEQ $A1E7 at $A1CC (LDA $05B1 / CMP #$03 at $A1C7); the twin of the executed cases $A1D5 (sound $13) and $A1DE (sound $12). The dummy read after the RTS at $A1E6 accounts for its read flag; $A1E8-$A1EF carry a read flag and no execution flag in the log
-    .byte $A9
-; data region $3FA1E8-$3FA1EF (code): bank 1FD $A1E8-$A1EF: the rest of LDA #$14 / STA $0CDF / JSR $A1F0 / RTS at $A1E7 (its opcode byte is the line for $3FA1E7): the target of the executed BEQ $A1E7 at $A1CC (ShotResult $05B1 = 3, a cell already shot: sound $14), the twin of the executed cases $A1D5 and $A1DE; no recording took the branch. The bytes carry read flags and no execution flag; what read them was not traced
-    .byte $14,$8D,$DF,$0C,$20,$F0,$A1,$60
+    LDA #$14                    ; A1E7
+    STA SndRequest              ; A1E9
+    JSR SetShotActionFromResult ; A1EC
+    RTS                         ; A1EF
 SetShotActionFromResult:
 ; EVTAction = $05B1 and an animation change requested (EVTConvert bit 7); called by the type 7 action 0 handler at the target Y $0581 after the sound for the result
     LDA ShotResult              ; A1F0
@@ -338,8 +344,15 @@ B1FD_A2A9:
     .addr B1FD_A2B7             ; A2A9
     .byte $08,$05,$00,$00,$00,$00,$05,$06,$07,$08,$09,$0A
 B1FD_A2B7:
-    .byte $20,$E8,$ED,$D0,$07,$20,$13,$EA,$20,$E7,$A9,$60,$60
+    JSR CheckAnimLastTick       ; A2B7
+    BNE B1FD_A2C3               ; A2BA
+    JSR ClearObject             ; A2BC
+    JSR TakeComShot             ; A2BF
+    RTS                         ; A2C2
+B1FD_A2C3:
+    RTS                         ; A2C3
 B1FD_A2C4:
+; data region $3FA2C4-$3FA2C4 (table): first byte of a data block right after an RTS: the word at file $3FA1AC points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr B1FD_A2D2             ; A2C4
     .byte $08,$05,$00,$00,$00,$00,$05,$06,$07,$08,$09,$0A
 B1FD_A2D2:
@@ -554,11 +567,17 @@ SetMoveLimitsAcrossC:
     LDA #$A8                    ; A488
     STA MoveLimitBottom         ; A48A
     RTS                         ; A48D
+B1FD_A48E:
 ; data region $3FA48E-$3FA48E (code): bank 1FD $A48E: the opcode of LDA #$1A that begins the routine at $A48E (four immediate stores to $0586-$0589, RTS; the twin of the executed routine at $A479), called by JSR $A48E at $A199 in the handler $A194 of the action record $A18B (object type 4, action 1, action table word at $A174), whose bytes recordings read. The dummy read after the RTS at $A48D accounts for its read flag; $A48F-$A4A2 and the handler $A194-$A19F carry a read flag and no execution flag in the log
-    .byte $A9
-; data region $3FA48F-$3FA4A2 (code): bank 1FD $A48F-$A4A2: the rest of the routine at $A48E (its opcode byte is the line for $3FA48E): LDA #$1A / STA $0586 / LDA #$68 / STA $0587 / LDA #$66 / STA $0588 / LDA #$A8 / STA $0589 / RTS, the twin of the executed routine $A479; called by JSR $A48E at $A199 in the handler $A194 of the fourth submarine's action 1 (the line for $3FA194), which no recording ran. The bytes carry read flags and no execution flag; what read them was not traced
-    .byte $1A,$8D,$86,$05,$A9,$68,$8D,$87,$05,$A9,$66,$8D,$88,$05,$A9,$A8
-    .byte $8D,$89,$05,$60
+    LDA #$1A                    ; A48E
+    STA MoveLimitLeft           ; A490
+    LDA #$68                    ; A493
+    STA MoveLimitRight          ; A495
+    LDA #$66                    ; A498
+    STA MoveLimitTop            ; A49A
+    LDA #$A8                    ; A49D
+    STA MoveLimitBottom         ; A49F
+    RTS                         ; A4A2
 CheckSubOnBoard:
 ; $0590 = 1 if the position $058E/$058F is inside the box for submarine $0585 and orientation $058C (tables $A4E6-$A4F7)
     LDA SelectedSub             ; A4A3
@@ -1339,7 +1358,7 @@ B1FD_AB1F:
 B1FD_AB30:
     JMP B1FD_AAA1               ; AB30
 ; data region $3FAB33-$3FAB33 (unused): bank 1FD $AB33: RTS after JMP $AAA1 at $AB30; no branch or jump reaches it
-    .byte $60
+    RTS                         ; AB33
 B1FD_AB34:
 ; data region $3FAB34-$3FAB36 (code): bank 1FD $AB34-$AB37: reached from the not-taken side of BCC $A917
     JMP B1FD_AA76               ; AB34
@@ -2491,6 +2510,7 @@ PickUpPlacedSub:
     JSR PickSubFromList         ; B480
     RTS                         ; B483
 B1FD_B484:
+; data region $3FB484-$3FB484 (table): first byte of a data block right after an RTS: the base of the table that the instruction at file $3FB3B6 reads; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .byte $10
 B1FD_B485:
     .byte $40,$10,$30,$10,$30,$10,$20,$40,$10,$30,$10,$30,$10
@@ -2786,7 +2806,7 @@ B1FD_B6DC:
     STA ComSubCellMark          ; B6F8
     JMP B1FD_B61D               ; B6FB
 ; data region $3FB6FE-$3FB6FE (unused): bank 1FD $B6FE: RTS after JMP $B61D at $B6FB; no branch or jump reaches it
-    .byte $60
+    RTS                         ; B6FE
 TryPlaceComSubUpright:
 ; the upright variant for submarine $058D (cells 7 apart); on a clash a new random cell (back into PlaceComSubsRandomly's loop)
 ; data region $3FB6FF-$3FB78D (code): bank 1FD $B6FF-$B78E: reached from the not-taken side of BCC $A917

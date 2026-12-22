@@ -1,0 +1,91 @@
+; Sky Mission: verdicts on decoded code that no recording ran (see README.md)
+3B8958 3B895B dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B8A1E 3B8A4E dead ; read: sound driver: used only by sounds that no code of Sky Mission requests
+3B8A96 3B8A9D dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B8AC6 3B8AEA dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B8AF1 3B8AF9 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B8B19 3B8B29 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B8B4B 3B8B54 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B8B8D 3B8B8F dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B8BBC 3B8BCA dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B8BD0 3B8C15 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B8C46 3B8C4E dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B8C5A 3B8C66 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B8C6B 3B8C95 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B8CB8 3B8CBD dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B8CC6 3B8DB2 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B8DE5 3B8EA4 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B8F1C 3B8F33 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B8F37 3B8F3B dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B8F45 3B8F46 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B8FC0 3B8FC2 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B8FD3 3B8FD4 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B8FD7 3B9005 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B9013 3B901B dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B901C 3B9038 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B90C4 3B90C7 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B90CE 3B90DA dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B90F2 3B90FA dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B913E 3B9184 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B918B 3B919C dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B919D 3B91B0 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B91D6 3B91EA dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B9219 3B921D dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B923D 3B9240 dead ; read: sound driver: used only by sounds that no code of Sky Mission requests
+3B928C 3B9298 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B929D 3B92A1 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B92BD 3B92C2 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B9313 3B9340 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B9349 3B9356 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B935A 3B936A dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B937F 3B9421 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B9492 3B9495 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B94B5 3B94C0 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B94DA 3B9525 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B9587 3B958D dead ; read: sound driver: used only by sounds that no code of Sky Mission requests
+3B9591 3B959A dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B95AA 3B95B7 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B9606 3B9618 dead ; read: sound driver: no song or effect of Sky Mission uses this command or note type
+3B9638 3B964F reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+3B964F 3B9652 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+3B9652 3B966C reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+3B9671 3B967B reachable ; read: counts how long the power button is held down (up to 255 frames)
+3BA0CF 3BA0D2 reachable ; read: Sky Mission: the energy counter reaches 0, the game is over
+3BA11D 3BA131 dead ; read: energy of 9,984 or more: it starts at 50 and the ten stages hold 16 balloon boxes and 12 loose ones worth 60 each
+3BA372 3BA38B reachable ; read: Sky Mission: a stage layout with an entry of type $0F is loaded
+3BA5D4 3BA5DE undetermined ; read: Sky Mission: thousands digit of the energy counter; whether the energy can pass 999 was not checked
+3BA6D9 3BA6E3 reachable ; read: Sky Mission: first digit of the score, from 10,000 points
+3BAA01 3BAA07 reachable ; read: a brick block (type 7, stage 10) is shot to pieces
+3BAB2A 3BAB30 dead ; read: stores the new type $0646, which is only ever set to 0
+3BAC83 3BAC8B reachable ; read: Sky Mission: the player touches a block from below
+3BC134 3BC137 reachable ; read: Sky Mission: the game ends in state 2, a new game starts
+3BC890 3BC893 reachable ; read: shots at a type 7 block (stage 10), which breaks after 30 hits
+3BC8AB 3BC8D4 reachable ; read: shots at a type 7 block (stage 10), which breaks after 30 hits
+3BC8DE 3BC924 reachable ; read: shots at a type 7 block (stage 10), which breaks after 30 hits
+3BD238 3BD23B dead ; read: Sky Mission: entry of type $14 in a mode other than 0 and 1; only those are stored
+3BD2C9 3BD2D0 dead ; read: needs seven loose boxes at once; no stage has more than three
+3BD3D7 3BD3DA reachable ; read: Sky Mission: a shot entry is skipped while the moving objects are updated
+3BD57D 3BD5EB dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0
+3BE53A 3BE56E dead ; read: nothing in Sky Mission calls, jumps to or points to this code (CopyMemory)
+3BE5D0 3BE5FE dead ; read: nothing in Sky Mission calls, jumps to or points to this code
+3BE619 3BE622 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+3BE6E5 3BE6F0 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+3BE721 3BE7C4 dead ; read: NmiVramBurst: needs the other side of the test at $E71F (LDA $8C / AND #$10), and $8C only ever holds $0
+3BE7CB 3BE7FA dead ; read: UploadMapColumn: needs the other side of the test at $E7C9 (LDA $8C / AND #$20), and $8C only ever holds $0
+3BE865 3BE869 dead ; read: map row and column upload in the vertical blank: needs bits 4 or 5 of $8C, which is only ever 0 in Sky Mission
+3BE8E7 3BE965 dead ; read: nothing in Sky Mission calls, jumps to or points to this code (Multiply8x8)
+3BE989 3BE991 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+3BEA88 3BEA92 dead ; read: table index of 128 or more: the pointer table at $C001 has at most 2 entries
+3BEAE2 3BEAF8 dead ; read: background bank correction for $2010 bit 4 on: no stage or map record of the game sets that bit
+3BEC37 3BEC66 dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+3BEF0C 3BEF0F dead ; read: Sky Mission: next attribute row of a screen block; all eight callers ask for blocks two tiles wide, so the loop ends after one pass
+3BF139 3BF182 dead ; read: draws the whole map screen row by row (kernel map code); no JSR, JMP, word or immediate pair leads to it, and the game loads no map
+3BF190 3BF3B8 dead ; read: nothing in Sky Mission calls, jumps to or points to this code
+3BF981 3BF9DF dead ; read: nothing in Sky Mission calls, jumps to or points to this code (SetMetatileAttribute)
+3BFA6F 3BFAE3 dead ; read: nothing in Sky Mission calls, jumps to or points to this code (DrawObject)
+3BFB12 3BFB20 dead ; read: sprite bank correction for $2010 bit 3 off: the game sets that bit at the start and never clears it
+3BFB42 3BFBFA dead ; read: nothing in Sky Mission calls, jumps to or points to this code (SetObjectPalettes)
+3BFD21 3BFD2B dead ; read: table index of 128 or more: the pointer table at $8001 has at most 70 entries
+3BFE88 3BFE94 dead ; read: follows the call of the game's main routine, which never returns
+3BFF34 3BFF47 dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+3BFF70 3BFF71 dead ; read: nothing in Sky Mission calls, jumps to or points to this code

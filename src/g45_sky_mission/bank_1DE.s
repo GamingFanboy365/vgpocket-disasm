@@ -1,5 +1,5 @@
 ; Sky Mission -- bank $1DE, file $3BC000-$3BDFFF, CPU $C000-$DFFF
-; code 5233 bytes, CPU data 311, graphics 0, untouched 3740
+; code 5315 bytes, CPU data 292, graphics 0, untouched 2825
 .segment "BANK_1DE"
 
     .byte $06
@@ -490,7 +490,9 @@ LC497:
     ADC #$18                    ; C4E0
     TAY                         ; C4E2
 ; data region $3BC4E3-$3BC4EA (code): code reached by the fall-through of the instruction at $C4E2 (bank 1DE) (decoded code) at $C4E3; not decoded by disasm.py; single stray data read at $C4E4 (no reader known; a dummy read); target $AA8E outside view
-    .byte $A9,$15,$20,$8E,$AA,$4C,$29,$C5
+    LDA #$15                    ; C4E3
+    JSR AppendEntry             ; C4E5
+    JMP LC529                   ; C4E8
 LC4EB:
     LDA #$0F                    ; C4EB
     JSR CountEntriesOfType      ; C4ED
@@ -516,6 +518,7 @@ LC4EB:
     STA SndRequest              ; C521
     LDA #$FA                    ; C524
     JSR AddScore                ; C526
+LC529:
     JMP LC66D                   ; C529
 LC52C:
     LDA CurType                 ; C52C
@@ -630,9 +633,11 @@ LC617:
     LDA #$3C                    ; C62C
     JSR AddEnergy               ; C62E
 ; data region $3BC631-$3BC631 (code): bank 1DE $C631: opcode of LDA #$13 at $C631, straight-line code after JSR $A0F6 at $C62E (decoded code): the return address of that JSR; not run in the recordings; the read flag in the log is only the discarded read of the page-crossing BNE at $C6E5; the bytes after it are noted at $C632
-    .byte $A9
-; data region $3BC632-$3BC63D (code): code reached by the fall-through of the instruction at $C62E (bank 1DE) (decoded code) at $C631; not decoded by disasm.py; single stray data read at $C631, $C634 (no reader known; a dummy read); target $B152 outside view
-    .byte $13,$8D,$CD,$05,$A9,$FA,$20,$52,$B1,$4C,$6D,$C6
+    LDA #$13                    ; C631
+    STA SndRequest              ; C633
+    LDA #$FA                    ; C636
+    JSR AddScore                ; C638
+    JMP LC66D                   ; C63B
 LC63E:
     LDA CurType                 ; C63E
     CMP #$16                    ; C641
@@ -1178,16 +1183,36 @@ LCAFC:
     LDA #$14                    ; CB03
     LDX HitX                    ; CB05
 ; data region $3BCB08-$3BCB08 (code): bank 1DE $CB08: opcode of LDY $0676 at $CB08, straight-line code after LDX $0674 at $CB05 (decoded code), on the not-taken side of BNE $CB52 at $CB01 (LDA $0604 / CMP #$14; taken in every recording); the read flag in the log is only the discarded read of the page-crossing BNE at $CBF1; the bytes after it are noted at $CB09
-    .byte $AC
-; data region $3BCB09-$3BCB44 (code): code reached by the fall-through of the instruction at $CB05 (bank 1DE) (decoded code) at $CB08; not decoded by disasm.py; single stray data read at $CB08 (no reader known; a dummy read); target $A1BC outside view; target $B152 outside view
-    .byte $76,$06,$20,$BC,$A1,$AA,$BD,$41,$0D,$C9,$02,$D0,$03,$4C,$4F,$CB
-    .byte $A9,$02,$9D,$41,$0D,$A9,$F0,$9D,$3C,$0D,$AE,$80,$0D,$A9,$06,$9D
-    .byte $81,$0D,$AD,$74,$06,$9D,$8B,$0D,$AD,$76,$06,$9D,$95,$0D,$18,$EE
-    .byte $80,$0D,$A9,$16,$8D,$CD,$05,$A9,$64,$20,$52,$B1
+    LDY HitY                    ; CB08
+    JSR FindEntryOfTypeAt       ; CB0B
+    TAX                         ; CB0E
+    LDA Type14Mode,X            ; CB0F
+    CMP #$02                    ; CB12
+    BNE LCB19                   ; CB14
+    JMP LCB4F                   ; CB16
+LCB19:
+    LDA #$02                    ; CB19
+    STA Type14Mode,X            ; CB1B
+    LDA #$F0                    ; CB1E
+    STA Type14Timer,X           ; CB20
+    LDX HitEffectCount          ; CB23
+    LDA #$06                    ; CB26
+    STA HitEffectTimer,X        ; CB28
+    LDA HitX                    ; CB2B
+    STA HitEffectX,X            ; CB2E
+    LDA HitY                    ; CB31
+    STA HitEffectY,X            ; CB34
+    CLC                         ; CB37
+    INC HitEffectCount          ; CB38
+    LDA #$16                    ; CB3B
+    STA SndRequest              ; CB3D
+    LDA #$64                    ; CB40
+    JSR AddScore                ; CB42
     LDA WalkIndex               ; CB45
     JSR RemoveShotEntry         ; CB48
     CLC                         ; CB4B
     DEC WalkIndex               ; CB4C
+LCB4F:
     JMP CheckShotHitsNext       ; CB4F
 LCB52:
     LDA CurType                 ; CB52

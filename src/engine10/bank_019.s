@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $019, file $032000-$033FFF, CPU $A000-$BFFF
-; code 1896 bytes, CPU data 2861, graphics 0, untouched 3743
+; code 2021 bytes, CPU data 3277, graphics 0, untouched 2978
 .segment "BANK_019"
 
 Bank019 = *                  ; bank start, for the .assert lines below
@@ -10,7 +10,12 @@ Bank019 = *                  ; bank start, for the .assert lines below
     .addr B019_A354             ; A003
     .addr B019_A376             ; A005
     .addr B019_A3B0             ; A007
-    .byte $FA,$A3,$32,$A4,$68,$A4,$AB,$A4,$F4,$A4,$34,$A5
+    .addr B019_A3FA             ; A009
+    .addr B019_A432             ; A00B
+    .addr B019_A468             ; A00D
+    .addr B019_A4AB             ; A00F
+    .addr B019_A4F4             ; A011
+    .addr B019_A534             ; A013
 B019_A015:
     .addr B019_A017             ; A015
 B019_A017:
@@ -151,11 +156,21 @@ B019_A123:
     JSR PipelinesCheckScrollRight; A131
 B019_A134:
     RTS                         ; A134
+B019_A135:
 ; data region $032135-$032135 (code): bank 019 $A135: opcode of LDA $0648, the first instruction of the subroutine $A135 called by JSR $A135 at $A41B (in the handler $A40C of type 4's action record $A400); the rest is the code region at $032136; its CPU-read flag alone is the discarded read after the RTS at $A134
-    .byte $AD
-; data region $032136-$03214D (code): bank 019 $A136-$A14D: subroutine $A135 called by JSR at $A41B (in code reached from handler $A40C of action record $A400 (type 4, ObjAnimSet high nibble 0, low nibble 0, action 0); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004))) (instructions decoded from that entry)
-    .byte $48,$06,$C9,$03,$B0,$0C,$18,$69,$01,$8D,$48,$06,$A9,$41,$20,$B5
-    .byte $E1,$60,$A9,$30,$20,$B5,$E1,$60
+    LDA $0648                   ; A135
+    CMP #$03                    ; A138
+    BCS B019_A148               ; A13A
+    CLC                         ; A13C
+    ADC #$01                    ; A13D
+    STA $0648                   ; A13F
+    LDA #$41                    ; A142
+    JSR SetStateMajor           ; A144
+    RTS                         ; A147
+B019_A148:
+    LDA #$30                    ; A148
+    JSR SetStateMajor           ; A14A
+    RTS                         ; A14D
 PipelinesResetActionOnFlag:
 ; $0649 nonzero: $0649 = 0 and action 0 (request bit set); $0649 is only ever cleared in this game (PipelinesResetTimer)
     LDA $0649                   ; A14E
@@ -448,18 +463,76 @@ B019_A39D:
     RTS                         ; A3AF
 B019_A3B0:
 ; data region $0323B0-$0323C1 (table): bank 019 $A3B0-$A3C1: the object data of Pipelines type 3 (type table word $A3B0 at $A007): anim-set list $A3B0 (word $A3B2), action-table list $A3B2 (word $A3B4), action table $A3B4 (word $A3B6) and the action record $A3B6-$A3C1 (handler $A3C2, $20 ticks, 4 frames, speeds 0, frames $17 x4), read by EVTCVTFun through LDA SubGameObjectTypes,Y at $E6D7 and the LDA ($02),Y / ($04),Y chain at $E702-$E73A like every other type; type 3 is spawned by PipelinesSpawnType3 $A8BA (LDA #$03 / STA ObjRecord), called at $A6C5 in PipelinesState6 (state $46, set at $A851); no recording reaches that state
-    .byte $B2,$A3,$B4,$A3,$B6,$A3,$C2,$A3,$20,$04,$00,$00,$00,$00,$17,$17
-    .byte $17,$17
+    .addr B019_A3B2             ; A3B0
+B019_A3B2:
+    .addr B019_A3B4             ; A3B2
+B019_A3B4:
+    .addr B019_A3B6             ; A3B4
+B019_A3B6:
+    .addr B019_A3C2             ; A3B6
+    .byte $20,$04,$00,$00,$00,$00,$17,$17,$17,$17
+B019_A3C2:
 ; data region $0323C2-$0323F9 (code): bank 019 $A3C2-$A3F9: handler of Pipelines type 3 (handler word of the action record $A3B6, see $0323B0; EVTRunFun jumps to it through ObjHandlerLo/Hi): JSR $EB58 / BNE $A3E1 / TXA / PHA / JSR $EA61 / PLA / TAX / JSR $C356 / LDA $0641 / CMP #$01 / BEQ $A3F4 / DEC $0641 / LDA #$41 / JSR SetStateMajor / RTS; $A3E1 ORA #$80 into $04C8,X, $60 and $80 into $0448,X/$0450,X, RTS; $A3F4 LDA #$30 / JSR SetStateMajor / RTS; decodes cleanly from the handler word and each branch stays inside it; no recording runs it
-    .byte $20,$58,$EB,$D0,$1A,$8A,$48,$20,$61,$EA,$68,$AA,$20,$56,$C3,$AD
-    .byte $41,$06,$C9,$01,$F0,$1C,$CE,$41,$06,$A9,$41,$20,$B5,$E1,$60,$BD
-    .byte $C8,$04,$09,$80,$9D,$C8,$04,$A9,$60,$9D,$48,$04,$A9,$80,$9D,$50
-    .byte $04,$60,$A9,$30,$20,$B5,$E1,$60
+    JSR CheckAnimLastTick       ; A3C2
+    BNE B019_A3E1               ; A3C5
+    TXA                         ; A3C7
+    PHA                         ; A3C8
+    JSR ClearAllObjects         ; A3C9
+    PLA                         ; A3CC
+    TAX                         ; A3CD
+    JSR StopMusic               ; A3CE
+    LDA $0641                   ; A3D1
+    CMP #$01                    ; A3D4
+    BEQ B019_A3F4               ; A3D6
+    DEC $0641                   ; A3D8
+    LDA #$41                    ; A3DB
+    JSR SetStateMajor           ; A3DD
+    RTS                         ; A3E0
+B019_A3E1:
+    LDA ObjMoveMask,X           ; A3E1
+    ORA #$80                    ; A3E4
+    STA ObjMoveMask,X           ; A3E6
+    LDA #$60                    ; A3E9
+    STA ObjDispY,X              ; A3EB
+    LDA #$80                    ; A3EE
+    STA ObjDispX,X              ; A3F0
+    RTS                         ; A3F3
+B019_A3F4:
+    LDA #$30                    ; A3F4
+    JSR SetStateMajor           ; A3F6
+    RTS                         ; A3F9
+B019_A3FA:
 ; data region $0323FA-$0323FF (table): bank 019 $A3FA-$A3FF: the pointer chain of Pipelines type 4 (type table word $A3FA at $A009): anim-set list $A3FA (word $A3FC), action-table list $A3FC (word $A3FE) and action table $A3FE (word $A400, the record whose handler is $A40C), read by EVTCVTFun through the LDA ($02),Y / ($04),Y chain at $E702-$E72E; type 4 is spawned by PipelinesSpawnType4 $A880 (LDA #$04 / STA ObjRecord), called at $A6B3 in PipelinesState5; no recording reaches that state
-    .byte $FC,$A3,$FE,$A3,$00,$A4,$0C,$A4,$20,$04,$00,$00,$00,$00,$19,$19
-    .byte $19,$19,$20,$58,$EB,$D0,$0E,$8A,$48,$20,$61,$EA,$68,$AA,$20,$56
-    .byte $C3,$20,$35,$A1,$60,$BD,$C8,$04,$09,$80,$9D,$C8,$04,$A9,$60,$9D
-    .byte $48,$04,$A9,$80,$9D,$50,$04,$60
+    .addr B019_A3FC             ; A3FA
+B019_A3FC:
+    .addr B019_A3FE             ; A3FC
+B019_A3FE:
+    .addr B019_A400             ; A3FE
+B019_A400:
+    .addr B019_A40C             ; A400
+    .byte $20,$04,$00,$00,$00,$00,$19,$19,$19,$19
+B019_A40C:
+    JSR CheckAnimLastTick       ; A40C
+    BNE B019_A41F               ; A40F
+    TXA                         ; A411
+    PHA                         ; A412
+    JSR ClearAllObjects         ; A413
+    PLA                         ; A416
+    TAX                         ; A417
+    JSR StopMusic               ; A418
+    JSR B019_A135               ; A41B
+    RTS                         ; A41E
+B019_A41F:
+    LDA ObjMoveMask,X           ; A41F
+    ORA #$80                    ; A422
+    STA ObjMoveMask,X           ; A424
+    LDA #$60                    ; A427
+    STA ObjDispY,X              ; A429
+    LDA #$80                    ; A42C
+    STA ObjDispX,X              ; A42E
+    RTS                         ; A431
+B019_A432:
+; data region $032432-$032432 (table): first byte of a data block right after an RTS: the word at file $03200B points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr B019_A434             ; A432
 B019_A434:
     .addr B019_A436             ; A434
@@ -486,6 +559,7 @@ B019_A454:
     RTS                         ; A466
 ; data region $032467-$032467 (unused): bank 019 $A467: a second RTS ($60) after the RTS at $A466, in front of the anim-set list $A468: no JSR/JMP operand, data word or lo/hi immediate pair in bank 019 or the fixed banks gives $A467 and code cannot run into it past the RTS at $A466
     .byte $60
+B019_A468:
     .addr B019_A46A             ; A468
 B019_A46A:
     .addr B019_A46C             ; A46A
@@ -518,6 +592,7 @@ B019_A477:
     STA SndRequest              ; A4A7
 B019_A4AA:
     RTS                         ; A4AA
+B019_A4AB:
 ; data region $0324AB-$0324AB (table): bank 019 $A4AB: low byte of word 0 ($A4AD) of the anim-set list $A4AB of type 7 (type table word at $A00F, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A4AC, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A4AA
     .addr B019_A4AD             ; A4AB
 B019_A4AD:
@@ -555,6 +630,8 @@ B019_A4EE:
     LDA #$01                    ; A4EE
     STA $0649                   ; A4F0
     RTS                         ; A4F3
+B019_A4F4:
+; data region $0324F4-$0324F4 (table): first byte of a data block right after an RTS: the word at file $032011 points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr B019_A4F6             ; A4F4
 B019_A4F6:
     .addr B019_A4F8             ; A4F6
@@ -586,6 +663,7 @@ B019_A503:
     STA $0646                   ; A530
 B019_A533:
     RTS                         ; A533
+B019_A534:
 ; data region $032534-$032534 (table): bank 019 $A534: low byte of word 0 ($A536) of the anim-set list $A534 of type 9 (type table word at $A013, LDA SubGameObjectTypes,Y at $E6D7 with Y = 2 * ObjType); EVTCVTFun reads the word at the list + (ObjAnimSet & $F0) / 8 with LDA ($02),Y at $E702 (Y = 0) and $E707 (Y = 1), and recordings read the high byte $A535, so this byte is read in the same pass; its own CPU-read flag is the discarded read after the RTS at $A533
     .addr B019_A536             ; A534
 B019_A536:
@@ -937,9 +1015,10 @@ B019_A7EF:
     STA $0643                   ; A7FC
     RTS                         ; A7FF
 B019_A800:
-    .byte $A9,$02,$8D,$46,$06
+    LDA #$02                    ; A800
+    STA $0646                   ; A802
 ; data region $032805-$032805 (code): bank 019 $A805-$A805: RTS ending LDA #$02 / STA $0646 at $A800, the target of BEQ $A800 at $A7F2 (timer $0642 at zero)
-    .byte $60
+    RTS                         ; A805
 PipelinesHideLostHearts:
 ; by lives $0641 moves heart sprites (Y bytes $0619/$061D/$0621) off screen ($D0)
     LDA $0641                   ; A806

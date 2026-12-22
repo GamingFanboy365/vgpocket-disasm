@@ -1,5 +1,5 @@
 ; Go Bang -- bank $176, file $2EC000-$2EDFFF, CPU $C000-$DFFF
-; code 3268 bytes, CPU data 542, graphics 0, untouched 4478
+; code 3268 bytes, CPU data 827, graphics 0, untouched 4106
 .segment "BANK_176"
 
     .byte $06
@@ -1049,7 +1049,7 @@ LC89D:
 LC8B6:
     RTS                         ; C8B6
 BreakTieByCentreDistance:
-; compares the centre distance of cell X and of cell $0818 (GetCentreDistance); keeps $0818 unless X is nearer
+; compares the centre distance of cell X and of cell $0818 (GetCentreDistance); meant to take X when it is nearer, but the second call lacks STA $BB, so the distances are always equal and $0818 stays
     TXA                         ; C8B7
     STA CentreCell              ; C8B8
     JSR GetCentreDistance       ; C8BA
@@ -1643,7 +1643,7 @@ LCCC4:
     JSR DrawSpriteAt            ; CCDD
     RTS                         ; CCE0
 DrawRoundResultBanner:
-; sprite $11 at $60/$80 when the five stones are the computer's (else $12, not seen)
+; sprite $11 at $60/$80 when the five stones are the computer's (else $12, WIN)
     LDA #$05                    ; CCE1
     STA Addr8000Bank            ; CCE3
     JSR MapRom8000              ; CCE5
@@ -1708,7 +1708,7 @@ DrawTimeCounter:
     JSR DrawSpriteAt            ; CD77
     RTS                         ; CD7A
 CheckDrawnRound:
-; after $70 moves ($088D) or with fewer than $30 empty cells the round is drawn ($0882 + 1)
+; after $70 moves ($088D) the round is drawn ($0882 + 1); the second test, fewer than $30 empty cells, cannot be true
     LDA EVTXPosiL               ; CD7B
     BNE LCDC9                   ; CD7E
     LDA MoveCount               ; CD80

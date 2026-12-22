@@ -82,7 +82,7 @@
 1D4 AC1E DrawScore ; the four score digits $0586-$0589 as tiles by QueueScreenBlockX2
 1D4 ACA7 DrawLives ; lives $058A as a tile by QueueScreenBlockX2
 1D4 ACDE ClearEnemyRowCounts ; $0575-$057F = 0
-1D4 AD08 SetSpawnInterval ; $056F = $20, ... or $50 from the upper score digits
+1D4 AD08 SetSpawnInterval ; $056F by the ten-thousands digit of the score: 0 $50, 2 $48, 1/3/4/5 $30, 6 and up $20 (also from 100,000)
 1D4 AD40 SpawnPauseSign ; on Start (HandlePause): type $17 at object 0's position, slots 1-6
 1D4 ADA5 DrawStatusTiles ; five DrawStatusTile calls for fixed positions
 1D4 ADD8 DrawStatusTile ; one tile from $058D/$94 to position $058C by QueueScreenBlockX2

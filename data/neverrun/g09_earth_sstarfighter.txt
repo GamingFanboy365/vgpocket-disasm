@@ -1,0 +1,114 @@
+; Earth'sstarfighter: verdicts on decoded code that no recording ran (see README.md)
+083572 083575 reachable ; read: Earth'sstarfighter: B pressed on the top score screen, back to the select menu
+0A804B 0A804E dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A8189 0A8190 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A81B9 0A81DD dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A81E4 0A81EC dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A820B 0A821C dead ; read: sound driver of Earth'sstarfighter: held volume-envelope step and echo path; none of its 12 sounds uses them
+0A823E 0A8247 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A8280 0A8282 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A82AF 0A82BD dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A82C3 0A8308 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A8339 0A8341 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A834D 0A8359 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A835E 0A8388 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A839E 0A83A1 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A83AB 0A83B0 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A83B9 0A84A5 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A84D8 0A8597 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A860F 0A8626 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A862A 0A862E dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A8638 0A8639 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A8684 0A868A dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A86B3 0A86B5 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A86C6 0A86C7 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A86CA 0A86F8 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A8706 0A870E dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A870F 0A872B dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A87B7 0A87BA dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A87C1 0A87CD dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A87E5 0A87ED dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A8831 0A8877 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A887E 0A888F dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A8890 0A88A3 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A88C9 0A88DD dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A890C 0A8910 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A897F 0A898B dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A8990 0A8994 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A89B0 0A89B5 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A8A06 0A8A33 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A8A3C 0A8A49 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A8A4D 0A8A5D dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A8A72 0A8B14 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A8B85 0A8B88 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A8BA8 0A8BB3 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A8BCD 0A8C18 dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A8C84 0A8C8D dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A8C9D 0A8CAA dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A8CF9 0A8D0B dead ; read: sound driver: no song or effect of Earth'sstarfighter uses this command or note type
+0A8D2B 0A8D42 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+0A8D42 0A8D45 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+0A8D45 0A8D5F reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+0A8D64 0A8D6E reachable ; read: counts how long the power button is held down (up to 255 frames)
+0A8D9C 0A8DB9 reachable ; read: three minutes without a button press, the unit switches itself off
+0BC105 0BC10C dead ; read: CheckMapScroll: needs the other side of the test at $C103 (LDA $0600 / CMP #$00), and $0600 only ever holds $0
+0BC29B 0BC29E reachable ; read: Earth'sstarfighter: a button pressed while the demo plays, back to the select screen
+0BC5D4 0BC5DB dead ; read: Earth'sstarfighter: the straight exit flight of types 1 and $0A ends after 256 frames; at 3 pixels a frame they leave the screen first
+0BC5EC 0BC5ED dead ; read: Earth'sstarfighter: a ground target or shot in state 2 or 3 leaves the screen long before the timer that leads here runs out
+0BC86C 0BC87C reachable ; read: Earth'sstarfighter: an enemy of this type flies on in its first direction until its timer runs out
+0BC9EC 0BC9EF dead ; read: Earth'sstarfighter: a ground target or shot in state 2 or 3 leaves the screen long before the timer that leads here runs out
+0BC9FB 0BC9FE dead ; read: Earth'sstarfighter: state 8 of enemy type 7 is neither set by code nor in the spawn lists
+0BCA5B 0BCA77 dead ; read: Earth'sstarfighter: hit flicker of enemy type 7 during its turning flight (states 11 to 15): nothing sets these states
+0BCA7B 0BCA97 dead ; read: Earth'sstarfighter: state 12 of enemy type 7 is only entered from states 11 and 13 to 15, which nothing sets
+0BCA99 0BCAB5 dead ; read: Earth'sstarfighter: hit flicker of enemy type 7 during its turning flight (states 11 to 15): nothing sets these states
+0BCAB9 0BCAD5 dead ; read: Earth'sstarfighter: hit flicker of enemy type 7 during its turning flight (states 11 to 15): nothing sets these states
+0BCAD9 0BCAF5 dead ; read: Earth'sstarfighter: hit flicker of enemy type 7 during its turning flight (states 11 to 15): nothing sets these states
+0BCBDC 0BCBE2 dead ; read: Earth'sstarfighter: hit-flicker states 4 and 5 of enemy type 9; the round lists only create it in state 0 and nothing sets state 4
+0BCC03 0BCC06 dead ; read: Earth'sstarfighter: a ground target or shot in state 2 or 3 leaves the screen long before the timer that leads here runs out
+0BCC06 0BCC0C dead ; read: Earth'sstarfighter: hit-flicker states 4 and 5 of enemy type $0A; the round lists only create it in state 0 and nothing sets state 4
+0BCC30 0BCC3F dead ; read: Earth'sstarfighter: hit flicker of object type $B: its states 4 to 8 are never set, the spawn lists only make state 0
+0BCCA8 0BCCAE dead ; read: Earth'sstarfighter: a ground target or shot in state 2 or 3 leaves the screen long before the timer that leads here runs out
+0BCD5B 0BCD61 dead ; read: Earth'sstarfighter: a ground target or shot in state 2 or 3 leaves the screen long before the timer that leads here runs out
+0BCD76 0BCD7C dead ; read: Earth'sstarfighter: a ground target or shot in state 2 or 3 leaves the screen long before the timer that leads here runs out
+0BCD91 0BCD97 dead ; read: Earth'sstarfighter: a ground target or shot in state 2 or 3 leaves the screen long before the timer that leads here runs out
+0BCDAC 0BCDB2 dead ; read: Earth'sstarfighter: hit flicker of object type $12 in states 2 and 3, which it leaves the screen before reaching
+0BCDB2 0BCDC1 reachable ; read: Earth'sstarfighter: a ground target of type $12, used in round 4, is hit
+0BCDC7 0BCDCD dead ; read: Earth'sstarfighter: a ground target or shot in state 2 or 3 leaves the screen long before the timer that leads here runs out
+0BCDD3 0BCDD9 dead ; read: Earth'sstarfighter: a ground target or shot in state 2 or 3 leaves the screen long before the timer that leads here runs out
+0BCDDF 0BCDE5 dead ; read: Earth'sstarfighter: a ground target or shot in state 2 or 3 leaves the screen long before the timer that leads here runs out
+0BD19B 0BD19C undetermined ; read: Earth'sstarfighter: a forward shot is removed while the count is 0, only if the counts are reset with shots still in flight; not checked
+0BD1A8 0BD1A9 undetermined ; read: Earth'sstarfighter: a left shot is removed while its count is 0, only if the counts are reset with shots still in flight; not checked
+0BD1B5 0BD1B6 undetermined ; read: Earth'sstarfighter: a right shot is removed while its count is 0, only if the counts are reset with shots still in flight; not checked
+0BD22E 0BD231 reachable ; read: Earth'sstarfighter: a button pressed while the demo plays, back to the select screen
+0BD258 0BD259 dead ; read: UpdateEnemySpawns: needs the other side of the test at $D256 (LDA $0600 / CMP #$00), and $0600 only ever holds $0
+0BD316 0BD317 reachable ; read: Earth'sstarfighter: every enemy slot is taken when the next enemy of a list is due
+0BD3DC 0BD3DD undetermined ; read: Earth'sstarfighter: an item kind outside 0-4; the item bytes of the spawn records were not all read
+0BD601 0BD602 undetermined ; read: Earth'sstarfighter: contact with an object of a class other than 0, 1 and 6; the class bytes of the spawn records were not all read
+0BD6D3 0BD6D9 reachable ; read: Earth'sstarfighter: a hit on the ground target of type $12, which appears once in the fourth round
+0BD998 0BD999 reachable ; read: Earth'sstarfighter: no free enemy shot slot when an enemy is due to fire
+0BDBD1 0BDBD2 reachable ; read: Earth'sstarfighter: a bomb touches something that is not a ground target
+0BDBED 0BDBEE reachable ; read: Earth'sstarfighter: a bomb hits a ground target that needs more than one hit
+0BDC8A 0BDC8D reachable ; read: Earth'sstarfighter: the second player of a two player game gets an extra life
+0BDC9B 0BDCAB reachable ; read: Earth'sstarfighter: an extra-life item for player 2, or for a player who already has 9 lives
+0BDDC4 0BDE0B reachable ; read: Earth'sstarfighter: a round ends in a two player game, the other player's turn follows
+0BE098 0BE09B reachable ; read: Earth'sstarfighter: the pad pressed while the demo plays, back to the select screen
+0BE0C0 0BE0C3 reachable ; read: Earth'sstarfighter: the pad pressed while the demo plays, back to the select screen
+0BE0E8 0BE0EB reachable ; read: Earth'sstarfighter: the pad pressed while the demo plays, back to the select screen
+0BE110 0BE113 reachable ; read: Earth'sstarfighter: the pad pressed while the demo plays, back to the select screen
+0BE3CD 0BE3F0 reachable ; read: Earth'sstarfighter: player 2's ship flies in at the start of round 2 of a two-player game
+0BE3F0 0BE413 reachable ; read: Earth'sstarfighter: player 2's ship flies in at the start of round 3 of a two-player game
+0BE413 0BE436 reachable ; read: Earth'sstarfighter: player 2's ship flies in at the start of round 4 of a two-player game
+0BE4F0 0BE4F3 reachable ; read: Earth'sstarfighter: a button newly pressed during the demo ends it
+0BE68F 0BE692 reachable ; read: Earth'sstarfighter: the second player of a two player game gets 1000 points
+0BE6A7 0BE6BC reachable ; read: Earth'sstarfighter: the second player of a two player game gets 1000 points
+0BE792 0BE795 dead ; read: Main: needs the other side of the test at $E790 (LDA $82), and $82 only ever holds $0
+0BE82C 0BE836 dead ; read: Main: needs the other side of the test at $E827 (LDA $81), and $81 only ever holds $0
+0BE9D9 0BE9DD dead ; read: Earth'sstarfighter: map scrolling the other way; the scroll direction is only ever $80 while a round runs
+0BE9E1 0BE9F7 dead ; read: Earth'sstarfighter: map scroll downwards; the direction byte $0543 is only ever set to $80 (up)
+0BEA1C 0BEA32 dead ; read: Earth'sstarfighter: builds the map row below the screen for a scroll downwards; the direction byte is only ever set to $80 (up)
+0BED9A 0BEDA3 dead ; read: Earth'sstarfighter: switches to the second nametable column; the high byte of the horizontal scroll $51 is never written and stays 0
+0BF013 0BF016 dead ; read: Earth'sstarfighter: stops spawning at a count of 4 forward shots, but the loop's own test ends it at 3
+0BF261 0BF265 reachable ; read: Earth'sstarfighter: the first bomb sight slot is taken, the next one is tried
+0BF5E6 0BF5E7 dead ; read: Earth'sstarfighter: return after a BCC that is always taken
+0BFB1B 0BFB1E reachable ; read: Earth'sstarfighter: a sprite tile falls below line 240 and is left out
+0BFE7C 0BFF1B dead ; read: nothing in Earth'sstarfighter calls, jumps to or points to this code

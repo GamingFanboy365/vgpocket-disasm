@@ -215,3 +215,5 @@
 046000 046001 unused ; bank 023: bank number byte ($03, the bank's index within banks 020-02F) of a bank that is otherwise $00; no instruction or recording reads it. Not a picture, although tools/unseen.py counts the tile it starts as never-displayed graphics
 054000 054001 unused ; bank 02A: bank number byte ($0A) of a bank that is otherwise $00; no instruction or recording reads it. Not a picture
 056000 056001 unused ; bank 02B: bank number byte ($0B) of a bank that is otherwise $00; no instruction or recording reads it. Not a picture
+04C3F3 04C406 unused ; bank 026 $83F3-$8405: header bytes +$0..+$12 of the header of frame record 29 at $83F3; Fungi draws only through DrawSpriteRecord, which starts at +$13
+04C42B 04C43E unused ; bank 026 $842B-$843D: header bytes +$0..+$12 of the header of frame record 31 at $842B; Fungi draws only through DrawSpriteRecord, which starts at +$13

@@ -1,11 +1,11 @@
 ; g12_quick_shot: game-specific routine names (format in README.md)
 081 A02B RunTitleCursorStart ; handler of object type 0 (title cursor on START): A clears it and starts the game (state $43); Right moves the cursor (MoveTitleCursorRight)
 081 A061 RunTitleCursorScore ; handler of object type 1 (cursor on SCORE): A clears it and goes to state $48 (top scores); Right moves the cursor
-081 A0E8 RunPlayer ; handler of object type 3: a hit by an object of collision class 3 ($09ED & $0F; class 4 never seen) ends it (SpawnPlayerDeathObject, sound $10); Right/Left set X speed +2/-2 within $0C-$EF; A calls TryFireShot
+081 A0E8 RunPlayer ; handler of object type 3: a hit by an object of collision class 3 or 4 ($09ED & $0F) ends it (SpawnPlayerDeathObject, sound $10); Right/Left set X speed +2/-2 within $0C-$EF; A calls TryFireShot
 081 A18C RunPlayerShot ; handler of object type 5 (moves up): above Y $18 it is freed ($0588 - 1), else CheckShotHitsFormation
 081 A1CE RunFormationDrop ; handler of object type 7 (falls 2 pixels a frame): freed at Y $E0, else CheckDropHitsBarriers
 081 A26D RunPlayerDeathObject ; handler of object type $0A: IRQEnable = 0 when its animation ends (CheckAnimationEnding)
-081 A295 RunPauseMessage ; handler of object type $0B: while paused ($3F) keeps its display position at Y $80, X $78; when not paused (never seen) frees itself
+081 A295 RunPauseMessage ; handler of object type $0B: while paused ($3F) keeps its display position at Y $80, X $78; when not paused frees itself
 081 A2B9 MoveTitleCursorRight ; title cursor $0570 + 1 (up to 2): ClearObject, SpawnTitleCursor
 081 A2E6 TryFireShot ; SpawnPlayerShot unless the X of object X is within 4 pixels of a barrier column ($A2DA) whose level $0703+n is not 0
 081 A327 CheckNearBarrierColumn ; $059B = 1 when |$0595 - $0599| is below $0596
@@ -62,9 +62,9 @@
 081 B419 DropFromColumn ; the first creature with state 2 from row 0 down in column $0572 spawns object type 7 or 8 (by kind) at its position in slots 8-15
 081 B54C DrawLevelNumber ; level $057E as a digit tile at offset $A8
 081 B573 DrawLives ; lives $05A3 and $05A2 as two digit tiles at offset $B4 (the second keeps the first's source high byte; all digits share it)
-081 B5B5 CountDownFreeze ; $05A7 - 1 while set (never seen running)
+081 B5B5 CountDownFreeze ; $05A7 - 1 while set
 081 B5BE CheckFormationEdges ; by direction $0571 checks the outer columns from $05A8 or $05A9 with CheckEdgeColumnEmpty
-081 B68D CheckEdgeColumnEmpty ; column $0572: when it has no creature left (never seen) widens the travel $057B and steps $05A8/$05A9
+081 B68D CheckEdgeColumnEmpty ; column $0572: when it has no creature left widens the travel $057B and steps $05A8 (formation moving right) or $05A9 (moving left)
 081 B6D2 MoveFormationDown ; when $05AB is set: descent $0594 + 1; at the limit $05AC state $45, else RestoreRowAboveFormation, SetFormationVramOffset, RedrawFormationRows, $0591 + 8
 081 B704 RestoreRowAboveFormation ; WaitFrameDrawingObjects, then 24 tiles of the stage screen at $AED2[$0594] queued over themselves
 081 B729 WaitFrameDrawingObjects ; one frame of object processing (AllEVTCVTFun, AllEVTPosiFun, AllEVTActFunBanked, DrawObjects) and WaitNMI
@@ -84,7 +84,7 @@
 081 B991 DrawScore ; AddScoreAndDraw with 0
 081 B99A SetLevelBackdrop ; colour from the table at $B9B9 by level into entry 0 of the eight palettes ($0400-$041C)
 081 B9C3 SetLevelStage ; stage number $52 from the table at $B9CC by level $057E
-081 B9D7 CheckFormationCleared ; when no creature is left (never seen): next level (state $43), once the level number reaches 10 the final screen ($05B2 = 2, state $46)
+081 B9D7 CheckFormationCleared ; when no creature is left next level (state $43), once the level number reaches 10 the final screen ($05B2 = 2, state $46)
 081 BA20 InsertTopScore ; score $05A5/$05A4 against the eight entries at $0720; overwrites the first lower entry with score and level (the entries below are not moved down)
 081 BAB9 DrawTopScoreTable ; eight entries of $0720: five score digits, a last digit and the level, as tiles at the offsets from $BA99
 081 BBE8 DrawPlayerScoreOnTable ; score $05A4/$05A5 as digits at offset $06A6
@@ -129,7 +129,7 @@
 083 8D1B UpdatePowerControl ; CheckPowerSwitch, then UpdateAutoPowerOff
 083 8D22 CheckPowerSwitch ; acts when $412C bit 7 differs from the copy in $0FF0 (the menu's power input)
 083 8D70 UpdateAutoPowerOff ; while $412C bit 7 is clear: any held button (PadHeld) resets the idle counter $0FF2/$0FF3, else counts it up and compares it with $0FF6/$0FF7 (then $411C = 4, warm-boot signature cleared)
-08E D43C SpawnMapObjects ; only while $87 = $80 (never seen running): reads the 16-byte object records of map $5C and spawns those at the camera position $8C-$8F
+08E D43C SpawnMapObjects ; only while $87 = $80 (never: dead code): reads the 16-byte object records of map $5C and spawns those at the camera position $8C-$8F
 08E D57F HitCenterOfX ; hitbox centre of object X (HitCenterYOfX, HitCenterXOfX); kernel routine, 17-slot layout
 08E D586 HitCenterYOfX ; Y $0844/$0855 of object X minus hitbox offset $0A86 plus half its height ($0AA8) -> $12/$13, half size in $0E
 08E D5AE HitCenterXOfX ; X $0877/$0888 of object X minus $0A97 plus half its width ($0AB9) -> $14/$15, half size in $10
@@ -138,9 +138,9 @@
 08E D605 HitCenterXOfY ; as HitCenterXOfX for object Y -> $02/$03, half size in $04
 08E D690 RecordHit ; both objects get the other's slot | $40 in $09FE; hit points $09CB (unless $FF) minus the other's damage $09DC
 08E D6C1 CheckObject0Hits8to15 ; object 0 against objects 8-15 (half of them each frame, by FrameCounter parity): TestHitOverlap, RecordHit
-08E D757 CheckObjects1to2Hits5to7 ; objects 1-2 against objects 5-7 (the inner loop is never seen running)
+08E D757 CheckObjects1to2Hits5to7 ; objects 1-2 against objects 5-7 (the inner loop cannot run: only the pause sign, hit class 0, is ever in slots 1-2)
 08E D7F8 ClearHitFlags ; clears bit 6 of $09FE for the 17 objects
-08F E2C6 UploadMapColumn ; NMI: when $87 bit 5 is set (never seen), clears it and copies 30 bytes from the stack page to PPU address $8A/$8B with the +32 increment
+08F E2C6 UploadMapColumn ; NMI: when $87 bit 5 is set (never: dead code), clears it and copies 30 bytes from the stack page to PPU address $8A/$8B with the +32 increment
 08F EA08 EVTRunFun ; jumps to the handler of object X ($0A42/$0A53)
 08F ECD4 ClearAllObjects ; ClearObject for the 17 slots, ClrACTFun, all sprites' tile = $FF
 08F EDEB CheckAnimationEnding ; Z set when object X is on the last step of its animation ($08FF + 1 = $0910) and on the last tick ($08DD + 1 = $08EE)
@@ -168,25 +168,25 @@
 081 B1FC UpdateCreatureState0 ; RTS only; state 0 entry of UpdateCreature
 081 B223 UpdateCreatureState2 ; RTS only; state 2 entry of UpdateCreature
 081 B256 UpdateCreatureState5 ; RTS only; state 5 entry of UpdateCreature
-081 B5E1 SkipLeftEdgeCheck ; RTS only; entry 0 of the $05A8 table in CheckFormationEdges
-081 B5E2 CheckLeftEdgeColumn0 ; $0572 = 0, CheckEdgeColumnEmpty
-081 B5EB CheckLeftEdgeColumn1 ; $0572 = 1, CheckEdgeColumnEmpty
-081 B5F4 CheckLeftEdgeColumn2 ; $0572 = 2, CheckEdgeColumnEmpty
-081 B5FD CheckLeftEdgeColumn3 ; $0572 = 3, CheckEdgeColumnEmpty
-081 B606 CheckLeftEdgeColumn4 ; $0572 = 4, CheckEdgeColumnEmpty
-081 B60F CheckLeftEdgeColumn5 ; $0572 = 5, CheckEdgeColumnEmpty
-081 B618 CheckLeftEdgeColumn6 ; $0572 = 6, CheckEdgeColumnEmpty
-081 B621 CheckLeftEdgeColumn7 ; $0572 = 7, CheckEdgeColumnEmpty
-081 B62A CheckRightFormationEdge ; when direction $0571 is not 0: by $05A9 checks columns 7 down to 0 with CheckEdgeColumnEmpty
-081 B644 SkipRightEdgeCheck ; RTS only; entry 0 of the $05A9 table
-081 B645 CheckRightEdgeColumn7 ; $0572 = 7, CheckEdgeColumnEmpty
-081 B64E CheckRightEdgeColumn6 ; $0572 = 6, CheckEdgeColumnEmpty
-081 B657 CheckRightEdgeColumn5 ; $0572 = 5, CheckEdgeColumnEmpty
-081 B660 CheckRightEdgeColumn4 ; $0572 = 4, CheckEdgeColumnEmpty
-081 B669 CheckRightEdgeColumn3 ; $0572 = 3, CheckEdgeColumnEmpty
-081 B672 CheckRightEdgeColumn2 ; $0572 = 2, CheckEdgeColumnEmpty
-081 B67B CheckRightEdgeColumn1 ; $0572 = 1, CheckEdgeColumnEmpty
-081 B684 CheckRightEdgeColumn0 ; $0572 = 0, CheckEdgeColumnEmpty
+081 B5E1 SkipRightEdgeCheck ; RTS only; entry 0 of the $05A8 table in CheckFormationEdges
+081 B5E2 CheckRightEdgeColumn0 ; $0572 = 0, CheckEdgeColumnEmpty
+081 B5EB CheckRightEdgeColumn1 ; $0572 = 1, CheckEdgeColumnEmpty
+081 B5F4 CheckRightEdgeColumn2 ; $0572 = 2, CheckEdgeColumnEmpty
+081 B5FD CheckRightEdgeColumn3 ; $0572 = 3, CheckEdgeColumnEmpty
+081 B606 CheckRightEdgeColumn4 ; $0572 = 4, CheckEdgeColumnEmpty
+081 B60F CheckRightEdgeColumn5 ; $0572 = 5, CheckEdgeColumnEmpty
+081 B618 CheckRightEdgeColumn6 ; $0572 = 6, CheckEdgeColumnEmpty
+081 B621 CheckRightEdgeColumn7 ; $0572 = 7, CheckEdgeColumnEmpty
+081 B62A CheckLeftFormationEdge ; when direction $0571 is not 0: by $05A9 checks columns 7 down to 0 with CheckEdgeColumnEmpty
+081 B644 SkipLeftEdgeCheck ; RTS only; entry 0 of the $05A9 table
+081 B645 CheckLeftEdgeColumn7 ; $0572 = 7, CheckEdgeColumnEmpty
+081 B64E CheckLeftEdgeColumn6 ; $0572 = 6, CheckEdgeColumnEmpty
+081 B657 CheckLeftEdgeColumn5 ; $0572 = 5, CheckEdgeColumnEmpty
+081 B660 CheckLeftEdgeColumn4 ; $0572 = 4, CheckEdgeColumnEmpty
+081 B669 CheckLeftEdgeColumn3 ; $0572 = 3, CheckEdgeColumnEmpty
+081 B672 CheckLeftEdgeColumn2 ; $0572 = 2, CheckEdgeColumnEmpty
+081 B67B CheckLeftEdgeColumn1 ; $0572 = 1, CheckEdgeColumnEmpty
+081 B684 CheckLeftEdgeColumn0 ; $0572 = 0, CheckEdgeColumnEmpty
 081 B77B SkipFormationRedraw ; RTS only; descent 0 entry of RedrawFormationRows
 081 B81B SkipRowCheck ; RTS only; entry 0 (no rows left) of CheckLowestRowCleared
 081 B81C CheckRow0Empty ; CheckRowEmpty from creature 0

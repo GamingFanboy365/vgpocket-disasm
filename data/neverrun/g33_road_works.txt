@@ -1,0 +1,102 @@
+; Road Works: verdicts on decoded code that no recording ran (see README.md)
+2F8157 2F815C reachable ; read: resets the sixth score digit when the score passes 1,000,000; levels repeat without end after the tenth and add points, some 220 levels of play.
+2F841D 2F8422 reachable ; read: resets the clock when it reaches 60 minutes; the clock never stops while a level is on screen and nothing ends a level by time.
+2F8828 2F882B undetermined ; read: Road Works: cell code other than the piece codes and $E0/$F0 blocks; only square 99 holds one ($EF), whether it is ever redrawn was not checked
+2F8947 2F894A dead ; read: taken only when the level number is above 9, but AdvanceLevel sets it back to 0 at 10.
+2F8E4B 2F8E4E undetermined ; read: Road Works: the piece under the cursor is drawn while none is being placed; whether the caller allows it was not checked
+2F957F 2F9582 dead ; read: Road Works: the van finds no road to go on; it only drives after the check that the road is complete, which makes the same tests from the same start
+2F95BE 2F95C1 dead ; read: RedrawFieldPieces: needs the other side of the test at $B5BC (LDA $0617), and $0617 only ever holds $0
+2F964D 2F9650 undetermined ; read: Road Works: cell code other than the piece codes and $E0/$F0 blocks; only square 99 holds one ($EF), whether it is ever redrawn was not checked
+2F9719 2F974F dead ; read: blinks a pause sprite while $0623 is set, but $0623 is only written with 0 ($AA68) and by the uncalled Select routine at $B750.
+2F9AFD 2F9B28 dead ; read: demonstration steps $1C to $1F: step $1B presses EXIT and the title clears the step; two full demonstrations in the emulator never came here.
+2F9CE8 2F9CEC undetermined ; read: Road Works: four NOPs in the demo's step list; whether the demo steps past this point was not checked
+2F9D7A 2F9D7C dead ; read: carry of a screen address that starts at $006A: the low byte is at most $FC after the last addition, so it never carries.
+2FA34C 2FA34F dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FA37F 2FA384 reachable ; read: sound driver: a less important effect is requested while effect $14 still plays
+2FA48A 2FA491 dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FA4BA 2FA4DE dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FA4E5 2FA4ED dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FA50D 2FA51D dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FA53F 2FA548 dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FA581 2FA583 dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FA5B0 2FA5BE dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FA5C4 2FA609 dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FA63A 2FA642 dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FA64E 2FA65A dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FA65F 2FA689 dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FA6AC 2FA6B1 dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FA6BA 2FA7A6 dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FA7D9 2FA898 dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FA91D 2FA927 dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FA92B 2FA92F dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FA939 2FA93A dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FA9B4 2FA9B6 dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FA9C7 2FA9C8 dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FA9CB 2FA9F9 dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FAA07 2FAA0F dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FAA10 2FAA2C dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FAAB8 2FAABB dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FAAC2 2FAACE dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FAAE6 2FAAEE dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FAB32 2FAB78 dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FAB7F 2FAB90 dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FAB91 2FABA4 dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FABCA 2FABDE dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FAC0D 2FAC11 dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FAC80 2FAC8C dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FAC91 2FAC95 dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FACB1 2FACB6 dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FAD07 2FAD34 dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FAD3D 2FAD4A dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FAD4E 2FAD5E dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FAD73 2FAE15 dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FAE86 2FAE89 dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FAEA9 2FAEB4 dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FAECE 2FAF19 dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FAF85 2FAF8E dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FAF9E 2FAFAB dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FAFFA 2FB00C dead ; read: sound driver: no song or effect of Road Works uses this command or note type
+2FB02C 2FB043 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+2FB043 2FB046 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+2FB046 2FB060 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+2FB065 2FB06F reachable ; read: counts how long the power button is held down (up to 255 frames)
+2FC54F 2FC559 dead ; read: table index of 128 or more: the pointer table at $C401 has at most 2 entries
+2FC5A9 2FC5BF dead ; read: background bank correction for $2010 bit 4 on: no stage or map record of the game sets that bit
+2FC6DF 2FC75A dead ; read: draws stage layouts 1 to 3, but the layout byte of both stage records ($C405, $C491) is 0.
+2FC888 2FCA0C dead ; read: nothing in Road Works calls, jumps to or points to this code
+2FCA30 2FCC1F dead ; read: nothing in Road Works calls, jumps to or points to this code (LoadMap)
+2FCC2D 2FCCB0 dead ; read: LoadMap: called and jumped to only from code that cannot run
+2FCCB0 2FCE9E dead ; read: LoadMap: needs the other side of the test at $CF8B (LDA $87 / CMP #$00), and $87 only ever holds $0
+2FCF8D 2FCFE9 dead ; read: UpdateMapScroll: needs the other side of the test at $CF8B (LDA $87 / CMP #$00), and $87 only ever holds $0
+2FCFEA 2FD4C5 dead ; read: map scrolling and map loading: the update needs $87 = $80, written only by the uncalled routine at $D8B8, and nothing loads a map.
+2FD4E5 2FD5C3 dead ; read: nothing in Road Works calls, jumps to or points to this code
+2FD5CB 2FD60A dead ; read: map-object record handlers whose only dispatcher, $D4E6, has no caller.
+2FD6B8 2FD71B dead ; read: nothing in Road Works calls, jumps to or points to this code (TestHitOverlap)
+2FD8B8 2FD8ED dead ; read: nothing in Road Works calls, jumps to or points to this code
+2FDA81 2FDA83 dead ; read: StateMajor5: entry of the jump table at $D8FD for an index that never comes up
+2FDC81 2FDC82 dead ; read: nothing in Road Works calls, jumps to or points to this code
+2FE039 2FE06D dead ; read: nothing in Road Works calls, jumps to or points to this code (CopyMemory)
+2FE0A6 2FE0B1 dead ; read: nothing in Road Works calls, jumps to or points to this code (WaitVBlankEnd)
+2FE0CF 2FE0FD dead ; read: second palette upload routine with no JSR, JMP, word or address pair pointing to it.
+2FE118 2FE121 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+2FE165 2FE17A dead ; read: nothing in Road Works calls, jumps to or points to this code (NextStateMajor)
+2FE220 2FE2C3 dead ; read: NmiVramBurst: needs the other side of the test at $E21E (LDA $87 / AND #$10), and $87 only ever holds $0
+2FE2CA 2FE2F9 dead ; read: UploadMapColumn: needs the other side of the test at $E2C8 (LDA $87 / AND #$20), and $87 only ever holds $0
+2FE2F9 2FE368 dead ; read: map column upload in the vertical blank: needs bit 5 of $87, which is only ever 0 in Road Works
+2FE368 2FE3CE dead ; read: nothing in Road Works calls, jumps to or points to this code (GetScrolledTileAddress)
+2FE3E6 2FE3FC dead ; read: Multiply8x8: needs the other side of the test at $CF8B (LDA $87 / CMP #$00), and $87 only ever holds $0
+2FE3FC 2FE464 dead ; read: Multiply8x8: called and jumped to only from code that cannot run
+2FE488 2FE490 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+2FE496 2FE4AF dead ; read: nothing in Road Works calls, jumps to or points to this code
+2FE87E 2FE941 dead ; read: nothing in Road Works calls, jumps to or points to this code (SpawnObjectSlots1to5)
+2FE969 2FE96A dead ; read: nothing in Road Works calls, jumps to or points to this code (DoNothing)
+2FE9D4 2FE9D5 dead ; read: nothing in Road Works calls, jumps to or points to this code
+2FE9FB 2FE9FC dead ; read: nothing in Road Works calls, jumps to or points to this code
+2FEC26 2FEC8D dead ; read: nothing in Road Works calls, jumps to or points to this code
+2FEFE1 2FF0FC dead ; read: nothing in Road Works calls, jumps to or points to this code
+2FF11A 2FF125 dead ; read: SetSpriteChrBanks: needs the other side of the test at $F118 (LDA $24 / AND #$08), and $24 only ever holds $0, $4, $6, $40, $44, $46
+2FF15B 2FF213 dead ; read: nothing in Road Works calls, jumps to or points to this code (SetObjectPalettes)
+2FF33A 2FF344 dead ; read: table index of 128 or more: the pointer table at $8001 has at most 16 entries
+2FF563 2FF576 dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+2FF5FC 2FF625 dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on
+2FF62B 2FF699 dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0

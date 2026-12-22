@@ -1,5 +1,5 @@
 ; Boot menu -- bank $03E, file $07C000-$07DFFF, CPU $C000-$DFFF
-; code 3233 bytes, CPU data 1845, graphics 0, untouched 4025
+; code 3270 bytes, CPU data 1875, graphics 0, untouched 3979
 .segment "BANK_03E"
 
     .byte $0E
@@ -1315,7 +1315,9 @@ RandomNext:
     ADC RandomSeed              ; CEFE
     STA RandomSeed              ; CF00
     RTS                         ; CF02
+CopyMemory:
     LDY #$00                    ; CF03
+LCF05:
     LDA ($04),Y                 ; CF05
     STA ($02),Y                 ; CF07
     LDA $04                     ; CF09
@@ -1323,11 +1325,26 @@ RandomNext:
     ADC #$01                    ; CF0C
     STA $04                     ; CF0E
     LDA $05                     ; CF10
-    .byte $69
-; data region $07CF13-$07CF36 (code): code reachable from executed code but not decoded: LDA fall-through at $CF10, reached by LDY fall-through at $CF03
-    .byte $00,$85,$05,$A5,$02,$18,$69,$01,$85,$02,$A5,$03,$69,$00,$85,$03
-    .byte $A5,$06,$38,$E9,$01,$85,$06,$A5,$07,$E9,$00,$85,$07,$A5,$06,$05
-    .byte $07,$D0,$CF,$60
+    ADC #$00                    ; CF12
+    STA $05                     ; CF14
+    LDA $02                     ; CF16
+    CLC                         ; CF18
+    ADC #$01                    ; CF19
+    STA $02                     ; CF1B
+    LDA $03                     ; CF1D
+    ADC #$00                    ; CF1F
+    STA $03                     ; CF21
+    LDA $06                     ; CF23
+    SEC                         ; CF25
+    SBC #$01                    ; CF26
+    STA $06                     ; CF28
+    LDA $07                     ; CF2A
+    SBC #$00                    ; CF2C
+    STA $07                     ; CF2E
+    LDA $06                     ; CF30
+    ORA $07                     ; CF32
+    BNE LCF05                   ; CF34
+    RTS                         ; CF36
 FillMemory:
     LDY #$00                    ; CF37
 LCF39:

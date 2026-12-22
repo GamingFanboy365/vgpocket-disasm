@@ -15,7 +15,7 @@
 18E C99A UpdatePlayer ; once the start timer is over: the player's movement routines, then the player sprite $0904 at $0905/$0906
 18E CD6E GetPlayerSideColumns ; X and Y = the columns of player X $0905 - 5 and + 5 ($0913/$0914)
 18E CDB2 CheckFallingCrateHitsPlayer ; for every active falling crate: within 8 px of the player's X and less than $1A above its Y
-18E CF7D UpdateFallingCrates ; fall speed $0915/$0916 by $0826/$0827, then MoveFallingCrates
+18E CF7D UpdateFallingCrates ; fall speed $0915/$0916 by $0826/$0827, then MoveFallingCrates; the branch at $CF97 (speed 2.0) cannot run: AND #$40 on a level digit, probably meant as AND #$04
 18E CFB6 MoveFallingCrates ; every active entry: Y $0940/$0929 + speed $0916/$0915, drawn as sprite $11
 18E D631 ShiftRight4 ; A = A >> 4 (high nibble)
 18E D638 GetCellAtPixel ; Y = cell index of pixel X $BB, Y $BC: column (X-16)/16 plus the row offset of (Y-24)/16 from $D70F
@@ -53,7 +53,7 @@
 18E CD92 GetPlayerInnerColumns ; X and Y = the columns of player X $0905 - 4 and + 4
 18E D51B DrawPlayerSprites ; the player sprite $0904 at $0905/$0906, and the sprites of $083C/$083D when set; called while ShowGameOver runs
 18E D5E6 PushPlayerOutOfLeftCell ; unless $0910: if the stack cell at player X-4, Y-21 is filled, player X + 2
-18E D60A PushPlayerOutOfRightCell ; unless $0910: if the stack cell at player X+4, Y-21 is filled, player X - 2
+18E D60A PushPlayerOutOfRightCell ; unless $0910: a crate at the right shoulder: if the stack cell at player X+4, Y-21 is filled, player X - 2
 ; second round
 18E C581 DrawScore ; when $0823 & $0F = 2: carries the score digits $082A-$082D at 10, then queues the four digits (positions $D6F6)
 18E C651 UpdateLevelProgress ; every 8 frames: when the count $0824/$0825 reaches the target $0828/$0829, clears it, level $0826 + 1, $083A + 16; queues the count's two digits (positions $D6FD)

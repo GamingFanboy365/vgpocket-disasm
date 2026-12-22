@@ -1,5 +1,5 @@
 ; Fire Fight -- bank $060, file $0C0000-$0C1FFF, CPU $A000-$BFFF
-; code 1688 bytes, CPU data 302, graphics 66, untouched 6257
+; code 1688 bytes, CPU data 301, graphics 66, untouched 6238
 .segment "BANK_060"
 
     .byte $00

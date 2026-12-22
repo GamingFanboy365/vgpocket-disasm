@@ -122,7 +122,7 @@
 140 91F2 LoadChannelReadPointer ; the next two stream bytes ($92),Y+1/+2 as the channel's data pointer $0EB7/$0EBD
 140 8C4D SelectNoteVolumeFlags ; at a note start: channel flag $0F04 bit 5 (WriteChannelVolume then takes the high nibble of $0F4B instead of $0EF9) = bit 0 of $0F4B
 140 8887 SelectReleaseVolumeFlags ; at the release: sets $0F04 bit 5 if bit 1 of $0F4B is set
-143 A520 SpawnPauseObject ; called by HandlePause when Start pauses ($E8F6): type $0A at X $80, Y $88 in slots 20-23 (never run in testing)
+143 A520 SpawnPauseObject ; called by HandlePause when Start pauses ($E8F6): type $0A at X $80, Y $88 in slots 20-23
 ; third round
 140 8931 StepPitchEnvelope ; pitch-envelope table $9399 (index $0F43,X, position $0F45,X): step * $0F41,X added to or taken from the base period; $FB-$FF loop/end codes
 140 8978 ScalePitchStep ; $94 = $94 * $0F41,X by repeated addition

@@ -1,5 +1,5 @@
 ; Leap -- bank $09E, file $13C000-$13DFFF, CPU $C000-$DFFF
-; code 4856 bytes, CPU data 218, graphics 0, untouched 4818
+; code 4858 bytes, CPU data 213, graphics 0, untouched 4808
 .segment "BANK_09E"
 
 ; data region $13C000-$13C000 (unused): bank 09E $C000: bank number byte $1C (twice the bank's place in the module, the value the game stores in Addr8000Bank for MapRom8000, which halves it); never read in the recordings and no absolute operand for it in the module's code
@@ -1778,7 +1778,7 @@ LD1EE:
     CMP MapHeight               ; D20B
     BNE LD213                   ; D20D
     LDA #$00                    ; D20F
-    .byte $85,$5E
+    STA CamScreenRow            ; D211
 LD213:
     LDA MapScrollRequest        ; D213
     AND #$08                    ; D215

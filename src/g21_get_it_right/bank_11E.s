@@ -1,5 +1,5 @@
 ; Get it Right -- bank $11E, file $23C000-$23DFFF, CPU $C000-$DFFF
-; code 2709 bytes, CPU data 762, graphics 0, untouched 5112
+; code 2709 bytes, CPU data 1686, graphics 0, untouched 3984
 .segment "BANK_11E"
 
     .byte $0E

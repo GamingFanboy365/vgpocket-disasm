@@ -1,5 +1,5 @@
 ; Quick Shot -- bank $08E, file $11C000-$11DFFF, CPU $C000-$DFFF
-; code 4940 bytes, CPU data 884, graphics 0, untouched 6023
+; code 4947 bytes, CPU data 884, graphics 0, untouched 6023
 .segment "BANK_08E"
 
     .byte $1C
@@ -752,7 +752,9 @@ QueueScreenBlockX2_2:
     ADC #$0C                    ; C7F4
     ASL A                       ; C7F6
 ; data region $11C7F7-$11C7FD (code): code that decoded code at $C7F6 (bank 08E) branches, falls or calls into; not decoded by disasm.py
-    .byte $85,$30,$20,$8A,$E1,$A2,$00
+    STA Addr8000Bank            ; C7F7
+    JSR MapRom8000              ; C7F9
+    LDX #$00                    ; C7FC
 CopyScreenAttributeRow:
     LDY #$00                    ; C7FE
 CopyScreenAttribute:
@@ -2391,7 +2393,7 @@ LD42B:
 LD43B:
     RTS                         ; D43B
 SpawnMapObjects:
-; only while $87 = $80 (never seen running): reads the 16-byte object records of map $5C and spawns those at the camera position $8C-$8F
+; only while $87 = $80 (never: dead code): reads the 16-byte object records of map $5C and spawns those at the camera position $8C-$8F
     LDA MapScrollRequest        ; D43C
     CMP #$80                    ; D43E
     BNE LD43B                   ; D440
@@ -2832,7 +2834,7 @@ LD751:
     BNE LD727                   ; D754
     RTS                         ; D756
 CheckObjects1to2Hits5to7:
-; objects 1-2 against objects 5-7 (the inner loop is never seen running)
+; objects 1-2 against objects 5-7 (the inner loop cannot run: only the pause sign, hit class 0, is ever in slots 1-2)
     LDX #$01                    ; D757
 LD759:
     LDA ObjHitClass,X           ; D759

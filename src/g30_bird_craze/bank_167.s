@@ -1,5 +1,5 @@
 ; Bird Craze -- bank $167, file $2CE000-$2CFFFF, CPU $E000-$FFFF
-; code 6938 bytes, CPU data 47, graphics 0, untouched 5703
+; code 7093 bytes, CPU data 47, graphics 0, untouched 5703
 .segment "BANK_167"
 
 ; data region $2CE000-$2CE000 (unused): bank number byte: the first byte of each of the module's last banks holds that bank's index in the module ($165: 5, $166: 6, $167: 7; Fungi's bank $02F holds 15 and the other games built this way do the same); no instruction or recording reads $8000/$C000/$E000 of these banks
@@ -400,15 +400,63 @@ UploadMapColumn:
     STA PPUDATA                 ; E2F5
     PLA                         ; E2F8
 ; data region $2CE2F9-$2CE2FA (code): code reachable from executed code but not decoded: BEQ fall-through at $E2C8
-    .byte $8D,$07,$20
+    STA PPUDATA                 ; E2F9
 ; data region $2CE2FC-$2CE367 (code): code reachable from executed code but not decoded: STA fall-through at $E2F9, reached by BEQ fall-through at $E2C8
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20,$68,$8D,$07,$20
-    .byte $68,$8D,$07,$20,$68,$8D,$07,$20,$A6,$39,$9A,$60
+    PLA                         ; E2FC
+    STA PPUDATA                 ; E2FD
+    PLA                         ; E300
+    STA PPUDATA                 ; E301
+    PLA                         ; E304
+    STA PPUDATA                 ; E305
+    PLA                         ; E308
+    STA PPUDATA                 ; E309
+    PLA                         ; E30C
+    STA PPUDATA                 ; E30D
+    PLA                         ; E310
+    STA PPUDATA                 ; E311
+    PLA                         ; E314
+    STA PPUDATA                 ; E315
+    PLA                         ; E318
+    STA PPUDATA                 ; E319
+    PLA                         ; E31C
+    STA PPUDATA                 ; E31D
+    PLA                         ; E320
+    STA PPUDATA                 ; E321
+    PLA                         ; E324
+    STA PPUDATA                 ; E325
+    PLA                         ; E328
+    STA PPUDATA                 ; E329
+    PLA                         ; E32C
+    STA PPUDATA                 ; E32D
+    PLA                         ; E330
+    STA PPUDATA                 ; E331
+    PLA                         ; E334
+    STA PPUDATA                 ; E335
+    PLA                         ; E338
+    STA PPUDATA                 ; E339
+    PLA                         ; E33C
+    STA PPUDATA                 ; E33D
+    PLA                         ; E340
+    STA PPUDATA                 ; E341
+    PLA                         ; E344
+    STA PPUDATA                 ; E345
+    PLA                         ; E348
+    STA PPUDATA                 ; E349
+    PLA                         ; E34C
+    STA PPUDATA                 ; E34D
+    PLA                         ; E350
+    STA PPUDATA                 ; E351
+    PLA                         ; E354
+    STA PPUDATA                 ; E355
+    PLA                         ; E358
+    STA PPUDATA                 ; E359
+    PLA                         ; E35C
+    STA PPUDATA                 ; E35D
+    PLA                         ; E360
+    STA PPUDATA                 ; E361
+    LDX NmiSavedSP              ; E364
+    TXS                         ; E366
+    RTS                         ; E367
 GetScrolledTileAddress:
 ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
 ; library code that never runs (static decode, see tools/libcode.py)
@@ -3968,9 +4016,28 @@ LFD4A:
     JMP ReturnStub              ; FD59
 LFD5C:
 ; data region $2CFD5C-$2CFD87 (code): return-to-menu stub: 44 bytes copied to $0100 by the loop at $FD48 (X = 0 to $2B, LDA $FD5C,X) and run there by JMP $0100
-    .byte $68,$8D,$00,$41,$68,$8D,$0B,$41,$68,$8D,$0A,$41,$38,$E9,$02,$8D
-    .byte $09,$41,$38,$E9,$01,$8D,$08,$41,$38,$E9,$01,$8D,$07,$41,$68,$8D
-    .byte $1A,$20,$68,$8D,$18,$20,$A2,$FF,$9A,$6C,$FC,$FF,$00,$00,$00,$00
+    PLA                         ; FD5C
+    STA VT_OUTERBANK            ; FD5D
+    PLA                         ; FD60
+    STA VT_PRG_SIZE             ; FD61
+    PLA                         ; FD64
+    STA VT_PRG_MIDDLE           ; FD65
+    SEC                         ; FD68
+    SBC #$02                    ; FD69
+    STA VT_PRG_C000             ; FD6B
+    SEC                         ; FD6E
+    SBC #$01                    ; FD6F
+    STA VT_PRG_A000             ; FD71
+    SEC                         ; FD74
+    SBC #$01                    ; FD75
+    STA VT_PRG_8000             ; FD77
+    PLA                         ; FD7A
+    STA VT_CHR_MASK             ; FD7B
+    PLA                         ; FD7E
+    STA VT_CHR_VA18             ; FD7F
+    LDX #$FF                    ; FD82
+    TXS                         ; FD84
+    JMP (LFFFC)                 ; FD85
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
@@ -4009,8 +4076,10 @@ LFD5C:
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
-    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .byte $00,$00
     .addr NMI                   ; FFFA
+LFFFC:
     .addr ProMain               ; FFFC
 ; data region $2CFFFE-$2CFFFF (table): IRQ/BRK vector, pointing at IRQ $FCAB: the CPU reads it on a timer IRQ (enabled by RestartIrqTimer $E484 when IRQEnable is set) or BRK; none happened in the recordings
     .addr IRQ                   ; FFFE

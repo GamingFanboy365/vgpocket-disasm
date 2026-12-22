@@ -1,5 +1,5 @@
 ; Get it Right -- bank $11D, file $23A000-$23BFFF, CPU $8000-$9FFF
-; code 3122 bytes, CPU data 2940, graphics 0, untouched 3225
+; code 3389 bytes, CPU data 2938, graphics 0, untouched 3222
 .segment "BANK_11D"
 
 ; data region $23A000-$23A000 (unused): bank 11D $8000: bank number byte ($0D, the bank's index in the module); the sprite frame table follows at $8001; nothing reads it
@@ -381,9 +381,7 @@ B11D_85F7:
     INY                         ; 8603
     INY                         ; 8604
 ; data region $23A605-$23A605 (code): bank 11D $8605: opcode of JMP $866E at $8605 in the sound start routine, straight-line code after INY at $8604 (decoded code), on the not-taken side of BCS $8608 at $8601 (CMP $0507,X at $85FE: the channel is playing a sound with a higher number, so the new one skips it; never the case in the recordings); the read flag in the log is only the discarded read of the page-crossing BEQ at $86FC; the bytes after it are noted at $8606
-    .byte $4C
-; data region $23A606-$23A607 (code): bank 11D $8606-$8607: the operand of JMP $866E at $8605 in StartSound, the path for a channel whose current sound has a higher number than the new one (the not-taken side of BCS $8601, after CMP SndChanSound,X at $85FE): the new sound skips that channel
-    .byte $6E,$86
+    JMP B11D_866E               ; 8605
 B11D_8608:
     INY                         ; 8608
     LDA (SndHeaderPtr),Y        ; 8609
@@ -433,6 +431,7 @@ B11D_8662:
     LDY SndPtr                  ; 8666
     LDA SndCurSound             ; 8668
     STA SndChanSound,X          ; 866B
+B11D_866E:
     DEC SndTrackCount           ; 866E
     BMI B11D_8675               ; 8670
     JMP B11D_85F7               ; 8672
@@ -519,8 +518,12 @@ B11D_872C:
     BMI B11D_8762               ; 873C
     LDA SndChanTempo,X          ; 873E
     .byte $85,$F2,$BD,$BB,$05,$29,$10,$F0,$05,$A5,$F2,$0A,$85,$F2,$BD,$01
-    .byte $05,$38,$E5,$F2,$F0,$3A,$B0,$F9,$BD,$13,$05,$29,$06,$C9,$06,$F0
-    .byte $0F
+    .byte $05,$38,$E5,$F2,$F0,$3A,$B0,$F9
+B11D_8759:
+    LDA SndChanFlags,X          ; 8759
+    AND #$06                    ; 875C
+    CMP #$06                    ; 875E
+    BEQ B11D_8771               ; 8760
 B11D_8762:
     LDA SndChanMode,X           ; 8762
     AND #$10                    ; 8765
@@ -545,9 +548,12 @@ B11D_8771:
 B11D_8790:
     RTS                         ; 8790
 ; data region $23A791-$23A791 (code): bank 11D $8791: first byte (LDA opcode) of LDA $0591,X / STA $FC / LDA $0594,X / STA $FD / JSR $8DB6 / JMP $8759, the target of BEQ $8791 at $8755 in the sound channel update: on the not-taken side of the BMI at $873C (LDA $05BB,X there; always taken in the recordings) the code LDA $0501,X / SEC / SBC $F2 / BEQ $8791 branches here when the two are equal; the read flag in the log is only the discarded read after the RTS at $8790; the rest is noted at $8792
-    .byte $BD
-; data region $23A792-$23A7A0 (code): bank 11D $8792-$87A0: the rest of LDA $0591,X / STA $FC / LDA $0594,X / STA $FD / JSR $8DB6 / JMP $8759 at $8791 (its opcode byte is the line for $23A791): the target of BEQ $8791 at $8755 in the sound channel update, on the not-taken side of the executed BMI at $873C (LDA $05BB,X there; always taken in the recordings), where LDA $0501,X / SEC / SBC $F2 / BEQ $8791 branches here when the two are equal; so it is reachable code that no recording ran (the same bytes stand at $820D in Fungi, Paddle Ball and the menu), and the bytes carry no flag
-    .byte $91,$05,$85,$FC,$BD,$94,$05,$85,$FD,$20,$B6,$8D,$4C,$59,$87
+    LDA SndNotePeriodLo,X       ; 8791
+    STA SndPeriod               ; 8794
+    LDA SndNotePeriodHi,X       ; 8796
+    STA SndPeriod+1             ; 8799
+    JSR RecordPeriodHistory     ; 879B
+    JMP B11D_8759               ; 879E
 B11D_87A1:
     INC SndTriangleTick         ; 87A1
     LDA SndTriangleTick         ; 87A4
@@ -1010,12 +1016,17 @@ B11D_8AF4:
     STA SND_CHN                 ; 8AF9
     LDA B11D_9593,X             ; 8AFC
 ; data region $23AAFF-$23AB00 (code): code: STA $4010 (DMC frequency) in PlayDmcSample ($8AEB), which runs for sound numbers $37 and up (JMP at $85D0 in StartSound, BCS at $8AB4 for a noise note whose drum entry at $933F is $37-$3B, BNE at $8AE9 with the drum kit flag); no DMC sample played in the recordings
-    .byte $8D,$10
-; data region $23AB01-$23AB09 (code): bank 11D $8B01-$8B09: the high operand byte of STA $4010 at $8AFF, then LDA $9594,X / STA $4011 and the opcode and low operand byte of LDA $9595,X at $8B08, in the sound driver's DMC sample routine: straight-line code after LDA $9593,X at $8AFC (decoded code; no DMC sample is played in the recordings); the read flags in the log are only the discarded read of the page-crossing BEQ at $8BF6 ($8B01) and the discarded read of the page-crossing BEQ at $8BDA ($8B09); the rest of the routine is noted at $8B0A
-    .byte $40,$BD,$94,$95,$8D,$11,$40,$BD,$95
-; data region $23AB0A-$23AB1B (code): code: the rest of PlayDmcSample (the high byte of LDA $9595,X at $8B08, STA $4012 / LDA $9596,X / STA $4013 / LDA #$1F / STA $4015 / LDX #$03 / RTS), on the same path as $8AFF; no DMC sample played in the recordings
-    .byte $95,$8D,$12,$40,$BD,$96,$95,$8D,$13,$40,$A9,$1F,$8D,$15,$40,$A2
-    .byte $03,$60
+    STA DMC_FREQ                ; 8AFF
+    LDA B11D_9594,X             ; 8B02
+    STA DMC_RAW                 ; 8B05
+    LDA B11D_9595,X             ; 8B08
+    STA DMC_START               ; 8B0B
+    LDA B11D_9596,X             ; 8B0E
+    STA DMC_LEN                 ; 8B11
+    LDA #$1F                    ; 8B14
+    STA SND_CHN                 ; 8B16
+    LDX #$03                    ; 8B19
+    RTS                         ; 8B1B
 ParseCommandsFormat1:
 ; sound driver: channel data in format 1: $F0-$FA note lengths, $FB-$FF flow commands (RunStreamControl), high nibble 0 sets length/duty/sweep (same code as ParseCommandsFormat1 in other games); Smart Monkey bank 0EC $8598
     LDA (SndStreamPtr),Y        ; 8B1C
@@ -1573,6 +1584,7 @@ B11D_8F19:
 B11D_8F1C:
     STA SndVolumeLimit,X        ; 8F1C
     INY                         ; 8F1F
+B11D_8F20:
     LDA (SndStreamPtr),Y        ; 8F20
     AND #$0F                    ; 8F22
     STA SndReleaseFraction,X    ; 8F24
@@ -1632,13 +1644,29 @@ B11D_8F77:
     .addr B11D_907D             ; 8F89
 B11D_8F8B:
 ; data region $23AF8B-$23AFB7 (code): sound command handlers for $E6, $E7, $E8 (entries 0-2 of the jump table $8F77, dispatched by JMP ($00F2) at $8F74)
-    .byte $C8,$B1,$F0,$9D,$0D,$05,$BD,$72,$05,$10,$08,$BD,$0D,$05,$29,$0F
-    .byte $9D,$0D,$05,$C8,$4C,$30,$8A
+    INY                         ; 8F8B
+    LDA (SndStreamPtr),Y        ; 8F8C
+    STA SndChanTempo,X          ; 8F8E
+    LDA SndChanMode,X           ; 8F91
+    BPL B11D_8F9E               ; 8F94
+    LDA SndChanTempo,X          ; 8F96
+    AND #$0F                    ; 8F99
+    STA SndChanTempo,X          ; 8F9B
+B11D_8F9E:
+    INY                         ; 8F9E
+    JMP ParseCommandsFormat0    ; 8F9F
 B11D_8FA2:
-    .byte $C8,$B1,$F0,$9D,$97,$05,$BD,$72,$05,$29,$7F,$9D,$72,$05,$C8,$4C
-    .byte $30,$8A
+    INY                         ; 8FA2
+    LDA (SndStreamPtr),Y        ; 8FA3
+    STA SndVolEnvelope,X        ; 8FA5
+    LDA SndChanMode,X           ; 8FA8
+    AND #$7F                    ; 8FAB
+    STA SndChanMode,X           ; 8FAD
+    INY                         ; 8FB0
+    JMP ParseCommandsFormat0    ; 8FB1
 B11D_8FB4:
-    .byte $C8,$4C,$20,$8F
+    INY                         ; 8FB4
+    JMP B11D_8F20               ; 8FB5
 B11D_8FB8:
     INY                         ; 8FB8
     LDA (SndStreamPtr),Y        ; 8FB9
@@ -1679,19 +1707,93 @@ B11D_8FF7:
     JMP B11D_8FF0               ; 8FFA
 B11D_8FFD:
 ; data region $23AFFD-$23B098 (code): sound command handlers for $EB-$EF (entries 5-9 of the jump table $8F77, dispatched by JMP ($00F2) at $8F74)
-    .byte $C8,$B1,$F0,$F0,$3F,$38,$E9,$50,$9D,$B1,$05,$BD,$72,$05,$09,$10
-    .byte $9D,$72,$05,$C8,$B1,$F0,$29,$F0,$4A,$4A,$4A,$4A,$C9,$00,$F0,$16
-    .byte $85,$F2,$C6,$F2,$F0,$0D,$BD,$0D,$05,$18,$7D,$0D,$05,$C6,$F2,$D0
-    .byte $F9,$F0,$03,$BD,$0D,$05,$9D,$AB,$05,$B1,$F0,$29,$0F,$9D,$AF,$05
-    .byte $C8,$4C,$30,$8A,$BD,$72,$05,$29,$EF,$9D,$72,$05,$C8,$4C,$30,$8A
+    INY                         ; 8FFD
+    LDA (SndStreamPtr),Y        ; 8FFE
+    BEQ B11D_9041               ; 9000
+    SEC                         ; 9002
+    SBC #$50                    ; 9003
+    STA SndPitchEnvelope,X      ; 9005
+    LDA SndChanMode,X           ; 9008
+    ORA #$10                    ; 900B
+    STA SndChanMode,X           ; 900D
+    INY                         ; 9010
+    LDA (SndStreamPtr),Y        ; 9011
+    AND #$F0                    ; 9013
+    LSR A                       ; 9015
+    LSR A                       ; 9016
+    LSR A                       ; 9017
+    LSR A                       ; 9018
+    CMP #$00                    ; 9019
+    BEQ B11D_9033               ; 901B
+    STA SndPtr                  ; 901D
+    DEC SndPtr                  ; 901F
+    BEQ B11D_9030               ; 9021
+    LDA SndChanTempo,X          ; 9023
+    CLC                         ; 9026
+B11D_9027:
+    ADC SndChanTempo,X          ; 9027
+    DEC SndPtr                  ; 902A
+    BNE B11D_9027               ; 902C
+    BEQ B11D_9033               ; 902E
+B11D_9030:
+    LDA SndChanTempo,X          ; 9030
+B11D_9033:
+    STA SndPitchEnvDelaySet,X   ; 9033
+    LDA (SndStreamPtr),Y        ; 9036
+    AND #$0F                    ; 9038
+    STA SndPitchEnvScale,X      ; 903A
+    INY                         ; 903D
+    JMP ParseCommandsFormat0    ; 903E
+B11D_9041:
+    LDA SndChanMode,X           ; 9041
+    AND #$EF                    ; 9044
+    STA SndChanMode,X           ; 9046
+    INY                         ; 9049
+    JMP ParseCommandsFormat0    ; 904A
 B11D_904D:
-    .byte $C8,$BD,$72,$05,$10,$08,$B1,$F0,$29,$0F,$F0,$1D,$D0,$04,$B1,$F0
-    .byte $F0,$17,$C9,$04,$90,$05,$38,$E9,$03,$09,$10,$09,$40,$9D,$BB,$05
-    .byte $A9,$00,$9D,$BD,$05,$C8,$4C,$30,$8A,$A9,$80,$9D,$BB,$05,$D0,$F5
+    INY                         ; 904D
+    LDA SndChanMode,X           ; 904E
+    BPL B11D_905B               ; 9051
+    LDA (SndStreamPtr),Y        ; 9053
+    AND #$0F                    ; 9055
+    BEQ B11D_9076               ; 9057
+    BNE B11D_905F               ; 9059
+B11D_905B:
+    LDA (SndStreamPtr),Y        ; 905B
+    BEQ B11D_9076               ; 905D
+B11D_905F:
+    CMP #$04                    ; 905F
+    BCC B11D_9068               ; 9061
+    SEC                         ; 9063
+    SBC #$03                    ; 9064
+    ORA #$10                    ; 9066
+B11D_9068:
+    ORA #$40                    ; 9068
+    STA SndEchoMode,X           ; 906A
+    LDA #$00                    ; 906D
+    STA SndPeriodHistIndex,X    ; 906F
+B11D_9072:
+    INY                         ; 9072
+    JMP ParseCommandsFormat0    ; 9073
+B11D_9076:
+    LDA #$80                    ; 9076
+    STA SndEchoMode,X           ; 9078
+    BNE B11D_9072               ; 907B
 B11D_907D:
-    .byte $C8,$B1,$F0,$9D,$86,$05,$BD,$13,$05,$C8,$4C,$30,$8A
+    INY                         ; 907D
+    LDA (SndStreamPtr),Y        ; 907E
+    STA SndPeriodOffset,X       ; 9080
+    LDA SndChanFlags,X          ; 9083
+    INY                         ; 9086
+    JMP ParseCommandsFormat0    ; 9087
 B11D_908A:
-    .byte $C8,$B1,$F0,$8D,$6A,$05,$A9,$00,$8D,$70,$05,$C8,$4C,$30,$8A
+    INY                         ; 908A
+    LDA (SndStreamPtr),Y        ; 908B
+    STA SndFrameDivider         ; 908D
+    LDA #$00                    ; 9090
+    STA $0570                   ; 9092
+    INY                         ; 9095
+    JMP ParseCommandsFormat0    ; 9096
 B11D_9099:
     LDA SndLoopStartLo,X        ; 9099
     STA SndStreamLo,X           ; 909C
@@ -1878,9 +1980,10 @@ B11D_9205:
     RTS                         ; 9208
 B11D_9209:
 ; data region $23B209-$23B209 (code): bank 11D $9209: first byte (LDA opcode) of the noise channel's end routine (LDA #$30 / STA $400C / JSR $922F / RTS): entry 3 (word $9209 at $935F) of the per-channel end-routine table $9359, which the end-of-sound code reads at $91AA/$91B0 with X = channel * 2 (TXA / ASL A / TAX at $91A7) and enters with JMP ($00F2) at $91B8 when the sound on channel 3 (noise) ends; the read flag in the log is only the discarded read after the RTS at $9208; the rest is noted at $920A
-    .byte $A9
-; data region $23B20A-$23B211 (code): code: the noise channel's end-of-sound handler at $9209 (LDA #$30 / STA $400C / JSR $922F / RTS), entry 3 of the per-channel jump table at $9359 (LDA $9359,X at $91AA/$91B0, X = 2 * channel); no sound ended on the noise channel in the recordings
-    .byte $30,$8D,$0C,$40,$20,$2F,$92,$60
+    LDA #$30                    ; 9209
+    STA NOISE_VOL               ; 920B
+    JSR ApuWriteDelay           ; 920E
+    RTS                         ; 9211
 SaveChannelStreamPos:
 ; ($F0)+Y+1 -> stream pointer $0525/$052B,X
     INY                         ; 9212
@@ -2247,13 +2350,19 @@ B11D_9574:
 B11D_9584:
     .byte $FB,$11,$12,$14,$12,$11,$10,$1F,$1E,$2D,$1E,$1F,$10,$FE,$FF
 B11D_9593:
-    .byte $0F,$00,$05,$20,$0C,$00,$00,$14,$0D,$00,$00,$14,$0E,$00,$00,$14
-    .byte $0F,$00,$00,$14,$0F,$00,$05,$20,$09,$00,$0D,$01,$0D,$00,$0E,$2C
-    .byte $0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C
-    .byte $0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C
-    .byte $0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$19,$2C,$0D,$00,$24,$2C
-    .byte $0D,$00,$2F,$2C,$0D,$00,$3A,$2C,$0D,$00,$3A,$2C,$0D,$00,$45,$2C
-    .byte $0D,$00,$50,$2C,$0D,$00,$5B,$2C,$0D,$00,$66,$2C,$0D,$00,$71,$2C
+    .byte $0F
+B11D_9594:
+    .byte $00
+B11D_9595:
+    .byte $05
+B11D_9596:
+    .byte $20,$0C,$00,$00,$14,$0D,$00,$00,$14,$0E,$00,$00,$14,$0F,$00,$00
+    .byte $14,$0F,$00,$05,$20,$09,$00,$0D,$01,$0D,$00,$0E,$2C,$0D,$00,$0E
+    .byte $2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E
+    .byte $2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E,$2C,$0D,$00,$0E
+    .byte $2C,$0D,$00,$0E,$2C,$0D,$00,$19,$2C,$0D,$00,$24,$2C,$0D,$00,$2F
+    .byte $2C,$0D,$00,$3A,$2C,$0D,$00,$3A,$2C,$0D,$00,$45,$2C,$0D,$00,$50
+    .byte $2C,$0D,$00,$5B,$2C,$0D,$00,$66,$2C,$0D,$00,$71,$2C
 B11D_9603:
     .byte $01,$45,$24,$21,$11,$FF
 B11D_9609:

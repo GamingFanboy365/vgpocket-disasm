@@ -1,5 +1,5 @@
 ; Fire Fight -- bank $063, file $0C6000-$0C7FFF, CPU $A000-$BFFF
-; code 5241 bytes, CPU data 1185, graphics 0, untouched 2090
+; code 5392 bytes, CPU data 1187, graphics 0, untouched 1956
 .segment "BANK_063"
 
     .byte $06
@@ -896,8 +896,10 @@ B063_A741:
     .addr B063_A74B             ; A741
     .byte $10,$02,$00,$00,$00,$00,$4B,$4C
 B063_A74B:
-    .byte $20,$94,$B1,$60
+    JSR ClearObjectBelowE0      ; A74B
+    RTS                         ; A74E
 B063_A74F:
+; data region $0C674F-$0C674F (table): first byte of a data block right after an RTS: the word at file $0C6497 points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr B063_A759             ; A74F
     .byte $10,$02,$00,$00,$00,$00,$4F,$50
 B063_A759:
@@ -1128,10 +1130,18 @@ B063_A8EF:
 ; data region $0C68EF-$0C68FD (table): bank 063 $A8EF-$A8FD: the object tables of type 15 ($0F), entry 15 (word at $A01F) of the type table $A001: group list $A8EF (word $A8F1), set list $A8F1 (word $A8F3), action list $A8F3 (one word, $A8F5) and the action-0 record $A8F5 (handler word $A8FE, ticks $10, 1 frame, speed bytes $00,$00,$80,$FF, frame $24), read by EVTCVTFun ($EA1A-$EA5E; the speed bytes by SetObjectSpeed $ED4D-$ED6B, the frame by EVTActFun $EB06) for a type-15 object; SpawnType0F ($B5D3, called at $B3DC by the type-13 hit code) creates one with action 0 and anim set 0, which did not happen in the recordings: $A8EF is flagged only as the discarded read after the RTS at $A8EE
     .byte $F1,$A8,$F3,$A8,$F5,$A8,$FE,$A8,$10,$01,$00,$00,$80,$FF,$24
 ; data region $0C68FE-$0C6906 (code): bank 063 $A8FE-$A906: start of the action-0 handler $A8FE of object type 15 (handler word of the record $A8F5): STX $05B2, LDA #$00, STA $08C0,X and the opcode of STA $0878,X at $A906; the rest is noted at $A907; EVTRunFun ($EAAD, JMP ($0004)) enters it for every type-15 object (created by SpawnType0F $B5D3, called at $B3DC), which did not happen in the recordings; $A906 is flagged only as the discarded read of the page-crossing branch at $A9F0
-    .byte $8E,$B2,$05,$A9,$00,$9D,$C0,$08,$9D
-; data region $0C6907-$0C6918 (code): the rest of the type-15 action-0 handler $A8FE (record $A8F5): the operand of STA $0878,X at $A906, LDA $08A8,X, CMP #$10, BCS $A918, JSR $EABB, LDA #$00, STA $0576, RTS; the handler is called through ObjHandler for every type-15 object
-    .byte $78,$08,$BD,$A8,$08,$C9,$10,$B0,$08,$20,$BB,$EA,$A9,$00,$8D,$76
-    .byte $05,$60
+    STX Unused05B2              ; A8FE
+    LDA #$00                    ; A901
+    STA ObjXHi,X                ; A903
+    STA ObjYHi,X                ; A906
+    LDA ObjXLo,X                ; A909
+    CMP #$10                    ; A90C
+    BCS B063_A918               ; A90E
+    JSR ClearObject             ; A910
+    LDA #$00                    ; A913
+    STA Item0DTaken             ; A915
+B063_A918:
+    RTS                         ; A918
 B063_A919:
 ; data region $0C6919-$0C6920 (table): the object tables of type 16 ($10): its set list $A919 (word $A91B), subset list $A91B (word $A91D) and action list $A91D (words $A921, $A972), read by EVTCVTFun ($EA1A-$EA46) for a type-16 object; SpawnType10 ($B62D, called by the type-13 hit code at $B3E4) creates it; no type-16 object was created in recorded play
     .addr B063_A91B             ; A919
@@ -1146,20 +1156,68 @@ B063_A921:
     .byte $08,$01,$00,$00,$00,$00,$FF
 B063_A92A:
 ; data region $0C692A-$0C6971 (code): the type-16 action-0 handler $A92A (word at $A921): JSR $EE94, BNE $A971, LDA $0576, BNE $A940, JSR $EABB, JSR $BA02, LDA #$4A, JSR $E1FE, RTS; $A940 copies Y from the object $05B2 and X + $10, then action 1 with conversion ($A962-$A96E), RTS $A971
-    .byte $20,$94,$EE,$D0,$42,$AD,$76,$05,$D0,$0C,$20,$BB,$EA,$20,$02,$BA
-    .byte $A9,$4A,$20,$FE,$E1,$60,$AC,$B2,$05,$B9,$A8,$08,$9D,$A8,$08,$C9
-    .byte $E0,$B0,$24,$B9,$60,$08,$18,$69,$10,$9D,$60,$08,$C9,$A0,$B0,$17
-    .byte $A9,$00,$9D,$C0,$08,$9D,$78,$08,$A9,$01,$9D,$18,$08,$BD,$28,$0A
-    .byte $29,$8F,$09,$A0,$9D,$28,$0A,$60
+    JSR CheckAnimLastTick       ; A92A
+    BNE B063_A971               ; A92D
+    LDA Item0DTaken             ; A92F
+    BNE B063_A940               ; A932
+    JSR ClearObject             ; A934
+    JSR SumState4UpWindowCounts ; A937
+    LDA #$4A                    ; A93A
+    JSR SetStateMajor           ; A93C
+    RTS                         ; A93F
+B063_A940:
+    LDY Unused05B2              ; A940
+    LDA ObjXLo,Y                ; A943
+    STA ObjXLo,X                ; A946
+    CMP #$E0                    ; A949
+    BCS B063_A971               ; A94B
+    LDA ObjYLo,Y                ; A94D
+    CLC                         ; A950
+    ADC #$10                    ; A951
+    STA ObjYLo,X                ; A953
+    CMP #$A0                    ; A956
+    BCS B063_A971               ; A958
+    LDA #$00                    ; A95A
+    STA ObjXHi,X                ; A95C
+    STA ObjYHi,X                ; A95F
+    LDA #$01                    ; A962
+    STA ObjAction,X             ; A964
+    LDA ObjConvert,X            ; A967
+    AND #$8F                    ; A96A
+    ORA #$A0                    ; A96C
+    STA ObjConvert,X            ; A96E
+B063_A971:
+    RTS                         ; A971
 B063_A972:
 ; data region $0C6972-$0C697B (table): the type-16 action-1 record $A972: handler word $A97C, ticks $02, count 2, flags, frames $25,$26; read by EVTCVTFun and EVTActFun (count 2) when a type-16 object is in action 1 (set at $A962)
     .addr B063_A97C             ; A972
     .byte $02,$02,$00,$00,$00,$00,$25,$26
 B063_A97C:
 ; data region $0C697C-$0C69AB (code): the type-16 action-1 handler $A97C (word at $A972): JSR $EE94, BNE $A99B, Y + 8 and X + $20 per call until Y >= $E0 or X >= $A0, then action 0 with conversion ($A99C-$A9AB), RTS
-    .byte $20,$94,$EE,$D0,$1A,$BD,$A8,$08,$18,$69,$08,$9D,$A8,$08,$C9,$E0
-    .byte $B0,$0E,$BD,$60,$08,$18,$69,$20,$9D,$60,$08,$C9,$A0,$B0,$01,$60
-    .byte $A9,$00,$9D,$18,$08,$BD,$28,$0A,$29,$8F,$09,$A0,$9D,$28,$0A,$60
+    JSR CheckAnimLastTick       ; A97C
+    BNE B063_A99B               ; A97F
+    LDA ObjXLo,X                ; A981
+    CLC                         ; A984
+    ADC #$08                    ; A985
+    STA ObjXLo,X                ; A987
+    CMP #$E0                    ; A98A
+    BCS B063_A99C               ; A98C
+    LDA ObjYLo,X                ; A98E
+    CLC                         ; A991
+    ADC #$20                    ; A992
+    STA ObjYLo,X                ; A994
+    CMP #$A0                    ; A997
+    BCS B063_A99C               ; A999
+B063_A99B:
+    RTS                         ; A99B
+B063_A99C:
+    LDA #$00                    ; A99C
+    STA ObjAction,X             ; A99E
+    LDA ObjConvert,X            ; A9A1
+    AND #$8F                    ; A9A4
+    ORA #$A0                    ; A9A6
+    STA ObjConvert,X            ; A9A8
+    RTS                         ; A9AB
 B063_A9AC:
     .addr B063_A9AE             ; A9AC
 B063_A9AE:
@@ -2295,7 +2353,7 @@ ClearObjectBelowE0Alt:
 B063_B317:
     RTS                         ; B317
 CheckType09Hit:
-; type 9 hit by class 2 (the pad-moved type 3) while $0580 is clear: sound $14, $B5BF, ClearObject (never run in testing)
+; type 9 hit by class 2 (the pad-moved type 3) while $0580 is clear: sound $14, $B5BF, ClearObject
     LDA BouncerLost             ; B318
     BNE B063_B33E               ; B31B
     LDA ObjHitBy,X              ; B31D
@@ -2378,7 +2436,7 @@ CheckType0CHit:
 B063_B3BB:
     RTS                         ; B3BB
 CheckType0DHit:
-; type $0D hit by class 2: sound $14, $0576 = $FF and other effects, ClearObject (never run in testing)
+; type $0D hit by class 2: sound $14, $0576 = $FF and other effects, ClearObject
     LDA BouncerLost             ; B3BC
     BNE B063_B3ED               ; B3BF
     LDA ObjHitBy,X              ; B3C1

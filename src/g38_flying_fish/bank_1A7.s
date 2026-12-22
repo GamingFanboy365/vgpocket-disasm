@@ -1,5 +1,5 @@
 ; Flying Fish -- bank $1A7, file $34E000-$34FFFF, CPU $E000-$FFFF
-; code 4103 bytes, CPU data 40, graphics 0, untouched 5381
+; code 4166 bytes, CPU data 39, graphics 0, untouched 5378
 .segment "BANK_1A7"
 
 ; data region $34E000-$34E000 (unused): bank 1A7 $E000: bank number byte ($0E, the bank's place in the module in 4 KB units; banks 1A4 and 1A5 start with $08 and $0A the same way); no instruction or recording reads it
@@ -76,9 +76,28 @@ LE063:
     JMP MapRowStrip             ; E072
 LE075:
 ; data region $34E075-$34E0A0 (code): return-to-menu stub: 44 bytes copied to $0100 by the loop at $E061 (X = 0 to $2B, LDA $E075,X) and run there by JMP $0100
-    .byte $68,$8D,$00,$41,$68,$8D,$0B,$41,$68,$8D,$0A,$41,$38,$E9,$02,$8D
-    .byte $09,$41,$38,$E9,$01,$8D,$08,$41,$38,$E9,$01,$8D,$07,$41,$68,$8D
-    .byte $1A,$20,$68,$8D,$18,$20,$A2,$FF,$9A,$6C,$FC,$FF
+    PLA                         ; E075
+    STA VT_OUTERBANK            ; E076
+    PLA                         ; E079
+    STA VT_PRG_SIZE             ; E07A
+    PLA                         ; E07D
+    STA VT_PRG_MIDDLE           ; E07E
+    SEC                         ; E081
+    SBC #$02                    ; E082
+    STA VT_PRG_C000             ; E084
+    SEC                         ; E087
+    SBC #$01                    ; E088
+    STA VT_PRG_A000             ; E08A
+    SEC                         ; E08D
+    SBC #$01                    ; E08E
+    STA VT_PRG_8000             ; E090
+    PLA                         ; E093
+    STA VT_CHR_MASK             ; E094
+    PLA                         ; E097
+    STA VT_CHR_VA18             ; E098
+    LDX #$FF                    ; E09B
+    TXS                         ; E09D
+    JMP (LFFFC)                 ; E09E
 ; data region $34E0A1-$34E0C7 (unused): code: five small routines for a byte stack at $0600 with pointer $0D (init $E0A1: $0D = $FF; push/pop with X at $E0A6/$E0AF, with Y at $E0B7/$E0C0), the same bytes as at $E001 in Bird Craze, Rainbows and Fungi; no JSR/JMP or pointer to them in the code banks (one word hit in graphics bank 1A3)
     .byte $A9,$FF,$85,$0D,$60,$A6,$0D,$CA,$9D,$00,$06,$86,$0D,$60,$A6,$0D
     .byte $BD,$00,$06,$E6,$0D,$60,$A4,$0D,$88,$99,$00,$06,$84,$0D,$60,$A4
@@ -1339,8 +1358,14 @@ SpawnObjectSlot17:
 ; data region $34EC5C-$34EC73 (unused): code: the spawn wrappers at $EC5C (slot 18: $06 = $12, $07 = $13, JSR SpawnObject / RTS) and $EC68 (slot 19), next to the used ones for slots 0, 1-16, 17 and 20; no JSR/JMP or pointer to $EC5C or $EC68 in the module's banks
     .byte $A9,$12,$85,$06,$A9,$13,$85,$07,$20,$80,$EC,$60,$A9,$13,$85,$06
     .byte $A9,$14,$85,$07,$20,$80,$EC,$60
+SpawnObjectSlot20:
 ; data region $34EC74-$34EC7F (code): code reachable from executed code but not decoded: JSR at $DA0E, reached by BNE fall-through at $D8EA
-    .byte $A9,$14,$85,$06,$A9,$15,$85,$07,$20,$80,$EC,$60
+    LDA #$14                    ; EC74
+    STA $06                     ; EC76
+    LDA #$15                    ; EC78
+    STA $07                     ; EC7A
+    JSR SpawnObject             ; EC7C
+    RTS                         ; EC7F
 SpawnObject:
     STX CurObjSlot              ; EC80
     LDX $06                     ; EC82
@@ -1679,9 +1704,10 @@ SetObjectChrBanks:
     LDA LaunchChrBase           ; F4C8
     ASL A                       ; F4CA
     CLC                         ; F4CB
-    .byte $69
-; data region $34F4CD-$34F4D2 (code): code reachable from executed code but not decoded: CLC fall-through at $F4CB, reached by BEQ fall-through at $F4C6
-    .byte $00,$18,$65,$00,$85,$00
+    ADC #$00                    ; F4CC
+    CLC                         ; F4CE
+    ADC $00                     ; F4CF
+    STA $00                     ; F4D1
 LF4D3:
     LDA Reg2010_Shadow          ; F4D3
     AND #$08                    ; F4D5
@@ -2400,5 +2426,6 @@ LFA50:
     RTS                         ; FA75
     .incbin "baserom.bin", $34FA76, $0584   ; 0% read by CPU
     .addr NMI                   ; FFFA
+LFFFC:
     .addr ProMain               ; FFFC
     .addr IRQ                   ; FFFE

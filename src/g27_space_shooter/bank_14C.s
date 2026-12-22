@@ -1,5 +1,5 @@
 ; Space Shooter -- bank $14C, file $298000-$299FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 7021, graphics 4, untouched 1169
+; code 0 bytes, CPU data 7714, graphics 4, untouched 476
 .segment "BANK_14C"
 
 ; data region $298000-$298000 (unused): bank 14C (at $A000): bank number byte $04 (the bank's index in the module, as in banks 14D-14F); never read in the recordings and no instruction has it as operand

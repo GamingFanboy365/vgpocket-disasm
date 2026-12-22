@@ -1,0 +1,96 @@
+; Matching Diamonds: verdicts on decoded code that no recording ran (see README.md)
+198774 198777 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+19883A 198844 dead ; read: sound driver: used only by sounds that no code of Matching Diamonds requests
+1988B2 1988B9 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+1988E2 198906 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+19890D 198915 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+198935 198945 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+198967 198970 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+1989A9 1989AB dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+1989D8 1989E6 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+1989EC 198A31 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+198A62 198A6A dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+198A76 198A82 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+198A87 198AB1 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+198AD4 198AD9 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+198AE2 198BCE dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+198C01 198CC0 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+198D45 198D4F dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+198D53 198D57 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+198D61 198D62 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+198DDC 198DDE dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+198DEF 198DF0 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+198DF3 198E21 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+198E2F 198E37 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+198E38 198E54 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+198EE0 198EE3 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+198EEA 198EF6 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+198F0E 198F16 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+198F5A 198FA0 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+198FA7 198FB8 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+198FB9 198FCC dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+198FF2 199003 dead ; read: sound driver pitch-envelope restart for bit 4 of SndChanMode; this copy of the driver has no code that sets the bit (no ORA #$10 in it)
+199003 199006 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+199035 199039 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+1990A8 1990B4 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+1990B9 1990BD dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+1990D9 1990DE dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+19912F 19915C dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+199165 199172 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+199176 199186 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+19919B 19923D dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+1992AE 1992B1 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+1992D1 1992DC dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+1992F6 199341 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+1993AD 1993B6 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+1993C6 1993D3 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+1993F8 199403 dead ; read: sound driver: stop request; the only one is made at power-on and replaced before the driver's first frame
+199403 199406 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+199409 199418 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+199422 199434 dead ; read: sound driver: no song or effect of Matching Diamonds uses this command or note type
+199454 19946B reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+19946B 19946E dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+19946E 199488 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+19948D 199497 reachable ; read: counts how long the power button is held down (up to 255 frames)
+1994C5 1994E2 reachable ; read: three minutes without a button press, the unit switches itself off
+19A10A 19A10D dead ; read: blocks a push to the left when the lift is above the tile, but on levels 4 and 5 every open cell to the right of the lift lies above its top stop, and on level 9 that side is wall
+19A14A 19A163 reachable ; read: Matching Diamonds: the held tile is pushed left at the lift, in levels 5 and 9
+19A5EF 19A5F2 reachable ; read: Matching Diamonds: the cursor is at the very left edge (X below 4) next to the buttons
+19A89D 19A8AC reachable ; forced: score passes 10,000 (score set to 9,900 in a save state); in play about level 7, since a level gives 1,000-2,500 points
+19A8AC 19A8B1 dead ; read: carry past 100,000, out of reach: 17 levels give at most 17,000 in bonus and about 100 points per tile
+19C24D 19C250 dead ; read: ReturnToTitleScreen: follows the call at $C24A, which never returns
+19C663 19C666 dead ; read: Matching Diamonds: lift direction neither 0 nor 1; only those two are ever stored
+19C766 19C769 undetermined ; read: Matching Diamonds: A pressed on a tile while a tile still slides left; whether the cursor code runs during a slide was not checked
+19C770 19C773 undetermined ; read: Matching Diamonds: A pressed on a tile while a tile still slides right; whether the cursor code runs during a slide was not checked
+19C87A 19C88B reachable ; forced: A held with the cursor on a cell through which a tile falls two cells picks it up in mid-air (board set up in a save state; needs a chain of matches in play)
+19CB18 19CB1B undetermined ; read: Matching Diamonds: remove step with an empty match list; whether it is entered without a match was not checked
+19CC86 19CC89 undetermined ; read: Matching Diamonds: B pressed for undo while a tile still slides left; whether the undo test runs during a slide was not checked
+19E039 19E06D dead ; read: nothing in Matching Diamonds calls, jumps to or points to this code (CopyMemory)
+19E0CF 19E0FD dead ; read: nothing in Matching Diamonds calls, jumps to or points to this code (UploadPaletteAlt)
+19E118 19E121 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+19E15E 19E17A dead ; read: nothing in Matching Diamonds calls, jumps to or points to this code (SetStateMajor)
+19E1E4 19E1EF reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+19E220 19E2C3 dead ; read: NmiVramBurst: needs the other side of the test at $E21E (LDA $87 / AND #$10), and $87 only ever holds $0
+19E2CA 19E2F9 dead ; read: UploadColumnFromStack: needs the other side of the test at $E2C8 (LDA $87 / AND #$20), and $87 only ever holds $0
+19E2F9 19E368 dead ; read: map column upload in the vertical blank: needs bit 5 of $87, which is only ever 0 in Matching Diamonds
+19E368 19E3CE dead ; read: nothing in Matching Diamonds calls, jumps to or points to this code (GetScrolledTileAddress)
+19E3E6 19E464 dead ; read: nothing in Matching Diamonds calls, jumps to or points to this code (Multiply8x8)
+19E488 19E490 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+19E4BB 19E4E2 dead ; read: nothing in Matching Diamonds calls, jumps to or points to this code
+19E53A 19E65F dead ; read: nothing in Matching Diamonds calls, jumps to or points to this code
+19E691 19E69B dead ; read: table index of 128 or more: the pointer table at $C001 has at most 4 entries
+19E812 19E841 dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+19EB3C 19ED1B dead ; read: nothing in Matching Diamonds calls, jumps to or points to this code (LoadMap)
+19ED29 19EF9A dead ; read: nothing in Matching Diamonds calls, jumps to or points to this code
+19F083 19F5C8 dead ; read: nothing in Matching Diamonds calls, jumps to or points to this code
+19F5E8 19F658 dead ; read: nothing in Matching Diamonds calls, jumps to or points to this code
+19F65B 19F698 dead ; read: nothing in Matching Diamonds calls, jumps to or points to this code
+19F69B 19F779 dead ; read: nothing in Matching Diamonds calls, jumps to or points to this code
+19F77A 19F85E dead ; read: nothing in Matching Diamonds calls, jumps to or points to this code (DrawObjects)
+19F87C 19F887 dead ; read: SetSpriteChrBanks: needs the other side of the test at $F87A (LDA $24 / AND #$08), and $24 only ever holds $0, $4, $6, $16, $40, $44, $46, $56
+19F8BD 19F975 dead ; read: nothing in Matching Diamonds calls, jumps to or points to this code (SetObjectPalettes)
+19FA9C 19FAA6 dead ; read: table index of 128 or more: the pointer table at $8001 has at most 50 entries
+19FBFF 19FC0B dead ; read: follows the call of the game's main routine, which never returns
+19FCAB 19FCBE dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+19FCBF 19FCE8 dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on
+19FCEE 19FD5C dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0

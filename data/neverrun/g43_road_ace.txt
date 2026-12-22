@@ -1,0 +1,88 @@
+; Road Ace: verdicts on decoded code that no recording ran (see README.md)
+39A480 39A483 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39A4B3 39A4B8 reachable ; read: sound driver: a less important effect is requested while effect $12 still plays
+39A5BE 39A5C5 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39A5EE 39A612 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39A619 39A621 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39A641 39A651 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39A673 39A67C dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39A6B5 39A6B7 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39A6E4 39A6F2 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39A6F8 39A73D dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39A76E 39A776 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39A782 39A78E dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39A793 39A7BD dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39A7E0 39A7E5 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39A7EE 39A8DA dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39A90D 39A9CC dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39A9E2 39A9E6 dead ; read: sound driver, stream bytes $F0-$FA in front of an instrument; none of the game's 6 sounds has them (all played in full in a 6502 interpreter)
+39AA51 39AA5B dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39AA5F 39AA63 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39AA6D 39AA6E dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39AAB9 39AABF dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39AAE8 39AAEA dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39AAFB 39AAFC dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39AAFF 39AB02 dead ; read: sound driver, triangle volume of $80 or more; none of the game's 6 sounds has it (all played in full in a 6502 interpreter)
+39AB02 39AB2D dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39AB3B 39AB43 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39AB44 39AB60 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39ABEC 39ABEF dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39ABF6 39AC02 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39AC1A 39AC22 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39AC66 39ACAC dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39ACB3 39ACC4 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39ACC5 39ACD8 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39ACFE 39AD12 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39AD41 39AD45 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39ADB4 39ADC0 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39ADC5 39ADC9 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39ADE5 39ADEA dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39AE3B 39AE68 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39AE71 39AE7E dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39AE82 39AE92 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39AEA7 39AF49 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39AFBA 39AFBD dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39B002 39B00E dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39B00E 39B04D dead ; read: sound driver, subroutine call in a stream; none of the game's 6 sounds has it (all played in full in a 6502 interpreter)
+39B0B9 39B0C2 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39B0D2 39B0DF dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39B12E 39B140 dead ; read: sound driver: no song or effect of Road Ace uses this command or note type
+39B160 39B177 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+39B177 39B17A dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+39B17A 39B194 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+39B199 39B1A3 reachable ; read: counts how long the power button is held down (up to 255 frames)
+39B1D1 39B1EE reachable ; read: three minutes without a button press, the unit switches itself off
+39C92F 39C932 reachable ; read: Road Ace: the player does not try again, the title comes back
+39CBAC 39CBB4 reachable ; forced: the 100th jump sets both counters back to zero (jump counter set to 99 in play)
+39CD0E 39CD18 reachable ; read: Road Ace: ten or more wins or attempts
+39CDE2 39CDE5 reachable ; read: Road Ace: the car stands still on the road or the ramp
+39D242 39D244 dead ; read: RecordCarPath: needs the other side of the test at $D240 (LDA $061C / LSR CMP #$E4), which the values stored by this game never give
+39D5D5 39D5F7 dead ; read: ReturnToMenu: needs the other side of the test at $9175 (LDA $0FF1 / CMP $0FF4), which the values stored by this game never give
+39D5F7 39D66F dead ; read: code that Road Ace would copy to $0100 to go back to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0
+39E039 39E06D dead ; read: nothing in Road Ace calls, jumps to or points to this code (CopyMemory)
+39E0CF 39E0FD dead ; read: nothing in Road Ace calls, jumps to or points to this code (UploadPaletteAlt)
+39E118 39E121 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+39E1AE 39E1BF dead ; read: BiosKeyFun: needs the other side of the test at $E1AC (LDA $49 / AND #$80), and $49 only ever holds $0
+39E1EB 39E1F6 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+39E220 39E287 dead ; read: ReadPadsViaIoPort: needs the other side of the test at $E1AC (LDA $49 / AND #$80), and $49 only ever holds $0
+39E28E 39E35E dead ; read: UploadMapRow: needs the other side of the test at $E28C (LDA $8B / AND #$10), and $8B only ever holds $0
+39E365 39E466 dead ; read: NmiVramBurstColumn: needs the other side of the test at $E363 (LDA $8B / AND #$20), and $8B only ever holds $0
+39E47E 39E4D4 dead ; read: nothing in Road Ace calls, jumps to or points to this code (Multiply8x8)
+39E4D8 39E4E0 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+39E50B 39E53F dead ; read: nothing in Road Ace calls, jumps to or points to this code
+39E55E 39E565 dead ; read: nothing in Road Ace calls, jumps to or points to this code (SetSprites8x8)
+39E5CF 39E5D9 dead ; read: table index of 128 or more: the pointer table at $C801 has at most 2 entries
+39E645 39E661 dead ; read: background bank correction for $2010 bit 4 off: the stage or map record always sets that bit
+39E72E 39E77C dead ; read: nametable layouts 1 to 3: every stage record of the game uses layout 0
+39EF1C 39F480 dead ; read: nothing in Road Ace calls, jumps to or points to this code
+39F49B 39F4E6 dead ; read: nothing in Road Ace calls, jumps to or points to this code
+39F501 39F688 dead ; read: nothing in Road Ace calls, jumps to or points to this code
+39F6E5 39F75D dead ; read: map code that nothing in Road Ace calls or points to
+39F75D 39F7BB dead ; read: nothing in Road Ace calls, jumps to or points to this code (SetMetatileAttribute)
+39F96D 39FA51 dead ; read: nothing in Road Ace calls, jumps to or points to this code (DrawObjects)
+39FA6F 39FA7A dead ; read: SetSpriteChrBanks: needs the other side of the test at $FA6D (LDA $24 / AND #$08), and $24 only ever holds $0, $4, $16, $40, $44, $56
+39FAB0 39FB68 dead ; read: nothing in Road Ace calls, jumps to or points to this code (SetObjectPalettes)
+39FC8F 39FC99 dead ; read: table index of 128 or more: the pointer table at $8001 has at most 32 entries
+39FE04 39FE10 dead ; read: follows the call of the game's main routine, which never returns
+39FEB6 39FEC9 dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+39FECA 39FEF3 dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on

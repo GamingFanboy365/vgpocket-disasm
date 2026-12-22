@@ -1,5 +1,5 @@
 ; Smash Ball -- bank $125, file $24A000-$24BFFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 4036, graphics 0, untouched 4156
+; code 0 bytes, CPU data 4211, graphics 0, untouched 3981
 .segment "BANK_125"
 
     .incbin "baserom.bin", $24A000, $1000   ; 78% read by CPU

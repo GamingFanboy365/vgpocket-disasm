@@ -1,0 +1,109 @@
+; Dragon's Tail: verdicts on decoded code that no recording ran (see README.md)
+33804C 33804F dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+33807F 338084 reachable ; read: sound driver: a less important effect is requested while effect $20 still plays
+33818A 338191 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+3381BA 3381DE dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+3381E5 3381ED dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+33820C 33821D dead ; read: sound driver, waiting for the next volume step and note echo; none of the game's 8 sounds uses them (all played in full in a 6502 interpreter)
+33823F 338248 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+338281 338283 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+3382B0 3382B4 dead ; read: sound driver, volume held at 1 by the volume limit; none of the game's 8 sounds gets there (all played in full in a 6502 interpreter)
+3382C4 338309 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+33833A 338342 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+33834E 33835A dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+33835F 338389 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+33839F 3383A2 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+3383AC 3383B1 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+3383BA 3384A6 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+3384D9 338598 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+3385AE 3385B6 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+3385C2 3385C5 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+338610 338627 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+33862B 33862F dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+338639 33863A dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+338685 33868B dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+3386B4 3386B6 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+3386C7 3386C8 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+3386CB 3386F9 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+338710 33872C dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+3387B8 3387BB dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+3387C2 3387CE dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+3387E6 3387EE dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+338832 338878 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+33887F 338890 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+338891 3388A4 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+3388CA 3388DE dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+33890D 338911 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+338980 33898C dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+338991 338995 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+3389B1 3389B6 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+338A07 338A34 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+338A4E 338A5E dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+338A73 338B24 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+338B4A 338B94 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+338B9D 338C19 dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+338C85 338C8E dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+338C9E 338CAB dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+338CFA 338D0C dead ; read: sound driver: no song or effect of Dragon's Tail uses this command or note type
+338D2C 338D43 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+338D43 338D46 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+338D46 338D60 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+338D65 338D6F reachable ; read: counts how long the power button is held down (up to 255 frames)
+338D9D 338DBA reachable ; read: three minutes without a button press, the unit switches itself off
+33BB24 33BB25 dead ; read: Dragon's Tail: object type 4 is never created
+33BB3B 33BB42 reachable ; forced: Dragon's Tail: in the first stage object type 9 takes the place of type 5; when its pictures are over, state $40 follows
+33BE2E 33BE79 reachable ; forced: Dragon's Tail: in the first stage object type 9 takes the place of type 5; when its pictures are over, state $40 follows
+33BE8B 33BEA9 reachable ; forced: Dragon's Tail: in the first stage object type 9 takes the place of type 5; when its pictures are over, state $40 follows
+33C812 33C822 dead ; read: corner tiles for a segment that moves away from both neighbours; a corner is always entered along one of its two sides
+33C839 33C83D dead ; read: corner tiles for a segment that moves away from both neighbours; a corner is always entered along one of its two sides
+33C845 33C84D dead ; read: corner tiles for a segment that moves away from both neighbours; a corner is always entered along one of its two sides
+33C855 33C85D dead ; read: corner tiles for a segment that moves away from both neighbours; a corner is always entered along one of its two sides
+33CA6F 33CA72 reachable ; read: Dragon's Tail: the dragon runs into its own body
+33CB88 33CB8B reachable ; read: Dragon's Tail: the random place for a new flame already holds a flame
+33CBBF 33CBC2 reachable ; read: Dragon's Tail: the random place for a new flame is right in front of the dragon
+33CBD0 33CBEE dead ; read: the place for a new flame is compared with the old flame, but the flame list is always emptied first
+33CC1C 33CC21 reachable ; read: Dragon's Tail: a further flame is entered in the flame list
+33D04B 33D051 reachable ; forced: the last flame of stage 20 is eaten (stage number and flame count set in play)
+33D8D3 33D908 dead ; read: nothing in Dragon's Tail calls, jumps to or points to this code
+33D953 33D95A dead ; read: StateMajor3: entry of the jump table at $D918 for an index that never comes up
+33D95E 33D9FA dead ; read: start state of a scrolling demo (state $30/$31), a leftover of the shared kernel: nothing sets state $30
+33DA05 33DA07 dead ; read: StateMajor5: entry of the jump table at $D918 for an index that never comes up
+33DA39 33DA43 dead ; read: table index of 128 or more: the pointer table at $D729 has at most 3 entries
+33DA93 33DAA9 dead ; read: background bank correction for $2010 bit 4 on: no stage or map record of the game sets that bit
+33DBE8 33DBF0 dead ; read: DrawNametablesLayout2: entry of the jump table at $DBB1 for an index that never comes up
+33DBF0 33DC07 dead ; read: Dragon's Tail: nametable layout that no stage record of the game uses
+33DC07 33DC17 dead ; read: nametable layout 0: no stage record of the game uses it
+33DD5D 33DEEF dead ; read: nothing in Dragon's Tail calls, jumps to or points to this code (QueueScreenBlockX2_2)
+33E039 33E06D dead ; read: nothing in Dragon's Tail calls, jumps to or points to this code (CopyMemory)
+33E0CF 33E0FD dead ; read: nothing in Dragon's Tail calls, jumps to or points to this code (UploadPaletteAlt)
+33E118 33E121 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+33E165 33E17A dead ; read: nothing in Dragon's Tail calls, jumps to or points to this code (NextStateMajor)
+33E1E6 33E1F1 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+33E222 33E2C5 dead ; read: NmiVramBurst: needs the other side of the test at $E220 (LDA $87 / AND #$10), and $87 only ever holds $0
+33E2CC 33E2FB dead ; read: UploadMapColumn: needs the other side of the test at $E2CA (LDA $87 / AND #$20), and $87 only ever holds $0
+33E2FB 33E36A dead ; read: map column upload in the vertical blank: needs bit 5 of $87, which is only ever 0 in Dragon's Tail
+33E36A 33E3D0 dead ; read: nothing in Dragon's Tail calls, jumps to or points to this code (GetScrolledTileAddress)
+33E3EC 33E3F4 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+33E3FA 33E410 dead ; read: nothing in Dragon's Tail calls, jumps to or points to this code (Multiply8x8)
+33E42D 33E431 dead ; read: division step for a remainder of 256 or more: every divisor the game uses is below 128
+33E437 33E444 dead ; read: division step for a remainder of 256 or more: every divisor the game uses is below 128
+33E450 33E47C dead ; read: nothing in Dragon's Tail calls, jumps to or points to this code
+33E8FB 33E91E dead ; read: nothing in Dragon's Tail calls, jumps to or points to this code
+33E922 33E923 dead ; read: early return of EVTCVTFun when a slot has no action change pending; its only caller already tests the same bit
+33E93B 33E945 dead ; read: table index of 128 or more: the pointer table at $B801 has at most 10 entries
+33E97A 33E981 dead ; read: action number of 128 or more: no object type has that many actions
+33EA54 33EA5B reachable ; forced: an object shown after stage 20 has bit 3 set in its sprite attribute (stage number and flame count set in play)
+33EC9A 33EC9F dead ; read: negative speed: no action record this game uses has one
+33ECB2 33ECB7 dead ; read: negative speed: no action record this game uses has one
+33ED51 33ED55 reachable ; read: Dragon's Tail: the first slot of the range is taken when an object is spawned
+33EE76 33EE77 dead ; read: nothing in Dragon's Tail calls, jumps to or points to this code
+33EE9D 33EE9E dead ; read: nothing in Dragon's Tail calls, jumps to or points to this code
+33F0C8 33F12F dead ; read: nothing in Dragon's Tail calls, jumps to or points to this code
+33F49D 33F4BD dead ; read: Dragon's Tail: object position relative to the camera; every object type the game creates sets bit 7 of $0664 on its first frame and is placed on the screen directly
+33F501 33F50B dead ; read: table index of 128 or more: the pointer table at $C001 has at most 18 entries
+33F582 33F58D dead ; read: sprite tile base for graphics mode bit 3; no stage record of the game sets that bit
+33F6C0 33F6C5 undetermined ; read: hides a sprite tile that wraps round the side of the screen; whether a sprite comes close enough to the edge was not settled
+33F7E4 33F84A dead ; read: nothing in Dragon's Tail calls, jumps to or points to this code (CopyPaletteBlock)
+33FAAA 33FABD dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+33FABE 33FAE7 dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on
+33FAED 33FB5B dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0

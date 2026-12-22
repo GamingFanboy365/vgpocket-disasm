@@ -1,5 +1,5 @@
 ; Paint -- bank $1C2, file $384000-$385FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 0, graphics 1952, untouched 6240
+; code 0 bytes, CPU data 0, graphics 2016, untouched 6176
 .segment "BANK_1C2"
 
     .byte $00,$00,$03,$00,$0F,$00,$0B,$00,$1F,$00,$1F,$00,$1F,$00,$1F,$00
@@ -35,4 +35,4 @@
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 ; data region $384200-$3847FF (unused): not tiles: leftover x86 real-mode machine code in the unused rest of the first sprite page, stored in the 16-byte interleave (tools/leftovers.py deint(data, 16)): after de-interleaving, 13 function prologues 55 8B EC (push bp / mov bp,sp) and 13 endings 5D CB (pop bp / retf), no text. No sprite frame uses these tile positions, and no recording reads or fetches them ($384000-$3841FF before it and $384800 on are displayed tiles)
-    .incbin "baserom.bin", $384200, $1E00   ; 20% drawn as graphics
+    .incbin "baserom.bin", $384200, $1E00   ; 21% drawn as graphics

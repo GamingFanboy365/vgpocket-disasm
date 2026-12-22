@@ -1,5 +1,5 @@
 ; Bulls-eye -- bank $1AF, file $35E000-$35FFFF, CPU $E000-$FFFF
-; code 5309 bytes, CPU data 87, graphics 4, untouched 5356
+; code 5328 bytes, CPU data 87, graphics 4, untouched 5356
 .segment "BANK_1AF"
 
 ; data region $35E000-$35E000 (unused): bank 1AF $E000: bank number byte $0E (twice the bank's place in the module, like $02 at 1A9:$A000, $06 at 1AB:$8000 and $0A at 1AD:$8000), before the zero bytes at $E001; no instruction operand reads $E000 (the $00 $E0 pairs in banks 1A9-1AF are inside the data table at $A511 and graphics)
@@ -1416,8 +1416,14 @@ SpawnObjectSlot12:
 ; data region $35EB50-$35EB67 (unused): two spawn wrappers that nothing calls, next to the live SpawnObject wrappers: $EB50 (slot 13: $06 = $0D, $07 = $0E, JSR SpawnObject) and $EB5C (slot 14); no JSR/JMP operand, word or immediate pair for them in banks 1A9-1AF
     .byte $A9,$0D,$85,$06,$A9,$0E,$85,$07,$20,$74,$EB,$60,$A9,$0E,$85,$06
     .byte $A9,$0F,$85,$07,$20,$74,$EB,$60
+SpawnObjectSlot15:
 ; data region $35EB68-$35EB73 (code): code reachable from executed code but not decoded: JSR at $DA0E, reached by BNE fall-through at $D8EA
-    .byte $A9,$0F,$85,$06,$A9,$10,$85,$07,$20,$74,$EB,$60
+    LDA #$0F                    ; EB68
+    STA $06                     ; EB6A
+    LDA #$10                    ; EB6C
+    STA $07                     ; EB6E
+    JSR SpawnObject             ; EB70
+    RTS                         ; EB73
 SpawnObject:
     STX CurObjSlot              ; EB74
     LDX $06                     ; EB76
@@ -2260,9 +2266,10 @@ SetObjectChrBanks:
     LDA LaunchChrBase           ; F3BC
     ASL A                       ; F3BE
     CLC                         ; F3BF
-    .byte $69
-; data region $35F3C1-$35F3C6 (code): code reachable from executed code but not decoded: CLC fall-through at $F3BF, reached by BEQ fall-through at $F3BA
-    .byte $01,$18,$65,$00,$85,$00
+    ADC #$01                    ; F3C0
+    CLC                         ; F3C2
+    ADC $00                     ; F3C3
+    STA $00                     ; F3C5
 LF3C7:
     LDA Reg2010_Shadow          ; F3C7
     AND #$08                    ; F3C9

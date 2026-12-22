@@ -1,5 +1,5 @@
 ; Lawn Gems -- bank $1EC, file $3D8000-$3D9FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 5681, graphics 0, untouched 2511
+; code 0 bytes, CPU data 6329, graphics 0, untouched 1863
 .segment "BANK_1EC"
 
     .incbin "baserom.bin", $3D8000, $1000   ; 100% read by CPU

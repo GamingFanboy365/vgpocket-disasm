@@ -168,7 +168,7 @@
 0940-0951 CrateYFrac ; falling crates: Y fraction, MoveFallingCrates adds FallSpeedFrac
 0952-0963 CrateFalling ; falling crates: 1 while falling (UpdateGrabberDrop sets the column's slot, or slot + 9 when it is busy); cleared on landing, on hitting the player or a thrown crate
 0915 FallSpeed ; falling crate speed, whole pixels: InitGameVariables 1, UpdateFallingCrates 2 from level 6 on
-0916 FallSpeedFrac ; falling crate speed, fraction: InitGameVariables $36, UpdateFallingCrates $00/$80 by level
+0916 FallSpeedFrac ; falling crate speed, fraction: InitGameVariables $36, UpdateFallingCrates $80 from level 2 on ($00 is in dead code)
 0910 PlayerAirborne ; 1 while the player jumps or falls (B button, walking off a stack); MovePlayerRight clears it on landing; blocks picking up and pushing
 0911 PlayerSpeedY ; player vertical speed: $FD (or $FC with an item) on a jump, 1 when walking off or hit from below; +carry of PlayerYFrac each frame
 0967 PlayerYFrac ; gravity fraction: MovePlayerRight adds $38 and carries into PlayerSpeedY

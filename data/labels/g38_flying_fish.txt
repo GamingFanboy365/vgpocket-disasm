@@ -14,7 +14,7 @@
 1A7 F891 AllEVTPosiFun ; evidence: same as AllEVTPosiFun in other modules; EVTPosiFun for 21 slots with $09E3 bit 6
 1A7 F8BD AllEVTRunFunFrom1 ; evidence: same as AllEVTRunFunFrom1 in other modules; slots 1-20, bank $0B72,X mapped, EVTRunFun
 1A6 D37F UpdateMapScroll ; evidence: same start as UpdateMapScroll in other modules (returns unless $87 = 0); called from ProMainLoop
-1A6 D8E6 SpawnMapListObjects ; evidence: same start as SpawnMapListObjects in other modules (only when $87 = $80; body never logged as run)
+1A6 D8E6 SpawnMapListObjects ; evidence: same start as SpawnMapListObjects in other modules (only when $87 = $80; the body is dead code)
 1A6 DA29 HitCenterOfX ; evidence: same as HitCenterOfX in other modules: JSR HitCenterYOfX, JSR HitCenterXOfX
 1A6 DA30 HitCenterYOfX ; evidence: hitbox centre from $0B48/$0B1E and Y $0854/$0869 of object X into $0E/$12
 1A6 DA58 HitCenterXOfX ; evidence: hitbox centre from $0B5D/$0B33 and X $0893/$08A8 of object X into $10/$14

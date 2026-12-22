@@ -1,0 +1,98 @@
+; Paddle Ball: verdicts on decoded code that no recording ran (see README.md)
+1B804C 1B804F dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B807F 1B8084 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B8112 1B811C dead ; read: sound driver: used only by sounds that no code of Paddle Ball requests
+1B8142 1B8163 dead ; read: nothing in Paddle Ball calls, jumps to or points to this code
+1B818A 1B8191 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B81BA 1B81DE dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B81E5 1B81ED dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B820D 1B821D dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B823F 1B8248 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B8281 1B8283 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B82B0 1B82BE dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B82C4 1B8309 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B833A 1B8342 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B834E 1B835A dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B835F 1B8389 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B83AC 1B83B1 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B83BA 1B84A6 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B84D9 1B8598 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B85AE 1B85B6 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B85C2 1B85C5 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B85DB 1B85E3 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B8610 1B862F dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B8633 1B863A dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B8685 1B868B dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B86B4 1B86B6 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B86C7 1B86C8 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B86CB 1B86F9 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B8707 1B870F dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B8710 1B872C dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B87B8 1B87BB dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B87C2 1B87CE dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B87E6 1B87EE dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B8832 1B8878 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B887F 1B8890 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B8891 1B88A4 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B88CA 1B88DE dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B890D 1B8911 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B8980 1B898C dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B8991 1B8995 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B89B1 1B89B6 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B8A07 1B8A34 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B8A3D 1B8A4A dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B8A4E 1B8A5E dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B8A73 1B8B24 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B8B4A 1B8B94 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B8B9D 1B8C19 dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B8C85 1B8C8E dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B8C9E 1B8CAB dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B8CFA 1B8D0C dead ; read: sound driver: no song or effect of Paddle Ball uses this command or note type
+1B8D2C 1B8D43 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+1B8D43 1B8D46 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+1B8D46 1B8D60 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+1B8D65 1B8D6F reachable ; read: counts how long the power button is held down (up to 255 frames)
+1B8D9D 1B8DBA reachable ; read: three minutes without a button press, the unit switches itself off
+1BC496 1BC499 dead ; read: GameMain: follows the call at $C493, which never returns
+1BC5DA 1BC683 dead ; read: two wait-screen routines ($C5DA, $C621) that nothing calls or points to.
+1BC8E0 1BC8E3 dead ; read: follows the banner call after the eighth task, which starts the next game from inside and never returns.
+1BCCD2 1BCD06 dead ; read: SetNewBallColour: needs the other side of the test at $CCD0 (LDA $0645 / CMP #$06), and $0645 only ever holds $0, $7, $9, $D, $F, $11, $17, $18, $1F
+1BCD06 1BCD0E dead ; read: Paddle Ball: colour pattern 6, which no level uses
+1BCD0E 1BCD1A dead ; read: SetNewBallColour: needs the other side of the test at $CCD0 (LDA $0645 / CMP #$06), and $0645 only ever holds $0, $7, $9, $D, $F, $11, $17, $18, $1F
+1BCF17 1BCF25 dead ; read: Paddle Ball: ball path command 1 (left); only path 0 is used and its records hold no such command
+1BCF25 1BCF30 dead ; read: Paddle Ball: movement path command 1, which no path of the game uses
+1BD1C6 1BD1EA dead ; read: catches a ball of colour 1 in the second bottle of task 5, but that task's colour list (0, 2, 3, 2, 0) has no colour 1.
+1BD332 1BD353 dead ; read: catches a ball of colour 1 in the fourth bottle of task 5, a colour that task never lets out.
+1BD8B9 1BD8BC dead ; read: follows the JSR that starts the next game from inside ($D8B6), which never returns.
+1BE039 1BE06D dead ; read: nothing in Paddle Ball calls, jumps to or points to this code (CopyMemory)
+1BE0CF 1BE0FD dead ; read: nothing in Paddle Ball calls, jumps to or points to this code (UploadPaletteAlt)
+1BE103 1BE148 dead ; read: FlushVramQueue: needs the other side of the test at $E101 (LDY $2C / CPY $2D), and $2C only ever holds $0
+1BE15E 1BE17A dead ; read: nothing in Paddle Ball calls, jumps to or points to this code (SetStateMajor)
+1BE1E4 1BE1EF reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+1BE220 1BE2C3 dead ; read: NmiVramBurst: needs the other side of the test at $E21E (LDA $87 / AND #$10), and $87 only ever holds $0
+1BE2CA 1BE2F9 dead ; read: NmiVramBurstColumn: needs the other side of the test at $E2C8 (LDA $87 / AND #$20), and $87 only ever holds $0
+1BE2F9 1BE368 dead ; read: map column upload in the vertical blank: needs bit 5 of $87, which is only ever 0 in Paddle Ball
+1BE368 1BE3CE dead ; read: nothing in Paddle Ball calls, jumps to or points to this code (GetScrolledTileAddress)
+1BE3E6 1BE464 dead ; read: nothing in Paddle Ball calls, jumps to or points to this code (Multiply8x8)
+1BE488 1BE490 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+1BE4BB 1BE4E2 dead ; read: nothing in Paddle Ball calls, jumps to or points to this code
+1BE53A 1BE65F dead ; read: nothing in Paddle Ball calls, jumps to or points to this code
+1BE691 1BE69B dead ; read: table index of 128 or more: the pointer table at $C001 has at most 8 entries
+1BE6EB 1BE701 dead ; read: LoadStage: needs the other side of the test at $E6E9 (LDA $24 / AND #$10), and $24 only ever holds $0, $4, $6, $48, $4C, $4E
+1BE7F3 1BE841 dead ; read: nametable layouts 1 to 3: every stage record of the game uses layout 0
+1BE8F3 1BEB18 dead ; read: nothing in Paddle Ball calls, jumps to or points to this code (QueueScreenBlock)
+1BEB3C 1BED14 dead ; read: nothing in Paddle Ball calls, jumps to or points to this code (LoadMap)
+1BED22 1BEF93 dead ; read: nothing in Paddle Ball calls, jumps to or points to this code
+1BF07C 1BF5C1 dead ; read: nothing in Paddle Ball calls, jumps to or points to this code
+1BF5E1 1BF651 dead ; read: nothing in Paddle Ball calls, jumps to or points to this code
+1BF654 1BF691 dead ; read: nothing in Paddle Ball calls, jumps to or points to this code
+1BF694 1BF772 dead ; read: nothing in Paddle Ball calls, jumps to or points to this code
+1BF773 1BF857 dead ; read: nothing in Paddle Ball calls, jumps to or points to this code (DrawObjects)
+1BF886 1BF894 dead ; read: sprite bank correction for $2010 bit 3 off: the game sets that bit at the start and never clears it
+1BF8B6 1BF96E dead ; read: nothing in Paddle Ball calls, jumps to or points to this code (SetObjectPalettes)
+1BF9AC 1BF9B1 undetermined ; read: hides a sprite tile that wraps round the side of the screen; whether a sprite comes close enough to the edge was not settled
+1BFA95 1BFA9F dead ; read: table index of 128 or more: the pointer table at $8001 has at most 55 entries
+1BFBF8 1BFC04 dead ; read: follows the call of the game's main routine, which never returns
+1BFCA4 1BFCB7 dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+1BFCB8 1BFCE1 dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on
+1BFCE7 1BFD55 dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0

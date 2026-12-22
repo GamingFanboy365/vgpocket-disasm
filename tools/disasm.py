@@ -109,6 +109,17 @@ def dummy_read(R, f):
     p = f - 2
     return bool(R.flags[p] & 1 and R.rom[p] in m6502.OPS and m6502.OPS[R.rom[p]][0] in BRANCH)
 
+def region_code():
+    """bytes that data/regions identifies as code (KIND code), and gaps of up to three bytes
+    between two such lines: the log has a read there (an operand or a discarded read), but
+    the evidence of the lines is that execution runs through"""
+    rng = sorted((a, b) for a, (b, k, _) in _read_region_notes().items() if k == 'code')
+    out = set(); last = None
+    for a, b in rng:
+        out.update(range(last if last is not None and a - last <= 3 else a, b))
+        last = b
+    return out
+
 def analyse(R, mods, owner, origins):
     code = {}           # file offset -> (mn, mode, arg, size)
     entry_why = {}
@@ -135,6 +146,7 @@ def analyse(R, mods, owner, origins):
                 if a >= 0xC000: seeds.append(m['fixed'] + a - 0xC000)
     for off, why in symbols.extra_entries(bytes(R.rom)):
         seeds.append(off)
+    ok = region_code()
     inline_jsr = set()
     jtables = {}        # file offset of JSR JumpTableA -> [(word file offset, target file offset, target cpu)]
     def run(work):
@@ -155,8 +167,10 @@ def analyse(R, mods, owner, origins):
           mn, mode, arg, n = d
           # refuse to decode over bytes the CDL saw only as data
           # (except a read the 6502 makes and discards, see dummy_read)
+          # and except in code that data/regions identifies
           if any(R.flags[off + k] & 4 and not R.flags[off + k] & 3 and
-                 not dummy_read(R, off + k) for k in range(n)): continue
+                 not dummy_read(R, off + k) for k in range(n)) and \
+             not any(off + k in ok for k in range(n)): continue
           # refuse overlaps with already decoded instructions
           if any((off + k) in code for k in range(1, n)) or any((off - k) in code and code[off - k][3] > k for k in (1, 2)):
               continue
@@ -180,6 +194,13 @@ def analyse(R, mods, owner, origins):
           if fall:
               work.append(off + n)
     run(list(seeds))
+    # code of data/regions that the flow does not lead to (behind a jump table that is cut
+    # short, or called by nothing): an instruction starts at the start of each stretch of it
+    # and after each instruction there
+    todo = sorted(ok)
+    covered = lambda f: any(f - k in code and code[f - k][3] > k for k in (0, 1, 2))
+    for i, f in enumerate(todo):
+        if not covered(f) and (i == 0 or todo[i - 1] != f - 1 or covered(f - 1)): run([f])
     # library routines linked into a game but never called: where never-touched
     # bytes in a fixed bank equal the first 12 bytes of a routine decoded
     # elsewhere (a JSR/JMP target), decode from there too.  Repeat while that

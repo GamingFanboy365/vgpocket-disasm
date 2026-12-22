@@ -1,5 +1,5 @@
 ; Fun Moves -- bank $0FE, file $1FC000-$1FDFFF, CPU $C000-$DFFF
-; code 4760 bytes, CPU data 633, graphics 0, untouched 6252
+; code 4872 bytes, CPU data 633, graphics 0, untouched 6252
 .segment "BANK_0FE"
 
     .byte $1C
@@ -177,17 +177,40 @@ State30:
     STA SpawnAnimSet            ; C307
     LDA #$00                    ; C30A
     STA SpawnAngle              ; C30C
-    .byte $A9
-; data region $1FC310-$1FC35E (code): code that decoded code at $C30C (bank 0FE) branches, falls or calls into; not decoded by disasm.py
-    .byte $8A,$8D,$06,$0C,$A9,$00,$8D,$07,$0C,$A9,$30,$8D,$08,$0C,$A9,$00
-    .byte $8D,$09,$0C,$A9,$00,$8D,$0A,$0C,$A9,$00,$8D,$0B,$0C,$A9,$FF,$8D
-    .byte $0C,$0C,$A9,$00,$8D,$0D,$0C,$A9,$02
+    LDA #$8A                    ; C30F
+    STA SpawnY                  ; C311
+    LDA #$00                    ; C314
+    STA SpawnYHi                ; C316
+    LDA #$30                    ; C319
+    STA SpawnX                  ; C31B
+    LDA #$00                    ; C31E
+    STA SpawnXHi                ; C320
+    LDA #$00                    ; C323
+    STA SpawnHitClass           ; C325
+    LDA #$00                    ; C328
+    STA SpawnFlags              ; C32A
+    LDA #$FF                    ; C32D
+    STA SpawnHealth             ; C32F
+    LDA #$00                    ; C332
+    STA SpawnDamage             ; C334
+    LDA #$02                    ; C337
 LC339:
-    .byte $8D
-LC33A:
-    .byte $0E,$0C,$A9,$00,$8D,$0F,$0C,$A9,$22,$8D,$10,$0C,$A9,$00,$8D,$11
-    .byte $0C,$A9,$02,$85,$04,$A9,$0C,$85,$05,$20,$24,$EE,$20,$2A,$ED,$A9
-    .byte $04,$8D,$DF,$0C,$60
+    STA SpawnProBank            ; C339
+    LDA #$00                    ; C33C
+    STA SpawnFrameBank          ; C33E
+    LDA #$22                    ; C341
+    STA SpawnSpriteAttr         ; C343
+    LDA #$00                    ; C346
+    STA SpawnByte15             ; C348
+    LDA #$02                    ; C34B
+    STA $04                     ; C34D
+    LDA #$0C                    ; C34F
+    STA $05                     ; C351
+    JSR EmptyRoutine            ; C353
+    JSR SpawnObjectSlots1to13   ; C356
+    LDA #$04                    ; C359
+    STA SndRequest              ; C35B
+    RTS                         ; C35E
 State31:
     RTS                         ; C35F
 StateMajor4:
@@ -959,7 +982,7 @@ LoadMap:
     BCC LC8B1                   ; C8A5
     LDA LC339,Y                 ; C8A7
     STA $04                     ; C8AA
-    LDA LC33A,Y                 ; C8AC
+    LDA LC339+1,Y               ; C8AC
     STA $05                     ; C8AF
 LC8B1:
     LDY #$00                    ; C8B1
@@ -1577,7 +1600,7 @@ LCCE8:
     .byte $A5,$04,$18,$65,$69,$85,$04,$A5,$05,$18,$69,$7C,$85,$05,$68,$A0
     .byte $00,$91,$04,$68,$A0,$20,$91,$04,$60
 UpdateMapScroll:
-; only while $87 = $80 (the body never ran in testing): MapRom8000, UpdateScreenScrollFlags, ApplyMapScroll, the DrawMapEdge routines, then the speeds $7E/$7F added to the camera $8C-$8F
+; only while $87 = $80 (never: the body is dead code): MapRom8000, UpdateScreenScrollFlags, ApplyMapScroll, the DrawMapEdge routines, then the speeds $7E/$7F added to the camera $8C-$8F
     LDA MapScrollRequest        ; CDD2
     CMP #$00                    ; CDD4
     BEQ LCE34                   ; CDD6
@@ -2351,7 +2374,7 @@ LD328:
 LD338:
     RTS                         ; D338
 SpawnMapObjects:
-; only while $87 = $80 (not decoded, never ran): copies 16-byte object records of map $5C to $0C02-$0C11 and spawns those at the camera position $8C-$8F
+; only while $87 = $80 (never: dead code): copies 16-byte object records of map $5C to $0C02-$0C11 and spawns those at the camera position $8C-$8F
     LDA MapScrollRequest        ; D339
     CMP #$80                    ; D33B
     BNE LD338                   ; D33D
@@ -2369,7 +2392,7 @@ LD346:
     BCC LD360                   ; D354
     LDA LC339,Y                 ; D356
     STA $02                     ; D359
-    LDA LC33A,Y                 ; D35B
+    LDA LC339+1,Y               ; D35B
     STA $03                     ; D35E
 LD360:
     LDY #$04                    ; D360
@@ -2603,9 +2626,14 @@ HitCenterXOfY:
     LDA ObjXHi,Y                ; D515
     SBC #$00                    ; D518
     STA $03                     ; D51A
-    .byte $A5
-; data region $1FD51D-$1FD529 (code): code that decoded code at $D51A (bank 0FE) branches, falls or calls into; not decoded by disasm.py
-    .byte $02,$18,$65,$04,$85,$02,$A5,$03,$69,$00,$85,$03,$60
+    LDA $02                     ; D51C
+    CLC                         ; D51E
+    ADC $04                     ; D51F
+    STA $02                     ; D521
+    LDA $03                     ; D523
+    ADC #$00                    ; D525
+    STA $03                     ; D527
+    RTS                         ; D529
 TestHitOverlap:
     LDA $0E                     ; D52A
     CLC                         ; D52C
@@ -2723,7 +2751,7 @@ LD5EA:
     BNE LD5C0                   ; D5ED
     RTS                         ; D5EF
 CheckPlayerHitsSlots1to13:
-; object 0 against objects 1-13 on alternate frames; the loop body is not decoded (never ran)
+; object 0 against objects 1-13 on alternate frames; the loop body is dead code (every object has hit class 0)
     LDX #$00                    ; D5F0
 LD5F2:
     LDA ObjHitClass,X           ; D5F2
@@ -2737,8 +2765,13 @@ LD5FE:
     AND #$01                    ; D601
     BNE LD617                   ; D603
 ; data region $1FD605-$1FD616 (code): code that decoded code at $D603 (bank 0FE) branches, falls or calls into; not decoded by disasm.py
-    .byte $B9,$D0,$09,$29,$0F,$F0,$0B,$20,$D3,$D4,$20,$2A,$D5,$90,$03,$20
-    .byte $8D,$D5
+    LDA ObjHitClass,Y           ; D605
+    AND #$0F                    ; D608
+    BEQ LD617                   ; D60A
+    JSR HitCenterOfY            ; D60C
+    JSR TestHitOverlap          ; D60F
+    BCC LD617                   ; D612
+    JSR RecordHit               ; D614
 LD617:
     INY                         ; D617
     CPY #$0E                    ; D618

@@ -1,5 +1,5 @@
 ; Space Shooter -- bank $14A, file $294000-$295FFF, CPU $8000-$9FFF
-; code 0 bytes, CPU data 0, graphics 2633, untouched 5559
+; code 0 bytes, CPU data 0, graphics 3242, untouched 4950
 .segment "BANK_14A"
 
-    .incbin "baserom.bin", $294000, $2000   ; 32% drawn as graphics
+    .incbin "baserom.bin", $294000, $2000   ; 39% drawn as graphics

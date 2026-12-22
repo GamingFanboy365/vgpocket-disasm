@@ -1,0 +1,122 @@
+; Grow and Mow: verdicts on decoded code that no recording ran (see README.md)
+366456 366457 dead ; read: Grow and Mow: step without a direction; every step starts with direction 1, 2, 4 or 8
+366658 36665C reachable ; forced: the VICTORY banner after the ninth lawn stays for a while (stage number set in play)
+366682 366683 reachable ; read: Grow and Mow: the last life is lost, back to the menu
+366955 366959 reachable ; read: Grow and Mow: the lawn is mown, the time left is turned into points
+3669B6 3669C6 reachable ; forced: the VICTORY banner after the ninth lawn stays 64 frames, then the title returns (stage number set in play)
+366EF0 366F00 reachable ; forced: the score passes 1,000 while the time left is counted in (score set to 990 in play)
+366F00 366F16 dead ; read: carry past 10,000 points; nine lawns with three lives give fewer than 8,000
+366F85 366F95 reachable ; forced: the 100 points for a mown lawn carry the score past 1,000 (score set to 990 in play)
+366F95 366FA5 dead ; read: carry past 10,000 points; nine lawns with three lives give fewer than 8,000
+366FE3 366FF3 dead ; read: carry past 10,000 points; nine lawns with three lives give fewer than 8,000
+36A3DC 36A3DF dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36A40F 36A414 dead ; read: sound driver: used only by sounds that no code of Grow and Mow requests
+36A4A2 36A4AC dead ; read: used only when an effect cuts into song $04, and only a start-up state that is never entered requests $04
+36A51A 36A521 dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36A54A 36A56E dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36A575 36A57D dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36A59D 36A5AD dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36A5CF 36A5D8 dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36A611 36A613 dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36A640 36A64E dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36A654 36A699 dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36A6CA 36A6D2 dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36A6DE 36A6EA dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36A6EF 36A719 dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36A73C 36A741 dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36A74A 36A836 dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36A869 36A928 dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36A93E 36A946 dead ; read: sound driver: used only by sounds that no code of Grow and Mow requests
+36A952 36A955 dead ; read: sound driver: used only by song $04, requested only in a start-up state that is never entered
+36A96B 36A973 dead ; read: sound driver: used only by sounds that no code of Grow and Mow requests
+36A9AD 36A9BF dead ; read: sound driver, instrument command on the triangle or noise channel; only sounds the game never requests have it (all 14 played in a 6502 interpreter)
+36A9C3 36A9C9 dead ; read: sound driver: used only by sounds that no code of Grow and Mow requests
+36A9C9 36A9CA dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36AA15 36AA1B dead ; read: sound driver: used only by song $04, requested only in a start-up state that is never entered
+36AA44 36AA46 dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36AA57 36AA58 dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36AA5B 36AA89 dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36AA97 36AA9F dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36AAA0 36AABC dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36AB48 36AB4B dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36AB52 36AB5E dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36AB76 36AB7E dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36ABC2 36AC08 dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36AC0F 36AC20 dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36AC21 36AC34 dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36AC5A 36AC6E dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36AC9D 36ACA1 dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36ACD3 36ACE0 dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36AD10 36AD1C dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36AD21 36AD25 dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36AD41 36AD46 dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36AD97 36ADC4 dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36ADCD 36ADDA dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36ADDE 36ADEE dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36AE03 36AEA5 dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36AF16 36AF19 dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36AF39 36AF44 dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36AF5E 36AFA9 dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36AFC7 36AFD8 dead ; read: sound driver: used only by song $04, requested only in a start-up state that is never entered
+36B015 36B01E dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36B02E 36B03B dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36B08A 36B09C dead ; read: sound driver: no song or effect of Grow and Mow uses this command or note type
+36B0BC 36B0D3 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+36B0D3 36B0D6 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+36B0D6 36B0F0 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+36B0F5 36B0FF reachable ; read: counts how long the power button is held down (up to 255 frames)
+36D11C 36D151 dead ; read: nothing in Grow and Mow calls, jumps to or points to this code
+36D199 36D1A0 dead ; read: StateMajor3: entry of the jump table at $D163 for an index that never comes up
+36D1A4 36D20F dead ; read: start state of a scrolling demo (state $30/$31), a leftover of the shared kernel: nothing sets state $30
+36D20F 36D23F dead ; read: Grow and Mow: scrolling demo (state $30), a leftover of the shared kernel: nothing sets state $30
+36D23F 36D240 dead ; read: State31: entry of the jump table at $D163 for an index that never comes up
+36D24B 36D24D dead ; read: StateMajor5: entry of the jump table at $D163 for an index that never comes up
+36D27F 36D289 dead ; read: table index of 128 or more: the pointer table at $D000 has at most 2 entries
+36D42E 36D45D dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+36D5A3 36D735 dead ; read: nothing in Grow and Mow calls, jumps to or points to this code (QueueScreenBlockX2_2)
+36D760 36D844 dead ; read: SpawnMapObjects: needs the other side of the test at $D75E (LDA $87 / CMP #$80), and $87 only ever holds $0
+36D84C 36D891 dead ; read: SpawnRecordSlots1to13: needs the other side of the test at $D75E (LDA $87 / CMP #$80), and $87 only ever holds $0
+36D8CD 36D8DF dead ; read: nothing in Grow and Mow calls, jumps to or points to this code
+36E0A6 36E0B1 dead ; read: nothing in Grow and Mow calls, jumps to or points to this code (WaitVBlankEnd)
+36E0CF 36E0FD dead ; read: nothing in Grow and Mow calls, jumps to or points to this code
+36E118 36E121 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+36E165 36E17A dead ; read: nothing in Grow and Mow calls, jumps to or points to this code (NextStateMajor)
+36E1E6 36E1F1 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+36E222 36E2C5 dead ; read: NmiVramBurst: needs the other side of the test at $E220 (LDA $87 / AND #$10), and $87 only ever holds $0
+36E2CC 36E2FB dead ; read: NmiVramBurstColumn: needs the other side of the test at $E2CA (LDA $87 / AND #$20), and $87 only ever holds $0
+36E2FB 36E36A dead ; read: map column upload in the vertical blank: needs bit 5 of $87, which is only ever 0 in Grow and Mow
+36E36A 36E3D0 dead ; read: nothing in Grow and Mow calls, jumps to or points to this code (GetScrolledTileAddress)
+36E3EC 36E3F4 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+36E3FA 36E47C dead ; read: nothing in Grow and Mow calls, jumps to or points to this code (Multiply8x8)
+36E924 36E93D dead ; read: routine after the pause code (screen fade or pause): nothing in Grow and Mow calls it
+36E93D 36E93E dead ; read: early return of EVTCVTFun when a slot has no action change pending; its only caller already tests the same bit
+36E956 36E960 dead ; read: table index of 128 or more: the pointer table at $A001 has at most 20 entries
+36E995 36E99C dead ; read: action number of 128 or more: no object type has that many actions
+36EB12 36EB27 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+36EB62 36EB77 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+36EBCF 36EBE4 dead ; read: reversed acceleration for an object flag bit ($04 or $02) that no object record or code of this game sets
+36EBF8 36EC60 dead ; read: acceleration taken from an object flag bit ($08) that no object record or code of this game sets
+36EC91 36EC9C dead ; read: nothing in Grow and Mow calls, jumps to or points to this code (UndoObjectMoveX)
+36ECB5 36ECBA dead ; read: negative speed: no action record this game uses has one
+36ECCD 36ECD2 dead ; read: negative speed: no action record this game uses has one
+36ED25 36ED31 dead ; read: SpawnObjectSlot14: needs the other side of the test at $D75E (LDA $87 / CMP #$80), and $87 only ever holds $0
+36ED49 36ED55 dead ; read: SpawnObjectSlot15: needs the other side of the test at $D75E (LDA $87 / CMP #$80), and $87 only ever holds $0
+36ED6C 36ED70 undetermined ; read: no free object slot in the range asked for; whether every slot of a range is ever taken was not settled
+36EDEB 36EE00 dead ; read: nothing in Grow and Mow calls, jumps to or points to this code (CheckAnimationEnd)
+36EE29 36EE92 dead ; read: nothing in Grow and Mow calls, jumps to or points to this code (SetProbeAtVerticalEdge)
+36EEB8 36EEB9 dead ; read: nothing in Grow and Mow calls, jumps to or points to this code
+36EEE4 36EFD8 dead ; read: nothing in Grow and Mow calls, jumps to or points to this code (SetProbeAtCornerAhead)
+36EFE5 36F14A dead ; read: nothing in Grow and Mow calls, jumps to or points to this code (GetLinkedObjectTileAtProbe)
+36F242 36F24C dead ; read: nothing in Grow and Mow calls, jumps to or points to this code (AlignToTileTop)
+36F24E 36F483 dead ; read: nothing in Grow and Mow calls, jumps to or points to this code
+36F48A 36F497 dead ; read: nothing in Grow and Mow calls, jumps to or points to this code
+36F51C 36F526 dead ; read: table index of 128 or more: the pointer table at $8001 has at most 20 entries
+36F59D 36F5A1 dead ; read: SetObjectChrBanks: needs the other side of the test at $F59B (LDA $24 / AND #$08), and $24 only ever holds $0, $4, $6, $16, $40, $44, $46, $56
+36F5A1 36F5A8 dead ; read: sprite bank correction for $2010 bit 3 off: Grow and Mow sets that bit at the start and never clears it
+36F6DB 36F6E0 undetermined ; read: hides a sprite tile that wraps round the side of the screen; whether a sprite comes close enough to the edge was not settled
+36F7B6 36F7F7 dead ; read: nothing in Grow and Mow calls, jumps to or points to this code (DrawSpriteByIndex)
+36F7FF 36F865 dead ; read: nothing in Grow and Mow calls, jumps to or points to this code (CopyPaletteBlock)
+36F9C3 36F9E5 dead ; read: nothing in Grow and Mow calls, jumps to or points to this code (AllEVTDispFun)
+36FA85 36FA98 dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+36FA99 36FAC2 dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on
+36FB36 36FB62 reachable ; read: Grow and Mow: code copied to $0100 and run there, which goes back to the boot menu after the last life

@@ -1,5 +1,5 @@
 ; Shared engine (10 games) -- bank $01C, file $038000-$039FFF, CPU $A000-$BFFF
-; code 3012 bytes, CPU data 2920, graphics 0, untouched 3315
+; code 3273 bytes, CPU data 2934, graphics 0, untouched 3295
 .segment "BANK_01C"
 
 ; data region $038000-$038000 (unused): bank number byte $0C at the start of bank 01C (each engine bank starts with its index in the engine, $00-$0F); the type table SubGameObjectTypes follows at $A001 and is read at $A001 + 2 * type (EVTCVTFun $E6D7); no code reads $A000 (no operand or data word for it; the LDA #$00/#$A0 pairs that make $A000 store the pointer $00A0)
@@ -275,7 +275,8 @@ B01C_A21D:
     BCC B01C_A248               ; A23D
     STA SndTriLinear            ; A23F
 ; data region $038242-$038247 (code): bank 01C $A242-$A247: STA TRI_LINEAR / JSR SoundDelay: straight-line code after STA SndTriLinear at $A23F, reached when the SBC #$40 at $A23B does not borrow (BCC $A248 at $A23D not taken)
-    .byte $8D,$08,$40,$20,$AB,$AC
+    STA TRI_LINEAR              ; A242
+    JSR SoundDelay              ; A245
 B01C_A248:
     RTS                         ; A248
 SoundStepEnvelope:
@@ -373,8 +374,15 @@ B01C_A2EC:
     JMP B01C_A259               ; A2F2
 B01C_A2F5:
 ; data region $0382F5-$038304 (code): bank 01C $A2F5-$A304: routine $A2F5 (DEC $079B,X / BMI $A343 / DEC $075B,X / BMI $A305 / LDA $075B,X / JMP $A283): entry 1 of the channel-mode routine table $AD2D, read by LDA $AD2D,Y at $A1FE/$A204 with Y = $0713,X AND 6, then JMP ($00F2) at $A209
-    .byte $DE,$9B,$07,$30,$49,$DE,$5B,$07,$30,$06,$BD,$5B,$07,$4C,$83,$A2
-    .byte $FE,$5B,$07,$60
+    DEC SndVolEnvStep,X         ; A2F5
+    BMI B01C_A343               ; A2F8
+    DEC SndChanVolume,X         ; A2FA
+    BMI B01C_A305               ; A2FD
+    LDA SndChanVolume,X         ; A2FF
+    JMP SoundSetVolume          ; A302
+B01C_A305:
+    INC SndChanVolume,X         ; A305
+    RTS                         ; A308
 B01C_A309:
     LDA SndChanFlags,X          ; A309
     AND #$02                    ; A30C
@@ -675,7 +683,9 @@ B01C_A522:
     LDA B01C_AD1B,X             ; A528
     LDX SndCurChannel           ; A52B
 ; data region $03852E-$038534 (code): bank 01C $A52E-$A534: CMP #$37 / BCS $A567 / JMP $ACFA: straight-line code in PlayDrumNote after LDA $AD1B,X at $A528 and LDX SndCurChannel at $A52B (the path for channel 3 flag bit 7 clear: drum sound from the table $AD1B)
-    .byte $C9,$37,$B0,$35,$4C,$FA,$AC
+    CMP #$37                    ; A52E
+    BCS PlayDmcSample           ; A530
+    JMP B01C_ACFA               ; A532
 B01C_A535:
     LDA SndChanFlags,X          ; A535
     ORA #$80                    ; A538
@@ -1286,6 +1296,7 @@ B01C_A995:
 B01C_A998:
     STA SndVolumeLimit,X        ; A998
     INY                         ; A99B
+B01C_A99C:
     LDA (SndStreamPtr),Y        ; A99C
     AND #$0F                    ; A99E
     STA SndReleaseFraction,X    ; A9A0
@@ -1345,13 +1356,29 @@ B01C_A9F3:
     .byte $AA,$F9,$AA,$06,$AB,$F9,$AA
 B01C_AA07:
 ; data region $038A07-$038A33 (code): bank 01C $AA07-$AA33: handlers $AA07 (INY / LDA ($F0),Y / STA $070D,X / ... / INY / JMP $A4AC), $AA1E (INY / LDA ($F0),Y / STA SndVolEnvelope,X / ... / JMP $A4AC) and $AA30 (INY / JMP $A99C): entries 0-2 of the stream-command jump table $A9F3 (JMP ($00F2) at $A9F0)
-    .byte $C8,$B1,$F0,$9D,$0D,$07,$BD,$72,$07,$10,$08,$BD,$0D,$07,$29,$0F
-    .byte $9D,$0D,$07,$C8,$4C,$AC,$A4
+    INY                         ; AA07
+    LDA (SndStreamPtr),Y        ; AA08
+    STA SndChanTempo,X          ; AA0A
+    LDA SndChanMode,X           ; AA0D
+    BPL B01C_AA1A               ; AA10
+    LDA SndChanTempo,X          ; AA12
+    AND #$0F                    ; AA15
+    STA SndChanTempo,X          ; AA17
+B01C_AA1A:
+    INY                         ; AA1A
+    JMP SoundStreamCommand      ; AA1B
 B01C_AA1E:
-    .byte $C8,$B1,$F0,$9D,$97,$07,$BD,$72,$07,$29,$7F,$9D,$72,$07,$C8,$4C
-    .byte $AC,$A4
+    INY                         ; AA1E
+    LDA (SndStreamPtr),Y        ; AA1F
+    STA SndVolEnvelope,X        ; AA21
+    LDA SndChanMode,X           ; AA24
+    AND #$7F                    ; AA27
+    STA SndChanMode,X           ; AA29
+    INY                         ; AA2C
+    JMP SoundStreamCommand      ; AA2D
 B01C_AA30:
-    .byte $C8,$4C,$9C,$A9
+    INY                         ; AA30
+    JMP B01C_A99C               ; AA31
 B01C_AA34:
     INY                         ; AA34
     LDA (SndStreamPtr),Y        ; AA35
@@ -1392,16 +1419,90 @@ B01C_AA73:
     JMP B01C_AA6C               ; AA76
 B01C_AA79:
 ; data region $038A79-$038B14 (code): bank 01C $AA79-$AB14: handlers $AA79 (pitch envelope: SBC #$50 / STA SndPitchEnvelope,X ...), $AAC9, $AAF9 and $AB06 (STA $076A / STA $0770), each ending INY / JMP $A4AC: entries 5-9 of the stream-command jump table $A9F3 (JMP ($00F2) at $A9F0)
-    .byte $C8,$B1,$F0,$F0,$3F,$38,$E9,$50,$9D,$B1,$07,$BD,$72,$07,$09,$10
-    .byte $9D,$72,$07,$C8,$B1,$F0,$29,$F0,$4A,$4A,$4A,$4A,$C9,$00,$F0,$16
-    .byte $85,$F2,$C6,$F2,$F0,$0D,$BD,$0D,$07,$18,$7D,$0D,$07,$C6,$F2,$D0
-    .byte $F9,$F0,$03,$BD,$0D,$07,$9D,$AB,$07,$B1,$F0,$29,$0F,$9D,$AF,$07
-    .byte $C8,$4C,$AC,$A4,$BD,$72,$07,$29,$EF,$9D,$72,$07,$C8,$4C,$AC,$A4
-    .byte $C8,$BD,$72,$07,$10,$08,$B1,$F0,$29,$0F,$F0,$1D,$D0,$04,$B1,$F0
-    .byte $F0,$17,$C9,$04,$90,$05,$38,$E9,$03,$09,$10,$09,$40,$9D,$BB,$07
-    .byte $A9,$00,$9D,$BD,$07,$C8,$4C,$AC,$A4,$A9,$80,$9D,$BB,$07,$D0,$F5
-    .byte $C8,$B1,$F0,$9D,$86,$07,$BD,$13,$07,$C8,$4C,$AC,$A4,$C8,$B1,$F0
-    .byte $8D,$6A,$07,$A9,$00,$8D,$70,$07,$C8,$4C,$AC,$A4
+    INY                         ; AA79
+    LDA (SndStreamPtr),Y        ; AA7A
+    BEQ B01C_AABD               ; AA7C
+    SEC                         ; AA7E
+    SBC #$50                    ; AA7F
+    STA SndPitchEnvelope,X      ; AA81
+    LDA SndChanMode,X           ; AA84
+    ORA #$10                    ; AA87
+    STA SndChanMode,X           ; AA89
+    INY                         ; AA8C
+    LDA (SndStreamPtr),Y        ; AA8D
+    AND #$F0                    ; AA8F
+    LSR A                       ; AA91
+    LSR A                       ; AA92
+    LSR A                       ; AA93
+    LSR A                       ; AA94
+    CMP #$00                    ; AA95
+    BEQ B01C_AAAF               ; AA97
+    STA SndPtr                  ; AA99
+    DEC SndPtr                  ; AA9B
+    BEQ B01C_AAAC               ; AA9D
+    LDA SndChanTempo,X          ; AA9F
+    CLC                         ; AAA2
+B01C_AAA3:
+    ADC SndChanTempo,X          ; AAA3
+    DEC SndPtr                  ; AAA6
+    BNE B01C_AAA3               ; AAA8
+    BEQ B01C_AAAF               ; AAAA
+B01C_AAAC:
+    LDA SndChanTempo,X          ; AAAC
+B01C_AAAF:
+    STA SndPitchEnvDelaySet,X   ; AAAF
+    LDA (SndStreamPtr),Y        ; AAB2
+    AND #$0F                    ; AAB4
+    STA SndPitchEnvScale,X      ; AAB6
+    INY                         ; AAB9
+    JMP SoundStreamCommand      ; AABA
+B01C_AABD:
+    LDA SndChanMode,X           ; AABD
+    AND #$EF                    ; AAC0
+    STA SndChanMode,X           ; AAC2
+    INY                         ; AAC5
+    JMP SoundStreamCommand      ; AAC6
+    INY                         ; AAC9
+    LDA SndChanMode,X           ; AACA
+    BPL B01C_AAD7               ; AACD
+    LDA (SndStreamPtr),Y        ; AACF
+    AND #$0F                    ; AAD1
+    BEQ B01C_AAF2               ; AAD3
+    BNE B01C_AADB               ; AAD5
+B01C_AAD7:
+    LDA (SndStreamPtr),Y        ; AAD7
+    BEQ B01C_AAF2               ; AAD9
+B01C_AADB:
+    CMP #$04                    ; AADB
+    BCC B01C_AAE4               ; AADD
+    SEC                         ; AADF
+    SBC #$03                    ; AAE0
+    ORA #$10                    ; AAE2
+B01C_AAE4:
+    ORA #$40                    ; AAE4
+    STA SndEchoMode,X           ; AAE6
+    LDA #$00                    ; AAE9
+    STA SndPeriodHistIndex,X    ; AAEB
+B01C_AAEE:
+    INY                         ; AAEE
+    JMP SoundStreamCommand      ; AAEF
+B01C_AAF2:
+    LDA #$80                    ; AAF2
+    STA SndEchoMode,X           ; AAF4
+    BNE B01C_AAEE               ; AAF7
+    INY                         ; AAF9
+    LDA (SndStreamPtr),Y        ; AAFA
+    STA SndPeriodOffset,X       ; AAFC
+    LDA SndChanFlags,X          ; AAFF
+    INY                         ; AB02
+    JMP SoundStreamCommand      ; AB03
+    INY                         ; AB06
+    LDA (SndStreamPtr),Y        ; AB07
+    STA SndFrameDivider         ; AB09
+    LDA #$00                    ; AB0C
+    STA $0770                   ; AB0E
+    INY                         ; AB11
+    JMP SoundStreamCommand      ; AB12
 B01C_AB15:
     LDA SndLoopStartLo,X        ; AB15
     STA SndStreamLo,X           ; AB18
@@ -1589,9 +1690,10 @@ B01C_AC81:
     RTS                         ; AC84
 B01C_AC85:
 ; data region $038C85-$038C85 (code): bank 01C $AC85: opcode of LDA #$30 (then STA NOISE_VOL / JSR SoundDelay / RTS in the code region at $038C86), the channel 3 entry (word $AC85 at $AD3B) of the per-channel end-of-sound jump table $AD35, read by LDA $AD35,Y at $AC26/$AC2C; its CPU-read flag alone is the discarded read after the RTS at $AC84
-    .byte $A9
-; data region $038C86-$038C8D (code): bank 01C $AC86-$AC8D: rest of the routine $AC85 (LDA #$30 / STA NOISE_VOL / JSR SoundDelay / RTS): entry 3 of the table $AD35, read by LDA $AD35,Y at $AC26/$AC2C
-    .byte $30,$8D,$0C,$40,$20,$AB,$AC,$60
+    LDA #$30                    ; AC85
+    STA NOISE_VOL               ; AC87
+    JSR SoundDelay              ; AC8A
+    RTS                         ; AC8D
 SoundSaveStreamPos:
 ; channel stream pointer $0725/$072B = ($F0) + Y + 1
     INY                         ; AC8E
@@ -1658,11 +1760,16 @@ SoundStartRequest:
     LDA B01C_AFFC,Y             ; ACF3
     JSR SoundPlay               ; ACF6
     RTS                         ; ACF9
+B01C_ACFA:
 ; data region $038CFA-$038CFA (code): bank 01C $ACFA: opcode of STA $07CB, the first instruction of the routine $ACFA whose remaining bytes are the code region at $038CFB, the target of JMP $ACFA at $A532 in PlayDrumNote; its CPU-read flag alone is the discarded read after the RTS at $ACF9
-    .byte $8D
-; data region $038CFB-$038D0B (code): bank 01C $ACFB-$AD0B: routine $ACFA (STA $07CB / LDA #$3D / JSR SelectSoundStubY $AD0C / LDA $07CB / JSR SoundPlay $A045 / TAY / LDA #$07 / RTS), reached by JMP $ACFA at $A532 in PlayDrumNote for drum sounds below $37
-    .byte $CB,$07,$A9,$3D,$20,$0C,$AD,$AD,$CB,$07,$20,$45,$A0,$A8,$A9,$07
-    .byte $60
+    STA SndPeriodHistHi+2       ; ACFA
+    LDA #$3D                    ; ACFD
+    JSR SelectSoundStubY        ; ACFF
+    LDA SndPeriodHistHi+2       ; AD02
+    JSR SoundPlay               ; AD05
+    TAY                         ; AD08
+    LDA #$07                    ; AD09
+    RTS                         ; AD0B
 SelectSoundStubY:
 ; Y = $31 if A is $32 or $36, else $3D; A = 7; SoundUpdateChannel reloads A right after the call
     LDY #$31                    ; AD0C

@@ -1,5 +1,5 @@
 ; Chuck Holes -- bank $143, file $286000-$287FFF, CPU $A000-$BFFF
-; code 2357 bytes, CPU data 2720, graphics 0, untouched 3316
+; code 2357 bytes, CPU data 2718, graphics 0, untouched 3207
 .segment "BANK_143"
 
 ; data region $286000-$286000 (unused): bank 143 $A000: bank ID byte ($06, the bank's offset in the module in 4 KB units, see $282000); nothing reads it
@@ -602,7 +602,7 @@ FillSpawnRecordDefaults:
     STA $05                     ; A51D
     RTS                         ; A51F
 SpawnPauseObject:
-; called by HandlePause when Start pauses ($E8F6): type $0A at X $80, Y $88 in slots 20-23 (never run in testing)
+; called by HandlePause when Start pauses ($E8F6): type $0A at X $80, Y $88 in slots 20-23
     LDY #$00                    ; A520
     LDA #$0A                    ; A522
     STA SpawnType               ; A524

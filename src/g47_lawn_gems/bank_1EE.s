@@ -1,5 +1,5 @@
 ; Lawn Gems -- bank $1EE, file $3DC000-$3DDFFF, CPU $C000-$DFFF
-; code 4717 bytes, CPU data 1510, graphics 0, untouched 3854
+; code 5325 bytes, CPU data 1660, graphics 0, untouched 2484
 .segment "BANK_1EE"
 
     .byte $0C
@@ -1264,7 +1264,7 @@ StartLevel2:
     JSR SetStateMajor           ; C9F6
     RTS                         ; C9F9
 StartLevel3:
-; StateMajor4 table entry 3 (its second half was never run in testing)
+; StateMajor4 table entry 3
     LDA #$08                    ; C9FA
     STA GemsLeftDigits          ; C9FC
     LDA #$03                    ; C9FF
@@ -1357,19 +1357,34 @@ LCAC3:
     RTS                         ; CAC3
 LCAC4:
 ; data region $3DCAC4-$3DCAC4 (table): bank 1EE $CAC4: low byte of the word $CAC6 at $CAC4, entry 0 of the group list of object type $0A (entry 10, word at $A015, of the type table $A001 in bank 1ED), read by EVTCVTFun $E975 (LDA ($02),Y with Y = 2 * (ObjAnimSet >> 4)) just before the high byte $CAC5 at $E97A; a type-$0A object is created by SpawnType10Slots2to8 (called at $BEEC); the high byte is noted at $CAC5; no such object was created in the recordings, and its only flag in the recordings is the discarded read after the RTS at $CAC3
-    .byte $C6
-; data region $3DCAC5-$3DCAC5 (table): bank 1EE: entry 0 of the group table at $CAC4 (entry 10 of the object type table at $A001) (1 word up to $CAC6), read by EVTCVTFun with (ObjAnimSet >> 4) * 2
-    .byte $CA
+    .addr LCAC6                 ; CAC4
+LCAC6:
 ; data region $3DCAC6-$3DCAC7 (table): bank 1EE: entry 0 of the set table at $CAC6 (entry 0 of the group table at $CAC4) (1 word up to $CAC8), read by EVTCVTFun with (ObjAnimSet & $0F) * 2
-    .byte $C8,$CA
+    .addr LCAC8                 ; CAC6
+LCAC8:
 ; data region $3DCAC8-$3DCAC9 (table): bank 1EE: entry 0 of the action table at $CAC8 (entry 0 of the set table at $CAC6) (1 word up to $CACA), read by EVTCVTFun with EVTAction * 2
-    .byte $CA,$CA
+    .addr LCACA                 ; CAC8
+LCACA:
 ; data region $3DCACA-$3DCAD2 (table): bank 1EE: bytes +0-+8 of action record $CACA (entry 0 of the action table at $CAC8): handler word, ticks, frame count 1, speeds (+4-+7, SetObjectSpeed), 1 frame number (+8, EVTActFun); read when EVTCVTFun sets up that action
-    .byte $D3,$CA,$C0,$01,$00,$00,$00,$00,$52
+    .addr LCAD3                 ; CACA
+    .byte $C0,$01,$00,$00,$00,$00,$52
+LCAD3:
 ; data region $3DCAD3-$3DCAF3 (code): bank 1EE: handler $CAD3 of action record $CACA (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $CAD3-$CAF3)
-    .byte $BD,$90,$09,$09,$80,$9D,$90,$09,$A9,$58,$9D,$90,$08,$A9,$80,$9D
-    .byte $A0,$08,$20,$EB,$ED,$D0,$09,$20,$D4,$EC,$A9,$40,$20,$5E,$E1,$60
-    .byte $60
+    LDA EVTSpeed,X              ; CAD3
+    ORA #$80                    ; CAD6
+    STA EVTSpeed,X              ; CAD8
+    LDA #$58                    ; CADB
+    STA EVTDispY,X              ; CADD
+    LDA #$80                    ; CAE0
+    STA EVTDispX,X              ; CAE2
+    JSR CheckAnimLastTick       ; CAE5
+    BNE LCAF3                   ; CAE8
+    JSR ClearAllObjects         ; CAEA
+    LDA #$40                    ; CAED
+    JSR SetStateMajor           ; CAEF
+    RTS                         ; CAF2
+LCAF3:
+    RTS                         ; CAF3
 HandleHitByClass4:
 ; if the object was hit (bit 6 of $09E0) by a hit-class-4 object: clear its class, $0C0A,Y = 1, partner action 1
     LDA ObjHitBy,X              ; CAF4
@@ -1526,7 +1541,8 @@ LCC2A:
     LDA PauseState              ; CC2A
     BNE LCC32                   ; CC2C
 ; data region $3DCC2E-$3DCC31 (code): bank 1EE $CC2E-$CC31: JSR ClearObject ($EA16) / RTS, the fall-through of the executed BNE $CC32 at $CC2C (LDA $3F at $CC2A), in the handler $CC1B of the pause object (type 8, record $CC12), run when PauseState $3F is 0: the object removes itself once the pause is over, and no recording ended a pause. The read flags are not table reads: $CC2E has the opcode read after the taken branch, and $CC2F-$CC31 fit the wrong-page dummy reads of the indexed reads of the cell list $CCF9, whose bytes $CD2F-$CD31 lie across the page (the same holds for the read flag on the RTS at $CC29)
-    .byte $20,$16,$EA,$60
+    JSR ClearObject             ; CC2E
+    RTS                         ; CC31
 LCC32:
     LDA ObjFrame,X              ; CC32
     CMP #$FF                    ; CC35
@@ -1538,22 +1554,38 @@ LCC3E:
     RTS                         ; CC3E
 LCC3F:
 ; data region $3DCC3F-$3DCC3F (table): bank 1EE $CC3F: low byte of the word $CC41 at $CC3F, entry 0 of the group list of object type 7 (entry 7, word at $A00F, of the type table $A001 in bank 1ED), read by EVTCVTFun $E975 (LDA ($02),Y with Y = 2 * (ObjAnimSet >> 4)) just before the high byte $CC40 at $E97A; a type-7 object is created by SpawnType7Slots2to8 (called at $BE29, at a random mowed cell once both gems-left digits are $0A); the high byte is noted at $CC40; no such object was created in the recordings, and its only flag in the recordings is the discarded read after the RTS at $CC3E
-    .byte $41
-; data region $3DCC40-$3DCC40 (table): bank 1EE: entry 0 of the group table at $CC3F (entry 7 of the object type table at $A001) (1 word up to $CC41), read by EVTCVTFun with (ObjAnimSet >> 4) * 2
-    .byte $CC
+    .addr LCC41                 ; CC3F
+LCC41:
 ; data region $3DCC41-$3DCC42 (table): bank 1EE: entry 0 of the set table at $CC41 (entry 0 of the group table at $CC3F) (1 word up to $CC43), read by EVTCVTFun with (ObjAnimSet & $0F) * 2
-    .byte $43,$CC
+    .addr LCC43                 ; CC41
+LCC43:
 ; data region $3DCC43-$3DCC46 (table): bank 1EE: entries 0-1 of the action table at $CC43 (entry 0 of the set table at $CC41) (2 words up to $CC47), read by EVTCVTFun with EVTAction * 2
-    .byte $47,$CC,$68,$CC
+    .addr LCC47                 ; CC43
+    .addr LCC68                 ; CC45
+LCC47:
 ; data region $3DCC47-$3DCC51 (table): bank 1EE: bytes +0-+10 of action record $CC47 (entry 0 of the action table at $CC43): handler word, ticks, frame count 3, speeds (+4-+7, SetObjectSpeed), 3 frame numbers (+8, EVTActFun); read when EVTCVTFun sets up that action
-    .byte $52,$CC,$20,$03,$00,$00,$00,$00,$47,$48,$49
+    .addr LCC52                 ; CC47
+    .byte $20,$03,$00,$00,$00,$00,$47,$48,$49
+LCC52:
 ; data region $3DCC52-$3DCC67 (code): bank 1EE: handler $CC52 of action record $CC47 (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $CC52-$CC67)
-    .byte $20,$EB,$ED,$D0,$10,$A9,$01,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09
-    .byte $80,$9D,$70,$09,$60,$60
+    JSR CheckAnimLastTick       ; CC52
+    BNE LCC67                   ; CC55
+    LDA #$01                    ; CC57
+    STA EVTAction,X             ; CC59
+    LDA EVTConvert,X            ; CC5C
+    AND #$8F                    ; CC5F
+    ORA #$80                    ; CC61
+    STA EVTConvert,X            ; CC63
+    RTS                         ; CC66
+LCC67:
+    RTS                         ; CC67
+LCC68:
 ; data region $3DCC68-$3DCC70 (table): bank 1EE: bytes +0-+8 of action record $CC68 (entry 1 of the action table at $CC43): handler word, ticks, frame count 1, speeds (+4-+7, SetObjectSpeed), 1 frame number (+8, EVTActFun); read when EVTCVTFun sets up that action
-    .byte $71,$CC,$20,$01,$00,$00,$00,$00,$49
+    .addr LCC71                 ; CC68
+    .byte $20,$01,$00,$00,$00,$00,$49
+LCC71:
 ; data region $3DCC71-$3DCC71 (code): bank 1EE: handler $CC71 of action record $CC68 (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $CC71-$CC71)
-    .byte $60
+    RTS                         ; CC71
 ; data region $3DCC72-$3DCC72 (unused): bank 1EE: a lone RTS ($60) after handler $CC71 (itself an RTS); no branch, jump or pointer reaches $CC72
     .byte $60
 LCC73:
@@ -1819,14 +1851,22 @@ LD0F2:
     .byte $08,$04,$00,$00,$00,$00,$30,$31,$32,$33
 LD0FE:
 ; data region $3DD0FE-$3DD106 (code): bank 1EE: handler $D0FE of action record $D0F2 (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $D0FE-$D106)
-    .byte $20,$EB,$ED,$D0,$03,$20,$16,$EA,$60
+    JSR CheckAnimLastTick       ; D0FE
+    BNE LD106                   ; D101
+    JSR ClearObject             ; D103
+LD106:
+    RTS                         ; D106
 LD107:
 ; data region $3DD107-$3DD112 (table): bank 1EE: bytes +0-+11 of action record $D107 (entry 1 of the action table at $D0EA): handler word, ticks, frame count 4, speeds (+4-+7, SetObjectSpeed), 4 frame numbers (+8, EVTActFun); read when EVTCVTFun sets up that action
     .addr LD113                 ; D107
     .byte $08,$04,$00,$00,$00,$00,$36,$37,$38,$39
 LD113:
 ; data region $3DD113-$3DD11B (code): bank 1EE: handler $D113 of action records $D107, $D11C (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $D113-$D11B)
-    .byte $20,$EB,$ED,$D0,$03,$20,$16,$EA,$60
+    JSR CheckAnimLastTick       ; D113
+    BNE LD11B                   ; D116
+    JSR ClearObject             ; D118
+LD11B:
+    RTS                         ; D11B
 LD11C:
 ; data region $3DD11C-$3DD127 (table): bank 1EE: bytes +0-+11 of action record $D11C (entry 2 of the action table at $D0EA): handler word, ticks, frame count 4, speeds (+4-+7, SetObjectSpeed), 4 frame numbers (+8, EVTActFun); read when EVTCVTFun sets up that action
     .addr LD113                 ; D11C
@@ -1839,7 +1879,11 @@ LD131:
     .byte $08,$04,$00,$00,$00,$00,$2A,$2B,$2C,$2D
 LD13D:
 ; data region $3DD13D-$3DD145 (code): bank 1EE: handler $D13D of action record $D131 (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $D13D-$D145)
-    .byte $20,$EB,$ED,$D0,$03,$20,$16,$EA,$60
+    JSR CheckAnimLastTick       ; D13D
+    BNE LD145                   ; D140
+    JSR ClearObject             ; D142
+LD145:
+    RTS                         ; D145
 DrawLevelNumber:
 ; 2x2 block chosen from a table by the level $05E5, queued at screen offset $0694 (status bar)
     LDA Level                   ; D146
@@ -1980,14 +2024,18 @@ LD260:
     .byte $10,$01,$00,$00,$00,$00,$FF
 LD269:
 ; data region $3DD269-$3DD26C (code): bank 1EE: handler $D269 of action record $D260 (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $D269-$D26C)
-    .byte $20,$16,$EA,$60
+    JSR ClearObject             ; D269
+    RTS                         ; D26C
 LD26D:
 ; data region $3DD26D-$3DD278 (table): bank 1EE: bytes +0-+11 of action record $D26D (entry 3 of the action table at $D177): handler word, ticks, frame count 4, speeds (+4-+7, SetObjectSpeed), 4 frame numbers (+8, EVTActFun); read when EVTCVTFun sets up that action
     .addr LD279                 ; D26D
     .byte $08,$04,$00,$00,$00,$00,$2E,$2F,$34,$35
 LD279:
 ; data region $3DD279-$3DD281 (code): bank 1EE: handler $D279 of action record $D26D (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $D279-$D281)
-    .byte $20,$EB,$ED,$D0,$04,$20,$16,$EA,$60
+    JSR CheckAnimLastTick       ; D279
+    BNE LD282                   ; D27C
+    JSR ClearObject             ; D27E
+    RTS                         ; D281
 LD282:
     RTS                         ; D282
 MowCellBelow:
@@ -2173,11 +2221,32 @@ DrawMowedCellAt:
     STA $03                     ; D404
     LDA MowBlockY               ; D406
 ; data region $3DD409-$3DD409 (code): bank 1EE $D409: opcode byte ($4A) of LSR A at $D409, the instruction after the decoded LDA $05CE at $D406, which falls into it; the rest of this code is noted at $D40A (reachable from decoded code, not run in the recordings); its only flag in the recordings is the discarded read of the page-crossing branch at $D4B8
-    .byte $4A
+    LSR A                       ; D409
 ; data region $3DD40A-$3DD437 (code): code that decoded code at $D406 (bank 1EE) branches, falls or calls into; not decoded by disasm.py
-    .byte $29,$0F,$0A,$0A,$0A,$0A,$8D,$CE,$05,$AD,$CD,$05,$4A,$4A,$8D,$CD
-    .byte $05,$AD,$CD,$05,$18,$6D,$CE,$05,$85,$02,$A9,$09,$85,$05,$A9,$08
-    .byte $85,$04,$A9,$02,$85,$06,$A9,$02,$85,$07,$20,$20,$C4,$60
+    AND #$0F                    ; D40A
+    ASL A                       ; D40C
+    ASL A                       ; D40D
+    ASL A                       ; D40E
+    ASL A                       ; D40F
+    STA MowBlockY               ; D410
+    LDA MowBlockX               ; D413
+    LSR A                       ; D416
+    LSR A                       ; D417
+    STA MowBlockX               ; D418
+    LDA MowBlockX               ; D41B
+    CLC                         ; D41E
+    ADC MowBlockY               ; D41F
+    STA $02                     ; D422
+    LDA #$09                    ; D424
+    STA $05                     ; D426
+    LDA #$08                    ; D428
+    STA $04                     ; D42A
+    LDA #$02                    ; D42C
+    STA $06                     ; D42E
+    LDA #$02                    ; D430
+    STA $07                     ; D432
+    JSR QueueScreenBlockX2      ; D434
+    RTS                         ; D437
 StepCell0572:
 ; moves cell index $0572 one row (14) down or up by $05CF while $0573 < 8, then LookupCellXY0572
     LDA MowerDirection          ; D438
@@ -2399,14 +2468,20 @@ LD5F9:
     .byte $10,$01,$00,$00,$00,$00,$FF
 LD602:
 ; data region $3DD602-$3DD605 (code): bank 1EE: handler $D602 of action record $D5F9 (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $D602-$D605)
-    .byte $20,$16,$EA,$60
+    JSR ClearObject             ; D602
+    RTS                         ; D605
 LD606:
 ; data region $3DD606-$3DD611 (table): bank 1EE: bytes +0-+11 of action record $D606 (entry 3 of the action table at $D50E): handler word, ticks, frame count 4, speeds (+4-+7, SetObjectSpeed), 4 frame numbers (+8, EVTActFun); read when EVTCVTFun sets up that action
     .addr LD612                 ; D606
     .byte $08,$04,$00,$00,$00,$00,$2E,$2F,$34,$35
 LD612:
 ; data region $3DD612-$3DD61B (code): bank 1EE: handler $D612 of action record $D606 (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $D612-$D61B)
-    .byte $20,$EB,$ED,$D0,$04,$20,$16,$EA,$60,$60
+    JSR CheckAnimLastTick       ; D612
+    BNE LD61B                   ; D615
+    JSR ClearObject             ; D617
+    RTS                         ; D61A
+LD61B:
+    RTS                         ; D61B
 CheckHitByClass3Cell061B:
 ; hit (bit 6 of $09E0) by a hit-class-3 object: MowAroundCell061B (twin of CheckHitByClass3 for cell $061B)
     LDA ObjHitBy,X              ; D61C
@@ -2622,6 +2697,7 @@ ReleaseType4AboveRight:
 LD859:
     RTS                         ; D859
 LD85A:
+; data region $3DD85A-$3DD85A (table): first byte of a data block right after an RTS: the word at file $3DA01B points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
     .addr LD85C                 ; D85A
 LD85C:
     .addr LD85E                 ; D85C
@@ -2637,7 +2713,7 @@ LD866:
     .byte $06,$01,$00,$00,$00,$00,$FF
 LD86F:
 ; data region $3DD86F-$3DD86F (code): bank 1EE: handler $D86F of action record $D866 (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $D86F-$D86F)
-    .byte $60
+    RTS                         ; D86F
 LD870:
     .addr LD87D                 ; D870
     .byte $06,$04,$00,$00,$00,$00,$03,$09,$0F
@@ -2723,7 +2799,7 @@ LD91B:
     .byte $06,$04,$00,$00,$00,$00,$FF
 LD924:
 ; data region $3DD924-$3DD924 (code): bank 1EE: handler $D924 of action record $D91B (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $D924-$D924)
-    .byte $60
+    RTS                         ; D924
 DrawStatusIcon06AC:
 ; one 1x1 block ($0840, or $0842 when $061E = 2) queued at screen offset $06AC
     LDA LivesLeft               ; D925
@@ -2781,8 +2857,21 @@ LD97C:
     .byte $10,$01,$00,$00,$00,$00,$FF
 LD985:
 ; data region $3DD985-$3DD9A3 (code): bank 1EE: handler $D985 of action record $D97C (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $D985-$D9A3)
-    .byte $20,$16,$EA,$A9,$02,$85,$03,$A9,$28,$85,$02,$A9,$09,$85,$05,$A9
-    .byte $08,$85,$04,$A9,$02,$85,$06,$A9,$02,$85,$07,$20,$20,$C4,$60
+    JSR ClearObject             ; D985
+    LDA #$02                    ; D988
+    STA $03                     ; D98A
+    LDA #$28                    ; D98C
+    STA $02                     ; D98E
+    LDA #$09                    ; D990
+    STA $05                     ; D992
+    LDA #$08                    ; D994
+    STA $04                     ; D996
+    LDA #$02                    ; D998
+    STA $06                     ; D99A
+    LDA #$02                    ; D99C
+    STA $07                     ; D99E
+    JSR QueueScreenBlockX2      ; D9A0
+    RTS                         ; D9A3
 CheckPlayerHitByClass7:
 ; player hit (bit 6 of $09E0) by a hit-class-7 object
     LDA ObjHitBy,X              ; D9A4
@@ -2832,17 +2921,70 @@ LD9F7:
     .byte $03,$04,$00,$00,$00,$00,$03,$09,$0F,$15
 LDA03:
 ; data region $3DDA03-$3DDA20 (code): bank 1EE: handler $DA03 of action record $D9F7 (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $DA03-$DA20)
-    .byte $EE,$21,$06,$AD,$21,$06,$C9,$09,$B0,$10,$A9,$00,$9D,$10,$09,$A9
-    .byte $02,$9D,$20,$09,$A9,$00,$9D,$30,$09,$60,$20,$21,$DA,$60
+    INC Unused0621              ; DA03
+    LDA Unused0621              ; DA06
+    CMP #$09                    ; DA09
+    BCS LDA1D                   ; DA0B
+    LDA #$00                    ; DA0D
+    STA ObjSpeedYFrac,X         ; DA0F
+    LDA #$02                    ; DA12
+    STA ObjSpeedYLo,X           ; DA14
+    LDA #$00                    ; DA17
+    STA ObjSpeedYHi,X           ; DA19
+    RTS                         ; DA1C
+LDA1D:
+    JSR LDA21                   ; DA1D
+    RTS                         ; DA20
+LDA21:
 ; data region $3DDA21-$3DDA93 (code): bank 1EE: routine $DA21, called by JSR $DA21 at $DA1D in handler $DA03 of action record $D9F7 (entry 4 of the action table $A5FA); decodes cleanly to RTS at $DA64 and $DA93
-    .byte $AD,$1F,$06,$18,$69,$0E,$8D,$1F,$06,$AC,$1F,$06,$B9,$6D,$06,$C9
-    .byte $02,$F0,$31,$AD,$1F,$06,$38,$E9,$1C,$8D,$1F,$06,$A9,$04,$AC,$1F
-    .byte $06,$99,$6D,$06,$A9,$16,$8D,$DF,$0C,$AC,$20,$06,$BD,$70,$08,$99
-    .byte $E8,$05,$BD,$40,$08,$99,$FE,$05,$20,$5E,$A6,$20,$16,$EA,$A9,$00
-    .byte $8D,$21,$06,$60,$AD,$1F,$06,$18,$69,$0E,$8D,$1F,$06,$A9,$02,$AC
-    .byte $1F,$06,$99,$6D,$06,$AD,$1F,$06,$18,$69,$0E,$8D,$1F,$06,$A9,$00
-    .byte $8D,$21,$06,$A9,$04,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80,$9D
-    .byte $70,$09,$60
+    LDA ReleaseAboveCell        ; DA21
+    CLC                         ; DA24
+    ADC #$0E                    ; DA25
+    STA ReleaseAboveCell        ; DA27
+    LDY ReleaseAboveCell        ; DA2A
+    LDA CellTypes,Y             ; DA2D
+    CMP #$02                    ; DA30
+    BEQ LDA65                   ; DA32
+    LDA ReleaseAboveCell        ; DA34
+    SEC                         ; DA37
+    SBC #$1C                    ; DA38
+    STA ReleaseAboveCell        ; DA3A
+    LDA #$04                    ; DA3D
+    LDY ReleaseAboveCell        ; DA3F
+    STA CellTypes,Y             ; DA42
+    LDA #$16                    ; DA45
+    STA SndRequest              ; DA47
+    LDY ReleaseAboveIndex       ; DA4A
+    LDA EVTXPosiL,X             ; DA4D
+    STA BlockListX,Y            ; DA50
+    LDA EVTYPosiL,X             ; DA53
+    STA BlockListY,Y            ; DA56
+    JSR DrawType4BlockAtObject  ; DA59
+    JSR ClearObject             ; DA5C
+    LDA #$00                    ; DA5F
+    STA Unused0621              ; DA61
+    RTS                         ; DA64
+LDA65:
+    LDA ReleaseAboveCell        ; DA65
+    CLC                         ; DA68
+    ADC #$0E                    ; DA69
+    STA ReleaseAboveCell        ; DA6B
+    LDA #$02                    ; DA6E
+    LDY ReleaseAboveCell        ; DA70
+    STA CellTypes,Y             ; DA73
+    LDA ReleaseAboveCell        ; DA76
+    CLC                         ; DA79
+    ADC #$0E                    ; DA7A
+    STA ReleaseAboveCell        ; DA7C
+    LDA #$00                    ; DA7F
+    STA Unused0621              ; DA81
+    LDA #$04                    ; DA84
+    STA EVTAction,X             ; DA86
+    LDA EVTConvert,X            ; DA89
+    AND #$8F                    ; DA8C
+    ORA #$80                    ; DA8E
+    STA EVTConvert,X            ; DA90
+    RTS                         ; DA93
 CheckPlayerHitByClass4:
 ; player hit by a hit-class-4 object: sound $15, $05C8 = 2, partner action 2, player action 1
     LDA ObjHitBy,X              ; DA94
@@ -2972,39 +3114,147 @@ LDB91:
     RTS                         ; DB91
 LDB92:
 ; data region $3DDB92-$3DDB92 (table): bank 1EE $DB92: low byte of the word $DB94 at $DB92, entry 0 of the group list of object type $0F (entry 15, word at $A01F, of the type table $A001 in bank 1ED), read by EVTCVTFun $E975 (LDA ($02),Y with Y = 2 * (ObjAnimSet >> 4)) just before the high byte $DB93 at $E97A; a type-$0F object is created by SpawnType15Slots2to8 (called at $ABBD by ReleaseType4AsType15Object); the high byte is noted at $DB93; no such object was created in the recordings, and its only flag in the recordings is the discarded read after the RTS at $DB91
-    .byte $94
-; data region $3DDB93-$3DDB93 (table): bank 1EE: entry 0 of the group table at $DB92 (entry 15 of the object type table at $A001) (1 word up to $DB94), read by EVTCVTFun with (ObjAnimSet >> 4) * 2
-    .byte $DB
+    .addr LDB94                 ; DB92
+LDB94:
 ; data region $3DDB94-$3DDB95 (table): bank 1EE: entry 0 of the set table at $DB94 (entry 0 of the group table at $DB92) (1 word up to $DB96), read by EVTCVTFun with (ObjAnimSet & $0F) * 2
-    .byte $96,$DB
+    .addr LDB96                 ; DB94
+LDB96:
 ; data region $3DDB96-$3DDB99 (table): bank 1EE: entries 0-1 of the action table at $DB96 (entry 0 of the set table at $DB94) (2 words up to $DB9A), read by EVTCVTFun with EVTAction * 2
-    .byte $9A,$DB,$92,$DC
+    .addr LDB9A                 ; DB96
+    .addr LDC92                 ; DB98
+LDB9A:
 ; data region $3DDB9A-$3DDBA5 (table): bank 1EE: bytes +0-+11 of action record $DB9A (entry 0 of the action table at $DB96): handler word, ticks, frame count 4, speeds (+4-+7, SetObjectSpeed), 4 frame numbers (+8, EVTActFun); read when EVTCVTFun sets up that action
-    .byte $A7,$DB,$03,$04,$00,$00,$00,$00,$03,$09,$0F,$15
+    .addr LDBA7                 ; DB9A
+    .byte $03,$04,$00,$00,$00,$00,$03,$09,$0F,$15
+LDBA6:
 ; data region $3DDBA6-$3DDC5C (code): bank 1EE: handler $DBA7 of action record $DB9A (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $DBA6-$DC5C)
-    .byte $60,$AD,$E3,$05,$C9,$01,$D0,$22,$AD,$7A,$05,$C9,$04,$D0,$0F,$AD
-    .byte $82,$05,$C9,$04,$90,$EA,$A9,$00,$8D,$E3,$05,$4C,$D0,$DB,$AD,$82
-    .byte $05,$C9,$09,$90,$DB,$A9,$00,$8D,$E3,$05,$EE,$B0,$05,$AD,$B0,$05
-    .byte $C9,$09,$F0,$10,$A9,$00,$9D,$10,$09,$A9,$02,$9D,$20,$09,$A9,$00
-    .byte $9D,$30,$09,$60,$AD,$22,$06,$18,$69,$0E,$8D,$22,$06,$AD,$26,$06
-    .byte $C9,$01,$F0,$28,$AD,$24,$06,$C9,$01,$F0,$39,$AD,$71,$05,$C9,$01
-    .byte $F0,$32,$AD,$22,$06,$18,$69,$1C,$8D,$B0,$05,$AD,$B0,$05,$C9,$8D
-    .byte $B0,$38,$AC,$B0,$05,$B9,$6D,$06,$C9,$02,$D0,$2E,$A9,$00,$8D,$B0
-    .byte $05,$8D,$26,$06,$A9,$00,$9D,$10,$08,$BD,$70,$09,$29,$8F,$09,$80
-    .byte $9D,$70,$09,$60,$A9,$00,$8D,$71,$05,$A9,$01,$8D,$24,$06,$AD,$22
-    .byte $06,$18,$69,$0E,$8D,$B0,$05,$4C,$11,$DC,$A9,$00,$8D,$24,$06,$AC
-    .byte $22,$06,$A9,$04,$99,$6D,$06,$BD,$70,$08,$38,$E9,$08,$8D,$8E,$05
-    .byte $BD,$40,$08,$38,$E9,$08,$8D,$8D,$05,$A9,$09,$85,$05,$A9,$8C,$85
-    .byte $04,$20,$EE,$A6
+    RTS                         ; DBA6
+LDBA7:
+    LDA Type15Released          ; DBA7
+    CMP #$01                    ; DBAA
+    BNE LDBD0                   ; DBAC
+    LDA PlayerStepDir           ; DBAE
+    CMP #$04                    ; DBB1
+    BNE LDBC4                   ; DBB3
+    LDA StepFrameCount          ; DBB5
+    CMP #$04                    ; DBB8
+    BCC LDBA6                   ; DBBA
+    LDA #$00                    ; DBBC
+    STA Type15Released          ; DBBE
+    JMP LDBD0                   ; DBC1
+LDBC4:
+    LDA StepFrameCount          ; DBC4
+    CMP #$09                    ; DBC7
+    BCC LDBA6                   ; DBC9
+    LDA #$00                    ; DBCB
+    STA Type15Released          ; DBCD
+LDBD0:
+    INC Unused05B0              ; DBD0
+    LDA Unused05B0              ; DBD3
+    CMP #$09                    ; DBD6
+    BEQ LDBEA                   ; DBD8
+    LDA #$00                    ; DBDA
+    STA ObjSpeedYFrac,X         ; DBDC
+    LDA #$02                    ; DBDF
+    STA ObjSpeedYLo,X           ; DBE1
+    LDA #$00                    ; DBE4
+    STA ObjSpeedYHi,X           ; DBE6
+    RTS                         ; DBE9
+LDBEA:
+    LDA TwoAboveMowCell         ; DBEA
+    CLC                         ; DBED
+    ADC #$0E                    ; DBEE
+    STA TwoAboveMowCell         ; DBF0
+    LDA Unused0626              ; DBF3
+    CMP #$01                    ; DBF6
+    BEQ LDC22                   ; DBF8
+    LDA Unused0624              ; DBFA
+    CMP #$01                    ; DBFD
+    BEQ LDC3A                   ; DBFF
+    LDA Unused0571              ; DC01
+    CMP #$01                    ; DC04
+    BEQ LDC3A                   ; DC06
+    LDA TwoAboveMowCell         ; DC08
+    CLC                         ; DC0B
+    ADC #$1C                    ; DC0C
+    STA Unused05B0              ; DC0E
+LDC11:
+    LDA Unused05B0              ; DC11
+    CMP #$8D                    ; DC14
+    BCS LDC50                   ; DC16
+    LDY Unused05B0              ; DC18
+    LDA CellTypes,Y             ; DC1B
+    CMP #$02                    ; DC1E
+    BNE LDC50                   ; DC20
+LDC22:
+    LDA #$00                    ; DC22
+    STA Unused05B0              ; DC24
+    STA Unused0626              ; DC27
+    LDA #$00                    ; DC2A
+    STA EVTAction,X             ; DC2C
+    LDA EVTConvert,X            ; DC2F
+    AND #$8F                    ; DC32
+    ORA #$80                    ; DC34
+    STA EVTConvert,X            ; DC36
+    RTS                         ; DC39
+LDC3A:
+    LDA #$00                    ; DC3A
+    STA Unused0571              ; DC3C
+    LDA #$01                    ; DC3F
+    STA Unused0624              ; DC41
+    LDA TwoAboveMowCell         ; DC44
+    CLC                         ; DC47
+    ADC #$0E                    ; DC48
+    STA Unused05B0              ; DC4A
+    JMP LDC11                   ; DC4D
+LDC50:
+    LDA #$00                    ; DC50
+    STA Unused0624              ; DC52
+    LDY TwoAboveMowCell         ; DC55
+    LDA #$04                    ; DC58
+    STA CellTypes,Y             ; DC5A
+    LDA EVTXPosiL,X             ; DC5D
+    SEC                         ; DC60
+    SBC #$08                    ; DC61
+    STA BlockPixelX             ; DC63
+    LDA EVTYPosiL,X             ; DC66
+    SEC                         ; DC69
+    SBC #$08                    ; DC6A
+    STA BlockPixelY             ; DC6C
+    LDA #$09                    ; DC6F
+    STA $05                     ; DC71
+    LDA #$8C                    ; DC73
+    STA $04                     ; DC75
+    JSR QueueBlockAtPixel       ; DC77
 ; data region $3DDC7A-$3DDC91 (code): bank 1EE: handler $DBA7 of action record $DB9A (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $DC7A-$DC91)
-    .byte $AC,$B1,$05,$BD,$70,$08,$99,$E8,$05,$BD,$40,$08,$99,$FE,$05,$A9
-    .byte $00,$8D,$B0,$05,$20,$16,$EA,$60
+    LDY BlockListIndex2         ; DC7A
+    LDA EVTXPosiL,X             ; DC7D
+    STA BlockListX,Y            ; DC80
+    LDA EVTYPosiL,X             ; DC83
+    STA BlockListY,Y            ; DC86
+    LDA #$00                    ; DC89
+    STA Unused05B0              ; DC8B
+    JSR ClearObject             ; DC8E
+    RTS                         ; DC91
+LDC92:
 ; data region $3DDC92-$3DDC9A (table): bank 1EE: bytes +0-+8 of action record $DC92 (entry 1 of the action table at $DB96): handler word, ticks, frame count 1, speeds (+4-+7, SetObjectSpeed), 1 frame number (+8, EVTActFun); read when EVTCVTFun sets up that action
-    .byte $9B,$DC,$03,$01,$00,$00,$00,$00,$FF
+    .addr LDC9B                 ; DC92
+    .byte $03,$01,$00,$00,$00,$00,$FF
+LDC9B:
 ; data region $3DDC9B-$3DDCBB (code): bank 1EE: handler $DC9B of action record $DC92 (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $DC9B-$DCBB)
-    .byte $A9,$00,$8D,$24,$06,$AC,$22,$06,$A9,$02,$99,$6D,$06,$AC,$B1,$05
-    .byte $A9,$00,$99,$E8,$05,$99,$FE,$05,$A9,$00,$8D,$B0,$05,$20,$16,$EA
-    .byte $60
+    LDA #$00                    ; DC9B
+    STA Unused0624              ; DC9D
+    LDY TwoAboveMowCell         ; DCA0
+    LDA #$02                    ; DCA3
+    STA CellTypes,Y             ; DCA5
+    LDY BlockListIndex2         ; DCA8
+    LDA #$00                    ; DCAB
+    STA BlockListX,Y            ; DCAD
+    STA BlockListY,Y            ; DCB0
+    LDA #$00                    ; DCB3
+    STA Unused05B0              ; DCB5
+    JSR ClearObject             ; DCB8
+    RTS                         ; DCBB
 ; data region $3DDCBC-$3DDCBF (unused): bank 1EE: four bytes that decode as LDA $057E / SEC, followed directly by the $00 fill that runs to the end of the bank: the start of a routine cut off where the bank's contents end; nothing refers to $DCBC
     .byte $AD,$7E,$05,$38,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
     .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

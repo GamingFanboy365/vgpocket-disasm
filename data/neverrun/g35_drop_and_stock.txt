@@ -1,0 +1,107 @@
+; Drop and Stock: verdicts on decoded code that no recording ran (see README.md)
+31804C 31804F dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+318142 318163 dead ; read: nothing in Drop and Stock calls, jumps to or points to this code
+31818A 318191 dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+3181BA 3181DE dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+3181E5 3181ED dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+31820D 31821D dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+31823F 318248 dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+318281 318283 dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+3182B0 3182BE dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+3182C4 318309 dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+31833A 318342 dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+31834E 31835A dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+31835F 318389 dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+31839F 3183A2 dead ; read: used only by song $01, and the code that requests it never runs
+3183AC 3183B1 dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+3183BA 3184A6 dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+3184D9 318598 dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+318610 31861D dead ; read: sound driver: used only by sounds that no code of Drop and Stock requests
+31861D 318627 dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+31862B 31862F dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+318639 31863A dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+3186B4 3186B6 dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+3186C7 3186C8 dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+3186CB 3186F9 dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+318707 31870F dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+318710 31872C dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+3187B8 3187BB dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+3187C2 3187CE dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+3187E6 3187EE dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+318832 318878 dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+31887F 318890 dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+318891 3188A4 dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+3188CA 3188DE dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+31890D 318911 dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+318980 31898C dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+318991 318995 dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+3189B1 3189B6 dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+318A07 318A34 dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+318A3D 318A4A dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+318A4E 318A5E dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+318A73 318B15 dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+318B15 318B24 dead ; read: sound driver: used only by sounds that no code of Drop and Stock requests
+318B4A 318B86 dead ; read: sound driver: used only by sounds that no code of Drop and Stock requests
+318B86 318B89 dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+318B89 318B94 dead ; read: sound driver: used only by sounds that no code of Drop and Stock requests
+318B9D 318BA9 dead ; read: sound driver: used only by sounds that no code of Drop and Stock requests
+318BA9 318BB4 dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+318BB4 318BCE dead ; read: sound driver: used only by sounds that no code of Drop and Stock requests
+318BCE 318C19 dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+318C85 318C8E dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+318C9E 318CAB dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+318CFA 318D0C dead ; read: sound driver: no song or effect of Drop and Stock uses this command or note type
+318D2C 318D43 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+318D43 318D46 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+318D46 318D60 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+318D65 318D6F reachable ; read: counts how long the power button is held down (up to 255 frames)
+318D9D 318DBA reachable ; read: three minutes without a button press, the unit switches itself off
+31C17B 31C2F7 dead ; read: the title screen ZONE / DANGER: start-up calls RunGame at $C165 instead of $C16C, and nothing else leads to it
+31C5AF 31C5B7 reachable ; read: Drop and Stock: the hundreds digit of the score passes 9
+31C6C7 31C6CF reachable ; read: Drop and Stock: level 10 is reached
+31C712 31C715 reachable ; forced: the player reaches level 6 (row target): 175 cleared rows; run with the level digit set, and a bot with pad input only also got there in the logic core after 47 minutes of play
+31C818 31C81B reachable ; read: Drop and Stock: a crate still falls while the bottom row is tested
+31CE83 31CE86 reachable ; read: Drop and Stock: the grabbers wait during the start delay
+31CF97 31CFA4 dead ; read: AND #$40 on the level digit, which is only 0-9 (AND #$04 was meant: a fall speed of 2 for levels 4 and 5)
+31CFAC 31CFB6 reachable ; forced: the player reaches level 6 (fall speed): 175 cleared rows; run with the level digit set, and a bot with pad input only also got there in the logic core after 47 minutes of play
+31D064 31D06C reachable ; forced: one game lasts 60 minutes: run with the clock set, and a bot with pad input only also got there in the logic core (level 6)
+31D074 31D09A dead ; read: carries of the counter $0853-$0856: nothing ever adds to its first digit
+31D20B 31D223 dead ; read: draws item type 2, the hamburger, which nothing ever creates
+31D23E 31D243 reachable ; read: Drop and Stock: a thrown crate crushes the item
+31D278 31D27D reachable ; read: a thrown crate hits an item in one of the two leftmost columns: X holds the item column there, so only 0 and 1 read the crate flags
+31D404 31D406 reachable ; read: the player takes the disc (time and score) or the shoes
+31D406 31D40C reachable ; read: Drop and Stock: an item takes effect
+31D41F 31D424 dead ; read: end of item type 2, the hamburger, which nothing ever creates
+31E039 31E06D dead ; read: nothing in Drop and Stock calls, jumps to or points to this code (CopyMemory)
+31E0CF 31E0FD dead ; read: nothing in Drop and Stock calls, jumps to or points to this code (UploadPaletteAlt)
+31E118 31E121 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+31E15E 31E17A dead ; read: nothing in Drop and Stock calls, jumps to or points to this code (SetStateMajor)
+31E220 31E2C3 dead ; read: NmiVramBurst: needs the other side of the test at $E21E (LDA $87 / AND #$10), and $87 only ever holds $0
+31E2CA 31E2F9 dead ; read: UploadMapColumn: needs the other side of the test at $E2C8 (LDA $87 / AND #$20), and $87 only ever holds $0
+31E2F9 31E368 dead ; read: map column upload in the vertical blank: needs bit 5 of $87, which is only ever 0 in Drop and Stock
+31E368 31E3CE dead ; read: nothing in Drop and Stock calls, jumps to or points to this code (GetScrolledTileAddress)
+31E3E6 31E464 dead ; read: nothing in Drop and Stock calls, jumps to or points to this code (Multiply8x8)
+31E488 31E490 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+31E4BB 31E4E2 dead ; read: nothing in Drop and Stock calls, jumps to or points to this code
+31E509 31E510 dead ; read: nothing in Drop and Stock calls, jumps to or points to this code (SetSprites8x8)
+31E53A 31E65F dead ; read: nothing in Drop and Stock calls, jumps to or points to this code
+31E691 31E69B dead ; read: table index of 128 or more: the pointer table at $C001 has at most 2 entries
+31E6EB 31E701 dead ; read: background bank correction for $2010 bit 4 on: no stage or map record of the game sets that bit
+31E7E3 31E7F3 dead ; read: nametable layout 0: no stage record of the game uses it
+31E812 31E841 dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+31EB0A 31EB0D dead ; read: next attribute row of a screen block: every block Drop and Stock copies this way is two tiles in that direction
+31EB3C 31ED14 dead ; read: nothing in Drop and Stock calls, jumps to or points to this code (LoadMap)
+31ED22 31EF93 dead ; read: nothing in Drop and Stock calls, jumps to or points to this code
+31F07C 31F5C1 dead ; read: nothing in Drop and Stock calls, jumps to or points to this code
+31F5E1 31F651 dead ; read: nothing in Drop and Stock calls, jumps to or points to this code
+31F654 31F691 dead ; read: nothing in Drop and Stock calls, jumps to or points to this code
+31F694 31F772 dead ; read: nothing in Drop and Stock calls, jumps to or points to this code
+31F773 31F857 dead ; read: nothing in Drop and Stock calls, jumps to or points to this code (DrawObjects)
+31F886 31F894 dead ; read: sprite bank correction for $2010 bit 3 off: the game sets that bit at the start and never clears it
+31F8B6 31F96E dead ; read: nothing in Drop and Stock calls, jumps to or points to this code (SetObjectPalettes)
+31FA95 31FA9F dead ; read: table index of 128 or more: the pointer table at $9000 has at most 81 entries
+31FBF8 31FC04 dead ; read: follows the call of the game's main routine, which never returns
+31FCA4 31FCB7 dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+31FCB8 31FCE1 dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on
+31FCE7 31FD55 dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0
+31FD55 31FD81 dead ; read: code that Drop and Stock would copy to $0100 to go back to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0

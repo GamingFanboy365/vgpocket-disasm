@@ -1,0 +1,120 @@
+; Smart Monkey: verdicts on decoded code that no recording ran (see README.md)
+1C21C6 1C21D2 reachable ; forced: one dropped item hits a third and a fourth climbing fox (hit counter raised in play)
+1C21E2 1C21E7 reachable ; forced: one dropped item hits a third climbing fox (hit counter raised in play)
+1C21FA 1C2202 reachable ; forced: the monkey is near the top of the rope while a fourth fox stands on the ladder (both set in play)
+1C2219 1C221C reachable ; read: Smart Monkey: the monkey is in the band of the third ladder fox while that fox is out of sight
+1C246D 1C2477 dead ; read: two-player mode; only the uncalled title routine at $C311 can set the cursor to two players
+1C26F2 1C2715 reachable ; forced: points for the third (400) and fourth (800) fox hit by one dropped item (hit counter raised in play)
+1C293A 1C2947 reachable ; read: Smart Monkey: a fox on the top branch reaches the rock (X $B0)
+1C2B34 1C2B3D reachable ; read: Smart Monkey: the second fox slot is pushing the rock while the foxes are shifted
+1C2B78 1C2B80 dead ; read: other turning points for the walker on the top branch; every level that has the walker sets the switch to the first table
+1C2DA6 1C2DAA reachable ; read: Smart Monkey: the game over screen closes, no lives left
+1C2E07 1C2E0B reachable ; read: Smart Monkey: the victory screen closes, lives left
+1D804C 1D804F dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D8142 1D8163 dead ; read: nothing in Smart Monkey calls, jumps to or points to this code
+1D818A 1D8191 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D81BA 1D81DE dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D81E5 1D81ED dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D820D 1D821D dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D823F 1D8248 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D8281 1D8283 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D82B0 1D82BE dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D82C4 1D8309 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D833A 1D8342 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D834E 1D835A dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D835F 1D8389 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D83AC 1D83B1 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D83BA 1D84A6 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D84D9 1D8510 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D8511 1D8598 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D861D 1D8627 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D862B 1D862F dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D8639 1D863A dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D86B4 1D86B6 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D86C7 1D86C8 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D86CB 1D86F9 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D8707 1D870F dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D8710 1D872C dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D87B8 1D87BB dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D87C2 1D87CE dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D87E6 1D87EE dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D8832 1D8878 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D887F 1D8890 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D8891 1D88A4 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D88CA 1D88DE dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D890D 1D8911 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D8980 1D898C dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D8991 1D8995 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D89B1 1D89B6 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D8A07 1D8A34 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D8A3D 1D8A4A dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D8A4E 1D8A5E dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D8A73 1D8B15 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D8B2B 1D8B41 dead ; read: sound driver: used only by sounds that no code of Smart Monkey requests
+1D8B47 1D8B4A dead ; read: sound driver: used only by sounds that no code of Smart Monkey requests
+1D8B86 1D8B89 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D8BA9 1D8BB4 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D8BCE 1D8C19 dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D8C85 1D8C8E dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D8C9E 1D8CAB dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D8CFA 1D8D0C dead ; read: sound driver: no song or effect of Smart Monkey uses this command or note type
+1D8D2C 1D8D43 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+1D8D43 1D8D46 dead ; read: short press of the power button, back to the boot menu: the time limit $0FF4 is only ever set to 0
+1D8D46 1D8D60 reachable ; read: the power button is pressed or let go: after a press the unit is switched off and the restart mark cleared
+1D8D65 1D8D6F reachable ; read: counts how long the power button is held down (up to 255 frames)
+1D8D9D 1D8DBA reachable ; read: three minutes without a button press, the unit switches itself off
+1DC154 1DC159 dead ; read: two-player mode; only the uncalled title routine at $C311 can set the cursor to two players
+1DC18F 1DC192 reachable ; read: Smart Monkey: two player game, a player still has lives after both turns
+1DC19B 1DC19E reachable ; read: Smart Monkey: two player game, player 1 is out of lives while player 2 plays on
+1DC1F2 1DC210 reachable ; read: Smart Monkey: player 1 clears a level of a two player turn, score and level are kept
+1DC245 1DC277 dead ; read: turn of player 2, who never gets a life; the two-player mode cannot be chosen
+1DC28B 1DC2C8 dead ; read: turn of player 2, who never gets a life; the two-player mode cannot be chosen
+1DC2E0 1DC3A6 dead ; read: title screen with a choice of one or two players; nothing calls or points to it
+1DC592 1DC595 reachable ; read: Smart Monkey: player 2's turn on level 1 ends
+1DC63F 1DC642 reachable ; read: Smart Monkey: player 2's turn on level 2 ends
+1DC717 1DC727 reachable ; read: Smart Monkey: a turn on level 3 ends
+1DC815 1DC818 reachable ; read: Smart Monkey: player 2's turn on level 4 ends
+1DC884 1DC887 reachable ; read: Smart Monkey: player 2's turn on level 5 ends
+1DC8E0 1DC8F0 reachable ; read: Smart Monkey: a turn on level 6 ends
+1DC9B2 1DC9B5 reachable ; read: Smart Monkey: player 2's turn on level 7 ends
+1DCA24 1DCA27 reachable ; read: Smart Monkey: player 2's turn on level 8 ends
+1DCB49 1DCB4C reachable ; read: Smart Monkey: player 2's turn on level 9 ends
+1DCBB9 1DCBBC reachable ; read: Smart Monkey: player 2's turn on level 10 ends
+1DD37E 1DD39F dead ; read: hit of the second shot on the rising object; the carry is always set when the branch before it is reached, so the branch is always taken
+1DD5F9 1DD600 reachable ; forced: the second shot hits a thing thrown by a fox (shot placed on it in play)
+1DD600 1DD62E reachable ; read: Smart Monkey: a second shot hits a thing thrown by a fox
+1DD709 1DD712 reachable ; read: Smart Monkey: the tens digit of the score passes 9
+1DD719 1DD722 reachable ; read: Smart Monkey: the hundreds digit of the score passes 9
+1DD875 1DD882 reachable ; forced: extra life at 10,000 points (score set in play)
+1DD889 1DD896 reachable ; forced: extra life at 50,000 points (score set in play)
+1DD89D 1DD8AA reachable ; forced: extra life at 100,000 points (score set in play); about 230 points per fox over the ten levels
+1DD8B1 1DD8BE undetermined ; forced: extra life at 200,000 points (score set in play); the game ends after ten levels, and whether they can give that much was not settled
+1DD8E2 1DD90C dead ; read: draws a block of the title screen, called only from the uncalled title routine
+1DD912 1DD980 dead ; read: reset to the boot menu: only the short press of the power button leads here, and its time limit $0FF4 is always 0
+1DE53A 1DE56E dead ; read: nothing in Smart Monkey calls, jumps to or points to this code (CopyMemory)
+1DE5D0 1DE5FE dead ; read: nothing in Smart Monkey calls, jumps to or points to this code (UploadPaletteAlt)
+1DE619 1DE622 dead ; read: vertical entry (bit 7) of the VRAM queue: the code that fills the queue never sets that bit
+1DE65F 1DE67B dead ; read: nothing in Smart Monkey calls, jumps to or points to this code (SetStateMajor)
+1DE6E5 1DE6F0 reachable ; read: the two readings of the pad in one frame differ, the frame's input is dropped
+1DE721 1DE7C4 dead ; read: NmiVramBurst: needs the other side of the test at $E71F (LDA $87 / AND #$10), and $87 only ever holds $0
+1DE7CB 1DE7FA dead ; read: NmiVramBurstColumn: needs the other side of the test at $E7C9 (LDA $87 / AND #$20), and $87 only ever holds $0
+1DE7FA 1DE869 dead ; read: map column upload in the vertical blank: needs bit 5 of $87, which is only ever 0 in Smart Monkey
+1DE869 1DE8CF dead ; read: nothing in Smart Monkey calls, jumps to or points to this code (GetScrolledTileAddress)
+1DE8E7 1DE965 dead ; read: nothing in Smart Monkey calls, jumps to or points to this code (Multiply8x8)
+1DE989 1DE991 dead ; read: restart of the raster timer: the game never switches the timer interrupt on ($47 is only ever 0)
+1DE9B3 1DE9D1 dead ; read: nothing in Smart Monkey calls, jumps to or points to this code
+1DE9EE 1DE9F5 dead ; read: nothing in Smart Monkey calls, jumps to or points to this code (SetSprites8x8)
+1DEA51 1DEA5B dead ; read: table index of 128 or more: the pointer table at $C001 has at most 2 entries
+1DEC00 1DEC2F dead ; read: nametable layouts 2 and 3: no stage record of the game uses them
+1DED74 1DEF06 dead ; read: nothing in Smart Monkey calls, jumps to or points to this code (QueueScreenBlock_2)
+1DEF2A 1DF102 dead ; read: nothing in Smart Monkey calls, jumps to or points to this code (LoadMap)
+1DF110 1DF381 dead ; read: nothing in Smart Monkey calls, jumps to or points to this code
+1DF46A 1DF9A8 dead ; read: nothing in Smart Monkey calls, jumps to or points to this code
+1DF9C8 1DFAAC dead ; read: nothing in Smart Monkey calls, jumps to or points to this code (DrawObjects)
+1DFADB 1DFAE9 dead ; read: sprite bank correction for $2010 bit 3 off: the game sets that bit at the start and never clears it
+1DFB0B 1DFBC3 dead ; read: nothing in Smart Monkey calls, jumps to or points to this code (SetObjectPalettes)
+1DFC01 1DFC06 undetermined ; read: hides a sprite tile that wraps round the side of the screen; whether a sprite comes close enough to the edge was not settled
+1DFCEA 1DFCF4 dead ; read: table index of 128 or more: the pointer table at $8001 has at most 88 entries
+1DFE51 1DFE5D dead ; read: follows the call of the game's main routine, which never returns
+1DFEFD 1DFF10 dead ; read: interrupt entry: the game never switches the timer interrupt on ($47 is only ever 0)
+1DFF11 1DFF3A dead ; read: default interrupt handler: its address is stored in the interrupt hook, but the game never switches the timer interrupt on

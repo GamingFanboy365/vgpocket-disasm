@@ -1,5 +1,5 @@
 ; Paint -- bank $1C6, file $38C000-$38DFFF, CPU $C000-$DFFF
-; code 2659 bytes, CPU data 3074, graphics 96, untouched 3640
+; code 2659 bytes, CPU data 3078, graphics 96, untouched 3470
 .segment "BANK_1C6"
 
 ; data region $38C000-$38C000 (unused): bank 1C6 $C000: bank ID byte ($0C, the bank's offset in the module in 4 KB units, see $380000); nothing reads it
@@ -161,7 +161,7 @@ QueueDigitTile:
     JSR QueueScreenBlockX2      ; C4D8
     RTS                         ; C4DB
 AddBonusToScore:
-; adds the bonus digits $05BC-$05BF to the score digits $05C4-$05C7 with carries (the end is not decoded)
+; adds the bonus digits $05BC-$05BF to the score digits $05C4-$05C7 with carries; 9,999,999 is the cap
     LDA #$00                    ; C4DC
     STA BonusCarry              ; C4DE
     LDA ScoreDigits+6           ; C4E1
@@ -1722,7 +1722,7 @@ LD9B9:
     BNE LD98F                   ; D9BC
     RTS                         ; D9BE
 CheckSlots1to11HitSlot13:
-; objects 1-11 against object 13 on alternate frames; the test itself is not decoded (never ran)
+; objects 1-11 against object 13 on alternate frames; the end of the test cannot run or was not settled (data/neverrun)
     LDX #$01                    ; D9BF
 LD9C1:
     LDA ObjHitClass,X           ; D9C1
