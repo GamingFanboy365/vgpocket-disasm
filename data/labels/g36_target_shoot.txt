@@ -127,3 +127,5 @@
 196 CB94 RunChannelFlowCommand ; commands $FB-$FF of the channel data: loop start/repeat, call/return, end
 ; round 7
 195 AF93 SpawnPauseObject ; called by HandlePause ($ED1A) when Start pauses: record $0F82 type $0E at object 0's position ($0878/$0896, $08D2/$08F0), SpawnObjectSlots1to19
+196 CCFA PlayDrumSound ; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote): number kept in a work byte, SelectSoundStubY with $3D, then StartSound with the number; Y = result, A = 7; no song of this game has such a note
+195 AB7E DrawGameEndBlock ; 12 x 2 block from screen offset $0980 at nametable $0394 (QueueScreenBlockX2, then its attributes with QueueScreenBlockX2_2) and waits for the NMI; after the last level, before state $47

@@ -609,11 +609,12 @@ B011_A44E:
     EOR FrameCount              ; A45F
     AND #$01                    ; A461
     BNE B011_A46B               ; A463
-    JSR B011_A46C               ; A465
-    JSR B011_A4AA               ; A468
+    JSR BanditRacerCrashSwingX  ; A465
+    JSR BanditRacerCrashResumeWhenClear; A468
 B011_A46B:
     RTS                         ; A46B
-B011_A46C:
+BanditRacerCrashSwingX:
+; crash action 5 (handler $A44E, every second frame): X = start X $0601 + swing $0603 (+2 each time), or - $0603 with $0602 + 2 when $0602 = $0603 or X is $FD or more; the X = $0602 stored first is overwritten at once; dead code
 ; data region $02246C-$0224A9 (code): bank 011 $A46C-$A4A9: subroutine $A46C called by JSR at $A465 (in code reached from handler $A44E of action record $A445 (type 0, ObjAnimSet high nibble 0, low nibble 0, action 5); EVTRunFun $E79A jumps to it through ObjHandlerLo/Hi (JMP ($0004))) (instructions decoded from that entry)
     LDA ObjXLo,X                ; A46C
     CMP #$02                    ; A46F
@@ -644,7 +645,8 @@ B011_A493:
     SBC $0603                   ; A4A3
     STA ObjXLo,X                ; A4A6
     RTS                         ; A4A9
-B011_A4AA:
+BanditRacerCrashResumeWhenClear:
+; crash action 5: no collision bit 7 at the top left, top and top right points, and the left, centre and right points on types 1-7 without bit 7: action 0; dead code (BanditRacerResumeWhenClear tests the lower three only)
     JSR GetObjectTopLeftPoint   ; A4AA
     JSR GetCollisionAtPoint     ; A4AD
     LDA $0E                     ; A4B0
@@ -2215,9 +2217,9 @@ BanditRacerInitFuel:
     LDA $0604                   ; B1D6
     JSR JumpTableA              ; B1D9
     .word BanditRacerInitFuelStage0; B1DC
-    .word B011_B1F1             ; B1DE
-    .word B011_B1FC             ; B1E0
-    .word B011_B207             ; B1E2
+    .word BanditRacerInitFuelStage1; B1DE
+    .word BanditRacerInitFuelStage2; B1E0
+    .word BanditRacerInitFuelStage3; B1E2
     .byte $12,$B2
 BanditRacerInitFuelStage0:
 ; jump-table entry: fuel 60 ($0609 = 6, $0608 = 0)
@@ -2226,20 +2228,23 @@ BanditRacerInitFuelStage0:
     LDA #$06                    ; B1EB
     STA $0609                   ; B1ED
     RTS                         ; B1F0
-B011_B1F1:
+BanditRacerInitFuelStage1:
+; jump-table entry: fuel 50
 ; data region $0231F1-$0231F1 (code): bank 011 $B1F1: opcode of LDA #$00 (then STA $0608 / LDA #$05 / STA $0609 / RTS to $B1FB), entry 1 (word $B1F1 at $B1DE) of the jump table after LDA $0604 / JSR JumpTableA at $B1D6-$B1D9 (start fuel digits per stage); no recording reaches stage 1, and the byte is also data: it lies inside the 384 bytes $B10E-$B28D that BanditRacerDrawTileRect copies through LDA ($04),Y at $B081 (see $02310E), which a traced run of Bandit Racer reads
     LDA #$00                    ; B1F1
     STA $0608                   ; B1F3
     LDA #$05                    ; B1F6
     STA $0609                   ; B1F8
     RTS                         ; B1FB
-B011_B1FC:
+BanditRacerInitFuelStage2:
+; jump-table entry: fuel 70
     LDA #$00                    ; B1FC
     STA $0608                   ; B1FE
     LDA #$07                    ; B201
     STA $0609                   ; B203
     RTS                         ; B206
-B011_B207:
+BanditRacerInitFuelStage3:
+; jump-table entry: fuel 60
     LDA #$00                    ; B207
     STA $0608                   ; B209
     LDA #$06                    ; B20C

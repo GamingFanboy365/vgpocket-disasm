@@ -27,6 +27,7 @@
 0469 SndMuteFlag ; nonzero: UpdateSoundChannel plays only sound $27, RestoreChannelVolume writes volume 0; read only (no write in the driver)
 046A SndFrameDivider ; cleared by StopAllSound; compared with SndFrameDivCount only in never-run code at $8142
 046D-046F SndVolumeLimit ; per channel: subtracted from the volume in RefreshChannelVolume; StartSoundTracks 0, $FA command, $D command (= SndNoteLevel)
+0470 SndFrameDivCount ; sound driver: set to 0 by the stream command that sets SndFrameDivider, counted up to it only in the driver's other entry; both are dead code (no song has the command)
 0472-0477 SndChanMode ; per channel: bit 4 pitch envelope on, bit 5 alternate duty from SndAltDuty, bit 7 no envelope / triangle hold; StartSoundTracks 0
 047A SndSweepCh4 ; sweep byte of channel 4 kept at $85FB (format-1 data); written only
 0484 SndDrumKitOffset ; $E command: 3, $0F or $1B; added to the drum number for DMC kit notes ($8562)
@@ -47,10 +48,10 @@
 04A5-04A6 SndFadeRate ; squares: frames per fade step ($D command high nibble, min 1), reloads SndFadeTimer
 04A7-04A8 SndFadeTimer ; squares: counts down to the next fade step ($8389, $83BA)
 04A9-04AA SndPeriodLoLast ; squares: last value written to SQx_LO (WriteChannelPeriodRegs), rewritten by RestoreChannelVolume
-04AB-04AC SndPitchEnvDelaySet ; squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; read only in the decoded code
+04AB-04AC SndPitchEnvDelaySet ; squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; written only by the stream's pitch command, which no song here has (dead code)
 04AD-04AE SndPitchEnvDelay ; squares: frames until the next pitch envelope step, $FF = ended (UpdatePitchEnvelope)
-04AF-04B0 SndPitchEnvScale ; squares: multiplier of the pitch step (ScalePitchStep); read only in the decoded code
-04B1-04B2 SndPitchEnvelope ; squares: pitch envelope number (table at $8E45), UpdatePitchEnvelope; read only in the decoded code
+04AF-04B0 SndPitchEnvScale ; squares: multiplier of the pitch step (ScalePitchStep); written only by the stream's pitch command, which no song here has (dead code)
+04B1-04B2 SndPitchEnvelope ; squares: pitch envelope number (table at $8E45), UpdatePitchEnvelope; written only by the stream's pitch command, which no song here has (dead code)
 04B3-04B4 SndPitchEnvStep ; squares: position in the pitch envelope
 04B5-04B6 SndPitchEnvLoopStep ; squares: pitch envelope loop start
 04B7-04B8 SndPitchEnvLoopCount ; squares: repeats done of a pitch envelope loop
@@ -181,6 +182,7 @@
 061D PlacedRangeStart ; first grid square for RedrawFieldPieces and RedrawGridSquareFromCell: ResetGameVars/StateMajor6 1, InitPlayState $62, PopPlacementUndo/HandleAButton the square
 061E GridIndex ; GetGridIndex: row*10+column; PushPlacementUndo pushes it, HandleAButton widens the placed range with it
 0618 CellCode ; RedrawGridSquareFromCell and RedrawFieldPieces copy the cell from FieldGrid and compare it with the piece codes 9,5,$0A,6,3,$0C,0 and the $E0/$F0 blocks
+0619 Unused0619 ; InitPlayState 0, never read
 0766 RoadEntry ; CheckRoadConnected: connection bits of the side the road entered the current square from (starts 5); MoveVanAlongRoad tests bits 0-3 to step the van
 0767 SplitUnits ; SplitTensAndUnits: units of RoadSquare = grid column; also set as the column for DrawGridSquare (DrawCornerSquareOnce 9, DrawPieceAtCursorSquare GridColumn); CheckRoadConnected and MoveVanAlongRoad compare it with 0/9
 0768 SplitTens ; SplitTensAndUnits: tens of RoadSquare = grid row; DrawGridSquare reads it as the row (DrawCornerSquareOnce 9, DrawPieceAtCursorSquare/HandleAButton GridRow)
@@ -199,6 +201,8 @@
 060B OnExitButton ; CheckCursorOnResetExit: 1 while the cursor is on EXIT; MarkExitButton/UnmarkExitButton read it
 060D ExitMarked ; EXIT button drawn marked: MarkExitButton 1, UnmarkExitButton 0; HandleAButton sets ExitToTitle when set
 0673-0680 PieceSlotFlags ; 7 pairs, one per bar slot 0-6: +0 slot drawn marked (MarkPieceSlotN 1, UnmarkPieceSlotN 0, HandleAButton reads), +1 cursor on the slot (CheckCursorOnPieceBar); InitPlayState clears all
+0681 Unused0681 ; InitPlayState 0 after PieceSlotFlags, never read
+0682 Unused0682 ; InitPlayState 0 after PieceSlotFlags, never read
 06A1-06A6 ScoreDigits ; score digits (06A4 = thousands): ResetGameVars 5000, Subtract100FromScore from $06A3 up with borrow, Add5000ToScore at $06A4 with carry; DrawScoreDigits reads, StateMajor6 clears
 06B9-06BC TimeDigits ; mm:ss counted up by CountUpTime ($06B9 0-9, $06BA 0-5, $06BB 0-9, $06BC 0-5); DrawTimeDigits reads, ResetGameVars/StateMajor6 clear
 0658 VanX ; van sprite X: InitPlayState $58, MoveVanAlongRoad +/- $10 per square; DrawRouteSprite reads
@@ -210,6 +214,8 @@
 0616 VanStepDelay ; MoveVanAlongRoad counts it down and moves the van one square when it reaches 0 (reload 6); InitPlayState clears
 0617 NoFieldRedraw ; RedrawFieldPieces does nothing while set; InitPlayState, MoveVanAlongRoad, StateMajor6 clear it
 061F KeepPlacedRange ; ResetPlacedRange does nothing while set; MoveVanAlongRoad/HandleAButton set 1, InitPlayState clears
+0620 Unused0620 ; InitPlayState 0, never read
+0622 Unused0622 ; ResetGameVars 0, never read
 0606 DivRemainder ; SplitTensAndUnits: RoadSquare minus 10 per tens step, the rest goes to SplitUnits
 0627-0628 DemoTimer ; 16-bit frame count: CountDemoTimer +1, DemoMode at $2000; ResetGameVars/InitPlayState clear
 0624 PauseBlinkTimer ; BlinkPauseSprite: counts down from $0A, InitPlayState $0A
@@ -233,5 +239,6 @@
 062E DemoAtTargetX ; MoveCursorTowardTarget sets 1 when X is within 8 px of DemoTargetX
 062F DemoAtTargetY ; MoveCursorTowardTarget sets 1 when Y is within 8 px of DemoTargetY
 0632 DemoWaitReload ; reload of DemoWait: ResetGameVars $4F; RunDemoMove reads
+0633-0634 Unused0633 ; DrawGridSquare: copy of the square's screen offset ($02/$03), never read
 0500-05FF PaletteBytes ; palette DMA page of this build (UploadPalette sends page $05): LoadStage/LoadMap and CopyPaletteBlock write the colours, SetObjectPalettesNext fills it, ClearPaletteBuffer fills $0500-$053F, UploadPaletteAlt reads $05FF
 1000 DummyRead ; StateMajor2 and UndoLastPlacement do LDA $1000 and drop the value; nothing writes it

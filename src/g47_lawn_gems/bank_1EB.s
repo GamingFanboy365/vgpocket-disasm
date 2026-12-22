@@ -717,7 +717,7 @@ B1EB_8D21:
     LDX SndCurChannel           ; 8D2A
     CMP #$37                    ; 8D2D
     BCS PlayDmcSample           ; 8D2F
-    JMP B1EB_94F9               ; 8D31
+    JMP PlayDrumSound           ; 8D31
 B1EB_8D34:
     LDA SndChanFlags,X          ; 8D34
     ORA #$80                    ; 8D37
@@ -1790,7 +1790,8 @@ StartRequestedSound:
     LDA B1EB_989B,Y             ; 94F2
     JSR PlaySound               ; 94F5
     RTS                         ; 94F8
-B1EB_94F9:
+PlayDrumSound:
+; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote): number kept in a work byte, SelectSoundStubY with $3D, then PlaySound with the number; Y = result, A = 7; no song of this game has such a note
 ; data region $3D74F9-$3D74F9 (code): bank 1EB $94F9: opcode byte of STA $0CDD, the first instruction of the sound driver routine $94F9-$950A (STA $0CDD, LDA #$3D, JSR $950B, LDA $0CDD, JSR $8844, TAY, LDA #$07, RTS; the rest is noted at $94FA), reached by JMP $94F9 at $8D31 in the drum-note code (drum sound number below $37); not reached in the recordings: its only flag in the recordings is the discarded read after the RTS at $94F8
     STA SndPeriodHistHi+2       ; 94F9
     LDA #$3D                    ; 94FC

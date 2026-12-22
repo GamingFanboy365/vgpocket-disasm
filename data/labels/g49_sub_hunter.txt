@@ -72,7 +72,7 @@
 1FB 9521 CheckPowerSwitch ; when $412C bit 7 changes: a short press (counter $0FF1 < $0FF4) jumps to ReturnToMenu, a long one writes $04 to $411C and clears the warm-boot signature
 1FB 956F UpdateAutoPowerOff ; idle counter $0FF2/$0FF3: reset by any held button, else +1; past $0FF6/$0FF7 write $04 to $411C and clear the warm-boot signature
 ; third round
-1FB 891B RestoreChannelVolume ; called but left as data bytes: volume $30 if the channel is resting or muted ($0C25,X & $41, $0C7B), else $0C6D,X through $8A85; then the saved period $0CBB/$0C67 to SQ1_LO/HI,Y
+1FB 891B RestoreChannelVolume ; volume $30 if the channel is resting or muted ($0C25,X & $41, $0C7B), else $0C6D,X through $8A85; then the saved period $0CBB/$0C67 to SQ1_LO/HI,Y
 1FB 8A82 SetChannelVolume ; stores A in the channel volume $0C6D,X, then WriteChannelVolume
 1FB 8A85 WriteChannelVolume ; volume $0C6D,X less the channel's limit, ORed with the duty, to the channel's volume register
 1FB 8B0F CheckNoteRelease ; once the note time $0C13,X drops below the release point sets bits 1-2 of $0C25,X and may pick a release volume
@@ -159,3 +159,5 @@
 1FD BCFD IncrementComMissCount ; $05C5 + 1 (at 10: 0 and $05C6 + 1), digits from the table $BD71 drawn at PPU $0622 (ones) and $061C (tens); only after a computer miss
 1FD BE2A DrawSunkPlayerSub ; sound $16; the whole submarine $0579 drawn at its row/column $0599+n/$059E+n with the blocks of the computer's (DrawSunkSubUpright when $05A2+n = 3)
 1FD BEA4 SpawnType8Object ; record type 8, action 0, SpawnRecordSlots9to13; type 8 shows frame $1D, then ClearAllObjects and state 0; called when $05C8 (the computer's hits) reaches 12, after sound $17
+1FD A48E SetMoveLimitsUprightC ; movement limits $0586-$0589 = X $1A-$68, Y $66-$A8, used by the type 4 handler that sets $058C = 0
+1FB 94F9 PlayDrumSound ; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote, JMP at $8D31): number kept in a work byte, SelectSoundStubY with $3D, then PlaySound with the number; Y = result, A = 7; no song of this game has such a note

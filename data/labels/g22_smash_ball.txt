@@ -115,3 +115,4 @@
 ; round 7: far JMP targets inside UpdateOpponentAI
 126 CC30 UpdateOpponentAIBusy ; UpdateOpponentAI with the opponent busy ($062C not 0 or 4): for actions 5/6 with $066C clear and $0624 >= 1 scans the 10 balls for a rolling one ($0748,X) within $28 of Y $3F to aim at; actions 2/3 set $0664 = $FF
 126 CDE0 UpdateOpponentAIDone ; the end of UpdateOpponentAI: $0668 = 0, RTS (JMP target of every decision branch)
+124 8CFA PlayDrumSound ; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote): number kept in a work byte, SelectSoundStubY with $3D, then StartSound with the number; Y = result, A = 7; no song of this game has such a note

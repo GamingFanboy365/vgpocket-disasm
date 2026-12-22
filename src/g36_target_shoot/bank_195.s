@@ -762,7 +762,7 @@ B195_A52A:
 B195_A554:
     RTS                         ; A554
 B195_A555:
-    JSR B195_AB7E               ; A555
+    JSR DrawGameEndBlock        ; A555
     LDA #$47                    ; A558
     JSR SetStateMajor           ; A55A
     RTS                         ; A55D
@@ -1527,7 +1527,8 @@ SpawnRound3ScoreDigits:
     STA DigitX                  ; AB77
     JSR SpawnDigitObject        ; AB7A
     RTS                         ; AB7D
-B195_AB7E:
+DrawGameEndBlock:
+; 12 x 2 block from screen offset $0980 at nametable $0394 (QueueScreenBlockX2, then its attributes with QueueScreenBlockX2_2) and waits for the NMI; after the last level, before state $47
 ; data region $32AB7E-$32ABBD (code): routine called by JSR $AB7E at $A555 in type $14's handler when the last level (LevelNumber 9) is passed: two 12 x 2 screen blocks from $0980 to PPU $0394 (JSR $D729 and $D7BC), clears bit 7 of $3E, JSR $E82B, RTS
     LDA #$80                    ; AB7E
     STA $04                     ; AB80

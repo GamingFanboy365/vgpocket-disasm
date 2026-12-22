@@ -663,7 +663,7 @@ B1E5_8B5F:
     STA SndPeriod               ; 8B62
     LDA SndNotePeriodHi,X       ; 8B64
     STA SndPeriod+1             ; 8B67
-    JSR B1E5_9184               ; 8B69
+    JSR StorePeriodHistory      ; 8B69
     JMP B1E5_8B27               ; 8B6C
 B1E5_8B6F:
     INC SndTriangleTick         ; 8B6F
@@ -1437,7 +1437,7 @@ B1E5_90F4:
     LDA SndEchoMode,X           ; 9105
     BMI B1E5_910D               ; 9108
 ; data region $3CB10A-$3CB10A (code): bank 1E5 $910A: the opcode of JSR $9184 at $910A, the fall-through of the executed BMI $910D at $9108 (LDA $0CCD,X before it) in the sound driver, which every recording took; its operand bytes are the lines for $3CB10B and $3CB10C. Its only read flag is the opcode read after the taken branch
-    JSR B1E5_9184               ; 910A
+    JSR StorePeriodHistory      ; 910A
 B1E5_910D:
     LDA SndChanMode,X           ; 910D
     AND #$10                    ; 9110
@@ -1501,7 +1501,8 @@ B1E5_9175:
 B1E5_9180:
     LDX SndCurChannel           ; 9180
     RTS                         ; 9183
-B1E5_9184:
+StorePeriodHistory:
+; sound driver: the period $9E/$9F into the channel's 4-entry history ring (same code as StorePeriodHistory in other games); no song of this game uses it
     STY SndPtr                  ; 9184
     LDA SndPeriodHistIndex,X    ; 9186
     CPX #$01                    ; 9189
@@ -1913,7 +1914,7 @@ B1E5_9458:
     LDA (SndStreamPtr),Y        ; 9459
     STA SndFrameDivider         ; 945B
     LDA #$00                    ; 945E
-    STA $0C82                   ; 9460
+    STA SndFrameDivCount        ; 9460
     INY                         ; 9463
     JMP ParseCommandsFormat0    ; 9464
 B1E5_9467:

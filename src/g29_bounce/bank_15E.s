@@ -1077,7 +1077,7 @@ LC9F3:
     STA ItemShown               ; C9FD
     STA ItemDelay               ; CA00
 ; data region $2BCA03-$2BCA03 (code): bank 15E $CA03: the opcode of STA $065B at $CA03, the instruction after the decoded STA $0650 at $CA00; the next line holds its operand and the code after it. Its only read flag is the wrong-page dummy read of the taken BEQ $CB03 at $CAFD
-    STA $065B                   ; CA03
+    STA Unused065B              ; CA03
     LDA ItemKind                ; CA06
     CMP #$00                    ; CA09
     BNE LCA1A                   ; CA0B
@@ -1103,11 +1103,11 @@ LCA31:
     LDA #$10                    ; CA38
     STA SndRequest              ; CA3A
     LDA PointsPerHit            ; CA3D
-    STA $0666                   ; CA40
+    STA SavedPointsPerHit       ; CA40
     LDA #$C8                    ; CA43
     STA PointsPerHit            ; CA45
     JSR AddScore                ; CA48
-    LDA $0666                   ; CA4B
+    LDA SavedPointsPerHit       ; CA4B
     STA PointsPerHit            ; CA4E
     JMP LCA7A                   ; CA51
 LCA54:

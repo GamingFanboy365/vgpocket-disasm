@@ -102,3 +102,4 @@
 1E7 F3A7 ClearStepXUnlessScrolling ; X step $0B20,X kept only when the screen can scroll that way ($80 bit 0 right / bit 1 left) and the object is past X $80; else cleared (its caller then uses it as the scroll speed $7F)
 1E7 F3DD NudgeScrollSpeedsToObject ; scroll speeds $7E/$7F +1 or -1 while the object minus the speed is past Y $78 / X $80 and $80 allows that direction; the X increase tests $80 bit 2 (down) where bit 0 would be expected
 1E7 F7F7 LoadPaletteBlock3 ; same code as LoadPaletteBlock3 in other kernel games: CopyPaletteBlock with Y = $30, X = $0C
+1E5 9184 StorePeriodHistory ; sound driver: the period $9E/$9F into the channel's 4-entry history ring (same code as StorePeriodHistory in other games); no song of this game uses it

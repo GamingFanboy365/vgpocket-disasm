@@ -2458,7 +2458,7 @@ B0AC_998E:
     LDA (SndStreamPtr),Y        ; 998F
     STA SndFrameDivider         ; 9991
     LDA #$00                    ; 9994
-    STA $0570                   ; 9996
+    STA SndFrameDivCount        ; 9996
     INY                         ; 9999
     JMP ParseCommandsFormat0    ; 999A
 B0AC_999D:

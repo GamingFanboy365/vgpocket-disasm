@@ -491,7 +491,7 @@ LC354:
     .addr StartObjectMoveTimer  ; C354
     .addr MoveObjectThenTurn    ; C356
     .addr MoveObjectThenState3  ; C358
-    .addr LC5EC                 ; C35A
+    .addr ObjectStateNone       ; C35A
     .addr StartHitFlicker       ; C35C
     .addr EndHitFlicker         ; C35E
     .addr WaitThenState5For10   ; C360
@@ -522,11 +522,11 @@ LC38C:
     .addr MoveThenSetDirection00; C38E
     .addr MoveThenSetDirectionA0; C390
     .addr MoveObjectAlongDirection; C392
-    .addr LC804                 ; C394
-    .addr LC807                 ; C396
-    .addr LC80A                 ; C398
-    .addr LC80D                 ; C39A
-    .addr LC810                 ; C39C
+    .addr JmpStartHitFlickerB   ; C394
+    .addr JmpEndHitFlickerB     ; C396
+    .addr JmpWaitThenState5For10B; C398
+    .addr JmpWaitThenState5For16B; C39A
+    .addr JmpWaitThenState5For22B; C39C
     .addr JmpStartObjectExplosion; C39E
     .addr JmpExplosionStep1     ; C3A0
     .addr JmpExplosionStep2     ; C3A2
@@ -861,7 +861,8 @@ LC5DB:
 LC5EB:
 ; data region $0BC5EB-$0BC5EB (table): bank 05E $C5EB: the one-byte parameter at $C5EB ($03) placed after the code of MoveObjectThenState3 $C5C6, which reads it with an absolute address: LDA $C5EB at $C5D4, followed by STA ObjState,Y (the instruction is decoded but no recording runs it)
     .byte $03
-LC5EC:
+ObjectStateNone:
+; object state handler: RTS only (state 3 in the table at $C354 and the JMP $C5EC slots)
 ; data region $0BC5EC-$0BC5EC (code): lone RTS: the state-3 handler (word at $C35A) and the target of the JMP $C5EC stubs
     RTS                         ; C5EC
 StartHitFlicker:
@@ -1197,15 +1198,20 @@ MoveObjectAlongDirection:
     JSR SetVelocityFromDirection; C7FD
     JSR MoveObject              ; C800
     RTS                         ; C803
-LC804:
+JmpStartHitFlickerB:
+; JMP StartHitFlicker, a second copy of the slot (state handler slot in the type tables at $C318)
     JMP StartHitFlicker         ; C804
-LC807:
+JmpEndHitFlickerB:
+; JMP EndHitFlicker, a second copy of the slot (state handler slot in the type tables at $C318)
     JMP EndHitFlicker           ; C807
-LC80A:
+JmpWaitThenState5For10B:
+; JMP WaitThenState5For10, a second copy of the slot (state handler slot in the type tables at $C318)
     JMP WaitThenState5For10     ; C80A
-LC80D:
+JmpWaitThenState5For16B:
+; JMP WaitThenState5For16, a second copy of the slot (state handler slot in the type tables at $C318)
     JMP WaitThenState5For16     ; C80D
-LC810:
+JmpWaitThenState5For22B:
+; JMP WaitThenState5For22, a second copy of the slot (state handler slot in the type tables at $C318)
     JMP WaitThenState5For22     ; C810
 JmpStartObjectExplosion:
 ; JMP StartObjectExplosion (state handler slot in the type tables at $C318)
@@ -1487,7 +1493,7 @@ LC9E9:
     JMP MoveObjectThenState3    ; C9E9
 LC9EC:
 ; data region $0BC9EC-$0BC9EE (code): JMP $C5EC stub: type 7 state 3 handler (word at $C402)
-    JMP LC5EC                   ; C9EC
+    JMP ObjectStateNone         ; C9EC
 LC9EF:
     JMP StartHitFlicker         ; C9EF
 LC9F2:
@@ -1821,7 +1827,7 @@ LCC00:
     JMP MoveObjectThenState3    ; CC00
 LCC03:
 ; data region $0BCC03-$0BCC05 (code): JMP $C5EC stub: type $A state 3 handler (word at $C464)
-    JMP LC5EC                   ; CC03
+    JMP ObjectStateNone         ; CC03
 LCC06:
     JMP StartHitFlicker         ; CC06
 LCC09:
@@ -1852,15 +1858,15 @@ LCC2D:
     JMP MoveObjectAlongDirection; CC2D
 LCC30:
 ; data region $0BCC30-$0BCC3E (code): JMP stubs: type $B state 4-8 handlers (words at $C482-$C48A)
-    JMP LC804                   ; CC30
+    JMP JmpStartHitFlickerB     ; CC30
 LCC33:
-    JMP LC807                   ; CC33
+    JMP JmpEndHitFlickerB       ; CC33
 LCC36:
-    JMP LC80A                   ; CC36
+    JMP JmpWaitThenState5For10B ; CC36
 LCC39:
-    JMP LC80D                   ; CC39
+    JMP JmpWaitThenState5For16B ; CC39
 LCC3C:
-    JMP LC810                   ; CC3C
+    JMP JmpWaitThenState5For22B ; CC3C
 LCC3F:
     JMP JmpStartObjectExplosion ; CC3F
 LCC42:
@@ -1935,7 +1941,7 @@ LCCA8:
 ; data region $0BCCA8-$0BCCAD (code): JMP $C5C6 / JMP $C5EC stubs: type $E state 2-3 handlers (state table words)
     JMP MoveObjectThenState3    ; CCA8
 LCCAB:
-    JMP LC5EC                   ; CCAB
+    JMP ObjectStateNone         ; CCAB
 LCCAE:
     LDA #$11                    ; CCAE
     STA SndRequest              ; CCB0
@@ -2047,7 +2053,7 @@ LCD5B:
 ; data region $0BCD5B-$0BCD60 (code): JMP $C5C6 / JMP $C5EC stubs: type $F state 2-3 handlers
     JMP MoveObjectThenState3    ; CD5B
 LCD5E:
-    JMP LC5EC                   ; CD5E
+    JMP ObjectStateNone         ; CD5E
 LCD61:
     JMP LCCAE                   ; CD61
 LCD64:
@@ -2066,7 +2072,7 @@ LCD76:
 ; data region $0BCD76-$0BCD7B (code): JMP $C5C6 / JMP $C5EC stubs: type $10 state 2-3 handlers
     JMP MoveObjectThenState3    ; CD76
 LCD79:
-    JMP LC5EC                   ; CD79
+    JMP ObjectStateNone         ; CD79
 LCD7C:
     JMP LCCAE                   ; CD7C
 LCD7F:
@@ -2085,7 +2091,7 @@ LCD91:
 ; data region $0BCD91-$0BCD96 (code): JMP $C5C6 / JMP $C5EC stubs: type $11 state 2-3 handlers
     JMP MoveObjectThenState3    ; CD91
 LCD94:
-    JMP LC5EC                   ; CD94
+    JMP ObjectStateNone         ; CD94
 LCD97:
     JMP LCCAE                   ; CD97
 LCD9A:
@@ -2104,7 +2110,7 @@ LCDAC:
 ; data region $0BCDAC-$0BCDB7 (code): JMP stubs: type $12 state 2-5 handlers (words at $C51A-$C520)
     JMP MoveObjectThenState3    ; CDAC
 LCDAF:
-    JMP LC5EC                   ; CDAF
+    JMP ObjectStateNone         ; CDAF
 LCDB2:
     JMP LCCAE                   ; CDB2
 LCDB5:
@@ -2124,7 +2130,7 @@ LCDC7:
 ; data region $0BCDC7-$0BCDCC (code): bank 05E $CDC7: JMP $C5C6 / JMP $C5EC stubs: type $13 state 2-3 handlers (words at $C52C-$C52E)
     JMP MoveObjectThenState3    ; CDC7
 LCDCA:
-    JMP LC5EC                   ; CDCA
+    JMP ObjectStateNone         ; CDCA
 LCDCD:
     JMP StartObjectMoveTimer    ; CDCD
 LCDD0:
@@ -2133,7 +2139,7 @@ LCDD3:
 ; data region $0BCDD3-$0BCDD8 (code): JMP $C5C6 / JMP $C5EC stubs: type $14 state 2-3 handlers (words at $C534-$C536)
     JMP MoveObjectThenState3    ; CDD3
 LCDD6:
-    JMP LC5EC                   ; CDD6
+    JMP ObjectStateNone         ; CDD6
 LCDD9:
     JMP StartObjectMoveTimer    ; CDD9
 LCDDC:
@@ -2142,7 +2148,7 @@ LCDDF:
 ; data region $0BCDDF-$0BCDE4 (code): JMP $C5C6 / JMP $C5EC stubs: type $15 state 2-3 handlers (words at $C53C-$C53E)
     JMP MoveObjectThenState3    ; CDDF
 LCDE2:
-    JMP LC5EC                   ; CDE2
+    JMP ObjectStateNone         ; CDE2
 LCDE5:
     JMP StartObjectMoveTimer    ; CDE5
 LCDE8:

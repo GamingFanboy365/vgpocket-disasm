@@ -693,7 +693,7 @@ B124_8522:
 ; data region $24852E-$248534 (code): bank 124 $852E-$8535: reached from the fall-through of LDX $852B
     CMP #$37                    ; 852E
     BCS PlayDmcSample           ; 8530
-    JMP B124_8CFA               ; 8532
+    JMP PlayDrumSound           ; 8532
 B124_8535:
     LDA SndChanFlags,X          ; 8535
     ORA #$80                    ; 8538
@@ -1767,7 +1767,8 @@ PlayRequestedSound:
     LDA B124_909C,Y             ; 8CF3
     JSR StartSound              ; 8CF6
     RTS                         ; 8CF9
-B124_8CFA:
+PlayDrumSound:
+; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote): number kept in a work byte, SelectSoundStubY with $3D, then StartSound with the number; Y = result, A = 7; no song of this game has such a note
 ; data region $248CFA-$248CFA (code): bank 124 $8CFA: first byte (STA opcode) of the drum-sound routine at $8CFA (STA $05CB / LDA #$3D / JSR $8D0C / LDA $05CB / JSR $8045 / TAY / LDA #$07 / RTS), the target of JMP $8CFA at $8532 in the noise-channel note routine: taken for a drum-table value below $37 (CMP #$37 / BCS at $852E), i.e. table entries 0-4 ($01-$05); the read flag in the log is only the discarded read after the RTS at $8CF9; the rest is noted at $8CFB
     STA SndPeriodHistHi+2       ; 8CFA
     LDA #$3D                    ; 8CFD

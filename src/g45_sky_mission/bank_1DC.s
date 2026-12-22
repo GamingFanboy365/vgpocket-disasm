@@ -752,13 +752,13 @@ B1DC_8A1E:
     JSR SoundDelay              ; 8A23
     BNE B1DC_8A3A               ; 8A26
 RestoreChannelVolume:
-; (left as data bytes, called from $958A) volume $30 if the channel is resting or muted ($0513,X & $41, $0569), else its volume $055B,X through the write part of SetChannelVolume ($8B92); then the period $05A9/$0555 (X = 0) to the square registers at Y
+; (called from $958A) volume $30 if the channel is resting or muted ($0513,X & $41, $0569), else its volume $055B,X through the write part of SetChannelVolume ($8B92); then the period $05A9/$0555 (X = 0) to the square registers at Y
     LDA SndChanFlags,X          ; 8A28
     AND #$41                    ; 8A2B
     ORA SndMuteFlag             ; 8A2D
     BNE B1DC_8A1E               ; 8A30
     LDA SndChanVolume,X         ; 8A32
-    JSR B1DC_8B92               ; 8A35
+    JSR RefreshChannelVolume    ; 8A35
     LDX #$00                    ; 8A38
 B1DC_8A3A:
     LDA SndPeriodLoLast,X       ; 8A3A
@@ -928,7 +928,8 @@ B1DC_8B8D:
 SetChannelVolume:
 ; stores A in the channel volume $055B,X, then the volume less $056D,X ORed with duty $0567,X to $4000,X
     STA SndChanVolume,X         ; 8B8F
-B1DC_8B92:
+RefreshChannelVolume:
+; A ORed with the channel volume $055B,X, less $056D,X (at least 1), ORed with duty $0567,X (or the high nibble of $05B9,X when $0572,X bit 5 is set) to SQ1_VOL+X; the write part of SetChannelVolume
     ORA SndChanVolume,X         ; 8B92
     BEQ B1DC_8B9F               ; 8B95
     SEC                         ; 8B97
@@ -1096,7 +1097,7 @@ B1DC_8CC6:
     BCS B1DC_8CE5               ; 8CDD
 B1DC_8CDF:
     LDA SndChanVolume,X         ; 8CDF
-    JMP B1DC_8B92               ; 8CE2
+    JMP RefreshChannelVolume    ; 8CE2
 B1DC_8CE5:
     INC SndChanVolume,X         ; 8CE5
     RTS                         ; 8CE8
@@ -1295,7 +1296,7 @@ B1DC_8E2E:
 ; data region $3B8E3A-$3B8E3F (code): sound driver code, reached from the jump tables at $96D9, $96E1, $96ED, $92FF or from decoded driver code by branches and calls
     CMP #$37                    ; 8E3A
     BCS PlayDmcSample           ; 8E3C
-    JMP B1DC_9606               ; 8E3E
+    JMP PlayDrumSound           ; 8E3E
 B1DC_8E41:
     LDA SndChanFlags,X          ; 8E41
     ORA #$80                    ; 8E44
@@ -2113,7 +2114,7 @@ B1DC_9412:
     LDA (SndStreamPtr),Y        ; 9413
     STA SndFrameDivider         ; 9415
     LDA #$00                    ; 9418
-    STA $0570                   ; 941A
+    STA SndFrameDivCount        ; 941A
     INY                         ; 941D
     JMP ParseCommandsFormat0    ; 941E
 B1DC_9421:
@@ -2373,7 +2374,8 @@ StartRequestedSound:
     LDA B1DC_99A8,Y             ; 95FF
     JSR PlaySound               ; 9602
     RTS                         ; 9605
-B1DC_9606:
+PlayDrumSound:
+; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote): number kept in a work byte, SelectSoundStubY with $3D, then PlaySound with the number; Y = result, A = 7; no song of this game has such a note
 ; data region $3B9606-$3B9606 (code): bank 1DC $9606: first byte (STA opcode) of the drum-sound routine at $9606 (STA $05CB / LDA #$3D / JSR $9618 / LDA $05CB / JSR $8951 / TAY / LDA #$07 / RTS), the target of JMP $9606 at $8E3E in the noise-channel note routine: taken for a drum-table value below $37 (CMP #$37 / BCS at $8E3A), i.e. table entries 0-4 ($01-$05); the read flag in the log is only the discarded read after the RTS at $9605; the rest is noted at $9607
     STA SndPeriodHistHi+2       ; 9606
     LDA #$3D                    ; 9609

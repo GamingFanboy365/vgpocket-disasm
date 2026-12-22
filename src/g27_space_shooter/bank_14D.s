@@ -601,7 +601,7 @@ B14D_8839:
     STA SndPeriod               ; 883D
     LDA SndPeriodHistHi,Y       ; 883F
     STA SndPeriod+1             ; 8842
-    JSR B14D_8CC3               ; 8844
+    JSR WriteChannelPeriodRegs  ; 8844
 B14D_8847:
     LDA SndAltDuty,X            ; 8847
     AND #$0C                    ; 884A
@@ -621,13 +621,13 @@ B14D_8860:
     LDA #$0F                    ; 886A
     STA SndVolumeDrop,X         ; 886C
 B14D_886F:
-    LDA $05A5,X                 ; 886F
+    LDA SndFadeRate,X           ; 886F
     STA SndFadeTimer,X          ; 8872
     JMP StepVolumeEnvelope      ; 8875
 B14D_8878:
     DEC SndFadeTimer,X          ; 8878
     BNE B14D_880B               ; 887B
-    LDA $05A5,X                 ; 887D
+    LDA SndFadeRate,X           ; 887D
     STA SndFadeTimer,X          ; 8880
     DEC SndChanVolume,X         ; 8883
     BMI B14D_8891               ; 8886
@@ -1196,10 +1196,10 @@ B14D_8C8C:
 WriteChannelPeriod:
 ; sound driver: the channel's period to its APU timer registers, the high byte only when it changed (same code as WriteChannelPeriod in other games)
     CPX #$05                    ; 8C92
-    BEQ B14D_8CC3               ; 8C94
+    BEQ WriteChannelPeriodRegs  ; 8C94
     JSR ApplyPeriodOffset       ; 8C96
     CPX #$02                    ; 8C99
-    BEQ B14D_8CC3               ; 8C9B
+    BEQ WriteChannelPeriodRegs  ; 8C9B
     LDA SndChanMode,X           ; 8C9D
     AND #$10                    ; 8CA0
     BEQ B14D_8CAC               ; 8CA2
@@ -1214,11 +1214,12 @@ B14D_8CAC:
     LDA SndChanFlags,X          ; 8CB3
     AND #$81                    ; 8CB6
     CMP #$81                    ; 8CB8
-    BEQ B14D_8CC3               ; 8CBA
+    BEQ WriteChannelPeriodRegs  ; 8CBA
     LDA SndChanDuty,X           ; 8CBC
     AND #$10                    ; 8CBF
     BNE B14D_8CD5               ; 8CC1
-B14D_8CC3:
+WriteChannelPeriodRegs:
+; sound driver: the second half of WriteChannelPeriod without the offset and the unchanged-high-byte test; also called with a period from the period history
     LDA SndPeriod+1             ; 8CC3
 B14D_8CC5:
     STA SndPeriodHiLast,X       ; 8CC5
@@ -1456,11 +1457,11 @@ B14D_8E5A:
     LSR A                       ; 8E64
     LSR A                       ; 8E65
     LSR A                       ; 8E66
-    STA $05A5,X                 ; 8E67
-    LDA $05A5,X                 ; 8E6A
+    STA SndFadeRate,X           ; 8E67
+    LDA SndFadeRate,X           ; 8E6A
     BNE B14D_8E74               ; 8E6D
     LDA #$01                    ; 8E6F
-    STA $05A5,X                 ; 8E71
+    STA SndFadeRate,X           ; 8E71
 B14D_8E74:
     STA SndFadeTimer,X          ; 8E74
     INY                         ; 8E77
@@ -1653,7 +1654,7 @@ B14D_8FC4:
     LDA (SndStreamPtr),Y        ; 8FC5
     STA SndFrameDivider         ; 8FC7
     LDA #$00                    ; 8FCA
-    STA $0570                   ; 8FCC
+    STA SndFrameDivCount        ; 8FCC
     INY                         ; 8FCF
     JMP ParseCommandsFormat0    ; 8FD0
 B14D_8FD3:

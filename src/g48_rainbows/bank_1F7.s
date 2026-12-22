@@ -3772,7 +3772,7 @@ LFB97:
     STA OAMBuffer,X             ; FB99
     STA VramQueue,X             ; FB9C
     STA PaletteBuffer,X         ; FB9F
-    STA $0500,X                 ; FBA2
+    STA SndMuteRequest,X        ; FBA2
     STA $0600,X                 ; FBA5
     STA $0700,X                 ; FBA8
     INX                         ; FBAB

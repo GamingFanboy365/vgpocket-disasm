@@ -213,6 +213,7 @@ SndChanDuty = $0C79         ; squares: duty/volume-mode bits ORed into SQx_VOL (
 SndMuteFlag = $0C7B         ; nonzero: UpdateSoundChannel plays only sound $27, RestoreChannelVolume writes volume 0; read only (no write in the driver) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$712]
 SndFrameDivider = $0C7C     ; cleared by StopAllSound; compared with SndFrameDivCount only in never-run code [shared sound-driver names]
 SndVolumeLimit = $0C7F      ; per channel: subtracted from the volume in RefreshChannelVolume; StartSoundTracks 0, $FA command, $D command (= SndNoteLevel) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$712] (3 bytes, to $0C81)
+SndFrameDivCount = $0C82    ; sound driver: set to 0 by the stream command that sets SndFrameDivider, counted up to it only in the driver's other entry; both are dead code (no song has the command)
 SndChanMode = $0C84         ; per channel: bit 4 pitch envelope on, bit 5 alternate duty from SndAltDuty, bit 7 no envelope / triangle hold; StartSoundTracks 0 [shared sound-driver names] (6 bytes, to $0C89)
 SndSweepCh4 = $0C8C         ; sweep byte of channel 4 kept (format-1 data); written only [shared sound-driver names]
 SndDrumKitOffset = $0C96    ; $E command: 3, $0F or $1B; added to the drum number for DMC kit notes [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$712]
@@ -233,10 +234,10 @@ SndReleaseFraction = $0CB5  ; squares: release point in 16ths of the note length
 SndFadeRate = $0CB7         ; squares: frames per fade step ($D command high nibble, min 1), reloads SndFadeTimer [shared sound-driver names] (2 bytes, to $0CB8)
 SndFadeTimer = $0CB9        ; squares: counts down to the next fade step [shared sound-driver names] (2 bytes, to $0CBA)
 SndPeriodLoLast = $0CBB     ; squares: last value written to SQx_LO (WriteChannelPeriodRegs), rewritten by RestoreChannelVolume [shared sound-driver names] (2 bytes, to $0CBC)
-SndPitchEnvDelaySet = $0CBD ; squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; read only in the decoded code [shared sound-driver names] (2 bytes, to $0CBE)
+SndPitchEnvDelaySet = $0CBD ; squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; written only by the stream's pitch command, which no song here has (dead code) [shared sound-driver names] (2 bytes, to $0CBE)
 SndPitchEnvDelay = $0CBF    ; squares: frames until the next pitch envelope step, $FF = ended (UpdatePitchEnvelope) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$712] (2 bytes, to $0CC0)
-SndPitchEnvScale = $0CC1    ; squares: multiplier of the pitch step (ScalePitchStep); read only in the decoded code [shared sound-driver names] (2 bytes, to $0CC2)
-SndPitchEnvelope = $0CC3    ; squares: pitch envelope number (table), UpdatePitchEnvelope; read only in the decoded code [shared sound-driver names] (2 bytes, to $0CC4)
+SndPitchEnvScale = $0CC1    ; squares: multiplier of the pitch step (ScalePitchStep); written only by the stream's pitch command, which no song here has (dead code) [shared sound-driver names] (2 bytes, to $0CC2)
+SndPitchEnvelope = $0CC3    ; squares: pitch envelope number (table), UpdatePitchEnvelope; written only by the stream's pitch command, which no song here has (dead code) [shared sound-driver names] (2 bytes, to $0CC4)
 SndPitchEnvStep = $0CC5     ; squares: position in the pitch envelope [shared sound-driver names] (2 bytes, to $0CC6)
 SndPitchEnvLoopStep = $0CC7 ; squares: pitch envelope loop start [shared sound-driver names] (2 bytes, to $0CC8)
 SndPitchEnvLoopCount = $0CC9; squares: repeats done of a pitch envelope loop [shared sound-driver names] (2 bytes, to $0CCA)

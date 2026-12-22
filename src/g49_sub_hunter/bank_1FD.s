@@ -203,7 +203,7 @@ B1FD_A194:
 ; data region $3FA194-$3FA19F (code): bank 1FD $A194-$A19F: handler of the action record $A18B (object type 4, the fourth submarine being placed, action 1; action table word at $A174): LDA #$00 / STA $058C (SubOrientation) / JSR $A48E / JSR RunPlacingSub $A3A2 / RTS, the twin of the executed action-0 handler $A17F (LDA #$01 / JSR $A479). EVTRunFun enters it through the handler word once CheckTurnSub ($A40D: LDA $058C / STA EVTAction,X on B) has turned the fourth submarine, which no recording did. The bytes carry read flags and no execution flag; what read them was not traced
     LDA #$00                    ; A194
     STA SubOrientation          ; A196
-    JSR B1FD_A48E               ; A199
+    JSR SetMoveLimitsUprightC   ; A199
     JSR RunPlacingSub           ; A19C
     RTS                         ; A19F
 B1FD_A1A0:
@@ -567,7 +567,8 @@ SetMoveLimitsAcrossC:
     LDA #$A8                    ; A488
     STA MoveLimitBottom         ; A48A
     RTS                         ; A48D
-B1FD_A48E:
+SetMoveLimitsUprightC:
+; movement limits $0586-$0589 = X $1A-$68, Y $66-$A8, used by the type 4 handler that sets $058C = 0
 ; data region $3FA48E-$3FA48E (code): bank 1FD $A48E: the opcode of LDA #$1A that begins the routine at $A48E (four immediate stores to $0586-$0589, RTS; the twin of the executed routine at $A479), called by JSR $A48E at $A199 in the handler $A194 of the action record $A18B (object type 4, action 1, action table word at $A174), whose bytes recordings read. The dummy read after the RTS at $A48D accounts for its read flag; $A48F-$A4A2 and the handler $A194-$A19F carry a read flag and no execution flag in the log
     LDA #$1A                    ; A48E
     STA MoveLimitLeft           ; A490
@@ -1938,9 +1939,9 @@ StateMajor2:
     STA ComSubX+1               ; AF9B
     STA ComSubX+2               ; AF9E
     STA ComSubX+3               ; AFA1
-    STA $05D2                   ; AFA4
+    STA Unused05D2              ; AFA4
     LDA #$00                    ; AFA7
-    STA $058A                   ; AFA9
+    STA Unused058A              ; AFA9
     STA ListIndex               ; AFAC
     STA PlaceCheck              ; AFAF
     STA SubPlaceState           ; AFB2
@@ -1952,8 +1953,8 @@ StateMajor2:
     STA SubColumn+1             ; AFC4
     STA SubColumn+2             ; AFC7
     STA SubColumn+3             ; AFCA
-    STA $057B                   ; AFCD
-    STA $057C                   ; AFD0
+    STA Unused057B              ; AFCD
+    STA Unused057B+1            ; AFD0
     STA FreeCellCount           ; AFD3
     STA SubIndex                ; AFD6
     STA SubInBoard              ; AFD9
@@ -3255,7 +3256,7 @@ RespawnCursor:
     STA SpawnAngle              ; BBCA
     LDA #$01                    ; BBCD
     STA SpawnHitClass           ; BBCF
-    LDY $057F                   ; BBD2
+    LDY CursorRespawnSlot       ; BBD2
     LDA EVTYPosiL,Y             ; BBD5
     STA SpawnY                  ; BBD8
     LDA ObjYHi,Y                ; BBDB

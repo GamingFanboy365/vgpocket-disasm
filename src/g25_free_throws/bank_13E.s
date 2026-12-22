@@ -2824,7 +2824,7 @@ SilenceSquare1:
     LSR $01                     ; D934
     ROR $00                     ; D936
     LDA $00                     ; D938
-    STA $0550                   ; D93A
+    STA EngineSpeed             ; D93A
     RTS                         ; D93D
 ; data region $27D93E-$27D94E (unused): never-run code from $D93E (after the RTS at $D93D): LDY #$00, LDA $0840,X, SEC, SBC $0840,Y, STA $00, LDA $0850,X, SBC $0850,Y (continues into the identified bytes after it); decodes with legal opcodes on the instruction boundaries of the identified bytes before it; no JSR/JMP operand, word or immediate pair in banks 138-13F outside this run gives $D93E, and no decoded code branches into it
     .byte $A0,$00,$BD,$40,$08,$38,$F9,$40,$08,$85,$00,$BD,$50,$08,$F9,$50

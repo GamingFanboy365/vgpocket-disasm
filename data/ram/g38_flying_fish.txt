@@ -228,10 +228,10 @@
 0DF7-0DF8 SndFadeRate ; sound driver: squares: frames per fade step ($D command high nibble, min 1), reloads SndFadeTimer
 0DF9-0DFA SndFadeTimer ; sound driver: squares: counts down to the next fade step ($8389, $83BA)
 0DFB-0DFC SndPeriodLoLast ; sound driver: squares: last value written to SQx_LO (WriteChannelPeriodRegs), rewritten by RestoreChannelVolume
-0DFD-0DFE SndPitchEnvDelaySet ; sound driver: squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; read only in the decoded code
+0DFD-0DFE SndPitchEnvDelaySet ; sound driver: squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; written only by the stream's pitch command, which no song here has (dead code)
 0DFF-0E00 SndPitchEnvDelay ; sound driver: squares: frames until the next pitch envelope step, $A1 = ended (UpdatePitchEnvelope)
-0E01-0E02 SndPitchEnvScale ; sound driver: squares: multiplier of the pitch step (ScalePitchStep); read only in the decoded code
-0E03-0E04 SndPitchEnvelope ; sound driver: squares: pitch envelope number, UpdatePitchEnvelope; read only in the decoded code
+0E01-0E02 SndPitchEnvScale ; sound driver: squares: multiplier of the pitch step (ScalePitchStep); written only by the stream's pitch command, which no song here has (dead code)
+0E03-0E04 SndPitchEnvelope ; sound driver: squares: pitch envelope number, UpdatePitchEnvelope; written only by the stream's pitch command, which no song here has (dead code)
 0E05-0E06 SndPitchEnvStep ; sound driver: squares: position in the pitch envelope
 0E07-0E08 SndPitchEnvLoopStep ; sound driver: squares: pitch envelope loop start
 0E09-0E0A SndPitchEnvLoopCount ; sound driver: squares: repeats done of a pitch envelope loop

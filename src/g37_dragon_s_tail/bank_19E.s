@@ -1802,14 +1802,14 @@ SpawnStageClearObject:
     LDA #$00                    ; D12B
     STA SpawnAngle              ; D12D
     LDA #$00                    ; D130
-    STA ClearObjStep            ; D132
+    STA PassLetter1Step         ; D132
     LDA #$10                    ; D135
-    STA ClearObjY               ; D137
+    STA PassLetter1Y            ; D137
     STA SpawnY                  ; D13A
     LDA #$00                    ; D13D
     STA SpawnYHi                ; D13F
     LDA #$68                    ; D142
-    STA ClearObjX               ; D144
+    STA PassLetter1X            ; D144
     STA SpawnX                  ; D147
     LDA #$00                    ; D14A
     STA SpawnXHi                ; D14C

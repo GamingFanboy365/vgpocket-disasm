@@ -683,7 +683,7 @@ B054_8521:
 ; data region $0A852D-$0A8533 (code): CMP #$37 / BCS / JMP $8CF9: the noise-drum path of the note handler (sounds $37 and up go to PlayDmcSample, others to PlayDrumSound)
     CMP #$37                    ; 852D
     BCS PlayDmcSample           ; 852F
-    JMP B054_8CF9               ; 8531
+    JMP PlayDrumSound           ; 8531
 B054_8534:
     LDA SndChanFlags,X          ; 8534
     ORA #$80                    ; 8537
@@ -1495,7 +1495,7 @@ B054_8AF1:
     LDA (SndStreamPtr),Y        ; 8B06
     STA SndFrameDivider         ; 8B08
     LDA #$00                    ; 8B0B
-    STA $0E70                   ; 8B0D
+    STA SndFrameDivCount        ; 8B0D
     INY                         ; 8B10
     JMP ParseCommandsFormat0    ; 8B11
 B054_8B14:
@@ -1756,7 +1756,8 @@ PlayRequestedSound:
     LDA B054_909B,Y             ; 8CF2
     JSR StartSound              ; 8CF5
     RTS                         ; 8CF8
-B054_8CF9:
+PlayDrumSound:
+; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote): number kept in a work byte, SelectSoundStubY with $3D, then StartSound with the number; Y = result, A = 7; no song of this game has such a note
 ; data region $0A8CF9-$0A8CF9 (code): bank 054 $8CF9: opcode of STA $0ECB, the first instruction of PlayDrumSound $8CF9 whose remaining bytes are the code region at $0A8CFA; reached by the JMP $8CF9 at $8531 in the noise-note code ($850C-$8531), which no recording runs; its CPU-read flag alone is the discarded read after the RTS at $8CF8
     STA SndPeriodHistHi+2       ; 8CF9
     LDA #$3D                    ; 8CFC

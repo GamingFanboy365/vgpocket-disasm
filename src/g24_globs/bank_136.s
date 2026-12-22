@@ -1966,7 +1966,7 @@ RunLevelEntry:
     .word StartLevel4           ; DA48
     .word SkipLevelEntry7       ; DA4A
 ; data region $26DA4C-$26DA4D (table): entry 8 (word $DAFF) of the jump table after JSR JumpTableA at $DA39, indexed by LevelIndex $0690 = MatchTens (set at $C899 each time the matches counter passes a ten); its target $DAFF (LDA #$01 / STA $0693 / RTS) turns the level entries off; not reached in recorded play
-    .word LDAFF                 ; DA4C
+    .word StopLevelEntries      ; DA4C
 LDA4E:
     RTS                         ; DA4E
 StartLevel1:
@@ -2064,7 +2064,8 @@ SkipLevelEntry5:
     LDA #$00                    ; DAF9
     STA LevelEntryPending       ; DAFB
     RTS                         ; DAFE
-LDAFF:
+StopLevelEntries:
+; jump-table entry 8 of RunLevelEntry: $0693 = 1
 ; data region $26DAFF-$26DAFF (code): bank 136 $DAFF: first byte (LDA opcode) of LDA #$01 / STA $0693 / RTS at $DAFF, entry 8 (word $DAFF at $DA4C) of the jump table after JSR JumpTableA at $DA39 in RunLevelEntry, indexed by the level index $0690 (the entry is noted at $DA4C; index 8 is not reached in the recordings); the read flag in the log is only the discarded read of the page-crossing BCC at $DA0C; the bytes after it are noted at $DB00
     LDA #$01                    ; DAFF
     STA LevelEntryOff           ; DB01

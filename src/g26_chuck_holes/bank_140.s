@@ -1836,7 +1836,7 @@ B140_905A:
     LDA (SndStreamPtr),Y        ; 905B
     STA SndFrameDivider         ; 905D
     LDA #$00                    ; 9060
-    STA $0F02                   ; 9062
+    STA SndFrameDivCount        ; 9062
     INY                         ; 9065
     JMP ParseCommandsFormat0    ; 9066
 B140_9069:

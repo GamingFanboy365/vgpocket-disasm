@@ -135,10 +135,10 @@ SndReleaseFraction = $05A3  ; squares: release point in 16ths of the note length
 SndFadeRate = $05A5         ; squares: frames per fade step ($D command high nibble, min 1), reloads SndFadeTimer (2 bytes, to $05A6)
 SndFadeTimer = $05A7        ; squares: counts down to the next fade step ($8389, $83BA) (2 bytes, to $05A8)
 SndPeriodLoLast = $05A9     ; squares: last value written to SQx_LO (WriteChannelPeriodRegs), rewritten by RestoreChannelVolume (2 bytes, to $05AA)
-SndPitchEnvDelaySet = $05AB ; squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; read only in the decoded code (2 bytes, to $05AC)
+SndPitchEnvDelaySet = $05AB ; squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; written only by the stream's pitch command, which no song here has (dead code) (2 bytes, to $05AC)
 SndPitchEnvDelay = $05AD    ; squares: frames until the next pitch envelope step, $FF = ended (UpdatePitchEnvelope) (2 bytes, to $05AE)
-SndPitchEnvScale = $05AF    ; squares: multiplier of the pitch step (ScalePitchStep); read only in the decoded code (2 bytes, to $05B0)
-SndPitchEnvelope = $05B1    ; squares: pitch envelope number (table at $8E45), UpdatePitchEnvelope; read only in the decoded code (2 bytes, to $05B2)
+SndPitchEnvScale = $05AF    ; squares: multiplier of the pitch step (ScalePitchStep); written only by the stream's pitch command, which no song here has (dead code) (2 bytes, to $05B0)
+SndPitchEnvelope = $05B1    ; squares: pitch envelope number (table at $8E45), UpdatePitchEnvelope; written only by the stream's pitch command, which no song here has (dead code) (2 bytes, to $05B2)
 SndPitchEnvStep = $05B3     ; squares: position in the pitch envelope (2 bytes, to $05B4)
 SndPitchEnvLoopStep = $05B5 ; squares: pitch envelope loop start (2 bytes, to $05B6)
 SndPitchEnvLoopCount = $05B7; squares: repeats done of a pitch envelope loop (2 bytes, to $05B8)
@@ -198,7 +198,7 @@ BlinkActive = $068B         ; 1 while the match blink runs (MatchOrStickBall); U
 LevelIndex = $0690          ; jump-table index of RunLevelEntry: the tens of the matches counter; PlayGame sets 7 when A is pressed
 LevelEntryPending = $0691   ; 1 = RunLevelEntry runs the entry for LevelIndex (InitGame, BlinkMatchEnd); the entries clear it, SetUpMatchBlink too
 BallPatternCount = $0692    ; number of ball patterns SpawnBall chooses from: 8, 12, 16, 20 (StartLevel1-4)
-LevelEntryOff = $0693       ; nonzero skips RunLevelEntry (PlayGame); only InitGame writes it (0)
+LevelEntryOff = $0693       ; nonzero skips RunLevelEntry (PlayGame); InitGame 0, StopLevelEntries (entry 8) 1
 ProbeX = $06A0              ; StickBall / CheckStickFrom*: X of the point tested; PixelToCell turns it into (X-$40)/8
 ProbeY = $06A1              ; Y of the point tested; PixelToCell leaves the cell number here for StickBallAtCell
 BallQuadrantMatch = $06A2   ; IsBall*: 1 when the ball is in the quadrant tested, then CheckStickFrom* tests the diagonal cell

@@ -2768,7 +2768,7 @@ LD8D3:
     STA Type1FallTimer          ; D8D5
     STA Type13FallTimer         ; D8D8
     LDA #$01                    ; D8DB
-    STA Unused0571              ; D8DD
+    STA BlockBelowRemoved       ; D8DD
     LDA ReleaseAsType13         ; D8E0
     CMP #$01                    ; D8E3
     BNE LD901                   ; D8E5
@@ -2921,8 +2921,8 @@ LD9F7:
     .byte $03,$04,$00,$00,$00,$00,$03,$09,$0F,$15
 LDA03:
 ; data region $3DDA03-$3DDA20 (code): bank 1EE: handler $DA03 of action record $D9F7 (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $DA03-$DA20)
-    INC Unused0621              ; DA03
-    LDA Unused0621              ; DA06
+    INC ReleaseAboveTimer       ; DA03
+    LDA ReleaseAboveTimer       ; DA06
     CMP #$09                    ; DA09
     BCS LDA1D                   ; DA0B
     LDA #$00                    ; DA0D
@@ -2933,9 +2933,10 @@ LDA03:
     STA ObjSpeedYHi,X           ; DA19
     RTS                         ; DA1C
 LDA1D:
-    JSR LDA21                   ; DA1D
+    JSR SettleOrDropReleasedAbove; DA1D
     RTS                         ; DA20
-LDA21:
+SettleOrDropReleasedAbove:
+; object type 1, action 4 (block released by ReleaseType4AboveLeft/Right) after a 16 px fall: cell $061F + 14 mowed: the cell after that is made mowed, $061F + 42 in all, and it falls again; else sound $16, cell $061F - 14 = type 4, list entry $0620 = its X/Y, DrawType4BlockAtObject, ClearObject
 ; data region $3DDA21-$3DDA93 (code): bank 1EE: routine $DA21, called by JSR $DA21 at $DA1D in handler $DA03 of action record $D9F7 (entry 4 of the action table $A5FA); decodes cleanly to RTS at $DA64 and $DA93
     LDA ReleaseAboveCell        ; DA21
     CLC                         ; DA24
@@ -2962,7 +2963,7 @@ LDA21:
     JSR DrawType4BlockAtObject  ; DA59
     JSR ClearObject             ; DA5C
     LDA #$00                    ; DA5F
-    STA Unused0621              ; DA61
+    STA ReleaseAboveTimer       ; DA61
     RTS                         ; DA64
 LDA65:
     LDA ReleaseAboveCell        ; DA65
@@ -2977,7 +2978,7 @@ LDA65:
     ADC #$0E                    ; DA7A
     STA ReleaseAboveCell        ; DA7C
     LDA #$00                    ; DA7F
-    STA Unused0621              ; DA81
+    STA ReleaseAboveTimer       ; DA81
     LDA #$04                    ; DA84
     STA EVTAction,X             ; DA86
     LDA EVTConvert,X            ; DA89
@@ -3149,8 +3150,8 @@ LDBC4:
     LDA #$00                    ; DBCB
     STA Type15Released          ; DBCD
 LDBD0:
-    INC Unused05B0              ; DBD0
-    LDA Unused05B0              ; DBD3
+    INC Type15FallTimer         ; DBD0
+    LDA Type15FallTimer         ; DBD3
     CMP #$09                    ; DBD6
     BEQ LDBEA                   ; DBD8
     LDA #$00                    ; DBDA
@@ -3165,31 +3166,31 @@ LDBEA:
     CLC                         ; DBED
     ADC #$0E                    ; DBEE
     STA TwoAboveMowCell         ; DBF0
-    LDA Unused0626              ; DBF3
+    LDA PlayerStepEnded         ; DBF3
     CMP #$01                    ; DBF6
     BEQ LDC22                   ; DBF8
-    LDA Unused0624              ; DBFA
+    LDA Type15RowBehind         ; DBFA
     CMP #$01                    ; DBFD
     BEQ LDC3A                   ; DBFF
-    LDA Unused0571              ; DC01
+    LDA BlockBelowRemoved       ; DC01
     CMP #$01                    ; DC04
     BEQ LDC3A                   ; DC06
     LDA TwoAboveMowCell         ; DC08
     CLC                         ; DC0B
     ADC #$1C                    ; DC0C
-    STA Unused05B0              ; DC0E
+    STA Type15FallTimer         ; DC0E
 LDC11:
-    LDA Unused05B0              ; DC11
+    LDA Type15FallTimer         ; DC11
     CMP #$8D                    ; DC14
     BCS LDC50                   ; DC16
-    LDY Unused05B0              ; DC18
+    LDY Type15FallTimer         ; DC18
     LDA CellTypes,Y             ; DC1B
     CMP #$02                    ; DC1E
     BNE LDC50                   ; DC20
 LDC22:
     LDA #$00                    ; DC22
-    STA Unused05B0              ; DC24
-    STA Unused0626              ; DC27
+    STA Type15FallTimer         ; DC24
+    STA PlayerStepEnded         ; DC27
     LDA #$00                    ; DC2A
     STA EVTAction,X             ; DC2C
     LDA EVTConvert,X            ; DC2F
@@ -3199,17 +3200,17 @@ LDC22:
     RTS                         ; DC39
 LDC3A:
     LDA #$00                    ; DC3A
-    STA Unused0571              ; DC3C
+    STA BlockBelowRemoved       ; DC3C
     LDA #$01                    ; DC3F
-    STA Unused0624              ; DC41
+    STA Type15RowBehind         ; DC41
     LDA TwoAboveMowCell         ; DC44
     CLC                         ; DC47
     ADC #$0E                    ; DC48
-    STA Unused05B0              ; DC4A
+    STA Type15FallTimer         ; DC4A
     JMP LDC11                   ; DC4D
 LDC50:
     LDA #$00                    ; DC50
-    STA Unused0624              ; DC52
+    STA Type15RowBehind         ; DC52
     LDY TwoAboveMowCell         ; DC55
     LDA #$04                    ; DC58
     STA CellTypes,Y             ; DC5A
@@ -3233,7 +3234,7 @@ LDC50:
     LDA EVTYPosiL,X             ; DC83
     STA BlockListY,Y            ; DC86
     LDA #$00                    ; DC89
-    STA Unused05B0              ; DC8B
+    STA Type15FallTimer         ; DC8B
     JSR ClearObject             ; DC8E
     RTS                         ; DC91
 LDC92:
@@ -3243,7 +3244,7 @@ LDC92:
 LDC9B:
 ; data region $3DDC9B-$3DDCBB (code): bank 1EE: handler $DC9B of action record $DC92 (word +0), run through EVTRunFun's JMP ($0004); decodes to RTS (bytes $DC9B-$DCBB)
     LDA #$00                    ; DC9B
-    STA Unused0624              ; DC9D
+    STA Type15RowBehind         ; DC9D
     LDY TwoAboveMowCell         ; DCA0
     LDA #$02                    ; DCA3
     STA CellTypes,Y             ; DCA5
@@ -3252,7 +3253,7 @@ LDC9B:
     STA BlockListX,Y            ; DCAD
     STA BlockListY,Y            ; DCB0
     LDA #$00                    ; DCB3
-    STA Unused05B0              ; DCB5
+    STA Type15FallTimer         ; DCB5
     JSR ClearObject             ; DCB8
     RTS                         ; DCBB
 ; data region $3DDCBC-$3DDCBF (unused): bank 1EE: four bytes that decode as LDA $057E / SEC, followed directly by the $00 fill that runs to the end of the bank: the start of a routine cut off where the bank's contents end; nothing refers to $DCBC

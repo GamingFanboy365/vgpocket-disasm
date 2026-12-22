@@ -2937,7 +2937,7 @@ SilenceSquare1:
     LSR $01                     ; D853
     ROR $00                     ; D855
     LDA $00                     ; D857
-    STA $0550                   ; D859
+    STA EngineSpeed             ; D859
     RTS                         ; D85C
 ; data region $11D85D-$11D86D (unused): code: CheckCarNearPlayer $D85D of the uncalled engine10 sound library (see $11D831)
     .byte $A0,$00,$BD,$44,$08,$38,$F9,$44,$08,$85,$00,$BD,$55,$08,$F9,$55

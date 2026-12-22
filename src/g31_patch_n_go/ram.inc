@@ -46,6 +46,7 @@ MapTileRow = $6C            ; map position: tile row (BuildMapColumn/Row, GetMap
 MapTileCol = $6D            ; map position: tile column
 MapHeight = $72             ; LoadMap header byte 0: map height in screens (MoveMapCamera, DrawMapEdgeBottom)
 MapWidth = $73              ; LoadMap header byte 1: map width in screens (MapScreenIndex multiplies the row by it)
+MapBottomLimit = $74        ; map scroller library: map height limit, CheckMapBottomEdge subtracts it; never written here; dead code (nothing calls the map code) (2 bytes, to $0075)
 MapScreenTable = $76        ; LoadMap header: pointer to the screen table (GetMapMetatile) (2 bytes, to $0077)
 MapMetatileTable = $78      ; LoadMap header: pointer to the metatiles (5 bytes each: four tiles and an attribute byte), GetMapMetatile adds it (2 bytes, to $0079)
 MapBlockScreenTable = $7C   ; map header bytes 18-19 (+4 layout): pointer table read ($7C),Y in Fungi's map code (2 bytes, to $007D)
@@ -60,6 +61,7 @@ MapRowPpuAddr = $8C         ; BuildMapRow: PPU address of the row strip ($0100),
 MapColPpuAddr = $8E         ; BuildMapColumn: PPU address of the column strip ($0120), read by UploadMapColumn (2 bytes, to $008F)
 CameraY = $90               ; camera Y in the map (low, high): UpdateMapScroll adds MapSpeedY; DrawObjects/SpawnMapObjects subtract it (2 bytes, to $0091)
 CameraX = $92               ; camera X in the map (low, high) (2 bytes, to $0093)
+MapRightLimit = $94         ; map scroller library: map width limit, CheckMapRightEdge subtracts it; never written here; dead code (nothing calls the map code) (2 bytes, to $0095)
 MapBlockBank = $98          ; bank of the screen info and block map, mapped for UpdateScreenScrollFlags and the block lookup
 MapAttrRowPpuAddr = $99     ; UploadMapRow sends the attribute row (from AttrTableCopy) to this PPU address (2 bytes, to $009A)
 MapWrap = $9B               ; bit 6 wrap horizontally, bit 7 vertically (MoveMapCamera); bit 6 also turns LimitMapScrollX/LimitMapScrollX_2 off
@@ -82,6 +84,7 @@ MenuArgChrBase = $01FE      ; left on the stack by the menu; ProMain copies it t
 MenuArgSubGame = $01FF      ; left on the stack by the menu; ProMain copies it to LaunchSubGame
 OAMSprites = $0200          ; the OAMBuffer page as a table (OAMBuffer keeps $0200): ClrACTFun hides sprites 1-63 (Y = $F8 at +4k), the sprite drawing writes Y/tile/attribute/X at the OAMRotate index (256 bytes, to $02FF)
 PaletteBytes = $0400        ; the PaletteBuffer page as a table (PaletteBuffer keeps $0400; the upload DMAs it to $3F00): LoadStage/LoadMap put each colour pair at +x and +$80+x, the background colour also at +8/+$10/+$18; CopyPaletteBlock fills 4-byte groups (256 bytes, to $04FF)
+SndMuteRequest = $0500      ; sound driver: first byte of the driver's block, compared with SndMuteFlag in the other copies of the driver; no write besides the RAM clear
 SndNoteTimer = $0501        ; per channel (0-5): frames left of the note; StartSoundTracks 1, SetNoteLength = SndChanTempo * n, DEC by UpdateSoundChannel which reads the stream at 0 (6 bytes, to $0506)
 SndChanSound = $0507        ; per channel: sound number playing, 0 = free; StartSoundTracks takes a channel only for a number not below it, cleared by StopAllSounds, the $FE request and EndSoundChannel; the channel register lookup tests +4 (channel 4 owns square 1) (6 bytes, to $050C)
 SndChanTempo = $050D        ; per channel: frames per length unit (format-0 $D command, format-1 length nibble, instrument command); SetNoteLength multiplies it (6 bytes, to $0512)
@@ -104,6 +107,7 @@ SndChanDuty = $0567         ; squares: duty/volume-mode bits ORed into the volum
 SndMuteFlag = $0569         ; nonzero: UpdateSoundChannel runs only sound $27 and RestoreMusicChannel writes volume $30; read only in this module
 SndFrameDivider = $056A     ; cleared by StopAllSounds; the never-run library code skips one channel update every SndFrameDivider frames (counter +6)
 SndVolumeLimit = $056D      ; per channel: subtracted from the volume by ApplyChannelVolume; StartSoundTracks 0, stream command $FA, instrument command (= SndNoteLevel) (3 bytes, to $056F)
+SndFrameDivCount = $0570    ; sound driver: set to 0 by the stream command that sets SndFrameDivider, counted up to it only in the driver's other entry; both are dead code (no song has the command)
 SndChanMode = $0572         ; per channel: bit 4 pitch envelope on, bit 5 alternate duty (SetAltDutyFlagFromBit0/1), bit 7 no volume envelope / triangle note without period; StartSoundTracks 0 (6 bytes, to $0577)
 SndSweepCh4 = $057A         ; sweep byte of channel 4 kept by the format-1 parser; written only
 SndDrumKitOffset = $0584    ; noise command $E: 3, $0F or $1B; PlayDrumNote adds it to the drum number for DMC kit notes
@@ -124,10 +128,10 @@ SndReleaseFraction = $05A3  ; squares: release point in 16ths of the note (instr
 SndFadeRate = $05A5         ; squares: frames per fade step (instrument command high nibble, at least 1), reloads SndFadeTimer (2 bytes, to $05A6)
 SndFadeTimer = $05A7        ; squares: DEC each frame; at 0 SndVolumeDrop + 1 (or volume - 1 without envelope) (2 bytes, to $05A8)
 SndPeriodLoLast = $05A9     ; squares: last byte written to the timer low register (WritePeriodRegisters), RestoreMusicChannel rewrites it (2 bytes, to $05AA)
-SndPitchEnvDelaySet = $05AB ; squares: pitch envelope start delay, copied + 1 to SndPitchEnvDelay by SetNoteLength; read only (2 bytes, to $05AC)
+SndPitchEnvDelaySet = $05AB ; squares: pitch envelope start delay, copied + 1 to SndPitchEnvDelay by SetNoteLength; written only by the stream's pitch command, which no song here has (dead code) (2 bytes, to $05AC)
 SndPitchEnvDelay = $05AD    ; squares: frames to the next pitch-envelope step, $FF = ended (the period write then stops) (2 bytes, to $05AE)
-SndPitchEnvScale = $05AF    ; squares: multiplier of the pitch step (ScalePitchStep); read only (2 bytes, to $05B0)
-SndPitchEnvelope = $05B1    ; squares: pitch envelope number (same table as the volume envelopes); read only (2 bytes, to $05B2)
+SndPitchEnvScale = $05AF    ; squares: multiplier of the pitch step (ScalePitchStep); written only by the stream's pitch command, which no song here has (dead code) (2 bytes, to $05B0)
+SndPitchEnvelope = $05B1    ; squares: pitch envelope number (same table as the volume envelopes); written only by the stream's pitch command, which no song here has (dead code) (2 bytes, to $05B2)
 SndPitchEnvStep = $05B3     ; squares: position in the pitch envelope (2 bytes, to $05B4)
 SndPitchEnvLoopStep = $05B5 ; squares: pitch envelope loop position (2 bytes, to $05B6)
 SndPitchEnvLoopCount = $05B7; squares: repeats done of the pitch envelope loop (2 bytes, to $05B8)

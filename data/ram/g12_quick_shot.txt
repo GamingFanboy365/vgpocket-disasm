@@ -80,6 +80,7 @@
 0200-02FF OAMSprites ; the OAMBuffer page as a table (OAMBuffer keeps $0200): ClrACTFun hides sprites 1-63 (+4k), DrawObjectSprites writes tile +1, attribute +2, X +3 at the OAMRotate index
 0400-04FF PaletteBytes ; the PaletteBuffer page as a table (PaletteBuffer keeps $0400; UploadPalette DMAs all 256 bytes to $3F00): LoadStage puts the two bytes of each colour at +x and +$80+x, background colour to +8/+$10/+$18
 0500 MapWrap ; map wrap flags of this game's scroller copy (MapWrap of the other layout): bit 6 wraps the camera column (MoveMapCamera), bit 7 the row; also tested by LimitMapScrollX(_2); only written 0 (ProMain RAM clear, State30)
+0550 EngineSpeed ; result (object speed / 32) of a routine of the engine10 car engine sound library, read back by UpdateEngineSpeed; dead code, nothing calls the library here
 0556-0559 Sq1RegCopy ; SilenceSquare1 stores here the values it writes to SQ1_VOL ($30), SQ1_SWEEP ($7F), SQ1_LO and SQ1_HI (0); not read
 056F FormationScrollX ; pixel byte of the formation band's scroll (8.8 with FormationScrollFrac): MoveFormation/MoveFormationLeft step it by FormationSpeed, the split IRQ ($FAB2) writes it to PPUSCROLL; State43 0
 0570 TitleCursor ; title cursor 0-2 (START, SCORE, ...): MoveTitleCursorRight/Left, SpawnTitleCursor picks the object type by it; InitGameVariables 0
@@ -152,6 +153,8 @@
 0604 CreatureFrame ; creature record field 4: animation frame (StepCreatureFrame, DrawCreatureAnimFrame)
 0605 CreatureLastFrame ; creature record field 5: last frame of the animation
 0700 BarrierIndex ; barrier 0-11 handled (TryFireShot, RepairBarriers, DrawBarrier, CheckDropHitsBarriers, DamageBarrier)
+0701 GroupBarrierIndex ; DamageBarrierGroup: first barrier of the group hit (0/3/6/9), DamageThreeBarriers + 1 per barrier
+0702 GroupBarrierCount ; DamageThreeBarriers: barriers done, 0-3
 0703-070E BarrierLevel ; per barrier (12): level 0-6, InitBarriers 6, DamageBarrier - 1, RepairBarriers + 1
 0720 TopScoreHi ; top score entry field 0 (8 entries of 3 bytes from $0720, InitTopScoreTable): score high byte
 0721 TopScoreLo ; top score entry field 1: score low byte
@@ -253,6 +256,7 @@
 0CBB SndMuteFlag ; nonzero: UpdateSoundChannel plays only sound $27, RestoreChannelVolume writes volume 0; read only (no write in the driver)
 0CBC SndFrameDivider ; cleared by StopAllSound; compared with SndFrameDivCount only in never-run code at $8142
 0CBF-0CC1 SndVolumeLimit ; per channel: subtracted from the volume in RefreshChannelVolume; StartSoundTracks 0, $FA command, $D command (= SndNoteLevel)
+0CC2 SndFrameDivCount ; sound driver: set to 0 by the stream command that sets SndFrameDivider, counted up to it only in the driver's other entry; both are dead code (no song has the command)
 0CC4-0CC9 SndChanMode ; per channel: bit 4 pitch envelope on, bit 5 alternate duty from SndAltDuty, bit 7 no envelope / triangle hold; StartSoundTracks 0
 0CCC SndSweepCh4 ; sweep byte of channel 4 kept at $85FB (format-1 data); written only
 0CD6 SndDrumKitOffset ; $E command: 3, $0F or $1B; added to the drum number for DMC kit notes ($8562)
@@ -273,10 +277,10 @@
 0CF7-0CF8 SndFadeRate ; squares: frames per fade step ($D command high nibble, min 1), reloads SndFadeTimer
 0CF9-0CFA SndFadeTimer ; squares: counts down to the next fade step ($8389, $83BA)
 0CFB-0CFC SndPeriodLoLast ; squares: last value written to SQx_LO (WriteChannelPeriodRegs), rewritten by RestoreChannelVolume
-0CFD-0CFE SndPitchEnvDelaySet ; squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; read only in the decoded code
+0CFD-0CFE SndPitchEnvDelaySet ; squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; written only by the stream's pitch command, which no song here has (dead code)
 0CFF-0D00 SndPitchEnvDelay ; squares: frames until the next pitch envelope step, $FF = ended (UpdatePitchEnvelope)
-0D01-0D02 SndPitchEnvScale ; squares: multiplier of the pitch step (ScalePitchStep); read only in the decoded code
-0D03-0D04 SndPitchEnvelope ; squares: pitch envelope number (table at $8E45), UpdatePitchEnvelope; read only in the decoded code
+0D01-0D02 SndPitchEnvScale ; squares: multiplier of the pitch step (ScalePitchStep); written only by the stream's pitch command, which no song here has (dead code)
+0D03-0D04 SndPitchEnvelope ; squares: pitch envelope number (table at $8E45), UpdatePitchEnvelope; written only by the stream's pitch command, which no song here has (dead code)
 0D05-0D06 SndPitchEnvStep ; squares: position in the pitch envelope
 0D07-0D08 SndPitchEnvLoopStep ; squares: pitch envelope loop start
 0D09-0D0A SndPitchEnvLoopCount ; squares: repeats done of a pitch envelope loop

@@ -98,3 +98,6 @@
 02D A241 ShowLevelClear ; level done below level $0F: sound $12, time bonus (JSR $A515 counts the timer digits $06CB-$06CD into the score), then $30 frames of the score and sprite $30 at ($78,$27)
 02D A29B ShowAllLevelsClear ; after level $0E: sound $15, time bonus ($A515), then the score and sprite $31 at ($78,$27) every frame until PadPressed bit 7 (A)
 02D A49D AwardLifeForThreeItems ; while the type-8 cell count $06DE (TryEnterCell, $D73A) is 3 or more: takes 3 off it and, below 4 lives, adds a life ($06C7) and DrawLifeIcons
+02C 8CFA PlayDrumSound ; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote): number kept in a work byte, SelectSoundStubY with $3D, then StartSound with the number; Y = result, A = 7; no song of this game has such a note
+02D A515 AddTimeBonus ; counts the time left down to 000, one unit a frame: DrawScore, DrawTimerDigits, timer digits $06CB-$06CD - 1 with borrow (sound $15 at a borrow from the tens); the score ones digit $06DA is set to the old timer digit + 2 (not added), so only the carry in DrawScore raises the score
+02D A56D DrawTimerDigits ; the three timer digits $06CB-$06CD as sprites (table $C093) at X $88/$80/$78, Y $16

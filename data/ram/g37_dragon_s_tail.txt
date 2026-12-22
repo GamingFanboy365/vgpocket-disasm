@@ -119,9 +119,18 @@
 05C6 SubtractOnes ; ones to subtract (CheckHeadMove 1 per flame eaten)
 05C7 SubtractTens ; tens to subtract (CheckHeadMove 0)
 05C8 FlameBorrow ; SubtractFlameOnes: 1 when the ones digit borrowed, SubtractFlameTens subtracts it
-05C9 ClearObjX ; SpawnStageClearObject stores $68 (also the record X); never read
-05CA ClearObjY ; SpawnStageClearObject stores $10 (also the record Y); never read
-05CB ClearObjStep ; SpawnStageClearObject stores 0; never read
+05C9 PassLetter1X ; object type 5 (letter 1 of the "pass" shown when a stage is cleared): X $68 from SpawnStageClearObject (also the record X), copied to ObjDispX
+05CA PassLetter1Y ; object type 5: Y, $10 from SpawnStageClearObject (also the record Y), then from the list at $BB84; copied to ObjDispY
+05CB PassLetter1Step ; object type 5: index into the lists at $BB84 (Y) and $BBC3 (frames), 0 from SpawnStageClearObject, + 1 per step to the $FF; at step 1 the next letter is spawned
+05CC PassLetter2X ; object type 6 (letter 2 of "pass"): X $78 from SpawnPassLetter2, copied to ObjDispX
+05CD PassLetter2Y ; object type 6: Y, $10 from SpawnPassLetter2, then from the list at $BB84; copied to ObjDispY
+05CE PassLetter2Step ; object type 6: index into the lists at $BB84 (Y) and $BBC3 (frames), 0 from SpawnPassLetter2, + 1 per step to the $FF; at step 2 the next letter is spawned
+05CF PassLetter3X ; object type 7 (letter 3 of "pass"): X $88 from SpawnPassLetter3, copied to ObjDispX
+05D0 PassLetter3Y ; object type 7: Y, $10 from SpawnPassLetter3, then from the list at $BB84; copied to ObjDispY
+05D1 PassLetter3Step ; object type 7: index into the lists at $BB84 (Y) and $BBC3 (frames), 0 from SpawnPassLetter3, + 1 per step to the $FF; at step 3 the next letter is spawned
+05D2 PassLetter4X ; object type 8 (letter 4 of "pass"): X $98 from SpawnPassLetter4, copied to ObjDispX
+05D3 PassLetter4Y ; object type 8: Y, $10 from SpawnPassLetter4, then from the list at $BB84; copied to ObjDispY
+05D4 PassLetter4Step ; object type 8: index into the lists at $BB84 (Y) and $BBC3 (frames), 0 from SpawnPassLetter4, + 1 per step to the $FF (then state $40)
 05D5 StageTens ; DrawStageNumber / DrawStageTitleNumber: (stage + 1) / 10, digit tile index
 05D6 StageOnes ; (stage + 1) mod 10
 0600-0603 ObjType ; n=0: object type per slot (EVTType is $0800 here and holds the dragon's directions), $FF = free (SpawnObject, ClearObject, InitObject record byte 0, EVTCVTFun); 4-slot object table at $0600+n*4
@@ -199,6 +208,7 @@
 0769 SndMuteFlag ; nonzero: UpdateSoundChannel plays only sound $27, RestoreChannelVolume writes volume 0; read only (no write in the driver)
 076A SndFrameDivider ; cleared by StopAllSound; compared with SndFrameDivCount only in never-run code at $8142
 076D-076F SndVolumeLimit ; per channel: subtracted from the volume in RefreshChannelVolume; StartSoundTracks 0, $FA command, $D command (= SndNoteLevel)
+0770 SndFrameDivCount ; sound driver: set to 0 by the stream command that sets SndFrameDivider, counted up to it only in the driver's other entry; both are dead code (no song has the command)
 0772-0777 SndChanMode ; per channel: bit 4 pitch envelope on, bit 5 alternate duty from SndAltDuty, bit 7 no envelope / triangle hold; StartSoundTracks 0
 077A SndSweepCh4 ; sweep byte of channel 4 kept at $85FB (format-1 data); written only
 0784 SndDrumKitOffset ; $E command: 3, $0F or $1B; added to the drum number for DMC kit notes ($8562)
@@ -219,10 +229,10 @@
 07A5-07A6 SndFadeRate ; squares: frames per fade step ($D command high nibble, min 1), reloads SndFadeTimer
 07A7-07A8 SndFadeTimer ; squares: counts down to the next fade step ($8389, $83BA)
 07A9-07AA SndPeriodLoLast ; squares: last value written to SQx_LO (WriteChannelPeriodRegs), rewritten by RestoreChannelVolume
-07AB-07AC SndPitchEnvDelaySet ; squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; read only in the decoded code
+07AB-07AC SndPitchEnvDelaySet ; squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; written only by the stream's pitch command, which no song here has (dead code)
 07AD-07AE SndPitchEnvDelay ; squares: frames until the next pitch envelope step, $FF = ended (UpdatePitchEnvelope)
-07AF-07B0 SndPitchEnvScale ; squares: multiplier of the pitch step (ScalePitchStep); read only in the decoded code
-07B1-07B2 SndPitchEnvelope ; squares: pitch envelope number (table at $8E45), UpdatePitchEnvelope; read only in the decoded code
+07AF-07B0 SndPitchEnvScale ; squares: multiplier of the pitch step (ScalePitchStep); written only by the stream's pitch command, which no song here has (dead code)
+07B1-07B2 SndPitchEnvelope ; squares: pitch envelope number (table at $8E45), UpdatePitchEnvelope; written only by the stream's pitch command, which no song here has (dead code)
 07B3-07B4 SndPitchEnvStep ; squares: position in the pitch envelope
 07B5-07B6 SndPitchEnvLoopStep ; squares: pitch envelope loop start
 07B7-07B8 SndPitchEnvLoopCount ; squares: repeats done of a pitch envelope loop

@@ -1481,7 +1481,7 @@ B1C3_8AF2:
     LDA (SndStreamPtr),Y        ; 8B07
     STA SndFrameDivider         ; 8B09
     LDA #$00                    ; 8B0C
-    STA $0770                   ; 8B0E
+    STA SndFrameDivCount        ; 8B0E
     INY                         ; 8B11
     JMP ParseCommandsFormat0    ; 8B12
 B1C3_8B15:

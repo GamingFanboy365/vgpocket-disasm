@@ -74,6 +74,7 @@
 0C7B SndMuteFlag ; nonzero: UpdateSoundChannel plays only sound $27, RestoreChannelVolume writes volume 0; read only (no write in the driver)
 0C7C SndFrameDivider ; cleared by StopAllSound; compared with SndFrameDivCount only in never-run code at $8142
 0C7F-0C81 SndVolumeLimit ; per channel: subtracted from the volume in RefreshChannelVolume; StartSoundTracks 0, $FA command, $D command (= SndNoteLevel)
+0C82 SndFrameDivCount ; sound driver: set to 0 by the stream command that sets SndFrameDivider, counted up to it only in the driver's other entry; both are dead code (no song has the command)
 0C84-0C89 SndChanMode ; per channel: bit 4 pitch envelope on, bit 5 alternate duty from SndAltDuty, bit 7 no envelope / triangle hold; StartSoundTracks 0
 0C8C SndSweepCh4 ; sweep byte of channel 4 kept at $85FB (format-1 data); written only
 0C96 SndDrumKitOffset ; $E command: 3, $0F or $1B; added to the drum number for DMC kit notes ($8562)
@@ -94,10 +95,10 @@
 0CB7-0CB8 SndFadeRate ; squares: frames per fade step ($D command high nibble, min 1), reloads SndFadeTimer
 0CB9-0CBA SndFadeTimer ; squares: counts down to the next fade step ($8389, $83BA)
 0CBB-0CBC SndPeriodLoLast ; squares: last value written to SQx_LO (WriteChannelPeriodRegs), rewritten by RestoreChannelVolume
-0CBD-0CBE SndPitchEnvDelaySet ; squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; read only in the decoded code
+0CBD-0CBE SndPitchEnvDelaySet ; squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; written only by the stream's pitch command, which no song here has (dead code)
 0CBF-0CC0 SndPitchEnvDelay ; squares: frames until the next pitch envelope step, $FF = ended (UpdatePitchEnvelope)
-0CC1-0CC2 SndPitchEnvScale ; squares: multiplier of the pitch step (ScalePitchStep); read only in the decoded code
-0CC3-0CC4 SndPitchEnvelope ; squares: pitch envelope number (table at $8E45), UpdatePitchEnvelope; read only in the decoded code
+0CC1-0CC2 SndPitchEnvScale ; squares: multiplier of the pitch step (ScalePitchStep); written only by the stream's pitch command, which no song here has (dead code)
+0CC3-0CC4 SndPitchEnvelope ; squares: pitch envelope number (table at $8E45), UpdatePitchEnvelope; written only by the stream's pitch command, which no song here has (dead code)
 0CC5-0CC6 SndPitchEnvStep ; squares: position in the pitch envelope
 0CC7-0CC8 SndPitchEnvLoopStep ; squares: pitch envelope loop start
 0CC9-0CCA SndPitchEnvLoopCount ; squares: repeats done of a pitch envelope loop
@@ -187,8 +188,10 @@
 ; --- Sub Hunter game RAM (bank $1FD program; see data/labels/g49_sub_hunter.txt) ---
 0579 SunkSubNumber ; HitComSub0-3/HitPlayerSub0-3 store the submarine 0-3, DrawSunkSubUpright adds 4, DrawSunkPlayerSub and $BACD index the block tables with it; also the orientation code of a placed submarine in CheckSubOverlap/CheckSubCellRange (2/3) and the cell value (1-4) in MarkPlacedSubsOnBoard
 057A DelayLo ; CountDownDelay: low byte of a 16-bit delay with DelayHi ($A250 sets $0158); reused as a temporary: cell range end in CheckSubCellOverlap/MarkPlacedSubsOnBoard, segment count in HitPlayerSub0-3, board cell index in PlaceComSubsRandomly/TryPlaceComSubUpright
+057B-057C Unused057B ; StateMajor2 0, never read
 057D DelayHi ; CountDownDelay: high byte of the delay; reused as a temporary: cell bounds in CheckSubCellOverlap, cell-table index in MarkPlacedSubsOnBoard/PlaceComSubsRandomly, column in HitPlayerSub0-3/MarkHitOnPlayerSubCell, cursor X - 8 in FirePlayerShot
 057E DelayRunning ; CountDownDelay: 1 while the delay runs, 0 when it reaches zero (StateMajor4 waits for 0); reused as a cell loop counter (PlaceComSubsRandomly, TryPlaceComSubUpright), the cell range end in CheckSubCells, row in HitPlayerSub0-3, cursor Y - 8 in FirePlayerShot
+057F CursorRespawnSlot ; RespawnCursor: object slot whose position the new cursor gets; no store in the module writes it
 0580 FreeCellCount ; CheckSubCellOverlap adds 1 when the new submarine's cell clears the placed one; CheckSubOverlap tests it against 1; cleared at $A748 and by StateMajor2
 0581 ShotTargetY ; Y where the falling shot (type 7) stops: SpawnType7AboveCell (cell Y + 8), SetShotStartAboveObject (object Y); compared at $A1BB
 0583 CursorPickX ; CheckCursorPick: cursor object's X; FindSubUnderCursor, CheckCursorOnSub, PickUpPlacedSub, FirePlayerShot compare/read it
@@ -198,6 +201,7 @@
 0587 MoveLimitRight ; StepObjectByDpad Right limit (PressedRight); SetMoveLimits* $58/$68, $F0
 0588 MoveLimitTop ; StepObjectByDpad Up limit (PressedUp); SetMoveLimits* $56-$76, $50
 0589 MoveLimitBottom ; StepObjectByDpad Down limit (PressedDown); SetMoveLimits* $98/$A8
+058A Unused058A ; StateMajor2 0, never read
 058B ListIndex ; counter: list entry for DrawSubListEntry (StateMajor2 0-3), row block 0-4 of DrawFiveRowBlocks, hit segment of MarkHitOnPlayerSubCell/MarkHitInSubList, cell count of the submarine in PlaceComSubsRandomly/TryPlaceComSubUpright (table $B6C5/$B6D4)
 058C SubOrientation ; 0 upright, 1 lying across: set by CheckCursorPick/CheckTurnSub (also EVTAction), read by CheckSubOnBoard, DrawPlacedSub, RecordPlacementSub0-3 (orientation code 2 or 3), GetSubBoardCell, CheckSubCells
 058D SubLoop ; index of the submarine or cell being worked on: CheckSubOnBoard, DrawPlacedSub(AtColumn), GetSubBoardCell, CheckSubCellOverlap, MarkPlacedSubsOnBoard (board cell), HitPlayerSub0-3 (submarine 0-3), FindPlacedSubUnderCursor, PlaceComSubsRandomly, RecordComSubPlacement
@@ -235,5 +239,6 @@
 05CD LevelNumber ; StartNextLevel + 1 and dispatches on it; DrawLevelNumber; StateMajor1 0, StateMajor4 compares with 5
 05CE LevelBlockedCells ; level setting (7/5/3/0/0): MarkRandomComCells marks this many random free cells of ComBoard
 05CF LevelMissLimit ; level setting (4/3/3/3/3): TakeComShot retries the shot when ComMissStreak reaches it
+05D2 Unused05D2 ; StateMajor2 $F0, with the ComSubX group; never read
 05D4-0605 ComBoard ; computer's board, 50 cells (StateMajor2 clears 0-$31, using the first cell as its counter): 0 empty, 1-4 submarine, 5 shot or blocked (PlaceComSubsRandomly, FirePlayerShot, HitComSub0-3, MarkRandomComCells)
 0608-0639 PlayerBoard ; player's board, 50 cells (cleared with ComBoard): 1-4 submarine (MarkPlacedSubsOnBoard), 5 shot (TakeComShot, MarkHitOnPlayerSubCell); RecordHitOnPlayerSub dispatches on it

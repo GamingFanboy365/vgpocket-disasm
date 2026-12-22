@@ -30,6 +30,7 @@
 0C7B SndMuteFlag ; nonzero: UpdateSoundChannel runs only sound $27 and RestoreMusicChannel writes volume $30; read only in this module
 0C7C SndFrameDivider ; cleared by StopAllSounds; the never-run library code skips one channel update every SndFrameDivider frames (counter +6)
 0C7F-0C81 SndVolumeLimit ; per channel: subtracted from the volume by ApplyChannelVolume; StartSoundTracks 0, stream command $FA, instrument command (= SndNoteLevel)
+0C82 SndFrameDivCount ; sound driver: set to 0 by the stream command that sets SndFrameDivider, counted up to it only in the driver's other entry; both are dead code (no song has the command)
 0C84-0C89 SndChanMode ; per channel: bit 4 pitch envelope on, bit 5 alternate duty (SetAltDutyFlagFromBit0/1), bit 7 no volume envelope / triangle note without period; StartSoundTracks 0
 0C8C SndSweepCh4 ; sweep byte of channel 4 kept by the format-1 parser; written only
 0C96 SndDrumKitOffset ; noise command $E: 3, $0F or $1B; PlayDrumNote adds it to the drum number for DMC kit notes
@@ -50,10 +51,10 @@
 0CB7-0CB8 SndFadeRate ; squares: frames per fade step (instrument command high nibble, at least 1), reloads SndFadeTimer
 0CB9-0CBA SndFadeTimer ; squares: DEC each frame; at 0 SndVolumeDrop + 1 (or volume - 1 without envelope)
 0CBB-0CBC SndPeriodLoLast ; squares: last byte written to the timer low register (WritePeriodRegisters), RestoreMusicChannel rewrites it
-0CBD-0CBE SndPitchEnvDelaySet ; squares: pitch envelope start delay, copied + 1 to SndPitchEnvDelay by SetNoteLength; read only
+0CBD-0CBE SndPitchEnvDelaySet ; squares: pitch envelope start delay, copied + 1 to SndPitchEnvDelay by SetNoteLength; written only by the stream's pitch command, which no song here has (dead code)
 0CBF-0CC0 SndPitchEnvDelay ; squares: frames to the next pitch-envelope step, $FF = ended (the period write then stops)
-0CC1-0CC2 SndPitchEnvScale ; squares: multiplier of the pitch step (ScalePitchStep); read only
-0CC3-0CC4 SndPitchEnvelope ; squares: pitch envelope number (same table as the volume envelopes); read only
+0CC1-0CC2 SndPitchEnvScale ; squares: multiplier of the pitch step (ScalePitchStep); written only by the stream's pitch command, which no song here has (dead code)
+0CC3-0CC4 SndPitchEnvelope ; squares: pitch envelope number (same table as the volume envelopes); written only by the stream's pitch command, which no song here has (dead code)
 0CC5-0CC6 SndPitchEnvStep ; squares: position in the pitch envelope
 0CC7-0CC8 SndPitchEnvLoopStep ; squares: pitch envelope loop position
 0CC9-0CCA SndPitchEnvLoopCount ; squares: repeats done of the pitch envelope loop

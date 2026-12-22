@@ -758,7 +758,7 @@ B175_8A2D:
     STA SndPeriod               ; 8A31
     LDA SndPeriodHistHi,Y       ; 8A33
     STA SndPeriod+1             ; 8A36
-    JSR B175_8EB7               ; 8A38
+    JSR WriteChannelPeriodRegs  ; 8A38
 B175_8A3B:
     LDA SndAltDuty,X            ; 8A3B
     AND #$0C                    ; 8A3E
@@ -778,13 +778,13 @@ B175_8A54:
     LDA #$0F                    ; 8A5E
     STA SndVolumeDrop,X         ; 8A60
 B175_8A63:
-    LDA $05A5,X                 ; 8A63
+    LDA SndFadeRate,X           ; 8A63
     STA SndFadeTimer,X          ; 8A66
     JMP UpdateVolumeEnvelope    ; 8A69
 B175_8A6C:
     DEC SndFadeTimer,X          ; 8A6C
     BNE B175_89FF               ; 8A6F
-    LDA $05A5,X                 ; 8A71
+    LDA SndFadeRate,X           ; 8A71
     STA SndFadeTimer,X          ; 8A74
     DEC SndChanVolume,X         ; 8A77
     BMI B175_8A85               ; 8A7A
@@ -1353,10 +1353,10 @@ B175_8E80:
 WriteChannelPeriod:
 ; $FC/$FD to SQ1_LO/SQ1_HI+X (high byte cached in $0555,X)
     CPX #$05                    ; 8E86
-    BEQ B175_8EB7               ; 8E88
+    BEQ WriteChannelPeriodRegs  ; 8E88
     JSR ApplyPeriodOffset       ; 8E8A
     CPX #$02                    ; 8E8D
-    BEQ B175_8EB7               ; 8E8F
+    BEQ WriteChannelPeriodRegs  ; 8E8F
     LDA SndChanMode,X           ; 8E91
     AND #$10                    ; 8E94
     BEQ B175_8EA0               ; 8E96
@@ -1371,11 +1371,12 @@ B175_8EA0:
     LDA SndChanFlags,X          ; 8EA7
     AND #$81                    ; 8EAA
     CMP #$81                    ; 8EAC
-    BEQ B175_8EB7               ; 8EAE
+    BEQ WriteChannelPeriodRegs  ; 8EAE
     LDA SndChanDuty,X           ; 8EB0
     AND #$10                    ; 8EB3
     BNE B175_8EC9               ; 8EB5
-B175_8EB7:
+WriteChannelPeriodRegs:
+; sound driver: the second half of WriteChannelPeriod without the offset and the unchanged-high-byte test; also called with a period from the period history
     LDA SndPeriod+1             ; 8EB7
 B175_8EB9:
     STA SndPeriodHiLast,X       ; 8EB9
@@ -1613,11 +1614,11 @@ B175_904E:
     LSR A                       ; 9058
     LSR A                       ; 9059
     LSR A                       ; 905A
-    STA $05A5,X                 ; 905B
-    LDA $05A5,X                 ; 905E
+    STA SndFadeRate,X           ; 905B
+    LDA SndFadeRate,X           ; 905E
     BNE B175_9068               ; 9061
     LDA #$01                    ; 9063
-    STA $05A5,X                 ; 9065
+    STA SndFadeRate,X           ; 9065
 B175_9068:
     STA SndFadeTimer,X          ; 9068
     INY                         ; 906B
@@ -1810,7 +1811,7 @@ B175_91B8:
     LDA (SndStreamPtr),Y        ; 91B9
     STA SndFrameDivider         ; 91BB
     LDA #$00                    ; 91BE
-    STA $0570                   ; 91C0
+    STA SndFrameDivCount        ; 91C0
     INY                         ; 91C3
     JMP ParseCommandsFormat0    ; 91C4
 B175_91C7:

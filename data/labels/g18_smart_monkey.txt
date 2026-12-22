@@ -167,3 +167,4 @@
 0EE CF43 WalkFoxExit ; the RTS that ends WalkFox; WalkFoxOnBottomBranch jumps to it to return
 0EE D0ED UpdateHitFoxExit ; the RTS that ends UpdateHitFox; UpdateHitFoxBottomBranch jumps to it to return
 0EE D772 PauseGameExit ; the RTS that ends PauseGame; ShowGameOverScreen and ShowVictoryScreen jump to it when A is pressed
+0EC 8CFA PlayDrumSound ; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote): number kept in a work byte, SelectSoundStubY with $3D, then StartSound with the number; Y = result, A = 7; no song of this game has such a note

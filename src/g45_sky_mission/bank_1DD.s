@@ -180,7 +180,7 @@ B1DD_A147:
     JSR RemoveNthEntryOfType    ; A166
     RTS                         ; A169
 RemoveType15Entry:
-; A = index: shifts the type-$15 tables $0D46/$0D4C down over it ($0D7B = index), then RemoveNthEntryOfType $15; code in a data region, called by CheckPlayerContacts and CheckShotHits
+; A = index: shifts the type-$15 tables $0D46/$0D4C down over it ($0D7B = index), then RemoveNthEntryOfType $15; called by CheckPlayerContacts and CheckShotHits
 ; data region $3BA16A-$3BA16A (code): bank 1DD $A16A: first byte (STA opcode) of the routine at $A16A, called by JSR $A16A at 1DE:$C629, 1DE:$CB64 (decoded code; none of these calls ran in the recordings); the read flag in the log is only the discarded read after the RTS at $A169; the bytes after it are noted at $A16B
     STA CellOffset              ; A16A
     STA TypeIndex+7             ; A16D
@@ -1741,7 +1741,7 @@ CellToPixel:
     TAY                         ; AE1F
     RTS                         ; AE20
 PixelToScreenOffset:
-; X/Y = pixel position: X:A = (Y + $20) * 4 + X / 8 (shift-add multiply in $0686-$068B), passed to QueueScreenBlockBoth in $02/$03 by CheckShotHits; code in a data region
+; X/Y = pixel position: X:A = (Y + $20) * 4 + X / 8 (shift-add multiply in $0686-$068B), passed to QueueScreenBlockBoth in $02/$03 by CheckShotHits
 ; data region $3BAE21-$3BAE21 (code): bank 1DD $AE21: first byte (STY opcode) of the routine at $AE21, called by JSR $AE21 at 1DE:$C7F5, 1DE:$C82F, 1DE:$C850, 1DE:$C8B9 and 2 more (decoded code; none of these calls ran in the recordings); the read flag in the log is only the discarded read after the RTS at $AE20; the bytes after it are noted at $AE22
     STY DigitDivisor            ; AE21
     LDA DigitDivisor            ; AE24
@@ -1763,7 +1763,7 @@ B1DD_AE42:
     ROR EnergyDigit4            ; AE43
     DEY                         ; AE46
     BNE B1DD_AE39               ; AE47
-    STA $068B                   ; AE49
+    STA ScreenOffsetHi          ; AE49
     TXA                         ; AE4C
     LSR A                       ; AE4D
     LSR A                       ; AE4E
@@ -1771,7 +1771,7 @@ B1DD_AE42:
     CLC                         ; AE50
     ADC EnergyDigit4            ; AE51
     STA EnergyDigit4            ; AE54
-    LDA $068B                   ; AE57
+    LDA ScreenOffsetHi          ; AE57
     ADC #$00                    ; AE5A
     TAX                         ; AE5C
     LDA EnergyDigit4            ; AE5D

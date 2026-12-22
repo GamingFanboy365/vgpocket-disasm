@@ -1616,7 +1616,7 @@ B0BC_8FFE:
     LDX SndCurChannel           ; 8FFE
     RTS                         ; 9001
 RecordPeriodHistory:
-; called twice but left as data bytes: stores $FC/$FD in the ring $05C1/$05C9 (index $05BD,X), as RecordPeriodHistory in the other drivers
+; stores $FC/$FD in the ring $05C1/$05C9 (index $05BD,X), as RecordPeriodHistory in the other drivers
     .byte $84,$F2,$BD,$BD,$05,$E0,$01,$D0,$02,$09,$04,$A8,$A5,$FD,$99,$C9
     .byte $05,$A5,$FC,$99,$C1,$05,$BD,$BB,$05,$29,$40,$F0,$1B,$BD,$BB,$05
     .byte $29,$BF,$9D,$BB,$05,$A9,$03,$85,$F4,$C8,$A5,$FD,$99,$C9,$05,$A5

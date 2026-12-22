@@ -178,3 +178,6 @@
 095 80F6 ApplySoundMute ; sound driver, called when the mute request differs from the mute flag (CMP at $815B): A nonzero -> JMP $8013 (silence the APU); zero -> RestoreChannelVolume-style rewrite of channel 0 (JSR $811C, X = Y = 0) if channel 0 has a sound and channel 4 none; stores A in the channel register-offset byte, not in the mute flag
 ; round 7
 097 B8C8 SpawnPauseObject ; called by HandlePause ($E8F6) when Start pauses: record $0C02 type 1 at object 0's position ($0840/$0850, $0870/$0880), SpawnObjectSlots1to11
+097 A5B7 SteerRightInRightJump ; frog action 9 (jump begun facing right): Right held: X speed $0940/$0950/$0960 = +1, facing bit 6 of $08C0 cleared, air pose $056F = 1
+097 A5DA SteerLeftInRightJump ; frog action 9: Left held: X speed = -1, facing bit 6 of $08C0 set, air pose $056F = 1
+097 B24B UpdateHurtJumpRight ; action 9: as UpdateHurtJump with the tables at $A4D9 / $A4C3

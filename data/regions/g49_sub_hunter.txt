@@ -105,7 +105,7 @@
 # through the pointer table at $8001 of a sprite bank (DrawSpriteByIndex/DrawObject). Object lines: the kernel object
 # tables walked by EVTCVTFun (type table, descriptor, list, action list, action record) and the handlers they name.
 3F6AF4 3F6B08 code ; sound driver code, reached from the jump tables at $95CC, $95D4, $95E0, $91F2 or from decoded driver code by branches and calls
-3F6D28 3F6D2D code ; sound driver code, reached from the jump tables at $95CC, $95D4, $95E0, $91F2 or from decoded driver code by branches and calls
+3F6D0F 3F6D2D code ; sound driver: rest of the noise-channel note handler after LDA ($92),Y / LSR at $8D0C: rest ($0F: $4015), $0C, volume check, LDA $95BA,X / LDX $0C6A / CMP #$37 / BCS, then JMP $94F9 (PlayDrumSound)
 3F7485 3F748D code ; sound driver code, reached from the jump tables at $95CC, $95D4, $95E0, $91F2 or from decoded driver code by branches and calls
 3F75CE 3F75D0 table ; jump table, 4 words, read at $89FD with $0C65-flags & 6
 3F75D6 3F75DC table ; per-channel end-of-sound jump table, 6 words, read at $9425 with channel*2

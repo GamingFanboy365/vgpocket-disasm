@@ -99,7 +99,7 @@ B1ED_A0A7:
     CMP #$02                    ; A0AA
     BEQ B1ED_A0A3               ; A0AC
     LDA #$01                    ; A0AE
-    STA Unused0626              ; A0B0
+    STA PlayerStepEnded         ; A0B0
     LDA #<B1ED_A097             ; A0B3
     STA ObjAnimListLo,X         ; A0B5
     LDA #>B1ED_A097             ; A0B8
@@ -840,7 +840,7 @@ B1ED_A69A:
     CMP #$00                    ; A6A5
     BEQ B1ED_A6B3               ; A6A7
     LDA #$01                    ; A6A9
-    STA Unused0571              ; A6AB
+    STA BlockBelowRemoved       ; A6AB
     LDA #$00                    ; A6AE
     STA SecondBlockFound        ; A6B0
 B1ED_A6B3:
@@ -1103,7 +1103,7 @@ B1ED_A8B6:
     STA ObjSpeedYHi,X           ; A8CC
     RTS                         ; A8CF
 B1ED_A8D0:
-    JSR B1ED_AAD1               ; A8D0
+    JSR SettleOrDropFallingBlockB; A8D0
     RTS                         ; A8D3
 B1ED_A8D4:
 ; data region $3DA8D4-$3DA8DC (table): bank 1ED: bytes +0-+8 of action record $A8D4 (entry 3 of the action table at $A7F6): handler word, ticks, frame count 1, speeds (+4-+7, SetObjectSpeed), 1 frame number (+8, EVTActFun); read when EVTCVTFun sets up that action
@@ -1355,7 +1355,8 @@ B1ED_AAA2:
     STA BlockListY,Y            ; AACA
     JSR ClearObject             ; AACD
     RTS                         ; AAD0
-B1ED_AAD1:
+SettleOrDropFallingBlockB:
+; as SettleOrDropFallingBlock for the second pushed block (cell $0574, timer $0576, list entry PushListIndexB): when it falls on, action 2; also stops at the end of the cell table ($8D)
 ; data region $3DAAD1-$3DAAD1 (code): bank 1ED $AAD1: opcode byte of LDA $0574, the first instruction of the routine $AAD1 (LDA $0574, CLC, ADC #$0E, STA $0574, CMP #$8D, BCS $AAFE, ...; the rest is noted at $AAD2), called by JSR $AAD1 at $A8D0 in the handler $A8B6 of the action-2 record $A8AA of object type 2 (the pair $D1,$AA at $A8D1 is that operand); the handler did not run in the recordings, and its only flag in the recordings is the discarded read after the RTS at $AAD0
     LDA PushDropCellB           ; AAD1
     CLC                         ; AAD4
@@ -1408,7 +1409,7 @@ CheckSecondType4Above:
     RTS                         ; AB39
 B1ED_AB3A:
     LDA #$00                    ; AB3A
-    STA Unused0626              ; AB3C
+    STA PlayerStepEnded         ; AB3C
     LDA TwoAboveCell            ; AB3F
     SEC                         ; AB42
     SBC #$0E                    ; AB43
@@ -1589,14 +1590,14 @@ StateMajor2:
     STA Type13FallTimer         ; ACB9
     STA StepFrameCount          ; ACBC
     STA Type1FallTimer          ; ACBF
-    STA Unused05B0              ; ACC2
+    STA Type15FallTimer         ; ACC2
     STA MowerStepTimer          ; ACC5
     STA StepFrameCount          ; ACC8
     STA Mower2StepTimer         ; ACCB
-    STA Unused0621              ; ACCE
-    STA Unused0624              ; ACD1
+    STA ReleaseAboveTimer       ; ACCE
+    STA Type15RowBehind         ; ACD1
     STA SecondBlockFound        ; ACD4
-    STA Unused0626              ; ACD7
+    STA PlayerStepEnded         ; ACD7
 B1ED_ACDA:
     LDY CellLoopIndex           ; ACDA
     LDA #$00                    ; ACDD
@@ -1613,9 +1614,9 @@ B1ED_ACDA:
     STA CellScanIndex           ; ACFA
     STA PushStepTimer           ; ACFD
     STA ReleaseAsType13         ; AD00
-    STA Unused05B0              ; AD03
+    STA Type15FallTimer         ; AD03
     STA FallListIndexCopy       ; AD06
-    STA Unused0571              ; AD09
+    STA BlockBelowRemoved       ; AD09
     STA BlockAboveFound         ; AD0C
     STA LevelEndState           ; AD0F
     STA SecondsPlayed           ; AD12
@@ -2898,7 +2899,7 @@ SpawnType2AheadOfObject:
     JSR SpawnFromRecordSlots2to8; B8DD
     RTS                         ; B8E0
 SpawnType6Slots2to8:
-; type 6, hit class 4 (SpawnFromRecordSlots2to8); code in a data region, called by MowCellBelow and the other MowCell routines
+; type 6, hit class 4 (SpawnFromRecordSlots2to8); called by MowCellBelow and the other MowCell routines
 ; data region $3DB8E1-$3DB8EE (code): code that decoded code at $D2CC (bank 1ED) branches, falls or calls into; not decoded by disasm.py; bank 1ED is the only bank of the module placed at $A000-$BFFF
     LDA #$06                    ; B8E1
     STA SpawnType               ; B8E3

@@ -87,3 +87,4 @@
 1CF F688 UpdateScreenScrollFlags ; camera $62-$6B -> map position $64-$6D; unless $84 bit 7: on a screen row/column boundary (scroll & 7 = 0) the scroll bits of GetMapScreenInfo into $84 (bits 2-3 / 0-1)
 1CF F6E5 CheckMapRightEdge ; $00/$01 = screen column $63 * 16 + metatile $67 + $0F, minus the map width limit $94/$95; result in carry (LimitMapScrollX passes $0F = $10)
 1CF F721 CheckMapBottomEdge ; $00/$01 = screen row $62 * 16 + metatile $66 + $0F, minus the map height limit $74/$75; result in carry
+1CD 912E PlayDrumSound ; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote): number kept in a work byte, SelectSoundStubY with $3D, then PlaySound with the number; Y = result, A = 7; no song of this game has such a note

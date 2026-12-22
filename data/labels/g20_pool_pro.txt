@@ -82,3 +82,4 @@
 10D BDB9 ResolveBallCollision ; sound $11; takes the last two balls of the list $0850 ($06B5 - 2), their positions and directions to $06E0-$06EE, |dx| and |dy|; |dy| >= |dx| goes to SelectCollisionAngleSteep, else angle $0692 from the tables $D21E-$D24B and TurnCollidingBalls
 10E C363 SelectCollisionAngleSteep ; ResolveBallCollision with |dy| >= |dx|: angle $0692 from a table row picked by |dx| ($06B8), then TurnCollidingBalls
 10E C3C8 TurnCollidingBalls ; by the relative position of the two balls adds or subtracts angle $0692 to both directions $06E0/$06E8 (wrapping), $0699 = side; then the new velocities; ends at $BDB9 for the next pair or $B644
+10C 8CFA PlayDrumSound ; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote): number kept in a work byte, SelectSoundStubY with $3D, then StartSound with the number; Y = result, A = 7; no song of this game has such a note

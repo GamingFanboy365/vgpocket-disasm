@@ -205,4 +205,7 @@
 1ED A789 SettleOrDropType13Object ; released type-$0D object (ReleaseType4AsType13Object) after a fall: as SettleOrDropType1Object with cells $05BD/$05BB/$05BC, list entry $05BE and $05B9; when it falls on, action 1
 1ED B83D SpawnType3Slots2to8 ; type 3, hit class 0, $0C03 = 0 (SpawnFromRecordSlots2to8); called by StartLevel0-3
 1ED B876 SpawnType8Slots9to13 ; type 8, hit class 0 at X $84, Y $78 (SpawnFromRecordSlots9to13); the pause object of SpawnPauseObject
-1ED B8E1 SpawnType6Slots2to8 ; type 6, hit class 4 (SpawnFromRecordSlots2to8); code in a data region, called by MowCellBelow and the other MowCell routines
+1ED B8E1 SpawnType6Slots2to8 ; type 6, hit class 4 (SpawnFromRecordSlots2to8); called by MowCellBelow and the other MowCell routines
+1EB 94F9 PlayDrumSound ; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote): number kept in a work byte, SelectSoundStubY with $3D, then PlaySound with the number; Y = result, A = 7; no song of this game has such a note
+1ED AAD1 SettleOrDropFallingBlockB ; as SettleOrDropFallingBlock for the second pushed block (cell $0574, timer $0576, list entry PushListIndexB): when it falls on, action 2; also stops at the end of the cell table ($8D)
+1EE DA21 SettleOrDropReleasedAbove ; object type 1, action 4 (block released by ReleaseType4AboveLeft/Right) after a 16 px fall: cell $061F + 14 mowed: the cell after that is made mowed, $061F + 42 in all, and it falls again; else sound $16, cell $061F - 14 = type 4, list entry $0620 = its X/Y, DrawType4BlockAtObject, ClearObject

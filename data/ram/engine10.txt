@@ -153,6 +153,7 @@
 0100-011F MapRowStrip ; BuildMapRow writes the row's 32 tiles here (STA $0100,X); UploadMapRow pulls them through the stack
 0120-013F MapColumnStrip ; BuildMapColumn writes the column's tiles here; UploadMapColumn pulls them through the stack
 0160-017F PaletteCopy ; the 32 palette bytes UploadPalette pulls (S=$5F) and writes to $3F00 every NMI: LoadStage copies the stage palette to $0160 and $0170, LoadSpritePalettes/SetObjectPalettesNext the sprite colours, the shooters' hit flashes change $0171-$0177
+0190-01B0 Unused0190 ; filled with $0F by the wave commands $25 (Air War, Aero Engine) next to the palette copy; nothing else uses it; dead code (no wave script has the command)
 01FF MenuArgSubGame ; left on the stack by the menu; ProMain copies it to LaunchSubGame [shared kernel-misc names]
 0200-02FF OAMSprites ; the OAMBuffer page as a table (OAMBuffer keeps $0200): ClrACTFun hides sprites 1-63 (+4k), DrawObjectSprites writes tile +1, attribute +2, X +3 at the OAMRotate index [shared kernel-misc names]
 0300-037F VramQueueBytes ; VRAM update queue: records of PPU address (2 bytes), flags/length, data; the games and BuildMapRow/Column append at VramQueueTail (no bound check), FlushVramQueue sends them in the NMI
@@ -245,6 +246,7 @@
 0769 SndMuteFlag ; nonzero: UpdateSoundChannel plays only sound $27, RestoreChannelVolume writes volume 0; read only (no write in the driver) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$200]
 076A SndFrameDivider ; cleared by StopAllSound; compared with SndFrameDivCount only in never-run code [shared sound-driver names]
 076D-076F SndVolumeLimit ; per channel: subtracted from the volume in RefreshChannelVolume; StartSoundTracks 0, $FA command, $D command (= SndNoteLevel) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$200]
+0770 SndFrameDivCount ; sound driver: set to 0 by the stream command that sets SndFrameDivider, counted up to it only in the driver's other entry; both are dead code (no song has the command)
 0772-0777 SndChanMode ; per channel: bit 4 pitch envelope on, bit 5 alternate duty from SndAltDuty, bit 7 no envelope / triangle hold; StartSoundTracks 0 [shared sound-driver names]
 077A SndSweepCh4 ; sweep byte of channel 4 kept (format-1 data); written only [shared sound-driver names]
 0784 SndDrumKitOffset ; $E command: 3, $0F or $1B; added to the drum number for DMC kit notes [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$200]
@@ -265,10 +267,10 @@
 07A5-07A6 SndFadeRate ; squares: frames per fade step ($D command high nibble, min 1), reloads SndFadeTimer [shared sound-driver names]
 07A7-07A8 SndFadeTimer ; squares: counts down to the next fade step [shared sound-driver names]
 07A9-07AA SndPeriodLoLast ; squares: last value written to SQx_LO (WriteChannelPeriodRegs), rewritten by RestoreChannelVolume [shared sound-driver names]
-07AB-07AC SndPitchEnvDelaySet ; squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; read only in the decoded code [shared sound-driver names]
+07AB-07AC SndPitchEnvDelaySet ; squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; written only by the stream's pitch command, which no song here has (dead code) [shared sound-driver names]
 07AD-07AE SndPitchEnvDelay ; squares: frames until the next pitch envelope step, $FF = ended (UpdatePitchEnvelope) [shared sound-driver names; addresses in this note are those of the reference copy, this copy is shifted by +$200]
-07AF-07B0 SndPitchEnvScale ; squares: multiplier of the pitch step (ScalePitchStep); read only in the decoded code [shared sound-driver names]
-07B1-07B2 SndPitchEnvelope ; squares: pitch envelope number (table), UpdatePitchEnvelope; read only in the decoded code [shared sound-driver names]
+07AF-07B0 SndPitchEnvScale ; squares: multiplier of the pitch step (ScalePitchStep); written only by the stream's pitch command, which no song here has (dead code) [shared sound-driver names]
+07B1-07B2 SndPitchEnvelope ; squares: pitch envelope number (table), UpdatePitchEnvelope; written only by the stream's pitch command, which no song here has (dead code) [shared sound-driver names]
 07B3-07B4 SndPitchEnvStep ; squares: position in the pitch envelope [shared sound-driver names]
 07B5-07B6 SndPitchEnvLoopStep ; squares: pitch envelope loop start [shared sound-driver names]
 07B7-07B8 SndPitchEnvLoopCount ; squares: repeats done of a pitch envelope loop [shared sound-driver names]

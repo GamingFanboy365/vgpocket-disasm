@@ -277,10 +277,10 @@
 0CB7-0CB8 SndFadeRate ; squares: frames per fade step ($D command high nibble, min 1), reloads SndFadeTimer
 0CB9-0CBA SndFadeTimer ; squares: counts down to the next fade step ($8389, $83BA)
 0CBB-0CBC SndPeriodLoLast ; squares: last value written to SQx_LO (WriteChannelPeriodRegs), rewritten by RestoreChannelVolume
-0CBD-0CBE SndPitchEnvDelaySet ; squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; read only in the decoded code
+0CBD-0CBE SndPitchEnvDelaySet ; squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; written only by the stream's pitch command, which no song here has (dead code)
 0CBF-0CC0 SndPitchEnvDelay ; squares: frames until the next pitch envelope step, $FF = ended (UpdatePitchEnvelope)
-0CC1-0CC2 SndPitchEnvScale ; squares: multiplier of the pitch step (ScalePitchStep); read only in the decoded code
-0CC3-0CC4 SndPitchEnvelope ; squares: pitch envelope number (table at $8E45), UpdatePitchEnvelope; read only in the decoded code
+0CC1-0CC2 SndPitchEnvScale ; squares: multiplier of the pitch step (ScalePitchStep); written only by the stream's pitch command, which no song here has (dead code)
+0CC3-0CC4 SndPitchEnvelope ; squares: pitch envelope number (table at $8E45), UpdatePitchEnvelope; written only by the stream's pitch command, which no song here has (dead code)
 0CC5-0CC6 SndPitchEnvStep ; squares: position in the pitch envelope
 0CC7-0CC8 SndPitchEnvLoopStep ; squares: pitch envelope loop start
 0CC9-0CCA SndPitchEnvLoopCount ; squares: repeats done of a pitch envelope loop

@@ -686,28 +686,28 @@ CheckEnergyPickup:
     LDA EnergyItemX             ; A5B2
     SEC                         ; A5B5
     SBC #$10                    ; A5B6
-    STA $0888                   ; A5B8
+    STA PickupBoxLeft           ; A5B8
     LDA EnergyItemX             ; A5BB
     CLC                         ; A5BE
     ADC #$10                    ; A5BF
-    STA $0889                   ; A5C1
+    STA PickupBoxRight          ; A5C1
     LDA EnergyItemY             ; A5C4
     SEC                         ; A5C7
     SBC #$10                    ; A5C8
-    STA $088A                   ; A5CA
+    STA PickupBoxTop            ; A5CA
     LDA EnergyItemY             ; A5CD
     CLC                         ; A5D0
     ADC #$10                    ; A5D1
-    STA $088B                   ; A5D3
+    STA PickupBoxBottom         ; A5D3
     LDA PlayerX                 ; A5D6
-    CMP $0888                   ; A5D9
+    CMP PickupBoxLeft           ; A5D9
     BCC B0AD_A60F               ; A5DC
-    CMP $0889                   ; A5DE
+    CMP PickupBoxRight          ; A5DE
     BCS B0AD_A60F               ; A5E1
     LDA PlayerY                 ; A5E3
-    CMP $088A                   ; A5E6
+    CMP PickupBoxTop            ; A5E6
     BCC B0AD_A60F               ; A5E9
-    CMP $088B                   ; A5EB
+    CMP PickupBoxBottom         ; A5EB
     BCS B0AD_A60F               ; A5EE
     LDA #$00                    ; A5F0
     STA EnergyItemActive        ; A5F2
@@ -729,28 +729,28 @@ CheckWeaponPickup:
     LDA WeaponItemX             ; A610
     SEC                         ; A613
     SBC #$10                    ; A614
-    STA $0888                   ; A616
+    STA PickupBoxLeft           ; A616
     LDA WeaponItemX             ; A619
     CLC                         ; A61C
     ADC #$10                    ; A61D
-    STA $0889                   ; A61F
+    STA PickupBoxRight          ; A61F
     LDA WeaponItemY             ; A622
     SEC                         ; A625
     SBC #$10                    ; A626
-    STA $088A                   ; A628
+    STA PickupBoxTop            ; A628
     LDA WeaponItemY             ; A62B
     CLC                         ; A62E
     ADC #$10                    ; A62F
-    STA $088B                   ; A631
+    STA PickupBoxBottom         ; A631
     LDA PlayerX                 ; A634
-    CMP $0888                   ; A637
+    CMP PickupBoxLeft           ; A637
     BCC B0AD_A65B               ; A63A
-    CMP $0889                   ; A63C
+    CMP PickupBoxRight          ; A63C
     BCS B0AD_A65B               ; A63F
     LDA PlayerY                 ; A641
-    CMP $088A                   ; A644
+    CMP PickupBoxTop            ; A644
     BCC B0AD_A65B               ; A647
-    CMP $088B                   ; A649
+    CMP PickupBoxBottom         ; A649
     BCS B0AD_A65B               ; A64C
     LDA #$00                    ; A64E
     STA WeaponItemActive        ; A650
@@ -1924,12 +1924,13 @@ B0AD_B070:
     INC VolleyCounter           ; B078
     INC AttackCounter           ; B07B
     LDA #$00                    ; B07E
-    STA $088D                   ; B080
+    STA BurstCount              ; B080
     LDA VolleyCounter           ; B083
     CMP #$04                    ; B086
-    BCS B0AD_B08D               ; B088
+    BCS FireLargeEnemyBurst7    ; B088
     JMP B0AD_B0EF               ; B08A
-B0AD_B08D:
+FireLargeEnemyBurst7:
+; kind $FF shots into free slots of $0A20: 4 at X -$18 and 3 at X +$18 of the large enemy, Y $4A; $088D + 1; searches again from slot 0 when all 32 slots are taken, so it never ends if none is free
     LDA #$00                    ; B08D
     STA RingShotCount           ; B08F
     STA LoopIndex               ; B092
@@ -1941,7 +1942,7 @@ B0AD_B095:
     INC RingShotCount           ; B09F
     LDA RingShotCount           ; B0A2
     CMP #$20                    ; B0A5
-    BCS B0AD_B08D               ; B0A7
+    BCS FireLargeEnemyBurst7    ; B0A7
     JMP B0AD_B095               ; B0A9
 B0AD_B0AC:
     LDX LoopIndex               ; B0AC
@@ -1972,7 +1973,7 @@ B0AD_B0CB:
     BCC B0AD_B095               ; B0E5
     LDA #$00                    ; B0E7
     STA VolleyCounter           ; B0E9
-    INC $088D                   ; B0EC
+    INC BurstCount              ; B0EC
 B0AD_B0EF:
     RTS                         ; B0EF
 MoveBurstShotsA:
@@ -1986,16 +1987,16 @@ B0AD_B0F5:
     BEQ B0AD_B102               ; B0FD
     JMP B0AD_B1FC               ; B0FF
 B0AD_B102:
-    LDA $088D                   ; B102
+    LDA BurstCount              ; B102
     CMP #$03                    ; B105
     BCS B0AD_B11B               ; B107
-    INC $088C                   ; B109
-    LDA $088C                   ; B10C
+    INC BurstTimer              ; B109
+    LDA BurstTimer              ; B10C
     CMP #$30                    ; B10F
     BCC B0AD_B11B               ; B111
     LDA #$00                    ; B113
-    STA $088C                   ; B115
-    JSR B0AD_B08D               ; B118
+    STA BurstTimer              ; B115
+    JSR FireLargeEnemyBurst7    ; B118
 B0AD_B11B:
     LDA FanMirror               ; B11B
     CMP #$00                    ; B11E
@@ -2179,12 +2180,13 @@ B0AD_B287:
     JMP B0AD_B2EF               ; B29C
 B0AD_B29F:
     LDA #$00                    ; B29F
-    STA $088D                   ; B2A1
+    STA BurstCount              ; B2A1
 B0AD_B2A4:
     LDA #$00                    ; B2A4
     STA RingShotCount           ; B2A6
     STA LoopIndex               ; B2A9
-B0AD_B2AC:
+FireLargeEnemyBurst2:
+; two kind $FF shots at ($80,$4A) into free slots of $0A20, the search going on from slot $088E; $088D + 1; with all 32 slots taken it goes back to $B2A4 and never ends
     LDY RingShotCount           ; B2AC
     LDA EShotKind,Y             ; B2AF
     CMP #$00                    ; B2B2
@@ -2193,7 +2195,7 @@ B0AD_B2AC:
     LDA RingShotCount           ; B2B9
     CMP #$20                    ; B2BC
     BCS B0AD_B2A4               ; B2BE
-    JMP B0AD_B2AC               ; B2C0
+    JMP FireLargeEnemyBurst2    ; B2C0
 B0AD_B2C3:
     LDX LoopIndex               ; B2C3
     LDA #$80                    ; B2C6
@@ -2208,26 +2210,26 @@ B0AD_B2C3:
     INC LoopIndex               ; B2DD
     LDA LoopIndex               ; B2E0
     CMP #$02                    ; B2E3
-    BCC B0AD_B2AC               ; B2E5
+    BCC FireLargeEnemyBurst2    ; B2E5
     LDA #$00                    ; B2E7
     STA VolleyCounter           ; B2E9
-    INC $088D                   ; B2EC
+    INC BurstCount              ; B2EC
 B0AD_B2EF:
     RTS                         ; B2EF
 MoveBurstShotsB:
 ; kind $FF shots: every 4 frames (while $088D < $0C) 2 more ($B2AC); 8.8 velocity from tables $DE9E/$DEB6 times 8, signs $DECE/$DEE6; freed outside $08-$F7
     LDA #$00                    ; B2F0
     STA LoopIndex               ; B2F2
-    LDA $088D                   ; B2F5
+    LDA BurstCount              ; B2F5
     CMP #$0C                    ; B2F8
     BCS B0AD_B30E               ; B2FA
-    INC $088C                   ; B2FC
-    LDA $088C                   ; B2FF
+    INC BurstTimer              ; B2FC
+    LDA BurstTimer              ; B2FF
     CMP #$04                    ; B302
     BCC B0AD_B30E               ; B304
     LDA #$00                    ; B306
-    STA $088C                   ; B308
-    JSR B0AD_B2AC               ; B30B
+    STA BurstTimer              ; B308
+    JSR FireLargeEnemyBurst2    ; B30B
 B0AD_B30E:
     LDA #$00                    ; B30E
     STA LoopIndex               ; B310
@@ -2354,7 +2356,7 @@ FireLargeEnemyPair:
     STA EVTDispY                ; B413
     STA LoopIndex               ; B416
     LDA #$00                    ; B419
-    STA $088D                   ; B41B
+    STA BurstCount              ; B41B
 B0AD_B41E:
     LDA #$00                    ; B41E
     STA RingShotCount           ; B420
@@ -2386,12 +2388,12 @@ B0AD_B43D:
     BCC B0AD_B426               ; B45F
     LDA #$00                    ; B461
     STA VolleyCounter           ; B463
-    INC $088D                   ; B466
+    INC BurstCount              ; B466
     RTS                         ; B469
 FireLargeEnemyFan:
 ; stage 3: $087A = 0 (player X >= $80) or $FF; 15 shots in slots 0-14 at ($80,$50)
     LDA #$00                    ; B46A
-    STA $089B                   ; B46C
+    STA Unused089B              ; B46C
     LDA PlayerX                 ; B46F
     CMP #$80                    ; B472
     BCS B0AD_B479               ; B474

@@ -184,6 +184,7 @@ SndChanDuty = $0E79         ; squares: duty/volume-mode bits ORed into SQx_VOL (
 SndMuteFlag = $0E7B         ; nonzero: UpdateSoundChannel plays only sound $27, RestoreChannelVolume writes volume 0; read only (no write in the driver)
 SndFrameDivider = $0E7C     ; cleared by StopAllSound; compared with SndFrameDivCount only in never-run code at $8142
 SndVolumeLimit = $0E7F      ; per channel: subtracted from the volume in RefreshChannelVolume; StartSoundTracks 0, $FA command, $D command (= SndNoteLevel) (3 bytes, to $0E81)
+SndFrameDivCount = $0E82    ; sound driver: set to 0 by the stream command that sets SndFrameDivider, counted up to it only in the driver's other entry; both are dead code (no song has the command)
 SndChanMode = $0E84         ; per channel: bit 4 pitch envelope on, bit 5 alternate duty from SndAltDuty, bit 7 no envelope / triangle hold; StartSoundTracks 0 (6 bytes, to $0E89)
 SndSweepCh4 = $0E8C         ; sweep byte of channel 4 kept at $85FB (format-1 data); written only
 SndDrumKitOffset = $0E96    ; $E command: 3, $0F or $1B; added to the drum number for DMC kit notes ($8562)
@@ -204,10 +205,10 @@ SndReleaseFraction = $0EB5  ; squares: release point in 16ths of the note length
 SndFadeRate = $0EB7         ; squares: frames per fade step ($D command high nibble, min 1), reloads SndFadeTimer (2 bytes, to $0EB8)
 SndFadeTimer = $0EB9        ; squares: counts down to the next fade step ($8389, $83BA) (2 bytes, to $0EBA)
 SndPeriodLoLast = $0EBB     ; squares: last value written to SQx_LO (WriteChannelPeriodRegs), rewritten by RestoreChannelVolume (2 bytes, to $0EBC)
-SndPitchEnvDelaySet = $0EBD ; squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; read only in the decoded code (2 bytes, to $0EBE)
+SndPitchEnvDelaySet = $0EBD ; squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; written only by the stream's pitch command, which no song here has (dead code) (2 bytes, to $0EBE)
 SndPitchEnvDelay = $0EBF    ; squares: frames until the next pitch envelope step, $FF = ended (UpdatePitchEnvelope) (2 bytes, to $0EC0)
-SndPitchEnvScale = $0EC1    ; squares: multiplier of the pitch step (ScalePitchStep); read only in the decoded code (2 bytes, to $0EC2)
-SndPitchEnvelope = $0EC3    ; squares: pitch envelope number (table at $8E45), UpdatePitchEnvelope; read only in the decoded code (2 bytes, to $0EC4)
+SndPitchEnvScale = $0EC1    ; squares: multiplier of the pitch step (ScalePitchStep); written only by the stream's pitch command, which no song here has (dead code) (2 bytes, to $0EC2)
+SndPitchEnvelope = $0EC3    ; squares: pitch envelope number (table at $8E45), UpdatePitchEnvelope; written only by the stream's pitch command, which no song here has (dead code) (2 bytes, to $0EC4)
 SndPitchEnvStep = $0EC5     ; squares: position in the pitch envelope (2 bytes, to $0EC6)
 SndPitchEnvLoopStep = $0EC7 ; squares: pitch envelope loop start (2 bytes, to $0EC8)
 SndPitchEnvLoopCount = $0EC9; squares: repeats done of a pitch envelope loop (2 bytes, to $0ECA)

@@ -698,7 +698,7 @@ B0FD_8522:
     LDX SndCurChannel           ; 852B
     CMP #$37                    ; 852E
     BCS PlayDmcSample           ; 8530
-    JMP B0FD_8CFA               ; 8532
+    JMP PlayDrumSound           ; 8532
 B0FD_8535:
     LDA SndChanFlags,X          ; 8535
     ORA #$80                    ; 8538
@@ -1771,7 +1771,8 @@ PlayQueuedSound:
     LDA B0FD_909C,Y             ; 8CF3
     JSR StartSound              ; 8CF6
     RTS                         ; 8CF9
-B0FD_8CFA:
+PlayDrumSound:
+; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote): number kept in a work byte, SelectSoundStubY with $3D, then StartSound with the number; Y = result, A = 7; no song of this game has such a note
 ; data region $1FACFA-$1FACFA (code): bank 0FD $8CFA: the opcode of STA $0CDD at $8CFA (STA $0CDD / LDA #$3D / JSR $8D0C / LDA $0CDD / JSR $8045 / TAY / LDA #$07 / RTS, the rest is the next line): the target of JMP $8CFA at $8532 in PlayDrumNote ($850D), taken for a drum sound number below $37. Its only read flag is the dummy read after the RTS at $8CF9
     STA SndPeriodHistHi+2       ; 8CFA
     LDA #$3D                    ; 8CFD

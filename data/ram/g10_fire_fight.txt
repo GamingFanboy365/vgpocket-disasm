@@ -112,7 +112,7 @@
 05AF CurrentStage ; 0-9: ResetScoreAndLives 0, AdvanceStage/AdvanceStageAlt INC (state $4C at 10); indexes the stage tables (LoadWindowList, SpawnStageWindowObjects, SpawnType08InWindow), SetObjectFixedFrame uses it as frame
 05B0 PadObjSlot ; slot of the pad-moved type 3 object (its handlers STX); the launch handler copies its position to the bouncer; CheckType0EHit sets it to action 5
 05B1 BouncerSlot ; slot of the type 4 bouncer (its handlers STX); DeflectBouncer, LaunchBouncer(Wide), PlaceObjectBesideObject05B1 use it
-05B2 Unused05B2 ; cleared by ResetScoreAndLives, never read or written otherwise
+05B2 Type15Slot ; slot of the type-15 object (its handler $A8FE stores X); the type-16 object ($A940) takes its place 16 pixels below it; ResetScoreAndLives 0
 05B3 TruckSlot ; slot of the type $13 end-of-stage object (its handlers STX); CheckType15Arrived sets its action 2 when Type15Pending reaches 0
 05BF-05C2 ScoreDigits ; 4 decimal score digits (AddScorePoint through AddDecimalDigits, $00/$01/$04/$05), drawn by DrawScoreIfChanged; ResetScoreAndLives 0
 05C3-05C4 PointsCount ; AddScorePoint: 16-bit +1 per point (low, high); ResetScoreAndLives 0; nothing else reads it
@@ -242,10 +242,10 @@
 0EB7-0EB8 SndFadeRate ; sound driver: squares: frames per fade step ($D command high nibble, min 1), reloads SndFadeTimer
 0EB9-0EBA SndFadeTimer ; sound driver: squares: counts down to the next fade step ($8389, $83BA)
 0EBB-0EBC SndPeriodLoLast ; sound driver: squares: last value written to SQx_LO (WriteChannelPeriodRegs), rewritten by RestoreChannelVolume
-0EBD-0EBE SndPitchEnvDelaySet ; sound driver: squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; read only in the decoded code
+0EBD-0EBE SndPitchEnvDelaySet ; sound driver: squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; written only by the stream's pitch command, which no song here has (dead code)
 0EBF-0EC0 SndPitchEnvDelay ; sound driver: squares: frames until the next pitch envelope step, $A1 = ended (UpdatePitchEnvelope)
-0EC1-0EC2 SndPitchEnvScale ; sound driver: squares: multiplier of the pitch step (ScalePitchStep); read only in the decoded code
-0EC3-0EC4 SndPitchEnvelope ; sound driver: squares: pitch envelope number, UpdatePitchEnvelope; read only in the decoded code
+0EC1-0EC2 SndPitchEnvScale ; sound driver: squares: multiplier of the pitch step (ScalePitchStep); written only by the stream's pitch command, which no song here has (dead code)
+0EC3-0EC4 SndPitchEnvelope ; sound driver: squares: pitch envelope number, UpdatePitchEnvelope; written only by the stream's pitch command, which no song here has (dead code)
 0EC5-0EC6 SndPitchEnvStep ; sound driver: squares: position in the pitch envelope
 0EC7-0EC8 SndPitchEnvLoopStep ; sound driver: squares: pitch envelope loop start
 0EC9-0ECA SndPitchEnvLoopCount ; sound driver: squares: repeats done of a pitch envelope loop

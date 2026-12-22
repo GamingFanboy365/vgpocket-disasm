@@ -15,9 +15,7 @@
 3F6B9E 3F6BA1 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
 3F6BAB 3F6BB0 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
 3F6BB9 3F6CA5 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
-3F6CD8 3F6D0F dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
-3F6D28 3F6D2C dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
-3F6D34 3F6D97 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
+3F6CD8 3F6D97 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
 3F6E1C 3F6E26 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
 3F6E2A 3F6E2E dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type
 3F6E38 3F6E39 dead ; read: sound driver: no song or effect of Sub Hunter uses this command or note type

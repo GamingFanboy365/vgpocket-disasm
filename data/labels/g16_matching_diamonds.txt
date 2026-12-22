@@ -96,3 +96,4 @@
 0CD A8B2 AddMultiMatchScore ; three or more matched tiles ($0659 >= 3, RemoveMatchedTiles): adds 3 to score digit $0664 with decimal carry into $0663 and $0662
 0CD A8E2 DrawLevelEndDigits ; level end screen: digit sprites of the bonus $0667-$066A at Y $B0, the score $0662-$0665 at Y $96 and the total $068E-$0691 at Y $C6
 0CD A9A3 AddBonusToScore ; total $068E-$0692 = bonus digits $0667-$066A added to score digits $0663-$0666 column by column with decimal carry; $068E = $0662 + carry
+0CC 9422 PlayDrumSound ; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote): number kept in a work byte, SelectSoundStubY with $3D, then StartSound with the number; Y = result, A = 7; no song of this game has such a note

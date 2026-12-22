@@ -251,7 +251,7 @@ B01B_A205:
     BNE B01B_A215               ; A208
     LDA #$41                    ; A20A
     JSR SetStateMajor           ; A20C
-    JSR B01B_A892               ; A20F
+    JSR SpinBallTakeTry         ; A20F
     JSR ClearObject             ; A212
 B01B_A215:
     RTS                         ; A215
@@ -1053,7 +1053,8 @@ B01B_A880:
     STA $0637,Y                 ; A88B
     STA $0638,Y                 ; A88E
     RTS                         ; A891
-B01B_A892:
+SpinBallTakeTry:
+; two-digit tries of player $0603 ($0632 ones, $0633 tens) - 1; below 00: SetStateMajor $45, $0602 = $C0; called when the ball lost to a bomb (action 6) has finished its animation
     LDY $0603                   ; A892
     LDA $0632,Y                 ; A895
     SEC                         ; A898

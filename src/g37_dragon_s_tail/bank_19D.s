@@ -384,35 +384,35 @@ B19D_BB34:
     CMP #$00                    ; BB37
     BNE B19D_BB42               ; BB39
     JSR ClearObject             ; BB3B
-    JSR B19D_BE2E               ; BB3E
+    JSR SpawnAllStagesClearObject; BB3E
     RTS                         ; BB41
 B19D_BB42:
     JSR CheckObjectAnimEnd      ; BB42
     BNE B19D_BB6E               ; BB45
-    LDA ClearObjStep            ; BB47
+    LDA PassLetter1Step         ; BB47
     CMP #$01                    ; BB4A
     BNE B19D_BB51               ; BB4C
-    JSR B19D_BCF0               ; BB4E
+    JSR SpawnPassLetter2        ; BB4E
 B19D_BB51:
-    LDA ClearObjStep            ; BB51
+    LDA PassLetter1Step         ; BB51
     TAY                         ; BB54
     LDA B19D_BB84,Y             ; BB55
     CMP #$FF                    ; BB58
     BEQ B19D_BB83               ; BB5A
-    STA ClearObjY               ; BB5C
-    LDA ClearObjStep            ; BB5F
+    STA PassLetter1Y            ; BB5C
+    LDA PassLetter1Step         ; BB5F
     CLC                         ; BB62
     ADC #$01                    ; BB63
-    STA ClearObjStep            ; BB65
+    STA PassLetter1Step         ; BB65
     LDA B19D_BBC3,Y             ; BB68
     STA ObjAnimTicks,X          ; BB6B
 B19D_BB6E:
     LDA ObjMoveMask,X           ; BB6E
     ORA #$80                    ; BB71
     STA ObjMoveMask,X           ; BB73
-    LDA ClearObjY               ; BB76
+    LDA PassLetter1Y            ; BB76
     STA ObjDispY,X              ; BB79
-    LDA ClearObjX               ; BB7C
+    LDA PassLetter1X            ; BB7C
     STA ObjDispX,X              ; BB7F
     RTS                         ; BB82
 B19D_BB83:
@@ -448,30 +448,30 @@ B19D_BC11:
 ; data region $33BC11-$33BC52 (code): bank 19D $BC11-$BC53: run handler $BC11 of object action record $BC08 (type 6, bank 19D object tables), called through JMP ($0004) in EVTRunFun
     JSR CheckObjectAnimEnd      ; BC11
     BNE B19D_BC3D               ; BC14
-    LDA $05CE                   ; BC16
+    LDA PassLetter2Step         ; BC16
     CMP #$02                    ; BC19
     BNE B19D_BC20               ; BC1B
-    JSR B19D_BD5A               ; BC1D
+    JSR SpawnPassLetter3        ; BC1D
 B19D_BC20:
-    LDA $05CE                   ; BC20
+    LDA PassLetter2Step         ; BC20
     TAY                         ; BC23
     LDA B19D_BB84,Y             ; BC24
     CMP #$FF                    ; BC27
     BEQ B19D_BC52               ; BC29
-    STA $05CD                   ; BC2B
-    LDA $05CE                   ; BC2E
+    STA PassLetter2Y            ; BC2B
+    LDA PassLetter2Step         ; BC2E
     CLC                         ; BC31
     ADC #$01                    ; BC32
-    STA $05CE                   ; BC34
+    STA PassLetter2Step         ; BC34
     LDA B19D_BBC3,Y             ; BC37
     STA ObjAnimTicks,X          ; BC3A
 B19D_BC3D:
     LDA ObjMoveMask,X           ; BC3D
     ORA #$80                    ; BC40
     STA ObjMoveMask,X           ; BC42
-    LDA $05CD                   ; BC45
+    LDA PassLetter2Y            ; BC45
     STA ObjDispY,X              ; BC48
-    LDA $05CC                   ; BC4B
+    LDA PassLetter2X            ; BC4B
     STA ObjDispX,X              ; BC4E
     RTS                         ; BC51
 B19D_BC52:
@@ -493,30 +493,30 @@ B19D_BC62:
 ; data region $33BC62-$33BCA3 (code): bank 19D $BC62-$BCA4: run handler $BC62 of object action record $BC59 (type 7, bank 19D object tables), called through JMP ($0004) in EVTRunFun
     JSR CheckObjectAnimEnd      ; BC62
     BNE B19D_BC8E               ; BC65
-    LDA $05D1                   ; BC67
+    LDA PassLetter3Step         ; BC67
     CMP #$03                    ; BC6A
     BNE B19D_BC71               ; BC6C
-    JSR B19D_BDC4               ; BC6E
+    JSR SpawnPassLetter4        ; BC6E
 B19D_BC71:
-    LDA $05D1                   ; BC71
+    LDA PassLetter3Step         ; BC71
     TAY                         ; BC74
     LDA B19D_BB84,Y             ; BC75
     CMP #$FF                    ; BC78
     BEQ B19D_BCA3               ; BC7A
-    STA $05D0                   ; BC7C
-    LDA $05D1                   ; BC7F
+    STA PassLetter3Y            ; BC7C
+    LDA PassLetter3Step         ; BC7F
     CLC                         ; BC82
     ADC #$01                    ; BC83
-    STA $05D1                   ; BC85
+    STA PassLetter3Step         ; BC85
     LDA B19D_BBC3,Y             ; BC88
     STA ObjAnimTicks,X          ; BC8B
 B19D_BC8E:
     LDA ObjMoveMask,X           ; BC8E
     ORA #$80                    ; BC91
     STA ObjMoveMask,X           ; BC93
-    LDA $05D0                   ; BC96
+    LDA PassLetter3Y            ; BC96
     STA ObjDispY,X              ; BC99
-    LDA $05CF                   ; BC9C
+    LDA PassLetter3X            ; BC9C
     STA ObjDispX,X              ; BC9F
     RTS                         ; BCA2
 B19D_BCA3:
@@ -538,32 +538,33 @@ B19D_BCB3:
 ; data region $33BCB3-$33BE78 (code): bank 19D $BCB3-$BE79: run handler $BCB3 of object action record $BCAA (type 8, bank 19D object tables), called through JMP ($0004) in EVTRunFun; run handler $BB34 of object action record $BB2B (type 5, bank 19D object tables), called through JMP ($0004) in EVTRunFun; run handler $BC11 of object action record $BC08 (type 6, bank 19D object tables), called through JMP ($0004) in EVTRunFun; run handler $BC62 of object action record $BC59 (type 7, bank 19D object tables), called through JMP ($0004) in EVTRunFun
     JSR CheckObjectAnimEnd      ; BCB3
     BNE B19D_BCD5               ; BCB6
-    LDA $05D4                   ; BCB8
+    LDA PassLetter4Step         ; BCB8
     TAY                         ; BCBB
     LDA B19D_BB84,Y             ; BCBC
     CMP #$FF                    ; BCBF
     BEQ B19D_BCEA               ; BCC1
-    STA $05D3                   ; BCC3
-    LDA $05D4                   ; BCC6
+    STA PassLetter4Y            ; BCC3
+    LDA PassLetter4Step         ; BCC6
     CLC                         ; BCC9
     ADC #$01                    ; BCCA
-    STA $05D4                   ; BCCC
+    STA PassLetter4Step         ; BCCC
     LDA B19D_BBC3,Y             ; BCCF
     STA ObjAnimTicks,X          ; BCD2
 B19D_BCD5:
     LDA ObjMoveMask,X           ; BCD5
     ORA #$80                    ; BCD8
     STA ObjMoveMask,X           ; BCDA
-    LDA $05D3                   ; BCDD
+    LDA PassLetter4Y            ; BCDD
     STA ObjDispY,X              ; BCE0
-    LDA $05D2                   ; BCE3
+    LDA PassLetter4X            ; BCE3
     STA ObjDispX,X              ; BCE6
     RTS                         ; BCE9
 B19D_BCEA:
     LDA #$40                    ; BCEA
     JSR SetStateMajor           ; BCEC
     RTS                         ; BCEF
-B19D_BCF0:
+SpawnPassLetter2:
+; object type 6 at ($78,$10) in slots 1-3, step $05CE = 0: the second letter of the "pass" shown when a stage is cleared; spawned by the first one (type 5) at its step 1
     LDA #$06                    ; BCF0
     STA SpawnType               ; BCF2
     LDA #$00                    ; BCF5
@@ -573,14 +574,14 @@ B19D_BCF0:
     LDA #$00                    ; BCFF
     STA SpawnAngle              ; BD01
     LDA #$00                    ; BD04
-    STA $05CE                   ; BD06
+    STA PassLetter2Step         ; BD06
     LDA #$10                    ; BD09
-    STA $05CD                   ; BD0B
+    STA PassLetter2Y            ; BD0B
     STA SpawnY                  ; BD0E
     LDA #$00                    ; BD11
     STA SpawnYHi                ; BD13
     LDA #$78                    ; BD16
-    STA $05CC                   ; BD18
+    STA PassLetter2X            ; BD18
     STA SpawnX                  ; BD1B
     LDA #$00                    ; BD1E
     STA SpawnXHi                ; BD20
@@ -607,7 +608,8 @@ B19D_BCF0:
     JSR EmptyStub               ; BD53
     JSR SpawnObjectSlots1to3    ; BD56
     RTS                         ; BD59
-B19D_BD5A:
+SpawnPassLetter3:
+; object type 7 at ($88,$10), step $05D1 = 0: third letter; spawned by type 6 at its step 2
     LDA #$07                    ; BD5A
     STA SpawnType               ; BD5C
     LDA #$00                    ; BD5F
@@ -617,14 +619,14 @@ B19D_BD5A:
     LDA #$00                    ; BD69
     STA SpawnAngle              ; BD6B
     LDA #$00                    ; BD6E
-    STA $05D1                   ; BD70
+    STA PassLetter3Step         ; BD70
     LDA #$10                    ; BD73
-    STA $05D0                   ; BD75
+    STA PassLetter3Y            ; BD75
     STA SpawnY                  ; BD78
     LDA #$00                    ; BD7B
     STA SpawnYHi                ; BD7D
     LDA #$88                    ; BD80
-    STA $05CF                   ; BD82
+    STA PassLetter3X            ; BD82
     STA SpawnX                  ; BD85
     LDA #$00                    ; BD88
     STA SpawnXHi                ; BD8A
@@ -651,7 +653,8 @@ B19D_BD5A:
     JSR EmptyStub               ; BDBD
     JSR SpawnObjectSlots1to3    ; BDC0
     RTS                         ; BDC3
-B19D_BDC4:
+SpawnPassLetter4:
+; object type 8 at ($98,$10), step $05D4 = 0: fourth letter; spawned by type 7 at its step 3; at the end of its Y list it sets state $40
     LDA #$08                    ; BDC4
     STA SpawnType               ; BDC6
     LDA #$00                    ; BDC9
@@ -661,14 +664,14 @@ B19D_BDC4:
     LDA #$00                    ; BDD3
     STA SpawnAngle              ; BDD5
     LDA #$00                    ; BDD8
-    STA $05D4                   ; BDDA
+    STA PassLetter4Step         ; BDDA
     LDA #$10                    ; BDDD
-    STA $05D3                   ; BDDF
+    STA PassLetter4Y            ; BDDF
     STA SpawnY                  ; BDE2
     LDA #$00                    ; BDE5
     STA SpawnYHi                ; BDE7
     LDA #$98                    ; BDEA
-    STA $05D2                   ; BDEC
+    STA PassLetter4X            ; BDEC
     STA SpawnX                  ; BDEF
     LDA #$00                    ; BDF2
     STA SpawnXHi                ; BDF4
@@ -695,7 +698,8 @@ B19D_BDC4:
     JSR EmptyStub               ; BE27
     JSR SpawnObjectSlots1to3    ; BE2A
     RTS                         ; BE2D
-B19D_BE2E:
+SpawnAllStagesClearObject:
+; object type 9 (frame $0B, shown at $90,$70, then state $40) in slots 1-3: replaces the letters when StageIndex is 0, which CheckStageClear has by then set back after stage 20
     LDA #$09                    ; BE2E
     STA SpawnType               ; BE30
     LDA #$00                    ; BE33

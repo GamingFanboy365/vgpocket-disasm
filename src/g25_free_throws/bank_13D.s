@@ -136,7 +136,7 @@ B13D_80F1:
 ; data region $27A10D-$27A111 (unused): the operand of LDY #0 at $810C, JSR $811C (RestoreMusicChannel), RTS: the end of the driver routine at $80F6 (STA $0C6F; if not 0 JMP $8013; unless channel 0 is busy RestoreMusicChannel for channel 0), the same code as ApplySoundMute in other games; it never ran, its only caller is the JSR $80F6 at $8160 (no other operand, word or immediate pair in banks 138-13F gives $80F6); the bytes before it are identified
     .byte $00,$20,$1C,$81,$60,$A9,$30,$9D,$00,$40,$20,$AB,$8C,$D0,$12
 RestoreMusicChannel:
-; (in a data region here, same bytes as the decoded copies) volume $30 if the channel is resting or muted (flags & $41, mute byte), else ApplyChannelVolume, then rewrites the square-1 period (same code as RestoreMusicChannel/RestoreChannelVolume in other games)
+; volume $30 if the channel is resting or muted (flags & $41, mute byte), else ApplyChannelVolume, then rewrites the square-1 period (same code as RestoreMusicChannel/RestoreChannelVolume in other games)
     .byte $BD,$25,$0C,$29,$41,$0D,$7B,$0C,$D0,$EC,$BD,$6D,$0C,$20,$86,$82
     .byte $A2,$00,$BD,$BB,$0C,$99,$02,$40,$20,$AB,$8C,$BD,$67,$0C,$09,$08
     .byte $99,$03,$40,$4C,$AB,$8C,$AD,$7C,$0C,$F0,$11,$EE,$82,$0C,$AD,$82
@@ -1460,7 +1460,7 @@ B13D_8AF2:
     LDA (SndStreamPtr),Y        ; 8B07
     STA SndFrameDivider         ; 8B09
     LDA #$00                    ; 8B0C
-    STA $0C82                   ; 8B0E
+    STA SndFrameDivCount        ; 8B0E
     INY                         ; 8B11
     JMP ParseCommandsFormat0    ; 8B12
 B13D_8B15:

@@ -297,7 +297,7 @@ B081_A1EC:
     JSR ClearObject             ; A1F3
     RTS                         ; A1F6
 B081_A1F7:
-    JSR B081_A6E5               ; A1F7
+    JSR CheckBigDropHitsBarriers; A1F7
     RTS                         ; A1FA
 B081_A1FB:
 ; data region $1021FB-$102209 (unused): bank 081 $A1FB-$A209: object record of type 9 (word chain $A1FD/$A1FF/$A201, the handler pointer $A20A, then the tick count $10 and frame bytes), named only by entry 9 of the type pointer table $A001; type 9 is spawned only by the uncalled routine $B4C4, so no object ever uses it
@@ -918,7 +918,8 @@ DamageBarrier:
     RTS                         ; A6E3
 B081_A6E4:
     RTS                         ; A6E4
-B081_A6E5:
+CheckBigDropHitsBarriers:
+; object type 8 at Y $B0 or below: as CheckDropHitsBarriers, but a hit goes to DamageBarrierGroup
     LDA ObjYLo,X                ; A6E5
     CMP #$B0                    ; A6E8
     BCC B081_A6E4               ; A6EA
@@ -959,7 +960,7 @@ B081_A712:
     TAY                         ; A738
     LDA BarrierLevel,Y          ; A739
     BEQ B081_A741               ; A73C
-    JSR B081_A754               ; A73E
+    JSR CheckBigDropHitsBarrier ; A73E
 B081_A741:
     INC BarrierIndex            ; A741
     LDA BarrierIndex            ; A744
@@ -970,73 +971,80 @@ B081_A741:
     JMP B081_A712               ; A750
 B081_A753:
     RTS                         ; A753
-B081_A754:
+CheckBigDropHitsBarrier:
+; CheckOverlapX and CheckOverlapY; on a hit DamageBarrierGroup and $05A1 = 1
     LDA #$00                    ; A754
     STA OverlapFlag             ; A756
     JSR CheckOverlapX           ; A759
     JSR CheckOverlapY           ; A75C
     LDA OverlapFlag             ; A75F
     BEQ B081_A76C               ; A762
-    JSR B081_A76D               ; A764
+    JSR DamageBarrierGroup      ; A764
     LDA #$01                    ; A767
     STA HitFound                ; A769
 B081_A76C:
     RTS                         ; A76C
-B081_A76D:
+DamageBarrierGroup:
+; frees object X, then by the barrier hit $0700 (jump table) damages its whole group of three barriers
     JSR ClearObject             ; A76D
     LDA BarrierIndex            ; A770
     AND #$0F                    ; A773
     JSR JumpTableA              ; A775
 ; data region $102778-$10278F (table): bank 081 $A778: jump table after JSR JumpTableA at $A775, 12 words indexed by barrier $0700 (0-11, CMP #$0C at $A747)
-    .word B081_A790             ; A778
-    .word B081_A790             ; A77A
-    .word B081_A790             ; A77C
-    .word B081_A799             ; A77E
-    .word B081_A799             ; A780
-    .word B081_A799             ; A782
-    .word B081_A7A2             ; A784
-    .word B081_A7A2             ; A786
-    .word B081_A7A2             ; A788
-    .word B081_A7AB             ; A78A
-    .word B081_A7AB             ; A78C
-    .word B081_A7AB             ; A78E
-B081_A790:
+    .word DamageBarriers0To2    ; A778
+    .word DamageBarriers0To2    ; A77A
+    .word DamageBarriers0To2    ; A77C
+    .word DamageBarriers3To5    ; A77E
+    .word DamageBarriers3To5    ; A780
+    .word DamageBarriers3To5    ; A782
+    .word DamageBarriers6To8    ; A784
+    .word DamageBarriers6To8    ; A786
+    .word DamageBarriers6To8    ; A788
+    .word DamageBarriers9To11   ; A78A
+    .word DamageBarriers9To11   ; A78C
+    .word DamageBarriers9To11   ; A78E
+DamageBarriers0To2:
+; jump-table entries 0-2 of DamageBarrierGroup: $0701 = 0, DamageThreeBarriers
 ; data region $102790-$1027D2 (code): bank 081 $A790: handlers of the $A778 jump table (damage the group of 3 barriers from $0701 = 0/3/6/9) and their loop at $A7B4, reached from the type 8 barrier check
     LDA #$00                    ; A790
-    STA $0701                   ; A792
-    JSR B081_A7B4               ; A795
+    STA GroupBarrierIndex       ; A792
+    JSR DamageThreeBarriers     ; A795
     RTS                         ; A798
-B081_A799:
+DamageBarriers3To5:
+; jump-table entries 3-5: $0701 = 3, DamageThreeBarriers
     LDA #$03                    ; A799
-    STA $0701                   ; A79B
-    JSR B081_A7B4               ; A79E
+    STA GroupBarrierIndex       ; A79B
+    JSR DamageThreeBarriers     ; A79E
     RTS                         ; A7A1
-B081_A7A2:
+DamageBarriers6To8:
+; jump-table entries 6-8: $0701 = 6, DamageThreeBarriers
     LDA #$06                    ; A7A2
-    STA $0701                   ; A7A4
-    JSR B081_A7B4               ; A7A7
+    STA GroupBarrierIndex       ; A7A4
+    JSR DamageThreeBarriers     ; A7A7
     RTS                         ; A7AA
-B081_A7AB:
+DamageBarriers9To11:
+; jump-table entries 9-11: $0701 = 9, DamageThreeBarriers
     LDA #$09                    ; A7AB
-    STA $0701                   ; A7AD
-    JSR B081_A7B4               ; A7B0
+    STA GroupBarrierIndex       ; A7AD
+    JSR DamageThreeBarriers     ; A7B0
     RTS                         ; A7B3
-B081_A7B4:
+DamageThreeBarriers:
+; three barriers from $0701 on: level - 1 unless already 0, tiles redrawn (as DamageBarrier)
     LDA #$00                    ; A7B4
-    STA $0702                   ; A7B6
+    STA GroupBarrierCount       ; A7B6
 B081_A7B9:
-    LDA $0701                   ; A7B9
+    LDA GroupBarrierIndex       ; A7B9
     TAY                         ; A7BC
     LDA BarrierLevel,Y          ; A7BD
     BEQ B081_A80C               ; A7C0
-    LDA $0701                   ; A7C2
+    LDA GroupBarrierIndex       ; A7C2
     ASL A                       ; A7C5
     TAY                         ; A7C6
     LDA B081_B0AE,Y             ; A7C7
     STA $00                     ; A7CA
     LDA B081_B0AE+1,Y           ; A7CC
     STA $01                     ; A7CF
-    LDY $0701                   ; A7D1
+    LDY GroupBarrierIndex       ; A7D1
     LDA BarrierLevel,Y          ; A7D4
     SEC                         ; A7D7
     SBC #$01                    ; A7D8
@@ -1048,7 +1056,7 @@ B081_A7B9:
     INY                         ; A7E4
     LDA ($00),Y                 ; A7E5
     STA BlockSrcHi              ; A7E7
-    LDA $0701                   ; A7EA
+    LDA GroupBarrierIndex       ; A7EA
     ASL A                       ; A7ED
     TAY                         ; A7EE
     LDA B081_B096,Y             ; A7EF
@@ -1066,9 +1074,9 @@ B081_A7B9:
     PLA                         ; A80A
     TAX                         ; A80B
 B081_A80C:
-    INC $0702                   ; A80C
-    INC $0701                   ; A80F
-    LDA $0702                   ; A812
+    INC GroupBarrierCount       ; A80C
+    INC GroupBarrierIndex       ; A80F
+    LDA GroupBarrierCount       ; A812
     CMP #$03                    ; A815
     BCS B081_A81C               ; A817
     JMP B081_A7B9               ; A819

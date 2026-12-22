@@ -294,7 +294,7 @@ ShowLevelClear:
     LDA #$12                    ; A241
     STA SndRequest              ; A243
     JSR EndFrame                ; A246
-    JSR B02D_A515               ; A249
+    JSR AddTimeBonus            ; A249
     LDA #$30                    ; A24C
     STA LifeLostTimer           ; A24E
 B02D_A251:
@@ -339,7 +339,7 @@ ShowAllLevelsClear:
     LDA #$15                    ; A29B
     STA SndRequest              ; A29D
     JSR EndFrame                ; A2A0
-    JSR B02D_A515               ; A2A3
+    JSR AddTimeBonus            ; A2A3
 B02D_A2A6:
     JSR JmpBiosKeyFun           ; A2A6
     JSR EndFrame                ; A2A9
@@ -574,11 +574,12 @@ B02D_A508:
     JSR DrawSpriteAt            ; A511
 B02D_A514:
     RTS                         ; A514
-B02D_A515:
+AddTimeBonus:
+; counts the time left down to 000, one unit a frame: DrawScore, DrawTimerDigits, timer digits $06CB-$06CD - 1 with borrow (sound $15 at a borrow from the tens); the score ones digit $06DA is set to the old timer digit + 2 (not added), so only the carry in DrawScore raises the score
 ; data region $05A515-$05A515 (code): bank 02D $A515: the opcode of JSR $E5B4 at $A515, the entry of the routine called by JSR $A515 at $A249 (in the routine at $A241 that decoded code calls from $CC0D) and at $A2A3 (in the routine at $A29B, called from $CC16), and reached by JMP $A515 at $A569; the next line holds the rest. Its only read flag is the dummy read after the RTS at $A514
     JSR JmpClrACTFun            ; A515
     JSR DrawScore               ; A518
-    JSR B02D_A56D               ; A51B
+    JSR DrawTimerDigits         ; A51B
     LDA TimerDigits             ; A51E
     CMP #$01                    ; A521
     BCC B02D_A531               ; A523
@@ -613,10 +614,11 @@ B02D_A54E:
     STA ScoreDigits             ; A563
 B02D_A566:
     JSR EndFrame                ; A566
-    JMP B02D_A515               ; A569
+    JMP AddTimeBonus            ; A569
 B02D_A56C:
     RTS                         ; A56C
-B02D_A56D:
+DrawTimerDigits:
+; the three timer digits $06CB-$06CD as sprites (table $C093) at X $88/$80/$78, Y $16
     LDX TimerDigits             ; A56D
     LDA LC093,X                 ; A570
     LDX #$88                    ; A573

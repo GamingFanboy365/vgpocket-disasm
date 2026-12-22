@@ -685,7 +685,7 @@ B01C_A522:
 ; data region $03852E-$038534 (code): bank 01C $A52E-$A534: CMP #$37 / BCS $A567 / JMP $ACFA: straight-line code in PlayDrumNote after LDA $AD1B,X at $A528 and LDX SndCurChannel at $A52B (the path for channel 3 flag bit 7 clear: drum sound from the table $AD1B)
     CMP #$37                    ; A52E
     BCS PlayDmcSample           ; A530
-    JMP B01C_ACFA               ; A532
+    JMP PlayDrumSound           ; A532
 B01C_A535:
     LDA SndChanFlags,X          ; A535
     ORA #$80                    ; A538
@@ -1500,7 +1500,7 @@ B01C_AAF2:
     LDA (SndStreamPtr),Y        ; AB07
     STA SndFrameDivider         ; AB09
     LDA #$00                    ; AB0C
-    STA $0770                   ; AB0E
+    STA SndFrameDivCount        ; AB0E
     INY                         ; AB11
     JMP SoundStreamCommand      ; AB12
 B01C_AB15:
@@ -1760,7 +1760,8 @@ SoundStartRequest:
     LDA B01C_AFFC,Y             ; ACF3
     JSR SoundPlay               ; ACF6
     RTS                         ; ACF9
-B01C_ACFA:
+PlayDrumSound:
+; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote): number kept in a work byte, SelectSoundStubY with $3D, then SoundPlay with the number; Y = result, A = 7; no song of this game has such a note
 ; data region $038CFA-$038CFA (code): bank 01C $ACFA: opcode of STA $07CB, the first instruction of the routine $ACFA whose remaining bytes are the code region at $038CFB, the target of JMP $ACFA at $A532 in PlayDrumNote; its CPU-read flag alone is the discarded read after the RTS at $ACF9
     STA SndPeriodHistHi+2       ; ACFA
     LDA #$3D                    ; ACFD

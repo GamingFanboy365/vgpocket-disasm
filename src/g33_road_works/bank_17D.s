@@ -861,7 +861,7 @@ B17D_8822:
 ; data region $2FA82E-$2FA834 (code): bank 17D $882E-$8835: reached from the fall-through of LDX $882B
     CMP #$37                    ; 882E
     BCS PlayDmcSample           ; 8830
-    JMP B17D_8FFA               ; 8832
+    JMP PlayDrumSound           ; 8832
 B17D_8835:
     LDA SndChanFlags,X          ; 8835
     ORA #$80                    ; 8838
@@ -1675,7 +1675,7 @@ B17D_8DF2:
     LDA (SndStreamPtr),Y        ; 8E07
     STA SndFrameDivider         ; 8E09
     LDA #$00                    ; 8E0C
-    STA $0470                   ; 8E0E
+    STA SndFrameDivCount        ; 8E0E
     INY                         ; 8E11
     JMP ParseCommandsFormat0    ; 8E12
 B17D_8E15:
@@ -1936,7 +1936,8 @@ PlayRequestedSound:
     LDA B17D_939C,Y             ; 8FF3
     JSR StartSound              ; 8FF6
     RTS                         ; 8FF9
-B17D_8FFA:
+PlayDrumSound:
+; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote): number kept in a work byte, SelectSoundStubY with $3D, then StartSound with the number; Y = result, A = 7; no song of this game has such a note
 ; data region $2FAFFA-$2FAFFA (code): bank 17D $8FFA: the opcode of STA $04CB, first byte of the routine in the code region at $2FAFFB; reached by JMP $8FFA at $8832 (after LDA $90BB,X / CMP #$37 / BCS in the sound driver's command decoder); its CPU-read flag alone is the discarded read after the RTS at $8FF9
     STA SndPeriodHistHi+2       ; 8FFA
     LDA #$3D                    ; 8FFD

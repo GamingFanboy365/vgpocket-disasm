@@ -423,7 +423,7 @@ B141_A346:
     .byte $FF
 B141_A350:
 ; data region $282350-$282353 (code): bank 141: object handler code from $A350, the handler word of the action record at $A346, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    JSR B141_BE56               ; A350
+    JSR HideObject              ; A350
     RTS                         ; A353
 B141_A354:
     .addr B141_A356             ; A354
@@ -550,7 +550,7 @@ B141_A45E:
     .byte $FF
 B141_A468:
 ; data region $282468-$28246B (code): bank 141: object handler code from $A468, the handler word of the action record at $A45E, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    JSR B141_BE56               ; A468
+    JSR HideObject              ; A468
     RTS                         ; A46B
 B141_A46C:
     .addr B141_A46E             ; A46C
@@ -684,7 +684,7 @@ B141_A576:
     .byte $FF
 B141_A580:
 ; data region $282580-$282583 (code): bank 141: object handler code from $A580, the handler word of the action record at $A576, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    JSR B141_BE56               ; A580
+    JSR HideObject              ; A580
     RTS                         ; A583
 B141_A584:
     .addr B141_A586             ; A584
@@ -819,7 +819,7 @@ B141_A68E:
     .byte $FF
 B141_A698:
 ; data region $282698-$28269B (code): bank 141: object handler code from $A698, the handler word of the action record at $A68E, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    JSR B141_BE56               ; A698
+    JSR HideObject              ; A698
     RTS                         ; A69B
 B141_A69C:
     .addr B141_A69E             ; A69C
@@ -985,7 +985,7 @@ B141_A7F7:
     .byte $FF
 B141_A801:
 ; data region $282801-$282804 (code): bank 141: object handler code from $A801, the handler word of the action record at $A7F7, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    JSR B141_BE56               ; A801
+    JSR HideObject              ; A801
     RTS                         ; A804
 B141_A805:
 ; data region $282805-$282805 (table): first byte of a data block right after an RTS: the word at file $28200D points to it; it was read in recordings in which that RTS never ran, so this is not the discarded read after an RTS
@@ -1153,7 +1153,7 @@ B141_A960:
     .byte $FF
 B141_A96A:
 ; data region $28296A-$28296D (code): bank 141: object handler code from $A96A, the handler word of the action record at $A960, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    JSR B141_BE56               ; A96A
+    JSR HideObject              ; A96A
     RTS                         ; A96D
 B141_A96E:
     .addr B141_A970             ; A96E
@@ -1320,7 +1320,7 @@ B141_AAC9:
     .byte $FF
 B141_AAD3:
 ; data region $282AD3-$282AD6 (code): bank 141: object handler code from $AAD3, the handler word of the action record at $AAC9, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    JSR B141_BE56               ; AAD3
+    JSR HideObject              ; AAD3
     RTS                         ; AAD6
 B141_AAD7:
     .addr B141_AAD9             ; AAD7
@@ -1486,7 +1486,7 @@ B141_AC32:
     .byte $FF
 B141_AC3C:
 ; data region $282C3C-$282C3F (code): bank 141: object handler code from $AC3C, the handler word of the action record at $AC32, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
-    JSR B141_BE56               ; AC3C
+    JSR HideObject              ; AC3C
     RTS                         ; AC3F
 B141_AC40:
     .addr B141_AC42             ; AC40
@@ -2872,7 +2872,7 @@ B141_B6E2:
     RTS                         ; B6E2
 B141_B6E3:
 ; data region $2836E3-$2836E6 (code): code that decoded code at $B6E0 (bank 141) branches, falls or calls into; not decoded by disasm.py
-    JSR B141_BF61               ; B6E3
+    JSR DrawLevelClearBlock     ; B6E3
     RTS                         ; B6E6
 B141_B6E7:
     RTS                         ; B6E7
@@ -3766,7 +3766,8 @@ B141_BE42:
 B141_BE43:
     .byte $0A,$02,$0A,$04,$0A,$06,$0A,$08,$0A,$0A,$0A,$0C,$0A,$0E,$0A,$10
     .byte $0A,$12,$0A
-B141_BE56:
+HideObject:
+; object X to Y 0, X 0 with hit class 0 (action 2 of object types 1 and 2)
 ; data region $283E56-$283E63 (code): bank 141: object handler code from $A350, the handler word of the action record at $A346, which EVTRunFun jumps to (JMP ($0004)) after EVTCVTFun copied it to $0B74/$0B8E
     LDA #$00                    ; BE56
     STA ObjYLo,X                ; BE58
@@ -3904,7 +3905,8 @@ PlaceObjectAtCell:
     ADC #$08                    ; BF5B
     STA ObjYLo,X                ; BF5D
     RTS                         ; BF60
-B141_BF61:
+DrawLevelClearBlock:
+; 6 x 2 block from screen offset $0B00 at nametable $03DA (where DrawGameEndBlock draws the other one); after a level below $0B is done
 ; data region $283F61-$283F61 (code): bank 141 $BF61: opcode byte of LDA #$00 at $BF61, the first instruction of the routine $BF61 (the rest is noted at $BF62), called by JSR $BF61 at $B6E3 (code noted at $B6E3, reached by the decoded BCC at $B6E0); not executed in the recordings: $BF61 is flagged only by the discarded read after the RTS at $BF60
     LDA #$00                    ; BF61
     STA $04                     ; BF63

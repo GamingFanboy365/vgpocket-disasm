@@ -456,7 +456,7 @@ B155_A451:
     BCC B155_A462               ; A45D
     JMP B155_A52C               ; A45F
 B155_A462:
-    LDA $0500                   ; A462
+    LDA SndMuteRequest          ; A462
     LDA BrickCell               ; A465
     SEC                         ; A468
     SBC #$0F                    ; A469

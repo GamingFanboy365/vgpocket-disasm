@@ -1,5 +1,5 @@
 ; Sub Hunter -- bank $1FB, file $3F6000-$3F7FFF, CPU $8000-$9FFF
-; code 3400 bytes, CPU data 870, graphics 0, untouched 5396
+; code 3433 bytes, CPU data 870, graphics 0, untouched 5396
 .segment "BANK_1FB"
 
 ; data region $3F6000-$3F6000 (unused): bank 1FB $8000: bank ID byte, the bank's own number as the game stores it in Addr8000Bank ($06: LDA #$06 / STA Addr8000Bank at $F9EC maps this sound bank; bank 1FD starts with $0A, mapped by LDA #$0A at $C152, 1FC with $01, 1FE $0C, 1FF $0E); nothing reads it
@@ -144,7 +144,7 @@ B1FB_8911:
     JSR ApuWriteDelay           ; 8916
     BNE B1FB_892D               ; 8919
 RestoreChannelVolume:
-; called but left as data bytes: volume $30 if the channel is resting or muted ($0C25,X & $41, $0C7B), else $0C6D,X through $8A85; then the saved period $0CBB/$0C67 to SQ1_LO/HI,Y
+; volume $30 if the channel is resting or muted ($0C25,X & $41, $0C7B), else $0C6D,X through $8A85; then the saved period $0CBB/$0C67 to SQ1_LO/HI,Y
     LDA SndChanFlags,X          ; 891B
     AND #$41                    ; 891E
     ORA SndMuteFlag             ; 8920
@@ -667,15 +667,29 @@ PlayDrumNote:
 ; noise-channel note (channel 3, from SetNoteLength through a JMP): high nibble of the stream byte: $F writes $0F to SND_CHN, $C does nothing; otherwise a drum sound from a 16-entry table (or, with channel 3 flag bit 7 set, the DMC kit entry nibble + kit offset), $37 and up through PlayDmcSample
     LDA (SndStreamPtr),Y        ; 8D0C
     LSR A                       ; 8D0E
-    .byte $4A,$4A,$4A,$C9,$0F,$D0,$06,$A9,$0F,$8D,$15,$40,$60,$C9,$0C,$D0
-    .byte $01,$60,$AA,$AD,$28,$0C,$30,$38,$BD
-; data region $3F6D28-$3F6D2C (code): sound driver code, reached from the jump tables at $95CC, $95D4, $95E0, $91F2 or from decoded driver code by branches and calls
-    TSX                         ; 8D28
-    STA $AE,X                   ; 8D29
-    ROR A                       ; 8D2B
-    .byte $0C
+; data region $3F6D0F-$3F6D2C (code): sound driver: rest of the noise-channel note handler after LDA ($92),Y / LSR at $8D0C: rest ($0F: $4015), $0C, volume check, LDA $95BA,X / LDX $0C6A / CMP #$37 / BCS, then JMP $94F9 (PlayDrumSound)
+    LSR A                       ; 8D0F
+    LSR A                       ; 8D10
+    LSR A                       ; 8D11
+    CMP #$0F                    ; 8D12
+    BNE B1FB_8D1C               ; 8D14
+    LDA #$0F                    ; 8D16
+    STA SND_CHN                 ; 8D18
+    RTS                         ; 8D1B
+B1FB_8D1C:
+    CMP #$0C                    ; 8D1C
+    BNE B1FB_8D21               ; 8D1E
+    RTS                         ; 8D20
+B1FB_8D21:
+    TAX                         ; 8D21
+    LDA SndChanFlags+3          ; 8D22
+    BMI B1FB_8D5F               ; 8D25
+    LDA B1FB_95BA,X             ; 8D27
+    LDX SndCurChannel           ; 8D2A
 ; data region $3F6D2D-$3F6D33 (code): bank 1FB $8D2D-$8D34: reached from the fall-through of LDX $8D2A
-    .byte $C9,$37,$B0,$35,$4C,$F9,$94
+    CMP #$37                    ; 8D2D
+    BCS PlayDmcSample           ; 8D2F
+    JMP PlayDrumSound           ; 8D31
 B1FB_8D34:
     LDA SndChanFlags,X          ; 8D34
     ORA #$80                    ; 8D37
@@ -699,6 +713,7 @@ B1FB_8D56:
     LDA #$1B                    ; 8D58
     STA SndDrumKitOffset        ; 8D5A
     BNE B1FB_8D49               ; 8D5D
+B1FB_8D5F:
     TXA                         ; 8D5F
     CLC                         ; 8D60
     ADC SndDrumKitOffset        ; 8D61
@@ -1487,7 +1502,7 @@ B1FB_92F1:
     LDA (SndStreamPtr),Y        ; 9306
     STA SndFrameDivider         ; 9308
     LDA #$00                    ; 930B
-    STA $0C82                   ; 930D
+    STA SndFrameDivCount        ; 930D
     INY                         ; 9310
     JMP ParseCommandsFormat0    ; 9311
 B1FB_9314:
@@ -1747,6 +1762,8 @@ PlayRequestedSound:
     LDA B1FB_989B,Y             ; 94F2
     JSR PlaySound               ; 94F5
     RTS                         ; 94F8
+PlayDrumSound:
+; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote, JMP at $8D31): number kept in a work byte, SelectSoundStubY with $3D, then PlaySound with the number; Y = result, A = 7; no song of this game has such a note
 ; data region $3F74F9-$3F74F9 (code): bank 1FB $94F9: the opcode of STA $0CDD at $94F9 (STA $0CDD / LDA #$3D / JSR $950B / LDA $0CDD / JSR $8844 / TAY / LDA #$07 / RTS, the rest is the next line): the target of JMP $94F9 at $8D31 in the drum-note code, taken for a drum sound number below $37. Its only read flag is the dummy read after the RTS at $94F8
     STA SndPeriodHistHi+2       ; 94F9
     LDA #$3D                    ; 94FC
@@ -1846,6 +1863,7 @@ B1FB_95A6:
     STA WarmBootSignature+3     ; 95B6
 B1FB_95B9:
     RTS                         ; 95B9
+B1FB_95BA:
 ; data region $3F75BA-$3F75BA (table): bank 1FB $95BA: entry 0 ($01) of the drum sound table read by LDA $95BA,X at $8D28 in the drum-note code, X = the high nibble of the noise-channel stream byte (0-$B; $C and $F leave before the read); the next line holds entries 1-$B. No recording played a drum note (the reader has no execution flag): the byte's read flag is the dummy read after the RTS at $95B9
     .byte $01
 ; data region $3F75BB-$3F75C5 (table): bank 1FB: byte table read at $8D28 with X = command >> 4 (values $F and $C branch away before), entries 0-11 here (13-14 fall in the next table)

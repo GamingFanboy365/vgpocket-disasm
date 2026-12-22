@@ -167,6 +167,7 @@
 0769 SndMuteFlag ; sound driver: nonzero: UpdateSoundChannel plays only sound $27, RestoreChannelVolume writes volume 0; read only (no write in the driver)
 076A SndFrameDivider ; sound driver: cleared by StopAllSound; compared with SndFrameDivCount only in never-run code at $8142
 076D-076F SndVolumeLimit ; sound driver: per channel: subtracted from the volume in RefreshChannelVolume; StartSoundTracks 0, $FA command, $D command (= SndNoteLevel)
+0770 SndFrameDivCount ; sound driver: set to 0 by the stream command that sets SndFrameDivider, counted up to it only in the driver's other entry; both are dead code (no song has the command)
 0772-0777 SndChanMode ; sound driver: per channel: bit 4 pitch envelope on, bit 5 alternate duty from SndAltDuty, bit 7 no envelope / triangle hold; StartSoundTracks 0
 077A SndSweepCh4 ; sound driver: sweep byte of channel 4 kept at $85FB (format-1 data); written only
 0784 SndDrumKitOffset ; sound driver: $E command: 3, $0F or $1B; added to the drum number for DMC kit notes ($8562)
@@ -187,10 +188,10 @@
 07A5-07A6 SndFadeRate ; sound driver: squares: frames per fade step ($D command high nibble, min 1), reloads SndFadeTimer
 07A7-07A8 SndFadeTimer ; sound driver: squares: counts down to the next fade step ($8389, $83BA)
 07A9-07AA SndPeriodLoLast ; sound driver: squares: last value written to SQx_LO (WriteChannelPeriodRegs), rewritten by RestoreChannelVolume
-07AB-07AC SndPitchEnvDelaySet ; sound driver: squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; read only in the decoded code
+07AB-07AC SndPitchEnvDelaySet ; sound driver: squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; written only by the stream's pitch command, which no song here has (dead code)
 07AD-07AE SndPitchEnvDelay ; sound driver: squares: frames until the next pitch envelope step, $FF = ended (UpdatePitchEnvelope)
-07AF-07B0 SndPitchEnvScale ; sound driver: squares: multiplier of the pitch step (ScalePitchStep); read only in the decoded code
-07B1-07B2 SndPitchEnvelope ; sound driver: squares: pitch envelope number (table at $8E45), UpdatePitchEnvelope; read only in the decoded code
+07AF-07B0 SndPitchEnvScale ; sound driver: squares: multiplier of the pitch step (ScalePitchStep); written only by the stream's pitch command, which no song here has (dead code)
+07B1-07B2 SndPitchEnvelope ; sound driver: squares: pitch envelope number (table at $8E45), UpdatePitchEnvelope; written only by the stream's pitch command, which no song here has (dead code)
 07B3-07B4 SndPitchEnvStep ; sound driver: squares: position in the pitch envelope
 07B5-07B6 SndPitchEnvLoopStep ; sound driver: squares: pitch envelope loop start
 07B7-07B8 SndPitchEnvLoopCount ; sound driver: squares: repeats done of a pitch envelope loop

@@ -1918,7 +1918,7 @@ B154_91AE:
     LDA (SndStreamPtr),Y        ; 91AF
     STA SndFrameDivider         ; 91B1
     LDA #$00                    ; 91B4
-    STA $0570                   ; 91B6
+    STA SndFrameDivCount        ; 91B6
     INY                         ; 91B9
     JMP ParseCommandsFormat0    ; 91BA
 B154_91BD:

@@ -1109,6 +1109,12 @@ address anywhere in the game's ROM window.
   scripted play of the unmodified ROM the board twice came to a state in which none of the 84
   possible swaps makes a row of three (picture `Fun_Moves_no_move_left.png`). It is not shuffled;
   the player can only wait until the time bar has used up the remaining chances.
+* **Fungi: the time bonus is not really added.** After a level the time left is counted down to 0
+  (`AddTimeBonus`, $A515, bank $02D). At each step the ones digit of the score (`$06DA`) should go up
+  by 2, but it is overwritten with the old ones digit of the timer plus 2. Points come only from the
+  carries, at the timer digits 9, 8 and 0, so ten units of time are worth 30 points instead of 20,
+  and the score always ends in 3 afterwards, as in the pictures of the later levels
+  (`Fungi_level_10.png`).
 * **Sky Fighter: a shot ring with no slot limit (not reached in play).** The 18-shot ring of the
   stage 2-3 enemy kind $E0 ($B4F6-$B5AA) first stops every shot in flight (it clears the speeds of
   all 32 slots) and then looks for a free shot slot for each shot, starting from slot 0 with no
@@ -1117,6 +1123,10 @@ address anywhere in the game's ROM window.
   play no shots were on screen when the ring fired. Also, the loop that clears the shots when a
   boss dies ($AC65-$AC78) never steps its index, so it clears slot 0 thirty-two times; the
   leftover shots freeze and are gone at the next stage.
+* **Sky Fighter: a search that may never end.** Three routines of the large enemies look for a free
+  one of the 32 enemy shots ($B08D, $B2AC and the loop at $B41E, bank $0AD). When all 32 are taken
+  they start again from the first, without waiting for a frame, so the game would stop for good.
+  Read from the code; whether play can fill all 32 was not checked.
 * **Sky Fighter: aimed enemy shots test the wrong speed bytes.** When an enemy fires at the
   player (`FireEnemyShots`, bank $0AD), the shot's X speed is copied to $0830/$0831 and its Y speed
   to $0836/$0837 ($A7DC-$A7EE). The shot is then slowed by half while both speeds are 3 or more,

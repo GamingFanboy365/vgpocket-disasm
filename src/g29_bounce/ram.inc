@@ -112,6 +112,7 @@ SndChanDuty = $0567         ; squares: duty/volume-mode bits ORed into SQx_VOL (
 SndMuteFlag = $0569         ; nonzero: UpdateSoundChannel plays only sound $27, RestoreChannelVolume writes volume 0; read only (no write in the driver)
 SndFrameDivider = $056A     ; cleared by StopAllSound; compared with SndFrameDivCount only in never-run code at $8142
 SndVolumeLimit = $056D      ; per channel: subtracted from the volume in RefreshChannelVolume; StartSoundTracks 0, $FA command, $D command (= SndNoteLevel) (3 bytes, to $056F)
+SndFrameDivCount = $0570    ; sound driver: set to 0 by the stream command that sets SndFrameDivider, counted up to it only in the driver's other entry; both are dead code (no song has the command)
 SndChanMode = $0572         ; per channel: bit 4 pitch envelope on, bit 5 alternate duty from SndAltDuty, bit 7 no envelope / triangle hold; StartSoundTracks 0 (6 bytes, to $0577)
 SndSweepCh4 = $057A         ; sweep byte of channel 4 kept at $85FB (format-1 data); written only
 SndDrumKitOffset = $0584    ; $E command: 3, $0F or $1B; added to the drum number for DMC kit notes ($8562)
@@ -132,10 +133,10 @@ SndReleaseFraction = $05A3  ; squares: release point in 16ths of the note length
 SndFadeRate = $05A5         ; squares: frames per fade step ($D command high nibble, min 1), reloads SndFadeTimer (2 bytes, to $05A6)
 SndFadeTimer = $05A7        ; squares: counts down to the next fade step ($8389, $83BA) (2 bytes, to $05A8)
 SndPeriodLoLast = $05A9     ; squares: last value written to SQx_LO (WriteChannelPeriodRegs), rewritten by RestoreChannelVolume (2 bytes, to $05AA)
-SndPitchEnvDelaySet = $05AB ; squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; read only in the decoded code (2 bytes, to $05AC)
+SndPitchEnvDelaySet = $05AB ; squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; written only by the stream's pitch command, which no song here has (dead code) (2 bytes, to $05AC)
 SndPitchEnvDelay = $05AD    ; squares: frames until the next pitch envelope step, $FF = ended (UpdatePitchEnvelope) (2 bytes, to $05AE)
-SndPitchEnvScale = $05AF    ; squares: multiplier of the pitch step (ScalePitchStep); read only in the decoded code (2 bytes, to $05B0)
-SndPitchEnvelope = $05B1    ; squares: pitch envelope number (table at $8E45), UpdatePitchEnvelope; read only in the decoded code (2 bytes, to $05B2)
+SndPitchEnvScale = $05AF    ; squares: multiplier of the pitch step (ScalePitchStep); written only by the stream's pitch command, which no song here has (dead code) (2 bytes, to $05B0)
+SndPitchEnvelope = $05B1    ; squares: pitch envelope number (table at $8E45), UpdatePitchEnvelope; written only by the stream's pitch command, which no song here has (dead code) (2 bytes, to $05B2)
 SndPitchEnvStep = $05B3     ; squares: position in the pitch envelope (2 bytes, to $05B4)
 SndPitchEnvLoopStep = $05B5 ; squares: pitch envelope loop start (2 bytes, to $05B6)
 SndPitchEnvLoopCount = $05B7; squares: repeats done of a pitch envelope loop (2 bytes, to $05B8)
@@ -214,6 +215,7 @@ ItemSpot = $0656            ; random item position (RandomByte mod ItemSpots)
 ItemShown = $0658           ; 1 while an item is on the field (UpdateItem); cleared when the ball takes it (CheckBallHitsItem)
 ItemSpots = $0659           ; 9: number of item positions (InitGameVars)
 ItemTime = $065A            ; counts ball moves while the item is shown; at $FE UpdateItem removes it
+Unused065B = $065B          ; cleared when the ball takes an item (CheckBallHitsItem), never read
 LeftPaddleHit = $065D       ; set to 1 by CheckPaddleReturn when the left paddle returns the ball; never read
 RightPaddleHit = $065E      ; the same for the right paddle; never read
 TopPaddleHit = $065F        ; the same for the top paddle; never read
@@ -222,6 +224,7 @@ ItemBoxLeft = $0661         ; CheckBallHitsItem: ItemX - ItemHalfSize
 ItemBoxRight = $0662        ; CheckBallHitsItem: ItemX + ItemHalfSize
 ItemBoxTop = $0663          ; CheckBallHitsItem: ItemY - ItemHalfSize
 ItemBoxBottom = $0664       ; CheckBallHitsItem: ItemY + ItemHalfSize
+SavedPointsPerHit = $0666   ; CheckBallHitsItem, item kind 2: keeps PointsPerHit while AddScore adds 200
 SequenceSteps = $066A       ; frames of the first part of the round-start / level-up / fail / all-levels sequences ($10, counted down, reloaded)
 SequenceEnabled = $066B     ; 1 = the next Play*Sequence shows its blocks (set before each call), cleared by the sequence
 LevelIndex = $066C          ; level - 1: index of the target table $D44B (RunGameFrameLoop)

@@ -1546,7 +1546,7 @@ B1BC_94F1:
     LDA (SndStreamPtr),Y        ; 9506
     STA SndFrameDivider         ; 9508
     LDA #$00                    ; 950B
-    STA $0E82                   ; 950D
+    STA SndFrameDivCount        ; 950D
     INY                         ; 9510
     JMP ParseCommandsFormat0    ; 9511
 B1BC_9514:

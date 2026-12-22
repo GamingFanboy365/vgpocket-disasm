@@ -2812,9 +2812,9 @@ CheckMapRightEdge:
     STA $01                     ; F715
     LDA $00                     ; F717
     SEC                         ; F719
-    SBC $94                     ; F71A
+    SBC MapRightLimit           ; F71A
     LDA $01                     ; F71C
-    SBC $95                     ; F71E
+    SBC MapRightLimit+1         ; F71E
     RTS                         ; F720
 CheckMapBottomEdge:
 ; $00/$01 = screen row $62 * 16 + metatile $66 + $0F, minus the map height limit $74/$75; result in carry
@@ -2847,9 +2847,9 @@ CheckMapBottomEdge:
     STA $01                     ; F751
     LDA $00                     ; F753
     SEC                         ; F755
-    SBC $74                     ; F756
+    SBC MapBottomLimit          ; F756
     LDA $01                     ; F758
-    SBC $75                     ; F75A
+    SBC MapBottomLimit+1        ; F75A
     RTS                         ; F75C
 SetMetatileAttribute:
     LDA MapTileRow              ; F75D
@@ -3501,7 +3501,7 @@ LFD8D:
     STA OAMBuffer,X             ; FD8F
     STA VramQueue,X             ; FD92
     STA PaletteBuffer,X         ; FD95
-    STA $0500,X                 ; FD98
+    STA SndMuteRequest,X        ; FD98
     STA TileGrid,X              ; FD9B
     STA $0700,X                 ; FD9E
     INX                         ; FDA1

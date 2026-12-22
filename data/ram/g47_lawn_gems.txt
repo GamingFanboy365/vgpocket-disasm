@@ -86,7 +86,7 @@
 0200-02FF OAMSprites ; the OAMBuffer page as a table (OAMBuffer keeps $0200): ClrACTFun hides sprites 1-63 (+4k), DrawObjectSprites writes tile +1, attribute +2, X +3 at the OAMRotate index
 0400-04FF PaletteBytes ; the PaletteBuffer page as a table (PaletteBuffer keeps $0400; UploadPalette DMAs all 256 bytes to $3F00): LoadStage puts the two bytes of each colour at +x and +$80+x, background colour to +8/+$10/+$18
 0570 PlayerYSaved ; FindPlayerTargetCell: player Y when the step starts; the player step-end handler ($A0A7) respawns the player 16 px lower from it
-0571 Unused0571 ; set 1 by the released-block handlers ($A69A, $D8D3), cleared by StateMajor2; never read
+0571 BlockBelowRemoved ; set 1 by the handlers that remove a released block ($A69A when SecondBlockFound is set, $D8D3); the type-15 object (the block two cells above, $DBA7) then tests cell TwoAboveMowCell + 14 and sets Type15RowBehind; StateMajor2 0
 0572 MowerCell ; cell of the first mower object (type 5): SetUpLevelCells0-4 start cell ($60/$61/$62/$53/$70); its handler ($D188...) moves it a row (14) up/down; LookupCellXY0572, MowAroundCell0572
 0573 MowerStepTimer ; first mower: INC per frame, a cell every $11 frames; StepCell0572 moves the cell only below 8; StateMajor2 0
 0574 PushDropCellB ; PlacePushedBlock (second slot): cell below the pushed block; read by slot B's own fall handler ($AAD1, reached from action record $A8AA via $A8B6)
@@ -122,7 +122,7 @@
 05AD ScratchCell ; scratch cell index / Y: FindType4AbovePlayer (list Y + 16), MowCell* (neighbour cell), CheckSecondType4Above, LookupCellXY0572 (index - $7E), SpawnExitWhenGemsDone (random cell)
 05AE FallStepTimer ; falling pushed block ($A88C): INC per frame, a cell every 9; PlacePushedBlock / SettleOrDropFallingBlock 0
 05AF PushDirection ; SetPushedBlockSpeedLeft 0 / Right 1; never read
-05B0 Unused05B0 ; cleared twice by StateMajor2, never read
+05B0 Type15FallTimer ; released type-15 object ($DBA7): INC per frame, next cell at 9; also borrowed there as the index of the cell to test; StateMajor2 0
 05B1 BlockListIndex2 ; FindType4TwoAbovePlayer: type-4 list index of the block two cells above; ReleaseType4AsType15Object uses it
 05B2 PushStepTimer ; pushed-block handler ($A836): INC per frame, the push ends at 9 ($A822 0)
 05B3 PushDir ; HeldLeft 1, HeldRight 2, HeldUp/Down 0: a block can only be pushed sideways ($A3E4); CheckPushDestination uses it; $A822 0
@@ -166,7 +166,7 @@
 05E0 Type11SpawnCount ; StateMajor1 0; the type 11 end handler ($CB48) INC and spawns the next type 11 at X $78/$B8/$F0
 05E1 Type1Released ; ReleaseType4AsType1Object 1; the type 1 handler ($A611) clears it once the player's step has gone far enough
 05E2 Type13Released ; ReleaseType4AsType13Object 1; cleared the same way ($D87D)
-05E3 Type15Released ; ReleaseType4AsType15Object 1; never read
+05E3 Type15Released ; ReleaseType4AsType15Object 1; the type-15 handler ($DBA7) waits while it is 1 until the player's step is far enough on (StepFrameCount), then 0
 05E4 PlayerHitFlag ; SetPlayerHitPartnerAction1/3 1, the step-end handler / StateMajor2 0; never read
 05E5 Level ; StateMajor1 $FF, StateMajor4 INC; AND 7 picks SetUpLevelCells*/StartLevel*; the level tables of Draw/MarkCellsType* and DrawLevelNumber index by it; DEC when a life is lost (the level is replayed)
 05E6 ExitDelay ; SpawnExitWhenGemsDone: INC, the exit appears after 60 frames
@@ -183,14 +183,14 @@
 061B Mower2Cell ; second mower's cell: SetUpLevelCells2-4 ($5D/$73/$6C); StepCell061B, LookupCellXY061B, MowAroundCell061B
 061C MowCenterCell ; MowAroundCell0572/061B: the mower's cell; MowCellBelow/Left/Right/Above mow around it
 061E LivesLeft ; StateMajor1 2; the player death handler ($CBB7) DEC (game over at 0); DrawStatusIcon06AC, StateMajor3
-061F ReleaseAboveCell ; ReleaseType4AboveLeft/Right: cell above the mown cell; never read
-0620 ReleaseAboveIndex ; ReleaseType4AboveLeft/Right: FindType4AtPosition result; never read
-0621 Unused0621 ; cleared by StateMajor2, never read
+061F ReleaseAboveCell ; ReleaseType4AboveLeft/Right: cell above the mown cell; SettleOrDropReleasedAbove moves it on by rows of 14 as the block falls
+0620 ReleaseAboveIndex ; ReleaseType4AboveLeft/Right: FindType4AtPosition result; SettleOrDropReleasedAbove writes the block's new X/Y to that list entry
+0621 ReleaseAboveTimer ; block released by ReleaseType4AboveLeft/Right (object type 1, action 4, $DA03): INC per frame, SettleOrDropReleasedAbove at 9; StateMajor2 0
 0622 TwoAboveMowCell ; CheckSecondType4Above: the cell made type 2
 0623 FallingBlockCell ; PlacePushedBlock: cell below the pushed block; SettleOrDropFallingBlock moves it down a row or makes it type 4
-0624 Unused0624 ; cleared by StateMajor2, never read
+0624 Type15RowBehind ; type-15 object ($DBA7): 1 after BlockBelowRemoved was seen: it tests cell TwoAboveMowCell + 14 instead of + 28; 0 when it settles; StateMajor2 0
 0625 SecondBlockFound ; FindType4TwoAbovePlayer 1; the released-block handler ($A69A) clears it (and sets $0571)
-0626 Unused0626 ; step-end handler ($A0A7) 1, CheckSecondType4Above / StateMajor2 0; never read
+0626 PlayerStepEnded ; step-end handler ($A0A7) 1, CheckSecondType4Above / StateMajor2 0; the type-15 object ($DBA7) falls on without a test when it is 1, and clears it
 066D-06F9 CellTypes ; type per grid cell, 14 per row (StateMajor2 clears $8D bytes): 0 lawn, 1/3 walls, 2 mowed, 4 block, 5-8 gems and items (StoreCellType, MowTargetCell, MowCell*); read by CheckPlayerTargetCell and the block code
 0800-080F ObjType ; object type per slot (EVTType is slot 0), $FF = free slot (SpawnObject); n=0 of the 16-slot object table
 0810-081F ObjAction ; n=1: EVTAction in 16-slot games: animation within the set (InitObject byte 1, EVTCVTFun)
@@ -312,10 +312,10 @@
 0CB7-0CB8 SndFadeRate ; sound driver: squares: frames per fade step ($D command high nibble, min 1), reloads SndFadeTimer
 0CB9-0CBA SndFadeTimer ; sound driver: squares: counts down to the next fade step ($8389, $83BA)
 0CBB-0CBC SndPeriodLoLast ; sound driver: squares: last value written to SQx_LO (WriteChannelPeriodRegs), rewritten by RestoreChannelVolume
-0CBD-0CBE SndPitchEnvDelaySet ; sound driver: squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; read only in the decoded code
+0CBD-0CBE SndPitchEnvDelaySet ; sound driver: squares: start delay of the pitch envelope, copied to SndPitchEnvDelay by SetNoteLength; written only by the stream's pitch command, which no song here has (dead code)
 0CBF-0CC0 SndPitchEnvDelay ; sound driver: squares: frames until the next pitch envelope step, $A1 = ended (UpdatePitchEnvelope)
-0CC1-0CC2 SndPitchEnvScale ; sound driver: squares: multiplier of the pitch step (ScalePitchStep); read only in the decoded code
-0CC3-0CC4 SndPitchEnvelope ; sound driver: squares: pitch envelope number, UpdatePitchEnvelope; read only in the decoded code
+0CC1-0CC2 SndPitchEnvScale ; sound driver: squares: multiplier of the pitch step (ScalePitchStep); written only by the stream's pitch command, which no song here has (dead code)
+0CC3-0CC4 SndPitchEnvelope ; sound driver: squares: pitch envelope number, UpdatePitchEnvelope; written only by the stream's pitch command, which no song here has (dead code)
 0CC5-0CC6 SndPitchEnvStep ; sound driver: squares: position in the pitch envelope
 0CC7-0CC8 SndPitchEnvLoopStep ; sound driver: squares: pitch envelope loop start
 0CC9-0CCA SndPitchEnvLoopCount ; sound driver: squares: repeats done of a pitch envelope loop

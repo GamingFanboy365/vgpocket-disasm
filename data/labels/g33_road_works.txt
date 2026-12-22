@@ -143,3 +143,4 @@
 17C B5B9 RedrawFieldPieces ; unless $0617: redraws grid squares $061D to $061C from their cell codes (DrawPlacedPiece or the $E0/$F0 blocks), WaitNMI every second square
 17C B9E7 RunDemoScript ; demo step $0630 (0-$1F): target ($062B,$062C) of the step for RunDemoMove
 17C BD26 CountDemoTimer ; 16-bit $0627/$0628 + 1; at $2000 frames $0626 = 1 (the title then starts the demonstration)
+17D 8FFA PlayDrumSound ; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote): number kept in a work byte, SelectSoundStubY with $3D, then StartSound with the number; Y = result, A = 7; no song of this game has such a note

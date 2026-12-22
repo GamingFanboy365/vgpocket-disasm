@@ -699,3 +699,20 @@
 011 AC88 TvTiltBoyMarkerY ; 2 bytes: Y $D7
 011 AC8A TvTiltBoyMarkerX ; 2 bytes: X $40 (Joypad) or $C0 (Tilt)
 01E C254 SubGameTitleStage ; 10 bytes $00, $01, $FF x8, never read; fits a title stage per sub-game (FAST RUNNER for 0, Rally RACER for 1), inferred
+01C ACFA PlayDrumSound ; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote): number kept in a work byte, SelectSoundStubY with $3D, then SoundPlay with the number; Y = result, A = 7; no song of this game has such a note
+011 A46C BanditRacerCrashSwingX ; crash action 5 (handler $A44E, every second frame): X = start X $0601 + swing $0603 (+2 each time), or - $0603 with $0602 + 2 when $0602 = $0603 or X is $FD or more; the X = $0602 stored first is overwritten at once; dead code
+011 A4AA BanditRacerCrashResumeWhenClear ; crash action 5: no collision bit 7 at the top left, top and top right points, and the left, centre and right points on types 1-7 without bit 7: action 0; dead code (BanditRacerResumeWhenClear tests the lower three only)
+011 B1F1 BanditRacerInitFuelStage1 ; jump-table entry: fuel 50
+011 B1FC BanditRacerInitFuelStage2 ; jump-table entry: fuel 70
+011 B207 BanditRacerInitFuelStage3 ; jump-table entry: fuel 60
+015 B6F7 AirWarDestroyAllEnemies ; wave command $29: AirWarDestroyEnemy for each of the 16 enemy slots in use ($B0,X bit 7); no wave script has this command
+015 B74F AirWarDestroyEnemy ; enemy X with HP $0530 not negative: jumps to its death handler from the table at $B80F, as AirWarDamageEnemy at HP 0 but without the score
+016 B48D AeroEngineDestroyAllEnemies ; wave command $29: AeroEngineDestroyEnemy for each of the 16 enemy slots in use ($B0,X bit 7); the wave script does not have this command
+016 B4E5 AeroEngineDestroyEnemy ; enemy X with HP $0530 not negative: jumps to its death handler from the table at $B5AE, as AeroEngineDamageEnemy at HP 0 but without the score
+016 AFC3 AeroEngineEnemy9Leave ; enemy type 9 after its attack ($0570 = 1): Y speed $0510 = +2 in the lower half of the screen, -2 in the upper half (Y fraction speed 0)
+016 AFEA AeroEngineEnemy10Enter ; enemy type 10 phase 0: flies in until X < $C0, then next phase and X speed 0
+016 AFFD AeroEngineEnemy10Attack ; phase 1: AeroEngineEnemy10FireSpread for 256 frames ($0550), then next phase with Y speed +2
+016 B012 AeroEngineEnemy10FireSpread ; every 64 frames: three bullets (type 4) moving left (X speed $F5) from 16 pixels left of the enemy, at Y +12, 0 and -12 (table $B063)
+016 B066 AeroEngineEnemy10Move ; phase 2: up and down, the Y speed $0510 turned round at Y $A8 or more and below $20; after 256 frames back to phase 1 with Y speed 0
+019 A135 PipelinesNextLevel ; level $0648 below 3: + 1 and SetStateMajor $41; after the fourth level SetStateMajor $30 (end of the game); called when the level-clear object (type 4) has finished its animation
+01B A892 SpinBallTakeTry ; two-digit tries of player $0603 ($0632 ones, $0633 tens) - 1; below 00: SetStateMajor $45, $0602 = $C0; called when the ball lost to a bomb (action 6) has finished its animation

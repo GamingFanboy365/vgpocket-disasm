@@ -3499,7 +3499,7 @@ LFE1F:
     STA OAMBuffer,X             ; FE21
     STA VramQueue,X             ; FE24
     STA PaletteBuffer,X         ; FE27
-    STA $0500,X                 ; FE2A
+    STA SndMuteRequest,X        ; FE2A
     STA Level,X                 ; FE2D
     STA PaddleZones,X           ; FE30
     INX                         ; FE33

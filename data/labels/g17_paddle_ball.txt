@@ -86,3 +86,4 @@
 0DE C68F RunGameFrameLoop ; top of RunGame's frame loop (JMP from its end at $C8FD): JmpClrACTFun, paddles, balls, pause test
 0DE D37B CheckBallLandingLevel7 ; part of CheckBallLanding (JMPs from $D0F2, $D2C3): the bin X ranges for levels 7 and 8 ($0602), each adding to its count $064B-$064F
 0DE D4DF CheckBallLandingDone ; the RTS that ends CheckBallLanding (JMP from $D039 when the ball is not at Y $D4)
+0DC 8CFA PlayDrumSound ; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote): number kept in a work byte, SelectSoundStubY with $3D, then PlaySound with the number; Y = result, A = 7; no song of this game has such a note

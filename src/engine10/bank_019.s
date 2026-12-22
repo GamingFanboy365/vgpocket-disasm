@@ -156,7 +156,8 @@ B019_A123:
     JSR PipelinesCheckScrollRight; A131
 B019_A134:
     RTS                         ; A134
-B019_A135:
+PipelinesNextLevel:
+; level $0648 below 3: + 1 and SetStateMajor $41; after the fourth level SetStateMajor $30 (end of the game); called when the level-clear object (type 4) has finished its animation
 ; data region $032135-$032135 (code): bank 019 $A135: opcode of LDA $0648, the first instruction of the subroutine $A135 called by JSR $A135 at $A41B (in the handler $A40C of type 4's action record $A400); the rest is the code region at $032136; its CPU-read flag alone is the discarded read after the RTS at $A134
     LDA $0648                   ; A135
     CMP #$03                    ; A138
@@ -520,7 +521,7 @@ B019_A40C:
     PLA                         ; A416
     TAX                         ; A417
     JSR StopMusic               ; A418
-    JSR B019_A135               ; A41B
+    JSR PipelinesNextLevel      ; A41B
     RTS                         ; A41E
 B019_A41F:
     LDA ObjMoveMask,X           ; A41F

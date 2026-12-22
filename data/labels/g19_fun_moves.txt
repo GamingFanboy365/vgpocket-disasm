@@ -123,3 +123,4 @@
 ; round 7
 0FC B8CD SpawnPauseObject ; called by HandlePause ($E8F6) when Start pauses: record $0C02 type 7 at $0C06 = $88, $0C08 = $98, SpawnObjectSlots1to13
 0FC AEEF DispatchGameState ; called by StateMajor4 ($C367): JumpTableA on the low nibble of StateMajor to State40-State49
+0FD 8CFA PlayDrumSound ; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote): number kept in a work byte, SelectSoundStubY with $3D, then StartSound with the number; Y = result, A = 7; no song of this game has such a note

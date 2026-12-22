@@ -1130,7 +1130,7 @@ B063_A8EF:
 ; data region $0C68EF-$0C68FD (table): bank 063 $A8EF-$A8FD: the object tables of type 15 ($0F), entry 15 (word at $A01F) of the type table $A001: group list $A8EF (word $A8F1), set list $A8F1 (word $A8F3), action list $A8F3 (one word, $A8F5) and the action-0 record $A8F5 (handler word $A8FE, ticks $10, 1 frame, speed bytes $00,$00,$80,$FF, frame $24), read by EVTCVTFun ($EA1A-$EA5E; the speed bytes by SetObjectSpeed $ED4D-$ED6B, the frame by EVTActFun $EB06) for a type-15 object; SpawnType0F ($B5D3, called at $B3DC by the type-13 hit code) creates one with action 0 and anim set 0, which did not happen in the recordings: $A8EF is flagged only as the discarded read after the RTS at $A8EE
     .byte $F1,$A8,$F3,$A8,$F5,$A8,$FE,$A8,$10,$01,$00,$00,$80,$FF,$24
 ; data region $0C68FE-$0C6906 (code): bank 063 $A8FE-$A906: start of the action-0 handler $A8FE of object type 15 (handler word of the record $A8F5): STX $05B2, LDA #$00, STA $08C0,X and the opcode of STA $0878,X at $A906; the rest is noted at $A907; EVTRunFun ($EAAD, JMP ($0004)) enters it for every type-15 object (created by SpawnType0F $B5D3, called at $B3DC), which did not happen in the recordings; $A906 is flagged only as the discarded read of the page-crossing branch at $A9F0
-    STX Unused05B2              ; A8FE
+    STX Type15Slot              ; A8FE
     LDA #$00                    ; A901
     STA ObjXHi,X                ; A903
     STA ObjYHi,X                ; A906
@@ -1166,7 +1166,7 @@ B063_A92A:
     JSR SetStateMajor           ; A93C
     RTS                         ; A93F
 B063_A940:
-    LDY Unused05B2              ; A940
+    LDY Type15Slot              ; A940
     LDA ObjXLo,Y                ; A943
     STA ObjXLo,X                ; A946
     CMP #$E0                    ; A949

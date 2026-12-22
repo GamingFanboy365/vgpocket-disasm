@@ -962,7 +962,7 @@ LCE64:
     STA CamTileCol              ; CEF7
     LDA #$00                    ; CEF9
     STA MapObjectIndex          ; CEFB
-    STA $0C01                   ; CEFE
+    STA Unused0C01              ; CEFE
     STA MapScrollRequest        ; CF01
     LDA Reg2010_Shadow          ; CF03
     AND #$6D                    ; CF05

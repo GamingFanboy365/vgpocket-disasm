@@ -209,3 +209,12 @@
 08F F7F7 LoadPaletteBlock3 ; same code as LoadPaletteBlock3 in other kernel games: CopyPaletteBlock with Y = $30, X = $0C
 ; round 7
 081 A999 DispatchGameState ; called by StateMajor4 ($C481): JumpTableA on the low nibble of StateMajor to State40-State49
+083 8CFA PlayDrumSound ; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote): number kept in a work byte, SelectSoundStubY with $3D, then StartSound with the number; Y = result, A = 7; no song of this game has such a note
+081 A6E5 CheckBigDropHitsBarriers ; object type 8 at Y $B0 or below: as CheckDropHitsBarriers, but a hit goes to DamageBarrierGroup
+081 A754 CheckBigDropHitsBarrier ; CheckOverlapX and CheckOverlapY; on a hit DamageBarrierGroup and $05A1 = 1
+081 A76D DamageBarrierGroup ; frees object X, then by the barrier hit $0700 (jump table) damages its whole group of three barriers
+081 A790 DamageBarriers0To2 ; jump-table entries 0-2 of DamageBarrierGroup: $0701 = 0, DamageThreeBarriers
+081 A799 DamageBarriers3To5 ; jump-table entries 3-5: $0701 = 3, DamageThreeBarriers
+081 A7A2 DamageBarriers6To8 ; jump-table entries 6-8: $0701 = 6, DamageThreeBarriers
+081 A7AB DamageBarriers9To11 ; jump-table entries 9-11: $0701 = 9, DamageThreeBarriers
+081 A7B4 DamageThreeBarriers ; three barriers from $0701 on: level - 1 unless already 0, tiles redrawn (as DamageBarrier)

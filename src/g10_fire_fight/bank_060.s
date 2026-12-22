@@ -621,7 +621,7 @@ ResetScoreAndLives:
     STA CurrentStage            ; A51C
     STA PadObjSlot              ; A51F
     STA BouncerSlot             ; A522
-    STA Unused05B2              ; A525
+    STA Type15Slot              ; A525
     STA TruckSlot               ; A528
     STA ScoreDigits             ; A52B
     STA ScoreDigits+1           ; A52E

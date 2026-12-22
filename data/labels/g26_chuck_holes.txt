@@ -174,3 +174,5 @@
 147 E36A GetScrolledTileAddress ; $04/$05 = $2000 + ((ScrollY + $17) / 8 & 31) * 64 + ((ScrollX + $16) / 8 & 31) * 2; library code, its only caller queues the two tiles $00/$01 there
 ; round 7
 143 A001 DispatchGameState ; called by StateMajor4 ($D247): JumpTableA on the low nibble of StateMajor ($2F) to the State4x handlers
+141 BE56 HideObject ; object X to Y 0, X 0 with hit class 0 (action 2 of object types 1 and 2)
+141 BF61 DrawLevelClearBlock ; 6 x 2 block from screen offset $0B00 at nametable $03DA (where DrawGameEndBlock draws the other one); after a level below $0B is done

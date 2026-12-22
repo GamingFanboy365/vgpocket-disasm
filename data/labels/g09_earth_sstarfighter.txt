@@ -248,3 +248,10 @@
 05E C941 JmpExplosionStep2B ; JMP ExplosionStep2, a second copy of the slot (state handler slot in the type tables at $C318)
 05E C944 JmpExplosionStep3B ; JMP ExplosionStep3, a second copy of the slot (state handler slot in the type tables at $C318)
 05E C947 JmpEndObjectExplosionB ; JMP EndObjectExplosion, a second copy of the slot (state handler slot in the type tables at $C318)
+054 8CF9 PlayDrumSound ; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote): number kept in a work byte, SelectSoundStubY with $3D, then StartSound with the number; Y = result, A = 7; no song of this game has such a note
+05E C5EC ObjectStateNone ; object state handler: RTS only (state 3 in the table at $C354 and the JMP $C5EC slots)
+05E C804 JmpStartHitFlickerB ; JMP StartHitFlicker, a second copy of the slot (state handler slot in the type tables at $C318)
+05E C807 JmpEndHitFlickerB ; JMP EndHitFlicker, a second copy of the slot (state handler slot in the type tables at $C318)
+05E C80A JmpWaitThenState5For10B ; JMP WaitThenState5For10, a second copy of the slot (state handler slot in the type tables at $C318)
+05E C80D JmpWaitThenState5For16B ; JMP WaitThenState5For16, a second copy of the slot (state handler slot in the type tables at $C318)
+05E C810 JmpWaitThenState5For22B ; JMP WaitThenState5For22, a second copy of the slot (state handler slot in the type tables at $C318)

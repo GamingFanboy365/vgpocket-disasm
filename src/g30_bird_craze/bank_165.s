@@ -1806,7 +1806,7 @@ B165_9188:
     LDA (SndStreamPtr),Y        ; 9189
     STA SndFrameDivider         ; 918B
     LDA #$00                    ; 918E
-    STA $0570                   ; 9190
+    STA SndFrameDivCount        ; 9190
     INY                         ; 9193
     JMP ParseCommandsFormat0    ; 9194
 B165_9197:

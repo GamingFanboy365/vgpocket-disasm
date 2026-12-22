@@ -1906,7 +1906,7 @@ B12C_94B2:
     LDA (SndStreamPtr),Y        ; 94B3
     STA SndFrameDivider         ; 94B5
     LDA #$00                    ; 94B8
-    STA $0570                   ; 94BA
+    STA SndFrameDivCount        ; 94BA
     INY                         ; 94BD
     JMP ParseCommandsFormat0    ; 94BE
 B12C_94C1:

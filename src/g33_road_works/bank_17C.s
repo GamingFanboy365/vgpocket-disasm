@@ -318,7 +318,7 @@ B17C_A422:
 ResetGameVars:
 ; title (StateMajor2): clears flags, time $06B9-$06BC, score $06A1-$06A6 and level $06B5, score 5000 ($06A4 = 5), placed range $061C/$061D = $62/1, demo timing $0631/$0632, $0626 = 0
     LDA #$00                    ; A423
-    STA $0622                   ; A425
+    STA Unused0622              ; A425
     STA LevelRunning            ; A428
     STA TimeDigits              ; A42B
     STA TimeDigits+1            ; A42E
@@ -1035,8 +1035,8 @@ InitPlayState:
     STA CursorYAccel            ; AA63
     LDA #$00                    ; AA66
     STA Paused                  ; AA68
-    STA $0619                   ; AA6B
-    STA $0620                   ; AA6E
+    STA Unused0619              ; AA6B
+    STA Unused0620              ; AA6E
     STA NoFieldRedraw           ; AA71
     STA ExitToTitle             ; AA74
     STA CursorXSpeed            ; AA77
@@ -1062,8 +1062,8 @@ InitPlayState:
     STA PieceSlotFlags+10       ; AAB3
     STA PieceSlotFlags+13       ; AAB6
     STA PieceSlotFlags+12       ; AAB9
-    STA $0682                   ; AABC
-    STA $0681                   ; AABF
+    STA Unused0682              ; AABC
+    STA Unused0681              ; AABF
     STA GridColumn              ; AAC2
     STA GridRow                 ; AAC5
     STA PlacePending            ; AAC8
@@ -3304,9 +3304,9 @@ B17C_BD6D:
     INC $03                     ; BD7A
 B17C_BD7C:
     LDA $02                     ; BD7C
-    STA $0633                   ; BD7E
+    STA Unused0633              ; BD7E
     LDA $03                     ; BD81
-    STA $0634                   ; BD83
+    STA Unused0633+1            ; BD83
     LDA #$02                    ; BD86
     STA $06                     ; BD88
     LDA #$02                    ; BD8A

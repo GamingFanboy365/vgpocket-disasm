@@ -1683,7 +1683,7 @@ B1B5_8E96:
     LDA (SndStreamPtr),Y        ; 8E97
     STA SndFrameDivider         ; 8E99
     LDA #$00                    ; 8E9C
-    STA $0C82                   ; 8E9E
+    STA SndFrameDivCount        ; 8E9E
     INY                         ; 8EA1
     JMP ParseCommandsFormat0    ; 8EA2
 B1B5_8EA5:

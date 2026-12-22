@@ -2273,7 +2273,7 @@ B015_B340:
     BPL B015_B340               ; B344
     LDX #$20                    ; B346
 B015_B348:
-    STA $0190,X                 ; B348
+    STA Unused0190,X            ; B348
     DEX                         ; B34B
     BPL B015_B348               ; B34C
     LDA ShooterPlayerFlags      ; B34E
@@ -2296,7 +2296,7 @@ B015_B362:
     JMP StepWaveScript          ; B363
 B015_B366:
 ; data region $02B366-$02B36B (code): bank 015 $B366-$B36B: handler $B366, entry 41 of the Air War wave-script command table $B4AC (instructions decoded from that entry)
-    JSR B015_B6F7               ; B366
+    JSR AirWarDestroyAllEnemies ; B366
     JMP StepWaveScript          ; B369
 B015_B36C:
     LDA WaveWaitDone            ; B36C
@@ -2675,13 +2675,14 @@ AirWarGetEnemyBox:
     ADC #$04                    ; B6F2
     STA WorkHalfHeight          ; B6F4
     RTS                         ; B6F6
-B015_B6F7:
+AirWarDestroyAllEnemies:
+; wave command $29: AirWarDestroyEnemy for each of the 16 enemy slots in use ($B0,X bit 7); no wave script has this command
 ; data region $02B6F7-$02B6F7 (code): bank 015 $B6F7: opcode of LDX #$0F, the first instruction of the subroutine $B6F7 (loop over the 16 enemy slots, JSR $B74F for each live one), called by JSR $B6F7 at $B366 and JMP $B6F7 at $B704; the rest is the code region at $02B6F8; its CPU-read flag alone is the discarded read after the RTS at $B6F6
     LDX #$0F                    ; B6F7
 B015_B6F9:
     LDA EngineSpeedOld,X        ; B6F9
     BPL B015_B700               ; B6FB
-    JSR B015_B74F               ; B6FD
+    JSR AirWarDestroyEnemy      ; B6FD
 B015_B700:
     DEX                         ; B700
     BPL B015_B6F9               ; B701
@@ -2723,7 +2724,8 @@ B015_B734:
 B015_B74E:
 ; data region $02B74E-$02B765 (code): bank 015 $B74E-$B765: subroutine $B74F called by JSR at $B6FD (in code reached from handler $B366, entry 41 of the Air War wave-script command table $B4AC) (instructions decoded from that entry)
     RTS                         ; B74E
-B015_B74F:
+AirWarDestroyEnemy:
+; enemy X with HP $0530 not negative: jumps to its death handler from the table at $B80F, as AirWarDamageEnemy at HP 0 but without the score
     LDA ObjHitTop,X             ; B74F
     BMI B015_B74E               ; B752
     LDA ObjAnimFrames,X         ; B754

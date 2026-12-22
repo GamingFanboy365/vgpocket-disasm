@@ -923,7 +923,7 @@ B1CD_8956:
     CMP #$37                    ; 8962
 ; data region $39A964-$39A968 (code): code reachable from executed code but not decoded: CMP fall-through at $8962, reached by BEQ at $8D18
     BCS PlayDmcSample           ; 8964
-    JMP B1CD_912E               ; 8966
+    JMP PlayDrumSound           ; 8966
 B1CD_8969:
     LDA SndChanFlags,X          ; 8969
     ORA #$80                    ; 896C
@@ -1743,7 +1743,7 @@ B1CD_8F3A:
     LDA (SndStreamPtr),Y        ; 8F3B
     STA SndFrameDivider         ; 8F3D
     LDA #$00                    ; 8F40
-    STA $0570                   ; 8F42
+    STA SndFrameDivCount        ; 8F42
     INY                         ; 8F45
     JMP ParseCommandsFormat0    ; 8F46
 B1CD_8F49:
@@ -2004,7 +2004,8 @@ PlayRequestedSound:
     LDA B1CD_94D0,Y             ; 9127
     JSR PlaySound               ; 912A
     RTS                         ; 912D
-B1CD_912E:
+PlayDrumSound:
+; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote): number kept in a work byte, SelectSoundStubY with $3D, then PlaySound with the number; Y = result, A = 7; no song of this game has such a note
 ; data region $39B12E-$39B12E (code): bank 1CD $912E: first byte (STA opcode) of the drum-sound routine at $912E (STA $05CB / LDA #$3D / JSR $9140 / LDA $05CB / JSR $8479 / TAY / LDA #$07 / RTS), the target of JMP $912E at $8966 in the noise-channel note routine: taken for a drum-table value below $37 (CMP #$37 / BCS at $8962), i.e. table entries 0-4 ($01-$05); the read flag in the log is only the discarded read after the RTS at $912D; the rest is noted at $912F
     STA SndPeriodHistHi+2       ; 912E
     LDA #$3D                    ; 9131

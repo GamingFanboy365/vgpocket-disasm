@@ -700,7 +700,7 @@ B18C_8522:
     CMP #$37                    ; 852E
 ; data region $318530-$318534 (code): code reachable from executed code but not decoded: CMP fall-through at $852E, reached by BEQ at $88E4
     BCS PlayDmcSample           ; 8530
-    JMP B18C_8CFA               ; 8532
+    JMP PlayDrumSound           ; 8532
 B18C_8535:
     LDA SndChanFlags,X          ; 8535
     ORA #$80                    ; 8538
@@ -1771,7 +1771,8 @@ StartRequestedSound:
     LDA B18C_909C,Y             ; 8CF3
     JSR PlaySound               ; 8CF6
     RTS                         ; 8CF9
-B18C_8CFA:
+PlayDrumSound:
+; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote): number kept in a work byte, SelectSoundStubY with $3D, then PlaySound with the number; Y = result, A = 7; no song of this game has such a note
 ; data region $318CFA-$318CFA (code): bank 18C $8CFA: the opcode of STA $05CB at $8CFA (STA $05CB / LDA #$3D / JSR $8D0C / LDA $05CB / JSR $8045 / TAY / LDA #$07 / RTS, the rest is the next line): the target of JMP $8CFA at $8532 in the drum-note routine, taken for a drum sound number below $37. Its only read flag is the dummy read after the RTS at $8CF9
     STA SndPeriodHistHi+2       ; 8CFA
     LDA #$3D                    ; 8CFD

@@ -689,7 +689,7 @@ LC522:
     CMP #$37                    ; C52E
 ; data region $32C530-$32C534 (code): code reachable from executed code but not decoded: CMP fall-through at $C52E, reached by BEQ at $C8E4
     BCS PlayDmcSample           ; C530
-    JMP LCCFA                   ; C532
+    JMP PlayDrumSound           ; C532
 LC535:
     LDA SndChanFlags,X          ; C535
     ORA #$80                    ; C538
@@ -1500,7 +1500,7 @@ LCAF2:
     LDA (SndStreamPtr),Y        ; CB07
     STA SndFrameDivider         ; CB09
     LDA #$00                    ; CB0C
-    STA $0770                   ; CB0E
+    STA SndFrameDivCount        ; CB0E
     INY                         ; CB11
     JMP ParseCommandsFormat0    ; CB12
 LCB15:
@@ -1759,7 +1759,8 @@ StartRequestedSound:
     LDA LD09C,Y                 ; CCF3
     JSR StartSound              ; CCF6
     RTS                         ; CCF9
-LCCFA:
+PlayDrumSound:
+; sound driver: drum sound below $37 for the noise-channel note (PlayDrumNote): number kept in a work byte, SelectSoundStubY with $3D, then StartSound with the number; Y = result, A = 7; no song of this game has such a note
 ; data region $32CCFA-$32CCFA (code): bank 196 $CCFA: opcode byte of STA $07CB, the first instruction of the sound driver routine $CCFA-$CD0B (STA $07CB, LDA #$3D, JSR $CD0C, LDA $07CB, JSR $C045, TAY, LDA #$07, RTS; the rest is noted at $CCFB), reached by JMP $CCFA at $C532 in the drum-note code (drum sound number below $37); not reached in the recordings: its only flag in the recordings is the discarded read after the RTS at $CCF9
     STA SndPeriodHistHi+2       ; CCFA
     LDA #$3D                    ; CCFD

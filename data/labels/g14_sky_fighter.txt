@@ -139,3 +139,5 @@
 0AD B79B MoveAimedShots ; the 16 shots of $0D20 (LargeEnemyFireAimed): 8.8 move with signs $0DB0/$0DC0, freed outside $08-$F7, CheckAimedShotHitsPlayer
 0AE CA10 RunWaveType0D ; UpdateEnemyWaves for wave type $0D: SpawnEnemyD5Center at count $10, NextEnemyWave at the count from $DCBC
 0AE CA33 UpdateEnemyWavesDone ; the RTS that ends UpdateEnemyWaves (shared by all wave types)
+0AD B08D FireLargeEnemyBurst7 ; kind $FF shots into free slots of $0A20: 4 at X -$18 and 3 at X +$18 of the large enemy, Y $4A; $088D + 1; searches again from slot 0 when all 32 slots are taken, so it never ends if none is free
+0AD B2AC FireLargeEnemyBurst2 ; two kind $FF shots at ($80,$4A) into free slots of $0A20, the search going on from slot $088E; $088D + 1; with all 32 slots taken it goes back to $B2A4 and never ends

@@ -51,9 +51,9 @@
 338D65 338D6F reachable ; read: counts how long the power button is held down (up to 255 frames)
 338D9D 338DBA reachable ; read: three minutes without a button press, the unit switches itself off
 33BB24 33BB25 dead ; read: Dragon's Tail: object type 4 is never created
-33BB3B 33BB42 reachable ; forced: Dragon's Tail: in the first stage object type 9 takes the place of type 5; when its pictures are over, state $40 follows
-33BE2E 33BE79 reachable ; forced: Dragon's Tail: in the first stage object type 9 takes the place of type 5; when its pictures are over, state $40 follows
-33BE8B 33BEA9 reachable ; forced: Dragon's Tail: in the first stage object type 9 takes the place of type 5; when its pictures are over, state $40 follows
+33BB3B 33BB42 reachable ; forced: Dragon's Tail: after the last stage (20) object type 9, VICTORY, takes the place of type 5, the first letter of PASS; when its pictures are over, state $40 follows
+33BE2E 33BE79 reachable ; forced: Dragon's Tail: after the last stage (20) object type 9, VICTORY, takes the place of type 5, the first letter of PASS; when its pictures are over, state $40 follows
+33BE8B 33BEA9 reachable ; forced: Dragon's Tail: after the last stage (20) object type 9, VICTORY, takes the place of type 5, the first letter of PASS; when its pictures are over, state $40 follows
 33C812 33C822 dead ; read: corner tiles for a segment that moves away from both neighbours; a corner is always entered along one of its two sides
 33C839 33C83D dead ; read: corner tiles for a segment that moves away from both neighbours; a corner is always entered along one of its two sides
 33C845 33C84D dead ; read: corner tiles for a segment that moves away from both neighbours; a corner is always entered along one of its two sides

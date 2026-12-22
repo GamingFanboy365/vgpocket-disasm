@@ -247,9 +247,9 @@ B097_A1AA:
     JSR StopObjectX             ; A1AD
     LDA #$00                    ; A1B0
     STA AirSteering             ; A1B2
-    JSR B097_A5B7               ; A1B5
-    JSR B097_A5DA               ; A1B8
-    JSR B097_B24B               ; A1BB
+    JSR SteerRightInRightJump   ; A1B5
+    JSR SteerLeftInRightJump    ; A1B8
+    JSR UpdateHurtJumpRight     ; A1BB
     JSR CheckObjectHitsWall     ; A1BE
     JSR SetObjectGravityCopy    ; A1C1
     LDA ObjStepYLo,X            ; A1C4
@@ -806,7 +806,8 @@ SteerLeftInJump:
     STA AirSteering             ; A5B3
 B097_A5B6:
     RTS                         ; A5B6
-B097_A5B7:
+SteerRightInRightJump:
+; frog action 9 (jump begun facing right): Right held: X speed $0940/$0950/$0960 = +1, facing bit 6 of $08C0 cleared, air pose $056F = 1
     LDA PadHeld                 ; A5B7
     AND #$01                    ; A5B9
     BEQ B097_A5D9               ; A5BB
@@ -824,7 +825,8 @@ B097_A5B7:
     STA AirSteering             ; A5D6
 B097_A5D9:
     RTS                         ; A5D9
-B097_A5DA:
+SteerLeftInRightJump:
+; frog action 9: Left held: X speed = -1, facing bit 6 of $08C0 set, air pose $056F = 1
     LDA PadHeld                 ; A5DA
     AND #$02                    ; A5DC
     BEQ B097_A5FC               ; A5DE
@@ -2362,7 +2364,8 @@ B097_B216:
     LDA HitCenterX+1            ; B245
     STA ObjAnimListHi,X         ; B247
     RTS                         ; B24A
-B097_B24B:
+UpdateHurtJumpRight:
+; action 9: as UpdateHurtJump with the tables at $A4D9 / $A4C3
     LDA HurtActive              ; B24B
     CMP #$00                    ; B24E
     BEQ B097_B2A0               ; B250
