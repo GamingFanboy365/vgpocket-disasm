@@ -20,17 +20,28 @@ palettes  every palette the stage records point at (64 colours: four background 
           records point at (16 colours), as a swatch PNG and JSON of NES colour numbers.
 stages    every stage record's nametables (also the stages no code loads), each 32x30-tile
           screen rendered with its attribute bytes, CHR banks and palette, as LoadStage and
-          DrawStageNametables set them up.
+          DrawStageNametables set them up. A record supplies one, two or four screens (layout
+          field); which of them the loader copies to which nametable is read from the module's
+          own DrawStageNametables (stage_NN_ntXXXX.png). Most modules' loader copies only the
+          first screen of a four-screen stage: the other three stay in ROM as sheets the game
+          copies blocks from (boards, lettering) and are written as stage_NN_sheetK.png.
 tiles     the CHR banks the stage records and sprite frame records select, as tile sheets
           coloured with a palette the bank is used with.
 sprites   every entry of the sprite frame tables DrawObject reads (also frames no object
           shows), assembled from its pieces (tile, X/Y offset, H/V flip, palette and CHR
           page bits) as DrawObject and DrawObjectSprites do it, one PNG per frame and a
           contact sheet per frame bank.
-          The shared engine's frame banks that sub-games with 8x8 and with 8x16 sprites share
-          are drawn in both sizes (subfolders 8x8/ and 8x16/); pieces a picture cannot show (an
-          8x16 sprite with an even tile number takes its pattern from the background banks of
-          the stage on screen) are left out and listed in index.json.
+          The shared engine's four frame banks are shared by sub-games with 8x8 and with 8x16
+          sprites. Each frame is written once, in the size of the sub-game that shows it, in a
+          folder per sub-game (sprites/bank_010/motor_rally/ ...): the size is PPUCTRL bit 5 of
+          the value the sub-game's code stores, and a frame belongs to the sub-game whose object
+          animation lists hold it or whose code draws it by number (EngineSubGames; index.json
+          gives the evidence per sub-game and per frame). Frames nothing shows are written in
+          both sizes under no_object/8x8/ and no_object/8x16/. Frame table entries that point
+          into RAM (score and status displays the game builds there) are listed, not drawn.
+          Pieces a picture cannot show (an 8x16 sprite with an even tile number takes its
+          pattern from the background banks of the stage on screen) are left out and listed in
+          index.json.
           Air War and Aero Engine (shared engine sub-games 3 and 4) draw their own sprite
           lists with DrawMetasprite: written under sprites/air_war/ and sprites/aero_engine/,
           one set per object type and the CHR bank and colours the game pairs with it (enemies:
@@ -296,6 +307,41 @@ GFX2010 = re.compile(rb'\xa5(.)\x29(.)\x09(.)\x05(.)\x85\1\x8d\x10\x20', re.S)  
 CHRADD = re.compile(rb'\xa5(.)\x18\x69(.)\x0a\x18\x65(.)\x85\3', re.S)               # ext: LDA base / CLC / ADC #k / ASL / CLC / ADC bank
 CHRADD16 = re.compile(rb'\xa5(.)\x18\x69(.)\x0a\x0a\x0a\x0a\x18\x65(.)\x85\3', re.S) # non-ext: ... ASL x4 ...
 R2018 = re.compile(rb'\xa5(.)\x29\xf7\x05(.)\x85\1\x8d\x18\x20', re.S)
+# DrawStageNametables: LDA StageLayout / AND #$03 / JSR JumpTableA / four words; each routine is a run of
+# LDA #n / STA ScreenOffset / LDA #lo / STA $00 / LDA #hi / STA $01 / JSR DrawNametable, then RTS
+LAYOUTS = re.compile(rb'\xa5.\x29\x03\x20..(.{8})', re.S)
+LAYOUT_STEP = re.compile(rb'\xa9(.)\x85.\xa9(.)\x85\x00\xa9(.)\x85\x01\x20(..)', re.S)
+# screens a stage record holds, by the layout field (bits 0-1 of byte 0): the loader of the first kernel
+# build (Fire Fight, Road Works, the shared engine) draws 1, 2, 2 and 4 screens; the later build draws
+# only the first screen of a layout 3 stage and leaves the other three in ROM as block sheets
+LAYOUT_SCREENS = (1, 2, 2, 4)
+
+def stage_layouts(rom, fixed):
+    """{layout: [(screen offset, PPU address)]} as the module's DrawStageNametables draws them, or None"""
+    for m in LAYOUTS.finditer(rom, fixed, fixed + 0x4000):
+        out = {}
+        for lay in range(4):
+            a = m.group(1)[2 * lay] | m.group(1)[2 * lay + 1] << 8
+            if not 0xC000 <= a <= 0xFFFF: break
+            f = fixed + a - 0xC000; steps = []
+            while True:
+                st = LAYOUT_STEP.match(rom, f)
+                if not st: break
+                steps.append((st.group(1)[0], st.group(2)[0] | st.group(3)[0] << 8)); f = st.end()
+            if not steps or rom[f] != 0x60 or len(set(o for o, _ in steps)) != len(steps): break
+            out[lay] = steps
+        if len(out) == 4: return out
+    return None
+
+def stage_screens(self, rec, first, file_of):
+    """[(PPU address or None, screen number, file offset)] of a stage record: every screen its layout
+    holds (LAYOUT_SCREENS), with the nametable the module's loader copies it to (None: this loader
+    leaves the screen in ROM)"""
+    lay = rec['layout'] & 3
+    if not self.layouts:                    # loader not in the known form: only what every build draws
+        return [(a, first + k, file_of(first + k)) for k, a in enumerate((0x2000, 0x2C00)[:2 if lay in (1, 2) else 1])]
+    drawn = dict(self.layouts[lay])
+    return [(drawn.get(k), first + k, file_of(first + k)) for k in range(max(LAYOUT_SCREENS[lay], max(drawn) + 1))]
 
 class Template:
     """A program built on the JungleTac game template (40 stand-alone games and the boot menu):
@@ -363,6 +409,7 @@ class Template:
             if not m: self.why = 'DrawNametable not found'; return False
             self.screen_bank, self.shifts = m.group(2)[0], 4
         self.records = self._records()
+        self.layouts = stage_layouts(rom, self.fixed)
         return True
 
     def _records(self):
@@ -408,13 +455,11 @@ class Template:
         return v, pal, buf
 
     def screens(self, rec):
-        """[(PPU address, screen number, file offset)] DrawStageNametables copies"""
-        lay = rec['layout'] & 3
-        sc = rec['screen']; add = rec['screen_hi']
-        f = lambda n: None if self.screen_file(n) is None else self.screen_file(n) + add
-        out = [(0x2000, sc, f(sc))]
-        if lay in (1, 2): out.append((0x2C00, (sc + 1) & 0xFF, f((sc + 1) & 0xFF)))
-        return out
+        """[(PPU address or None, screen number, file offset)]: the screens DrawStageNametables copies and,
+        with address None, the further screens of a layout 3 stage that this kernel build leaves in ROM"""
+        add = rec['screen_hi']
+        f = lambda n: None if self.screen_file(n & 0xFF) is None else self.screen_file(n & 0xFF) + add
+        return [(a, n & 0xFF, fo) for a, n, fo in stage_screens(self, rec, rec['screen'], f)]
 
 class Engine:
     """The shared engine's own stage loader (bank $1E, LoadStage $C35C): 12-byte records from the
@@ -457,6 +502,7 @@ class Engine:
             if self.cpu_file(rec['pal']) is None: break
             self.records.append((k, f, rec))
             first = f if first is None else min(first, f)
+        self.layouts = stage_layouts(rom, self.fixed)
         return True
 
     def screen_file(self, n):
@@ -473,10 +519,7 @@ class Engine:
         return v, pal, d
 
     def screens(self, rec):
-        lay = rec['layout'] & 3
-        n = rec['screen']
-        addrs = {0: [0x2000], 1: [0x2000, 0x2C00], 2: [0x2000, 0x2C00], 3: [0x2000, 0x2400, 0x2800, 0x2C00]}[lay]
-        return [(a, n + k, self.screen_file(n + k)) for k, a in enumerate(addrs)]
+        return stage_screens(self, rec, rec['screen'], self.screen_file)
 
 # ---------------------------------------------------------------- sprite frames (DrawObject)
 
@@ -497,6 +540,7 @@ class Frames:
     def __init__(self, rom, mod, tmpl):
         self.rom = rom; self.mod = mod; self.t = tmpl; self.name = mod['name']
         self.fixed = mod['fixed'][0] * 0x2000
+        self.ram_frames = {}                # bank: [(frame, RAM address)] of the last frames() call for it
         self.ok = self._find()
 
     def _find(self):
@@ -532,13 +576,18 @@ class Frames:
         return None
 
     def frames(self, bank):
-        """[(frame, record file offset, record dict)]"""
+        """[(frame, record file offset, record dict)] up to the end of the table (the first record).
+        An entry that points into RAM ($0000-$07FF) is a frame record the game builds there at run
+        time (the shared engine's score and status displays): it has no fixed picture, is kept in
+        ram_frames[bank] and the table goes on after it."""
         rom = self.rom; out = []; first = None
+        ram = self.ram_frames[bank] = []
         tf = self.resolve(bank, self.table)
         for k in range(256):
             w = tf + 2 * k
             if first is not None and w >= first: break
             a = rom[w] | rom[w + 1] << 8
+            if a < 0x0800 and out: ram.append((k, a)); continue
             f = self.resolve(bank, a)
             if f is None: break
             n = rom[f + 0x13]
@@ -621,6 +670,225 @@ class EngineFrames(Frames):
     def sprite_regs(self, word):
         r = (word >> 6) + self.chradd
         return [(r + k) & 0xFF for k in range(4)]
+
+# ---------------------------------------------------------------- shared engine: frames per sub-game
+
+SUBGAMES = ('Bandit Racer', 'Motor Rally', 'River Racing', 'Air War', 'Aero Engine', 'Butterfly Catch', 'Pipelines',
+            'Bird Droppings', 'Go Ball', 'Spin Ball')
+# StartSubGame: LDA SubGameNumber / AND #$0F / TAY / LDA SubGameBank,Y / STA BankA000Number / JSR MapRomA000 /
+# LDA SubGameNumber / AND #$0F / JSR JumpTableA / entry words, then the bank table
+STARTSUB = re.compile(rb'\xa5(.)\x29\x0f\xa8\xb9(..)\x85.\x20..\xa5\1\x29\x0f\x20(..)', re.S)
+# a SpawnPauseObject entry: LDA #type / STA $00 / LDA #program bank / STA $04 / LDA #frame bank / STA $05 / LDA # / STA $01 / JSR
+PAUSEREC = re.compile(rb'\xa9(.)\x85\x00\xa9(.)\x85\x04\xa9(.)\x85\x05\xa9(.)\x85\x01\x20', re.S)
+# DrawSpriteByIndex: ASL A / TAY / LDA SpriteFrames,Y ... / JSR DrawSpriteRecord / RTS
+SPRINDEX = re.compile(rb'\x0a\xa8\xb9..\x85\x04\xb9..\x85\x05\x90.\xb9..\x85\x04\xb9..\x85\x05\x20..\x60', re.S)
+# DrawObjects: LDA ObjFrameBank,X / STA Bank8000Number / JSR MapRom8000 / JSR DrawObject
+OBJBANK = re.compile(rb'\xbd..\x85(.)\x20(..)\x20(..)', re.S)
+# SpawnPauseRecord: LDA $04 / STA ObjRecord+12 / LDA $05 / STA ObjRecord+13
+OBJREC = re.compile(rb'\xa5\x04\x85(.)\xa5\x05\x85(.)', re.S)
+# EVTActFun: LDA ObjAnimListLo,X / STA $04 / LDA ObjAnimListHi,X / STA $05 / LDA ObjAnimFrame,X / TAY / LDA ($04),Y
+ANIMVARS = re.compile(rb'\xbd(..)\x85\x04\xbd(..)\x85\x05\xbd(..)\xa8\xb1\x04', re.S)
+# Frames a sub-game draws with DrawSpriteByIndex from a number it works out (calls with LDA #frame are found
+# in the code). ('var', address, steps): every LDA #n / STA address of the sub-game gives frames n .. n+steps-1;
+# ('table', address, entries): the bytes of a table; ('range', first, last).
+ENGINE_INDEX_FRAMES = {
+    'Butterfly Catch': [
+        ('var', 0x062B, 2, 'creature 1: ButterflyCatchSetFrame1 ($A83F) stores the base frame by direction in $062B, Animate1 ($A884) alternates $062C between it and the next; drawn at $A770 and $B675'),
+        ('var', 0x063F, 2, 'creature 2: base frame in $063F ($AA18-$AA38), Animate2 ($AA3C); drawn at $A921 and $B6BD'),
+        ('var', 0x0653, 2, 'creature 3: base frame in $0653 ($ABD2-$ABF2), Animate3 ($ABF6); drawn at $AADA and $B705'),
+        ('var', 0x0667, 2, 'creature 4: base frame in $0667 ($AD8F-$ADAF), Animate4 ($ADB3); drawn at $AC96 and $B74D'),
+        ('var', 0x067B, 2, 'creature 5: base frame in $067B ($AF4E-$AF6E), Animate5 ($AF72); drawn at $AE54 and $B795'),
+        ('var', 0x06CB, 3, 'the net: ButterflyCatchSetNetFrame ($B1BA) stores the base frame by direction in $06CB, AnimateNet ($AFED) steps $06CC through three frames; drawn at $AFE9 and $B7B1'),
+        ('range', 0x35, 0x3E, 'status digits: LDA #$35 / CLC / ADC digit at $B934, $B94D and $B966 (frames $3D and $3E are also drawn by number)')],
+    'Bird Droppings': [
+        ('table', 0xBB9B, 10, 'score digits: LDA $BB9B,Y / JSR DrawSpriteByIndex at $BB0E-$BB38, Y a decimal digit')],
+}
+
+class EngineSubGames:
+    """Which sub-game of the shared engine shows which sprite frame, and with which sprite size, read from
+    the code. The sub-game number picks a program bank and entry (StartSubGame). Sprite size: PPUCTRL bit 5
+    of the value the sub-game stores in PpuCtrlCopy ($18), or the kernel's own value when it stores none.
+    Frames: (1) objects: InitObject takes the program bank and the frame bank of an object from its spawn
+    record; EVTCVTFun reads the object type table at $A001 of the program bank (type -> animation groups ->
+    sets -> actions; an action record holds handler, ticks, frame count, four bytes and the frame list),
+    and EVTActFun is the only code that sets an object's frame, from that list. The (program bank, frame
+    bank) pair of a sub-game comes from its SpawnPauseObject entry and from the LDA #/STA pairs that fill
+    spawn records in its code. (2) DrawSpriteByIndex calls in the sub-game's code, with the frame bank the
+    sub-game maps at $8000.
+    Two things an object handler does to its own animation are followed, because they reach frames the
+    action record's count leaves out: a handler that stores ObjAnimFrame itself, with list bytes between
+    the counted list and the handler (Go Ball's lives display: three frames, count 1), and a handler that
+    stores the address of another frame list in ObjAnimListLo/Hi (Spin Ball's ball in its other modes)."""
+    def __init__(self, rom, mod, F):
+        self.rom = rom; self.mod = mod; self.F = F
+        self.fixed = mod['fixed'][0] * 0x2000
+        self.ok = self._find()
+
+    def bank(self, b): return self.mod['start'] + b * 0x2000        # file offset of engine bank b (0-15)
+
+    def _find(self):
+        rom, fx = self.rom, self.fixed
+        seg = rom[fx:fx + 0x4000]
+        m = STARTSUB.search(seg)
+        if not m: self.why = 'StartSubGame not in the known form'; return False
+        tb = (m.group(2)[0] | m.group(2)[1] << 8) - 0xC000
+        n = (tb - m.end()) // 2
+        if n != len(SUBGAMES): self.why = 'StartSubGame: %d entries, %d expected' % (n, len(SUBGAMES)); return False
+        self.main = [seg[m.end() + 2 * i] | seg[m.end() + 2 * i + 1] << 8 for i in range(n)]
+        self.code = list(seg[tb:tb + n])
+        subvar, jta = m.group(1), m.group(3)
+        # sprite size
+        self.ctrl_default = sorted(set(x.group(1)[0] for x in re.finditer(rb'\xa9(.)\x85\x18', seg, re.S)))
+        self.ctrl = {}
+        for b in sorted(set(self.code)):
+            for x in re.finditer(rb'\xa9(.)\x85\x18', rom[self.bank(b):self.bank(b) + 0x2000], re.S):
+                o = self.owner(b, 0xA000 + x.start())
+                if o is not None: self.ctrl.setdefault(o, []).append((0xA000 + x.start(), x.group(1)[0]))
+        # SpawnPauseObject
+        self.pause = {}
+        for x in re.finditer(re.escape(b'\xa5' + subvar + b'\x29\x0f\x20' + jta), seg, re.S):
+            if x.start() == m.start() + 13: continue
+            ws = [seg[x.end() + 2 * i] | seg[x.end() + 2 * i + 1] << 8 for i in range(n)]
+            if not all(0xC000 <= w <= 0xFFFF for w in ws): continue
+            ent = {}
+            for i, w in enumerate(ws):
+                q = PAUSEREC.match(seg, w - 0xC000)
+                if q: ent[i] = tuple(g[0] for g in q.groups())
+                elif seg[w - 0xC000] != 0x60: ent = None; break
+            if ent: self.pause = ent; self.pause_table = 0xC000 + x.end(); break
+        q = OBJREC.search(seg)
+        if not q or not self.pause: self.why = 'SpawnPauseObject not in the known form'; return False
+        r12, r13 = q.group(1), q.group(2)
+        self.pairs = {}                         # sub-game: {(program bank, frame bank): [evidence]}
+        for i, (ty, pro, fb, at) in self.pause.items():
+            self.pairs.setdefault(i, {}).setdefault((pro, fb), []).append('SpawnPauseObject entry %d ($%04X): type $%02X' % (i, self.pause_table + 2 * i, ty))
+        for b in sorted(set(self.code)):
+            for x in re.finditer(rb'\xa9(.)' + re.escape(b'\x85' + r12) + rb'\xa9(.)' + re.escape(b'\x85' + r13), rom[self.bank(b):self.bank(b) + 0x2000], re.S):
+                o = self.owner(b, 0xA000 + x.start())
+                if o is not None:
+                    self.pairs.setdefault(o, {}).setdefault((x.group(1)[0], x.group(2)[0]), []).append('spawn record filled at $%04X (bank $%02X)' % (0xA000 + x.start(), self.bank(b) >> 13))
+        # DrawSpriteByIndex and the bank its callers map at $8000
+        x = ANIMVARS.search(seg)
+        self.animvars = x.groups() if x else None       # ObjAnimListLo, ObjAnimListHi, ObjAnimFrame
+        x = SPRINDEX.search(seg); y = OBJBANK.search(seg)
+        self.sprindex = 0xC000 + x.start() if x else None
+        self.bank8000 = y.group(1) if y else None
+        return True
+
+    def ram_template(self, a):
+        """[(sub-game, bank, CPU address, length)]: CopyMemory calls that fill RAM address a (LDA #/STA $04, $05: source; $02, $03: a; $06: length)"""
+        out = []
+        for b in sorted(set(self.code)):
+            for x in re.finditer(rb'\xa9(.)\x85\x04\xa9(.)\x85\x05' + re.escape(bytes([0xA9, a & 0xFF, 0x85, 0x02, 0xA9, a >> 8, 0x85, 0x03])) + rb'\xa9(.)\x85\x06',
+                                 self.rom[self.bank(b):self.bank(b) + 0x2000], re.S):
+                out.append((self.owner(b, 0xA000 + x.start()), self.bank(b) >> 13, x.group(1)[0] | x.group(2)[0] << 8, x.group(3)[0]))
+        return out
+
+    def owner(self, b, a):
+        """sub-game whose code holds address a of code bank b: the one with the nearest entry at or below a"""
+        c = [(self.main[i], i) for i in range(len(self.main)) if self.code[i] == b and self.main[i] <= a]
+        return max(c)[1] if c else None
+
+    def region(self, i):
+        """(file offset, CPU address, length) of sub-game i's code: from its entry to the next sub-game's entry in the bank"""
+        nxt = [self.main[j] for j in range(len(self.main)) if self.code[j] == self.code[i] and self.main[j] > self.main[i]]
+        end = min(nxt) if nxt else 0xC000
+        return self.bank(self.code[i]) + self.main[i] - 0xA000, self.main[i], end - self.main[i]
+
+    def size(self, i):
+        """('8x8' | '8x16' | None, evidence)"""
+        w = self.ctrl.get(i, [])
+        vals = sorted(set(v for _, v in w))
+        if len(set(v & 0x20 for v in vals)) == 1:
+            return ('8x16' if vals[0] & 0x20 else '8x8',
+                    'stores %s in PpuCtrlCopy at %s (bank $%02X)' % (', '.join('$%02X' % v for v in vals), ', '.join('$%04X' % a for a, _ in w), self.bank(self.code[i]) >> 13))
+        if not w and len(set(v & 0x20 for v in self.ctrl_default)) == 1:
+            return ('8x16' if self.ctrl_default[0] & 0x20 else '8x8',
+                    'stores no value of its own in PpuCtrlCopy: keeps the kernel\'s %s (StateMajor0/3, fixed bank)' % ', '.join('$%02X' % v for v in self.ctrl_default))
+        return None, 'PPUCTRL values %s: sprite size not settled' % ['$%02X' % v for v in vals]
+
+    def object_types(self, b):
+        """{type: {frame: [action record CPU addresses]}} of the object type table at $A001 of engine bank b"""
+        rom = self.rom; base = self.bank(b)
+        w = lambda a: rom[base + a - 0xA000] | rom[base + a - 0x9FFF] << 8
+        def words(a):
+            r = []; lim = None
+            while (lim is None or a < lim) and len(r) < 128:
+                v = w(a)
+                if not 0xA000 <= v < 0xBFF8: break
+                r.append(v)
+                if v > a: lim = v if lim is None else min(lim, v)
+                a += 2
+            return r
+        out = {}; recs = {}; bounds = set(self.main[i] for i in range(len(self.main)) if self.code[i] == b)
+        for ti, t in enumerate(words(0xA001)):
+            bounds.add(t)
+            for g in words(t):
+                bounds.add(g)
+                for st in words(g):
+                    bounds.add(st)
+                    for rec in words(st):
+                        n = rom[base + rec - 0xA000 + 3]
+                        if not 1 <= n <= 64 or rec + 8 + n > 0xC000: continue
+                        recs.setdefault(rec, set()).add(ti); bounds.update((rec, w(rec)))
+        for rec, types in recs.items():
+            n = rom[base + rec - 0xA000 + 3]; h = w(rec)
+            fl = list(rom[base + rec - 0xA000 + 8:base + rec - 0xA000 + 8 + n])
+            if self.animvars and 0xA000 <= h < 0xC000:
+                end = min([x for x in bounds if x > h] or [0xC000])
+                code = rom[base + h - 0xA000:base + end - 0xA000]
+                lo, hi, pos = self.animvars
+                # the handler picks the list position itself: the list runs on to the handler
+                if rec + 8 + n < h <= rec + 8 + n + 16 and not any(rec + 8 + n <= x < h for x in bounds) and b'\x9d' + pos in code[:64]:
+                    fl += list(rom[base + rec - 0xA000 + 8 + n:base + h - 0xA000])
+                # the handler points the object at another list of the same length
+                for x in re.finditer(rb'\xa9(.)\x9d' + re.escape(lo) + rb'\xa9(.)\x9d' + re.escape(hi), code, re.S):
+                    a = x.group(1)[0] | x.group(2)[0] << 8
+                    if 0xA000 <= a and a + n <= 0xC000: fl += list(rom[base + a - 0xA000:base + a - 0xA000 + n])
+            for ti in types:
+                for f in fl:
+                    if f != 0xFF: out.setdefault(ti, {}).setdefault(f, []).append(rec)
+        return out
+
+    def uses(self, tables):
+        """{(frame bank 0-15, frame): [(sub-game, evidence)]}; tables: {frame bank: frames in its table}.
+        Also self.notes: things that could not be placed."""
+        rom = self.rom; use = {}; self.notes = []
+        def add(fb, f, i, why):
+            if f < tables.get(fb, 0):
+                use.setdefault((fb, f), [])
+                if (i, why) not in use[(fb, f)]: use[(fb, f)].append((i, why))
+                return True
+            return False
+        for i in range(len(self.main)):
+            for (pro, fb), ev in sorted(self.pairs.get(i, {}).items()):
+                for ty, fr in sorted(self.object_types(pro).items()):
+                    for f in sorted(fr):
+                        if not add(fb, f, i, 'object type %d of bank $%02X (animation at %s)' % (ty, self.bank(pro) >> 13, ', '.join('$%04X' % r for r in sorted(set(fr[f]))[:4]))):
+                            self.notes.append('object type %d of bank $%02X lists frame %d, past the %d entries of frame bank $%02X (%s): not a frame of that bank' % (
+                                ty, self.bank(pro) >> 13, f, tables.get(fb, 0), self.bank(fb) >> 13, SUBGAMES[i]))
+            if self.sprindex is None: continue
+            fo, cpu, n = self.region(i)
+            seg = rom[fo:fo + n]
+            call = bytes([0x20, self.sprindex & 0xFF, self.sprindex >> 8])
+            calls = [x.start() for x in re.finditer(re.escape(call), seg)]
+            if not calls: continue
+            fbs = sorted(set(x.group(1)[0] for x in re.finditer(rb'\xa9(.)' + re.escape(b'\x85' + self.bank8000) + rb'\x20', seg, re.S))) if self.bank8000 else []
+            if len(fbs) != 1:
+                self.notes.append('%s calls DrawSpriteByIndex but maps frame banks %s at $8000: its frames are not placed' % (SUBGAMES[i], fbs)); continue
+            fb = fbs[0]
+            for c in calls:
+                if c >= 2 and seg[c - 2] == 0xA9:
+                    add(fb, seg[c - 1], i, 'LDA #$%02X / JSR DrawSpriteByIndex at $%04X (bank $%02X)' % (seg[c - 1], cpu + c - 2, self.bank(self.code[i]) >> 13))
+            for kind, a, b, why in ENGINE_INDEX_FRAMES.get(SUBGAMES[i], []):
+                if kind == 'var':
+                    fr = sorted(set(x.group(1)[0] + k for x in re.finditer(rb'\xa9(.)' + re.escape(bytes([0x8D, a & 0xFF, a >> 8])), seg, re.S) for k in range(b)))
+                elif kind == 'table':
+                    fr = list(rom[self.bank(self.code[i]) + a - 0xA000:self.bank(self.code[i]) + a - 0xA000 + b])
+                else:
+                    fr = list(range(a, b + 1))
+                for f in fr: add(fb, f, i, 'DrawSpriteByIndex: ' + why)
+        return use
 
 # ---------------------------------------------------------------- scrolling maps (LoadMap)
 
@@ -1441,22 +1709,11 @@ def extract_shooters(rom, mod, d, what, png, files, sheets):
         out.append(ent)
     return out
 
-ENGINE_SPRITE_SIZE = {
-    'Bandit Racer': ('8x16', 'keeps the $A0 StateMajor0 sets (bank $1E $C1DC)'),
-    'Motor Rally': ('8x16', 'keeps $A0 from StateMajor0; MotorRallyScrollHorizon only flips bit 0'),
-    'River Racing': ('8x8', 'RiverRacingState1 LDA #$88 (bank $14 $A69D)'),
-    'Butterfly Catch': ('8x8', 'ButterflyCatchState0 LDA #$88 (bank $18 $A03E)'),
-    'Pipelines': ('8x8', 'PipelinesState1 LDA #$88 (bank $19 $A593)'),
-    'Bird Droppings': ('8x16', 'BirdDroppingsState0 LDA #$A8 (bank $11 $B551)'),
-    'Go Ball': ('8x16', 'GoBallState1 LDA #$A8 (bank $18 $BA33)'),
-    'Spin Ball': ('8x8', 'SpinBallState1 LDA #$88 (bank $1B $A952)'),
-}
-# frame banks and the sub-games that draw from them (data/banks/engine10.txt and emulator runs)
-ENGINE_FRAME_BANKS = {0x10: ['Motor Rally', 'River Racing', 'Bird Droppings'], 0x12: ['Bandit Racer', 'Pipelines'],
-                      0x17: ['Butterfly Catch', 'Go Ball'], 0x1A: ['Spin Ball']}
-ENGINE_SPRITE_NOTE = ('Air War and Aero Engine draw their sprites with their own routines: see shooter_sprites. Frame banks '
-                      'shared by sub-games with 8x8 and 8x16 sprites are drawn in both sizes (subfolders 8x8 and 8x16); '
-                      'which frames each sub-game shows is not worked out, so one of the two pictures of a frame is the one a game shows.')
+ENGINE_SPRITE_NOTE = ('Air War and Aero Engine draw their sprites with their own routines: see shooter_sprites. The other '
+                      'sub-games share four frame banks; each frame is written once, in the sprite size of the sub-game whose code '
+                      'shows it (sub_games: size and frame banks as read from the code; a frame\'s used_by says what shows it), in a '
+                      'folder per sub-game. Frames that no object and no DrawSpriteByIndex call shows are in no_object, in both '
+                      'sizes. Frames the games build in RAM are listed in frames_built_in_ram and not drawn.')
 
 def module_sprite_sizes(rom, mod, tmpl):
     """sprite sizes the module's code can set: PPUCTRL shadow immediates, and (second kernel build)
@@ -1523,14 +1780,20 @@ def extract_module(rom, mod, out, what, wav=False, log=print):
                 write_json(os.path.join(d, 'palettes/stage_%02d.json' % k), pj); files.append('palettes/stage_%02d.json' % k)
                 ent['palette_png'] = 'palettes/stage_%02d.png' % k
             ent['screens'] = []
-            for a, n, fo in t.screens(rec):
+            for sn, (a, n, fo) in enumerate(t.screens(rec)):
+                se = dict(ppu='$%04X' % a if a is not None else None, screen=n)
+                if a is None:
+                    se['not_loaded'] = ('screen %d of a layout 3 stage (four screens): this module\'s DrawStageNametables copies only the first '
+                                        'to a nametable; the game takes blocks of tiles and their attribute bits from the others '
+                                        '(QueueScreenBlock). Drawn with the stage\'s CHR banks and palette and its own attribute bytes' % (sn + 1))
                 if fo is None:
-                    ent['screens'].append(dict(ppu='$%04X' % a, screen=n, skipped='screen address past the $8000 bank')); continue
+                    se['skipped'] = 'screen address past the $8000 bank'; ent['screens'].append(se); continue
                 nt = rom[fo:fo + 0x400]
-                rel = 'stages/stage_%02d_nt%04X.png' % (k, a)
+                rel = 'stages/stage_%02d_nt%04X.png' % (k, a) if a is not None else 'stages/stage_%02d_sheet%d.png' % (k, sn)
                 if 'stages' in what:
                     png(rel, 256, 240, v.render_nametable(nt))
-                ent['screens'].append(dict(ppu='$%04X' % a, screen=n, rom=hexo(fo), png=rel if 'stages' in what else None))
+                se.update(rom=hexo(fo), png=rel if 'stages' in what else None)
+                ent['screens'].append(se)
                 if 'tiles' in what:
                     for i in range(960):
                         ab = nt[0x3C0 + (i // 32 >> 2) * 8 + (i % 32 >> 2)]
@@ -1545,6 +1808,12 @@ def extract_module(rom, mod, out, what, wav=False, log=print):
                         sheets.page(v, p_, b4, ('stage', k), 'background')
             sl.append(ent)
         idx['stages'] = sl
+        if t.layouts:
+            idx['stage_layouts'] = dict(
+                note='screens DrawStageNametables copies for each value of the layout field (bits 0-1 of record byte 0), read from the routine: '
+                     'screen offset from the record\'s first screen and nametable address',
+                layouts={str(lay): [dict(screen_offset=o, ppu='$%04X' % a) for o, a in t.layouts[lay]] for lay in range(4)},
+                screens_per_layout=list(LAYOUT_SCREENS))
         if isinstance(t, Engine):
             idx['stages_note'] = 'shared engine LoadStage (bank $1E $C35C), table at $C001; only stages 3-6 are loaded by a sub-game'
     # ---- sprites
@@ -1564,25 +1833,65 @@ def extract_module(rom, mod, out, what, wav=False, log=print):
             if isinstance(t, Engine):
                 sp['note'] = ENGINE_SPRITE_NOTE
             seenpal = {}
+            G = use = None
+            if isinstance(t, Engine):
+                G = EngineSubGames(rom, mod, F)
+                first_bank = mod['start'] // 0x2000
+                if G.ok:
+                    use = G.uses({bb - first_bank: len(F.frames(bb)) + len(F.ram_frames[bb]) for bb in F.banks})
+                    sp['sub_games'] = [dict(sub_game=i, name=SUBGAMES[i], code_bank='$%03X' % (first_bank + G.code[i]), entry='$%04X' % G.main[i],
+                                            sprite_size=G.size(i)[0], sprite_size_evidence=G.size(i)[1],
+                                            object_banks=[dict(program_bank='$%03X' % (first_bank + pro), frame_bank='$%03X' % (first_bank + fb), evidence=ev[:3] + (['and %d more' % (len(ev) - 3)] if len(ev) > 3 else []))
+                                                          for (pro, fb), ev in sorted(G.pairs.get(i, {}).items())]) for i in range(len(SUBGAMES))]
+                    if G.notes: sp['frame_use_notes'] = G.notes
+                else:
+                    sp['frame_use_notes'] = ['frames not sorted by sub-game (%s): every frame is written in both sprite sizes' % G.why]
             for b in F.banks:
                 frs = F.frames(b)
                 bk = b if b is not None else F.resolve(None, F.table) // 0x2000
+                # groups of a bank: (label, folder under the bank, sizes, evidence, frame numbers or None for all, sub-games)
                 if isinstance(t, Engine):
-                    users = ENGINE_FRAME_BANKS.get(bk, [])
-                    modes = sorted(set(ENGINE_SPRITE_SIZE[u][0] for u in users))
-                    why = '; '.join('%s: %s (%s)' % (u, ENGINE_SPRITE_SIZE[u][0], ENGINE_SPRITE_SIZE[u][1]) for u in users)
-                    if not modes: modes = ['8x8', '8x16']; why = 'no sub-game known to use this bank'
+                    groups = []
+                    if use is None:
+                        groups.append((None, '', ['8x8', '8x16'], 'not sorted by sub-game', None, []))
+                    else:
+                        fb = b - first_bank; by = {}
+                        for k, f, rec in frs:
+                            by.setdefault(tuple(sorted(set(i for i, _ in use.get((fb, k), [])))), []).append(k)
+                        for users in sorted(by, key=lambda u: (not u, u)):
+                            if not users:
+                                groups.append(('no object', 'no_object', ['8x8', '8x16'],
+                                               'in no animation list of the sub-games\' object tables and drawn by no DrawSpriteByIndex call: nothing tells '
+                                               'the sprite size, so both are written', by[users], []))
+                                continue
+                            sz = sorted(set(G.size(i)[0] or '?' for i in users))
+                            groups.append((' / '.join(SUBGAMES[i] for i in users), '_'.join(SUBGAMES[i].lower().replace(' ', '_') for i in users),
+                                           sz if '?' not in sz else ['8x8', '8x16'], '; '.join('%s %s' % (SUBGAMES[i], G.size(i)[1]) for i in users),
+                                           by[users], [SUBGAMES[i] for i in users]))
+                        for k, a in F.ram_frames[b]:
+                            us = use.get((fb, k), []); tp = G.ram_template(a)
+                            sp.setdefault('frames_built_in_ram', []).append(dict(
+                                bank='$%03X' % bk, frame=k, table_entry='$%04X' % a,
+                                sub_games=sorted(set(SUBGAMES[i] for i, _ in us) | set(SUBGAMES[i] for i, _, _, _ in tp if i is not None)), used_by=[w for _, w in us],
+                                copied_from=[dict(bank='$%03X' % b_, cpu='$%04X' % c_, length=n_, rom=hexo(b_ * 0x2000 + c_ - 0xA000)) for _, b_, c_, n_ in tp],
+                                not_drawn='the table entry points to RAM $%04X: the game copies a frame record there and writes tile numbers into it as it '
+                                          'plays (score, time, lives), so the frame has no fixed picture' % a))
                 else:
-                    size, why = sprite_mode(frs, b, sizes); modes = [size]
-                for size in modes:
+                    size, why = sprite_mode(frs, b, sizes)
+                    groups = [(None, '', [size], why, None, [])]
+                for label, folder, modes, why, members, subs in groups:
+                  for size in modes:
                     # sprites come from the pattern table at $1000 (PPUCTRL bit 3, set by every module), where
                     # SetObjectChrBanks maps the frame's CHR; 8x16 sprites take even tile numbers from $0000
                     ctrl = 0x08 | (0x20 if size == '8x16' else 0)
-                    bdir = 'sprites/bank_%03X' % bk + ('/' + size if len(modes) > 1 else '')
+                    bdir = '/'.join(x for x in ('sprites/bank_%03X' % bk, folder, size if len(modes) > 1 else '') if x)
                     bent = dict(bank='$%03X' % bk, table=hexo(F.resolve(b, F.table)), sprite_size=size, sprite_size_evidence=why, frames=[])
-                    if isinstance(t, Engine): bent['sub_games'] = [u for u in ENGINE_FRAME_BANKS.get(bk, []) if ENGINE_SPRITE_SIZE[u][0] == size]
+                    if isinstance(t, Engine):
+                        bent['sub_games'] = subs
+                        if label: bent['group'] = label
                     items = []
                     for k, f, rec in frs:
+                        if members is not None and k not in members: continue
                         regs = F.sprite_regs(rec['chr'])
                         prr, known = F.palette_ram(rec['pals'], rom)
                         v = Video(rom, F.r2010, regs + [0, 0], getattr(t, 'r2018', 0), getattr(t, 'r201a', 0), getattr(t, 'r4100', 0), ctrl, palram=prr)
@@ -1608,6 +1917,8 @@ def extract_module(rom, mod, out, what, wav=False, log=print):
                             pieces=[dict(y=(y - 256 if y > 127 else y), x=(x - 256 if x > 127 else x), tile='$%02X' % tl, attr='$%02X' % a,
                                          palette=a & 3, hflip=bool(a & 0x40), vflip=bool(a & 0x80), behind=bool(a & 0x20), chr_page_bits=(a >> 2) & 7 if F.r2010 & 0x08 else None)
                                     for y, x, tl, a in rec['pieces']], png=rel if 'sprites' in what else None)
+                        if use is not None and members is not None:
+                            fe['used_by'] = [w_ for _, w_ in use.get((b - first_bank, k), [])]
                         if skip:
                             fe['pieces_not_drawn'] = skip
                             fe['pieces_not_drawn_why'] = ('8x16 sprite with an even tile number: its pattern comes from the background CHR banks of whatever stage is on screen'
@@ -1662,6 +1973,17 @@ def extract_module(rom, mod, out, what, wav=False, log=print):
     # ---- music
     if 'music' in what:
         idx['music'] = extract_music(rom, mod, d, wav, files, log)
+    # a frame bank's folder holds only this run's pictures: frame and sheet PNGs that an earlier run left there
+    # under another path (the shared engine's frames used to be sorted by sprite size only) are removed
+    if 'sprites' in what:
+        mine = set(files)
+        for bd in sorted(set(f.split('/')[1] for f in files if f.startswith('sprites/bank_'))):
+            top = os.path.join(d, 'sprites', bd)
+            for dp, dn, fn in os.walk(top, topdown=False):
+                for f in fn:
+                    if re.fullmatch(r'frame_\d{3}\.png|sheet\.png', f) and os.path.relpath(os.path.join(dp, f), d).replace(os.sep, '/') not in mine:
+                        os.remove(os.path.join(dp, f))
+                if dp != top and not os.listdir(dp): os.rmdir(dp)
     idx['files'] = sorted(files)
     # keep what an earlier run with other --what kinds wrote
     ip = os.path.join(d, 'index.json')
@@ -1953,12 +2275,15 @@ def html_index(out, idxs):
             h.append('<p>Stage %d (record %s, palette %s)<br>' % (st['stage'], st['record'], st['palette']))
             if st.get('palette_png'): h.append('<img src="%s/%s"><br>' % (m, st['palette_png']))
             for sc in st['screens']:
-                if sc.get('png'): h.append('<img src="%s/%s" title="%s screen %d">' % (m, sc['png'], sc['ppu'], sc['screen']))
+                if sc.get('png'): h.append('<img src="%s/%s" title="%s screen %d">' % (m, sc['png'], sc['ppu'] or 'not loaded: block sheet,', sc['screen']))
             h.append('</p>')
         if i.get('tiles'):
             h.append('<p>Tile sheets:<br>' + ''.join('<img src="%s/%s" title="%s %s">' % (m, t['png'], t['rom'], t['format']) for t in i['tiles']) + '</p>')
         for b in i.get('sprites', {}).get('banks', []):
-            if b.get('sheet'): h.append('<p>Sprite frames, bank %s (%d frames, %s):<br><img src="%s/%s"></p>' % (b['bank'], len(b['frames']), b['sprite_size'], m, b['sheet']))
+            if b.get('sheet'): h.append('<p>Sprite frames, bank %s%s (%d frames, %s):<br><img src="%s/%s"></p>' % (
+                b['bank'], ', ' + e(b['group']) if b.get('group') else '', len(b['frames']), b['sprite_size'], m, b['sheet']))
+        for r in i.get('sprites', {}).get('frames_built_in_ram', []):
+            h.append('<p>Bank %s frame %d (%s) not drawn: %s</p>' % (r['bank'], r['frame'], e(', '.join(r['sub_games']) or 'no object'), e(r['not_drawn'])))
         mp = i.get('maps', {})
         for me in mp.get('maps', []):
             h.append('<p>Map %d (%s%d x %d screens%s): %s<br><a href="%s/%s"><img src="%s/%s" style="max-height:600px"></a></p>' % (

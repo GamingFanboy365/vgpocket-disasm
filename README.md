@@ -268,14 +268,28 @@ two and a half minutes.
   stages no game loads) with their attributes, CHR banks and palettes. Compared with the
   emulator, 113 match exactly apart from cells the game redraws at run time; Flying Fish and
   Rainbows scroll bands of the screen mid-frame, so the extracted screen is the unscrolled one.
+  A stage record supplies one, two or four screens, and every one is written (198 pictures).
+  Which screens the loader copies to which nametable is read from each program's own loader:
+  most programs copy only the first screen of a four-screen stage and keep the other three in
+  ROM as sheets that the game copies blocks from. Get it Right's two stages keep their boards and
+  lettering that way and Bounce its lettering (`stage_NN_sheetK.png`, nine sheets); in the
+  emulator, all 20 boards of Get it Right match the sheets exactly.
 - **Palettes** as swatches and NES colour numbers. Colours use the RGB table of the emulator the
   project uses, so the PNGs compare pixel for pixel with its screenshots. No game uses the VT09's
   12-bit colour mode; its 4bpp and extended background and sprite modes are decoded.
 - **Tile sheets** for every CHR page a stage or sprite frame uses.
-- **Sprite frames** (2,510), assembled piece by piece as the games' DrawObject routine does it
+- **Sprite frames** (2,400), assembled piece by piece as the games' DrawObject routine does it
   (offsets, flips, palettes, 8x8 or 8x16 pieces), including frames no object shows. Checked
-  pixel for pixel against the emulator in 39 games. Where the shared engine's frame banks are
-  used by sub-games with different sprite sizes, both sizes are written.
+  pixel for pixel against the emulator in 39 games. The shared engine's four frame banks are
+  shared by sub-games with 8x8 and with 8x16 sprites: each frame a sub-game shows (220 of the
+  240) is written once, in a folder per sub-game and in that sub-game's sprite size. The size is read from the
+  PPUCTRL value the sub-game's code sets, and a frame belongs to the sub-game whose object
+  animation lists hold it or whose code draws it by number (`index.json` gives the evidence).
+  In the emulator, 144 of these frames came on screen in play, each in the sub-game and size
+  the tool gives it and exact in every sighting. Twenty frames that nothing shows are written in
+  both sizes (`no_object/`). Six entries of these frame tables point into RAM, where River
+  Racing, Pipelines, Go Ball and Spin Ball build their score and status displays as they play:
+  they are listed in `index.json`, not drawn.
 - **Music**: one NSF per program (as `tools/makensf.py`) and, with `--wav`, each track rendered
   to a WAV by running the game's sound driver into a simple 2A03 model. The WAVs follow the
   music closely but are not sample-exact; the NSF is the faithful version.
@@ -292,9 +306,7 @@ two and a half minutes.
 - **Air War and Aero Engine sprites** (170 frames), drawn with each object's CHR bank and colours
   as the game pairs them (enemies from their wave records), checked against the emulator.
 
-The menu draws no sprites: its cursors are background tiles already in its screens. Not worked
-out yet: which of the shared engine's sprite frames are 8x8 and which 8x16, so both sizes are
-still written for the banks two sub-games share.
+The menu draws no sprites: its cursors are background tiles already in its screens.
 
 The script refuses to write anywhere in the repository except `build/`, which is gitignored.
 Its output is the games' copyrighted data: do not commit or share it.
