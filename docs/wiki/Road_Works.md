@@ -12,19 +12,19 @@
 
 ## Gameplay
 
-The playing field is a green grid of 10 by 10 squares in an orange frame. A white camper van stands on a short piece of road in the top-left corner, and a small house with a road leading to it stands in the bottom-right corner. Some squares hold a palm tree or a rock, and a few pieces of road are already laid in the field at the start. The puzzle is apparently to lay a road from the van to the house.
+The playing field is a green grid of 10 by 10 squares in an orange frame. A white camper van stands on a short piece of road in the top-left corner, and a small house with a road leading to it stands in the bottom-right corner. Some squares hold a palm tree or a rock, and a few pieces of road are already laid in the field at the start. The puzzle is to lay a road from the van to the house. There are ten levels; after the tenth the first one comes again and the score is kept.
 
 A bar below the field shows the road pieces available, each with a count: four kinds of bend, a horizontal straight, a vertical straight and a shovel. At the start of the level the counts run up from 0 to their values (**4**, **2**, **2**, **3**, **3**, **4** and **9** in level 1). A yellow bulldozer moves over the field and the rest of the screen, apparently as the cursor. In one recording a bend was placed in the field, its count went down by one and the score fell from **005000** to **004900**; later the piece was gone again and the count was back to its old value.
 
 ## Screens
 
 - **Start:** an orange crane with a hook standing in a triangle of road with green grass inside, on a background of pink, white and yellow stripes. No title text is shown. A starts the game; Start does nothing on this screen.
-- **Demonstration:** if no button is pressed, the title gives way after a few seconds to a demonstration on a different field from level 1, with the counts **1**, **0**, **0**, **0**, **8**, **8** and **9** in the piece bar. Road pieces are laid one by one by themselves, down the left side of the field from the van and then along the bottom towards the house, while the time counts up and the score goes down (from **005000** to **003200** by 35 seconds). The title then returns and the cycle repeats. Pressing A or B during the demonstration goes back to the title; one frame of scrambled tiles is shown during the switch.
+- **Demonstration:** if no button is pressed, the title gives way after a few seconds to a demonstration on a different field from level 1, with the counts **1**, **0**, **0**, **0**, **8**, **8** and **9** in the piece bar. Road pieces are laid one by one by themselves, down the left side of the field from the van and then along the bottom towards the house, while the time counts up and the score goes down (from **005000** to **003200** by 35 seconds). The road is never finished: the last pieces land one square too far left, so it ends one square before the house with one straight left in the bar, and the cursor then presses **EXIT**. The title then returns and the cycle repeats. Pressing A or B during the demonstration goes back to the title; one frame of scrambled tiles is shown during the switch.
 - **Play:** the field on the right, the information panel on the left and the piece bar below.
 
-| ![Demonstration, road nearly finished](../../wiki/images/Road_Works_demo.png) |
-|---|
-| Demonstration, road nearly finished |
+| ![Demonstration, road nearly finished](../../wiki/images/Road_Works_demo.png) | ![End of the demonstration: the square before the house is empty and the cursor is on EXIT](../../wiki/images/Road_Works_demo_end.png) |
+|---|---|
+| Demonstration, road nearly finished | End of the demonstration: the square before the house is empty and the cursor is on EXIT |
 
 ## Status bar
 

@@ -72,10 +72,14 @@ the pages above describe them.
 |---|---|
 | $4112, $4113 | `LcdInit` ($C92E in the menu) and `LcdSendByte` ($C94D) shift bytes out through $4112 bit 7, strobing $4113, to set up the LCD controller. The menu sends $0A and $AE. |
 | $412C bit 7 | A button or switch input; the menu acts when it changes (menu bank $3C, $8D20-$8DDB). |
-| $411C | The menu writes $04 here after that input changes, then spoils its warm-boot signature. This is most likely the power-off control; the emulator does not model it. |
+| $411C | The menu and every game write $04 here after that input changes, and after three minutes without a button (below), then spoil the warm-boot signature. This is most likely the power-off control. The emulator ignores the write, and its effect has not been observed on hardware. |
 
-The menu also keeps an idle counter at $0FF2/$0FF3 that any button press resets, apparently for
-automatic switch-off.
+The menu and every game (in the sound driver's bank, e.g. Globs $8D70) keep an idle counter at
+$0FF2/$0FF3 that any held button resets. When it reaches the limit in $0FF6/$0FF7, which the menu sets to
+$2A30 (10,800 frames, three minutes), the code writes $04 to $411C and spoils the warm-boot signature, as
+after a press of the power button: apparently an automatic switch-off. In the emulator the menu, Globs,
+Rainbows, Sky Fighter and Road Works all did this when left alone; there the write has no effect and the
+game simply goes on.
 
 ## Warm boot
 

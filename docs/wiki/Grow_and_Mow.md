@@ -40,7 +40,7 @@ A green strip at the top of the screen:
 
 ## Later stages
 
-The game has nine stages. The stage number is kept in $057A; after the last stage, when it reaches 10, the game draws an ending ($A655) and goes back to the title. Random play never finished stage 1, so stages 2-9 were seen by making the game start at a later stage (the `LDA #$01` at $A5CE, file offset $3665CF, changed to 2-9).
+The game has nine stages. The stage number is kept in $057A; after the last stage, when it reaches 10, the game draws an ending ($A655) and goes back to the title. Play with scripted input mowed all nine lawns in the unmodified game without losing a life. A finished lawn gives 100 points and one point for each unit of time left. The pictures of stages 2-9 below were made by making the game start at a later stage (the `LDA #$01` at $A5CE, file offset $3665CF, changed to 2-9).
 
 The clock starts at **100** in stages 1-3, **070** in stages 4-6 and **050** in stages 7-9 (table at $AE7A). The gardens of stages 2-9 come in three layouts, each used again three stages later:
 
@@ -54,9 +54,9 @@ The rain cloud was seen in stage 3.
 |---|---|---|
 | Stage 2 | Stage 3, with the rain cloud | Stage 4 |
 
-| ![Stage 9](../../wiki/images/Grow_and_Mow_level_9.png) |  |  |
+| ![Stage 9](../../wiki/images/Grow_and_Mow_level_9.png) | ![Stage 9 completely mown](../../wiki/images/Grow_and_Mow_stage_9_mown.png) |  |
 |---|---|---|
-| Stage 9 |  |  |
+| Stage 9 | Stage 9 completely mown |  |
 
 ## Graphics not seen in testing
 
@@ -64,7 +64,7 @@ About 1.9 KB of the game's tiles were never displayed in testing. The game's cod
 
 Used, but not reached in testing:
 
-- **GAME OVER**, **PASS** and **VICTORY** in the orange lettering of **FALL** (32 background tiles in $3635A0-$363EFF; the other letters are shared with **FALL**). All four words are stored on the screen the game copies its lawn pieces from, and the game copies the one it needs to the middle of the lawn: **PASS** when a level is finished, **GAME OVER** when the clock runs out with no lives left, and **VICTORY** after level 10. Only **FALL** was seen.
+- **GAME OVER**, **PASS** and **VICTORY** in the orange lettering of **FALL** (32 background tiles in $3635A0-$363EFF; the other letters are shared with **FALL**). All four words are stored on the screen the game copies its lawn pieces from, and the game copies the one it needs to the middle of the lawn: **PASS** when a level is finished, **GAME OVER** when the clock runs out with no lives left, and **VICTORY** after the ninth and last lawn. The recordings only showed **FALL**.
 
 Unused:
 

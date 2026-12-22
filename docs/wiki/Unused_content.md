@@ -24,6 +24,10 @@ No other unused game exists as a separate program: every part of the ROM belongs
 - **[Smart Monkey](Smart_Monkey.md)**: a title screen with the two monkeys and a **1PLAYER** / **2PLAYERS** choice, kept as stage 1. The routine that shows it ($C2C9) is never called, so the game's two-player mode, which the main loop still checks for, can't be reached. A three-byte patch shows it.
 
 - **[Ricochet](Ricochet.md)**: an opening for each level that nothing calls: the pink brick and the red ball cross the bottom of the screen and **START** appears. Three brick faces stored beside the game's lettering are never copied to the screen.
+- **[Motor Rally](Motor_Rally.md)**: code for curves and hills that runs on every frame, but whose control bytes are never written, so every road is straight and flat. With the bytes set by hand the bike drifts to the kerb and the horizon rises.
+- **[Air War](Air_War.md)** and **[Aero Engine](Aero_Engine.md)**: wave commands that no wave uses, among them one that destroys every enemy, and remains of a second player.
+- **[Sky Fighter](Sky_Fighter.md)**: an enemy that would drop single shots straight down and is never sent out.
+- **[Leap](Leap.md)**: a floor that throws the frog into the air, which no part of the tower has.
 - **[Sky Fighter](Sky_Fighter.md)**: the layout of a title screen whose tiles are not in the ROM.
 - **[Earth'sstarfighter](Earthsstarfighter.md)**: a second half of the title picture that is loaded but never scrolled to, with `ac.2003` written over the fence.
 
@@ -40,7 +44,6 @@ Each of these was checked for readers: no jump, call, jump-table entry or pointe
 - **[Shared engine](Shared_engine.md)**: stage records 0-2 and their screens are never loaded; the engine only ever asks for stages 3-6. They hold an earlier front end: FAST RUNNER and Rally RACER title screens and a TV TILT BOY menu listing the engine's ten games, with a "For Joypad Control" and a "For Tilt Control" column. The menu's cursor and control marker survive as two object types that nothing creates; the code that loaded the menu and started a game is gone, and no tilt input exists.
 - **[Paddle Ball](Paddle_Ball.md)** and **[Rainbows](Rainbows.md)**: each holds the same 3,578-byte bank, a complete ten-screen scrolling map, which neither game ever maps or loads.
 - **[Boot menu](Boot_menu.md)**: three complete songs that the menu never requests (the same songs are in [Leap](Leap.md) and [Free Throws](Free_Throws.md)).
-- **[Paddle Ball](Paddle_Ball.md)**: ball paths 1-3 are never used, because the path number is only ever set to 0.
 - **[Free Throws](Free_Throws.md)**: the pause routine is never called, so the game has no pause. A meter-drawing routine and a small sound-effect engine are never called either.
 - **[Sky Mission](Sky_Mission.md)**: an interrupt handler that is installed but never switched on, and music requests 0-2 that are never issued.
 - **[Chuck Holes](Chuck_Holes.md)**: a song whose header lists three channels but whose count allows two, so the third channel never plays.
@@ -74,8 +77,11 @@ The disassembly marks as data every byte that was not seen running in the emulat
 
 ### Shared code
 
-- A free-scroll routine, which moves the map with the d-pad, is linked into twenty games but never called.
-- Hit-test loops from the kernel's collision library with no caller, in [Sub Hunter](Sub_Hunter.md), [Lawn Gems](Lawn_Gems.md), [Sea Destroyer](Sea_Destroyer.md) and [Fun Moves](Fun_Moves.md).
+- A free-scroll routine, which moves the map with the d-pad, is linked into twenty games but never called. The [shared engine](Shared_engine.md) has a copy too, which [Butterfly Catch](Butterfly_Catch.md) calls for one frame at its start, without any effect on the screen.
+- Hit-test loops from the kernel's collision library with no caller, in [Sub Hunter](Sub_Hunter.md), [Lawn Gems](Lawn_Gems.md), [Chuck Holes](Chuck_Holes.md), [Sea Destroyer](Sea_Destroyer.md) and [Fun Moves](Fun_Moves.md).
+- Hit points: when two objects touch, one could take away hit points from the other, but every object of every game is created with the value that switches this off.
+- A timer interrupt handler that is installed in nearly every game; only [Quick Shot](Quick_Shot.md), [Leap](Leap.md), [Flying Fish](Flying_Fish.md), [Jewels](Jewels.md) and [Rainbows](Rainbows.md) ever switch the timer on.
+- Thirty instructions in 15 games that read an address between $5000 and $5800, where there is nothing, and ignore the result (e.g. $5000, $5100, $5200, $5700 and $5800 in [Fun Moves](Fun_Moves.md)). They look like marks at which the programmers' emulator was set to stop.
 - Two "clear both axes" routines that call the Y routine twice and are never called, in the kernel ([Sub Hunter](Sub_Hunter.md)) and in the [shared engine](Shared_engine.md).
 - In the shared sound driver, a store after a branch that is always taken can never run. The same bytes are in every copy of the driver (see [Pool Pro](Pool_Pro.md)). Every copy also stores square 2's period history over the sound request byte; no sound turns that history on (see [Sound driver](Sound_driver.md)).
 - Spawn wrappers whose slot range is empty, so the search starts past the object table: in the [shared engine](Shared_engine.md), [Road Works](Road_Works.md) and [Fire Fight](Fire_Fight.md).
@@ -87,43 +93,51 @@ The disassembly marks as data every byte that was not seen running in the emulat
 ### Boot menu
 
 - The [boot menu](Boot_menu.md)'s hardware test (above).
-- The menu's power-button code, which the emulator cannot trigger. Its short-press path, which would return to the menu, can never run.
+- The menu's power-button code, which the emulator cannot trigger. Its short-press path, which would return to the menu, can never run. The same holds for the copy in every game.
 - A free-scroll routine and an empty state dispatcher, as in the games, never called.
 
 ### Games
 
-- [Air War](Air_War.md): the random offsets of the player's explosion are read from a page of program code.
-- [Bandit Racer](Bandit_Racer.md) has data for a fifth stage that is never played. Its status panel is copied with twice its length, so program code is written to a hidden part of the nametable.
+- [Aero Engine](Aero_Engine.md): two bytes too many in the wave script send out two groups of enemies at once and leave two loops open.
+- [Air War](Air_War.md): the random offsets of the player's explosion are read from a page of program code. The scroll speed the wave script asks for is ignored.
+- [Bandit Racer](Bandit_Racer.md) has data for a fifth stage that is never played. Its status panel is copied with twice its length, so program code is written to a hidden part of the nametable. It also has a crash against a kind of road edge that no road has.
+- [Bird Craze](Bird_Craze.md): the bird counter breaks at 100 birds.
 - [Butterfly Catch](Butterfly_Catch.md) has a hidden stage select: press Select while READY is shown. Its delay loop restores the registers in the wrong order.
 - [Chuck Holes](Chuck_Holes.md): the last 8 bytes of every level-grid slot are never read.
-- [Drop and Stock](Drop_and_Stock.md): a loop that checks a thrown crate against the items uses the wrong registers.
+- [Drop and Stock](Drop_and_Stock.md): a loop that checks a thrown crate against the items uses the wrong registers, and a fall speed meant for levels 4 and 5 is never used.
 - [Flying Fish](Flying_Fish.md), [Target Shoot](Target_Shoot.md) and [Get it Right](Get_it_Right.md) have hit checks or title code with no caller.
 - [Drop and Stock](Drop_and_Stock.md): of its three items only two can appear, because two branches of the choice both give the disc; on a stack of nine crates the pick-up and throw code runs off its tables.
 - [Egg Catcher](Egg_Catcher.md): the explosion's frame list repeats one frame where the unused sixth frame belongs.
-- [Fun Moves](Fun_Moves.md): a new record replaces the record below it instead of pushing the lower ones down. The character beside the board never shows its cheering frames, because the object loop skips its slot while a match flashes.
+- [Fun Moves](Fun_Moves.md): a new record replaces the record below it instead of pushing the lower ones down. The character beside the board never shows its cheering frames, because the object loop skips its slot while a match flashes. The board can come to a state without any possible match, and the game does not notice.
 - [Fungi](Fungi.md): a complete title loop that sits behind a lone `RTS` and never runs.
 - [Globs](Globs.md): one of the neighbour cells is never checked, and the outermost ring of cells is never redrawn when it turns. The match counter reads 00 again at 100 and takes its tens digit from other data from 110 on.
-- [Leap](Leap.md): the A button is ignored, and routines that would add or take away a heart and spawn objects have no caller.
+- [Go Bang](Go_Bang.md): the routine that should make the computer prefer the centre of the board measures the same cell twice and never does.
+- [Lawn Gems](Lawn_Gems.md): a gem next to a bursting enemy is destroyed but still counted, and the level can no longer be finished.
+- [Leap](Leap.md): the A button is ignored, except when the game leaves the pause with A held; then the cut jump can be seen. At layer 420 the scroll speed is read from beyond its table and the tower stops for good at layer 430. Routines that would add or take away a heart and spawn objects have no caller.
 - [Matching Diamonds](Matching_Diamonds.md): Start does nothing, and the intro letter routine throws a result away. The title prepares a **PRESS START** sign but never draws it. The game hangs after 27 returns to the title, because each one leaves 2 bytes on the stack.
 - [Motor Rally](Motor_Rally.md): the steering routine rewrites Left as Right.
-- [Paddle Ball](Paddle_Ball.md): the game crashes after 19 completed games, because each one leaves 6 bytes on the stack.
-- [Patch'n Go](Patchn_Go.md): a store into ROM slows the walker's animation, and the time bonus carries wrongly.
+- [Paddle Ball](Paddle_Ball.md): the game crashes after 19 completed games, because each one leaves 6 bytes on the stack. Two bottles of task 5 would also take green balls, which never come there.
+- [Patch'n Go](Patchn_Go.md): a store into ROM slows the walker's animation, and the time bonus carries wrongly. After EXIT on the fourth garden the next game has an empty second garden.
 - [Pipelines](Pipelines.md): the code for diagonal pad presses can never run.
-- [Quick Shot](Quick_Shot.md) has a bonus saucer (object type 9), worth an extra life when shot, that only a routine with no caller launches.
+- [Pool Pro](Pool_Pro.md): the game freezes when a ball lies on the cue ball's spot, a rack cleared without two balls in a row gives 128,000 points too many, and long number sequences give too few.
+- [Quick Shot](Quick_Shot.md) has a bonus saucer (object type 9), worth an extra life when shot, that only a routine with no caller launches. After a finished game the score table shows no level.
 - [Road Race](Road_Race.md): a 500-point wreck is worth only 100 to 400 points while the hundreds digit of the score is 6 to 9, because the carry clears the digit.
 - [Ricochet](Ricochet.md) has an eleventh brick layout that is never loaded, a dead game-complete branch in its "next level" item, and several items share identical code.
+- [River Racing](River_Racing.md) has a delayed start of the boat that is never used.
 - [Road Ace](Road_Ace.md): the jump code reads the first byte of a routine as data.
-- [Road Works](Road_Works.md) has a pause on Select whose code is never called, a two-player score library that nothing calls, and a map-object spawner with no caller. The kernel's whole object engine is linked in but never runs.
-- [Sky Fighter](Sky_Fighter.md) has a restart routine, a stub and two sound helpers with no reference, and a branch that always undoes an `INC`.
+- [Road Works](Road_Works.md) has a pause on Select whose code is never called, a two-player score library that nothing calls, and a map-object spawner with no caller. The kernel's whole object engine is linked in but never runs. The demonstration never finishes its road.
+- [Sky Fighter](Sky_Fighter.md) has a restart routine, a stub and two sound helpers with no reference, and a branch that always undoes an `INC`. A check that would refill the energy is made on every frame, but nothing asks for it.
 - [Sky Fighter](Sky_Fighter.md): one enemy's shot ring has no limit on its slot search (not reached in play), and the boss-death clear loop clears only one slot.
-- [Shared engine](Shared_engine.md): sound effects 2, 6 and 7 are never played, two entry modes of the wave-enemy spawner are never used, and [Pipelines](Pipelines.md) and [Butterfly Catch](Butterfly_Catch.md) have routines with no caller.
+- [Shared engine](Shared_engine.md): sound effects 2, 6 and 7 are never played, two entry modes of the wave-enemy spawner are never used, and [Pipelines](Pipelines.md) and [Butterfly Catch](Butterfly_Catch.md) have routines with no caller. The code for objects with a collision map of their own never runs.
 - [Sky Mission](Sky_Mission.md): the upward speed is never capped, and the B button does nothing.
 - [Smart Monkey](Smart_Monkey.md): a display timer is given the wrong value, and the second shot can never hit the rising object.
 - [Rainbows](Rainbows.md): the sparkle animation reads one byte past its table.
-- [Sea Destroyer](Sea_Destroyer.md) has an object type that nothing creates.
+- [Sea Destroyer](Sea_Destroyer.md) has an object type that nothing creates. Between 20,000 and 29,900 points enemies come as slowly as at the start, because of a wrong test.
+- [Smash Ball](Smash_Ball.md): the opponent should run ahead to where the ball will arrive, but the factor for this is always 0.
 - [Wake the Baby](Wake_the_Baby.md): the **VICTORY** box can never be shown, because the test for the last level is one too high.
 - [Go Bang](Go_Bang.md), [Paddle Ball](Paddle_Ball.md) and [Patch'n Go](Patchn_Go.md) have small uncalled routines that would draw the level word as a sprite, hold the empty playfield until A is pressed, and show **STAGE 1** at the start of a level.
-- [Sub Hunter](Sub_Hunter.md): random cells 16-31 are never chosen, and the search for a submarine's cell can look one entry past the table.
+- [Sub Hunter](Sub_Hunter.md): random cells 16-31 are never chosen, and the search for a submarine's cell can look one entry past the table. A second pause sign is never created.
+- [Surf's Up](Surfs_Up.md): the game gets easier between 20,000 and 29,900 points, because of a wrong test.
 - [Target Shoot](Target_Shoot.md): a spawn test compares with the wrong byte.
 
 ## Screens that are used after all

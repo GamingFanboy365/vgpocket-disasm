@@ -18,7 +18,7 @@ In every copy the entry routine starts $CB5 bytes after the routine that stops a
 
 Games do not call the driver. They write a *request number* to the driver's request byte (offset $CD in its RAM block, for example $05CD or $0CDF). Once per frame the entry routine:
 
-1. calls the power-switch check (a short press of the power button returns to the menu; a long one writes $04 to the VT09 register $411C) and the automatic power-off timer;
+1. calls the power-switch check (a press of the power button writes $04 to the VT09 register $411C; a short press was meant to return to the menu, but the limit between short and long is always 0, see [Boot menu](Boot_menu.md#power-handling)) and the idle timer, which makes the same write after three minutes without a button;
 1. reads the request byte: $FF means no request, and $FE stops all channels and silences the APU. Any other value is an index into the *request table*. The routine starts the sound number found there (`StartSound`) and sets the request byte back to $FF;
 1. updates the six channels (`UpdateSoundChannels`).
 

@@ -52,6 +52,8 @@ The engine keeps the sub-game number in RAM $90 and looks up per-game NMI and IR
 
 Like [[Air War]], the game has collection code for pick-up types $25 to $27 but only ever drops type $27 ($B6F7, bank $016), and an eight-entry speed table ($ABD1) of which one entry is read, so the ship always moves 4 pixels a frame. Both were checked in the emulator: a pick-up forced to type $25 in a copy of the ROM ($02D6B3) is invisible and gives the normal power-up, and the other table entries work when the index is poked.
 
+The waves of enemies are run from a script ($B7C4-$B9C7, bank $016) with the same set of commands as [[Air War]]'s, of which many are never used. The script has two slips: a zero byte too many at $B8E7 and another at $B95F. Each is read as the start of a wave, with the following bytes, really the end of one loop and the start of the next, as its parameters. Seven enemies of one kind and eight of another are therefore sent out at the same time, and a loop is left open. At the end of the script the game goes through its last part four times and then ends the script, where Air War's begins again. Read from the script; not checked in the emulator.
+
 == References ==
 <references/>
 

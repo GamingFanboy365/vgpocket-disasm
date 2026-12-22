@@ -19,7 +19,12 @@ When a point ends, the rabbit sits dazed with stars around his head and a messag
 - **Perfect Game !** / **Com gets a set !**
 - **Perfect Game !** / **You Lose !**
 
-"Com" apparently stands for the computer opponent. Both messages were seen several times; after some of them the tournament bracket was shown again and play restarted. No message for a point won by the player was seen, and the score stayed at zero.
+"Com" apparently stands for the computer opponent. When the player wins, the box says **You win !** instead. A set ends when all ten balls lie on one side (**Perfect Game !**) or when the clock runs out; then the balls at the far edge are counted. The player wants the balls on the opponent's side. A won set gives points for the time left and 500 for each ball of the bonus.
+
+Play with scripted input won the first match and began the second round, against another animal. After the match of the fourth round **VICTORY** appears.
+
+![VICTORY after the fourth round (shown by setting the round and the sets by hand)](../../wiki/images/Smash_Ball_VICTORY.png)\
+*VICTORY after the fourth round (shown by setting the round and the sets by hand)*
 
 A flip-card scoreboard stands on the grass to the right of the table, showing two numbers (**0** and **0** in all frames), apparently the sets won by each side.
 
@@ -35,7 +40,7 @@ A flip-card scoreboard stands on the grass to the right of the table, showing tw
 A strip at the top of the screen, over a picture of the stadium crowd:
 
 - **1P** and the score in eight digits (**00000000**).
-- **TIME** and two digits, counting down from **60**. The clock went back to 60 several times during a match, apparently at the start of each point.
+- **TIME** and two digits, counting down from **60**. It starts again for each set.
 
 ## Graphics not seen in testing
 
@@ -78,5 +83,6 @@ The game's stage table has 2 entries. Each picture shows one entry, drawn by mak
 Program `g22_smash_ball`, ROM $240000-$24FFFF; built on the [JungleTac kernel](JungleTac_kernel.md).
 
 - The kernel's trig-like tables ($E000-$E529) are linked into the game, but nothing calls the code that uses them.
+- **An opponent that does not look ahead.** The routine that lets the opponent run to a rolling ball ($CC4D, bank $126) should allow for the way it will cover before the ball arrives, but multiplies the distance by a factor it has just set to 0 ($CC80). Read from the code.
 
 *Categories: VG Pocket 50-in-1, Action games*

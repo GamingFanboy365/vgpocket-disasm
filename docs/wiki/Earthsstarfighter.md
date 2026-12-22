@@ -25,7 +25,7 @@ The game has a two-player mode in which the players take turns: the status bar s
 ## Screens
 
 - **Title:** a dark blue sky with clouds over a white haze, two palm trees, and rope fences on a strip of grass. No title text was seen in the recorded frames.
-- **Select:** pressing Start on the title opens a **SELECT** menu framed in orange stone, with four choices: **ONE PLAYER**, **TWO PLAYERS**, **TOPSCORE** and **EXIT**. Up and Down move a blue arrow.
+- **Select:** pressing Start on the title opens a **SELECT** menu framed in orange stone, with four choices: **ONE PLAYER**, **TWO PLAYERS**, **TOPSCORE** and **EXIT**. Up and Down move a blue arrow; so does Select, which also goes from **EXIT** back to the top.
 - **Top score:** **TOPSCORE** shows a **SCORE** table of five places, **1ST** to **5TH**, in large green digits on a pink background framed by red ribbons. A button returns to the title. Without a finished game all five scores read 00000.
 - **Exit:** **EXIT** returns to the console's [boot menu](Boot_menu.md).
 - **Round start:** **ROUND 1** and **PLAYER 1** in brown letters over the river.
@@ -45,7 +45,7 @@ A black strip at the bottom of the screen with two lines:
 
 ## Demonstration
 
-Left alone on the **SELECT** menu for about 2,048 frames, the game plays a demonstration of round 1, driven by a stored input table ($E52C), then shows the top-score table and returns to the title.
+Left alone on the **SELECT** menu for about 2,048 frames, the game plays a demonstration of round 1, driven by a stored input table ($E52C), then shows the top-score table and returns to the title. Start during the demonstration goes back to the SELECT menu.
 
 ![The demonstration, started from the SELECT menu.](../../wiki/images/Earthsstarfighter_demo.png)\
 *The demonstration, started from the SELECT menu.*
@@ -108,7 +108,7 @@ Program `g09_earth_sstarfighter`, ROM $080000-$0BFFFF. Unlike the other stand-al
 
 - The sound headers 1-5 exist, but the sound request table only leads to sounds $06 and up, so they cannot be requested.
 - **Intros for a fifth round.** The round-intro jump tables for both players ($E2D4 and $E3A0, bank $05F) have five entries, but the round only steps through 0-3 and back to 0, so the fifth pair of handlers ($E36A, $E436) never runs. They are the only code that uses metasprite $4E. The fifth pair of handlers draws **ROUND 5** with **PLAYER 1** or **PLAYER 2**; it was seen by redirecting the round 1 entry of each table in a copy of the ROM ($0BE2D4 = `6A E3`, $0BE3A0 = `36 E4`). Metasprites $48 and $49 (bank $040) are not unused, as this article once said: they are the brown and white **PAUSE** lettering that blinks while the game is paused with Start (`DrawPauseMessage`, $E17D). No recording had paused a round.
-- **States no object reaches.** The state tables of object types 6 and 8 ($C3E0 and $C426, bank $05E) have entries for states 2, 3, 7 and 8 (type 6) and 2-8 (type 8). The spawn lists create these objects in state 0, 4 or 6, a hit sets state 9, and the handlers only step 0 to 1, 4 to 5 to 0, 6 to 5 and 9 to 13, so those entries are never used. Read from the code; in the recordings the table words of these states were never read.
+- **States no object reaches.** The state tables of object types 6 and 8 ($C3E0 and $C426, bank $05E) have entries for states 2, 3, 7 and 8 (type 6) and 2-8 (type 8). The spawn lists create these objects in state 0, 4 or 6, a hit sets state 9, and the handlers only step 0 to 1, 4 to 5 to 0, 6 to 5 and 9 to 13, so those entries are never used. Types 7, 9, $0A and $0B have a flicker for being hit (states 11-15 of type 7, $CA5B-$CAF4; states 4 and 5 of types 9 and $0A; states 4-8 of type $0B) that nothing sets either, and the scroll routine has a downward half ($E9E1) that is never asked for. Read from the code; in the recordings the table words of these states were never read.
 - A block of seven routines in the fixed bank ($FD5F-$FE7B, among them a 24-bit add, number formatting and one that writes to `$4034` and `$4014` with the PPU address at $3F01) has no caller, and an entry in front of the metasprite routine ($FACE) is never used. Read from the code.
 
 *Categories: VG Pocket 50-in-1, Shooting games*

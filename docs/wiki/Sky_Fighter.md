@@ -72,6 +72,8 @@ The game's stage table has 1 entry. Each picture shows one entry, drawn by makin
 Program `g14_sky_fighter`, ROM $140000-$15FFFF; built on the [JungleTac kernel](JungleTac_kernel.md).
 
 - A second restart routine ($C2BC) and two sound helpers ($E513, $E519) are never called.
+- The code knows one more kind of enemy ($D1), which would drop single shots straight down ($A696, $A892 and $AA45, bank $0AD), but no stage sends it.
+- A check that would refill the energy to 69 is made on every frame ($C3CF), but nothing ever asks for it.
 - The stub at $C2FA is a four-entry jump table whose entries all point at `RTS`; it has no reference either.
 - In `DrawAllSprites`, the `BCC` after `INC $0853 / LDA #$02` ($C4C5, $C4D4) tests the carry left by the earlier `CMP $0853`; on the equal path the carry is always set, so the `INC` is always undone at once.
 - The 18-shot ring fired by one stage 2-3 enemy ($B4F6) stops every shot in flight and then looks for free shot slots with no upper limit; with 15 or more shots on screen it would write past the shot table. In play no shots were on screen when it fired, so this was only seen when forced. The loop that clears the shots when a boss dies ($AC65) never steps its index, so the leftover shots freeze until the next stage.

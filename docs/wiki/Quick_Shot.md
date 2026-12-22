@@ -21,7 +21,13 @@ Before play a table shows the points for each kind of creature:
 - green: **+200 POINTS**
 - yellow: **+500 POINTS**
 
-No yellow creature was seen during play. The player starts with three lives.
+No yellow creature was seen in the recordings. The player starts with three lives.
+
+The game has nine levels. Play with scripted input cleared all of them in the unmodified game, and **VICTORY** appeared. The **TOP SCORE** table then shows no level number for that game.
+
+| ![VICTORY after level 9](../../wiki/images/Quick_Shot_victory.png) | ![The top score table after it: first place has no level number](../../wiki/images/Quick_Shot_top_score_blank_level.png) |
+|---|---|
+| VICTORY after level 9 | The top score table after it: first place has no level number |
 
 ## Screens
 
@@ -54,7 +60,7 @@ A line of white text at the top of the play area:
 
 The recorded runs never displayed 593 of the game's picture tiles (18,976 bytes). Each group was traced to the stage screens, sprite frames and code that could draw it.
 
-The game draws creatures, items and barriers by copying small blocks of tiles from the second screen of the current stage. Levels 1 to 3 use stage 1, levels 4 to 6 stage 2 and levels 7 to 9 stage 3 (table at $B9CC). Random play never cleared level 1.
+The game draws creatures, items and barriers by copying small blocks of tiles from the second screen of the current stage. Levels 1 to 3 use stage 1, levels 4 to 6 stage 2 and levels 7 to 9 stage 3 (table at $B9CC). The recordings never cleared level 1.
 
 **Used, but not reached in the recordings** (115 tiles, 3,680 bytes):
 
@@ -93,6 +99,7 @@ The game's stage table has 6 entries. Each picture shows one entry, drawn by mak
 Program `g12_quick_shot`, ROM $100000-$11FFFF; built on the [JungleTac kernel](JungleTac_kernel.md).
 
 - **Level count.** The level number ($057E) runs from 1 to 9; when it reaches 10 the game shows its final screen ($B9FF). Each level has its own formation table, formation speed, backdrop colour and stage number.
+- **No level in the score table.** After a finished game the level number is 10. The table routine ($BAB9, bank $081) looks it up in a list of ten digits ($BA85) and reads past its end, so it draws whatever tile number lies in RAM at $0296.
 - **A bonus saucer that never comes.** The game holds a complete bonus saucer (object type 9) that would fly across the top of the screen about every 13 seconds and give an extra life when shot, but nothing calls the routine that launches it ($B4C4). That routine counts frames, and each time its count reaches the interval that the level set-up stores in $059F ($0C) it spawns the saucer at the left edge (X 0, Y $20). The saucer's handler ($A20A) moves it right about a pixel a frame; when a player shot hits it, it removes both, plays sound $11 and calls $A91E, which adds a life. Shown by patching the call in: in a copy of the ROM that calls $B4C4 once a frame, the saucer crossed the top of the screen in about 250 frames, twice in the first minute, and shooting it raised the lives from 3 to 4.
 - **Unused sound data.** The song header at $9126 is in no pointer-table entry, so $9130-$9220 is never read; it lists two streams, and a third one follows that its count leaves out. In sounds 40-44 the first square-wave channel points at a lone end byte `$FF` placed between the song header and the stream, so each song's square-1 part ($922B, $9470, $971A, $9966) is never played. [Sea Destroyer](Sea_Destroyer.md) and [Sub Hunter](Sub_Hunter.md) have songs laid out the same way. Read from the code; the same layout was checked in Sea Destroyer, in Sub Hunter and in the [shared engine](Shared_engine.md), where the driver reads the end byte and nothing of the part after it.
 - **Frame headers never loaded.** The waving flag (object type 4) steps through sprite frames 2, 3 and 4, but the game reloads a frame's header (CHR bank, palettes, hit box) only for objects whose sprite attribute has bit 3 clear, and every object except the title cursor has it set. The flag keeps frame 2's header, and the headers of frames 3 and 4 ($8087 and $80AB, bank $080) are never read. They hold the same CHR bank, palette and hit box as frame 2's, so the flag looks the same either way. Checked in the emulator: the headers are not read while the flag waves, and forcing them to load (the flag's attribute bit 3 cleared, $102CE1 = $02) changes nothing on screen.

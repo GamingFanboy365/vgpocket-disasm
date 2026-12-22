@@ -19,6 +19,8 @@ The player moves two firefighters in blue, who carry a trampoline between them a
 * The bouncing firefighter reaches the windows, and several frames show a green figure from a window floating down together with him, apparently being rescued.
 * A small red bird flies across the sky and in front of the building.
 * A red fire engine stands at the right end of the street when play begins, and again at some later moments, apparently when play restarts after a life is lost.
+* A fire that burns for long jumps to an empty window above it.
+* A stage ends in one of two ways: when no window burns any more, with a bonus for the guests still in the windows, or when every guest has been rescued, without a bonus.
 * When the lives counter reaches '''×00''', '''GAME OVER''' appears and play starts again at stage 1.
 
 The same game appears as ''Fire Fighter'' on the ''25 Games'' plug-and-play unit. That description has the player move two people with a trampoline, launch a third into the air towards the burning windows to put out the flames, catch "guests" who float down with him, and avoid a bird; a life is lost when the bouncing person hits the ground, the game ends when all five are lost, and there are ten stages, with money bags and power-ups (a trumpet that calls a plane to douse the building, and a longer trampoline).<ref name="pp25">[https://plugplaytvgames.fandom.com/wiki/25_Games 25 Games], Plug & Play TV Games Wiki.</ref> No money bags or power-ups were seen in random play; a white bag marked '''$''' was seen later in stage 6, and a falling bag and a white aircraft, after which all the fires went out, were seen in stage 10 (see [[#Later stages|Later stages]]).
@@ -39,9 +41,9 @@ A black strip at the bottom of the screen:
 * A small blue firefighter's head, '''×''', and the number of lives in two digits (five at the start: '''×05''').
 
 == Later stages ==
-The game has ten stages. The stage number is kept in $05AF, counted from 0; after a stage is cleared, <code>AdvanceStage</code> ($A5D1) moves on to the next one, and after stage 10 it goes to an end screen (state $4C) instead.
+The game has ten stages. The stage number is kept in $05AF, counted from 0; after a stage is cleared the next one starts, and after stage 10 the game goes to an end screen (state $4C) instead. Two copies of the same routine do this: <code>AdvanceStage</code> ($A5D1, bank $060) when no guest is left, and <code>AdvanceStageAlt</code> ($BA50, bank $063) when the ambulance drives off after the guest bonus.
 
-Random play never finished stage 1. The pictures below were made by making the game start at a later stage: the <code>LDA #$00</code> at $A51A (file offset $0C051B) was changed to 1-9 for stages 2-10. The same value is also stored in the score digits, so the scores in these pictures (such as '''033480''' or '''099990''') are not real scores.
+Random play never finished stage 1, but play with scripted input cleared stages 1 to 6 in the unmodified game. The pictures below were made by making the game start at a later stage: the <code>LDA #$00</code> at $A51A (file offset $0C051B) was changed to 1-9 for stages 2-10. The same value is also stored in the score digits, so the scores in these pictures (such as '''033480''' or '''099990''') are not real scores.
 
 Each stage takes place at a different building, as in the stage pictures in the [[#Stages|Stages]] section, and each begins with '''STAGE''' and its number in large red letters:
 * Stage 2: three tall tree trunks with windows, under a canopy of leaves, with mountains behind.

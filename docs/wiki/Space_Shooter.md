@@ -18,7 +18,12 @@ Large shapes built from straight and L-shaped pipe segments appear in the column
 
 There are three colour schemes, one for each area: area 1 has orange side panels with blue shapes, area 2 pink panels with green shapes, and area 3 green panels with brown shapes. A small square emblem appears at different heights in the right-hand panel.
 
-When the last ship is lost, the game returns to the area selection screen. The score stayed at 00000 in all runs.
+When the last ship is lost, the game returns to the area selection screen.
+
+An area ends when all its shapes are gone; the three areas hold 284, 401 and 444 shapes. Each area starts with a score of zero. After area 3 **VICTORY** appears. Play with scripted input finished all three areas of the unmodified game.
+
+![VICTORY after area 3](../../wiki/images/Space_Shooter_victory.png)\
+*VICTORY after area 3*
 
 ## Screens
 
@@ -46,11 +51,11 @@ There is no separate bar; the left-hand panel shows:
 ![Two sprite frames the game never draws: START and the score as five zeros in one piece](../../wiki/images/Space_Shooter_unused_start.png)\
 *Two sprite frames the game never draws: START and the score as five zeros in one piece*
 
-8,000 bytes of the game's tiles were never displayed in testing, which never finished an area. The game's tables and code show which of them it uses.
+8,000 bytes of the game's tiles were never displayed in the recordings, which never finished an area. The game's tables and code show which of them it uses.
 
 Used, but not reached in testing:
 
-- **VICTORY.** The word **VICTORY** in large letters inside a bordered box (sprite frame $18; 12 tiles at $2948E0-$294A5F). The game draws it in the middle of the screen when the area counter reaches 3, that is after the third area; A then returns to the area selection. It was shown in the emulator with a copy of the ROM in which the byte at file offset $29C2A9 is changed from `03` to `00`, so that the game takes the first area for the end.
+- **VICTORY.** The word **VICTORY** in large letters inside a bordered box (sprite frame $18; 12 tiles at $2948E0-$294A5F). The game draws it in the middle of the screen when the area counter reaches 3, that is after the third area; A then returns to the area selection. It has been seen since, in the unmodified game.
 - **Score digits.** The digits 2 to 8 of the score (7 tiles at $2941C0-$29429F). The score is drawn digit by digit, and only 0 and 1 came up in testing. The 9 has no tile of its own: it is the 6 turned upside down.
 
 Unused:

@@ -13,7 +13,7 @@
 '''Bounce''' is a ball-and-paddle game on the [[VG Pocket 50-in-1]], in the Wits category of the [[boot menu]].
 
 == Gameplay ==
-The playing field is a square filled with a maze pattern in pink and dark blue. Four green paddles with orange ends lie along its edges, one on each side. The top and bottom paddles are always at the same horizontal position and the left and right paddles at the same height, so the player apparently moves them in pairs. An orange ball bounces around inside the square; it passes over the maze walls, so the maze is apparently only a background picture.
+The playing field is a square filled with a maze pattern in pink and dark blue. Four green paddles with orange ends lie along its edges, one on each side. The top and bottom paddles are always at the same horizontal position and the left and right paddles at the same height, so the player moves them in pairs. An orange ball bounces around inside the square; it passes over the maze walls, so the maze is apparently only a background picture.
 
 Seen in testing:
 * The score goes up in steps of 20, apparently each time the ball is returned by a paddle.
@@ -33,14 +33,14 @@ A pink strip at the top of the screen:
 * '''LIVES''' and one red heart for each life in a black box (three at the start).
 
 == Graphics not seen in testing ==
-About 2.1 KB of the game's tiles were never displayed in testing. Random play never cleared level 1 and rarely kept the ball in play long enough for an item to appear, which accounts for a little over half of them; the rest is the end-of-game lettering, which no player can reach.
+About 2.1 KB of the game's tiles were never displayed in testing. Random play never cleared level 1 (play with scripted input has since cleared levels 1 to 4) and rarely kept the ball in play long enough for an item to appear, which accounts for a little over half of them; the rest is the end-of-game lettering, which no player can reach.
 
 [[File:Bounce_unused_victroy.png|thumb|The end-of-game lettering, which reads VICTROY]]
 
 Used, but not reached in testing:
 * '''PASS''' in the yellow lettering of '''LEVEL''', '''FAIL''' and '''PAUSE''' (14 tiles at $2B1F20-$2B1F9F, $2B4040-$2B40DF and $2B43A0-$2B445F). The game copies it to the middle of the field when a level's score is reached.
-* '''Four items''' (16 sprite tiles at $2B8B80-$2B8D7F): four round 16×16 pictures in different colours. An item appears on the field after the ball has been in play for about four seconds, and which of the five kinds it is is picked at random. Testing only ever saw the first kind. With the waiting time shortened in a copy of the ROM, all four of the others appeared in the emulator.
-* '''The score digits 3, 5, 7 and 9''' (six sprite tiles at $2B89C0-$2B8AFF). The score goes up in steps of 20, so odd digits only appear from the hundreds place up, and testing never got that far.
+* '''Four items''' (16 sprite tiles at $2B8B80-$2B8D7F): four round 16×16 pictures in different colours. An item appears on the field after the ball has been in play for about four seconds, and which of the five kinds it is is picked at random. Random play only ever saw the first kind. With the waiting time shortened in a copy of the ROM, all four of the others appeared in the emulator, and in the scripted runs items came in ordinary play. Two of them change the size of the paddles.
+* '''The score digits 3, 5, 7 and 9''' (six sprite tiles at $2B89C0-$2B8AFF). The score goes up in steps of 20, so odd digits only appear from the hundreds place up, and random play never got that far.
 
 Unused:
 * '''VICTROY''' (29 tiles at $2B4700-$2B499F and $2B4C20-$2B4D5F): the end-of-game lettering, in the same yellow letters. It is spelled this way in the ROM. The code copies it to the field after level 10, but the game cannot get past level 5 (see Technical), so it can never be shown.

@@ -16,10 +16,28 @@ The play area is a maze of bright green paths between brown brick walls, seen fr
 
 - **Orange flowers** with purple stems, spread along most paths.
 - **A large brown mushroom** in the middle of the maze.
-- **Brown plant buds** on short green stems, some closed and one with an open, toothed mouth. In some frames a bud with an open mouth has left its place and moves along a path with its stem trailing behind, apparently as an enemy.
+- **Brown plant buds** on short green stems, some closed and one with an open, toothed mouth. A closed bud opens when the player stops next to it, and an open one stretches out of its place and catches the player from any of the four sides.
 - **An orange ball** in the top left corner of the maze.
 
-The score rose in steps of 10 during play, apparently when the creature reached flowers. A clock icon and a two-digit counter in the status bar count down; in several runs the counter ran low, the maze was cleared and redrawn piece by piece starting from the top row, and one life icon was gone afterwards, so a life is apparently lost when the time runs out. When no lives remain, **GAMEOVER** appears.
+Later levels add more things:
+
+- **Apples**, which can be pushed. An apple next to an open bud vanishes and closes the bud for about 8.5 seconds.
+- **Skull blocks**, which vanish when two of them are pushed together.
+- **Bombs**, which go off 7 to 8 seconds after they are first pushed. The blast clears the four squares around the bomb and sets off other bombs there.
+- **Keys and gates.** One key can be carried at a time, and it opens one gate.
+- **Chests.** Three of them give another life, up to four.
+
+Each level allows 120 seconds, counted down in the status bar. When the time runs out, or a bud or a bomb gets the player, a life is lost and the maze is drawn again from the top row. When no lives remain, **GAMEOVER** appears.
+
+The game has fifteen levels, and all of them can be finished: play with scripted input on the unmodified game went through all of them in one game. After level 15 the word **VICTORY** appears, and A starts again at level 1.
+
+| ![Level 3, with skull blocks and bombs](../../wiki/images/Fungi_level_3.png) | ![Level 6](../../wiki/images/Fungi_level_6.png) | ![Level 10](../../wiki/images/Fungi_level_10.png) |
+|---|---|---|
+| Level 3, with skull blocks and bombs | Level 6 | Level 10 |
+
+| ![Level 14](../../wiki/images/Fungi_level_14.png) | ![VICTORY after level 15](../../wiki/images/Fungi_victory.png) |  |
+|---|---|---|
+| Level 14 | VICTORY after level 15 |  |
 
 ## Screens
 
@@ -31,8 +49,8 @@ The score rose in steps of 10 during play, apparently when the creature reached 
 
 A black strip across the top of the screen:
 
-- Smiling blue faces for the lives (two at the start).
-- A purple clock icon and the time left in two digits (e.g. **18**).
+- Smiling blue faces for the lives (two at the start, for the lives in reserve).
+- A purple clock icon and the time left in seconds (e.g. **115**).
 - **SCORE** in green, with the score in four digits below it (e.g. **0060**).
 
 At the right of the maze, a separate box shows **LEVEL** in orange with the level number in blue below it (**01**).
@@ -75,7 +93,7 @@ The game's stage table has 1 entry. Each picture shows one entry, drawn by makin
 
 Program `g11_fungi`, ROM $040000-$05FFFF; built on the [JungleTac kernel](JungleTac_kernel.md).
 
-- **Level count.** The level number ($06D0) runs from 0 to 14, so the game has 15 levels. Each has its own list of maze cells, a cell count and a start position for the player (tables at $C11A-$C174, bank $02E). When a level is finished the number goes up by 1; when it reaches 15 the code calls $A29B instead of starting another level ($CC03-$CC16). Levels after the first were not seen in the emulator.
+- **Level count.** The level number ($06D0) runs from 0 to 14, so the game has 15 levels. Each has its own list of maze cells, a cell count and a start position for the player (tables at $C11A-$C174, bank $02E). When a level is finished the number goes up by 1; when it reaches 15 the code calls $A29B instead of starting another level ($CC03-$CC16).
 - **A title loop that never runs.** The start-up calls `TitleScreenStub` ($CB5A, bank $02E), which is a single `RTS`. The bytes after it are a complete title loop: it plays song 0, loads stage 0 and then, each frame, calls a routine at $A2E6 that every 24 frames copies one of two 12 x 2 tile blocks to row 20 of the screen (apparently a blinking prompt) until Start is pressed. Nothing jumps past the `RTS`, so none of it runs. Forced to run by changing the `RTS` to `NOP` in a copy of the ROM, it shows only the empty brick field with the clock and the **SCORE** and **LEVEL** labels and waits for Start; nothing blinks, because both blocks are plain bricks on this stage. The title picture it was written for is not in the game.
 - Bank $022 holds 12 two-colour tiles of letter-like shapes ($044006-$04417F) and is otherwise empty; nothing in the recordings fetched or read it.
 

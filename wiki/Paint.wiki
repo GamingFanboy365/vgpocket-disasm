@@ -15,11 +15,13 @@
 == Gameplay ==
 The playfield is a maze of brown paths around orange-edged blocks, seen from above. A small pink striped figure moves along the paths and leaves them dark green behind it, so that the painted paths spread through the maze as it goes.
 
-Several blocks hold pictures: a blue rabbit (top left), a spider (right), a blue snake-like squiggle (bottom), and a blue spotted creature with a round face lying in a nook on the right. An orange cat sits in a gap in the left edge of the maze. In the middle are two orange-and-black striped boxes, one holding a blue drop-shaped creature and the other an orange one, each with two eyes. Two cream-coloured bars cross the paths, one near the top and one near the bottom.
+Several blocks hold pictures: a blue rabbit (top left), a spider (right), a blue snake-like squiggle (bottom), and a blue spotted creature with a round face lying in a nook on the right. An orange cat sits in a gap in the left edge of the maze. In the middle are two orange-and-black striped boxes, one holding a blue drop-shaped creature and the other an orange one, each with two eyes. Two cream-coloured bars cross the paths, one near the top and one near the bottom. The player can push them, the upper one up and down and the lower one left and right, and a creature that a bar runs over is caught.
 
 Seen in testing (two of the three runs stayed on the pause screen almost throughout):
 * A white digit in a block at the bottom right counted down '''9''', '''7''', '''5''', '''3''', '''1''' while the clock ran from '''0199''' to '''0153'''.
 * In the last frame of that run the painted paths had been cleared except for a new stretch at the bottom, the clock read '''0195''', the digit was back at '''9''', and the blue and orange creatures were out of their boxes near the top of the maze. The '''GAME OVER''' lettering was among the graphics displayed during testing, so the game had apparently ended and started again in between; what ended it is not visible in the recorded frames.
+
+Catching a creature gives a bonus that doubles each time, from 1 up to 8,192, and then stays at 9,999. Play with scripted input finished round 1 of the unmodified game.
 
 == Screens ==
 * '''Play:''' the maze, with the status column on the left. No title screen was seen.
@@ -57,7 +59,7 @@ About 1.2 KB of the game's tiles were never displayed in testing. The '''PASS'''
 [[File:Paint_unused_pictures.png|thumb|The stored pictures: each animal is there twice, in two poses, but the game only ever shows one of each]]
 
 Used, but not reached in testing:
-* '''The digit 0 of the small white sprite digits''' (two tiles at $3859E0-$385A1F). The same ten digits show the lives and the bonus for catching a creature, which starts at '''0001'''. Testing never caught a creature and never showed the lives at 0.
+* '''The digit 0 of the small white sprite digits''' (two tiles at $3859E0-$385A1F). The same ten digits show the lives and the bonus for catching a creature, which starts at '''0001'''. The recordings never caught a creature and never showed the lives at 0.
 
 Unused:
 * '''A second pose of each picture in the maze''' (34 tiles at $388F40-$38945F). The screen the game copies '''PASS''', '''GAME OVER''' and '''VICTORY''' from also holds the maze's pictures, each of them twice: the blue rabbit, the blue spotted creature, the orange cat, the spider and the blue squiggle, the second time in a slightly different pose. They were apparently meant to make the pictures move. The maze itself already contains one of each pair, and the only blocks the code ever copies from this screen are the painted and unpainted path pieces and the three messages, so the other poses are never shown.

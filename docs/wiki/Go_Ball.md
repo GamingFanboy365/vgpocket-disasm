@@ -12,9 +12,12 @@
 
 ## Gameplay
 
-The player rolls a blue marble around a wooden board with an orange frame, seen from above on a black background. The board has several round black holes; one of them is marked with a star, and the star is shown in some frames and not in others, so it apparently blinks. The arrangement of the holes changes during a game.
+The player rolls a blue marble around a wooden board with an orange frame, seen from above on a black background. The board has several round black holes; one of them is marked with a star, and the star is shown in some frames and not in others, so it apparently blinks. The arrangement of the holes changes during a game. There are seven boards; after the seventh the first comes again. **WIN** appears when a board is done. Each star hole that has been reached takes six seconds off the time the clock starts from.
 
-A timer counts down from **01:04**. The player has three marbles. In the recordings the marble count went down during play and a new game started with three marbles again.
+![WIN over a finished board.](../../wiki/images/Go_Ball_win.png)\
+*WIN over a finished board.*
+
+A timer counts down from **01:04**. The player has three marbles. When they are used up a new game starts with three marbles again.
 
 The same game appears as *Bingo Zap* on the *25 Games* plug-and-play unit, which also starts with 1:04 on the clock. There, one hole blinks to show where the marble must go; putting it in the wrong hole or running out of time costs a reserve marble, and after several correct holes some time is added to the clock.[^pp25]
 

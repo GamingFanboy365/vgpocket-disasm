@@ -12,14 +12,28 @@
 
 ## Gameplay
 
-The playing field is a black rectangle with a light blue border on a blue background. A wall of small bricks in pink, orange, blue and green fills its upper part, in rows of thirteen bricks. A few bricks are orange with a white top, apparently a different kind of brick. The player moves a thin blue paddle along the bottom of the field and bounces a small grey ball into the wall.
+The playing field is a black rectangle with a light blue border on a blue background. A wall of small bricks in pink, orange, blue and green fills its upper part, in rows of thirteen bricks. A few bricks are orange with a white top; an ordinary ball does not break them, and they may be left when the level is cleared. The player moves a thin blue paddle along the bottom of the field and bounces a small grey ball into the wall.
 
 Seen in testing:
 
 - The ball breaks bricks it hits; the score goes up in steps of 50.
-- A box with **+1** in an orange frame falls from the wall. In the same run the ball count went up from 01 to 02, so the box apparently gives an extra ball.
-- Between stretches of play the screen goes black and **LEVEL 1** is written letter by letter, apparently after a ball is lost; play then resumes with the ball on the paddle.
+- Boxes fall from the wall. Catching one with the paddle has an effect (see [Items](#items)).
+- After a ball is lost the screen goes black and **LEVEL 1** is written letter by letter; play then resumes with the ball on the paddle.
 - When the last ball is lost, **LOST** and then **GAME OVER** appear on a black screen, and a new game starts at once with a full wall and three balls.
+
+### Items
+
+What a box does is picked at random from sixteen numbers. The table of effects ($AEB6, bank $155) has many entries twice or more:
+
+- next level (0);
+- a strong ball, which also breaks the bricks that an ordinary ball does not (1 and 11);
+- one more ball (3, 10 and 13);
+- one spare ball less, if there is one (2, 5, 12 and 15);
+- the ball in play is lost (8);
+- a wider paddle (4 and 14), up to size 4, or a narrower one (6);
+- a fast ball (7) or a slow one (9).
+
+The paddle was seen up to size 3; the widest size was only read from the code.
 
 ## Screens
 
@@ -42,7 +56,7 @@ A strip below the field:
 
 ## Later levels
 
-Random play never cleared level 1. The **PASS** screen and levels 2-10 were reached in the emulator by setting the level counter ($0600, which the game itself counts up) in RAM, and **VICTORY** by also setting the game-complete flag ($06EE), which the game sets when level 10 is cleared. Each level has its own brick wall, with the brick colours of level 1 and also pale blue and brown bricks. The walls have different shapes, for example two blocks side by side in level 3, columns in level 6 and a rounded bowl shape in level 10. The level number is written letter by letter (**LEVEL 2** and so on) before each level, as for level 1.
+Random play never cleared level 1. Play with scripted input has since cleared levels 1 and 2 of the unmodified game and reached level 3. For the pictures below the **PASS** screen and levels 2-10 were reached in the emulator by setting the level counter ($0600, which the game itself counts up) in RAM, and **VICTORY** by also setting the game-complete flag ($06EE), which the game sets when level 10 is cleared. Each level has its own brick wall, with the brick colours of level 1 and also pale blue and brown bricks. The walls have different shapes, for example two blocks side by side in level 3, columns in level 6 and a rounded bowl shape in level 10. The level number is written letter by letter (**LEVEL 2** and so on) before each level, as for level 1.
 
 | ![PASS after a cleared level](../../wiki/images/Ricochet_pass.png) | ![Level 3](../../wiki/images/Ricochet_level_3.png) | ![Level 4](../../wiki/images/Ricochet_level_4.png) |
 |---|---|---|
@@ -91,7 +105,7 @@ About 4.5 KB of the game's tiles were never displayed in testing. The game's tab
 
 Used, but not reached in testing:
 
-- **Falling items.** Four item boxes (sprite frames 14, 17, 20 and 22; tiles in $2A4120-$2A44DF). Which item a brick releases is a random number from 0 to 15, and a table at $D405 gives the box for each number; these four are in it.
+- **Falling items.** Four item boxes (sprite frames 14, 17, 20 and 22; tiles in $2A4120-$2A44DF). Which item a brick releases is a random number from 0 to 15, and a table at $D405 gives the box for each number; these four are in it (see [Items](#items)).
 - **The strong ball.** A blue ball (frame 12; one tile at $2A40C0), drawn in place of the grey one while the strong-ball item is active.
 
 Unused:

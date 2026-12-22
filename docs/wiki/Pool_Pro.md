@@ -19,14 +19,26 @@ The title screen offers **ONE PLAYER** and **TWO PLAYERS**. The two modes use di
 - **One player:** six coloured balls (orange, dark red, green, blue, purple and red) racked in a small diamond. The cup selection screen (see below) is shown before the one-player game. The score counts up in hundreds (**0200** was reached in one run).
 - **Two players:** nine balls racked in a diamond (the six above plus pink, black and lilac). The game goes straight from the title to the table, with no cup selection. The players take turns, shown as **1UP** and **2UP**. At the start the panel reads **1UP :00**, and with no shot taken the number counted up by about one a second.
 
-The **=NEXT** ball in the status bar starts as the orange ball and later changed to the dark red ball once the orange one had gone, so the balls are apparently played in a fixed order, the lowest one first. In some frames all balls on the table are drawn white with black numbers (**1** to **6** in the one-player game), apparently to show their order.
+The **=NEXT** ball in the status bar starts as the orange ball and later changed to the dark red ball once the orange one had gone, so the balls are played in a fixed order, the lowest one first. In some frames all balls on the table are drawn white with black numbers (**1** to **6** in the one-player game), apparently to show their order.
 
 ## Screens
 
 - **Title:** a blue "Pool Pro" logo in an orange frame, in which pool balls take the place of the letters O, with four coloured balls in the corners of the frame. Below it **ONE PLAYER** and **TWO PLAYERS**, an orange ball as the cursor, a group of four pool balls, and the line **PRESS A BUTTON TO START**, which is shown only in some frames (apparently blinking). Down moves the cursor to **TWO PLAYERS** and A starts the chosen mode; Start does nothing on this screen.
-- **Cup selection:** four panels on a blue brick wall, each with a picture and a number: **WORLD CUP** (a pink planet, **7500**), **INTERCONTINENTAL CUP** (a city skyline, **6000**), **NATIONAL CUP** (grey tower blocks, **4400**) and **CITY CUP** (a white building, **2600**). Only **CITY CUP** was highlighted and its number lit; the other three numbers were greyed out. The highlight could not be moved: Up and Right left it on **CITY CUP**, and B did nothing. A starts the one-player game. The numbers are apparently the scores needed to win each cup.
+- **Cup selection:** four panels on a blue brick wall, each with a picture and a number: **WORLD CUP** (a pink planet, **7500**), **INTERCONTINENTAL CUP** (a city skyline, **6000**), **NATIONAL CUP** (grey tower blocks, **4400**) and **CITY CUP** (a white building, **2600**). Only **CITY CUP** was highlighted and its number lit; the other three numbers were greyed out. The highlight could not be moved: Up and Right left it on **CITY CUP**, and B did nothing. A starts the one-player game. The numbers are the scores needed to win each cup. Each cup won lights the next one; after the **WORLD CUP** the game comes back to this screen with only **CITY CUP** lit. All four cups were won in the unmodified game with scripted input.
 - **Play:** the table with the control panel below it.
-- **Round end and victory** (not reached in testing; see stages 4 and 5 under [Stages](#stages)): a tally on a blue brick wall with **POCKETED IN A ROW**, **NUMBER SEQUENCE** and **TOTAL**, and a picture of a man and a woman at a pool table framed by the words **POOLPRO** with **VICTORY** below. Both are loaded by the routine at $CBC7, which the play code jumps to (`JMP $CBC7` at $AB5F and $ACE5 of bank $10D); the victory picture then waits for A.
+- **Round end and victory** (stages 4 and 5 under [Stages](#stages)): a tally on a blue brick wall with **POCKETED IN A ROW**, **NUMBER SEQUENCE** and **TOTAL**, and a picture of a man and a woman at a pool table framed by the words **POOLPRO** with **VICTORY** below. Both are loaded by the routine at $CBC7, which the play code jumps to (`JMP $CBC7` at $AB5F and $ACE5 of bank $10D); the victory picture then waits for A.
+
+## Scoring and bugs
+
+After a rack the tally adds 500 points for each ball that was part of a turn with two balls or more (**POCKETED IN A ROW**), and points for balls pocketed in the order of their numbers (**NUMBER SEQUENCE**), to the score of the rack.
+
+- **A freeze.** If a ball other than the orange one lies on the cue ball's spot when the cue ball has to be put back, the game freezes and has to be switched off. This was seen in ordinary play, after two shots of a two-player game.
+- **128,000 points for playing badly.** Whoever never pockets two balls in a row gets 128,000 extra points and wins the cup, because the program counts down from 0 and goes round 256 times. Six balls pocketed one at a time gave a total of **128600**; without a miss they give about 3,600.
+- **Long sequences pay too little.** The second ball of a number sequence gives 600 points and every further one 300, although the code was written to give more for each ball.
+
+| ![The frozen table: the dark red ball lies on the cue ball's spot](../../wiki/images/Pool_Pro_hang.png) | ![The tally after six balls with a miss after each: TOTAL 128600](../../wiki/images/Pool_Pro_tally_without_streak.png) | ![The tally of a World Cup rack](../../wiki/images/Pool_Pro_tally_world_cup.png) |
+|---|---|---|
+| The frozen table: the dark red ball lies on the cue ball's spot | The tally after six balls with a miss after each: TOTAL 128600 | The tally of a World Cup rack |
 
 ## Status bar
 
@@ -42,7 +54,7 @@ A yellow-green control panel below the table:
 ![The tall digits that no code draws](../../wiki/images/Pool_Pro_unused_digits.png)\
 *The tall digits that no code draws*
 
-12,096 bytes of the game's tiles were never displayed in testing, which never finished a rack. The game's tables and code show which of them it uses. (The result texts and the large pictures once listed here have been displayed since: they belong to the tally, game over and victory screens.)
+12,096 bytes of the game's tiles were never displayed in the recordings, which never finished a rack. (Later runs with scripted input won all four cups.) The game's tables and code show which of them it uses. (The result texts and the large pictures once listed here have been displayed since: they belong to the tally, game over and victory screens.)
 
 Used, but not reached in testing:
 
@@ -74,5 +86,6 @@ Program `g20_pool_pro`, ROM $200000-$21FFFF; built on the [JungleTac kernel](Jun
 - A free-scroll routine in a switchable bank (file $21BEBB), which would scroll the map with the d-pad, is never called.
 - In the shared sound driver (bank $10C, $8550-$855F) the `BNE` at $8557 is reached either from the `BNE` at $8550 or after `LDA #$0F`, so the zero flag is always clear and it always branches; the following `LDA #$1B / STA $0584` never runs. The same bytes are in every copy of the driver.
 - The collision angle table ($D21E, bank $10E) has rows of 9 entries for distances 0-8, but it is looked up with positions taken at the end of the movement pass, when a ball may have moved one more step, so a distance of 9 occurs and the lookup reads the first entry of the next row (always 0). Seen in the emulator in long runs of random play.
+- **The freeze** is in the loops at $A789-$A7E7 (bank $10D). They test the balls against the first spot ($4B, $60) and then ball 1 against the second ($3B, $60); when ball 1 is not there the second loop jumps back into the first at $A7AC. **The 128,000 points** come from `DEC $09EB / BNE` at $CC45 (bank $10E) with a count of 0. **The short sequence bonus** comes from the multiplication at $CD21, which shifts the run counter $06CB down to 0.
 
 *Categories: VG Pocket 50-in-1, Wits games*

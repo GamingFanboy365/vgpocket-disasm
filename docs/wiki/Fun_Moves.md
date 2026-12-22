@@ -18,6 +18,11 @@ The board is a grid of 7 by 7 pieces on a light blue panel. It is filled at the 
 
 Above the board, three small circles sit at the left end of a red-and-white bar that grows towards the right. Fewer circles were shown later in a game (three, two, then one).
 
+The game does not notice when no match is possible any more. The board then stays as it is until the time has run out for every chance left.
+
+![A board on which no swap makes a row of three, reached in the unmodified game](../../wiki/images/Fun_Moves_no_move_left.png)\
+*A board on which no swap makes a row of three, reached in the unmodified game*
+
 The same game appears as *Move Fun* on the *25 Games* plug-and-play unit.[^pp25] That description has the same Play and high-score options and the same choice of figures, fruits or flowers. There, the player moves pieces to make rows of at least three, which earns points and extra time. The bar at the top is the time left; when it reaches the right end a chance is lost, and the game ends after three lost chances. The first level needs 30 pieces, and each later level needs 10 more.[^pp25] This matches the circles, the bar and the **TOTAL 30** seen here.
 
 ## Screens

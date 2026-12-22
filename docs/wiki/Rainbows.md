@@ -17,13 +17,17 @@ The screen shows a lilac sky with light-blue clouds over a grey city skyline and
 Yellow stars fall from the top one at a time, each trailing a long, thin vertical rainbow stripe. Seen in testing:
 
 - When the pot catches a star, a burst of orange sparkles rises from the pot and the **RAINBOW** counter goes up by one. Stars that are missed fall into the sea.
-- A round lasts 60 seconds. When **TIME** reached **00** with fewer rainbows than the **ROLE** number (45), one pot disappeared from the **LIFE** display and a new round started with **RAINBOW:00** and **TIME:60**. So **ROLE** is apparently the number of stars needed to clear the round.
-- The best count reached in testing was 9, so no round was ever cleared, and no game-over screen was seen.
+- A round lasts 60 seconds. When **TIME** reached **00** with fewer rainbows than the **ROLE** number (45), one pot disappeared from the **LIFE** display and a new round started with **RAINBOW:00** and **TIME:60**. **ROLE** is the number of stars needed to clear the round: 45, 50, 55, 60 and 65 in the five rounds.
+- The best count reached in random play was 9. Play with scripted input passed all five rounds of the unmodified game.
 
 ## Screens
 
 - **Level start:** **LEVEL1** in white letters with an orange shadow in the sky, before the first star falls. It appears again when a new round starts after a life is lost.
 - **Play:** the sky, city and sea with the pot and the falling stars.
+- **Pause:** **PAUSE** in the lettering of **LEVEL1** over the sky.
+
+![The pause screen](../../wiki/images/Rainbows_pause.png)\
+*The pause screen*
 
 ## Status bar
 
@@ -31,7 +35,7 @@ A dark red strip with striped borders at the bottom of the screen:
 
 - **LIFE:** followed by one small pot per life (three at the start).
 - **RAINBOW:** and the number of stars caught in this round, in two digits.
-- **ROLE:** and a two-digit number (**45** in level 1), apparently the number of stars needed.
+- **ROLE:** and a two-digit number (**45** in level 1), the number of stars needed.
 - **TIME:** and the seconds left in the round, counting down from **60**.
 
 ## Graphics not seen in testing

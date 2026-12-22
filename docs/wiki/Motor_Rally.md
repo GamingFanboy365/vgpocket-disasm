@@ -12,11 +12,11 @@
 
 ## Gameplay
 
-The player rides a red motorcycle with a rider in red and white, seen from behind. The road runs into the distance towards a line of trees under a blue sky with clouds; it has red-and-white kerbs at the edges, white centre markings, and bends left and right. Street lamps stand beside the road.
+The player rides a red motorcycle with a rider in red and white, seen from behind. The road runs into the distance towards a line of trees under a blue sky with clouds; it has red-and-white kerbs at the edges, and white centre markings. It is always straight and flat; it only shifts to the side as the bike moves across it. Street lamps stand beside the road.
 
 Before the start a set of three lights hangs over the road. All three are red before a race and turn green one after another during the count-down; in a later run all three were seen green. Other riders on green-and-white motorcycles appear ahead and are overtaken or pass the player. A clock counts down from 02:08; when it reaches 00:00 the words **TIME OVER** appear and a new race starts from 02:08. When the distance left reaches 0 first, the course is finished (see [Later courses](#later-courses)).
 
-The game is apparently the same as *Motor Rally* on the *25 Games* plug-and-play unit, where the race also begins with 2:08 on the clock, the player must avoid other riders and road blocks, a collision stops the bike and costs time, and the race ends when the time runs out.[^pp25] Road blocks were not seen in testing.
+The game is apparently the same as *Motor Rally* on the *25 Games* plug-and-play unit, where the race also begins with 2:08 on the clock, the player must avoid other riders and road blocks, a collision stops the bike and costs time, and the race ends when the time runs out.[^pp25] Road blocks were not seen in testing, although barriers are among the objects of the game.
 
 ## Screens
 
@@ -52,6 +52,16 @@ When the distance reaches 0, **FINISHED** blinks in red letters over the sky, th
 | ![All three lights green, after the game started again at course 1](../../wiki/images/Motor_Rally_lights_green.png) |  |  |
 |---|---|---|
 | All three lights green, after the game started again at course 1 |  |  |
+
+## Unused curves and hills
+
+The program contains code for curves, which push the bike to the outside and move the skyline sideways, and for hills, which raise and lower the horizon. It is run on every frame, but the four bytes that control it are never written: the curve direction ($06DD), the curve step ($06DF), the hill flags ($06DE) and the hill step ($06E0) stay 0 throughout. The four unused turn signs described below fit this. The code was tried in the emulator by writing the bytes on every frame of a race. With a curve switched on, the bike drifts across the road to the kerb and the skyline slides away to the side; with a hill, the horizon rises by about 15 lines. The road itself stays straight in both cases, so the part that would bend it is missing or was never written.
+
+A reaction of the other riders is switched off in the same way: a rival close to the player would ride a little faster than he does ($A58E, bank $013), but only if $06D0 or $06D1 is not 0, and the game only ever clears them.
+
+| ![The curve code switched on by hand: the bike is pushed to the kerb](../../wiki/images/Motor_Rally_curve_drift.png) | ![The hill code switched on by hand: the horizon is higher and the road longer](../../wiki/images/Motor_Rally_hill.png) |
+|---|---|
+| The curve code switched on by hand: the bike is pushed to the kerb | The hill code switched on by hand: the horizon is higher and the road longer |
 
 ## Graphics not seen in testing
 

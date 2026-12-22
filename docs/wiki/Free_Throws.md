@@ -20,9 +20,9 @@ A small box with a green frame hangs at the front of the stands on the right. Wh
 
 Seen in testing:
 
-- **HIT** goes up one at a time during a round, apparently counting baskets; the most reached in a round was **HIT:04**.
+- **HIT** goes up one at a time during a round, counting baskets.
 - The clock counts down from 60 seconds. When it reaches **00** the round ends and a new round starts with **HIT:00** and the clock at 60. No message was shown between rounds.
-- **RECORD** stayed at **20** in all runs, apparently a preset best score that was never beaten.
+- **RECORD** starts at a preset **20**. It goes up with **HIT** when that is beaten: a round of 30 baskets, played with scripted input, showed **RECORD:30**.
 
 ## Screens
 

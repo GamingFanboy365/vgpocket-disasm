@@ -18,12 +18,15 @@ The player is a hunter seen from behind at the bottom of the screen, holding a g
 
 Seen in testing:
 
-- The **BIRD** counter went from 00 to 01 during play, apparently when a bird was shot.
+- The **BIRD** counter goes up by one for each bird shot. It has only two digits: if 100 or more birds are shot in one round, a wrong sprite is drawn in place of the tens digit.
 - The **TIME** counter starts at 60 and counts down. When it reaches 00, **FAIL** appears and a life is lost.
 - Each try begins with **LEVEL1** and **Go!!** over the landscape.
-- The **ROLE** value stayed at 50 throughout, apparently the number of birds to be shot to clear the level.
+- The **ROLE** value is the number of birds to be shot in 60 seconds: 50, 40, 35, 30 and 25 on the five levels.
 
-No run used up all lives, so the end of a game was not seen.
+Play with scripted input passed all five levels of the unmodified game, and **VICTORY** appeared after the last one.
+
+![VICTORY after 157 birds in the last round. An explosion covers the BIRD counter.](../../wiki/images/Bird_Craze_count_157.png)\
+*VICTORY after 157 birds in the last round. An explosion covers the BIRD counter.*
 
 ## Screens
 
@@ -48,11 +51,11 @@ Only ten tiles (320 bytes) of the game's graphics were never displayed in testin
 
 Used, but not reached in testing:
 
-- **VICTORY** in the large lettering of **FAIL** and **PAUSE** (sprite frame 36; ten tiles at $2C9560-$2C96BF). It takes the place of **PASS** when the fifth and last level is passed. It appeared in the emulator in a copy of the ROM with the number of birds needed set to 0 on every level.
+- **VICTORY** in the large lettering of **FAIL** and **PAUSE** (sprite frame 36; ten tiles at $2C9560-$2C96BF). It takes the place of **PASS** when the fifth and last level is passed. It has been seen since, when all levels were passed.
 
 ## Notes
 
-- The label **ROLE** is used for what is apparently the target number of birds.
+- The label **ROLE** is used for the target number of birds.
 
 ## Stages
 
@@ -65,6 +68,7 @@ The game's stage table has 1 entry. Each picture shows one entry, drawn by makin
 ## Technical
 
 - **Birds start facing the wrong way.** The start-up code ($C202) picks every bird's first picture from the first bird's direction, so the second and fourth birds, which fly right, face left for about a quarter of a second at the start of each game. Seen in the emulator.
+- **The bird counter** ($0650 units, $064F tens) has no limit: at $C310 (bank $166) the tens go up by 1 each time the units pass 9, and the sprite number of the digit runs past the 9.
 
 Program `g30_bird_craze`, ROM $2C0000-$2CFFFF; built on the [JungleTac kernel](JungleTac_kernel.md).
 

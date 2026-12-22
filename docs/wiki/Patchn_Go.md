@@ -22,7 +22,18 @@ Seen in testing:
 - A figure in a grey coat and hat also walks about the paths. In one frame it stands right next to the blue figure.
 - The number next to the clock counts down from 149.
 
-From this, the aim is apparently to slide the tiles into a path that lets the blue figure reach the gate at the bottom, while avoiding the grey figure. The score stayed at 000000 in all runs, and no run reached the end of the time.
+The aim is to slide the tiles into a path that lets the blue figure reach the gate at the bottom. Two people stand in the garden, and each one the figure passes on the way gives a bonus. When the figure reaches the gate, **STAGE CLEAR** adds 100 points for each unit of time left and 300 for each person, and offers **EXIT** and **NEXT STAGE**. A game has five gardens; after the last one **VICTORY** appears. When the clock reaches 000 the game ends with **GAME OVER**.
+
+| ![GAME OVER when the time has run out](../../wiki/images/Patchn_Go_GAME_OVER.png) | ![VICTORY after the last garden](../../wiki/images/Patchn_Go_VICTORY.png) | ![STAGE CLEAR with a total 200 points too high (see Technical)](../../wiki/images/Patchn_Go_stage_clear_40500.png) |
+|---|---|---|
+| GAME OVER when the time has run out | VICTORY after the last garden | STAGE CLEAR with a total 200 points too high (see [Technical](#technical)) |
+
+### The empty garden
+
+![The empty second garden after EXIT on the fourth one](../../wiki/images/Patchn_Go_empty_board.png)\
+*The empty second garden after EXIT on the fourth one*
+
+Choosing **EXIT** after the fourth garden breaks the next game: its second garden comes up without any paths, twenty empty tiles with the figures on them and the clock running. The number that picks the garden is not reset by **EXIT**, so the game reads past its table of layouts. For a similar reason every game after the first leaves out one pair of the ten gardens. This happens on the unmodified game with the buttons alone.
 
 ## Screens
 
@@ -74,9 +85,9 @@ A routine at $D29D (bank $16E) that nothing calls counts $0830 up to $18 and dra
 
 About 6.5 KB of the game's tiles were never displayed in testing. The game's own tables and code show which of them it uses. (The **STAGE CLEAR** lettering once listed here is used and has been seen since: see stage 1 under [Stages](#stages).)
 
-Used, but not reached in testing:
+Used, but not reached in the recordings (**GAME OVER** and **VICTORY** have been seen since, in play with scripted input):
 
-- **GAME OVER.** The two words in large orange letters (sprite frames 45 and 46; tiles at $2D8F40-$2D913F). The routine at $D9DA draws them, with the clock and the score, when the clock reaches 000. No run played until the time ran out.
+- **GAME OVER.** The two words in large orange letters (sprite frames 45 and 46; tiles at $2D8F40-$2D913F). The routine at $D9DA draws them, with the clock and the score, when the clock reaches 000.
 - **VICTORY.** The word in the same orange letters (frame 58; tiles at $2D9920-$2D9B1F). The routine at $DABB draws it with the score when the walker reaches the gate in the last layout.
 - **Two standing people.** A person with green hair in a grey coat and a person in white (frames 27 and 31; four tiles in $2D8B40-$2D8CFF). The game draws them standing on the garden until the walker passes their tile. Only part of each was ever fetched in testing.
 
@@ -100,6 +111,8 @@ Program `g31_patch_n_go`, ROM $2D0000-$2DFFFF; built on the [JungleTac kernel](J
 
 A bug slows the walking figure's animation: the code that should reset its frame counter after 16 frames (at $CCF5) writes the 0 to an address in the game's own ROM instead, so the counter keeps running and the figure changes frame only every 256 frames. The second figure's counter is reset correctly.
 
-The time bonus can come out too high: `AddClockToScore` ($D331, bank $16E) adds each clock digit (plus a bonus) to a score digit. When the sum is 10-17 it subtracts 10 and carries 1, but from 18 on it subtracts 18 and carries 2 (`CMP #$12 / SBC #$12`), which is worth 20, so the score comes out 2 points too high in that digit. In the digit the screen shows as ten-thousands the code subtracts 9 instead of 10 ($D3EA), so the total also comes out 10,000 too high when that digit carries: with 90000 points and a time bonus of 13200, **STAGE CLEAR** showed a total of **113200**.
+The time bonus can come out too high: `AddClockToScore` ($D331, bank $16E) adds each clock digit (plus a bonus) to a score digit. When the sum is 10-17 it subtracts 10 and carries 1, but from 18 on it subtracts 18 and carries 2 (`CMP #$12 / SBC #$12`), which is worth 20, so the score comes out 2 points too high in that digit: 31,900 points plus 7,800 and 600 gave 40,500. In the digit the screen shows as ten-thousands the code subtracts 9 instead of 10 ($D3EA), which would add another 10,000, but a game is too short for that digit to carry. It was only seen with the score set by hand: 90000 points and a time bonus of 13200 gave **113200**.
+
+The choice of the garden: `LevelBase` ($0866) goes up by 4 for each garden. **EXIT** does not reset it, and after **GAME OVER** and **VICTORY** it is set to 4 before the main loop ($C211) adds 4 again. With the value $14 the pointer is read from the bytes behind the table at $D5D9, which are the start of the unused eleventh layout, and leads to $0102 in the stack page.
 
 *Categories: VG Pocket 50-in-1, Wits games*

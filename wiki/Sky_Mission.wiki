@@ -20,7 +20,7 @@ The player controls a boy in brown with brown hair, holding a white gun. He runs
 Seen in testing:
 * The '''E''' counter in the status bar counts down steadily during play (from '''0050''' at the start).
 * In one run a balloon disappeared, the score rose from '''00000''' to '''00250''' and the '''E''' counter jumped from '''0012''' to '''0067''', so shooting a balloon or collecting its '''E''' box apparently gives points and refills '''E'''.
-* No enemies were seen, and none of the runs left stage 1. No game-over screen was seen.
+* The recordings never left stage 1. Play with scripted input went through all ten stages of the unmodified game. After the tenth '''VICTORY''' appears.
 
 == Screens ==
 * '''Title:''' '''SKY MISSION''' in large pink letters with a yellow outline on black; below it the boy stands and fires at a red-and-white burst. A starts the game; Start, B and Select do nothing on this screen.
@@ -39,7 +39,7 @@ A black panel with a green frame at the bottom of the screen:
 About 4.4 KB of the game's tiles were never displayed in testing. The town and the other scenery once listed here are the backdrops of stages 4 to 10, and they have been displayed since.
 
 Used, but not reached in testing:
-* '''VICTORY''' in large yellow-and-brown letters (sprite frame 69; 12 tiles at $3B5C40-$3B5DFF). It is shown in the middle of the screen when stage 10 is cleared, until A or Start is pressed. It appeared in the emulator when the game was started at stage 10 with the stage-clear test forced.
+* '''VICTORY''' in large yellow-and-brown letters (sprite frame 69; 12 tiles at $3B5C40-$3B5DFF). It is shown in the middle of the screen when stage 10 is cleared, until A or Start is pressed. It appeared in the emulator when the game was started at stage 10 with the stage-clear test forced, and later in ordinary play.
 
 Unused:
 * '''Six building blocks.''' Two brick posts, two brick ledges and the two halves of a yellow roof (8 tiles at $3B1860-$3B189F and $3B1940-$3B19FF). The game builds each stage from a grid of cells, and a row of thirteen blocks holds the picture for each kind of cell. The ten stage layouts use only five of them: the brick wall, the two halves of the red frame, one post and one ledge.

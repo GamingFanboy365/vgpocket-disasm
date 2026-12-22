@@ -20,7 +20,13 @@ Before play a table shows the points for each kind of creature:
 * red: '''+150 POINTS'''
 * green: '''+200 POINTS'''
 * yellow: '''+500 POINTS'''
-No yellow creature was seen during play. The player starts with three lives.
+No yellow creature was seen in the recordings. The player starts with three lives.
+
+The game has nine levels. Play with scripted input cleared all of them in the unmodified game, and '''VICTORY''' appeared. The '''TOP SCORE''' table then shows no level number for that game.
+<gallery>
+File:Quick_Shot_victory.png|VICTORY after level 9
+File:Quick_Shot_top_score_blank_level.png|The top score table after it: first place has no level number
+</gallery>
 
 == Screens ==
 * '''Title:''' a cartoon red aeroplane with a smiling face and a bird of prey inside a ring, against a night sky with clouds and stars, and a menu of '''START''', '''SCORE''' and '''EXIT''' in a row. Left and Right move the choice, which blinks white. A confirms it; Start does nothing on this screen (pressed on '''EXIT''', the word keeps blinking and the title stays).
@@ -48,7 +54,7 @@ A line of white text at the top of the play area:
 [[File:Quick_Shot_unused_saucer.png|thumb|The unused flying saucer (sprite frame 1).]]
 The recorded runs never displayed 593 of the game's picture tiles (18,976 bytes). Each group was traced to the stage screens, sprite frames and code that could draw it.
 
-The game draws creatures, items and barriers by copying small blocks of tiles from the second screen of the current stage. Levels 1 to 3 use stage 1, levels 4 to 6 stage 2 and levels 7 to 9 stage 3 (table at $B9CC). Random play never cleared level 1.
+The game draws creatures, items and barriers by copying small blocks of tiles from the second screen of the current stage. Levels 1 to 3 use stage 1, levels 4 to 6 stage 2 and levels 7 to 9 stage 3 (table at $B9CC). The recordings never cleared level 1.
 
 '''Used, but not reached in the recordings''' (115 tiles, 3,680 bytes):
 * '''Blocks of stages 2 and 3''' (42 tiles at $10E800-$10F0DF and 41 at $1112E0-$111B9F): the clock item, the white ring that a creature turns into when it is hit, the three frames of the burst, and the damaged states of the barriers of levels 4 to 6 and 7 to 9. Starting the game at level 6 and at level 7 (the level number loaded at $A9FE, file offset $1029FF, changed from 1) and playing at random drew all of them except the two clocks.
@@ -79,6 +85,7 @@ File:Quick_Shot_stage_5.png|Stage 5
 [[File:Quick_Shot_saucer_in_play.png|thumb|The unused bonus saucer crossing the top of the screen (top right), in a copy of the ROM patched to call the routine that launches it.]]
 Program <code>g12_quick_shot</code>, ROM $100000-$11FFFF; built on the [[JungleTac kernel]].
 * '''Level count.''' The level number ($057E) runs from 1 to 9; when it reaches 10 the game shows its final screen ($B9FF). Each level has its own formation table, formation speed, backdrop colour and stage number.
+* '''No level in the score table.''' After a finished game the level number is 10. The table routine ($BAB9, bank $081) looks it up in a list of ten digits ($BA85) and reads past its end, so it draws whatever tile number lies in RAM at $0296.
 * '''A bonus saucer that never comes.''' The game holds a complete bonus saucer (object type 9) that would fly across the top of the screen about every 13 seconds and give an extra life when shot, but nothing calls the routine that launches it ($B4C4). That routine counts frames, and each time its count reaches the interval that the level set-up stores in $059F ($0C) it spawns the saucer at the left edge (X 0, Y $20). The saucer's handler ($A20A) moves it right about a pixel a frame; when a player shot hits it, it removes both, plays sound $11 and calls $A91E, which adds a life. Shown by patching the call in: in a copy of the ROM that calls $B4C4 once a frame, the saucer crossed the top of the screen in about 250 frames, twice in the first minute, and shooting it raised the lives from 3 to 4.
 * '''Unused sound data.''' The song header at $9126 is in no pointer-table entry, so $9130-$9220 is never read; it lists two streams, and a third one follows that its count leaves out. In sounds 40-44 the first square-wave channel points at a lone end byte <code>$FF</code> placed between the song header and the stream, so each song's square-1 part ($922B, $9470, $971A, $9966) is never played. [[Sea Destroyer]] and [[Sub Hunter]] have songs laid out the same way. Read from the code; the same layout was checked in Sea Destroyer, in Sub Hunter and in the [[shared engine]], where the driver reads the end byte and nothing of the part after it.
 * '''Frame headers never loaded.''' The waving flag (object type 4) steps through sprite frames 2, 3 and 4, but the game reloads a frame's header (CHR bank, palettes, hit box) only for objects whose sprite attribute has bit 3 clear, and every object except the title cursor has it set. The flag keeps frame 2's header, and the headers of frames 3 and 4 ($8087 and $80AB, bank $080) are never read. They hold the same CHR bank, palette and hit box as frame 2's, so the flag looks the same either way. Checked in the emulator: the headers are not read while the flag waves, and forcing them to load (the flag's attribute bit 3 cleared, $102CE1 = $02) changes nothing on screen.

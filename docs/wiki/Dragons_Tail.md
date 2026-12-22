@@ -12,7 +12,10 @@
 
 ## Gameplay
 
-The player steers a long, thin green dragon around a black arena walled in by pink and dark red studded blocks. A small red flame lies somewhere in the arena, and the dragon apparently has to eat it: in one recording the flame counter at the top fell from **20** to **18**. The dragon turns at right angles and apparently keeps moving on its own.
+The player steers a long, thin green dragon around a black arena walled in by pink and dark red studded blocks. A small red flame lies somewhere in the arena, and the dragon has to eat it. Twenty flames finish a stage, and the word **pass** appears. Play with scripted input cleared stages 1 to 6 of the unmodified game; from stage 2 on there are obstacles inside the arena. The dragon turns at right angles and apparently keeps moving on its own.
+
+![Stage 2, with obstacles in the arena and a longer dragon](../../wiki/images/Dragons_Tail_stage_02.png)\
+*Stage 2, with obstacles in the arena and a longer dragon*
 
 When the dragon's head runs into the wall, a white and orange flash appears at the head, a gap is knocked in the wall where it struck, and **GAME OVER** follows. The game then shows **STAGE: 01** on a black screen and starts again.
 
@@ -30,7 +33,7 @@ The same game appears as *Dragon Fire* on the *25 Games* plug-and-play unit. Tha
 An ornate gold frame above the arena:
 
 - **STAGE: 01**: the stage number.
-- A small pink flame, a colon and a number (**20** at the start), apparently the number of flames still to eat.
+- A small pink flame, a colon and a number (**20** at the start), the number of flames still to eat.
 
 ## Unused content
 
@@ -64,7 +67,7 @@ The tiles of the title (from $332020 to about $333F00, **PRESS START** at about 
 ![STAGE: as a sprite, which the game never draws](../../wiki/images/Dragons_Tail_unused_stage_sprite.png)\
 ***STAGE:** as a sprite, which the game never draws*
 
-12,000 bytes of the game's tiles were never displayed in testing, which never cleared stage 1. The game's tables and code show which of them it uses. (The tiles of the title screen are described under [Unused content](#unused-content).)
+12,000 bytes of the game's tiles were never displayed in the first recordings, which never cleared stage 1. The game's tables and code show which of them it uses. (The tiles of the title screen are described under [Unused content](#unused-content).)
 
 Used, but not reached in testing:
 

@@ -16,12 +16,18 @@ A network of green tracks with light rails winds over a starfield with two small
 
 Items appear on the tracks, one or two at a time and in different places:
 
-- a green alarm clock;
-- a red sack marked with a yellow zigzag;
-- a white bag marked **$**;
-- a small white sparkle.
+- a green alarm clock: ten more seconds and 50 points;
+- a white bag marked **$**: 200 points;
+- a blue shield with a white cross: 50 points, and the ball is protected for 1,024 frames (about 17 seconds);
+- a red sack marked with a yellow zigzag, a bomb: it destroys the ball unless the shield protects it, in which case it gives 50 points. If the ball stays away it goes off by itself after a while.
 
-A timer counts down from **0:59**. When it runs out, **TIME OVER** appears, the ball goes back to START and the number beside the flag icon drops by one. The score stayed at 00000 in all recorded runs, so it is not known what the items do.
+A small yellow key lies on the tracks as well. It opens the door in front of the goal: without the key the door sends the ball back, with it the door gives 200 points and is gone. The goal gives 500 points, and **PASS** appears. There are four levels; after the last one the game starts over with no points.
+
+A timer counts down from **0:59**. When it runs out, **TIME OVER** appears, the ball goes back to START and the number beside the flag icon drops by one.
+
+| ![The start of level 1, with a bomb at the lower left and part of the key at the right edge](../../wiki/images/Spin_Ball_key_and_bomb.png) | ![A shield on the track, and a bomb going off](../../wiki/images/Spin_Ball_shield_and_explosion.png) |
+|---|---|
+| The start of level 1, with a bomb at the lower left and part of the key at the right edge | A shield on the track, and a bomb going off |
 
 ## Screens
 
@@ -52,7 +58,7 @@ The recordings never displayed 512 bytes of this game's pictures.
 - **Green ring** ($00F580-$00F6EF, 368 bytes): frames 22-24 of the sprite table, a ring that turns or opens in three steps. **Unused**: no object's animation names these frames (the clock before them uses 18-21, the door after them 25).
 - **PLAYER 1 and PLAYERS 2** ($00F8E0-$00F8FF, 32 bytes, the tiles these two labels do not share with other messages): frames 32 and 33, the fifth and sixth animations of the message object. **Unused**: the game creates that object with the first four only (READY, PASS, GAME OVER and TIME OVER). The game is for one player.
 - **Part of the door** ($00F6F0-$00F71F, 48 bytes): three tiles of the **DOOR** sprite. **Used**: the door object is created during play; these tiles of it were not drawn in the recordings.
-- **Table tiles** ($0156E0-$0156FF and $015720-$01573F, 64 bytes) that the game's four table maps place. **Used**, not reached.
+- **Table tiles** ($0156E0-$0156FF and $015720-$01573F, 64 bytes) that the game's four table maps place. **Used**.
 
 ## Technical
 

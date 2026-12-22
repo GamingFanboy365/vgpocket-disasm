@@ -47,7 +47,10 @@ Used, but not reached in testing:
 - **PASS** in orange outlined letters (sprite frame 15; ten tiles at $329000-$32913F). It blinks in the middle of the screen after a level whose qualifying score was reached, before the next level starts.
 - **VICTORY** in large white letters (20 background tiles at $325BC0-$325E3F). The game copies it to the middle of the screen when the last of its nine levels is passed.
 
-Both appeared in the emulator in a copy of the ROM with every qualifying score set to 0 and the clock shortened.
+Both appeared in the emulator in a copy of the ROM with every qualifying score set to 0 and the clock shortened. **VICTORY** stays until Start is pressed, and the game then returns to the boot menu (seen with the level and the scores set by hand).
+
+![VICTORY after the ninth level (level and scores set by hand)](../../wiki/images/Target_Shoot_victory.png)\
+*VICTORY after the ninth level (level and scores set by hand)*
 
 ## Notes
 

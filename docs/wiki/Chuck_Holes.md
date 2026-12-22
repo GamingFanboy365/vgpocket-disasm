@@ -22,7 +22,10 @@ The player is a small yellow-haired figure. **READY** and then **GO** appear nex
 - A clock starts at 30 and counts down.
 - When the last life is lost, **GAME OVER** appears in a framed box over the level.
 
-In random play the score stayed at 0000 and level 1 was never finished; later levels were seen by patching the starting level (see [Later levels](#later-levels)).
+The game has ten levels. When one is finished **PASS** appears in a framed box, and **END** after the tenth. Play with scripted input finished level 1; later levels were seen by patching the starting level (see [Later levels](#later-levels)).
+
+![END after the last level (shown by setting the level and the level-done flag by hand)](../../wiki/images/Chuck_Holes_END.png)\
+*END after the last level (shown by setting the level and the level-done flag by hand)*
 
 ## Screens
 
@@ -46,7 +49,7 @@ A framed strip at the top of the screen:
 
 ## Later levels
 
-The level counter ($057C) runs from 1 to 10; after a level is cleared the code checks whether it has passed 10. Random play never finished level 1, so levels 2-9 were seen by changing the starting level in a copy of the ROM (file offset $286053, $01 to $02-$09). Later levels bring keys, chests, doors and more creatures:
+The level counter ($057C) runs from 1 to 10; after a level is cleared the code checks whether it has passed 10. Random play never finished level 1, so the pictures of levels 2-9 were made by changing the starting level in a copy of the ROM (file offset $286053, $01 to $02-$09). Later levels bring keys, chests, doors and more creatures:
 
 | ![Level 2](../../wiki/images/Chuck_Holes_level_2.png) | ![Level 3](../../wiki/images/Chuck_Holes_level_3.png) | ![Level 4](../../wiki/images/Chuck_Holes_level_4.png) |
 |---|---|---|
@@ -69,7 +72,7 @@ About 2.1 KB of the game's tiles were never displayed in testing. The keys, ches
 
 Used, but not reached in testing:
 
-- **PASS** and **END** in framed boxes like the **GAME OVER** box (background tiles at $28AA00-$28AADF and $28AD80-$28AE5F). The game copies **PASS** to the middle of the screen when a level is finished, and **END** after the last level (level 10). No run finished a level.
+- **PASS** and **END** in framed boxes like the **GAME OVER** box (background tiles at $28AA00-$28AADF and $28AD80-$28AE5F). The game copies **PASS** to the middle of the screen when a level is finished, and **END** after the last level (level 10). No recording finished a level; **PASS** was seen in a later run that finished level 1, **END** with the level-done flag of level 10 set by hand.
 - **A puff and a spark** (sprite frames 22, 23, 34 and 35; tiles in $284D00-$284DDF and $285280-$28535F), the two frames a creature shows when a falling crystal, ball or nut hits it: one pair for the flying insect, one for the green creatures.
 - **A rolling red ball** and **a rolling brown nut** (frames 36 and 37; tiles at $285380-$28547F). The red ball and the nut lie in the level as background blocks and turn into these sprites when they start to fall; only the blue crystal was seen falling.
 

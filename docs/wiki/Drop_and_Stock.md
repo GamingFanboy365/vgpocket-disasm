@@ -22,6 +22,8 @@ The player controls a small boy in a green helmet who runs and jumps along the b
 
 In two of the three recordings the screen stayed unchanged for the whole run after the first crate was picked up, apparently because the game was paused; no pause text is shown.
 
+A full row of nine crates blinks and disappears. Two items can appear on the field: a pair of blue shoes, which makes the boy faster for 30 seconds, and a spinning disc, which gives 20 more seconds and points. Each cleared row gives back a little less time than it takes, so the discs matter. Play with scripted input finished levels 1 to 3 of the unmodified game. The crates fall faster in level 2 and again from level 6 on.
+
 ## Screens
 
 - **Start:** the field with a few crates at the bottom and **GO** over the city.
@@ -33,11 +35,11 @@ In two of the three recordings the screen stayed unchanged for the whole run aft
 A panel to the right of the field:
 
 - A portrait of the boy on a blue-and-white chequered background. He smiles and makes a V sign, or looks worried with his hands at his ears when the crates are piled high.
-- **SCORE**: five digits; it stayed at **00000** in all recordings.
+- **SCORE**: five digits.
 - **TIME**: three digits, counting down from **200**.
-- **COMBO**: two digits, **00** throughout testing.
+- **COMBO**: two digits.
 - **LEVEL**: **01**.
-- **NEXT**: **15** throughout testing, apparently the number still needed to reach the next level.
+- **NEXT**: the number of rows to clear in the level: 15, 20, 30, 40 and 70 in levels 1 to 5, and 99 from level 6 on.
 
 ## Unused content
 
@@ -53,7 +55,7 @@ A panel to the right of the field:
 ![Sprites the game never draws: PAUSE, NEXT, LEVEL, a crate with a question mark, the hamburger, two poses of the boy and a set of digits](../../wiki/images/Drop_and_Stock_unused_sprites.png)\
 *Sprites the game never draws: PAUSE, NEXT, LEVEL, a crate with a question mark, the hamburger, two poses of the boy and a set of digits*
 
-12,192 bytes of the game's tiles were never displayed in testing, which never finished level 1. The game's tables and code show which of them it uses.
+12,192 bytes of the game's tiles were never displayed in the recordings, which never finished level 1. The game's tables and code show which of them it uses.
 
 Used, but not reached in testing:
 
@@ -89,7 +91,8 @@ The game's stage table has 2 entries. Each picture shows one entry, drawn by mak
 
 Program `g35_drop_and_stock`, ROM $310000-$31FFFF; built on the [JungleTac kernel](JungleTac_kernel.md).
 
-- `CheckThrownCrateHitsItem` ($D244, bank $18E) has a loop with the wrong registers: it starts with `LDA #$00` where `LDX #$00` is needed, indexes `$0AE0,X` with an X it never sets, and ends with `INX / CMP #$02`, comparing A instead of X. This code was not seen running.
+- `CheckThrownCrateHitsItem` ($D244, bank $18E) has a loop with the wrong registers: it starts with `LDA #$00` where `LDX #$00` is needed, indexes `$0AE0,X` with an X it never sets, and ends with `INX / CMP #$02`, comparing A instead of X. It runs whenever an item lies on the field. X still holds the column of the item, so only an item in the two leftmost columns is really tested against the thrown crates. No harm from this was seen in play.
+- **A fall speed that is never used.** `UpdateFallingCrates` ($CF7D, bank $18E) has a speed of 2 pixels a frame between the 1.5 of levels 2 and 3 and the 2.5 of level 6, apparently for levels 4 and 5. Its test looks at bit 6 of the level digit (`AND #$40`), which is never set, so levels 4 and 5 are as fast as level 3.
 - **The tallest stack runs off the tables.** On a stack of 9 crates, pressing A empty-handed makes the cell lookup (`GetCellAtPixel`, $D64B) use row 15 of an 11-entry row table, and a crate thrown onto a 9-crate column is written outside the 81-cell grid. Checked in the emulator with a staircase of crates set up in a save state (the stack has to reach the top of the screen first): on a column of nine crates, the highest possible, A picks up a crate from a different column, and a crate thrown onto such a column disappears.
 
 *Categories: VG Pocket 50-in-1, Wits games*

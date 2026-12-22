@@ -14,7 +14,9 @@
 
 The game is played on a brown wooden board with a grid of 13 by 13 lines and four star points. Black and white stones are placed on the intersections, one at a time, by the player and the computer. A white square bracket marks the cursor position, and it is usually seen over the stone placed last. The recordings do not show clearly which colour the player has.
 
-Before play the player chooses **★EASY★** or **★HARD★**, and the chosen level is shown beside the board. Each game is one round; at the end **LOSE** appears over the board in large purple letters, the **LOSE** counter goes up, the board is cleared and the next round starts. In one recording the computer's white stones formed an open row of four shortly before a lost round. In several other frames that show **LOSE**, no row of five stones of either colour is visible, so a round is apparently also lost in another way, perhaps when the **TIME** counter runs out. No round was won or drawn in testing.
+Before play the player chooses **★EASY★** or **★HARD★**, and the chosen level is shown beside the board. Each game is one round; at the end **LOSE** appears over the board in large purple letters, the **LOSE** counter goes up, the board is cleared and the next round starts. In one recording the computer's white stones formed an open row of four shortly before a lost round. In several other frames that show **LOSE**, no row of five stones of either colour is visible, so a round is also lost in another way: when the **TIME** counter runs out. In later runs with scripted input rounds were won, lost and drawn; a round is drawn when 112 stones lie on the board and nobody has five in a row.
+
+When several moves look equally good, the computer always takes the one furthest up and then furthest left. A routine that should prefer the centre has a bug and never does.
 
 From time to time the game went back to the difficulty menu. One way this happens: if no stone is placed at all after the game starts, **TIME** counts down from **30** to **00** (about one step a second), **OVER** appears over the empty board in purple letters, the **LOSE** counter becomes **01**, and about two seconds later the difficulty menu returns.
 
@@ -48,7 +50,7 @@ About 7 KB of the game's tiles were never displayed in testing. The game's own t
 Used, but not reached in testing:
 
 - **Stones on the edge of the board.** Sixteen tiles of stones drawn over the outer lines and corners of the board (in $2E2800-$2E2B7F). The game copies a stone to the screen as a block of 2 by 2 tiles and takes a different block for each kind of point: the middle, the four edges and the four corners, for each colour (tables at $CFEA and $D0CA). In testing no stone was placed on some of the edge and corner points.
-- **WIN and DEUCE.** The words **WIN** and **DEUCE** in the purple lettering of **LOSE** and **OVER** (tiles in $2E8600-$2E887F). **WIN** is drawn at the end of a round when the row of five is the player's (the routine at $CCE1), and **DEUCE** when the board is nearly full with no winner ($CDA3). No round was won or drawn in testing.
+- **WIN and DEUCE.** The words **WIN** and **DEUCE** in the purple lettering of **LOSE** and **OVER** (tiles in $2E8600-$2E887F). **WIN** is drawn at the end of a round when the row of five is the player's (the routine at $CCE1), and **DEUCE** after 112 stones with no winner ($CDA3). No round was won or drawn in the recordings; both words were seen in later runs.
 
 Unused:
 
@@ -79,5 +81,7 @@ Program `g32_go_bang`, ROM $2E0000-$2EFFFF; built on the [JungleTac kernel](Jung
 
 - **A sprite label for the level.** A routine at $CD02 (bank $176) that nothing calls draws **EASY** or **HARD** as a sprite at the right of the board (sprite 2 at Y $20 or sprite 3 at Y $40, X $E4), chosen by the difficulty. The game now writes the word into the background there. Seen by calling the routine in patched copies of the ROM.
 - **Five songs with no pointer, and a silent menu.** The sound pointer table ($977E, bank $175) ends after sound $27. The bytes after it are five complete three-channel songs (headers $97CE, $9936, $9A59, $9B6F and $9D5C) that no pointer leads to; the same songs are in other games' sound banks. The difficulty screen asks for request $01, which leads to sound $29, whose pointer would be read from the first of these headers, so the driver finds no valid sound and the screen is silent.
+- **No preference for the centre.** `BreakTieByCentreDistance` ($C8B7, bank $176) should take the cell nearer to the centre when two score the same, but it does not store the second cell where the distance routine ($CBCB) looks for it ($BB), so it measures the same cell twice and never changes its choice. With the missing store added in a copy of the ROM the computer answers a stone in the upper left on the side towards the centre.
+- **A second test for a draw that never decides.** The code also counts the empty cells and would call a draw below 48, but it counts the first 169 bytes of a board that is stored 16 cells wide ($CD87), 43 of which are never on the board. The round has long ended by the number of stones.
 
 *Categories: VG Pocket 50-in-1, Wits games*

@@ -31,7 +31,7 @@ As the score went up, the number next to the fox icon in the status bar went dow
 
 A dark bar across the bottom of the screen:
 
-- An orange round icon and **X3**, apparently the lives.
+- An orange round icon and **X3**, the lives. The code gives an extra life at 10,000, 50,000, 100,000 and 200,000 points (checked with the score set by hand).
 - **PL 1**, apparently the current player.
 - A six-digit score (**000000**).
 - A fox's head and a two-digit number, starting at **36**.

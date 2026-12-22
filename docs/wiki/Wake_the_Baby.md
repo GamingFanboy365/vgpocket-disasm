@@ -25,8 +25,11 @@ Seen in testing:
 - Prams slide along their own length into empty squares, and the **MOVE** counter goes up by one for each move.
 - The bar on the left of the screen shrinks over time and turns from blue to pink when it is low, apparently the time before the awake baby starts to cry.
 - In one run the rocking horse disappeared from the column of objects, apparently because it had been used.
+- When the yellow pram has been pushed out through the gap the level is done and the next one starts. In later runs with scripted input all 21 levels were solved.
+- When the bar on the left has run empty, after about 200 seconds, the box **GAMEOVER** appears.
 
-No baby was taken out of the nursery in any run, so the end of a level was not seen.
+![GAMEOVER when the time bar is empty](../../wiki/images/Wake_the_Baby_time_up.png)\
+*GAMEOVER when the time bar is empty*
 
 ## Screens
 
@@ -49,7 +52,7 @@ Panels on each side of the nursery:
 
 ## Later levels
 
-The game has 21 levels. The level number is kept in $0802, counted from 0. `PlayLevels` ($C1F6) plays one level after another while time is left and the level is below 21 (`CMP #$15` at $C201), and the occupancy-map and piece-map pointer tables (at $A001 and $A56B in bank $12D) hold 21 entries each. Random play never finished level 1.
+The game has 21 levels. The level number is kept in $0802, counted from 0. `PlayLevels` ($C1F6) plays one level after another while time is left and the level is below 21 (`CMP #$15` at $C201), and the occupancy-map and piece-map pointer tables (at $A001 and $A56B in bank $12D) hold 21 entries each. Random play never finished level 1; play with scripted input solved all 21.
 
 ## Graphics not seen in testing
 
@@ -62,7 +65,7 @@ Used, but not reached in testing:
 
 - **Level numbers 02 to 21** in the level start box (sprite frames 13 to 32; 29 tiles at $255280-$2556BF). They were all displayed in the emulator in a run in which every level was counted as solved.
 - **Hedges.** A dark green hedge with flowers, three squares long, lying across and up and down (frames 0 and 1; 13 tiles at $254000-$25419F). From level 2 on the nursery also holds hedges three squares long; like the pram, the piece picked up with the hand is drawn with these frames. The one lying across was displayed in the emulator in runs started at levels 2 and 3.
-- **GAME OVER** in a white box (frame 4; 16 tiles at $2545E0-$2547DF), shown when the time bar runs out. The bar loses one step every ten seconds and starts with twenty, and no run lasted that long.
+- **GAME OVER** in a white box (frame 4; 16 tiles at $2545E0-$2547DF), shown when the time bar runs out. The bar loses one step every ten seconds and starts with twenty, and none of the recordings lasted that long.
 - **Joy's and Leon's prams** (frames 5 and 8; six tiles each at $2547E0-$25489F and $254CA0-$254D5F). The awake baby is the one chosen with Left and Right on the instruction screen, and every run kept Alan.
 
 Unused:

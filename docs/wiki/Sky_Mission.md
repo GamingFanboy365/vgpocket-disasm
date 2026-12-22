@@ -20,7 +20,7 @@ Seen in testing:
 
 - The **E** counter in the status bar counts down steadily during play (from **0050** at the start).
 - In one run a balloon disappeared, the score rose from **00000** to **00250** and the **E** counter jumped from **0012** to **0067**, so shooting a balloon or collecting its **E** box apparently gives points and refills **E**.
-- No enemies were seen, and none of the runs left stage 1. No game-over screen was seen.
+- The recordings never left stage 1. Play with scripted input went through all ten stages of the unmodified game. After the tenth **VICTORY** appears.
 
 ## Screens
 
@@ -48,7 +48,7 @@ About 4.4 KB of the game's tiles were never displayed in testing. The town and t
 
 Used, but not reached in testing:
 
-- **VICTORY** in large yellow-and-brown letters (sprite frame 69; 12 tiles at $3B5C40-$3B5DFF). It is shown in the middle of the screen when stage 10 is cleared, until A or Start is pressed. It appeared in the emulator when the game was started at stage 10 with the stage-clear test forced.
+- **VICTORY** in large yellow-and-brown letters (sprite frame 69; 12 tiles at $3B5C40-$3B5DFF). It is shown in the middle of the screen when stage 10 is cleared, until A or Start is pressed. It appeared in the emulator when the game was started at stage 10 with the stage-clear test forced, and later in ordinary play.
 
 Unused:
 

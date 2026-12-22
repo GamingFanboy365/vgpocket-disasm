@@ -16,7 +16,13 @@ The player guides a small red ball through a network of wide grey tubes seen fro
 
 Round black holes are set into the edges of the tubes. The player has three lives, shown as hearts, and a timer that starts at **2:60** and counts down. In the recordings a heart was lost and the timer went back to 2:60 several times, apparently each time the ball fell into a hole. When all hearts are gone **GAMEOVER** appears.
 
-The same game appears as *Pinball Track* on the *25 Games* plug-and-play unit, which describes three minutes per life to move the ball through a maze, find a key and leave by the exit; touching a hole or running out of time costs one of three lives.[^pp25] No key or exit was seen in testing.
+A small yellow key lies in the tubes, and further on a door closes one of them. Without the key the ball is stopped at the door; with it the way to the exit, a tube with a grey arrow at the right edge, is open. The exit leads to the next maze, which again starts with 2:60 on the timer. There are four mazes.
+
+| ![The key in the first maze; the door is at the right edge](../../wiki/images/Pipelines_key.png) | ![The ball near the door; the arrow at the upper right is the exit](../../wiki/images/Pipelines_door.png) | ![READY before the second maze](../../wiki/images/Pipelines_maze_2.png) |
+|---|---|---|
+| The key in the first maze; the door is at the right edge | The ball near the door; the arrow at the upper right is the exit | READY before the second maze |
+
+The same game appears as *Pinball Track* on the *25 Games* plug-and-play unit, which describes three minutes per life to move the ball through a maze, find a key and leave by the exit; touching a hole or running out of time costs one of three lives.[^pp25]
 
 ## Screens
 
@@ -41,7 +47,7 @@ In the top left corner, over the starfield:
 
 The recordings never displayed 576 bytes of this game's pictures.
 
-- **Pipe tiles** ($014960-$01497F and $014A60-$014B5F, 256 bytes): large bends and joints that the maps of the later levels place. **Used**, not reached.
+- **Pipe tiles** ($014960-$01497F and $014A60-$014B5F, 256 bytes): large bends and joints that the maps of the later levels place. **Used**.
 - **Ten small tile pairs** ($014C40-$014FDF in pieces, 320 bytes) in the pipe tile set that none of the four level maps places. **Not determined**: no use was found, but the code was not searched for every way of drawing them.
 
 ## Technical

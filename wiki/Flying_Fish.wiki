@@ -31,7 +31,7 @@ The same game appears as ''Fish Catcher'' on the ''25 Games'' plug-and-play unit
 A white panel with a green and yellow leafy border at the bottom of the screen:
 * '''LIFE''' with red hearts (four at the start).
 * '''SCORE''' in four digits (e.g. '''0050''').
-* '''ROLE''' and '''30'''. The number did not change in any run; its meaning is not clear from testing.
+* '''ROLE''' and the number of fish needed: '''30''' in the first round, and then 40 and 30 in turn over the seven rounds.
 * '''TIME''' in three digits, counting down from '''060'''.
 
 == Graphics not seen in testing ==
@@ -39,7 +39,7 @@ About 1.5 KB of the game's tiles were never displayed in testing. All of them ar
 
 Used, but not reached in testing:
 * '''FAIL''' (six tiles at $346D20-$346DFF), copied to the middle of the screen when the time runs out with too few fish caught. It appeared in the emulator in a longer run made for this check.
-* '''PASS''' (eight tiles at $346E20-$346F1F), shown when the time runs out with enough fish caught.
+* '''PASS''' (eight tiles at $346E20-$346F1F), shown when the time runs out with enough fish caught. Play with scripted input has since passed the first round.
 * '''The level numbers 2 to 7''' (12 tiles at $347100-$34727F). '''Level 1''' to '''Level 7''' are stored as seven separate labels, and the one for the current level is shown at the start of each round.
 * '''VICTORY''' in large red letters (20 tiles at $347300-$34757F), shown when the seventh level has been passed.
 

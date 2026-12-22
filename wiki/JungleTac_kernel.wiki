@@ -16,6 +16,8 @@ Once per frame the main loop <code>PM_L0</code>:
 == Objects ==
 Game objects ("EVT"s) live in a table of 16 slots at RAM $0800. Each property is an array of 16 bytes, so the table holds positions, speeds, angles, parent links, animation state and so on side by side. The leftover source names some of them: <code>EVTConvert</code>, <code>EVTParent</code>, <code>EVTSpeed</code>, <code>EVTAngle</code>, <code>EVTHealth</code>.
 
+The object system has hit points and damage values, but no game uses them: every object is created with $FF hit points, which means that hits take nothing away. Games in which something needs several hits count them themselves.
+
 == Interrupts ==
 The NMI handler calls the game's NMI routine through a pointer, then maps in the game's sound bank and calls its sound driver. The default NMI routine (<code>NMIAPPFun</code>) uploads sprites, palette and queued background changes, and advances a 24-bit frame counter, but only if the main loop finished its frame. If the main loop ran late, the whole update waits for the next frame, so the game slows down instead of showing a half-drawn picture.
 

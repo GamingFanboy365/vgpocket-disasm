@@ -14,7 +14,7 @@
 
 The player moves a white butterfly net over a single screen of sandy orange ground seen from above, with bushes, small plants, stones and a blue stream with two wooden bridges. A red butterfly flutters around the screen. When the net covers it, **YOU GET IT** appears and the number of butterflies still to catch goes down by one.
 
-In the recordings the first stage asked for five butterflies. The runs reached two remaining; no stage was finished and the life counter never changed.
+The first stage asks for five butterflies. From the second stage on, one to four other insects (a bee, a beetle, a dragonfly and a red bug) fly about as well, and touching one of them costs a life; only the red butterfly must be caught. After the fifth stage a closing message appears and the game starts again.
 
 ## Screens
 
@@ -47,7 +47,7 @@ While **READY** is shown at the start of the game, each press of Select raises t
 
 The recordings never displayed 992 bytes of this game's pictures.
 
-- **Flight frames of the other creatures** ($00CD00-$00CFDF in pieces, 480 bytes): parts of the eight frames (four directions, two wing positions) of the bee, the beetle, the dragonfly and the red bug, which are the second to fifth creatures. **Used**: each creature's routine picks its frame by the direction it flies in; these directions and creatures were not seen.
+- **Flight frames of the other creatures** ($00CD00-$00CFDF in pieces, 480 bytes): parts of the eight frames (four directions, two wing positions) of the bee, the beetle, the dragonfly and the red bug, which are the second to fifth creatures. **Used**: each creature's routine picks its frame by the direction it flies in; they were not shown in the recordings, which stayed on the first stage.
 - **Digits 6 and 7** ($00D7E0-$00D7FF, 32 bytes) of the counter font. **Used**, not reached.
 - **Leftover sprite tiles** ($00DA00-$00DBDF, 480 bytes): tiles with the shapes of [Motor Rally](Motor_Rally.md)'s sprite sheet, on none of this game's sprites. **Unused.**
 

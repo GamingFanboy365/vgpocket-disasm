@@ -21,7 +21,7 @@ The playfield is a red area with falling snowflakes, inside a frame topped with 
 * an elf's face with a green hat;
 * a red-and-green bell or holly decoration.
 
-In level 1 there are two of each picture, in two rows: five tiles on a ledge and seven tiles in the row below. A cursor made of four small corner brackets moves over the playfield. The game is apparently won by bringing matching pictures together so that they disappear. In random play no tile moved or disappeared and the score stayed at 00000. In a later test run three tiles were matched at once: they sparkled and disappeared, and the score went up from '''00000''' to '''00300'''.
+In level 1 there are two of each picture, in two rows: five tiles on a ledge and seven tiles in the row below. A cursor made of four small corner brackets moves over the playfield. The game is apparently won by bringing matching pictures together so that they disappear. A picks up a tile and puts it down; B takes the last move back. Start does nothing. In random play no tile moved or disappeared and the score stayed at 00000. In a later test run three tiles were matched at once: they sparkled and disappeared, and the score went up from '''00000''' to '''00300'''.
 
 When the last tile has gone, the level-complete screen shows the score, the bonus left on the counter and their total, and the next level starts with that total as its score (for example '''00950''' after a bonus of '''0950''') and the '''BONUS''' counter back at '''1000'''. The code counts 17 levels; after the seventeenth the ending is shown, and A then returns to the title picture.
 
@@ -52,7 +52,7 @@ A panel on the left side, under a picture of Santa Claus carrying a sack:
 A snowman stands at the bottom left corner.
 
 == Later levels ==
-Random play never finished level 1. The level-complete screen and levels 2-17 were reached in the emulator by changing values the game itself keeps in RAM: the count of tiles left ($068B, set to 0) and the level number ($068A, set while the level-complete screen is shown). Later levels have larger mazes of ice blocks in different shapes, with more tiles. Some of them also have light blue blocks with diagonal stripes, and some (levels 4, 5 and 9) a lavender block marked with a black up arrow, apparently a lift; the code has routines that move and draw one. Levels 13 to 17 fill most of the playfield. In every level seen the '''BONUS''' counter started at '''1000'''.
+Random play never finished level 1; play with scripted input finished levels 1 to 4 of the unmodified game. The pictures here come from earlier runs, in which the level-complete screen and levels 2-17 were reached in the emulator by changing values the game itself keeps in RAM: the count of tiles left ($068B, set to 0) and the level number ($068A, set while the level-complete screen is shown). Later levels have larger mazes of ice blocks in different shapes, with more tiles. Some of them also have light blue blocks with diagonal stripes, and some (levels 4, 5 and 9) a lavender block marked with a black up arrow, apparently a lift; the code has routines that move and draw one. Levels 13 to 17 fill most of the playfield. In every level seen the '''BONUS''' counter started at '''1000'''.
 <gallery>
 File:Matching_Diamonds_level_2.png|Level 2
 File:Matching_Diamonds_level_4.png|Level 4, with the arrow block

@@ -284,9 +284,6 @@ in which the driver's `StartSound` was watched.
   $FF $FF at $9000. Each game has one map record and the kernel's map loader, but the routine that
   would load it ($E4BB in both games, `JSR LoadMap`) has no `JSR`, `JMP` or pointer to it. Read from
   the code; the map was not drawn in the emulator.
-* **Paddle Ball: ball paths 1-3.** The path tables at $D9B5 and $D9BD have four entries each, but
-  their index `$0617` is only ever set to 0 (at $C53E), so paths 1-3 and their data ($D9D9-$DA4F)
-  are never used.
 * **Free Throws: no pause.** `HandlePause` (bank $13F) is never called, so the pause object it
   spawns is never seen.
 * **Sky Mission: an interrupt handler that never runs.** Start-up installs $FF48 as the IRQ
@@ -478,7 +475,8 @@ in which the driver's `StartSound` was watched.
   layout in the same format (tile types 1-9 with the empty square at index 7, like all ten used
   layouts) that no pointer or immediate pair leads to. Checked in the emulator: with the table's
   first two words pointed at $D5ED ($2DD5D9 = `ED D5 ED D5`) the game loads and plays it; its
-  third row is five straight horizontal pieces.
+  third row is five straight horizontal pieces. In the unmodified game its first two bytes can be read as a
+  pointer (see "Patch'n Go: EXIT can lead to an empty board").
 * **Egg Catcher: spare palettes.** Bank $184 holds seven 16-byte sprite palette blocks in the
   format of those around them that no frame header points to ($817B, $818B, $839F, $83BF, $857F,
   $858F, $8727); most hold only the black colour $0E.
@@ -769,22 +767,25 @@ address anywhere in the game's ROM window.
 
 ### Shared code
 
-* **Free-scroll routine.** Twenty games carry a routine that clears the map scroll speeds `$7E/$7F`,
-  sets `$87 = $80` and then sets the speeds to +2 or -2 from the held d-pad (Right/Left for `$7F`,
-  Down/Up for `$7E`), i.e. scrolls the map freely with the pad. None of them calls it. It is at
-  $C11D in Lawn Gems and Sub Hunter, $CA1B in Fire Fight, $C355 in Quick Shot, $C499 in Leap,
-  $C239 in Fun Moves, $C48F in Free Throws and Sea Destroyer, $D11C in Chuck Holes and Grow and Mow,
-  $D8B8 in Road Works, $C88E in Egg Catcher, Flying Fish and Bulls-eye, $D3C3 in Target Shoot,
-  $D8D3 in Dragon's Tail, $D4C6 in Jewels, $D0F4 in Paint, $C08F in Surf's Up, and in a switchable
-  bank of Pool Pro (file $21BEBB). The boot menu has one too, at $C780 (with its map variables at
-  `$82`, `$83` and `$8B`), followed by an empty four-way state dispatcher at $C7B5 whose entries are
-  all `RTS`; neither is called.
+* **Free-scroll routine.** Twenty games carry a routine that clears the map scroll speeds
+  `$7E/$7F`, sets `$87 = $80` and then sets the speeds to +2 or -2 from the held d-pad (Right/Left
+  for `$7F`, Down/Up for `$7E`), i.e. scrolls the map freely with the pad. None of them calls it.
+  It is at $C11D in Lawn Gems and Sub Hunter, $CA1B in Fire Fight, $C355 in Quick Shot, $C499 in
+  Leap, $C239 in Fun Moves, $C48F in Free Throws and Sea Destroyer, $D11C in Chuck Holes and Grow
+  and Mow, $D8B8 in Road Works, $C88E in Egg Catcher, Flying Fish and Bulls-eye, $D3C3 in Target
+  Shoot, $D8D3 in Dragon's Tail, $D4C6 in Jewels, $D0F4 in Paint, $C08F in Surf's Up, and in a
+  switchable bank of Pool Pro (file $21BEBB). The boot menu has one too, at $C780 (with its map
+  variables at `$82`, `$83` and `$8B`), followed by an empty four-way state dispatcher at $C7B5
+  whose entries are all `RTS`; neither is called. The shared engine has a copy as well
+  (`SetScrollSpeedFromPad`, $C187, bank $01E), and that one is used: Butterfly Catch calls it for
+  one frame while it starts ($A085, bank $018). No map is loaded then, so nothing moves on the
+  screen.
 * **Collision loops with no caller.** Hit-test loops of the kernel's collision library (one object
-  against a range of others) are linked into many games without a caller, e.g. Sub Hunter $C7AB,
-  $C841 and $C8A5, Lawn Gems $C841 and $C8A5, Sea Destroyer $D82D, $D8C3 and $D8F5, Fun Moves
-  $D622, $D654, $D686 and $D6B8. Sub Hunter's $C7AB starts its index at 15 and stops when it
-  reaches 15 again after `INY`, so it would run through all 256 values if it were ever called
-  (Fun Moves $D654 has the same loop).
+  against a range of others) are linked into many games without a caller, e.g. Sub Hunter and Lawn
+  Gems $C7AB, $C841 and $C8A5, Chuck Holes $D89B and $D92A (bank $146), Sea Destroyer $D82D, $D8C3
+  and $D8F5, Fun Moves $D622, $D654, $D686 and $D6B8. Sub Hunter's $C7AB starts its index at 15
+  and stops when it reaches 15 again after `INY`, so it would run through all 256 values if it
+  were ever called (Fun Moves $D654 has the same loop).
 * **"Clear both" routines that clear one axis twice.** Next to `StopObjectY`/`StopObjectX` and
   `ClearObjectAccelY`/`ClearObjectAccelX`, the kernel and the shared engine have two routines of
   three instructions, `JSR …Y / JSR …Y / RTS`, that call the Y routine twice. Neither is called
@@ -813,12 +814,38 @@ address anywhere in the game's ROM window.
 
 * **Spawn wrappers with an empty slot range.** `SpawnObject` searches the object table from slot
   `$06` with `INX / CPX $07`, so it needs `$07` > `$06`. Some wrappers set both to the same value
-  (the slot just past the table): the shared engine's at $EAC5 (`$06` = `$07` = 8, 8 slots),
-  Road Works $E8AE (8) and Fire Fight $EDF2 (`$18`, 24 slots). The search then starts past the
-  table and only stops when X wraps round, after 256 tries, testing other object properties as
-  free-slot markers. In Fire Fight it is reached only from the map-object spawner
-  (`SpawnMapObjectByClass` $D0FE, classes 1 and 2), which never ran in testing; the engine's is
-  used for map objects of groups 1 and 2.
+  (the slot just past the table): the shared engine's at $EAC5 (`$06` = `$07` = 8, 8 slots), Road
+  Works $E8AE (8) and Fire Fight $EDF2 (`$18`, 24 slots). The search then starts past the table
+  and only stops when X wraps round, after 256 tries, testing other object properties as free-slot
+  markers. In Fire Fight it is reached only from the map-object spawner (`SpawnMapObjectByClass`
+  $D0FE, classes 1 and 2), which never ran in testing. The engine's belongs to map objects of
+  groups 1 and 2 (`SpawnMapObjectNoSlots`, $D1C2, bank $01E), but no map has any: the 174 object
+  records of Bandit Racer's four maps are all of group 0 or 3, and the other games' maps have no
+  object records.
+* **Hit points that no game uses.** When two objects touch, `RecordHit` takes each one's damage
+  value from the other's hit points unless these are $FF (hit points `$04D8` and damage `$04E0` in
+  the shared engine, $D310 and $D322; `$09B0` and `$09C0` in Leap, $D861 and $D873). Every record
+  that creates an object, in the code and in the object lists of the maps, sets the hit points to
+  $FF, so the subtraction never runs in any game. Games in which something needs several hits
+  count them in variables of their own. Read from the code of the shared engine and the 13 kernel
+  games that test collisions; it ran in no recording.
+* **Acceleration flags of the object mover.** `MoveObjectY` and `MoveObjectX` look at four bits of
+  an object's flag byte (`$08C0`): bits 4 and 3 make them add a second acceleration, bits 2 and 1
+  reverse the step (e.g. Quick Shot $EB12, $EB3B, $EBCF and $EBF8). Only Grow and Mow sets bit 4
+  ($A152, bank $1B3) and only the shared engine bit 1 (`ApplyObjectFacing`, $F072); in the other
+  games these branches never run. Read from the code.
+* **A timer interrupt that is never switched on.** Nearly every game installs an interrupt handler
+  at start-up (`$3A/$3B`) and carries the code that restarts the timer, but only writes 0 to the
+  switch `IRQEnable` (`$47`). Only Quick Shot, Leap, Flying Fish, Jewels and Rainbows ever set it,
+  each with a handler of its own.
+* **Breakpoint marks.** Thirty instructions in 15 games load a byte from an address between $5000
+  and $5800, where the chip has nothing, and do not use it; Road Race has one that stores to $5000
+  ($C38A, bank $0BE). The games use round numbers of their own for different places, e.g. Fun
+  Moves $5000 ($A38B), $5100 ($AE73), $5200 ($A2E7), $5700 ($AF7D) and $5800 ($AE24), Ricochet
+  $5003-$5005 ($A031, $A852 and $A86F), Globs $5500 and $5555 ($C3A3 and $DA88). Several stand
+  where something rare happens: Paint's $5100 at $B185 (bank $1C1) where the player is caught,
+  Drop and Stock's $5000 at $D627 where he is pushed out of a crate. They do nothing on the
+  console and look like marks at which the programmers' emulator was set to stop.
 * **More kernel routines that nothing calls.** Surf's Up has two small routines with no reference
   (bank $1E7): $EC86, an object's X position minus `$0AF0,X`, and $EC9C, which calls it and its Y
   counterpart $EC91. Jewels has one that copies an object's position to `$12-$15` ($EDE7; the same
@@ -843,16 +870,48 @@ address anywhere in the game's ROM window.
 * **Power button.** On a change of the power input (`$412C` bit 7), `CheckPowerButton` compares
   how long it was held (`$0FF1`) with `$0FF4`: a shorter hold would jump to $D584, which resets to
   the menu; a longer one writes 4 to `$411C` (power off) and clears the warm-boot signature. Both
-  start-up paths ($CE59, $F853) set `$0FF4` to 0, so the comparison always passes and the short-press
-  path never runs; its bytes are not decoded in any recording.
+  start-up paths ($CE59, $F853) set `$0FF4` to 0, so the comparison always passes and the
+  short-press path never runs; its bytes are not decoded in any recording. The games carry the
+  same check in their sound driver bank and none of them writes `$0FF4`, so there too a short
+  press can never return to the menu. The emulator does not model the input.
+* **Letters the game list never needs.** The routine that draws the game names has characters for
+  the full stop, 0 and 1 ($C6AC, $C6B5 and $C6BE, bank $03E), which none of the 50 names contains.
 
 ### Games
 
-* **Leap: the A button is ignored.** The play state (State42, $B62E) clears bit 7 (A) of
-  `PadHeld` and `PadPressed` every frame before `PlayerRunFun` runs the frog. The frog's handlers
-  still test A: A with Down ($A21D) would move the frog 8 pixels down and set action $0D, and A
-  alone ($A24B) would set action 9. Neither can happen; the bytes at $A24B were never run although
-  random play pressed A throughout.
+* **Leap: the A button is ignored.** The play state (State42, $B62E) clears bit 7 (A) of `PadHeld`
+  and `PadPressed` every frame before `PlayerRunFun` runs the frog. The frog's handlers still test
+  A: A with Down ($A21D) moves the frog 8 pixels down and sets action $0D, and A alone ($A24B)
+  sets action 9, a jump. There is one way to see both. When Start ends the pause, the pads are
+  read once more after the mask, so if A is held together with that press, the frog jumps once, or
+  with Down held as well drops through its ledge. Seen in the emulator with the unmodified ROM and
+  pad input only (picture `Leap_unpause_jump.png`).
+* **Leap: a scroll speed read past its table.** The speed of the tower comes from a table of 42
+  bytes ($B958, bank $097; 1, and 2 in the last three entries) with one entry for every ten
+  layers, and nothing limits its index `$059E`. At layer 420 the game reads the first byte of the
+  code behind the table, $A9, which is -87 pixels a frame: the tower races off the other way, the
+  counter runs to 430 in half a second, and there the next byte is 0 and the tower stops for good,
+  with the frog lost off the screen. The game cannot be ended from there. Seen in the emulator
+  with the layer counter and the index set to layer 415 (picture `Leap_layer_430_stop.png`).
+* **Leap: floor types no map uses.** The frog's code knows a floor that throws it into the air
+  with sound $10, in a pose that depends on its place (collision attribute bit 7,
+  `CheckBounceFloorLeft` and its twin, $A713-$A7CA, bank $097), and the library behind it knows
+  solid floors and ceilings (bit 6) and slopes. The blocks of the tower only have the attributes
+  $00, $01 (a ledge) and $82 (the side wall, which the frog cannot enter). Read from the code and
+  the map.
+* **Lawn Gems: blowing up a gem makes the level unwinnable.** When an enemy is crushed by a
+  boulder, `MowCellBelow`, `MowCellLeft`, `MowCellRight` and `MowCellAbove` ($D283-$D3FB, bank
+  $1EE) mow the four cells around it whatever they hold, unless it is a stone wall (cell type 3).
+  A gem there is gone, but the counter of the gems left (`$05D4/$05D5`) does not go down, and the
+  EXIT sign ($BDD2, bank $1ED) only appears when it reaches 0. Seen in level 1 of the unmodified
+  game: 14 gems on the lawn, 15 on the counter (picture `Lawn_Gems_gem_blown_up.png`). That the
+  sign then never comes was read from the code.
+* **Smash Ball: the opponent's look-ahead is always 0.** `UpdateOpponentAIBusy` ($CC4D, bank $126)
+  multiplies the distance of a rolling ball by a factor to work out how far the opponent will have
+  run when it arrives, but sets that factor to 0 just before ($CC80). The product is always 0, the
+  opponent judges the ball from where it stands, and the limits at $CCC2 and $CCDA never apply.
+  Read from the code; the code around them ran in a match of the unmodified game and these parts
+  did not.
 * **Road Ace: gravity reads code as data.** At $CEB1 and $CF15 the jump code loads `LDA $CF86`
   where `$CF86` is the routine that returns the frames since take-off. The load reads that
   routine's first byte ($AD, the opcode of `LDA`), so the value used is always $AD instead of the
@@ -864,8 +923,21 @@ address anywhere in the game's ROM window.
   $18) pushes A, P, X and Y, but pulls them back so that P gets the saved X, X the saved P and Y
   the saved A.
 * **Motor Rally: Left rewritten as Right.** `ReadPadFacing` ($F012 in the shared engine, called by
-  Motor Rally's steering) rewrites the pad byte `$34` as Right only (`AND #$FD / ORA #$01`) in both
-  its Right and its Left branch.
+  Motor Rally's steering) rewrites the pad byte `$34` as Right only (`AND #$FD / ORA #$01`) in
+  both its Right and its Left branch.
+* **Motor Rally: curves and hills that were cut.** The bike's sideways drift in a curve
+  (`MotorRallyApplyCurveDrift`, $A41D, bank $013) and the movement of the horizon ($AB7A) read a
+  curve direction `$06DD`, a curve step `$06DF`, hill flags `$06DE` and a hill step `$06E0`.
+  Nothing in the game writes any of the four, so they stay 0: every road is straight and flat, and
+  the branches for the other curve direction ($A43A, $ABA9) and for hills ($AC14, $AC28) never
+  run. The four unused turn-warning signs (frames 43-46, see "Graphics that nothing draws") fit
+  this. Checked in the emulator by writing the bytes on every frame of a race: with `$06DD` = 1
+  and `$06DF` = $FF the bike is pushed to the right kerb and the skyline slides to the side; with
+  `$06DE` = 1 and `$06E0` = $40 the horizon rises by about 15 lines. The road itself stays
+  straight in both cases (pictures `Motor_Rally_curve_drift.png` and `Motor_Rally_hill.png`). A
+  reaction of the rivals is switched off in the same way: a rival close to the player would take
+  his speed plus 2 ($A58E), but only if `$06D0/$06D1` is not 0, and the game only ever clears
+  these.
 * **Road Works: a pause on Select that was cut.** The routine at $B750 (bank $17C) calls
   `BiosKeyFun` and flips `$0623` when Select is pressed. Nothing calls it. While `$0623` is set,
   `BlinkPauseSprite` ($B714) would blink a sprite and the input routine ($AEDE) would ignore the
@@ -893,6 +965,12 @@ address anywhere in the game's ROM window.
 * **Road Works: map-object spawner never called.** `$D4E6` (bank $17E), which reads the 16-byte
   object records of the map like Quick Shot's `SpawnMapObjects`, has no reference, so the record
   handlers at $D5B8-$D5F5 cannot run either.
+* **Road Works: the demonstration leaves its road unfinished.** The cursor of the demonstration
+  stops short of its targets along the bottom row, so the last straights land one square too far
+  left: the square before the house stays empty, one straight is left in the bar, and the cursor
+  then presses **EXIT**. This was the same in both demonstrations watched in the emulator (picture
+  `Road_Works_demo_end.png`). The code has four more steps ($1C-$1F, from $BAFD, bank $17C) that
+  are never reached.
 * **Matching Diamonds: Start does nothing.** At $C9E7 the Start handler is `LDA $065F / CMP #$01 /
   BEQ` with a branch distance of 0, followed by `RTS`; both outcomes reach the same `RTS`.
 * **Matching Diamonds: `MoveIntroLetterLeft` ($AD6D)** subtracts the low bytes and throws the result
@@ -908,6 +986,14 @@ address anywhere in the game's ROM window.
   sound helpers at $E513 and $E519 have no reference in the game's banks. In `DrawAllSprites`, the
   `BCC` after `INC $0853 / LDA #$02` ($C4C5, $C4D4) tests the carry left by the earlier
   `CMP $0853`; on the equal path the carry is always set, so the `INC` is always undone at once.
+* **Sky Fighter: an enemy that is never sent out.** `FireEnemyShots` (bank $0AD) has a case for an
+  enemy of kind $D1 ($A696, $A892): a single shot that falls straight down from the enemy, in a
+  shot mode of its own with its own movement code ($10, $AA45). No code creates an enemy of that
+  kind; the kinds in use are $10 to $D0 in steps of $10, $D2, $D4, $D5 and $E0. Read from the
+  code.
+* **Sky Fighter: an energy refill that nothing asks for.** Every frame `DrawAllSprites` tests a
+  flag ($C3CF, `$0D00`) and would set the energy to 69 if it were $FF. The only write to the flag
+  ($AE80) stores 0.
 * **Never-called hit checks and title code.** Target Shoot $DB18 (slot 0 against slots 20-23),
   Flying Fish $DBCF (slot 0 against slot 17), Get it Right $C7B7 (stops the sound) and $C7BD (a
   complete title loop) have no reference in their games' banks.
@@ -921,6 +1007,13 @@ address anywhere in the game's ROM window.
   restarts the game ($AFEF) instead of starting stage 4. Stage 4 still has an entry in the stage
   record table ($AE2E), a count-down position, a fuel value and an end check ($AF0A); none of them
   is used.
+* **Bandit Racer: a crash that no road can cause.** The test of the road under the car knows edge
+  tiles of types 1 to 4. A tile of type 1 ahead of the car would start a crash of its own (actions
+  4 and 5, $A42A and $A44E, bank $011): the car is moved to the left and right in growing steps
+  until it stands clear of the tile, and other vehicles have an action for such a tile too ($A59B,
+  $A634, $A948). The four road maps only hold edges of types 2, 3 and 4. A third kind of
+  collision, with an object of hit class 6 ($A342, action 6 at $A527), has no object that could
+  cause it. Read from the code and the maps; not run.
 * **Sky Mission: missing speed cap and empty B handler.** `PushPlayerUp` ($AFB9, bank $1DD) does
   `CMP #$78 / BCC` to the very next instruction, so the upward speed is never capped at $78 as in
   its three sibling routines. At $C3D2 the B button test branches to the instruction after it
@@ -987,6 +1080,10 @@ address anywhere in the game's ROM window.
   overwrites `DrawNametable`'s own return address; the program runs into `BRK` and the screen stays
   black. Checked in the emulator with a copy of the ROM patched so that each task ends after one
   ball and always counts as done ($CA07, $CAB9).
+* **Paddle Ball: green balls on task 5.** When a ball lands, the check for the red bottle
+  ($D1BF-$D1E7, bank $0DE) and the one for the blue bottle ($D32B-$D350) also count a green ball
+  if the task is 5. That task only lets out red, blue and pink balls (colour pattern $0D, $CDB8),
+  so neither part can run. Neither did in a run through all eight tasks of the unmodified game.
 * **Fun Moves: a new record replaces the one below it.** At game over `EnterScoreInRecordTable`
   ($B98C, bank $0FC) writes the score over the first of the eight records at $0654 that is lower,
   without moving the lower records down, so the record it replaces is lost while the lowest one
@@ -1008,6 +1105,10 @@ address anywhere in the game's ROM window.
   moves until time runs out. The SCORE screen is then full of garbage records. Checked in the
   emulator with a copy of the ROM whose starting board ($B628) gives such a cascade after one
   swap; not seen in play.
+* **Fun Moves: the board can lock up.** Nothing checks whether a match is still possible. In
+  scripted play of the unmodified ROM the board twice came to a state in which none of the 84
+  possible swaps makes a row of three (picture `Fun_Moves_no_move_left.png`). It is not shuffled;
+  the player can only wait until the time bar has used up the remaining chances.
 * **Sky Fighter: a shot ring with no slot limit (not reached in play).** The 18-shot ring of the
   stage 2-3 enemy kind $E0 ($B4F6-$B5AA) first stops every shot in flight (it clears the speeds of
   all 32 slots) and then looks for a free shot slot for each shot, starting from slot 0 with no
@@ -1061,9 +1162,29 @@ address anywhere in the game's ROM window.
   first frame from bird 0's direction (`LDA $0630` at $C202 without `,Y`). Birds 1 and 3, which
   fly right, start on the left-facing frames $20/$21 and turn round after about a quarter of a
   second. Checked in the emulator.
-* **Drop and Stock: a loop with the wrong registers.** `CheckThrownCrateHitsItem` ($D244, bank $18E)
-  begins its loop with `LDA #$00` where `LDX #$00` is needed, indexes `$0AE0,X` with an X it never
-  sets, and ends with `INX / CMP #$02`, comparing A instead of X. This code was not seen running.
+* **Bird Craze: a counter that breaks at 100 birds.** The BIRD counter has two digits, `$0650` and
+  `$064F`. When the units pass 9 the tens go up by 1 ($C310, bank $166), and nothing limits them.
+  From the 100th bird of a round on, the sprite number of the tens digit runs past the 9 and other
+  pictures are drawn in its place. Seen in scripted play of the unmodified ROM: with 157 birds an
+  explosion covers the counter (picture `Bird_Craze_count_157.png`). The round is still passed.
+* **Surf's Up: the game gets easier at 20,000 points.** `UpdateDifficulty` ($ABD4, bank $1E4)
+  picks the difficulty from the score. For the ten-thousands digit it tests 4 or more (difficulty
+  4) and then exactly 2 (`CMP #$02 / BEQ` at $ABF7, difficulty 2); 1 and 3 both give 3. So the
+  order is 0, 1 from 5,000 points, 3 from 10,000, 2 from 20,000, 3 from 30,000 and 4 from 40,000.
+  At difficulty 2 two kinds of object come less often than at 3 (intervals $D8 and $98 against $C0
+  and $78 in the table at $AC58). A `BCC` in place of the `BEQ` was perhaps meant. Checked in the
+  emulator with the score set in RAM.
+* **Drop and Stock: a loop with the wrong registers.** `CheckThrownCrateHitsItem` ($D244, bank
+  $18E) begins its loop with `LDA #$00` where `LDX #$00` is needed, indexes `$0AE0,X` with an X it
+  never sets, and ends with `INX / CMP #$02`, comparing A instead of X. It runs whenever an item
+  lies on the field. X still holds the item's column from the routine before, so only an item in
+  the two leftmost columns is tested against the thrown crates; for the others the loop reads the
+  RAM behind the two entries. No harm from this was seen in play.
+* **Drop and Stock: a fall speed that is never used.** The crates fall faster by level
+  (`UpdateFallingCrates`, $CF7D, bank $18E): 1.2 pixels a frame in level 1, 1.5 in levels 2 and 3
+  and 2.5 from level 6 on. A speed of 2 is set at $CF97 behind `AND #$40` on the level digit,
+  which is only ever 0-9; `AND #$04`, levels 4 and 5, was apparently meant. Those two levels keep
+  the speed of level 3.
 * **Ricochet: an eleventh brick layout.** The layout pointer table ($C11D, bank $156) has eleven
   entries, but the level counter `$0600` only reaches 9: on clearing level index 9, `$D82F` sets the
   game-complete flag `$06EE` instead of loading a next level, and the "next level" item ($AED6) does
@@ -1150,6 +1271,11 @@ address anywhere in the game's ROM window.
   only with effects 1, 3, 4 and 5. Effect 6 is started only by the routine at $D55E and effect 1
   also by $D522, neither of which is called, and effects 2 ($D8F9) and 7 ($D930) by nothing. Read
   from the code; not played in the emulator.
+* **Shared engine: objects with their own collision map.** The point test of the map collision
+  (`GetObjectMapCollision`, $ED3F, bank $01F) can first look the point up in a table that belongs
+  to an object ($ED52-$EE3C, 235 bytes, mirrored objects included), as moving ground or platforms
+  would need. It runs only for an object with hit-class bits 4 or 5, and no object of the ten
+  games has them. Read from the code.
 * **Shared engine: more routines that never run.** The wave-enemy spawner of Air War and Aero
   Engine (`SpawnWaveEnemy`, $FD74, bank $01F) places each enemy by one of six entry modes from the
   table at $FD91, but the 22 formation records of the two games (bank $015 $B519-$B63E, bank $016
@@ -1227,11 +1353,21 @@ address anywhere in the game's ROM window.
 * **Patch'n Go: time bonus carries wrongly.** `AddClockToScore` ($D331, bank $16E) adds each clock
   digit (plus a bonus) to a score digit. When the sum is 10-17 it subtracts 10 and carries 1, but
   from 18 on it subtracts 18 and carries 2 (`CMP #$12 / SBC #$12`), which is worth 20, so the
-  score comes out 2 points too high in that digit.
-  In the digit that the screen shows as ten-thousands (`ScoreHundreds`, $083A), a sum of 10-17
-  subtracts 9 instead of 10 (`SBC #$09` at $D3EA), so the bonus also comes out 10,000 too high on
-  screen whenever that digit carries. Checked in the emulator with the score set to 90000: a time
-  bonus of 13200 gave a total of 113200.
+  score comes out 2 points too high in that digit. Seen in the unmodified game: 31,900 points plus
+  7,800 and 600 gave a total of 40,500 (picture `Patchn_Go_stage_clear_40500.png`). In the digit
+  that the screen shows as ten-thousands (`ScoreHundreds`, $083A), a sum of 10-17 subtracts 9
+  instead of 10 (`SBC #$09` at $D3EA), which would make the total 10,000 too high. With the score
+  set to 90000, a time bonus of 13200 gave 113200. In an unmodified game this cannot happen: a
+  game has five boards at most, worth less than 16,000 points each, so the digit never carries.
+* **Patch'n Go: EXIT can lead to an empty board.** `LevelBase` (`$0866`) picks the pair of layouts
+  for the next board; a new pair starts every 4. It is not reset when the player chooses **EXIT**
+  on the STAGE CLEAR screen, and after GAME OVER ($DAB7) and VICTORY ($DB4A) it is set to 4 before
+  `PlayGame` ($C211) adds 4 once more. So every game after the first leaves out the second pair of
+  layouts. After **EXIT** on the fourth board the value is $14, and the second board of the next
+  game is taken from beyond the ten words of the pointer table $D5D9: the first two bytes of the
+  unused eleventh layout ($D5ED) are read as the pointer $0102, which leads into the stack page,
+  and the garden comes up with twenty empty tiles. Seen in the emulator with the unmodified ROM
+  and pad input only (picture `Patchn_Go_empty_board.png`).
 * **Globs: the match counter runs off its digit table.** `DrawCounterTens` ($C8C6, bank $136) takes
   the tens digit's tile from an 11-entry table ($D46C: the digits 0 to 9 and 0 again) with
   `MatchTens` as the index, and nothing limits that value or ends the game on it. At 100 matches
@@ -1245,6 +1381,48 @@ address anywhere in the game's ROM window.
   occurs. Column 9 of a row is column 0 of the next row, which is always 0. Seen in the emulator
   (lookups 0/9, 1/9 and 2/9 in long runs of random play). The lookups by speed can go further
   past the row, since speeds reach about 10.
+* **Pool Pro: the game hangs when a ball lies on the cue ball's spot.** When the cue ball has to
+  be put back it goes to ($4B, $60). If ball 2 or a higher one lies within 8 pixels of that spot,
+  the loop at $A789-$A7B8 (bank $10D) moves the cue ball to ($3B, $60) and tests ball 1 against
+  that place ($A7BD). If ball 1 is not there, the program goes to $A7AC, back into the first loop,
+  which finds the same ball again. The two loops alternate for ever without waiting for a frame,
+  and the game stops responding. Seen in the emulator with the unmodified ROM and pad input only:
+  after two shots of a two-player game the program was still between $A789 and $A7C0 41 seconds
+  later (picture `Pool_Pro_hang.png`).
+* **Pool Pro: the worst way to clear a rack scores the most.** The tally after a rack ($CBC7, bank
+  $10E) adds up the lengths of all turns with two or more balls and then counts that sum down with
+  `DEC $09EB / BNE` ($CC45), adding 500 points each time. If the player never pocketed two balls
+  in a row the sum is 0, the loop runs 256 times, and the total is 128,000 points too high, more
+  than any cup asks for. Checked in the emulator with the unmodified ROM: six balls pocketed with
+  a miss after each gave TOTAL 128600 and VICTORY, where a rack without a miss gives about 3,600
+  (picture `Pool_Pro_tally_without_streak.png`).
+* **Pool Pro: long number sequences pay too little.** For each ball pocketed in the order of the
+  numbers the tally adds 3 times (in hundreds) the length of the run so far, but the
+  multiplication at $CD21 (bank $10E) shifts the run counter `$06CB` itself down to 0. The second
+  ball of a run gives 600 points and each further one only 300, however long the run. Seen in the
+  emulator: 14-15 and 4-5-6-7 in one World Cup rack gave 1,800 points, not 3,300 (picture
+  `Pool_Pro_tally_world_cup.png`).
+* **Go Bang: the computer never prefers the centre.** When two cells score the same,
+  `BreakTieByCentreDistance` ($C8B7, bank $176) should take the one nearer to the centre. It
+  measures the new cell, loads the best cell so far with `LDA $0818`, but does not store it in
+  `$BB`, where `GetCentreDistance` ($CBCB) looks, and so measures the new cell twice. The two
+  distances are always equal and the instructions that take the new cell ($C8D1-$C8D6) never run:
+  the computer plays the first of the equal cells, the one furthest up and then furthest left.
+  Checked in the emulator with the missing store added in a copy of the ROM: the computer then
+  answers a stone in the upper left part of the board on the side towards the centre, and not on
+  the side towards the corner.
+* **Sea Destroyer: harder, then easier again.** The time between two enemies is set from the score
+  (`SetSpawnInterval`, $AD08, bank $1D4), but the code tests the ten-thousands digit for being
+  equal to 2 and 4 instead of having passed them. An enemy can come 2 times in 192 frames below
+  10,000 points, 4 times from 10,000 (the rate meant for 40,000), only 2 times again from 20,000
+  to 29,900, 4 times from 30,000 and 6 times from 60,000. Seen in the emulator in a game played to
+  101,100 points with the unmodified ROM.
+* **Quick Shot: no level beside a finished game.** Clearing level 9 raises the level number to 10,
+  and that number goes into the TOP SCORE table. The table routine ($BAB9, bank $081) looks the
+  level up in a list of ten digits ($BA85), so 10 runs into the list behind it, and the tile comes
+  from RAM at $0296. Seen in the emulator with the unmodified ROM after all nine levels were
+  cleared: first place shows its score and LEVEL with no number (picture
+  `Quick_Shot_top_score_blank_level.png`).
 * **Drop and Stock: the tallest stack runs off the tables.** When the player stands on a stack of
   9 crates and presses A empty-handed, the row number for the cell lookup (`GetCellAtPixel`,
   $D64B, bank $18E) underflows to 15 and reads past the 11-entry row table ($D70F) into the crate
@@ -1273,6 +1451,35 @@ address anywhere in the game's ROM window.
   anywhere in $FE00-$FF0E, mostly on engine code, whose bytes then serve as the random numbers.
   Harmless, since any byte will do. Checked in the emulator: in 3,200 frames of random play the two
   loads ran 718 times and read 246 different addresses from $FE09 to $FF0D.
+* **Air War and Aero Engine: wave commands that no wave uses.** The enemy waves are run from a
+  script ($BA07-$BCCF, bank $015, in Air War; $B7C4-$B9C7, bank $016, in Aero Engine) through
+  tables of 49 commands ($B4AC and $B291). Neither script uses, among others, $22, which would
+  wait for a number of frames (`$0643`); $25, which blacks out the palettes and stops the player's
+  plane ($B33C, $B123); and $29, which destroys every enemy on the screen ($B366 with $B6F7;
+  $B14D). Command $23 sets the scroll speed, but Air War's copy ($B3A0) reads the value from the
+  script and then overwrites it with $FF, so the eight places where its script asks for speed 1
+  have no effect; Aero Engine's copy ($B187) uses the value. Read from the code and the two
+  scripts; none of the unused commands ran.
+* **Air War and Aero Engine: remains of a second player and a timed bullet.** The player routines
+  handle a player number in X, and the draw routine has a branch for a number other than 0, which
+  makes that plane flicker ($A255, bank $015; $A56B, bank $016), but they are only ever run for
+  player 0. The bullet routine knows a bullet that disappears after a time (flag bit 5, $A4B5 and
+  $A7CB); every bullet is created with the flags $8A, $8E or $8F, without that bit. Read from the
+  code.
+* **Aero Engine: two slips in the wave script.** The script of the hidden game has a $00 too many
+  after a wave command at $B8E7 and again at $B95F (bank $016). It is read as "wave 0" with the
+  next two bytes as its parameters, which are really the end of a loop and the start of the next
+  one. The script is out of step for four commands: seven enemies of wave 0 and eight of wave 4
+  are sent out at once, and the loop that was open is never closed. Because of the two open loops
+  the script does not start again at its end as Air War's does: it plays its last part, from
+  $B958, four times and then reaches the end command $2F. Read from the script; not checked in the
+  emulator.
+* **River Racing: an unused start.** Action 0 of the player's boat ($A027, bank $014) counts
+  `$0601` down and lets the boat go when it reaches 0, or earlier if A is held. The boat is always
+  created in action 1, and no code sets action 0. Read from the code; not run. At the end of the
+  fourth level the game also asks for the game-over state ($A5D3) and overwrites the request with
+  the level-end state in the next instructions, without harm, since that state sees the last level
+  itself and restarts the game.
 * **Sub Hunter: the cell search can look one entry too far.** When the battle starts,
   `MarkPlacedSubsOnBoard` ($AA71, bank $1FD) looks up each of the four submarines' positions in the
   table of the 49 board cells ($B82D, a (Y, X) pair per cell). The search loop gives up only when
@@ -1284,6 +1491,11 @@ address anywhere in the game's ROM window.
   state before the battle: with every submarine on a cell neither byte was read; with one moved a
   pixel off its cell, the compare at $AAA6 read $B890 with index 49, nothing matched, and the
   routine returned at $AB2F without marking that submarine or the ones after it on the board.
+* **Sub Hunter: a second pause sign.** Entry 5 of the object type table ($A001, bank $1FD) leads
+  to a complete record ($A301) and handler ($A30A) for an object that rises a pixel a frame, stops
+  at Y $84 or $7E, waits there while the game is paused (`$3F`) and then removes itself. The code
+  is that of the pause sign in Lawn Gems ($CC1B), so it is apparently an earlier version of Sub
+  Hunter's own. No spawn uses type 5. Read from the code; not run.
 * **Rainbows: the sparkle reads one byte past its table.** The sparkle animation ($C53C, bank $1F6)
   adds 1 to its step every 5 frames and loads the sprite number from the 4-byte table at $C581 ($19,
   $1A, $1B, $1C) with the new step, 1-4, as the index ($C554). At step 4 the load takes the byte
@@ -1304,12 +1516,16 @@ address anywhere in the game's ROM window.
 * **Earth'sstarfighter: states no object reaches, and a routine block with no caller.** The state
   tables of object types 6 and 8 ($C3E0 and $C426, bank $05E) have entries that are never used:
   states 2, 3, 7 and 8 of type 6 (two lone `RTS`, $C98A and $C994) and states 2-8 of type 8
-  (handlers $CBB6-$CBC0). The spawn lists of the four rounds create type 6 with state 0, 4 or 6 and
-  type 8 with state 0, a hit sets state 9, and the handlers only step 0 to 1, 4 to 5 to 0, 6 to 5
-  and 9 to 13. The first entry of the demo's input table ($E52C, bank $05F) is skipped, because
-  the index is stepped before the first read (seen in a trace of the demo: the first reads use
-  index 2; the read flag on $E52C in the recordings is the discarded read after the `RTS` in
-  front of the table). The fixed bank holds a block of seven routines that
+  (handlers $CBB6-$CBC0). The spawn lists of the four rounds create type 6 with state 0, 4 or 6
+  and type 8 with state 0, a hit sets state 9, and the handlers only step 0 to 1, 4 to 5 to 0, 6
+  to 5 and 9 to 13. Three more kinds of enemy have a flicker for being hit that never comes: type
+  7 in states 11 to 15 ($CA5B-$CAF4, while it turns), types 9 and $0A in states 4 and 5 ($CBDC and
+  $CC06) and type $0B in states 4 to 8 ($CC30); neither the spawn lists nor the code set these
+  states. The map scroll has a downward half (`ScrollMapDown`, $E9E1, and $EA1C, bank $05F), but
+  the direction byte is only ever set to up. The first entry of the demo's input table ($E52C,
+  bank $05F) is skipped, because the index is stepped before the first read (seen in a trace of
+  the demo: the first reads use index 2; the read flag on $E52C in the recordings is the discarded
+  read after the `RTS` in front of the table). The fixed bank holds a block of seven routines that
   nothing calls ($FD5F-$FE7B: one writes $0F to `$4034`, sets the PPU address to $3F01 and writes
   $03 to `$4014`; a 24-bit add; number formatting), and an entry in front of `DrawMetasprite`
   ($FACE, which would first subtract `$50-$53` from the position) that no call uses. Read from the
